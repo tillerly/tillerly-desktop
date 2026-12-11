@@ -48,8 +48,8 @@ In `RunDispatchService.finish`, once per run:
    `numTurns` (`RunLifecycleRepository.finish`). Nothing is converted, and nothing is looked up on the
    way to finishing a run.
 
-The Runner has its own copy of `RunOutcomeUtils` and `MoneyUtils` (generic code is each package's own,
-D96): it states the same summary line, which only the API writes.
+The Runner's `RunOutcomeUtils` (generic code is each package's own, D96) tells only why a run failed
+(D159): the summary line and the cost in it are the API's alone, and the Runner has no `MoneyUtils`.
 
 ## Storage
 
@@ -108,7 +108,7 @@ the ticket tools of the workflow server ([delivery](delivery.md)).
 
 | File | Role |
 | --- | --- |
-| [`apps/api/src/common/utils/money.utils.ts`](../apps/api/src/common/utils/money.utils.ts) | `MoneyUtils.dollars`: the run log's form of an amount (the Runner has its copy) |
+| [`apps/api/src/common/utils/money.utils.ts`](../apps/api/src/common/utils/money.utils.ts) | `MoneyUtils.dollars`: the run log's form of an amount (the API's alone) |
 | [`apps/api/src/runs/utils/run-outcome.utils.ts`](../apps/api/src/runs/utils/run-outcome.utils.ts) | `RunOutcomeUtils`: the cost part of the result line; the status and the failure kind (`failureKindOf`, D159) of a finished run (co-owned with [runs](runs.md)); the failure texts are the Runner's (D182 removed the copy here nothing read) |
 | [`apps/api/test/common/money.spec.ts`](../apps/api/test/common/money.spec.ts) | The test of `MoneyUtils.dollars` |
 | [`apps/api/test/integration/run-costs.spec.ts`](../apps/api/test/integration/run-costs.spec.ts) | The cost totals of `GET /api/runs/costs`, on a migrated PostgreSQL database |

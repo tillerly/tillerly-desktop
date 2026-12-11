@@ -2,7 +2,6 @@ import { Global, Module } from '@nestjs/common';
 import { BearerUtils } from './utils/bearer.utils';
 import { ErrorUtils } from './utils/error.utils';
 import { JsonUtils } from './utils/json.utils';
-import { MoneyUtils } from './utils/money.utils';
 import { OptionalUtils } from './utils/optional.utils';
 import { TextUtils } from './utils/text.utils';
 import { TtlCacheUtils } from './utils/ttl-cache.utils';
@@ -29,7 +28,6 @@ const COMMON = [
   FileFailureUtils,
   JsonFileService,
   JsonUtils,
-  MoneyUtils,
   OptionalUtils,
   PathContainmentUtils,
   PauseUtils,

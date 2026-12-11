@@ -9,10 +9,10 @@ import type { PersonInTenant } from '../world/world.interface';
 import { RUNNER_NOT_PAIRED_RULE, RUNNER_TOKEN_RULES } from './identity.constants';
 import type { SignInsService } from './sign-ins.service';
 
-// Who calls a route: the person signed in, in the tenant the request names — else their organization
-// —, refused NOT_SIGNED_IN or TENANT_NOT_FOUND; or the paired Runner whose bearer it carries,
-// refused RUNNER_REVOKED or RUNNER_NOT_PAIRED (RUNNER_TOKEN_RULES), as the Runner reads them
-// (RunnerConnectionService) and forgets its token.
+// Who calls a route: the person signed in, in the tenant the request names — on a route of the
+// person's, which names none, their organization —, refused NOT_SIGNED_IN or TENANT_NOT_FOUND; or
+// the paired Runner whose bearer it carries, refused RUNNER_REVOKED or RUNNER_NOT_PAIRED
+// (RUNNER_TOKEN_RULES), as the Runner reads them (RunnerConnectionService) and forgets its token.
 export class CallersService {
   constructor(
     private readonly world: AcmeWorld,

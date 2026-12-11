@@ -8,7 +8,7 @@ import { useParams } from 'react-router';
 import { beforeAll, describe, expect, test } from 'vitest';
 import { apiUrl, get, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
-import { renderRoutes } from '@/test/render';
+import { renderRoutes, pageInTenant } from '@/test/render';
 import { TooltipProvider } from '@tillerly/ui/atoms/tooltip';
 import { ezraInvitation } from '@/mocks/fixtures/invitations';
 import { activityViews } from '@/mocks/fixtures/member-activity';
@@ -148,7 +148,7 @@ describe('Settings › Teams (D53)', () => {
 
     const detail = await chooseMember(user, 'Bea');
 
-    expect(router.state.location.pathname).toBe('/settings/teams/members/member-bea');
+    expect(router.state.location.pathname).toBe(pageInTenant('/settings/teams/members/member-bea'));
     expect(within(detail).getByRole('heading', { name: 'Bea' })).toBeTruthy();
     expect(within(detail).getByText('bea@acme.com')).toBeTruthy();
     expect(await within(detail).findByText('bea-laptop · offline')).toBeTruthy();
@@ -176,7 +176,7 @@ describe('Settings › Teams (D53)', () => {
     answersAs();
     const { router } = openPage('/settings/teams/members/member-zed');
 
-    await waitFor(() => expect(router.state.location.pathname).toBe(TEAMS_PATH));
+    await waitFor(() => expect(router.state.location.pathname).toBe(pageInTenant(TEAMS_PATH)));
   });
 
   test('Given what the members are doing refused, when the page shows, then the members are listed without their Runner, and the detail says the refusal', async () => {
@@ -559,14 +559,14 @@ describe('Settings › Teams, deactivating a member (D74)', () => {
     ).toBeTruthy();
     expect(within(dialog).getByText('1 Builder ticket:')).toBeTruthy();
     expect(within(dialog).getByRole('link', { name: 'PAY-7' }).getAttribute('href')).toBe(
-      '/builder/bt-7',
+      pageInTenant('/builder/bt-7'),
     );
     expect(within(dialog).getByRole('link', { name: 'Refunds' }).getAttribute('href')).toBe(
-      '/plans/plan-refunds',
+      pageInTenant('/plans/plan-refunds'),
     );
     expect(
       within(dialog).getByRole('link', { name: 'Resolver 2 · PAY-7' }).getAttribute('href'),
-    ).toBe('/runs/run-9');
+    ).toBe(pageInTenant('/runs/run-9'));
     expect(within(dialog).getByText('2 open tickets of the resolvers')).toBeTruthy();
     expect(within(dialog).getByText('1 open item waiting for them')).toBeTruthy();
     expect(within(dialog).queryByRole('button', { name: 'Deactivate Bea' })).toBeNull();

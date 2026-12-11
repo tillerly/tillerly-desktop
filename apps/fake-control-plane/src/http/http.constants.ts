@@ -1,4 +1,3 @@
-import { ROUTES_OF_THE_PERSON } from '@tillerly/contracts/tenants/tenants.constants';
 import type { LocalAccessRule } from './http.interface';
 // The statuses the fake answers, by what they say.
 export const STATUS = {
@@ -71,22 +70,3 @@ export const LOCAL_ACCESS_RULES: readonly LocalAccessRule[] = [
 // A route's parameter as Nest declares it (`:id`), and what it matches of a path.
 export const DOOR_PARAMETER = /:([A-Za-z]+)/g;
 export const PATH_SEGMENT = '([^/]+)';
-
-// The API's prefix of a route of the work in a tenant: `/api/tenants/<id>/<rest>` answers as
-// `/api/<rest>`, in that tenant.
-export const IN_A_TENANT = /^\/api\/tenants\/([^/]+)(\/.+)$/;
-
-// The routes that have no twin in a tenant: the person's own — their Runner too, which is no tenant's
-// (D175) —, the Runner's, the sign-in and what comes before one. The contract's list, the one the
-// dashboard reads (ROUTES_OF_THE_PERSON), under /api.
-export const NOT_IN_A_TENANT: readonly string[] = ROUTES_OF_THE_PERSON.map(
-  (route) => `/api${route}`,
-);
-
-// The routes of before whose twin in a tenant is named apart, a door of its own in the table of
-// answers — the member's workspace (`/api/tenants/:tenantId/workspace`) and the tenant's settings
-// (`/api/tenants/:tenantId/settings`) —: no twin of their own path.
-export const NAMED_APART_IN_A_TENANT: ReadonlySet<string> = new Set([
-  '/api/settings',
-  '/api/organization/settings',
-]);

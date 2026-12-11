@@ -1,9 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
-  applyChanges,
   dropEditOf,
   insertSection,
-  moveSectionBefore,
   moveSectionDown,
   moveSectionUp,
   outlineKeyActionOf,
@@ -11,6 +9,7 @@ import {
   separatedInsertionOf,
   type OutlineEdit,
 } from '@tillerly/ui/organisms/section-outline';
+import { applyChanges } from '@tillerly/ui/test/editor-texts';
 
 // Blocks as ranges of text: what the outline reads, and what a move or an insertion
 // changes — exactly the section's range, nothing else.
@@ -109,16 +108,6 @@ describe('the outline of a Markdown text', () => {
 
     expect(applied(text, edit)).toBe('## B\nb\n## A\na\n');
     expect(edit?.addedLineBreak).toBe(true);
-  });
-
-  test('Given a section dropped on itself or inside itself, when it is moved, then nothing moves', () => {
-    const scope = sectionTitled(PROMPT, 'Scope');
-
-    expect(moveSectionBefore(PROMPT, scope, sectionTitled(PROMPT, 'Detail'))).toBeNull();
-    expect(moveSectionBefore(PROMPT, scope, scope)).toBeNull();
-    expect(
-      titles(applied(PROMPT, moveSectionBefore(PROMPT, sectionTitled(PROMPT, 'Setext'), scope))),
-    ).toEqual(['Setext', 'Scope', 'Detail', 'Testing']);
   });
 
   test('Given a place between sections, when a section is inserted, then a heading and a blank line go there; at the end of a text with no final line break, after one', () => {

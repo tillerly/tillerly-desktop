@@ -30,6 +30,7 @@ import { EXAMPLE_HARNESS_ID } from '../src/harnesses/harnesses.constants';
 import { EXAMPLE_ONE_TIME_CODE } from '../src/people/people.constants';
 import { notificationSchema } from '@tillerly/runner/protocol/notifications/notifications.validators';
 import { FakeClient } from './support/fake-client';
+import { ACME_API } from './support/support.constants';
 import type { HeardEvent } from './support/support.interface';
 
 // The Runner's whole wire on the fake (D172): the pairing and its 409, the stream and its hello, a job
@@ -86,10 +87,13 @@ describe("the Runner's wire on the fake", () => {
   test("Given a Runner connected, when the dashboard runs a triage, starts a workflow and answers a plan, then each sends one job on the stream, Acme's", async () => {
     await connected();
     const asks = [
-      { path: `/api/projects/${ACME_IDS.storefront}/triage`, body: {} },
-      { path: '/api/builder-tickets', body: { key: 'ACME-104', projectId: ACME_IDS.storefront } },
+      { path: `${ACME_API}/projects/${ACME_IDS.storefront}/triage`, body: {} },
       {
-        path: `/api/plans/${ACME_IDS.checkoutPlan}/messages`,
+        path: `${ACME_API}/builder-tickets`,
+        body: { key: 'ACME-104', projectId: ACME_IDS.storefront },
+      },
+      {
+        path: `${ACME_API}/plans/${ACME_IDS.checkoutPlan}/messages`,
         body: { answers: [{ questionId: PLAN_ROW_IDS.question, answer: '30 days' }] },
       },
     ];
@@ -119,7 +123,7 @@ describe("the Runner's wire on the fake", () => {
       client.send('POST', `/api/runner/runs/${runId}/${name}`, body, 'runner');
     expect((await report('accepted', {})).status).toBe(204);
     const running = runDetailViewSchema.parse(
-      await (await client.send('GET', `/api/runs/${runId}`, undefined, 'person')).json(),
+      await (await client.send('GET', `${ACME_API}/runs/${runId}`, undefined, 'person')).json(),
     );
     expect(running.status).toBe('running');
     await report('logs', { lines: [{ seq: 2, kind: 'text', message: 'Hello from the Runner' }] });
@@ -136,10 +140,12 @@ describe("the Runner's wire on the fake", () => {
       sessionId: 'session-1',
     });
     const ended = runDetailViewSchema.parse(
-      await (await client.send('GET', `/api/runs/${runId}`, undefined, 'person')).json(),
+      await (await client.send('GET', `${ACME_API}/runs/${runId}`, undefined, 'person')).json(),
     );
     const logs = runLogViewsSchema.parse(
-      await (await client.send('GET', `/api/runs/${runId}/logs`, undefined, 'person')).json(),
+      await (
+        await client.send('GET', `${ACME_API}/runs/${runId}/logs`, undefined, 'person')
+      ).json(),
     );
     expect([ended.status, ended.summary, ended.costUsd]).toEqual(['succeeded', 'Said hello', 0.12]);
     expect(logs.map((line) => line.message)).toContain('Hello from the Runner');
@@ -177,12 +183,11 @@ describe("the Runner's wire on the fake", () => {
 
   test("Given a person in Acme and in their own tenant (D179), when each tenant's page asks a scan and Acme's sets the folder and the CLI, then each ask names its tenant, the scan is recorded where it was asked, and the machine's facts read the same in both", async () => {
     await connected();
-    const acme = `/api/tenants/${ACME_TENANT.id}`;
     const own = `/api/tenants/${PERSONAL_TENANT.id}`;
     const folder = '/Users/robin/acme-and-more';
     const cli = '/opt/claude/bin/claude';
     expect((await client.send('POST', `${own}/projects/scan`, {}, 'person')).status).toBe(202);
-    expect((await client.send('POST', `${acme}/projects/scan`, {}, 'person')).status).toBe(202);
+    expect((await client.send('POST', `${ACME_API}/projects/scan`, {}, 'person')).status).toBe(202);
     await eventually(() => heard.filter((event) => event.type === 'scan').length === 2);
     expect(
       heard
@@ -230,15 +235,15 @@ describe("the Runner's wire on the fake", () => {
         await (await client.send('GET', `${base}/projects/scan`, undefined, 'person')).json(),
       );
     expect((await scanOf(own)).result).not.toBeNull();
-    expect((await scanOf(acme)).result).toBeNull();
-    await client.send('PATCH', `${acme}/workspace`, { reposRoot: folder }, 'person');
+    expect((await scanOf(ACME_API)).result).toBeNull();
+    await client.send('PATCH', `${ACME_API}/workspace`, { reposRoot: folder }, 'person');
     await client.send(
       'PATCH',
-      `${acme}/harnesses/${EXAMPLE_HARNESS_ID}/configuration`,
+      `${ACME_API}/harnesses/${EXAMPLE_HARNESS_ID}/configuration`,
       { binaryPath: cli },
       'person',
     );
-    for (const base of [acme, own]) {
+    for (const base of [ACME_API, own]) {
       const workspace = workspaceSettingsSchema.parse(
         await (await client.send('GET', `${base}/workspace`, undefined, 'person')).json(),
       );
@@ -256,7 +261,7 @@ describe("the Runner's wire on the fake", () => {
   });
 
   test("Given a Runner connected, when the person saves the harness's CLI, then the Runner is asked to check it and read the usage; a change of the default model asks nothing; and with no Runner connected the save is not refused", async () => {
-    const configurationPath = `/api/harnesses/${EXAMPLE_HARNESS_ID}/configuration`;
+    const configurationPath = `${ACME_API}/harnesses/${EXAMPLE_HARNESS_ID}/configuration`;
     const asksHeard = () =>
       heard.filter((event) => ASKED_AGAIN_EVENTS.includes(event.type)).map((event) => event.type);
     expect(
@@ -340,11 +345,16 @@ describe("the Runner's wire on the fake", () => {
       ).toBe(204);
 
       const run = runDetailViewSchema.parse(
-        await (await client.send('GET', `/api/runs/${runId}`, undefined, 'person')).json(),
+        await (await client.send('GET', `${ACME_API}/runs/${runId}`, undefined, 'person')).json(),
       );
       const requests = permissionRequestViewsSchema.parse(
         await (
-          await client.send('GET', `/api/permission-requests?runId=${runId}`, undefined, 'person')
+          await client.send(
+            'GET',
+            `${ACME_API}/permission-requests?runId=${runId}`,
+            undefined,
+            'person',
+          )
         ).json(),
       );
       expect(

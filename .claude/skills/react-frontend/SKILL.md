@@ -184,23 +184,23 @@ toast, a confirmation.
    deciding it does not.** Open **<https://ui.shadcn.com/docs/components>** and
    look down it, every time you are about to write a piece of UI that is not
    domain-specific: `npx shadcn@latest add <name>`. They arrive in
-   `src/ui/atoms/`, accessible by construction (Radix), themed by our
+   `packages/ui/src/atoms/`, accessible by construction (Radix), themed by our
    variables, maintained upstream. **A keyword search is not the check**: the
    registry names components after what they *are*, not after what you want to
    do with them. Scan the page; only then conclude there is nothing.
 2. **Never hand-edit a vendored primitive.** A local edit is lost, silently, on
    the next `shadcn add --overwrite`. Change the look in the theme
-   (`src/ui/global.css`); change the behaviour by wrapping it in
-   `src/ui/molecules/`.
+   (`packages/ui/src/global.css`); change the behaviour by wrapping it in
+   `packages/ui/src/molecules/`.
 3. **One component, one job.** If you cannot name what a component renders in
    one sentence without "and", it is two components. A component either
    *arranges* or *presents* — not both.
 4. **The dependency direction is one way:**
    `app → features → ui/organisms → ui/molecules → ui/atoms → theme`, with
-   `lib/` beside them. Nothing in `src/ui/` may know that features, routes or
+   `lib/` beside them. Nothing in `packages/ui/src/` may know that features, routes or
    fetching exist. A feature imports another feature only through its barrel.
 5. **Group by domain, never by technical layer.** `features/builder/`, not
-   `pages/`, `hooks/`, `types/`. `src/ui/` is the one exception, because it is
+   `pages/`, `hooks/`, `types/`. `packages/ui/src/` is the one exception, because it is
    domain-free by construction.
 6. **Server state is not client state.** Everything from the API lives in
    TanStack Query and nowhere else. No response copied into `useState`, no
@@ -220,7 +220,7 @@ toast, a confirmation.
     resolve to semantic tokens (`bg-card`, `text-muted-foreground`,
     `text-destructive`). No palette colour in a component (`text-amber-500`,
     `bg-emerald-500`), no hex, no `text-[13px]`. A tone that does not exist yet
-    gets a variable in `src/ui/global.css`, for light **and** dark.
+    gets a variable in `packages/ui/src/global.css`, for light **and** dark.
 11. **Accessible by construction.** Semantic elements, a label for every input,
     visible focus, keyboard reachability, status messages announced. A `div`
     with an `onClick` is a bug, not a style.
@@ -328,7 +328,7 @@ Worked replacements are in `references/architecture.md`.
 ## The no-spread rule
 
 **The spread operator is banned, in every package — `src/`, the tests and
-`e2e/`**, except in the vendored primitives of `src/ui/atoms/`, which are never
+`e2e/`**, except in the vendored primitives of `packages/ui/src/atoms/`, which are never
 edited. `...` hides what an object holds: a
 component handed `{...props}` passes on whatever its caller had, a field added
 upstream arrives unseen, and two spreads that share a key overwrite one

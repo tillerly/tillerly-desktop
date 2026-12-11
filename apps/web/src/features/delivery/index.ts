@@ -5,7 +5,6 @@ export { WORK_PATH, workActionPath } from './paths';
 export { FixIt } from './components/FixIt';
 export { TICKET_STATUS } from './labels';
 export * from './queries';
-export { WorkPage } from './WorkPage';
 // The Agents in the sidebar, while Work is open; their rows, the slots of Settings › Runner.
 export { AgentList } from './components/AgentList';
 export { AGENT_GLYPH, agentLineOf, agentRowsOf, type AgentRow } from './agents';

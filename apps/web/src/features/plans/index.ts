@@ -4,10 +4,9 @@
 // and runs invalidate planKeys after their writes.
 export * from './keys';
 // The paths of the feature's pages: the router declares the same patterns.
-export { NEW_PLAN_PATH, PLAN_ROUTE, PLANS_PATH, planPath } from './paths';
+export { NEW_PLAN_PATH, PLANS_PATH, planPath } from './paths';
 export * from './labels';
 export * from './queries';
-export { ImplementationBadge } from './components/ImplementationBadge';
 // A question answered with the recommendation picked, its options and Other: the planner's, and a
 // stopped session's on Work (D159).
 export { QuestionCard } from './components/QuestionCard';
@@ -18,13 +17,10 @@ export {
   questionNumberOf,
   withChoice,
   withOwn,
-  type AskedQuestion,
   type QuestionPicks,
 } from './questions';
 // Reassign, which the Builder offers for a ticket's plan.
 export { ReassignDialog } from './components/ReassignDialog';
-export { PlansPage } from './PlansPage';
-export { PlanPage } from './PlanPage';
 // The descriptors of the feature's pages, which app/pages.ts lists for the router, the sidebar and
 // Settings.
 export { NEW_PLAN_PAGE, PLAN_PAGE, PLANS_PAGE } from './pages';

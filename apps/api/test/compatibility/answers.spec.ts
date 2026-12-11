@@ -1,12 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { ANSWERS } from '../../src/answers.constants';
-import { DOORS, TENANT_DOORS } from '../isolation/doors';
+import { DOORS } from '../isolation/doors';
 import { publishedAnswers } from './answers';
 
-// Every door of the API: the routes of before and their twins in a tenant.
-const DOOR_NAMES: readonly string[] = DOORS.map(({ door }): string => door).concat(
-  TENANT_DOORS.map(({ door }) => door),
-);
+// Every door of the API, by its true path: a route of the work under its tenant (D174).
+const DOOR_NAMES: readonly string[] = DOORS.map(({ door }): string => door);
 
 // The answers the dashboard reads change by addition only (D173, D177): the API's integration tests
 // parse every answer with today's schema and with each published version's (answers.ts, through the

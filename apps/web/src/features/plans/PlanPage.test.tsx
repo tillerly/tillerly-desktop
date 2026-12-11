@@ -7,7 +7,7 @@ import { LIVE_MS } from '@/lib/query/cadences';
 import { ADA, BEA, meView } from '@/mocks/fixtures/members';
 import { apiUrl, get, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
-import { renderPage } from '@/test/render';
+import { renderPage, pageInTenant } from '@/test/render';
 import { Toaster } from '@tillerly/ui/atoms/sonner';
 import {
   CHECKOUT,
@@ -32,7 +32,7 @@ const PLAN_ID = 'plan-refunds';
 const serve = (plan: PlanDetailView = planDetail()) =>
   server.use(
     get(`/plans/${PLAN_ID}`, plan),
-    get('/settings', SETTINGS),
+    get('/workspace', SETTINGS),
     get('/projects', PROJECTS),
   );
 
@@ -599,7 +599,7 @@ describe('PlanPage', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
     await vi.waitFor(() => expect(deleted).toBe(1));
     expect(await screen.findByText('Deleted “Show the refund status at checkout”')).toBeTruthy();
-    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/plans'));
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe(pageInTenant('/plans')));
   });
 
   test('Given the plan of a Builder ticket, when its page opens, then it offers no Delete, but the way to cancel its ticket in the Builder', async () => {
@@ -621,7 +621,7 @@ describe('PlanPage', () => {
       within(menu)
         .getByRole('menuitem', { name: 'Cancel PAYX-1501 in the Builder' })
         .getAttribute('href'),
-    ).toBe('/builder/bt-1501');
+    ).toBe(pageInTenant('/builder/bt-1501'));
   });
 
   test('Given a plan deleted, when the delete succeeds, then its page does not read it again, so no refusal flashes on the way out', async () => {

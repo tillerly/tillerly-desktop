@@ -10,7 +10,7 @@ import { updateWorkspaceBodySchema } from './settings.validators';
 // The member's own settings (D45): their repositories folder, where their projects come from. At
 // /api/settings, their member's in their organization, while a version reads it, and at
 // /api/tenants/:tenantId/workspace, their member's in the tenant the URL names.
-@TenantController('settings', 'workspace')
+@TenantController('workspace')
 export class SettingsController {
   constructor(private readonly settings: SettingsService) {}
 

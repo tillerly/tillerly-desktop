@@ -44,20 +44,25 @@ const connectorOf = async (
 ): Promise<PartyConnector> => {
   const caller = tenants[party].caller;
   const key = `c-${unique()}`;
-  const { id } = await caller.read(connectorSchema, 'POST /api/connectors', '/api/connectors', {
-    key,
-    name: `MCP of ${party} ${key}`,
-    url: `https://mcp.acme.example/${key}`,
-    authScheme: 'bearer',
-  });
+  const { id } = await caller.read(
+    connectorSchema,
+    'POST /api/tenants/:tenantId/connectors',
+    '/api/tenants/:tenantId/connectors',
+    {
+      key,
+      name: `MCP of ${party} ${key}`,
+      url: `https://mcp.acme.example/${key}`,
+      authScheme: 'bearer',
+    },
+  );
   const label = `key-of-${party}-${unique()}`;
   if (!withCredential) {
     return { id, key, credentialId: null, label, hint: `••••${TAILS[party]}` };
   }
   const saved = await caller.read(
     savedSchema,
-    'PUT /api/connectors/:id/credential',
-    `/api/connectors/${id}/credential`,
+    'PUT /api/tenants/:tenantId/connectors/:id/credential',
+    `/api/tenants/:tenantId/connectors/${id}/credential`,
     { label, token: `secret-${unique()}-${TAILS[party]}` },
   );
   return { id, key, credentialId: saved.credential.id, label, hint: `••••${TAILS[party]}` };
@@ -83,19 +88,31 @@ const traceOf = ({ id, key, credentialId, label, hint }: PartyConnector): string
 // Every connector a party has — their built-in ones included, which every member is given (D30).
 const allIdsOf = async ({ tenants }: World, party: Party): Promise<string[]> =>
   (
-    await tenants[party].caller.read(connectorsSchema, 'GET /api/connectors', '/api/connectors')
+    await tenants[party].caller.read(
+      connectorsSchema,
+      'GET /api/tenants/:tenantId/connectors',
+      '/api/tenants/:tenantId/connectors',
+    )
   ).map(({ id }) => id);
 
 // The built-in code host connector of a party's (bitbucket), with a Basic credential of its own.
 const codeHostOf = async ({ tenants }: World, party: Party): Promise<string> => {
   const caller = tenants[party].caller;
-  const connectors = await caller.read(connectorsSchema, 'GET /api/connectors', '/api/connectors');
+  const connectors = await caller.read(
+    connectorsSchema,
+    'GET /api/tenants/:tenantId/connectors',
+    '/api/tenants/:tenantId/connectors',
+  );
   const { id } = connectors.find(({ key }) => key === 'bitbucket') ?? { id: '' };
-  await caller.ok('PUT /api/connectors/:id/credential', `/api/connectors/${id}/credential`, {
-    label: `bitbucket-of-${party}-${unique()}`,
-    username: `${party}@acme.example`,
-    token: `app-password-${unique()}-${TAILS[party]}`,
-  });
+  await caller.ok(
+    'PUT /api/tenants/:tenantId/connectors/:id/credential',
+    `/api/tenants/:tenantId/connectors/${id}/credential`,
+    {
+      label: `bitbucket-of-${party}-${unique()}`,
+      username: `${party}@acme.example`,
+      token: `app-password-${unique()}-${TAILS[party]}`,
+    },
+  );
   return id;
 };
 
@@ -107,7 +124,7 @@ const byIds = (connectors: Awaited<ReturnType<typeof connectorsOf>>) => ({
 
 proveDoors('connectors', [
   ownDoor({
-    door: 'GET /api/connectors',
+    door: 'GET /api/tenants/:tenantId/connectors',
     arrange: async (world) => {
       const connectors = await connectorsOf(world, true);
       return {
@@ -120,13 +137,13 @@ proveDoors('connectors', [
         ],
       };
     },
-    request: () => ({ path: '/api/connectors' }),
+    request: () => ({ path: '/api/tenants/:tenantId/connectors' }),
   }),
   // A key is the member's (D30): the stranger's key, or the teammate's, is free for the member —
   // a refusal would tell them the other has it.
   ...(['stranger', 'teammate'] as const).map((other) =>
     ownDoorWithIds({
-      door: 'POST /api/connectors',
+      door: 'POST /api/tenants/:tenantId/connectors',
       arrange: async (world) => {
         const theirs = await connectorOf(world, other, true);
         return {
@@ -136,7 +153,7 @@ proveDoors('connectors', [
         };
       },
       request: (_world, { key }) => ({
-        path: '/api/connectors',
+        path: '/api/tenants/:tenantId/connectors',
         body: {
           key,
           name: `Mine ${key}`,
@@ -147,30 +164,30 @@ proveDoors('connectors', [
     }),
   ),
   idDoor({
-    door: 'PATCH /api/connectors/:id',
+    door: 'PATCH /api/tenants/:tenantId/connectors/:id',
     arrange: async (world) => byIds(await connectorsOf(world)),
     request: ({ id }) => ({
-      path: `/api/connectors/${id}`,
+      path: `/api/tenants/:tenantId/connectors/${id}`,
       body: { name: 'Renamed', url: 'https://mcp.acme.example/renamed', harnessServerName: null },
     }),
   }),
   idDoor({
-    door: 'DELETE /api/connectors/:id',
+    door: 'DELETE /api/tenants/:tenantId/connectors/:id',
     arrange: async (world) => byIds(await connectorsOf(world)),
-    request: ({ id }) => ({ path: `/api/connectors/${id}` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/connectors/${id}` }),
   }),
   // A custom MCP server: its test lists its tools with the stored credential.
   idDoor({
-    door: 'POST /api/connectors/:id/check',
+    door: 'POST /api/tenants/:tenantId/connectors/:id/check',
     arrange: async (world) => {
       world.app.mcpServers.toolNames = ['a_tool'];
       return byIds(await connectorsOf(world, true));
     },
-    request: ({ id }) => ({ path: `/api/connectors/${id}/check` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/connectors/${id}/check` }),
   }),
   // A built-in API connector: its test calls the code host with the stored credential.
   idDoor({
-    door: 'POST /api/connectors/:id/check',
+    door: 'POST /api/tenants/:tenantId/connectors/:id/check',
     arrange: async (world) => {
       world.app.vendors.answer(/^https:\/\/api\.bitbucket\.org\/2\.0\//, anyAnswerSchema, {});
       const ids = await ofEachParty((party) => codeHostOf(world, party));
@@ -180,30 +197,30 @@ proveDoors('connectors', [
         stranger: { id: ids.stranger },
       };
     },
-    request: ({ id }) => ({ path: `/api/connectors/${id}/check` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/connectors/${id}/check` }),
   }),
   idDoor({
-    door: 'PUT /api/connectors/:id/credential',
+    door: 'PUT /api/tenants/:tenantId/connectors/:id/credential',
     arrange: async (world) => {
       world.app.mcpServers.toolNames = ['a_tool'];
       return byIds(await connectorsOf(world, true));
     },
     request: ({ id }) => ({
-      path: `/api/connectors/${id}/credential`,
+      path: `/api/tenants/:tenantId/connectors/${id}/credential`,
       body: { label: 'Replaced', token: `replaced-${unique()}` },
     }),
   }),
   idDoor({
-    door: 'PATCH /api/connectors/:id/credential',
+    door: 'PATCH /api/tenants/:tenantId/connectors/:id/credential',
     arrange: async (world) => byIds(await connectorsOf(world, true)),
     request: ({ id }) => ({
-      path: `/api/connectors/${id}/credential`,
+      path: `/api/tenants/:tenantId/connectors/${id}/credential`,
       body: { label: 'Relabelled', expiresAt: '2099-12-31' },
     }),
   }),
   idDoor({
-    door: 'DELETE /api/connectors/:id/credential',
+    door: 'DELETE /api/tenants/:tenantId/connectors/:id/credential',
     arrange: async (world) => byIds(await connectorsOf(world, true)),
-    request: ({ id }) => ({ path: `/api/connectors/${id}/credential` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/connectors/${id}/credential` }),
   }),
 ]);

@@ -3,15 +3,14 @@ import { z } from 'zod';
 import type { DoorBodyOf } from './door-bodies';
 import {
   DOORS,
-  hasTenantTwin,
-  tenantTwinOf,
+  isTenantDoor,
   type Door,
   type DoorFamily,
   type DoorName,
   type DoorScope,
 } from './doors';
 import { NOT_AN_ORGANIZATION } from '../../src/members/members.constants';
-import { TENANT_NOT_FOUND } from '../../src/tenants/tenants.constants';
+import { TENANT_NOT_FOUND, TENANT_ROUTE_PARAM } from '../../src/tenants/tenants.constants';
 import { startIsolationApp, type IsolationApp, type VendorCall } from './isolation-app';
 import { changesBetween, settledSnapshotOf, snapshotOf } from './snapshot';
 import type { PushedEvent } from './runners';
@@ -613,29 +612,6 @@ const titles: Record<DoorCase['kind'], (door: Door) => string> = {
     `Given a secret of organization A's, when ${door.door} is used with it, then it succeeds and neither answers nor writes anything of organization B's`,
 };
 
-// A person of the audit calling the twins of the doors in the tenant they act in.
-const inTheirTenant = (person: Person): Person => ({
-  email: person.email,
-  userId: person.userId,
-  memberId: person.memberId,
-  tenantId: person.tenantId,
-  teamId: person.teamId,
-  own: person.own,
-  caller: person.caller.inTenant(person.tenantId),
-});
-
-// The world of the audit, each person calling the twins in the tenant they act in: the three of the
-// organizations in theirs, the person alone in their own.
-const inTheirTenants = (world: World): World => ({
-  app: world.app,
-  tenants: {
-    developer: inTheirTenant(world.tenants.developer),
-    teammate: inTheirTenant(world.tenants.teammate),
-    stranger: inTheirTenant(world.tenants.stranger),
-    alone: world.tenants.alone,
-  },
-});
-
 // The worlds that cross a person's own tenant and their organization: the member acts in one, and
 // "the other" is the member in the other — so a case's stranger's rows are the member's own, made in
 // the tenant they do not act in. A personal tenant has its owner alone: on a tenant's door, what a
@@ -660,7 +636,7 @@ const ownAgainstOrganization = (
     tenants: {
       developer: inTheirOwnTenant(world.tenants.developer),
       teammate: teammateOf(world.tenants.developer, world.tenants.teammate),
-      stranger: inTheirTenant(world.tenants.developer),
+      stranger: world.tenants.developer,
       alone: world.tenants.alone,
     },
   });
@@ -676,7 +652,7 @@ const CROSSINGS: readonly Crossing[] = [
   {
     name: "the member's own tenant against their organization, a member's doors",
     scopes: new Set(['member']),
-    worldIn: ownAgainstOrganization((_developer, teammate) => inTheirTenant(teammate)),
+    worldIn: ownAgainstOrganization((_developer, teammate) => teammate),
     title: ownAgainstOrganizationTitle,
   },
   {
@@ -685,8 +661,8 @@ const CROSSINGS: readonly Crossing[] = [
     worldIn: (world) => ({
       app: world.app,
       tenants: {
-        developer: inTheirTenant(world.tenants.developer),
-        teammate: inTheirTenant(world.tenants.teammate),
+        developer: world.tenants.developer,
+        teammate: world.tenants.teammate,
         stranger: inTheirOwnTenant(world.tenants.developer),
         alone: world.tenants.alone,
       },
@@ -699,9 +675,15 @@ const CROSSINGS: readonly Crossing[] = [
 // The kinds of case that cross a person's two tenants: a door taking ids, or answering the caller's.
 const CROSSED_KINDS: ReadonlySet<DoorCase['kind']> = new Set(['ids', 'own']);
 
-// A door's path with every parameter given an id no row has.
+// A door's path with every parameter but its tenant given an id no row has: the tenant is the
+// caller's to write.
 const pathWithoutIds = (door: DoorName): string =>
-  (door.split(' ')[1] ?? '').replace(/:[A-Za-z]+/g, 'no-such-id');
+  (door.split(' ')[1] ?? '')
+    .split('/')
+    .map((part) =>
+      part.startsWith(':') && part !== `:${TENANT_ROUTE_PARAM}` ? 'no-such-id' : part,
+    )
+    .join('/');
 
 // What every call of a list answered, by its status and its code; and that none changed a row.
 const answersOf = async (
@@ -719,9 +701,9 @@ const answersOf = async (
   return answers;
 };
 
-// A twin called in a tenant not the caller's — the member's organization or own tenant, the person
-// alone's, by the stranger of another organization; the member's two, by the person alone — or in no
-// tenant at all: TENANT_NOT_FOUND, the same for each, and nothing changes.
+// A route of the work called in a tenant not the caller's — the member's organization or own tenant,
+// the person alone's, by the stranger of another organization; the member's two, by the person alone
+// — or in a tenant that does not exist: TENANT_NOT_FOUND, the same for each, and nothing changes.
 const proveOthersTenantRefused = async (world: World, door: KnownDoor): Promise<void> => {
   const { developer, stranger, alone } = world.tenants;
   const strangerIn = [developer.tenantId, developer.own.tenantId, alone.tenantId, 'no-such-tenant'];
@@ -765,11 +747,14 @@ const describeOnItsOwn = (
   });
 };
 
-// Tries every door of a family, each with its cases — one, or one per way an
-// id reaches it (a path, a query's filter): a door of the family with no case, or a case with no
-// door, fails.
+// Tries every door of a family, each with its cases — one, or one per way an id reaches it (a path,
+// a query's filter), every person calling it in the tenant they act in: a door of the family with no
+// case, or a case with no door, fails. A route of the work is also refused in a tenant not the
+// caller's, an organization's in a person's own tenant; and each case of the work is tried again
+// across the member's own tenant and their organization, both ways.
 export const proveDoors = (family: DoorFamily, cases: readonly DoorCase[]): void => {
   const doors: KnownDoor[] = DOORS.filter((door) => door.family === family);
+  const ofTheWork = doors.filter(({ door: name }) => isTenantDoor(name));
   let world: World;
 
   beforeAll(async () => {
@@ -800,72 +785,52 @@ export const proveDoors = (family: DoorFamily, cases: readonly DoorCase[]): void
         );
       }
     }
+    for (const door of ofTheWork) {
+      test(
+        `Given a tenant not the caller's in the URL, when ${door.door} is called, then it is not found, TENANT_NOT_FOUND, as in a tenant that does not exist, and nothing changes`,
+        async () => {
+          await proveOthersTenantRefused(world, door);
+        },
+        DOOR_PROOF_TIMEOUT_MS,
+      );
+    }
+    for (const door of ofTheWork.filter(({ scope }) => scope === 'organization')) {
+      test(
+        `Given a person's own tenant in the URL, when ${door.door} is called, then it is refused, NOT_AN_ORGANIZATION, and nothing changes`,
+        async () => {
+          await proveNotAnOrganization(world, door);
+        },
+        DOOR_PROOF_TIMEOUT_MS,
+      );
+    }
   });
 
-  // The twins in a tenant: each case of a door again, every person calling its twin in
-  // the tenant they act in; every twin refused in a tenant not the caller's, and an organization's in
-  // a person's own; and each case of the work again across the member's own tenant and their
-  // organization, both ways.
-  const twins = doors.filter(({ door: name }) => hasTenantTwin(name));
-  // A family whose doors have no twin (the Runner's, the agents', the loops, the platform) has none to try.
-  if (twins.length > 0) {
-    const twinCases = cases.flatMap((doorCase) =>
-      twins
-        .filter(({ door: name }) => name === doorCase.door)
-        .map((door) => ({ doorCase, door, twin: tenantTwinOf(door.door) })),
-    );
-    describeOnItsOwn(`The doors of ${family} in the caller's tenant`, inTheirTenants, (worldOf) => {
-      for (const { doorCase, door, twin } of twinCases) {
-        test(
-          titles[doorCase.kind]({ door: twin, family, scope: door.scope }),
-          async () => {
-            await doorCase.prove(worldOf(), door);
-          },
-          DOOR_PROOF_TIMEOUT_MS,
-        );
-      }
-      for (const door of twins) {
-        test(
-          `Given a tenant not the caller's in the URL, when ${tenantTwinOf(door.door)} is called, then it is not found, TENANT_NOT_FOUND, as in no tenant at all, and nothing changes`,
-          async () => {
-            await proveOthersTenantRefused(worldOf(), door);
-          },
-          DOOR_PROOF_TIMEOUT_MS,
-        );
-      }
-      for (const door of twins.filter(({ scope }) => scope === 'organization')) {
-        test(
-          `Given a person's own tenant in the URL, when ${tenantTwinOf(door.door)} is called, then it is refused, NOT_AN_ORGANIZATION, and nothing changes`,
-          async () => {
-            await proveNotAnOrganization(worldOf(), door);
-          },
-          DOOR_PROOF_TIMEOUT_MS,
-        );
-      }
-    });
-
-    const crossedCases = twinCases.filter(
-      ({ doorCase }) => CROSSED_KINDS.has(doorCase.kind) && doorCase.acrossTenants !== false,
-    );
-    for (const crossing of CROSSINGS) {
-      const ofCrossing = crossedCases.filter(({ door }) => crossing.scopes.has(door.scope));
-      if (ofCrossing.length > 0) {
-        describeOnItsOwn(
-          `The doors of ${family}, ${crossing.name}`,
-          crossing.worldIn,
-          (worldOf) => {
-            for (const { doorCase, door, twin } of ofCrossing) {
-              test(
-                crossing.title(twin),
-                async () => {
-                  await doorCase.prove(worldOf(), door);
-                },
-                DOOR_PROOF_TIMEOUT_MS,
-              );
-            }
-          },
-        );
-      }
+  // A family whose doors are outside a tenant (the Runner's, the agents', the loops, the platform)
+  // has nothing to cross.
+  const crossedCases = cases.flatMap((doorCase) =>
+    ofTheWork
+      .filter(
+        ({ door: name }) =>
+          name === doorCase.door &&
+          CROSSED_KINDS.has(doorCase.kind) &&
+          doorCase.acrossTenants !== false,
+      )
+      .map((door) => ({ doorCase, door })),
+  );
+  for (const crossing of CROSSINGS) {
+    const ofCrossing = crossedCases.filter(({ door }) => crossing.scopes.has(door.scope));
+    if (ofCrossing.length > 0) {
+      describeOnItsOwn(`The doors of ${family}, ${crossing.name}`, crossing.worldIn, (worldOf) => {
+        for (const { doorCase, door } of ofCrossing) {
+          test(
+            crossing.title(door.door),
+            async () => {
+              await doorCase.prove(worldOf(), door);
+            },
+            DOOR_PROOF_TIMEOUT_MS,
+          );
+        }
+      });
     }
   }
 };

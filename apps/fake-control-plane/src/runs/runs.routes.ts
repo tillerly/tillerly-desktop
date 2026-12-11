@@ -20,30 +20,32 @@ export class RunsRoutes implements RouteGroup {
   routes(): readonly FakeRoute[] {
     return [
       this.define.answered(
-        'GET /api/runs',
+        'GET /api/tenants/:tenantId/runs',
         { caller: 'person', query: listRunsQuerySchema },
         (call) => this.pages.page(call.person(), call.query),
       ),
-      this.define.answered('GET /api/runs/costs', { caller: 'person' }, (call) =>
+      this.define.answered('GET /api/tenants/:tenantId/runs/costs', { caller: 'person' }, (call) =>
         this.pages.costs(call.person()),
       ),
-      this.define.answered('GET /api/runs/:id', { caller: 'person' }, (call) =>
+      this.define.answered('GET /api/tenants/:tenantId/runs/:id', { caller: 'person' }, (call) =>
         this.pages.detail(call.person(), call.param(RUN_PARAM)),
       ),
       this.define.answered(
-        'GET /api/runs/:id/logs',
+        'GET /api/tenants/:tenantId/runs/:id/logs',
         { caller: 'person', query: logsQuerySchema },
         (call) => this.pages.logs(call.person(), call.param(RUN_PARAM), call.query),
       ),
-      this.define.empty('POST /api/runs/:id/cancel', { caller: 'person' }, (call) =>
-        this.pages.cancel(call.person(), call.param(RUN_PARAM)),
+      this.define.empty(
+        'POST /api/tenants/:tenantId/runs/:id/cancel',
+        { caller: 'person' },
+        (call) => this.pages.cancel(call.person(), call.param(RUN_PARAM)),
       ),
       this.define.answered(
-        'GET /api/triages',
+        'GET /api/tenants/:tenantId/triages',
         { caller: 'person', query: listTriagesQuerySchema },
         (call) => this.pages.triages(call.person(), call.query),
       ),
-      this.define.empty('DELETE /api/triages/:id', { caller: 'person' }, (call) =>
+      this.define.empty('DELETE /api/tenants/:tenantId/triages/:id', { caller: 'person' }, (call) =>
         this.pages.removeTriage(call.person(), call.param(RUN_PARAM)),
       ),
     ];

@@ -2,7 +2,6 @@ import type { z } from 'zod';
 import type {
   apiArgumentsSchema,
   apiCommandSchema,
-  apiServiceArgumentsSchema,
   apiServiceReportSchema,
   apiStartStateSchema,
   appliedMigrationsSchema,
@@ -14,7 +13,6 @@ import type {
 
 export type ApiCommand = z.infer<typeof apiCommandSchema>;
 export type ApiArguments = z.infer<typeof apiArgumentsSchema>;
-export type ApiServiceArguments = z.infer<typeof apiServiceArgumentsSchema>;
 export type ApiStartState = z.infer<typeof apiStartStateSchema>;
 export type StartFailureKind = z.infer<typeof startFailureKindSchema>;
 export type StartFailure = z.infer<typeof startFailureSchema>;

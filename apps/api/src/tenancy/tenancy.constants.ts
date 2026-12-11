@@ -1,5 +1,5 @@
-// The development seed's fixed ids (D33): the migrations that give the seed's person's existing
-// rows an owner use the same ones.
+// The development seed's fixed ids (D33): every start asks for the rows by these ids and creates only
+// those missing, so that the seed is written once and found again by each start after it.
 export const DEVELOPMENT_SEED = {
   organizationId: 'organization-development',
   organizationName: 'Development',

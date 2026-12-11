@@ -33,7 +33,7 @@ type TeamAnswer = z.infer<typeof teamSchema>;
 
 // Where an invitation puts its person, as its body says: the organization alone, or its admin's team
 // too.
-type Placement = Pick<DoorBodyOf<'POST /api/invitations'>, 'teamId' | 'teamRole'>;
+type Placement = Pick<DoorBodyOf<'POST /api/tenants/:tenantId/invitations'>, 'teamId' | 'teamRole'>;
 
 const INTO: Record<'organization' | 'team', (admin: Person) => Placement> = {
   organization: () => ({}),
@@ -49,11 +49,16 @@ const invitationOf = async (
   into: Into = 'organization',
 ): Promise<Invited> => {
   const admin = tenants[party];
-  return admin.caller.read(invitedSchema, 'POST /api/invitations', '/api/invitations', {
-    email: emailOf(party),
-    organizationRole: 'member',
-    ...INTO[into](admin),
-  });
+  return admin.caller.read(
+    invitedSchema,
+    'POST /api/tenants/:tenantId/invitations',
+    '/api/tenants/:tenantId/invitations',
+    {
+      email: emailOf(party),
+      organizationRole: 'member',
+      ...INTO[into](admin),
+    },
+  );
 };
 
 // A new member of the party's organization, as a person with no account joins from the link of their
@@ -86,7 +91,12 @@ const membersOf = async (world: World, into: Into = 'organization') => ({
 
 // A new team of the party's organization.
 const teamOf = async ({ tenants }: World, party: 'developer' | 'stranger'): Promise<TeamAnswer> =>
-  tenants[party].caller.read(teamSchema, 'POST /api/teams', '/api/teams', { name: unique('Team') });
+  tenants[party].caller.read(
+    teamSchema,
+    'POST /api/tenants/:tenantId/teams',
+    '/api/tenants/:tenantId/teams',
+    { name: unique('Team') },
+  );
 
 const teamsOf = async (world: World) => ({
   own: await teamOf(world, 'developer'),
@@ -110,26 +120,26 @@ const idsOf = ({ memberId, tenantId, userId, teamId }: Person): string[] => [
 const renamedToTheStrangersName = (() => {
   let name = '';
   return idDoor({
-    door: 'PATCH /api/teams/:id',
+    door: 'PATCH /api/tenants/:tenantId/teams/:id',
     arrange: async (world) => {
       const teams = await teamsOf(world);
       name = teams.stranger.name;
       return { own: { id: teams.own.id }, stranger: { id: teams.stranger.id } };
     },
-    request: ({ id }) => ({ path: `/api/teams/${id}`, body: { name } }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/teams/${id}`, body: { name } }),
   });
 })();
 
 const createdWithTheStrangersName = (() => {
   let name = '';
   return ownDoor({
-    door: 'POST /api/teams',
+    door: 'POST /api/tenants/:tenantId/teams',
     arrange: async (world) => {
       const team = await teamOf(world, 'stranger');
       name = team.name;
       return { own: [name], others: [team.id] };
     },
-    request: () => ({ path: '/api/teams', body: { name } }),
+    request: () => ({ path: '/api/tenants/:tenantId/teams', body: { name } }),
   });
 })();
 
@@ -138,14 +148,14 @@ const createdWithTheStrangersName = (() => {
 const invitedWhomTheStrangerInvited = (() => {
   let email = '';
   return ownDoor({
-    door: 'POST /api/invitations',
+    door: 'POST /api/tenants/:tenantId/invitations',
     arrange: async (world) => {
       const { invitation } = await invitationOf(world, 'stranger');
       email = invitation.email;
       return { own: [email], others: [invitation.id] };
     },
     request: () => ({
-      path: '/api/invitations',
+      path: '/api/tenants/:tenantId/invitations',
       body: { email, organizationRole: 'member' },
     }),
   });
@@ -179,7 +189,7 @@ proveDoors('people', [
   }),
 
   ownDoor({
-    door: 'GET /api/teams',
+    door: 'GET /api/tenants/:tenantId/teams',
     arrange: async (world) => {
       const teams = await teamsOf(world);
       const { tenants } = world;
@@ -192,26 +202,29 @@ proveDoors('people', [
         ],
       };
     },
-    request: () => ({ path: '/api/teams' }),
+    request: () => ({ path: '/api/tenants/:tenantId/teams' }),
   }),
   ownDoor({
-    door: 'POST /api/teams',
-    request: () => ({ path: '/api/teams', body: { name: unique('Team') } }),
+    door: 'POST /api/tenants/:tenantId/teams',
+    request: () => ({ path: '/api/tenants/:tenantId/teams', body: { name: unique('Team') } }),
   }),
   createdWithTheStrangersName,
   idDoor({
-    door: 'PATCH /api/teams/:id',
+    door: 'PATCH /api/tenants/:tenantId/teams/:id',
     arrange: async (world) => {
       const teams = await teamsOf(world);
       return { own: { id: teams.own.id }, stranger: { id: teams.stranger.id } };
     },
-    request: ({ id }) => ({ path: `/api/teams/${id}`, body: { name: unique('Renamed') } }),
+    request: ({ id }) => ({
+      path: `/api/tenants/:tenantId/teams/${id}`,
+      body: { name: unique('Renamed') },
+    }),
   }),
   renamedToTheStrangersName,
   // Both ids from the path: the stranger's team and member, or the stranger's team with the caller's
   // member, are not found as missing ones are.
   idDoor({
-    door: 'PUT /api/teams/:id/members/:memberId',
+    door: 'PUT /api/tenants/:tenantId/teams/:id/members/:memberId',
     arrange: async (world) => {
       const members = await membersOf(world);
       const { developer, stranger } = world.tenants;
@@ -222,25 +235,25 @@ proveDoors('people', [
       };
     },
     request: ({ id, memberId }) => ({
-      path: `/api/teams/${id}/members/${memberId}`,
+      path: `/api/tenants/:tenantId/teams/${id}/members/${memberId}`,
       body: { role: 'member' },
     }),
   }),
   // The member's id alone, into the caller's own team: the stranger's member is not found as a
   // missing one is.
   idDoor({
-    door: 'PUT /api/teams/:id/members/:memberId',
+    door: 'PUT /api/tenants/:tenantId/teams/:id/members/:memberId',
     arrange: async (world) => {
       const members = await membersOf(world);
       return { own: { memberId: members.own }, stranger: { memberId: members.stranger } };
     },
     request: ({ memberId }, { tenants }) => ({
-      path: `/api/teams/${tenants.developer.teamId}/members/${memberId}`,
+      path: `/api/tenants/:tenantId/teams/${tenants.developer.teamId}/members/${memberId}`,
       body: { role: 'member' },
     }),
   }),
   idDoor({
-    door: 'DELETE /api/teams/:id/members/:memberId',
+    door: 'DELETE /api/tenants/:tenantId/teams/:id/members/:memberId',
     arrange: async (world) => {
       const members = await membersOf(world, 'team');
       const { developer, stranger } = world.tenants;
@@ -250,21 +263,23 @@ proveDoors('people', [
         crossed: [{ id: stranger.teamId, memberId: members.own }],
       };
     },
-    request: ({ id, memberId }) => ({ path: `/api/teams/${id}/members/${memberId}` }),
+    request: ({ id, memberId }) => ({
+      path: `/api/tenants/:tenantId/teams/${id}/members/${memberId}`,
+    }),
   }),
   idDoor({
-    door: 'DELETE /api/teams/:id/members/:memberId',
+    door: 'DELETE /api/tenants/:tenantId/teams/:id/members/:memberId',
     arrange: async (world) => {
       const members = await membersOf(world, 'team');
       return { own: { memberId: members.own }, stranger: { memberId: members.stranger } };
     },
     request: ({ memberId }, { tenants }) => ({
-      path: `/api/teams/${tenants.developer.teamId}/members/${memberId}`,
+      path: `/api/tenants/:tenantId/teams/${tenants.developer.teamId}/members/${memberId}`,
     }),
   }),
 
   ownDoor({
-    door: 'GET /api/members',
+    door: 'GET /api/tenants/:tenantId/members',
     arrange: async (world) => {
       const { tenants } = world;
       const members = await membersOf(world);
@@ -273,10 +288,10 @@ proveDoors('people', [
         others: [members.stranger, tenants.stranger.email],
       };
     },
-    request: () => ({ path: '/api/members' }),
+    request: () => ({ path: '/api/tenants/:tenantId/members' }),
   }),
   ownDoor({
-    door: 'GET /api/members/activity',
+    door: 'GET /api/tenants/:tenantId/members/activity',
     arrange: async (world) => {
       const { tenants } = world;
       const members = await membersOf(world);
@@ -285,90 +300,98 @@ proveDoors('people', [
         others: [members.stranger, tenants.stranger.memberId],
       };
     },
-    request: () => ({ path: '/api/members/activity' }),
+    request: () => ({ path: '/api/tenants/:tenantId/members/activity' }),
   }),
   // The member's own figures name nobody; a team's, or a member's, are of their organization's, another
   // organization's not found.
   ownDoor({
-    door: 'GET /api/outcomes',
+    door: 'GET /api/tenants/:tenantId/outcomes',
     arrange: async () => ({ own: [], others: [] }),
-    request: () => ({ path: `/api/outcomes?scope=member&${OUTCOMES_WEEK}` }),
+    request: () => ({ path: `/api/tenants/:tenantId/outcomes?scope=member&${OUTCOMES_WEEK}` }),
   }),
   // A team's: an organization's alone, so not tried in a person's own tenant.
   idDoor({
-    door: 'GET /api/outcomes',
+    door: 'GET /api/tenants/:tenantId/outcomes',
     arrange: async ({ tenants }) => ({
       own: { team: tenants.developer.teamId },
       stranger: { team: tenants.stranger.teamId },
     }),
-    request: ({ team }) => ({ path: `/api/outcomes?scope=team&id=${team}&${OUTCOMES_WEEK}` }),
+    request: ({ team }) => ({
+      path: `/api/tenants/:tenantId/outcomes?scope=team&id=${team}&${OUTCOMES_WEEK}`,
+    }),
     acrossTenants: false,
   }),
   idDoor({
-    door: 'GET /api/outcomes',
+    door: 'GET /api/tenants/:tenantId/outcomes',
     arrange: async ({ tenants }) => ({
       own: { member: tenants.teammate.memberId },
       stranger: { member: tenants.stranger.memberId },
     }),
     request: ({ member }) => ({
-      path: `/api/outcomes?scope=member&id=${member}&${OUTCOMES_WEEK}`,
+      path: `/api/tenants/:tenantId/outcomes?scope=member&id=${member}&${OUTCOMES_WEEK}`,
     }),
   }),
   idDoor({
-    door: 'PATCH /api/members/:id/role',
+    door: 'PATCH /api/tenants/:tenantId/members/:id/role',
     arrange: async (world) => {
       const members = await membersOf(world);
       return { own: { id: members.own }, stranger: { id: members.stranger } };
     },
-    request: ({ id }) => ({ path: `/api/members/${id}/role`, body: { role: 'admin' } }),
+    request: ({ id }) => ({
+      path: `/api/tenants/:tenantId/members/${id}/role`,
+      body: { role: 'admin' },
+    }),
   }),
   // The stranger is the last admin of their organization: made a member, the write would be refused
   // as the last admin's (D38) if it reached their row.
   idDoor({
-    door: 'PATCH /api/members/:id/role',
+    door: 'PATCH /api/tenants/:tenantId/members/:id/role',
     arrange: async (world) => ({
       own: { id: await memberOf(world, 'developer') },
       stranger: { id: world.tenants.stranger.memberId },
     }),
-    request: ({ id }) => ({ path: `/api/members/${id}/role`, body: { role: 'member' } }),
+    request: ({ id }) => ({
+      path: `/api/tenants/:tenantId/members/${id}/role`,
+      body: { role: 'member' },
+    }),
   }),
   idDoor({
-    door: 'GET /api/members/:id/deactivation',
+    door: 'GET /api/tenants/:tenantId/members/:id/deactivation',
     arrange: async (world) => ({
       own: { id: world.tenants.teammate.memberId },
       stranger: { id: await memberOf(world, 'stranger') },
     }),
-    request: ({ id }) => ({ path: `/api/members/${id}/deactivation` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/members/${id}/deactivation` }),
   }),
   idDoor({
-    door: 'POST /api/members/:id/deactivate',
+    door: 'POST /api/tenants/:tenantId/members/:id/deactivate',
     arrange: async (world) => {
       const members = await membersOf(world, 'team');
       return { own: { id: members.own }, stranger: { id: members.stranger } };
     },
-    request: ({ id }) => ({ path: `/api/members/${id}/deactivate` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/members/${id}/deactivate` }),
   }),
   // The stranger, the last admin of their organization: deactivated, they would be refused as the
   // last admin (D38) if the write reached their row.
   idDoor({
-    door: 'POST /api/members/:id/deactivate',
+    door: 'POST /api/tenants/:tenantId/members/:id/deactivate',
     arrange: async (world) => ({
       own: { id: await memberOf(world, 'developer') },
       stranger: { id: world.tenants.stranger.memberId },
     }),
-    request: ({ id }) => ({ path: `/api/members/${id}/deactivate` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/members/${id}/deactivate` }),
   }),
   idDoor({
-    door: 'POST /api/members/:id/password-link',
+    door: 'POST /api/tenants/:tenantId/members/:id/password-link',
     arrange: async (world) => {
       const members = await membersOf(world);
       return { own: { id: members.own }, stranger: { id: members.stranger } };
     },
-    request: ({ id }) => ({ path: `/api/members/${id}/password-link` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/members/${id}/password-link` }),
   }),
 
   ownDoor({
-    door: 'GET /api/invitations',
+    door: 'GET /api/tenants/:tenantId/invitations',
     arrange: async (world) => {
       const invitations = await invitationsOf(world);
       return {
@@ -376,33 +399,33 @@ proveDoors('people', [
         others: [invitations.stranger.invitation.id, invitations.stranger.invitation.email],
       };
     },
-    request: () => ({ path: '/api/invitations' }),
+    request: () => ({ path: '/api/tenants/:tenantId/invitations' }),
   }),
   invitedWhomTheStrangerInvited,
   // A member of the stranger's organization is no member of the caller's: invited, not refused as one.
   ownDoor({
-    door: 'POST /api/invitations',
+    door: 'POST /api/tenants/:tenantId/invitations',
     arrange: ({ tenants }) => Promise.resolve({ own: [tenants.stranger.email], others: [] }),
     request: ({ tenants }) => ({
-      path: '/api/invitations',
+      path: '/api/tenants/:tenantId/invitations',
       body: { email: tenants.stranger.email, organizationRole: 'member' },
     }),
   }),
   // The team named in the body: the stranger's is not found as a missing one is.
   idDoor({
-    door: 'POST /api/invitations',
+    door: 'POST /api/tenants/:tenantId/invitations',
     arrange: ({ tenants }) =>
       Promise.resolve({
         own: { teamId: tenants.developer.teamId },
         stranger: { teamId: tenants.stranger.teamId },
       }),
     request: ({ teamId }) => ({
-      path: '/api/invitations',
+      path: '/api/tenants/:tenantId/invitations',
       body: { email: emailOf('developer'), organizationRole: 'member', teamId, teamRole: 'member' },
     }),
   }),
   idDoor({
-    door: 'GET /api/invitations/:id/link',
+    door: 'GET /api/tenants/:tenantId/invitations/:id/link',
     arrange: async (world) => {
       const invitations = await invitationsOf(world);
       return {
@@ -410,10 +433,10 @@ proveDoors('people', [
         stranger: { id: invitations.stranger.invitation.id },
       };
     },
-    request: ({ id }) => ({ path: `/api/invitations/${id}/link` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/invitations/${id}/link` }),
   }),
   idDoor({
-    door: 'DELETE /api/invitations/:id',
+    door: 'DELETE /api/tenants/:tenantId/invitations/:id',
     arrange: async (world) => {
       const invitations = await invitationsOf(world);
       return {
@@ -421,6 +444,6 @@ proveDoors('people', [
         stranger: { id: invitations.stranger.invitation.id },
       };
     },
-    request: ({ id }) => ({ path: `/api/invitations/${id}` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/invitations/${id}` }),
   }),
 ]);

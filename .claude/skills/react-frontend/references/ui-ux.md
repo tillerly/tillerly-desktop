@@ -20,7 +20,7 @@ afternoon. Write it in the reply, before any code:
 | **Primary action** | the verb the page exists for, and where it sits. Every other action is named and placed below it or in a menu. |
 | **What is scanned** | the list or table the eye runs down, its columns in the order of the decision they feed, and what a row lets the member do |
 | **First screen** | what is visible without scrolling on a laptop, 1280×800 with the sidebar open. The answer to the question must be. |
-| **Patterns** | each region with its pattern from `patterns.md` and its primitive; a primitive not yet in `src/ui/atoms/` is flagged as an addition |
+| **Patterns** | each region with its pattern from `patterns.md` and its primitive; a primitive not yet in `packages/ui/src/atoms/` is flagged as an addition |
 | **States** | the six below, one line each, with the actual English sentence of the empty and the error state: the copy is part of the design |
 | **Live** | what changes while the page is open, at which cadence of `lib/query/cadences.ts`, and how each change shows ("Live data", below) |
 | **Words** | the `CONTEXT.md` terms the page uses; one it lacks is a decision |

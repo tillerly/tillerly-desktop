@@ -74,10 +74,3 @@ export const clearedFilters = (params: URLSearchParams): URLSearchParams => {
   Object.values(FILTER_PARAM).forEach((name) => next.delete(name));
   return next;
 };
-
-// Whether any filter or the search narrows the list.
-export const isFiltered = (filters: StartFilters): boolean =>
-  filters.search.trim() !== '' ||
-  filters.codeHost !== FILTER_ANY ||
-  filters.sprint !== FILTER_ANY ||
-  filters.hidden.length > 0;

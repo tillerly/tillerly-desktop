@@ -84,9 +84,6 @@ const SIGNATURES = {
 };
 const NOTARIZATIONS = { true: [SAID.notarized], false: [] };
 
-// The platforms the build makes an installer for (Windows deferred).
-export const PLATFORMS = Object.keys(TARGETS);
-
 const allSet = (names, env) => names.every((name) => (env[name] ?? '') !== '');
 
 const anySet = (names, env) => names.some((name) => (env[name] ?? '') !== '');

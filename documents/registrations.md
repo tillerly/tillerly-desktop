@@ -206,6 +206,13 @@ server would.
 
 ## Against the standards
 
+- **A code's rules are held twice.** `PrismaRegistrationRepository` and
+  `PrismaPasswordResetRepository` are alike statement for statement — `deleteSpent`, `save`,
+  `attempt`, `countWithCode`, `consume`, down to the comment on `attempt` — and so are the two
+  services' sequences of a code typed (spent rows deleted, a try counted, the code checked, the row
+  consumed in the transaction): the five tries and the fifteen minutes are a rule of security with two
+  owners, which can drift with no test seeing it. D189 closes it: one table, `one_time_codes`, and one
+  module, `one-time-codes/`, the two flows keeping only their step.
 - `RegistrationsService.send` chooses its way by a ternary over `hasAccount` into a table of ways
   (`RegistrationWay`): a boolean mapped to a key, the table holding the behaviour.
 - The limit of sends lives in memory, as the wrong passwords: a second instance of the API would

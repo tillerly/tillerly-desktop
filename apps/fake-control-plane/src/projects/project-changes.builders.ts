@@ -57,7 +57,7 @@ export class ProjectChangesBuilders {
     };
   }
 
-  // The project with the triage queued on it now (POST /api/projects/:id/triage).
+  // The project with the triage queued on it now (POST /api/tenants/:tenantId/projects/:id/triage).
   withActiveTriage(project: ProjectView, active: ActiveTriageView): ProjectView {
     return {
       id: project.id,

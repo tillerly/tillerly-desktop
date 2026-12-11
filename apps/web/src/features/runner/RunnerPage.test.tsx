@@ -15,7 +15,7 @@ import {
 import { sessionView } from '@/mocks/fixtures/runs';
 import { apiUrl, get, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
-import { renderRoutes } from '@/test/render';
+import { renderRoutes, pageInTenant } from '@/test/render';
 import { TooltipProvider } from '@tillerly/ui/atoms/tooltip';
 import { RUNNER_PATH, RUNNER_WORKTREE_ROUTE } from './paths';
 import { RunnerPage } from './RunnerPage';
@@ -339,7 +339,7 @@ describe('Settings › Runner, with a Runner paired', () => {
     expect(factOf('Version')).toBe('0.1.0');
     const slots = screen.getByRole('region', { name: 'Slots' });
     const resolver = within(slots).getByRole('link', { name: /^Resolver 1/ });
-    expect(resolver.getAttribute('href')).toBe('/runs/run-143');
+    expect(resolver.getAttribute('href')).toBe(pageInTenant('/runs/run-143'));
     expect(resolver.textContent).toContain('PAY-143 · 12m');
     expect(within(slots).getByText('Resolver 2')).toBeTruthy();
     expect(within(slots).getByRole('link', { name: /^Triage/ }).textContent).toContain('queued');
@@ -566,7 +566,9 @@ describe("Settings › Runner, the worktrees of the member's Runner (D84)", () =
 
     const detail = await detailOf(user, 'PAY-123');
 
-    expect(router.state.location.pathname).toBe('/settings/runner/worktrees/0123456789abcdef');
+    expect(router.state.location.pathname).toBe(
+      pageInTenant('/settings/runner/worktrees/0123456789abcdef'),
+    );
     expect(
       within(detail).getByText('/Users/you/projects/checkout.tickets/slot-1/PAY-123'),
     ).toBeTruthy();
@@ -577,7 +579,7 @@ describe("Settings › Runner, the worktrees of the member's Runner (D84)", () =
       within(detail).getByText('Its changes not committed and its 2 commits not pushed are lost.'),
     ).toBeTruthy();
     expect(within(detail).getByRole('link', { name: 'Open the ticket' }).getAttribute('href')).toBe(
-      '/builder/builder-ticket-pay-123',
+      pageInTenant('/builder/builder-ticket-pay-123'),
     );
     await user.click(within(detail).getByRole('button', { name: 'Delete the worktree' }));
     const dialog = await screen.findByRole('alertdialog');
@@ -714,7 +716,7 @@ describe("Settings › Runner, the worktrees of the member's Runner (D84)", () =
 
     const { router } = openPage('/settings/runner/worktrees/1111111111111111');
 
-    await waitFor(() => expect(router.state.location.pathname).toBe(RUNNER_PATH));
+    await waitFor(() => expect(router.state.location.pathname).toBe(pageInTenant(RUNNER_PATH)));
   });
 
   test('Given a Runner online, when Refresh is pressed, then it is asked to list its worktrees again', async () => {

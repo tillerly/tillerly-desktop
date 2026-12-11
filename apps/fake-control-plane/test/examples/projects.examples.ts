@@ -11,12 +11,13 @@ import {
 } from '../../src/prompts/prompts.constants';
 import { ACME_WORKTREES } from '../../src/worktrees/worktrees.constants';
 import { ACME_IDS, ACME_REPOSITORIES, ACME_TENANT } from '../../src/world/world.constants';
+import { ACME_API } from '../support/support.constants';
 import type { RouteExample } from '../support/support.interface';
 
-const STOREFRONT = `/api/projects/${ACME_IDS.storefront}`;
-const JIRA = `/api/connectors/${ACME_JIRA.id}`;
-const HARNESS = `/api/harnesses/${ACME_IDS.harness}`;
-const PROMPT = `/api/prompts/${EXAMPLE_PROMPT.id}`;
+const STOREFRONT = `${ACME_API}/projects/${ACME_IDS.storefront}`;
+const JIRA = `${ACME_API}/connectors/${ACME_JIRA.id}`;
+const HARNESS = `${ACME_API}/harnesses/${ACME_IDS.harness}`;
+const PROMPT = `${ACME_API}/prompts/${EXAMPLE_PROMPT.id}`;
 const STOREFRONT_CLONE = `${EXAMPLE_REPOS_ROOT}/storefront`;
 const OK = 200;
 const CREATED = 201;
@@ -29,13 +30,6 @@ const AT = '2026-12-01T10:00:00.000Z';
 // Every route of the projects' pages, the person's machine and the Runner's reports behind them, in an
 // order a fresh world takes them in: reads, writes, the Runner's reports, deletions last.
 export const PROJECTS_EXAMPLES: RouteExample[] = [
-  { door: 'GET /api/settings', path: '/api/settings', status: OK },
-  {
-    door: 'PATCH /api/settings',
-    path: '/api/settings',
-    body: { reposRoot: EXAMPLE_REPOS_ROOT },
-    status: OK,
-  },
   {
     door: 'GET /api/tenants/:tenantId/workspace',
     path: `/api/tenants/${ACME_TENANT.id}/workspace`,
@@ -47,29 +41,42 @@ export const PROJECTS_EXAMPLES: RouteExample[] = [
     body: { reposRoot: EXAMPLE_REPOS_ROOT },
     status: OK,
   },
-  { door: 'GET /api/projects', path: '/api/projects', status: OK },
-  { door: 'GET /api/projects/scan', path: '/api/projects/scan', status: OK },
-  { door: 'POST /api/projects/scan', path: '/api/projects/scan', body: {}, status: ASKED },
-  { door: 'GET /api/projects/import', path: '/api/projects/import?query=acme', status: OK },
+  { door: 'GET /api/tenants/:tenantId/projects', path: `${ACME_API}/projects`, status: OK },
   {
-    door: 'POST /api/projects/import',
-    path: '/api/projects/import',
+    door: 'GET /api/tenants/:tenantId/projects/scan',
+    path: `${ACME_API}/projects/scan`,
+    status: OK,
+  },
+  {
+    door: 'POST /api/tenants/:tenantId/projects/scan',
+    path: `${ACME_API}/projects/scan`,
+    body: {},
+    status: ASKED,
+  },
+  {
+    door: 'GET /api/tenants/:tenantId/projects/import',
+    path: `${ACME_API}/projects/import?query=acme`,
+    status: OK,
+  },
+  {
+    door: 'POST /api/tenants/:tenantId/projects/import',
+    path: `${ACME_API}/projects/import`,
     body: { codeHost: ACME_CODE_HOST.key, repositories: ['acme/payments-api'] },
     status: CREATED,
   },
   {
-    door: 'PUT /api/projects/source',
-    path: '/api/projects/source',
+    door: 'PUT /api/tenants/:tenantId/projects/source',
+    path: `${ACME_API}/projects/source`,
     body: { source: 'folder' },
     status: OK,
   },
   {
-    door: 'GET /api/projects/:id/branches',
+    door: 'GET /api/tenants/:tenantId/projects/:id/branches',
     path: `${STOREFRONT}/branches?query=main`,
     status: OK,
   },
   {
-    door: 'PATCH /api/projects/:id',
+    door: 'PATCH /api/tenants/:tenantId/projects/:id',
     path: STOREFRONT,
     body: {
       enabled: true,
@@ -80,15 +87,15 @@ export const PROJECTS_EXAMPLES: RouteExample[] = [
     status: OK,
   },
   {
-    door: 'POST /api/projects/:id/triage',
+    door: 'POST /api/tenants/:tenantId/projects/:id/triage',
     path: `${STOREFRONT}/triage`,
     body: {},
     status: CREATED,
   },
-  { door: 'GET /api/connectors', path: '/api/connectors', status: OK },
+  { door: 'GET /api/tenants/:tenantId/connectors', path: `${ACME_API}/connectors`, status: OK },
   {
-    door: 'POST /api/connectors',
-    path: '/api/connectors',
+    door: 'POST /api/tenants/:tenantId/connectors',
+    path: `${ACME_API}/connectors`,
     body: {
       key: 'acme-docs',
       name: 'Acme docs',
@@ -97,136 +104,174 @@ export const PROJECTS_EXAMPLES: RouteExample[] = [
     },
     status: CREATED,
   },
-  { door: 'PATCH /api/connectors/:id', path: JIRA, body: { name: 'Acme Jira' }, status: OK },
-  { door: 'POST /api/connectors/:id/check', path: `${JIRA}/check`, body: {}, status: CREATED },
   {
-    door: 'PUT /api/connectors/:id/credential',
+    door: 'PATCH /api/tenants/:tenantId/connectors/:id',
+    path: JIRA,
+    body: { name: 'Acme Jira' },
+    status: OK,
+  },
+  {
+    door: 'POST /api/tenants/:tenantId/connectors/:id/check',
+    path: `${JIRA}/check`,
+    body: {},
+    status: CREATED,
+  },
+  {
+    door: 'PUT /api/tenants/:tenantId/connectors/:id/credential',
     path: `${JIRA}/credential`,
     body: { label: 'New Jira token', token: 'an-example-token-9f3c' },
     status: OK,
   },
   {
-    door: 'PATCH /api/connectors/:id/credential',
+    door: 'PATCH /api/tenants/:tenantId/connectors/:id/credential',
     path: `${JIRA}/credential`,
     body: { label: 'Renamed Jira token' },
     status: OK,
   },
-  { door: 'GET /api/harnesses', path: '/api/harnesses', status: OK },
-  { door: 'POST /api/harnesses/:id/select', path: `${HARNESS}/select`, body: {}, status: CREATED },
+  { door: 'GET /api/tenants/:tenantId/harnesses', path: `${ACME_API}/harnesses`, status: OK },
   {
-    door: 'PATCH /api/harnesses/:id/configuration',
+    door: 'POST /api/tenants/:tenantId/harnesses/:id/select',
+    path: `${HARNESS}/select`,
+    body: {},
+    status: CREATED,
+  },
+  {
+    door: 'PATCH /api/tenants/:tenantId/harnesses/:id/configuration',
     path: `${HARNESS}/configuration`,
     body: { binaryPath: EXAMPLE_CLI_PATH, authMode: 'account' },
     status: OK,
   },
-  { door: 'POST /api/harnesses/:id/check', path: `${HARNESS}/check`, body: {}, status: ASKED },
-  { door: 'GET /api/harnesses/:id/usage', path: `${HARNESS}/usage`, status: OK },
   {
-    door: 'POST /api/harnesses/:id/usage/refresh',
+    door: 'POST /api/tenants/:tenantId/harnesses/:id/check',
+    path: `${HARNESS}/check`,
+    body: {},
+    status: ASKED,
+  },
+  { door: 'GET /api/tenants/:tenantId/harnesses/:id/usage', path: `${HARNESS}/usage`, status: OK },
+  {
+    door: 'POST /api/tenants/:tenantId/harnesses/:id/usage/refresh',
     path: `${HARNESS}/usage/refresh`,
     body: {},
     status: ASKED,
   },
   {
-    door: 'PUT /api/harnesses/:id/credential',
+    door: 'PUT /api/tenants/:tenantId/harnesses/:id/credential',
     path: `${HARNESS}/credential`,
     body: { label: 'Acme API key', apiKey: 'an-example-key-4b2e' },
     status: OK,
   },
   {
-    door: 'DELETE /api/harnesses/:id/credential',
+    door: 'DELETE /api/tenants/:tenantId/harnesses/:id/credential',
     path: `${HARNESS}/credential`,
     status: OK,
   },
   {
-    door: 'PATCH /api/models/:id',
-    path: '/api/models/model-claude-opus-5-5',
+    door: 'PATCH /api/tenants/:tenantId/models/:id',
+    path: `${ACME_API}/models/model-claude-opus-5-5`,
     body: { enabled: false },
     status: OK,
   },
-  { door: 'GET /api/policies', path: '/api/policies', status: OK },
+  { door: 'GET /api/tenants/:tenantId/policies', path: `${ACME_API}/policies`, status: OK },
   {
-    door: 'POST /api/policies/rules',
-    path: '/api/policies/rules',
+    door: 'POST /api/tenants/:tenantId/policies/rules',
+    path: `${ACME_API}/policies/rules`,
     body: { kind: 'command', command: 'npm run lint', agents: ['resolver'] },
     status: CREATED,
   },
   {
-    door: 'POST /api/policies/command-secrets',
-    path: '/api/policies/command-secrets',
+    door: 'POST /api/tenants/:tenantId/policies/command-secrets',
+    path: `${ACME_API}/policies/command-secrets`,
     body: { variable: 'ACME_TOKEN', command: 'op read op://acme/api/token', agents: ['resolver'] },
     status: CREATED,
   },
   {
-    door: 'GET /api/policies/connectors/:id/tools',
-    path: `/api/policies/connectors/${ACME_JIRA.id}/tools`,
+    door: 'GET /api/tenants/:tenantId/policies/connectors/:id/tools',
+    path: `${ACME_API}/policies/connectors/${ACME_JIRA.id}/tools`,
     status: OK,
   },
   {
-    door: 'GET /api/policies/refusals',
-    path: '/api/policies/refusals?agent=resolver',
+    door: 'GET /api/tenants/:tenantId/policies/refusals',
+    path: `${ACME_API}/policies/refusals?agent=resolver`,
     status: OK,
   },
-  { door: 'GET /api/prompts', path: '/api/prompts', status: OK },
+  { door: 'GET /api/tenants/:tenantId/prompts', path: `${ACME_API}/prompts`, status: OK },
   {
-    door: 'POST /api/prompts',
-    path: '/api/prompts',
+    door: 'POST /api/tenants/:tenantId/prompts',
+    path: `${ACME_API}/prompts`,
     body: { actorType: 'planner', name: 'Short plans', from: { kind: 'default' } },
     status: CREATED,
   },
-  { door: 'GET /api/prompts/:id', path: PROMPT, status: OK },
-  { door: 'PATCH /api/prompts/:id', path: PROMPT, body: { name: 'Careful one' }, status: OK },
+  { door: 'GET /api/tenants/:tenantId/prompts/:id', path: PROMPT, status: OK },
   {
-    door: 'PUT /api/prompts/:id/draft',
+    door: 'PATCH /api/tenants/:tenantId/prompts/:id',
+    path: PROMPT,
+    body: { name: 'Careful one' },
+    status: OK,
+  },
+  {
+    door: 'PUT /api/tenants/:tenantId/prompts/:id/draft',
     path: `${PROMPT}/draft`,
     body: { text: 'Read the ticket twice.', expectedUpdatedAt: AT },
     status: OK,
   },
   {
-    door: 'POST /api/prompts/:id/versions',
+    door: 'POST /api/tenants/:tenantId/prompts/:id/versions',
     path: `${PROMPT}/versions`,
     body: { description: 'Shorter' },
     status: CREATED,
   },
-  { door: 'GET /api/prompts/:id/versions/:number', path: `${PROMPT}/versions/1`, status: OK },
   {
-    door: 'POST /api/prompts/:id/versions/:number/restore',
+    door: 'GET /api/tenants/:tenantId/prompts/:id/versions/:number',
+    path: `${PROMPT}/versions/1`,
+    status: OK,
+  },
+  {
+    door: 'POST /api/tenants/:tenantId/prompts/:id/versions/:number/restore',
     path: `${PROMPT}/versions/1/restore`,
     body: {},
     status: CREATED,
   },
   {
-    door: 'PUT /api/prompts/active/:actorType',
-    path: '/api/prompts/active/resolver',
+    door: 'PUT /api/tenants/:tenantId/prompts/active/:actorType',
+    path: `${ACME_API}/prompts/active/resolver`,
     body: { versionId: EXAMPLE_PROMPT.versionId },
     status: NONE,
   },
   {
-    door: 'GET /api/prompt-revisions/:hash',
-    path: `/api/prompt-revisions/${createHash('sha256').update(EXAMPLE_DEFAULTS.resolver.instructions).digest('hex')}`,
+    door: 'GET /api/tenants/:tenantId/prompt-revisions/:hash',
+    path: `${ACME_API}/prompt-revisions/${createHash('sha256').update(EXAMPLE_DEFAULTS.resolver.instructions).digest('hex')}`,
     status: OK,
   },
-  { door: 'GET /api/prompt-blocks', path: '/api/prompt-blocks?actor=resolver', status: OK },
   {
-    door: 'POST /api/prompt-blocks',
-    path: '/api/prompt-blocks',
+    door: 'GET /api/tenants/:tenantId/prompt-blocks',
+    path: `${ACME_API}/prompt-blocks?actor=resolver`,
+    status: OK,
+  },
+  {
+    door: 'POST /api/tenants/:tenantId/prompt-blocks',
+    path: `${ACME_API}/prompt-blocks`,
     body: { name: 'Logs first', actors: ['triage'], text: 'Read the logs before the code.' },
     status: CREATED,
   },
   {
-    door: 'POST /api/prompt-blocks/:id/duplicate',
-    path: `/api/prompt-blocks/${BUILTIN_BLOCKS[0]?.id ?? ''}/duplicate`,
+    door: 'POST /api/tenants/:tenantId/prompt-blocks/:id/duplicate',
+    path: `${ACME_API}/prompt-blocks/${BUILTIN_BLOCKS[0]?.id ?? ''}/duplicate`,
     body: { origin: 'builtin' },
     status: CREATED,
   },
   {
-    door: 'PATCH /api/prompt-blocks/:id',
-    path: `/api/prompt-blocks/${ACME_BLOCK.id}`,
+    door: 'PATCH /api/tenants/:tenantId/prompt-blocks/:id',
+    path: `${ACME_API}/prompt-blocks/${ACME_BLOCK.id}`,
     body: { name: 'Acme style guide', description: null },
     status: OK,
   },
-  { door: 'GET /api/worktrees', path: '/api/worktrees', status: OK },
-  { door: 'POST /api/worktrees/refresh', path: '/api/worktrees/refresh', body: {}, status: ASKED },
+  { door: 'GET /api/tenants/:tenantId/worktrees', path: `${ACME_API}/worktrees`, status: OK },
+  {
+    door: 'POST /api/tenants/:tenantId/worktrees/refresh',
+    path: `${ACME_API}/worktrees/refresh`,
+    body: {},
+    status: ASKED,
+  },
   {
     door: 'GET /api/runner/configuration',
     path: '/api/runner/configuration',
@@ -320,35 +365,39 @@ export const PROJECTS_EXAMPLES: RouteExample[] = [
     status: NONE,
   },
   {
-    door: 'DELETE /api/worktrees/:id',
-    path: `/api/worktrees/${ACME_WORKTREES[0]?.id ?? ''}`,
+    door: 'DELETE /api/tenants/:tenantId/worktrees/:id',
+    path: `${ACME_API}/worktrees/${ACME_WORKTREES[0]?.id ?? ''}`,
     status: ASKED,
   },
   {
-    door: 'DELETE /api/prompts/active/:actorType',
-    path: '/api/prompts/active/resolver',
+    door: 'DELETE /api/tenants/:tenantId/prompts/active/:actorType',
+    path: `${ACME_API}/prompts/active/resolver`,
     status: NONE,
   },
-  { door: 'DELETE /api/prompts/:id', path: PROMPT, status: NONE },
+  { door: 'DELETE /api/tenants/:tenantId/prompts/:id', path: PROMPT, status: NONE },
   {
-    door: 'DELETE /api/prompt-blocks/:id',
-    path: `/api/prompt-blocks/${ACME_BLOCK.id}`,
-    status: NONE,
-  },
-  {
-    door: 'DELETE /api/policies/rules/:id',
-    path: `/api/policies/rules/${EXAMPLE_RULE.id}`,
+    door: 'DELETE /api/tenants/:tenantId/prompt-blocks/:id',
+    path: `${ACME_API}/prompt-blocks/${ACME_BLOCK.id}`,
     status: NONE,
   },
   {
-    door: 'DELETE /api/policies/command-secrets/:id',
-    path: `/api/policies/command-secrets/${EXAMPLE_COMMAND_SECRET.id}`,
+    door: 'DELETE /api/tenants/:tenantId/policies/rules/:id',
+    path: `${ACME_API}/policies/rules/${EXAMPLE_RULE.id}`,
     status: NONE,
   },
-  { door: 'DELETE /api/connectors/:id/credential', path: `${JIRA}/credential`, status: OK },
   {
-    door: 'DELETE /api/connectors/:id',
-    path: `/api/connectors/${ACME_CODE_HOST.id}`,
+    door: 'DELETE /api/tenants/:tenantId/policies/command-secrets/:id',
+    path: `${ACME_API}/policies/command-secrets/${EXAMPLE_COMMAND_SECRET.id}`,
+    status: NONE,
+  },
+  {
+    door: 'DELETE /api/tenants/:tenantId/connectors/:id/credential',
+    path: `${JIRA}/credential`,
+    status: OK,
+  },
+  {
+    door: 'DELETE /api/tenants/:tenantId/connectors/:id',
+    path: `${ACME_API}/connectors/${ACME_CODE_HOST.id}`,
     status: NONE,
   },
 ];

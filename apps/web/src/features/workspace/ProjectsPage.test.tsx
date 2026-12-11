@@ -24,7 +24,7 @@ import { SLOW_MS } from '@/lib/query/cadences';
 import { apiUrl, get, refusal } from '@/mocks/handlers';
 import { myRunnerView, runnerView } from '@/mocks/fixtures/runner';
 import { server } from '@/mocks/server';
-import { renderRoutes } from '@/test/render';
+import { renderRoutes, pageInTenant } from '@/test/render';
 import { Toaster } from '@tillerly/ui/atoms/sonner';
 import { TooltipProvider } from '@tillerly/ui/atoms/tooltip';
 import { FirstProjectRedirect } from './components/FirstProjectRedirect';
@@ -138,7 +138,7 @@ const answer = (
   connectors: ConnectorView[] = ROLE_CONNECTORS,
 ) =>
   server.use(
-    get('/settings', SETTINGS),
+    get('/workspace', SETTINGS),
     get('/projects', projects),
     get('/connectors', connectors),
     get<ScanView>('/projects/scan', NO_SCAN),
@@ -208,7 +208,7 @@ describe('ProjectsPage', () => {
 
     const { router } = openPage(PROJECTS_PATH);
 
-    await waitFor(() => expect(router.state.location.pathname).toBe(FIRST));
+    await waitFor(() => expect(router.state.location.pathname).toBe(pageInTenant(FIRST)));
     const checkout = await rowOf('acme-loan-checkout-web');
     expect(checkout.textContent).toBe(
       'acme-loan-checkout-webdevelop · defaultTicketsJira · PAYX · checkoutDocumentationAtlassian · ADRs · Domain modelLogsDatadog',
@@ -235,7 +235,7 @@ describe('ProjectsPage', () => {
 
     const { router } = openPage('/settings/projects/project-gone');
 
-    await waitFor(() => expect(router.state.location.pathname).toBe(FIRST));
+    await waitFor(() => expect(router.state.location.pathname).toBe(pageInTenant(FIRST)));
     expect(await rowOf('acme-loan-checkout-web')).toBeTruthy();
   });
 
@@ -249,7 +249,7 @@ describe('ProjectsPage', () => {
     expect(
       screen.getByText('Put your repositories in the folder above, or choose another one.'),
     ).toBeTruthy();
-    expect(router.state.location.pathname).toBe(PROJECTS_PATH);
+    expect(router.state.location.pathname).toBe(pageInTenant(PROJECTS_PATH));
     await user.click(screen.getByRole('button', { name: 'Details' }));
     expect(
       within(await screen.findByRole('dialog', { name: 'Project' })).getByText('No project yet.'),
@@ -258,7 +258,7 @@ describe('ProjectsPage', () => {
 
   test('Given the API failing, when the page opens, then it says what failed, twice, and shows no folder and no repository', async () => {
     server.use(
-      http.get(apiUrl('/settings'), () => refusal(500, INTERNAL_ERROR)),
+      http.get(apiUrl('/workspace'), () => refusal(500, INTERNAL_ERROR)),
       http.get(apiUrl('/projects'), () => refusal(500, INTERNAL_ERROR)),
     );
 
@@ -448,7 +448,7 @@ describe('ProjectsPage', () => {
       name: 'Discard your changes to acme-loan-checkout-web?',
     });
     await user.click(within(ask).getByRole('button', { name: 'Keep editing' }));
-    expect(router.state.location.pathname).toBe(FIRST);
+    expect(router.state.location.pathname).toBe(pageInTenant(FIRST));
 
     // when
     await user.keyboard('{Escape}');
@@ -460,7 +460,9 @@ describe('ProjectsPage', () => {
 
     // then
     await waitFor(() =>
-      expect(router.state.location.pathname).toBe('/settings/projects/project-worker'),
+      expect(router.state.location.pathname).toBe(
+        pageInTenant('/settings/projects/project-worker'),
+      ),
     );
     detail = await screen.findByRole('dialog', { name: 'Project' });
     expect(within(detail).getByRole('heading', { name: 'acme-worker' })).toBeTruthy();
@@ -608,7 +610,7 @@ describe('ProjectsPage', () => {
     const sent: UpdateWorkspaceBody[] = [];
     answer();
     server.use(
-      http.patch(apiUrl('/settings'), async ({ request }) => {
+      http.patch(apiUrl('/workspace'), async ({ request }) => {
         sent.push((await request.json()) as UpdateWorkspaceBody);
         return HttpResponse.json(SETTINGS);
       }),
@@ -682,7 +684,7 @@ describe('ProjectsPage', () => {
   test('Given a folder that is not one, when the Runner lists it, then why it could not is said under the folder', async () => {
     const user = userEvent.setup();
     answer();
-    server.use(http.patch(apiUrl('/settings'), () => HttpResponse.json(SETTINGS)));
+    server.use(http.patch(apiUrl('/workspace'), () => HttpResponse.json(SETTINGS)));
     scanAnswering(scanAnswered({ result: null, failure: '/Users/you/projets is not a folder' }));
     openPage();
 
@@ -701,7 +703,7 @@ describe('ProjectsPage', () => {
         '/runners/mine',
         myRunnerView(runnerView({ online: false, state: 'offline' })),
       ),
-      http.patch(apiUrl('/settings'), async ({ request }) => {
+      http.patch(apiUrl('/workspace'), async ({ request }) => {
         sent.push((await request.json()) as UpdateWorkspaceBody);
         return HttpResponse.json(SETTINGS);
       }),
@@ -726,7 +728,7 @@ describe('ProjectsPage', () => {
     const asked = vi.fn();
     answer();
     server.use(
-      http.patch(apiUrl('/settings'), async ({ request }) => {
+      http.patch(apiUrl('/workspace'), async ({ request }) => {
         sent.push((await request.json()) as UpdateWorkspaceBody);
         return HttpResponse.json(settingsOf('folder', null));
       }),
@@ -834,7 +836,7 @@ describe("ProjectsPage: where the member's projects come from", () => {
     let settings = SETTINGS;
     answer([]);
     server.use(
-      http.get(apiUrl('/settings'), () => HttpResponse.json(settings)),
+      http.get(apiUrl('/workspace'), () => HttpResponse.json(settings)),
       http.put(apiUrl('/projects/source'), async ({ request }) => {
         sent.push((await request.json()) as ProjectsSourceBody);
         settings = ON_CODE_HOST;
@@ -870,7 +872,7 @@ describe("ProjectsPage: where the member's projects come from", () => {
     const asked = vi.fn();
     answer([]);
     server.use(
-      http.get(apiUrl('/settings'), () => HttpResponse.json(settings)),
+      http.get(apiUrl('/workspace'), () => HttpResponse.json(settings)),
       http.put(apiUrl('/projects/source'), () => {
         settings = SETTINGS;
         return HttpResponse.json(settings);
@@ -902,7 +904,7 @@ describe("ProjectsPage: where the member's projects come from", () => {
     const pages: string[] = [];
     answer([]);
     server.use(
-      get('/settings', ON_CODE_HOST),
+      get('/workspace', ON_CODE_HOST),
       http.get(apiUrl('/projects/import'), ({ request }) => {
         const cursor = new URL(request.url).searchParams.get('cursor') ?? 'first';
         pages.push(cursor);
@@ -952,7 +954,7 @@ describe("ProjectsPage: where the member's projects come from", () => {
     const asked: (string | null)[] = [];
     answer([]);
     server.use(
-      get('/settings', ON_CODE_HOST),
+      get('/workspace', ON_CODE_HOST),
       http.get(apiUrl('/projects/import'), ({ request }) => {
         const codeHost = new URL(request.url).searchParams.get('codeHost');
         asked.push(codeHost);
@@ -993,7 +995,7 @@ describe("ProjectsPage: where the member's projects come from", () => {
     const queries: string[] = [];
     answer([]);
     server.use(
-      get('/settings', ON_CODE_HOST),
+      get('/workspace', ON_CODE_HOST),
       http.get(apiUrl('/projects/import'), ({ request }) => {
         queries.push(new URL(request.url).searchParams.get('query') ?? '');
         return HttpResponse.json(onBitbucket([], null));
@@ -1022,7 +1024,7 @@ describe("ProjectsPage: where the member's projects come from", () => {
     const user = userEvent.setup();
     answer([]);
     server.use(
-      get('/settings', ON_CODE_HOST),
+      get('/workspace', ON_CODE_HOST),
       http.get(apiUrl('/projects/import'), () =>
         refusal(400, {
           code: 'BITBUCKET_REQUEST_FAILED',

@@ -55,8 +55,6 @@ export const projectFormOf = ({
 // read again — a poll, the switch of its row.
 export type ProjectEdits = Partial<ProjectFormValues>;
 
-export const NO_PROJECT_EDITS: ProjectEdits = {};
-
 // An edit can be null (the default branch followed again): only a field never edited is undefined.
 const editOr = <T>(edit: T | undefined, saved: T): T => (edit === undefined ? saved : edit);
 

@@ -9,10 +9,9 @@ import type { TenantStore } from '../world/tenant.store';
 import type { WorkspaceBuilders } from './workspace.builders';
 import type { WorkspaceState } from './workspace.interface';
 
-// The member's own settings (D45): at /api/settings, in their organization while a version reads it,
-// and at /api/tenants/:tenantId/workspace, in the tenant the URL names. The repositories
-// folder is the person's, the same in every tenant of theirs (D179); where the projects come from is
-// the tenant's.
+// The member's own settings (D45), at /api/tenants/:tenantId/workspace, in the tenant the URL
+// names. The repositories folder is the person's, the same in every tenant of theirs (D179); where
+// the projects come from is the tenant's.
 export class WorkspaceRoutes implements RouteGroup {
   constructor(
     private readonly define: RouteDefinitionsUtils,
@@ -23,12 +22,6 @@ export class WorkspaceRoutes implements RouteGroup {
 
   routes(): readonly FakeRoute[] {
     return [
-      this.define.answered('GET /api/settings', { caller: 'person' }, (call) => this.read(call)),
-      this.define.answered(
-        'PATCH /api/settings',
-        { caller: 'person', body: updateWorkspaceBodySchema },
-        (call) => this.update(call),
-      ),
       this.define.answered('GET /api/tenants/:tenantId/workspace', { caller: 'person' }, (call) =>
         this.read(call),
       ),
@@ -40,7 +33,7 @@ export class WorkspaceRoutes implements RouteGroup {
     ];
   }
 
-  private read(call: FakeCall<object, object>): AnswerOf<'GET /api/settings'> {
+  private read(call: FakeCall<object, object>): AnswerOf<'GET /api/tenants/:tenantId/workspace'> {
     return this.builders.ofPerson(
       this.machineOf(call).settings,
       this.store.of(call.person().tenant.id).settings,
@@ -48,7 +41,9 @@ export class WorkspaceRoutes implements RouteGroup {
   }
 
   // The folder given is the person's: written where their machine facts are kept.
-  private update(call: FakeCall<UpdateWorkspaceBody, object>): AnswerOf<'PATCH /api/settings'> {
+  private update(
+    call: FakeCall<UpdateWorkspaceBody, object>,
+  ): AnswerOf<'PATCH /api/tenants/:tenantId/workspace'> {
     const machine = this.machineOf(call);
     machine.settings = this.builders.updated(machine.settings, call.body);
     return this.read(call);

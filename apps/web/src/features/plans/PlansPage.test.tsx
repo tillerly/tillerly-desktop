@@ -7,7 +7,7 @@ import { meView } from '@/mocks/fixtures/members';
 import { planSummary } from '@/mocks/fixtures/plans';
 import { apiUrl, get, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
-import { renderPage } from '@/test/render';
+import { renderPage, pageInTenant } from '@/test/render';
 import { SidebarProvider } from '@tillerly/ui/atoms/sidebar';
 import { PlanList } from './components/PlanList';
 import { PlansPage } from './PlansPage';
@@ -90,18 +90,24 @@ describe('PlansPage (D146)', () => {
 
     const { router } = openPlans();
 
-    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/plans/plan-refunds'));
+    await vi.waitFor(() =>
+      expect(router.state.location.pathname).toBe(pageInTenant('/plans/plan-refunds')),
+    );
   });
 
   test('Given no plan needing the member, when /plans opens, then it goes to the newest; with no plan, to the form of a new one', async () => {
     serve([IMPLEMENTING, DONE]);
     const { router, unmount } = openPlans();
-    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/plans/plan-csv'));
+    await vi.waitFor(() =>
+      expect(router.state.location.pathname).toBe(pageInTenant('/plans/plan-csv')),
+    );
     unmount();
 
     serve([]);
     const empty = openPlans();
-    await vi.waitFor(() => expect(empty.router.state.location.pathname).toBe('/plans/new'));
+    await vi.waitFor(() =>
+      expect(empty.router.state.location.pathname).toBe(pageInTenant('/plans/new')),
+    );
   });
 
   test('Given the plans that cannot be read, when /plans opens, then it says what failed and goes nowhere', async () => {
@@ -110,7 +116,7 @@ describe('PlansPage (D146)', () => {
     const { router } = openPlans();
 
     expect(await screen.findByText('Internal error')).toBeTruthy();
-    expect(router.state.location.pathname).toBe('/plans');
+    expect(router.state.location.pathname).toBe(pageInTenant('/plans'));
   });
 });
 
@@ -150,7 +156,7 @@ describe('PlanList, the plans in the sidebar', () => {
         .getAttribute('aria-current'),
     ).toBe('page');
     expect(within(nav).getByRole('link', { name: 'New plan' }).getAttribute('href')).toBe(
-      '/plans/new',
+      pageInTenant('/plans/new'),
     );
   });
 

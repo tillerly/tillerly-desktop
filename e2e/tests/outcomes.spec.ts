@@ -75,17 +75,18 @@ test.describe('Outcomes over a range of days: the member, their team, the organi
     expect(ofOrganization.breakdown.map((row) => row.subject.id)).toContain(team?.id);
 
     // A team of nobody's in the organization is not found; what the query refuses, refused.
-    const missing = await page.request.get(`/api${lastWeekOf('scope=team&id=no-such-team')}`);
-    expect(missing.status()).toBe(404);
-    expect(await missing.json()).toMatchObject({ code: 'TEAM_NOT_FOUND' });
-    const yearByDay = await page.request.get(
-      `/api/outcomes?scope=member&from=${dayInRome(400)}&to=${dayInRome(0)}&bucket=day&tz=UTC`,
+    expect(await api.refusal(lastWeekOf('scope=team&id=no-such-team'))).toEqual({
+      status: 404,
+      code: 'TEAM_NOT_FOUND',
+    });
+    const yearByDay = await api.refusal(
+      `/outcomes?scope=member&from=${dayInRome(400)}&to=${dayInRome(0)}&bucket=day&tz=UTC`,
     );
-    expect(yearByDay.status()).toBe(400);
-    const nowhere = await page.request.get(
-      `/api/outcomes?scope=member&from=${dayInRome(6)}&to=${dayInRome(0)}&bucket=day&tz=Mars%2FOlympus`,
+    expect(yearByDay.status).toBe(400);
+    const nowhere = await api.refusal(
+      `/outcomes?scope=member&from=${dayInRome(6)}&to=${dayInRome(0)}&bucket=day&tz=Mars%2FOlympus`,
     );
-    expect(nowhere.status()).toBe(400);
+    expect(nowhere.status).toBe(400);
   });
 });
 

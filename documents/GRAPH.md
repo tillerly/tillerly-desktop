@@ -1,6 +1,6 @@
 # The graph
 
-40 nodes, 298 edges. Every arrow means **"you cannot fully understand
+40 nodes, 301 edges. Every arrow means **"you cannot fully understand
 the tail without the head"** — a real dependency, not a topical association.
 
 A **feature** node covers every package: the page, the endpoints behind it, what
@@ -525,8 +525,8 @@ background loop — to the node that owns it.
 | Test button of a connector's detail — POST /api/connectors/:id/check, the probe per connector kind | [connectors](connectors.md) |
 | /settings/harness API key form — CredentialForm and CredentialSummaryView reused for the harness credential | [connectors](connectors.md) |
 | /settings/projects — where the projects come from (the repositories folder, or Import from the code host), the table of the repositories, Configure: connectors by role, ticket filter, the documentation's pages | [workspace](workspace.md) |
-| Save and list repositories — PATCH /api/settings then POST /api/projects/scan; the member's Runner answers POST /api/runner/scan, the page reads GET /api/projects/scan | [workspace](workspace.md) |
-| GET/PATCH /api/settings — the member's repositories folder and the source of their projects, read by the Projects page and the first-start checklist | [workspace](workspace.md) |
+| Save and list repositories — PATCH /api/tenants/:tenantId/workspace then POST /api/projects/scan; the member's Runner answers POST /api/runner/scan, the page reads GET /api/projects/scan | [workspace](workspace.md) |
+| GET/PATCH /api/tenants/:tenantId/workspace — the member's repositories folder and the source of their projects, read by the Projects page and the first-start checklist | [workspace](workspace.md) |
 | /work — the human actions waiting for the human and the tickets of the resolvers | [delivery](delivery.md) |
 | /triage, /triage/:id — the past triages in the sidebar and New triage, the enabled projects with their schedule and their triage now, the triage chosen with its bugs, Start Workflow and Delete | [triage](triage.md) |
 | /settings/teams, /settings/teams/members/:id — the members, by team (`?team=`), and the one chosen beside them: their roles, their teams, what they are doing (GET /api/members/activity); New team, Rename, Add a member; the invitations, Create invitation (its link copied), Copy link, Revoke | [teams](teams.md), the activity [tenancy](tenancy.md#what-the-members-are-doing) |

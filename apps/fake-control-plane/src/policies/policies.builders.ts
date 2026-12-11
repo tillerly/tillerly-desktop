@@ -32,9 +32,9 @@ import {
 } from './policies.constants';
 import type { ExampleAgent, NewRuleContext, PoliciesState } from './policies.interface';
 
-// The views of a member's Policy (D153, D155), every field written: their rules and command secrets,
-// what the code never lets out of the sandbox and gives each agent, a connector's tools, an agent's
-// refusals.
+// The views of a member's Policy (D153, D155), every field written: their rules and command
+// secrets, what the code never lets out of the sandbox and gives each agent, a connector's tools,
+// an agent's refusals.
 export class PoliciesBuilders {
   // The example's Policy by the kind of the tenant: Acme's rule and secret; none in a person's own.
   private readonly examples: Record<TenantKind, () => PoliciesState> = {
@@ -88,7 +88,8 @@ export class PoliciesBuilders {
     }),
   };
 
-  // What an agent's sessions were refused lately: the resolver's one destination, none of the others.
+  // What an agent's sessions were refused lately: the resolver's one destination, none of the
+  // others.
   private readonly refusals: Record<ActorType, () => PolicyRefusalView[]> = {
     resolver: () => [
       {
@@ -114,7 +115,8 @@ export class PoliciesBuilders {
     return this.examples[seed.tenant.kind]();
   }
 
-  // GET /api/policies: the member's rules and secrets, and what the code holds before them.
+  // GET /api/tenants/:tenantId/policies: the member's rules and secrets, and what the code holds
+  // before them.
   view(state: PoliciesState): PolicyView {
     return {
       rules: state.rules,
@@ -141,8 +143,8 @@ export class PoliciesBuilders {
     };
   }
 
-  // GET /api/policies/connectors/:id/tools: the tools its server answers; every tool may be given of
-  // a server a person added, never of a built-in one.
+  // GET /api/tenants/:tenantId/policies/connectors/:id/tools: the tools its server answers; every
+  // tool may be given of a server a person added, never of a built-in one.
   connectorTools(connector: ConnectorView): ConnectorToolsView {
     return {
       connector: this.connectorOf(connector),

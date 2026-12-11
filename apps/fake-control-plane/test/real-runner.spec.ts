@@ -13,6 +13,7 @@ import { startFakeControlPlane } from '../src/fake-control-plane';
 import type { FakeControlPlane } from '../src/fake-control-plane.interface';
 import { ACME_IDS, EXAMPLE_MACHINE, EXAMPLE_PERSON } from '../src/world/world.constants';
 import { FakeClient } from './support/fake-client';
+import { ACME_API } from './support/support.constants';
 import { startRealRunner } from './support/real-runner';
 import type { RealRunner } from './support/support.interface';
 
@@ -87,10 +88,10 @@ describe('a real Runner on the fake control plane', () => {
 
     await eventually(
       async () =>
-        runDetailViewSchema.parse(await read(`/api/runs/${runId}`)).status === 'succeeded',
+        runDetailViewSchema.parse(await read(`${ACME_API}/runs/${runId}`)).status === 'succeeded',
     );
-    const run = runDetailViewSchema.parse(await read(`/api/runs/${runId}`));
-    const logs = runLogViewsSchema.parse(await read(`/api/runs/${runId}/logs`));
+    const run = runDetailViewSchema.parse(await read(`${ACME_API}/runs/${runId}`));
+    const logs = runLogViewsSchema.parse(await read(`${ACME_API}/runs/${runId}/logs`));
     expect([run.summary, run.error, run.startedAt === null]).toEqual(['done', null, false]);
     expect(logs.map((line) => [line.kind, line.message])).toContainEqual(['stderr', 'a warning']);
   });

@@ -43,8 +43,8 @@ const TAILS: Record<Party, string> = { developer: 'QZDV', teammate: 'QZTM', stra
 const harnessOf = async ({ tenants }: World, party: Party): Promise<HarnessAnswer> => {
   const harnesses = await tenants[party].caller.read(
     z.array(harnessSchema),
-    'GET /api/harnesses',
-    '/api/harnesses',
+    'GET /api/tenants/:tenantId/harnesses',
+    '/api/tenants/:tenantId/harnesses',
   );
   return (
     harnesses.find(({ key }) => key === DEFAULT_HARNESS_KEY) ??
@@ -64,10 +64,13 @@ const configure = async (world: World, party: Party): Promise<string[]> => {
   const harness = await harnessOf(world, party);
   const binaryPath = `/opt/${party}-${unique()}/claude`;
   const label = `api-key-of-${party}-${unique()}`;
-  await caller.ok('POST /api/harnesses/:id/select', `/api/harnesses/${harness.id}/select`);
   await caller.ok(
-    'PATCH /api/harnesses/:id/configuration',
-    `/api/harnesses/${harness.id}/configuration`,
+    'POST /api/tenants/:tenantId/harnesses/:id/select',
+    `/api/tenants/:tenantId/harnesses/${harness.id}/select`,
+  );
+  await caller.ok(
+    'PATCH /api/tenants/:tenantId/harnesses/:id/configuration',
+    `/api/tenants/:tenantId/harnesses/${harness.id}/configuration`,
     {
       binaryPath,
       authMode: 'api_key',
@@ -76,13 +79,17 @@ const configure = async (world: World, party: Party): Promise<string[]> => {
   );
   const saved = await caller.read(
     harnessSchema,
-    'PUT /api/harnesses/:id/credential',
-    `/api/harnesses/${harness.id}/credential`,
+    'PUT /api/tenants/:tenantId/harnesses/:id/credential',
+    `/api/tenants/:tenantId/harnesses/${harness.id}/credential`,
     { label, token: `sk-${unique()}-${TAILS[party]}` },
   );
-  await caller.ok('PATCH /api/models/:id', `/api/models/${modelOf(harness).id}`, {
-    enabled: false,
-  });
+  await caller.ok(
+    'PATCH /api/tenants/:tenantId/models/:id',
+    `/api/tenants/:tenantId/models/${modelOf(harness).id}`,
+    {
+      enabled: false,
+    },
+  );
   // The CLI's path is the person's (D179): where the other is the member in their other tenant, it
   // is theirs in both, and tells nothing apart.
   const samePerson = world.tenants[party].userId === world.tenants.developer.userId;
@@ -120,8 +127,8 @@ const withOwnKey = async (world: World): Promise<string[]> => {
   const harness = await harnessOf(world, 'developer');
   const label = `api-key-of-developer-${unique()}`;
   await world.tenants.developer.caller.ok(
-    'PUT /api/harnesses/:id/credential',
-    `/api/harnesses/${harness.id}/credential`,
+    'PUT /api/tenants/:tenantId/harnesses/:id/credential',
+    `/api/tenants/:tenantId/harnesses/${harness.id}/credential`,
     {
       label,
       token: `sk-${unique()}-${TAILS.developer}`,
@@ -142,62 +149,62 @@ const ownLabel = `api-key-of-developer-${unique()}`;
 
 proveDoors('harnesses', [
   ownDoor({
-    door: 'GET /api/harnesses',
+    door: 'GET /api/tenants/:tenantId/harnesses',
     arrange: async (world) => arranged(world, await withOwnKey(world)),
-    request: () => ({ path: '/api/harnesses' }),
+    request: () => ({ path: '/api/tenants/:tenantId/harnesses' }),
   }),
   ownDoorWithIds({
-    door: 'POST /api/harnesses/:id/select',
+    door: 'POST /api/tenants/:tenantId/harnesses/:id/select',
     arrange: (world) => arranged(world),
-    request: (_world, { id }) => ({ path: `/api/harnesses/${id}/select` }),
+    request: (_world, { id }) => ({ path: `/api/tenants/:tenantId/harnesses/${id}/select` }),
   }),
   ownDoorWithIds({
-    door: 'PATCH /api/harnesses/:id/configuration',
+    door: 'PATCH /api/tenants/:tenantId/harnesses/:id/configuration',
     arrange: (world) => arranged(world, [ownBinaryPath]),
     request: (_world, { id, modelId }) => ({
-      path: `/api/harnesses/${id}/configuration`,
+      path: `/api/tenants/:tenantId/harnesses/${id}/configuration`,
       body: { binaryPath: ownBinaryPath, authMode: 'account', defaultModelId: modelId },
     }),
   }),
   ownDoorWithIds({
-    door: 'POST /api/harnesses/:id/check',
+    door: 'POST /api/tenants/:tenantId/harnesses/:id/check',
     arrange: withRunner,
-    request: (_world, { id }) => ({ path: `/api/harnesses/${id}/check` }),
+    request: (_world, { id }) => ({ path: `/api/tenants/:tenantId/harnesses/${id}/check` }),
   }),
   ownDoorWithIds({
-    door: 'GET /api/harnesses/:id/usage',
+    door: 'GET /api/tenants/:tenantId/harnesses/:id/usage',
     arrange: (world) => arranged(world),
-    request: (_world, { id }) => ({ path: `/api/harnesses/${id}/usage` }),
+    request: (_world, { id }) => ({ path: `/api/tenants/:tenantId/harnesses/${id}/usage` }),
   }),
   ownDoorWithIds({
-    door: 'POST /api/harnesses/:id/usage/refresh',
+    door: 'POST /api/tenants/:tenantId/harnesses/:id/usage/refresh',
     arrange: withRunner,
-    request: (_world, { id }) => ({ path: `/api/harnesses/${id}/usage/refresh` }),
+    request: (_world, { id }) => ({ path: `/api/tenants/:tenantId/harnesses/${id}/usage/refresh` }),
   }),
   ownDoorWithIds({
-    door: 'PUT /api/harnesses/:id/credential',
+    door: 'PUT /api/tenants/:tenantId/harnesses/:id/credential',
     arrange: (world) => arranged(world, [ownLabel, `••••${TAILS.developer}`]),
     request: (_world, { id }) => ({
-      path: `/api/harnesses/${id}/credential`,
+      path: `/api/tenants/:tenantId/harnesses/${id}/credential`,
       body: { label: ownLabel, token: `sk-${unique()}-${TAILS.developer}` },
     }),
   }),
   ownDoorWithIds({
-    door: 'DELETE /api/harnesses/:id/credential',
+    door: 'DELETE /api/tenants/:tenantId/harnesses/:id/credential',
     arrange: async (world) => {
       await withOwnKey(world);
       return arranged(world);
     },
-    request: (_world, { id }) => ({ path: `/api/harnesses/${id}/credential` }),
+    request: (_world, { id }) => ({ path: `/api/tenants/:tenantId/harnesses/${id}/credential` }),
   }),
   ownDoorWithIds({
-    door: 'PATCH /api/models/:id',
+    door: 'PATCH /api/tenants/:tenantId/models/:id',
     arrange: async (world) => {
       const values = await arranged(world);
       return { ...values, own: [...values.own, values.ids.modelId] };
     },
     request: (_world, { modelId }) => ({
-      path: `/api/models/${modelId}`,
+      path: `/api/tenants/:tenantId/models/${modelId}`,
       body: { enabled: false },
     }),
   }),

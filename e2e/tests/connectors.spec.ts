@@ -34,7 +34,7 @@ test.describe('Settings › Connectors: a credential stored and tested in the de
     await expect(connectorRowOf(page, 'Bitbucket')).toContainText('Refused on');
   });
 
-  test('Given a token the code host accepts, when the member connects it, then its row is connected, and the detail shows it by its last characters only', async ({
+  test('Given a token the code host accepts, when the member connects it, then its row is connected, the detail shows it by its last characters only, and a secret typed over it replaces it', async ({
     page,
   }) => {
     const detail = await chooseConnector(page, 'Bitbucket');
@@ -52,6 +52,15 @@ test.describe('Settings › Connectors: a credential stored and tested in the de
     await expect(detail.getByLabel('API token')).toHaveValue('');
     await expect(detail.getByLabel('API token')).toHaveAttribute('placeholder', /^••••/);
     await expect(detail).not.toContainText(WORKING_TOKEN);
+    // Stored, nothing is left to send: the one button says Save and waits for a change, the
+    // credential can be removed, and a new secret typed over it is a replacement, not a connection.
+    await expect(detail.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
+    await expect(detail.getByRole('button', { name: 'Remove', exact: true })).toBeVisible();
+    await detail.getByLabel('API token').fill('another-token');
+    await expect(
+      detail.getByRole('button', { name: 'Replace the credential', exact: true }),
+    ).toBeEnabled();
+    await expect(detail.getByRole('button', { name: 'Connect', exact: true })).toHaveCount(0);
   });
 
   test('Given a token typed and not sent, when the member chooses another connector, then it asks first: Keep editing stays with it, Discard goes', async ({

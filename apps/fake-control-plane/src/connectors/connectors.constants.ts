@@ -47,8 +47,8 @@ export const EXAMPLE_CONNECTOR_TOOLS: readonly string[] = [
   'add_comment',
 ];
 
-// A connector a person adds (POST /api/connectors), by whether it names a tracker: the site of a
-// tracker, with the tickets' role, or an MCP server of no role.
+// A connector a person adds (POST /api/tenants/:tenantId/connectors), by whether it names a
+// tracker: the site of a tracker, with the tickets' role, or an MCP server of no role.
 export const ADDED_CONNECTOR_SHAPES: Record<AddedConnectorKind, AddedConnectorShape> = {
   api: { kind: 'api', roles: ['tickets'], group: 'tickets' },
   mcp: { kind: 'mcp', roles: [], group: 'other' },

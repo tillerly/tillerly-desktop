@@ -15,7 +15,7 @@ const PARTIES: readonly Party[] = ['developer', 'teammate', 'stranger'];
 
 const unique = (prefix: string): string => `${prefix}-${randomUUID().slice(0, 8)}`;
 
-// The person's repositories folder (D179), written as PATCH /api/settings writes it.
+// The person's repositories folder (D179), written as PATCH /api/tenants/:tenantId/workspace writes it.
 const setReposRoot = async ({ app }: World, person: Person, reposRoot: string): Promise<void> => {
   await app.db.prisma.userSettings.upsert({
     where: { userId: person.userId },
@@ -54,7 +54,7 @@ const resolverIdOf = async ({ app }: World): Promise<string> => {
   return id;
 };
 
-// The organization's number of resolvers (D72), as PATCH /api/actors/:id/configuration writes it.
+// The organization's number of resolvers (D72), as PATCH /api/tenants/:tenantId/actors/:id/configuration writes it.
 const setResolverInstances = async (world: World, person: Person, instances: number) => {
   const actorId = await resolverIdOf(world);
   await world.app.db.prisma.actorConfiguration.upsert({
@@ -64,7 +64,7 @@ const setResolverInstances = async (world: World, person: Person, instances: num
   });
 };
 
-// The member's own resolvers (D58), as PUT /api/actors/:id/slots writes them.
+// The member's own resolvers (D58), as PUT /api/tenants/:tenantId/actors/:id/slots writes them.
 const setResolverSlots = async ({ app }: World, person: Person, resolverSlots: number) => {
   await app.db.prisma.memberSettings.upsert({
     where: { memberId: person.memberId },
@@ -208,49 +208,52 @@ proveDoors('settings', [
   // The workspace: the member's own (D45) — its folder their person's (D179), the same in each tenant
   // of theirs, so never crossed between them.
   ownDoor({
-    door: 'GET /api/settings',
+    door: 'GET /api/tenants/:tenantId/workspace',
     arrange: async (world) => {
       const roots = await reposRootsOf(world);
       return { own: [roots.developer], others: [roots.teammate, roots.stranger] };
     },
-    request: () => ({ path: '/api/settings' }),
+    request: () => ({ path: '/api/tenants/:tenantId/workspace' }),
     acrossTenants: false,
   }),
   ownDoorWithIds({
-    door: 'PATCH /api/settings',
+    door: 'PATCH /api/tenants/:tenantId/workspace',
     arrange: async (world) => {
       const roots = await reposRootsOf(world);
       const changed = `/repos/${unique('developer-changed')}`;
       return { own: [changed], others: [roots.teammate, roots.stranger], ids: { changed } };
     },
-    request: (_world, { changed }) => ({ path: '/api/settings', body: { reposRoot: changed } }),
+    request: (_world, { changed }) => ({
+      path: '/api/tenants/:tenantId/workspace',
+      body: { reposRoot: changed },
+    }),
     acrossTenants: false,
   }),
 
   // The organization's settings (D119): organization A's, never B's.
   ownDoor({
-    door: 'GET /api/organization/settings',
+    door: 'GET /api/tenants/:tenantId/settings',
     arrange: async (world) => {
       await setLogRetention(world, world.tenants.developer, 143);
       await setLogRetention(world, world.tenants.stranger, 287);
       return { own: [retention(143)], others: [retention(287)] };
     },
-    request: () => ({ path: '/api/organization/settings' }),
+    request: () => ({ path: '/api/tenants/:tenantId/settings' }),
   }),
   ownDoor({
-    door: 'PATCH /api/organization/settings',
+    door: 'PATCH /api/tenants/:tenantId/settings',
     arrange: async (world) => {
       await setLogRetention(world, world.tenants.developer, 143);
       await setLogRetention(world, world.tenants.stranger, 287);
       return { own: [retention(211)], others: [retention(287)] };
     },
-    request: () => ({ path: '/api/organization/settings', body: { logRetentionDays: 211 } }),
+    request: () => ({ path: '/api/tenants/:tenantId/settings', body: { logRetentionDays: 211 } }),
   }),
 
   // The actors: the catalogue's rows, organization A's configuration and the caller's resolvers —
   // not the teammate's, so not tried in a person's own tenant, whose owner is alone.
   ownDoor({
-    door: 'GET /api/actors',
+    door: 'GET /api/tenants/:tenantId/actors',
     arrange: async (world) => {
       await arrangeResolvers(world, {
         instances: { a: 5, b: 4 },
@@ -261,13 +264,13 @@ proveDoors('settings', [
         others: [instancesNeedle(4), slotsNeedle(2), slotsNeedle(4)],
       };
     },
-    request: () => ({ path: '/api/actors' }),
+    request: () => ({ path: '/api/tenants/:tenantId/actors' }),
     acrossTenants: false,
   }),
   // Lowering organization A's maximum brings A's members down (D72): B's configuration, and B's
   // members above it, stay as they are.
   ownDoorWithIds({
-    door: 'PATCH /api/actors/:id/configuration',
+    door: 'PATCH /api/tenants/:tenantId/actors/:id/configuration',
     arrange: async (world) => {
       const { resolverId } = await arrangeResolvers(world, {
         instances: { a: 5, b: 5 },
@@ -280,13 +283,13 @@ proveDoors('settings', [
       };
     },
     request: (_world, { id }) => ({
-      path: `/api/actors/${id}/configuration`,
+      path: `/api/tenants/:tenantId/actors/${id}/configuration`,
       body: { instances: 2 },
     }),
   }),
   // Raising the caller's resolvers writes theirs only.
   ownDoorWithIds({
-    door: 'PUT /api/actors/:id/slots',
+    door: 'PUT /api/tenants/:tenantId/actors/:id/slots',
     arrange: async (world) => {
       const { resolverId } = await arrangeResolvers(world, {
         instances: { a: 5, b: 5 },
@@ -294,12 +297,15 @@ proveDoors('settings', [
       });
       return { own: [slotsNeedle(2)], others: [slotsNeedle(4)], ids: { id: resolverId } };
     },
-    request: (_world, { id }) => ({ path: `/api/actors/${id}/slots`, body: { slots: 2 } }),
+    request: (_world, { id }) => ({
+      path: `/api/tenants/:tenantId/actors/${id}/slots`,
+      body: { slots: 2 },
+    }),
   }),
   // Lowering them is refused only by a session of the caller's on a resolver it turns off: the
   // teammate's and the stranger's sessions queued there do not refuse it, nor are they touched.
   ownDoorWithIds({
-    door: 'PUT /api/actors/:id/slots',
+    door: 'PUT /api/tenants/:tenantId/actors/:id/slots',
     arrange: async (world) => {
       const { teammate, stranger, resolverId } = await arrangeResolvers(world, {
         instances: { a: 5, b: 5 },
@@ -309,7 +315,10 @@ proveDoors('settings', [
       await queuedOnSlot(world, stranger, 4);
       return { own: [slotsNeedle(2)], others: [slotsNeedle(4)], ids: { id: resolverId } };
     },
-    request: (_world, { id }) => ({ path: `/api/actors/${id}/slots`, body: { slots: 2 } }),
+    request: (_world, { id }) => ({
+      path: `/api/tenants/:tenantId/actors/${id}/slots`,
+      body: { slots: 2 },
+    }),
   }),
 
   // The member's Runner (D54): theirs only.
@@ -329,7 +338,7 @@ proveDoors('settings', [
   // listing is the machine's, every tenant of the person lists it: never crossed between
   // their tenants.
   ownDoor({
-    door: 'GET /api/worktrees',
+    door: 'GET /api/tenants/:tenantId/worktrees',
     arrange: async (world) => {
       const worktrees = await worktreesOf(world);
       return {
@@ -337,11 +346,11 @@ proveDoors('settings', [
         others: [...shownOf(worktrees.teammate), ...shownOf(worktrees.stranger)],
       };
     },
-    request: () => ({ path: '/api/worktrees' }),
+    request: () => ({ path: '/api/tenants/:tenantId/worktrees' }),
     acrossTenants: false,
   }),
   ownDoor({
-    door: 'POST /api/worktrees/refresh',
+    door: 'POST /api/tenants/:tenantId/worktrees/refresh',
     arrange: async (world) => {
       const worktrees = await worktreesOf(world);
       await connectDeveloper(world);
@@ -350,11 +359,11 @@ proveDoors('settings', [
         others: [...shownOf(worktrees.teammate), ...shownOf(worktrees.stranger)],
       };
     },
-    request: () => ({ path: '/api/worktrees/refresh' }),
+    request: () => ({ path: '/api/tenants/:tenantId/worktrees/refresh' }),
     acrossTenants: false,
   }),
   idDoor({
-    door: 'DELETE /api/worktrees/:id',
+    door: 'DELETE /api/tenants/:tenantId/worktrees/:id',
     arrange: async (world) => {
       const worktrees = await worktreesOf(world);
       await connectDeveloper(world);
@@ -364,7 +373,7 @@ proveDoors('settings', [
         teammate: { id: worktrees.teammate.worktree.id },
       };
     },
-    request: ({ id }) => ({ path: `/api/worktrees/${id}` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/worktrees/${id}` }),
     // A worktree's id is 16 hex characters (worktreeIdSchema): a well-formed one nobody listed.
     missing: { id: '0'.repeat(16) },
     acrossTenants: false,

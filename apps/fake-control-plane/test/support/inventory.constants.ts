@@ -7,42 +7,42 @@ const SIGN_IN = ['POST /api/sign-in', 'DELETE /api/sign-in', 'POST /api/me/passw
 
 // What the dashboard asks and is answered nothing (204), or accepted whatever it sent (202).
 const NO_BODY = [
-  'POST /api/runs/:id/cancel',
-  'DELETE /api/triages/:id',
+  'POST /api/tenants/:tenantId/runs/:id/cancel',
+  'DELETE /api/tenants/:tenantId/triages/:id',
   'DELETE /api/runners/mine',
-  'POST /api/members/:id/deactivate',
-  'DELETE /api/invitations/:id',
+  'POST /api/tenants/:tenantId/members/:id/deactivate',
+  'DELETE /api/tenants/:tenantId/invitations/:id',
   'POST /api/registrations',
   'POST /api/password-links/use',
   'POST /api/password-resets',
   'POST /api/password-resets/use',
-  'POST /api/projects/scan',
-  'DELETE /api/connectors/:id',
-  'POST /api/harnesses/:id/check',
-  'POST /api/harnesses/:id/usage/refresh',
-  'DELETE /api/policies/rules/:id',
-  'DELETE /api/policies/command-secrets/:id',
-  'PUT /api/prompts/active/:actorType',
-  'DELETE /api/prompts/active/:actorType',
-  'DELETE /api/prompts/:id',
-  'DELETE /api/prompt-blocks/:id',
-  'POST /api/worktrees/refresh',
-  'DELETE /api/worktrees/:id',
-  'DELETE /api/plans/:id',
-  'DELETE /api/plans/:id/tickets/:ticketId',
-  'DELETE /api/plans/:id/adrs/:adrId',
-  'DELETE /api/plans/:id/domain-terms/:termId',
-  'POST /api/plans/:id/publish',
-  'POST /api/plans/:id/implement',
-  'POST /api/plans/:id/tickets/:ticketId/implement',
-  'POST /api/plans/:id/reassign',
-  'DELETE /api/builder-tickets/:id',
-  'DELETE /api/tickets/:id',
+  'POST /api/tenants/:tenantId/projects/scan',
+  'DELETE /api/tenants/:tenantId/connectors/:id',
+  'POST /api/tenants/:tenantId/harnesses/:id/check',
+  'POST /api/tenants/:tenantId/harnesses/:id/usage/refresh',
+  'DELETE /api/tenants/:tenantId/policies/rules/:id',
+  'DELETE /api/tenants/:tenantId/policies/command-secrets/:id',
+  'PUT /api/tenants/:tenantId/prompts/active/:actorType',
+  'DELETE /api/tenants/:tenantId/prompts/active/:actorType',
+  'DELETE /api/tenants/:tenantId/prompts/:id',
+  'DELETE /api/tenants/:tenantId/prompt-blocks/:id',
+  'POST /api/tenants/:tenantId/worktrees/refresh',
+  'DELETE /api/tenants/:tenantId/worktrees/:id',
+  'DELETE /api/tenants/:tenantId/plans/:id',
+  'DELETE /api/tenants/:tenantId/plans/:id/tickets/:ticketId',
+  'DELETE /api/tenants/:tenantId/plans/:id/adrs/:adrId',
+  'DELETE /api/tenants/:tenantId/plans/:id/domain-terms/:termId',
+  'POST /api/tenants/:tenantId/plans/:id/publish',
+  'POST /api/tenants/:tenantId/plans/:id/implement',
+  'POST /api/tenants/:tenantId/plans/:id/tickets/:ticketId/implement',
+  'POST /api/tenants/:tenantId/plans/:id/reassign',
+  'DELETE /api/tenants/:tenantId/builder-tickets/:id',
+  'DELETE /api/tenants/:tenantId/tickets/:id',
 ];
 
-// The dashboard's JSON the table does not name: the health of the service, and the tickets' list the
-// dashboard reads no more.
-const JSON_OUTSIDE = ['GET /api/health', 'GET /api/tickets'];
+// The dashboard's JSON the table does not name: the health of the service. The API's list of the
+// tickets (GET /api/tenants/:tenantId/tickets) has no handler here: no client reads it.
+const JSON_OUTSIDE = ['GET /api/health'];
 
 // The Runner's wire (RUNNER_ROUTES, D75, D158, D161): its pairing, its streams, its hello and reports,
 // its configuration, what it read of its machine, its notifications' mutes.

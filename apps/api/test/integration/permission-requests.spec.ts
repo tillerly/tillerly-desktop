@@ -99,7 +99,10 @@ const sessionOf = async (
 
 // The session cancelled from the dashboard: its end is recorded, and RunFinished appended.
 const cancelOf = (runId: string): Promise<Answer> =>
-  tenants.developer.caller.call('POST /api/runs/:id/cancel', `/api/runs/${runId}/cancel`);
+  tenants.developer.caller.call(
+    'POST /api/tenants/:tenantId/runs/:id/cancel',
+    `/api/tenants/:tenantId/runs/${runId}/cancel`,
+  );
 
 // Its Runner reporting it stopped, as a Runner does once told: the API no longer follows it, and the
 // run's end is written.
@@ -139,22 +142,22 @@ const ask = (runId: string, asked: PermissionAsked): Promise<Answer> =>
 const pending = async () =>
   tenants.developer.caller.read(
     viewsSchema,
-    'GET /api/permission-requests',
-    '/api/permission-requests?status=pending',
+    'GET /api/tenants/:tenantId/permission-requests',
+    '/api/tenants/:tenantId/permission-requests?status=pending',
   );
 
 // A session's requests, answered or not, as its page reads them.
 const ofRun = async (runId: string) =>
   tenants.developer.caller.read(
     viewsSchema,
-    'GET /api/permission-requests',
-    `/api/permission-requests?runId=${runId}`,
+    'GET /api/tenants/:tenantId/permission-requests',
+    `/api/tenants/:tenantId/permission-requests?runId=${runId}`,
   );
 
 const answer = (id: string, given: PermissionAnswer): Promise<Answer> =>
   tenants.developer.caller.call(
-    'POST /api/permission-requests/:id/answer',
-    `/api/permission-requests/${id}/answer`,
+    'POST /api/tenants/:tenantId/permission-requests/:id/answer',
+    `/api/tenants/:tenantId/permission-requests/${id}/answer`,
     { answer: given },
   );
 
@@ -357,8 +360,8 @@ describe('A Permission request answered', () => {
     const port = 20_000 + Math.floor(Math.random() * 10_000);
     await tenants.developer.caller.read(
       ruleSchema,
-      'POST /api/policies/rules',
-      '/api/policies/rules',
+      'POST /api/tenants/:tenantId/policies/rules',
+      '/api/tenants/:tenantId/policies/rules',
       { kind: 'destination', host: 'localhost', port, agents: ['resolver'] },
     );
     const run = await sessionOf('resolver');
@@ -379,14 +382,14 @@ describe('A Permission request answered', () => {
     const key = `c-${randomUUID().slice(0, 8)}`;
     const connector = await tenants.developer.caller.read(
       idSchema,
-      'POST /api/connectors',
-      '/api/connectors',
+      'POST /api/tenants/:tenantId/connectors',
+      '/api/tenants/:tenantId/connectors',
       { key, name: `MCP ${key}`, url: `https://mcp.acme.example/${key}`, authScheme: 'bearer' },
     );
     await tenants.developer.caller.read(
       ruleSchema,
-      'POST /api/policies/rules',
-      '/api/policies/rules',
+      'POST /api/tenants/:tenantId/policies/rules',
+      '/api/tenants/:tenantId/policies/rules',
       { kind: 'tool', connectorId: connector.id, tool: 'search', agents: ['planner'] },
     );
     const run = await sessionOf('resolver');
@@ -597,8 +600,8 @@ describe('Posts and answers at once', () => {
     const key = `r-${randomUUID().slice(0, 8)}`;
     const connector = await tenants.developer.caller.read(
       idSchema,
-      'POST /api/connectors',
-      '/api/connectors',
+      'POST /api/tenants/:tenantId/connectors',
+      '/api/tenants/:tenantId/connectors',
       { key, name: `MCP ${key}`, url: `https://mcp.acme.example/${key}`, authScheme: 'bearer' },
     );
     const planner = await sessionOf('planner');
@@ -705,8 +708,8 @@ describe('A session’s requests on its page', () => {
 
   test('Given neither a status nor a run, when the requests are read, then the read is refused 400', async () => {
     const refused = await tenants.developer.caller.call(
-      'GET /api/permission-requests',
-      '/api/permission-requests',
+      'GET /api/tenants/:tenantId/permission-requests',
+      '/api/tenants/:tenantId/permission-requests',
     );
 
     expect(refused.status).toBe(400);
@@ -764,8 +767,8 @@ describe('Always and the Policies page (D154, D155)', () => {
 
     const policy = await tenants.developer.caller.read(
       policySchema,
-      'GET /api/policies',
-      '/api/policies',
+      'GET /api/tenants/:tenantId/policies',
+      '/api/tenants/:tenantId/policies',
     );
 
     expect(JSON.stringify(policy.rules)).toContain(command);

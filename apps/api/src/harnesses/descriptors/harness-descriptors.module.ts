@@ -5,13 +5,13 @@ import type { HarnessDescriptor } from './harness-descriptor.port';
 import { HarnessDescriptors } from './harness-descriptors';
 import { HARNESS_DESCRIPTORS } from '../harnesses.constants';
 
-const CLAUDE = [ClaudeHarnessDescriptor, ClaudeServerNameUtils];
-
 // What the API knows of each harness without running it, which it schedules on: its descriptors. The
-// Runner runs the adapter of the same key (HarnessAdaptersModule, apps/runner).
+// Runner runs the adapter of the same key (HarnessAdaptersModule, apps/runner). Only the registry
+// leaves the module: every reader asks it by key, never a descriptor by its class.
 @Module({
   providers: [
-    ...CLAUDE,
+    ClaudeHarnessDescriptor,
+    ClaudeServerNameUtils,
     // A second harness is one descriptor here, and one more class in its folder.
     {
       provide: HARNESS_DESCRIPTORS,
@@ -20,6 +20,6 @@ const CLAUDE = [ClaudeHarnessDescriptor, ClaudeServerNameUtils];
     },
     HarnessDescriptors,
   ],
-  exports: [HarnessDescriptors, ...CLAUDE],
+  exports: [HarnessDescriptors],
 })
 export class HarnessDescriptorsModule {}

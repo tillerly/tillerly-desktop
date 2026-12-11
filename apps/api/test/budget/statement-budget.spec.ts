@@ -36,8 +36,9 @@ afterAll(async () => {
 
 const QUIET_MS = 150;
 
-// What GET /api/me may send: the guard's two reads and the one of who is asking.
-const ME_BUDGET = 3;
+// What GET /api/me may send: the guard's read of the sign-in, and the one of who is asking. Outside
+// a tenant, the guard reads no member (D174).
+const ME_BUDGET = 2;
 
 // Once the service sent nothing for a while: what a connection or an earlier answer started behind
 // it (the reconciliation of a hello) is not counted as the next request's.
@@ -57,7 +58,8 @@ const statementsOf = async (request: () => Promise<unknown>): Promise<number> =>
   return world.app.statements.sent - before;
 };
 
-const plansOf = (caller: Caller) => () => caller.ok('GET /api/plans', '/api/plans');
+const plansOf = (caller: Caller) => () =>
+  caller.ok('GET /api/tenants/:tenantId/plans', '/api/tenants/:tenantId/plans');
 
 // The statements one request sent, with their text, once its answer came back.
 const statementsSentBy = async (request: () => Promise<unknown>): Promise<SentStatement[]> => {
@@ -129,20 +131,20 @@ interface OrderedList {
 
 const ORDERED_LISTS: OrderedList[] = [
   {
-    door: 'GET /api/runs',
-    path: '/api/runs',
+    door: 'GET /api/tenants/:tenantId/runs',
+    path: '/api/tenants/:tenantId/runs',
     table: 'runs',
     index: 'runs_tenant_id_queued_at_id_idx',
   },
   {
-    door: 'GET /api/triages',
-    path: '/api/triages',
+    door: 'GET /api/tenants/:tenantId/triages',
+    path: '/api/tenants/:tenantId/triages',
     table: 'runs',
     index: 'runs_tenant_id_queued_at_id_idx',
   },
   {
-    door: 'GET /api/plans',
-    path: '/api/plans',
+    door: 'GET /api/tenants/:tenantId/plans',
+    path: '/api/tenants/:tenantId/plans',
     table: 'plans',
     index: 'plans_tenant_id_updated_at_id_idx',
   },
@@ -157,7 +159,7 @@ const batchOf = (count: number): RunLogLine[] =>
   });
 
 describe('The statement budget of the hottest requests (D122), on the service started whole', () => {
-  test('Given a member signed in, when the dashboard asks who is asking, then the request sends at most 3 statements: the sign-in, the member with their teams, and who they are', async () => {
+  test('Given a member signed in, when the dashboard asks who is asking, then the request sends at most 2 statements: the sign-in and who they are — no member, outside a tenant', async () => {
     // given
     const { developer } = world.tenants;
 
@@ -199,9 +201,13 @@ describe('The statement budget of the hottest requests (D122), on the service st
       await deniedToolOf(prisma, runId, `mcp__atlassian__tool_${n}`);
       await refusedHostOf(prisma, runId, 'localhost', 10_000 + n);
     };
-    const policy = () => developer.caller.ok('GET /api/policies', '/api/policies');
+    const policy = () =>
+      developer.caller.ok('GET /api/tenants/:tenantId/policies', '/api/tenants/:tenantId/policies');
     const refusals = () =>
-      developer.caller.ok('GET /api/policies/refusals', '/api/policies/refusals?agent=resolver');
+      developer.caller.ok(
+        'GET /api/tenants/:tenantId/policies/refusals',
+        '/api/tenants/:tenantId/policies/refusals?agent=resolver',
+      );
     await refusedSession(0);
     const policyWithOne = await statementsOf(policy);
     const refusalsWithOne = await statementsOf(refusals);
@@ -232,8 +238,8 @@ describe('The statement budget of the hottest requests (D122), on the service st
     };
     const pending = () =>
       developer.caller.ok(
-        'GET /api/permission-requests',
-        '/api/permission-requests?status=pending',
+        'GET /api/tenants/:tenantId/permission-requests',
+        '/api/tenants/:tenantId/permission-requests?status=pending',
       );
     await askedIn(0);
     const withOne = await statementsOf(pending);
@@ -253,7 +259,10 @@ describe('The statement budget of the hottest requests (D122), on the service st
     const { developer } = world.tenants;
     const prisma = world.app.db.prisma;
     const activityOf = () =>
-      developer.caller.ok('GET /api/members/activity', '/api/members/activity');
+      developer.caller.ok(
+        'GET /api/tenants/:tenantId/members/activity',
+        '/api/tenants/:tenantId/members/activity',
+      );
     const withFew = await statementsOf(activityOf);
     const resolver = await prisma.actor.findUniqueOrThrow({
       where: { type: 'resolver' },
@@ -367,8 +376,8 @@ describe('The statement budget of the hottest requests (D122), on the service st
     const members = await historyOf(developer);
     const read = (from: string) => () =>
       developer.caller.ok(
-        'GET /api/outcomes',
-        `/api/outcomes?scope=organization&from=${from}&to=${HISTORY_LAST_DAY}&bucket=week&tz=Europe/Rome`,
+        'GET /api/tenants/:tenantId/outcomes',
+        `/api/tenants/:tenantId/outcomes?scope=organization&from=${from}&to=${HISTORY_LAST_DAY}&bucket=week&tz=Europe/Rome`,
       );
     const oneWeek = await statementsOf(read(HISTORY_LAST_WEEK));
 

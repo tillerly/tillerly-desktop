@@ -17,11 +17,12 @@ import { RUN_NOT_FOUND, RUN_TRANSITIONS } from './runs.constants';
 import type { FakeRun, LocatedRun, RunsState } from './runs.interface';
 import type { PageOf } from './runs.types';
 
-// The runs of each tenant (D172): the example's, and those the dashboard queued. A run's status moves
-// by RUN_TRANSITIONS alone — queued, running, then how it ended —; a report that would move it
-// otherwise is refused as a run the Runner does not hold.
+// The runs of each tenant (D172): the example's, and those the dashboard queued. A run's status
+// moves by RUN_TRANSITIONS alone — queued, running, then how it ended —; a report that would move
+// it otherwise is refused as a run the Runner does not hold.
 export class RunsService {
-  // What each filter of GET /api/runs keeps (listRunsQuerySchema), by the query's name.
+  // What each filter of GET /api/tenants/:tenantId/runs keeps (listRunsQuerySchema), by the query's
+  // name.
   private readonly filters: readonly ListFilter<FakeRun, ListRunsQuery>[] = [
     (run, query) => this.lists.matches(query.actorType, run.detail.actorType),
     (run, query) => this.lists.matches(query.projectId, run.detail.projectId),
@@ -37,7 +38,7 @@ export class RunsService {
     private readonly lists: FiltersUtils,
   ) {}
 
-  // GET /api/runs: newest first, a page at a time; `mine` keeps the asker's own.
+  // GET /api/tenants/:tenantId/runs: newest first, a page at a time; `mine` keeps the asker's own.
   page(asker: PersonInTenant, query: ListRunsQuery): PageOf<FakeRun> {
     const kept = this.newestFirst(asker.tenant.id).filter(
       (run) =>
@@ -89,8 +90,8 @@ export class RunsService {
     throw this.notFound(runId);
   }
 
-  // The run of a person's whose session calls the /mcp relay with this token (D94); none for a token
-  // no run of theirs was given.
+  // The run of a person's whose session calls the /mcp relay with this token (D94); none for a
+  // token no run of theirs was given.
   byRunToken(userId: string, runToken: string): LocatedRun | undefined {
     return this.world
       .tenantsOf(userId)

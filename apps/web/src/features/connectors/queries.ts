@@ -39,10 +39,6 @@ export const useDeleteConnector = () => useWrite(deleteConnector, connectorWrite
 
 export const useCheckConnector = () => useWrite(checkConnector, connectorWrite());
 
-export const useSaveCredential = () => useWrite(saveCredential, connectorWrite());
-
-export const useUpdateCredential = () => useWrite(updateCredential, connectorWrite());
-
 export const useDeleteCredential = () => useWrite(deleteCredential, connectorWrite());
 
 // The parts of a connector's form that changed, written in order: the connector first — a

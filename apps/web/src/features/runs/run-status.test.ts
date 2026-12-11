@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { RUNNER_DISCONNECTED } from '@tillerly/contracts/runs/runs.constants';
-import { failureOf, isActive, isStoppable, runStatusBadge, waitingReasonOf } from './run-status';
+import { isActive, isStoppable, runStatusBadge, waitingReasonOf } from './run-status';
 
 const BLOCKED = 'The Bitbucket credential expired on 2026-10-05: renew it on the Connectors page';
 const AWAY = RUNNER_DISCONNECTED;
@@ -46,16 +46,6 @@ describe('waitingReasonOf', () => {
 
   test('Given a cancelled session that had a blocked reason, when it is shown, then it no longer waits', () => {
     expect(waitingReasonOf({ status: 'cancelled', blockedReason: BLOCKED })).toBeNull();
-  });
-});
-
-describe('failureOf', () => {
-  test('Given a failed and a cancelled session, when the table shows them, then only the failed one shows its error', () => {
-    const error = 'The harness exited with code 1 without a result';
-    expect([
-      failureOf({ status: 'failed', error }),
-      failureOf({ status: 'cancelled', error: 'Cancelled from the dashboard' }),
-    ]).toEqual([error, null]);
   });
 });
 

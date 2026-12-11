@@ -13,13 +13,11 @@ export interface FakeRequest {
   bodyText: string;
 }
 
-// The route a request matched: its door, the values of its parameters, and the tenant its path names
-// (`/api/tenants/:tenantId/...`) — null on a route of before, which acts in the person's
-// organization.
+// The route a request matched: its door, and the values of its parameters — the tenant among them
+// on a route of the work (`/api/tenants/:tenantId/...`).
 export interface MatchedRoute {
   route: FakeRoute;
   params: ReadonlyMap<string, string>;
-  tenantId: string | null;
 }
 
 // What a handler is given: the body and the query its route parsed, its parameters, and who calls —
@@ -28,7 +26,7 @@ export interface FakeCall<Body, Query> {
   body: Body;
   query: Query;
   headers: IncomingHttpHeaders;
-  // A parameter of the door, by its name (`id` of `/api/plans/:id`).
+  // A parameter of the door, by its name (`id` of `/api/tenants/:tenantId/plans/:id`).
   param(name: string): string;
   // The person signed in, in the tenant the request acts in.
   person(): PersonInTenant;

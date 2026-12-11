@@ -1,7 +1,7 @@
 // The barrel of the builder feature: what app/ may import, leaf modules first.
 export { builderKeys } from './keys';
 // The paths of the Builder page: the router declares the same patterns.
-export { BUILDER_PATH, BUILDER_START_PATH, BUILDER_TICKET_ROUTE, builderTicketPath } from './paths';
+export { BUILDER_PATH, BUILDER_START_PATH, builderTicketPath } from './paths';
 export { useBuilderTickets } from './queries';
 // The member's active tickets in the order of the list's groups, for Work (D70).
 export { inGroupOrder } from './ticket-groups';

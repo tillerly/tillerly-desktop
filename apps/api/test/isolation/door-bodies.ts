@@ -189,49 +189,59 @@ type OfDoors<Bodies extends { [Door in keyof Bodies]: Door extends DoorName ? un
   Bodies;
 
 export type DoorBodies = OfDoors<{
-  'POST /api/projects/import': BodyOf<typeof importBodySchema>;
-  'PUT /api/projects/source': BodyOf<typeof projectsSourceBodySchema>;
-  'PATCH /api/projects/:id': BodyOf<typeof updateProjectBodySchema>;
-  'POST /api/connectors': BodyOf<typeof createConnectorBodySchema>;
-  'PATCH /api/connectors/:id': BodyOf<typeof updateConnectorBodySchema>;
-  'PUT /api/connectors/:id/credential': BodyOf<typeof credentialInputBodySchema>;
-  'PATCH /api/connectors/:id/credential': BodyOf<typeof credentialUpdateBodySchema>;
-  'POST /api/policies/rules': BodyOf<typeof addPolicyRuleBodySchema>;
-  'POST /api/policies/command-secrets': BodyOf<typeof addCommandSecretBodySchema>;
-  'POST /api/prompts': BodyOf<typeof createPromptBodySchema>;
-  'PUT /api/prompts/active/:actorType': BodyOf<typeof activateVersionBodySchema>;
-  'PATCH /api/prompts/:id': BodyOf<typeof renamePromptBodySchema>;
-  'PUT /api/prompts/:id/draft': BodyOf<typeof saveDraftBodySchema>;
-  'POST /api/prompts/:id/versions': BodyOf<typeof saveVersionBodySchema>;
-  'POST /api/prompt-blocks': BodyOf<typeof createPromptBlockBodySchema>;
-  'POST /api/prompt-blocks/:id/duplicate': BodyOf<typeof duplicatePromptBlockBodySchema>;
-  'PATCH /api/prompt-blocks/:id': BodyOf<typeof updatePromptBlockBodySchema>;
-  'PATCH /api/harnesses/:id/configuration': BodyOf<typeof updateHarnessConfigurationBodySchema>;
-  'PUT /api/harnesses/:id/credential': BodyOf<typeof credentialInputBodySchema>;
-  'PATCH /api/models/:id': BodyOf<typeof updateModelBodySchema>;
-  'POST /api/plans': BodyOf<typeof createPlanBodySchema>;
-  'PATCH /api/plans/:id': BodyOf<typeof updatePlanBodySchema>;
-  'POST /api/plans/:id/messages': BodyOf<typeof messageBodySchema>;
-  'POST /api/plans/:id/tickets': BodyOf<typeof ticketDraftBodySchema>;
-  'PATCH /api/plans/:id/tickets/:ticketId': BodyOf<typeof ticketDraftBodySchema>;
-  'POST /api/plans/:id/adrs': BodyOf<typeof adrDraftBodySchema>;
-  'PATCH /api/plans/:id/adrs/:adrId': BodyOf<typeof adrDraftBodySchema>;
-  'POST /api/plans/:id/domain-terms': BodyOf<typeof domainTermBodySchema>;
-  'PATCH /api/plans/:id/domain-terms/:termId': BodyOf<typeof domainTermBodySchema>;
-  'POST /api/plans/:id/reassign': BodyOf<typeof reassignBodySchema>;
-  'POST /api/builder-tickets': BodyOf<typeof startBuilderTicketBodySchema>;
-  'PATCH /api/tickets/:id': BodyOf<typeof userTicketPatchBodySchema>;
-  'POST /api/human-actions/:id/answers': BodyOf<typeof answerQuestionsBodySchema>;
+  'POST /api/tenants/:tenantId/projects/import': BodyOf<typeof importBodySchema>;
+  'PUT /api/tenants/:tenantId/projects/source': BodyOf<typeof projectsSourceBodySchema>;
+  'PATCH /api/tenants/:tenantId/projects/:id': BodyOf<typeof updateProjectBodySchema>;
+  'POST /api/tenants/:tenantId/connectors': BodyOf<typeof createConnectorBodySchema>;
+  'PATCH /api/tenants/:tenantId/connectors/:id': BodyOf<typeof updateConnectorBodySchema>;
+  'PUT /api/tenants/:tenantId/connectors/:id/credential': BodyOf<typeof credentialInputBodySchema>;
+  'PATCH /api/tenants/:tenantId/connectors/:id/credential': BodyOf<
+    typeof credentialUpdateBodySchema
+  >;
+  'POST /api/tenants/:tenantId/policies/rules': BodyOf<typeof addPolicyRuleBodySchema>;
+  'POST /api/tenants/:tenantId/policies/command-secrets': BodyOf<typeof addCommandSecretBodySchema>;
+  'POST /api/tenants/:tenantId/prompts': BodyOf<typeof createPromptBodySchema>;
+  'PUT /api/tenants/:tenantId/prompts/active/:actorType': BodyOf<typeof activateVersionBodySchema>;
+  'PATCH /api/tenants/:tenantId/prompts/:id': BodyOf<typeof renamePromptBodySchema>;
+  'PUT /api/tenants/:tenantId/prompts/:id/draft': BodyOf<typeof saveDraftBodySchema>;
+  'POST /api/tenants/:tenantId/prompts/:id/versions': BodyOf<typeof saveVersionBodySchema>;
+  'POST /api/tenants/:tenantId/prompt-blocks': BodyOf<typeof createPromptBlockBodySchema>;
+  'POST /api/tenants/:tenantId/prompt-blocks/:id/duplicate': BodyOf<
+    typeof duplicatePromptBlockBodySchema
+  >;
+  'PATCH /api/tenants/:tenantId/prompt-blocks/:id': BodyOf<typeof updatePromptBlockBodySchema>;
+  'PATCH /api/tenants/:tenantId/harnesses/:id/configuration': BodyOf<
+    typeof updateHarnessConfigurationBodySchema
+  >;
+  'PUT /api/tenants/:tenantId/harnesses/:id/credential': BodyOf<typeof credentialInputBodySchema>;
+  'PATCH /api/tenants/:tenantId/models/:id': BodyOf<typeof updateModelBodySchema>;
+  'POST /api/tenants/:tenantId/plans': BodyOf<typeof createPlanBodySchema>;
+  'PATCH /api/tenants/:tenantId/plans/:id': BodyOf<typeof updatePlanBodySchema>;
+  'POST /api/tenants/:tenantId/plans/:id/messages': BodyOf<typeof messageBodySchema>;
+  'POST /api/tenants/:tenantId/plans/:id/tickets': BodyOf<typeof ticketDraftBodySchema>;
+  'PATCH /api/tenants/:tenantId/plans/:id/tickets/:ticketId': BodyOf<typeof ticketDraftBodySchema>;
+  'POST /api/tenants/:tenantId/plans/:id/adrs': BodyOf<typeof adrDraftBodySchema>;
+  'PATCH /api/tenants/:tenantId/plans/:id/adrs/:adrId': BodyOf<typeof adrDraftBodySchema>;
+  'POST /api/tenants/:tenantId/plans/:id/domain-terms': BodyOf<typeof domainTermBodySchema>;
+  'PATCH /api/tenants/:tenantId/plans/:id/domain-terms/:termId': BodyOf<
+    typeof domainTermBodySchema
+  >;
+  'POST /api/tenants/:tenantId/plans/:id/reassign': BodyOf<typeof reassignBodySchema>;
+  'POST /api/tenants/:tenantId/builder-tickets': BodyOf<typeof startBuilderTicketBodySchema>;
+  'PATCH /api/tenants/:tenantId/tickets/:id': BodyOf<typeof userTicketPatchBodySchema>;
+  'POST /api/tenants/:tenantId/human-actions/:id/answers': BodyOf<typeof answerQuestionsBodySchema>;
   'POST /api/me/password': BodyOf<typeof changePasswordBodySchema>;
-  'POST /api/teams': BodyOf<typeof teamBodySchema>;
-  'PATCH /api/teams/:id': BodyOf<typeof teamBodySchema>;
-  'PUT /api/teams/:id/members/:memberId': BodyOf<typeof teamMemberBodySchema>;
-  'PATCH /api/members/:id/role': BodyOf<typeof memberRoleBodySchema>;
-  'POST /api/invitations': BodyOf<typeof createInvitationBodySchema>;
-  'PATCH /api/settings': BodyOf<typeof updateWorkspaceBodySchema>;
-  'PATCH /api/organization/settings': BodyOf<typeof updateTenantSettingsBodySchema>;
-  'PATCH /api/actors/:id/configuration': BodyOf<typeof updateActorConfigurationBodySchema>;
-  'PUT /api/actors/:id/slots': BodyOf<typeof updateResolverSlotsBodySchema>;
+  'POST /api/tenants/:tenantId/teams': BodyOf<typeof teamBodySchema>;
+  'PATCH /api/tenants/:tenantId/teams/:id': BodyOf<typeof teamBodySchema>;
+  'PUT /api/tenants/:tenantId/teams/:id/members/:memberId': BodyOf<typeof teamMemberBodySchema>;
+  'PATCH /api/tenants/:tenantId/members/:id/role': BodyOf<typeof memberRoleBodySchema>;
+  'POST /api/tenants/:tenantId/invitations': BodyOf<typeof createInvitationBodySchema>;
+  'PATCH /api/tenants/:tenantId/workspace': BodyOf<typeof updateWorkspaceBodySchema>;
+  'PATCH /api/tenants/:tenantId/settings': BodyOf<typeof updateTenantSettingsBodySchema>;
+  'PATCH /api/tenants/:tenantId/actors/:id/configuration': BodyOf<
+    typeof updateActorConfigurationBodySchema
+  >;
+  'PUT /api/tenants/:tenantId/actors/:id/slots': BodyOf<typeof updateResolverSlotsBodySchema>;
   'POST /api/runner/hello': BodyOf<typeof runnerHelloBodySchema>;
   'PUT /api/runner/notification-mutes': BodyOf<typeof notificationMutesSchema>;
   'POST /api/runner/harnesses': BodyOf<typeof runnerHarnessesBodySchema>;
@@ -242,7 +252,9 @@ export type DoorBodies = OfDoors<{
   'POST /api/runner/runs/:id/init': BodyOf<typeof runnerInitBodySchema>;
   'POST /api/runner/runs/:id/result': BodyOf<typeof runnerResultBodySchema>;
   'POST /api/runner/runs/:id/permission-requests': BodyOf<typeof permissionAskedSchema>;
-  'POST /api/permission-requests/:id/answer': BodyOf<typeof answerPermissionRequestBodySchema>;
+  'POST /api/tenants/:tenantId/permission-requests/:id/answer': BodyOf<
+    typeof answerPermissionRequestBodySchema
+  >;
   'POST /mcp': McpRequest;
   'POST /api/platform/organizations': BodyOf<typeof createOrganizationBodySchema>;
   'POST /api/platform/organizations/:organizationId/invitations': BodyOf<

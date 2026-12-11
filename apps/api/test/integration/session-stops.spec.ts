@@ -10,7 +10,7 @@ import { arrangeTenants, type Person, type Tenants } from '../isolation/tenants'
 
 // A resolver's session that stops asks its member, not the ticket (D159), on the service started
 // whole over a migrated PostgreSQL database: ask_questions makes the ticket wait and the human action
-// hold its questions; the answers, through POST /api/human-actions/:id/answers, are written once and
+// hold its questions; the answers, through POST /api/tenants/:tenantId/human-actions/:id/answers, are written once and
 // resume the ticket; a failed session asks its member, but for a cancel and an interruption; the
 // run's page says why it stopped.
 let app: IsolationApp;
@@ -175,8 +175,8 @@ describe('A resolver’s session that stops asks its member (D159), on the servi
   test('Given a stopped session’s questions, when its member answers them in Work, then — refused while the session that asked still runs — each answer is kept once it ended, the item is done and its ticket resumes at once, and answering again is refused', async () => {
     const { ticket, action } = await askOn(tenants.developer);
     const running = await tenants.developer.caller.call(
-      'POST /api/human-actions/:id/answers',
-      `/api/human-actions/${action.id}/answers`,
+      'POST /api/tenants/:tenantId/human-actions/:id/answers',
+      `/api/tenants/:tenantId/human-actions/${action.id}/answers`,
       {
         answers: (action.stop?.questions ?? []).map((question) => ({
           questionId: question.id,
@@ -189,16 +189,20 @@ describe('A resolver’s session that stops asks its member (D159), on the servi
       questionId: question.id,
       answer: index === 0 ? "EUR, the account's" : 'Remove it after the next release',
     }));
-    const path = `/api/human-actions/${action.id}/answers`;
+    const path = `/api/tenants/:tenantId/human-actions/${action.id}/answers`;
 
     const answered = await tenants.developer.caller.call(
-      'POST /api/human-actions/:id/answers',
+      'POST /api/tenants/:tenantId/human-actions/:id/answers',
       path,
       { answers },
     );
-    const again = await tenants.developer.caller.call('POST /api/human-actions/:id/answers', path, {
-      answers,
-    });
+    const again = await tenants.developer.caller.call(
+      'POST /api/tenants/:tenantId/human-actions/:id/answers',
+      path,
+      {
+        answers,
+      },
+    );
 
     expect(running).toMatchObject({ status: 409, body: { code: 'SESSION_STILL_RUNNING' } });
     expect(answered.status).toBe(201);
@@ -221,15 +225,15 @@ describe('A resolver’s session that stops asks its member (D159), on the servi
   test('Given a stopped session’s questions, when they are answered by a teammate, or not each once, then each is refused and nothing is written', async () => {
     const { action } = await askOn(tenants.developer);
     const ids = (action.stop?.questions ?? []).map((question) => question.id);
-    const path = `/api/human-actions/${action.id}/answers`;
+    const path = `/api/tenants/:tenantId/human-actions/${action.id}/answers`;
 
     const teammate = await tenants.teammate.caller.call(
-      'POST /api/human-actions/:id/answers',
+      'POST /api/tenants/:tenantId/human-actions/:id/answers',
       path,
       { answers: ids.map((questionId) => ({ questionId, answer: 'Mine' })) },
     );
     const partial = await tenants.developer.caller.call(
-      'POST /api/human-actions/:id/answers',
+      'POST /api/tenants/:tenantId/human-actions/:id/answers',
       path,
       { answers: [{ questionId: ids[0] ?? '', answer: 'Only one' }] },
     );
@@ -261,13 +265,13 @@ describe('A resolver’s session that stops asks its member (D159), on the servi
     }));
 
     const asksNothing = await tenants.developer.caller.call(
-      'POST /api/human-actions/:id/answers',
-      `/api/human-actions/${plain}/answers`,
+      'POST /api/tenants/:tenantId/human-actions/:id/answers',
+      `/api/tenants/:tenantId/human-actions/${plain}/answers`,
       { answers },
     );
     const notWaiting = await tenants.developer.caller.call(
-      'POST /api/human-actions/:id/answers',
-      `/api/human-actions/${action.id}/answers`,
+      'POST /api/tenants/:tenantId/human-actions/:id/answers',
+      `/api/tenants/:tenantId/human-actions/${action.id}/answers`,
       { answers },
     );
 

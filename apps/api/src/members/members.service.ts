@@ -38,19 +38,16 @@ export class MembersService {
     private readonly roles: MemberRolesUtils,
   ) {}
 
-  // The member a user is, with their teams; null for a person of no organization yet. One statement:
-  // the member guard asks it on every request (D122).
+  // The member a user is in their organization, with their teams; null for a person of no
+  // organization yet. One statement (D122).
   async currentOfUser(userId: string): Promise<CurrentMember | null> {
     return (await this.members.findCurrentOfUser(userId))?.member ?? null;
   }
 
-  // The member a request acts as: of the tenant its URL names, else of the person's
-  // organization, as the routes of before, with their user's entitlements (D185); null when they are
-  // none there.
-  async accessOf(userId: string, tenantId: string | undefined): Promise<MemberAccess | null> {
-    return tenantId === undefined
-      ? this.members.findCurrentOfUser(userId)
-      : this.members.findInTenant(userId, { tenantId });
+  // The member a request acts as in the tenant its URL names, with their user's entitlements (D185);
+  // null when they are none there.
+  accessOf(userId: string, tenantId: string): Promise<MemberAccess | null> {
+    return this.members.findInTenant(userId, { tenantId });
   }
 
   // Who is asking, in one statement (D122); a user no longer there is nobody signed in.

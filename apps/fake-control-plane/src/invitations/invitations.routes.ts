@@ -47,13 +47,13 @@ export class InvitationsRoutes implements RouteGroup {
 
   routes(): readonly FakeRoute[] {
     return [
-      this.define.answered('GET /api/invitations', { caller: 'person' }, (call) =>
+      this.define.answered('GET /api/tenants/:tenantId/invitations', { caller: 'person' }, (call) =>
         this.invitations
           .ofTenant(this.tenantOf(call))
           .map((invitation) => this.builders.invitationOf(invitation)),
       ),
       this.define.answered(
-        'POST /api/invitations',
+        'POST /api/tenants/:tenantId/invitations',
         { caller: 'person', body: createInvitationBodySchema },
         (call) => {
           const person = this.organizations.inOrganization(call.person());
@@ -77,11 +77,17 @@ export class InvitationsRoutes implements RouteGroup {
           };
         },
       ),
-      this.define.answered('GET /api/invitations/:id/link', { caller: 'person' }, (call) => ({
-        url: this.builders.urlOf(this.invitationOf(call)),
-      })),
-      this.define.empty('DELETE /api/invitations/:id', { caller: 'person' }, (call) =>
-        this.invitations.close(this.invitationOf(call).id),
+      this.define.answered(
+        'GET /api/tenants/:tenantId/invitations/:id/link',
+        { caller: 'person' },
+        (call) => ({
+          url: this.builders.urlOf(this.invitationOf(call)),
+        }),
+      ),
+      this.define.empty(
+        'DELETE /api/tenants/:tenantId/invitations/:id',
+        { caller: 'person' },
+        (call) => this.invitations.close(this.invitationOf(call).id),
       ),
       this.define.answered(
         'POST /api/invitations/lookup',

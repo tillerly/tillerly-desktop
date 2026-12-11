@@ -1,6 +1,10 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { ANSWERS } from '@tillerly/contracts/answers.constants';
 import {
+  ROUTES_OF_THE_PERSON,
+  TENANT_ROUTE_PREFIX,
+} from '@tillerly/contracts/tenants/tenants.constants';
+import {
   API_PREFIX,
   RUN_REPORTS,
   RUNNER_PATH,
@@ -12,7 +16,9 @@ import { CONTROL_ROUTES, OUTSIDE_ANSWERS } from './support/inventory.constants';
 
 // The inventory of the fake (D172), as the doors' of the API: every row of ANSWERS has its handler,
 // every route of the Runner's RUNNER_ROUTES and every report of RUN_REPORTS has its handler, and every
-// handler is a row of ANSWERS, a route listed by hand outside it, or the fake's control — none more.
+// handler is a row of ANSWERS, a route listed by hand outside it, or the fake's control — none more;
+// and every route of the API's prefix is under its tenant or one of the person's, as the API mounts
+// them (D174).
 let fake: FakeControlPlane;
 let doors: Set<string>;
 
@@ -54,6 +60,16 @@ describe('the fake control plane, against the API it stands for', () => {
     expect(
       OUTSIDE_ANSWERS.filter((door) => !doors.has(door) || Object.hasOwn(ANSWERS, door)),
     ).toEqual([]);
+  });
+
+  test("Given every handler under the API's prefix, then it is under its tenant, or a route of the person's", () => {
+    const api = `/${API_PREFIX}`;
+    const ofThePerson = ROUTES_OF_THE_PERSON.map((route) => `${api}${route}`);
+    const placed = (path: string): boolean =>
+      path.startsWith(`${api}/${TENANT_ROUTE_PREFIX}/`) ||
+      ofThePerson.some((route) => path === route || path.startsWith(`${route}/`));
+    const paths = Array.from(doors).map((door) => door.split(' ')[1] ?? '');
+    expect(paths.filter((path) => path.startsWith(`${api}/`) && !placed(path))).toEqual([]);
   });
 
   test('Given the handlers, then no door is handled twice', () => {

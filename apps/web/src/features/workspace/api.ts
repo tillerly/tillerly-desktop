@@ -16,10 +16,10 @@ import type {
 } from '@tillerly/contracts/settings/settings.types';
 import { http, searchParams } from '@/lib/http/client';
 
-export const getSettings = () => http.get<WorkspaceSettings>('/settings');
+export const getSettings = () => http.get<WorkspaceSettings>('/workspace');
 
 export const updateSettings = (body: UpdateWorkspaceBody) =>
-  http.patch<WorkspaceSettings>('/settings', body);
+  http.patch<WorkspaceSettings>('/workspace', body);
 
 export const listProjects = () => http.get<ProjectView[]>('/projects');
 

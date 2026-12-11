@@ -242,8 +242,6 @@ export const prompts = {
       // Said to a screen reader once a block is in: Insert keeps the focus in the panel, so the line
       // tells where it went — and differs from one insertion to the next, so each is said.
       inserted: '{{name}} inserted; the cursor is on line {{line}}.',
-      drag: 'Drag {{name}} into the text',
-      showText: 'Show the text of {{name}}',
       showAll: 'Show all',
       showLess: 'Show less',
       actions: 'More actions for {{name}}',
@@ -325,8 +323,6 @@ export const prompts = {
     },
     // Preview › Effective prompt: what a session of the actor is told, never filled.
     effective: {
-      core: 'Core instructions',
-      coreNote: 'Tillerly’s, always sent, never edited',
       policy: 'Your Policy note for the {{actor}}',
       noPolicy: 'Your Policy adds nothing to the {{actor}}’s prompt.',
       openPolicies: 'Open Policies',
@@ -401,7 +397,6 @@ export const prompts = {
     },
     // Two texts compared (@codemirror/merge), read-only both sides.
     compare: {
-      label: 'Comparison',
       first: 'Compare',
       second: 'with',
       layout: 'Layout',

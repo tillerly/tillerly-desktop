@@ -61,14 +61,16 @@ export class HarnessesRoutes implements RouteGroup {
 
   routes(): readonly FakeRoute[] {
     return [
-      this.define.answered('GET /api/harnesses', { caller: 'person' }, (call) =>
+      this.define.answered('GET /api/tenants/:tenantId/harnesses', { caller: 'person' }, (call) =>
         this.stateOf(call).harnesses.map((harness) => this.asRead(call, harness)),
       ),
-      this.define.answered('POST /api/harnesses/:id/select', { caller: 'person' }, (call) =>
-        this.select(call),
+      this.define.answered(
+        'POST /api/tenants/:tenantId/harnesses/:id/select',
+        { caller: 'person' },
+        (call) => this.select(call),
       ),
       this.define.answered(
-        'PATCH /api/harnesses/:id/configuration',
+        'PATCH /api/tenants/:tenantId/harnesses/:id/configuration',
         { caller: 'person', body: updateHarnessConfigurationBodySchema },
         (call) => {
           const harness = this.harnessOf(call);
@@ -83,7 +85,7 @@ export class HarnessesRoutes implements RouteGroup {
         },
       ),
       this.define.empty(
-        'POST /api/harnesses/:id/check',
+        'POST /api/tenants/:tenantId/harnesses/:id/check',
         { caller: 'person', status: STATUS.accepted },
         (call) => {
           // A harness the tenant does not have is refused HARNESS_NOT_FOUND before the Runner is asked.
@@ -92,11 +94,13 @@ export class HarnessesRoutes implements RouteGroup {
           this.waiting.check(call);
         },
       ),
-      this.define.answered('GET /api/harnesses/:id/usage', { caller: 'person' }, (call) =>
-        this.usageOf(call),
+      this.define.answered(
+        'GET /api/tenants/:tenantId/harnesses/:id/usage',
+        { caller: 'person' },
+        (call) => this.usageOf(call),
       ),
       this.define.empty(
-        'POST /api/harnesses/:id/usage/refresh',
+        'POST /api/tenants/:tenantId/harnesses/:id/usage/refresh',
         { caller: 'person', status: STATUS.accepted },
         (call) => {
           // A harness without its usage is refused HARNESS_NOT_FOUND before the Runner is asked.
@@ -106,7 +110,7 @@ export class HarnessesRoutes implements RouteGroup {
         },
       ),
       this.define.answered(
-        'PUT /api/harnesses/:id/credential',
+        'PUT /api/tenants/:tenantId/harnesses/:id/credential',
         { caller: 'person', body: credentialInputBodySchema },
         (call) => {
           const harness = this.harnessOf(call);
@@ -115,14 +119,18 @@ export class HarnessesRoutes implements RouteGroup {
           return this.save(call, this.builders.rebuilt(harness, parts));
         },
       ),
-      this.define.answered('DELETE /api/harnesses/:id/credential', { caller: 'person' }, (call) => {
-        const harness = this.harnessOf(call);
-        const parts = this.builders.partsOf(harness);
-        parts.credential = null;
-        return this.save(call, this.builders.rebuilt(harness, parts));
-      }),
       this.define.answered(
-        'PATCH /api/models/:id',
+        'DELETE /api/tenants/:tenantId/harnesses/:id/credential',
+        { caller: 'person' },
+        (call) => {
+          const harness = this.harnessOf(call);
+          const parts = this.builders.partsOf(harness);
+          parts.credential = null;
+          return this.save(call, this.builders.rebuilt(harness, parts));
+        },
+      ),
+      this.define.answered(
+        'PATCH /api/tenants/:tenantId/models/:id',
         { caller: 'person', body: updateModelBodySchema },
         (call) => this.modelSet(call, call.param('id'), call.body.enabled),
       ),

@@ -36,12 +36,12 @@ export class ConnectorsRoutes implements RouteGroup {
   routes(): readonly FakeRoute[] {
     return [
       this.define.answered(
-        'GET /api/connectors',
+        'GET /api/tenants/:tenantId/connectors',
         { caller: 'person' },
         (call) => this.stateOf(call).connectors,
       ),
       this.define.answered(
-        'POST /api/connectors',
+        'POST /api/tenants/:tenantId/connectors',
         { caller: 'person', body: createConnectorBodySchema },
         (call) => {
           const created = this.builders.created(this.world.nextId('connector'), call.body);
@@ -51,23 +51,29 @@ export class ConnectorsRoutes implements RouteGroup {
         },
       ),
       this.define.answered(
-        'PATCH /api/connectors/:id',
+        'PATCH /api/tenants/:tenantId/connectors/:id',
         { caller: 'person', body: updateConnectorBodySchema },
         (call) => this.save(call, this.builders.updated(this.connectorOf(call), call.body)),
       ),
-      this.define.empty('DELETE /api/connectors/:id', { caller: 'person' }, (call) => {
-        const state = this.stateOf(call);
-        state.connectors = this.rows.removed(
-          state.connectors,
-          call.param('id'),
-          CONNECTOR_NOT_FOUND,
-        );
-      }),
-      this.define.answered('POST /api/connectors/:id/check', { caller: 'person' }, (call) =>
-        this.save(call, this.builders.checked(this.connectorOf(call), this.world.now())),
+      this.define.empty(
+        'DELETE /api/tenants/:tenantId/connectors/:id',
+        { caller: 'person' },
+        (call) => {
+          const state = this.stateOf(call);
+          state.connectors = this.rows.removed(
+            state.connectors,
+            call.param('id'),
+            CONNECTOR_NOT_FOUND,
+          );
+        },
       ),
       this.define.answered(
-        'PUT /api/connectors/:id/credential',
+        'POST /api/tenants/:tenantId/connectors/:id/check',
+        { caller: 'person' },
+        (call) => this.save(call, this.builders.checked(this.connectorOf(call), this.world.now())),
+      ),
+      this.define.answered(
+        'PUT /api/tenants/:tenantId/connectors/:id/credential',
         { caller: 'person', body: credentialInputBodySchema },
         (call) =>
           this.save(
@@ -79,7 +85,7 @@ export class ConnectorsRoutes implements RouteGroup {
           ),
       ),
       this.define.answered(
-        'PATCH /api/connectors/:id/credential',
+        'PATCH /api/tenants/:tenantId/connectors/:id/credential',
         { caller: 'person', body: credentialUpdateBodySchema },
         (call) => {
           const connector = this.connectorOf(call);
@@ -100,8 +106,10 @@ export class ConnectorsRoutes implements RouteGroup {
           );
         },
       ),
-      this.define.answered('DELETE /api/connectors/:id/credential', { caller: 'person' }, (call) =>
-        this.save(call, this.builders.withCredential(this.connectorOf(call), null)),
+      this.define.answered(
+        'DELETE /api/tenants/:tenantId/connectors/:id/credential',
+        { caller: 'person' },
+        (call) => this.save(call, this.builders.withCredential(this.connectorOf(call), null)),
       ),
     ];
   }

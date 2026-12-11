@@ -5,8 +5,11 @@ import { TEST_DEV_PASSWORD } from '../common/test-config';
 import { startIsolationApp, type IsolationApp } from '../isolation/isolation-app';
 import { get, meOf, newEmail, post } from './own-way-in';
 
-// The guard of the phase 2 on a hosted API (D185): a user without `online` is refused whatever acts in an organization — its routes of before, its twins, its settings —, and keeps
+// The guard of the phase 2 on a hosted API (D185): a user without `online` is refused whatever acts in an organization — its work, its people, its settings —, and keeps
 // what is theirs alone — who they are, their own tenant.
+
+// The routes of the development seed's organization, under it (D174).
+const ORGANIZATION = `/api/tenants/${DEVELOPMENT_SEED.organizationId}`;
 
 let app: IsolationApp;
 let cookie: string;
@@ -31,20 +34,17 @@ const codeOf = (text: string): unknown => (JSON.parse(text) as { code: unknown }
 
 describe('A user without online on a hosted API (D185)', () => {
   test('Given the person of the development seed, online, when they read the organization, then it answers', async () => {
-    expect((await get(app, '/api/plans', cookie)).status).toBe(200);
-    expect(
-      (await get(app, `/api/tenants/${DEVELOPMENT_SEED.organizationId}/settings`, cookie)).status,
-    ).toBe(200);
+    expect((await get(app, `${ORGANIZATION}/plans`, cookie)).status).toBe(200);
+    expect((await get(app, `${ORGANIZATION}/settings`, cookie)).status).toBe(200);
   });
 
   test("Given the online of the development seed's person taken back, when they act in their organization, then each request is refused ONLINE_ENTITLEMENT_REQUIRED; who they are and their own tenant stay theirs", async () => {
     await app.db.prisma.userEntitlement.deleteMany({ where: { userId: DEVELOPMENT_SEED.userId } });
 
     const refused = await Promise.all([
-      get(app, '/api/plans', cookie),
-      get(app, `/api/tenants/${DEVELOPMENT_SEED.organizationId}/plans`, cookie),
-      get(app, `/api/tenants/${DEVELOPMENT_SEED.organizationId}/settings`, cookie),
-      get(app, `/api/tenants/${DEVELOPMENT_SEED.organizationId}/teams`, cookie),
+      get(app, `${ORGANIZATION}/plans`, cookie),
+      get(app, `${ORGANIZATION}/settings`, cookie),
+      get(app, `${ORGANIZATION}/teams`, cookie),
     ]);
     const theirs = await Promise.all([
       get(app, `/api/tenants/${personalTenantId}/settings`, cookie),
@@ -52,7 +52,6 @@ describe('A user without online on a hosted API (D185)', () => {
     ]);
 
     expect(refused.map(({ status, text }) => [status, codeOf(text)])).toEqual([
-      [403, 'ONLINE_ENTITLEMENT_REQUIRED'],
       [403, 'ONLINE_ENTITLEMENT_REQUIRED'],
       [403, 'ONLINE_ENTITLEMENT_REQUIRED'],
       [403, 'ONLINE_ENTITLEMENT_REQUIRED'],

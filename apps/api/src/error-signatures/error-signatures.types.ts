@@ -1,12 +1,4 @@
 import type { z } from 'zod';
-import type {
-  errorSignatureSchema,
-  frameSignatureSchema,
-  issueSignatureSchema,
-} from './error-signatures.validators';
-
-export type IssueSignature = z.infer<typeof issueSignatureSchema>;
-
-export type FrameSignature = z.infer<typeof frameSignatureSchema>;
+import type { errorSignatureSchema } from './error-signatures.validators';
 
 export type ErrorSignature = z.infer<typeof errorSignatureSchema>;

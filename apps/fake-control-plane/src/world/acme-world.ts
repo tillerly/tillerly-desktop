@@ -182,7 +182,8 @@ export class AcmeWorld {
     this.teams = this.rows.saved(this.teams, team);
   }
 
-  // The tenant a route of before acts in: the person's organization, else their own.
+  // The person's tenant when a request names none (a route of the person's, /api/me) and where their
+  // machine's facts are kept: their organization, else their own.
   defaultTenantOf(userId: string): FakeTenant {
     return this.organizationOf(userId) ?? this.tenant(this.tenantsOf(userId)[0]?.id ?? '');
   }

@@ -1,17 +1,11 @@
-import {
-  DOOR_PARAMETER,
-  IN_A_TENANT,
-  NAMED_APART_IN_A_TENANT,
-  NOT_IN_A_TENANT,
-  PATH_SEGMENT,
-} from './http.constants';
+import { DOOR_PARAMETER, PATH_SEGMENT } from './http.constants';
 import type { FakeRoute, MatchedRoute } from './http.interface';
 import type { CompiledDoor } from './router.interface';
 
-// Which route a request reaches: its door matched by its method and its path, the door with the fewest
-// parameters first (so that /api/runs/costs is not read as /api/runs/:id); else, under
-// `/api/tenants/<id>/`, the door of the rest of its path, in that tenant — every route of the work but
-// those NOT_IN_A_TENANT and those named apart.
+// Which route a request reaches: its door matched by its method and its path, the door with the
+// fewest parameters first (so that /api/tenants/:tenantId/runs/costs is not read as .../runs/:id).
+// A route of the work is a tenant's only, its door under /api/tenants/:tenantId (D174): the tenant
+// is a parameter of the door like any other, and a path outside it reaches no route of the work.
 export class RouterService {
   private readonly doors: CompiledDoor[];
 
@@ -22,31 +16,9 @@ export class RouterService {
   }
 
   match(method: string, path: string): MatchedRoute | null {
-    return this.matchOf(method, path, null) ?? this.twinOf(method, path);
-  }
-
-  private twinOf(method: string, path: string): MatchedRoute | null {
-    const inTenant = IN_A_TENANT.exec(path);
-    const tenantId = inTenant?.[1];
-    const rest = inTenant?.[2];
-    if (tenantId === undefined || rest === undefined) return null;
-    const before = `/api${rest}`;
-    return this.hasTwin(before) ? this.matchOf(method, before, decodeURIComponent(tenantId)) : null;
-  }
-
-  private hasTwin(path: string): boolean {
-    return (
-      !NAMED_APART_IN_A_TENANT.has(path) &&
-      !NOT_IN_A_TENANT.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))
-    );
-  }
-
-  private matchOf(method: string, path: string, tenantId: string | null): MatchedRoute | null {
     for (const door of this.doors) {
       const values = door.method === method ? door.pattern.exec(path) : null;
-      if (values !== null) {
-        return { route: door.route, params: this.paramsOf(door.names, values), tenantId };
-      }
+      if (values !== null) return { route: door.route, params: this.paramsOf(door.names, values) };
     }
     return null;
   }

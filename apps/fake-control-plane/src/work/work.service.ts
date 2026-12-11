@@ -6,7 +6,6 @@ import type {
 import type {
   ResumeResult,
   TicketView,
-  TicketsQuery,
   UserTicketPatchBody,
 } from '@tillerly/contracts/work/work.types';
 import type { ListFilter } from '../common/utils/filters.types';
@@ -16,23 +15,14 @@ import type { SessionStarter } from '../sessions/session-starter.port';
 import type { AcmeWorld } from '../world/acme-world';
 import type { TenantStore } from '../world/tenant.store';
 import type { PersonInTenant } from '../world/world.interface';
-import { CLOSED_TICKET_STATUSES, WORK_NOT_FOUND } from './work.constants';
+import { WORK_NOT_FOUND } from './work.constants';
 import type { WorkState } from './work.interface';
 
-// Work in memory (D172): the resolvers' tickets and the human actions, filtered as their queries say,
-// changed as their bodies say. Resume and a stopped session's answers start a resolver's session on
-// the ticket, as the API's follow-up does.
+// Work in memory (D172): the resolvers' tickets, read by id, and the human actions, filtered as their
+// queries say, changed as their bodies say. Resume and a stopped session's answers start a resolver's
+// session on the ticket, as the API's follow-up does.
 export class WorkService {
-  // Each filter a query of the tickets may name; one not named lets every ticket pass.
-  private readonly ticketFilters: ListFilter<TicketView, TicketsQuery>[] = [
-    (ticket, query) => this.filters.matches(query.projectId, ticket.projectId),
-    (ticket, query) => this.filters.matches(query.status, ticket.status),
-    (ticket, query) => this.filters.matches(query.slot, ticket.slot),
-    (ticket, query) =>
-      query.open === undefined ||
-      CLOSED_TICKET_STATUSES.has(ticket.status) !== (query.open === 'true'),
-  ];
-  // Each filter a query of the human actions may name.
+  // Each filter a query of the human actions may name; one not named lets every action pass.
   private readonly actionFilters: ListFilter<HumanActionView, HumanActionsQuery>[] = [
     (action, query) => query.done === undefined || action.done === (query.done === 'true'),
     (action, query) => this.filters.matches(query.projectId, action.projectId),
@@ -47,12 +37,6 @@ export class WorkService {
     private readonly sessions: SessionStarter,
     private readonly filters: FiltersUtils,
   ) {}
-
-  tickets(asker: PersonInTenant, query: TicketsQuery): TicketView[] {
-    return this.stateOf(asker).tickets.filter((ticket) =>
-      this.filters.passes(this.ticketFilters, ticket, query),
-    );
-  }
 
   ticket(asker: PersonInTenant, id: string): TicketView {
     return this.rows.found(this.stateOf(asker).tickets, id, WORK_NOT_FOUND.ticket);

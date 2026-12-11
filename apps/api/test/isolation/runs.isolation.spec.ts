@@ -25,26 +25,26 @@ const sessionsOf = async (
 
 proveDoors('runs', [
   ownDoor({
-    door: 'GET /api/runs',
+    door: 'GET /api/tenants/:tenantId/runs',
     arrange: async (world) => {
       const runs = await sessionsOf(world);
       return { own: [runs.own, runs.teammate], others: [runs.stranger] };
     },
-    request: () => ({ path: '/api/runs' }),
+    request: () => ({ path: '/api/tenants/:tenantId/runs' }),
   }),
   // Mine: the viewer's own sessions, not a teammate's — an organization's, so not tried in a
   // person's own tenant, whose owner is alone.
   ownDoor({
-    door: 'GET /api/runs',
+    door: 'GET /api/tenants/:tenantId/runs',
     arrange: async (world) => {
       const runs = await sessionsOf(world);
       return { own: [runs.own], others: [runs.teammate, runs.stranger] };
     },
-    request: () => ({ path: '/api/runs?mine=true' }),
+    request: () => ({ path: '/api/tenants/:tenantId/runs?mine=true' }),
     acrossTenants: false,
   }),
   ownDoorWithIds({
-    door: 'GET /api/runs',
+    door: 'GET /api/tenants/:tenantId/runs',
     arrange: async (world) => {
       const project = await projectOf(world.app.db.prisma, world.tenants.stranger);
       const run = await runOf(world.app.db.prisma, world.tenants.stranger, {
@@ -53,12 +53,14 @@ proveDoors('runs', [
       });
       return { own: [], others: [run], ids: { projectId: project } };
     },
-    request: (_world, { projectId }) => ({ path: `/api/runs?projectId=${projectId}` }),
+    request: (_world, { projectId }) => ({
+      path: `/api/tenants/:tenantId/runs?projectId=${projectId}`,
+    }),
   }),
   // A ticket's sessions: the organization's on its key — claimed, or followed up —, not one on
   // another ticket, never another organization's on a ticket of the same key.
   ownDoorWithIds({
-    door: 'GET /api/runs',
+    door: 'GET /api/tenants/:tenantId/runs',
     arrange: async (world) => {
       const prisma = world.app.db.prisma;
       const runs = await sessionsOf(world);
@@ -100,24 +102,24 @@ proveDoors('runs', [
       };
     },
     request: (_world, { ticketKey }) => ({
-      path: `/api/runs?ticketKey=${encodeURIComponent(ticketKey)}`,
+      path: `/api/tenants/:tenantId/runs?ticketKey=${encodeURIComponent(ticketKey)}`,
     }),
   }),
   ownDoor({
-    door: 'GET /api/runs/costs',
+    door: 'GET /api/tenants/:tenantId/runs/costs',
     arrange: async (world) => ({ own: [], others: [(await sessionsOf(world)).stranger] }),
-    request: () => ({ path: '/api/runs/costs' }),
+    request: () => ({ path: '/api/tenants/:tenantId/runs/costs' }),
   }),
   idDoor({
-    door: 'GET /api/runs/:id',
+    door: 'GET /api/tenants/:tenantId/runs/:id',
     arrange: async (world) => {
       const runs = await sessionsOf(world);
       return { own: { id: runs.own }, stranger: { id: runs.stranger } };
     },
-    request: ({ id }) => ({ path: `/api/runs/${id}` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/runs/${id}` }),
   }),
   idDoor({
-    door: 'GET /api/runs/:id/logs',
+    door: 'GET /api/tenants/:tenantId/runs/:id/logs',
     arrange: async (world) => {
       const runs = await sessionsOf(world);
       // A line in each log, so that a log answered to another organization would show.
@@ -128,10 +130,10 @@ proveDoors('runs', [
       }
       return { own: { id: runs.own }, stranger: { id: runs.stranger } };
     },
-    request: ({ id }) => ({ path: `/api/runs/${id}/logs` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/runs/${id}/logs` }),
   }),
   idDoor({
-    door: 'POST /api/runs/:id/cancel',
+    door: 'POST /api/tenants/:tenantId/runs/:id/cancel',
     arrange: async (world) => {
       const runs = await sessionsOf(world, 'queued');
       return {
@@ -140,18 +142,18 @@ proveDoors('runs', [
         teammate: { id: runs.teammate },
       };
     },
-    request: ({ id }) => ({ path: `/api/runs/${id}/cancel` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/runs/${id}/cancel` }),
   }),
   ownDoor({
-    door: 'GET /api/triages',
+    door: 'GET /api/tenants/:tenantId/triages',
     arrange: async (world) => {
       const triages = await sessionsOf(world, 'succeeded', 'triage');
       return { own: [triages.own, triages.teammate], others: [triages.stranger] };
     },
-    request: () => ({ path: '/api/triages' }),
+    request: () => ({ path: '/api/tenants/:tenantId/triages' }),
   }),
   idDoor({
-    door: 'DELETE /api/triages/:id',
+    door: 'DELETE /api/tenants/:tenantId/triages/:id',
     arrange: async (world) => {
       const triages = await sessionsOf(world, 'succeeded', 'triage');
       return {
@@ -160,6 +162,6 @@ proveDoors('runs', [
         teammate: { id: triages.teammate },
       };
     },
-    request: ({ id }) => ({ path: `/api/triages/${id}` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/triages/${id}` }),
   }),
 ]);

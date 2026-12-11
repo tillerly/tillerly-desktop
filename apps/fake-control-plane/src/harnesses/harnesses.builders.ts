@@ -106,9 +106,10 @@ export class HarnessesBuilders {
     };
   }
 
-  // PATCH /api/harnesses/:id/configuration: each field given replaces its own. Unlike the API, the
-  // fake asks the Runner nothing on a change of the CLI or the login: the configuration's answer is
-  // kept as it was, and a check is asked by POST /api/harnesses/:id/check.
+  // PATCH /api/tenants/:tenantId/harnesses/:id/configuration: each field given replaces its own.
+  // Unlike the API, the fake asks the Runner nothing on a change of the CLI or the login: the
+  // configuration's answer is kept as it was, and a check is asked by POST
+  // /api/tenants/:tenantId/harnesses/:id/check.
   configured(
     configuration: HarnessConfigurationView,
     body: UpdateHarnessConfigurationBody,
@@ -127,8 +128,8 @@ export class HarnessesBuilders {
     };
   }
 
-  // The CLI's path given (PATCH /api/harnesses/:id/configuration), in the person's machine part
-  // (D179): the rest of it kept.
+  // The CLI's path given (PATCH /api/tenants/:tenantId/harnesses/:id/configuration), in the
+  // person's machine part (D179): the rest of it kept.
   machineConfigured(
     configuration: HarnessConfigurationView,
     body: UpdateHarnessConfigurationBody,
@@ -219,8 +220,8 @@ export class HarnessesBuilders {
     };
   }
 
-  // What the Runner read of the plan usage (POST /api/runner/usage): its limits, or why it could not —
-  // the limits read before kept.
+  // What the Runner read of the plan usage (POST /api/runner/usage): its limits, or why it could
+  // not — the limits read before kept.
   usageRead(usage: HarnessUsageView, body: RunnerUsageBody): HarnessUsageView {
     return this.cases.handle(this.readings, 'outcome', body.reading, usage);
   }

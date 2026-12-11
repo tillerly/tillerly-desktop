@@ -13,7 +13,6 @@ import { runnerConfigurationSchema } from '@tillerly/runner/protocol/runs/remote
 import { startFakeControlPlane } from '../src/fake-control-plane';
 import type { FakeControlPlane } from '../src/fake-control-plane.interface';
 import { jsonRpcAnswerSchema } from '../src/mcp/mcp.validators';
-import { ticketViewPageSchema } from '../src/work/work.validators';
 import { EXAMPLE_MACHINE, EXAMPLE_PERSON } from '../src/world/world.constants';
 import { PEOPLE_EXAMPLES } from './examples/people.examples';
 import { PLANS_EXAMPLES } from './examples/plans.examples';
@@ -39,7 +38,6 @@ const answers: ReadonlyMap<string, z.ZodType> = new Map(
     ['GET /api/runner/notification-mutes', notificationMutesSchema],
     ['PUT /api/runner/notification-mutes', notificationMutesSchema],
     ['GET /api/health', serviceHealthViewSchema],
-    ['GET /api/tickets', ticketViewPageSchema],
   ]),
 );
 

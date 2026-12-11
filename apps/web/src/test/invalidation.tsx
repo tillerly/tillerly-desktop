@@ -13,15 +13,15 @@ import { planKeys } from '@/features/plans';
 import { runnerKeys } from '@/features/runner';
 import { runKeys } from '@/features/runs';
 import { workspaceKeys } from '@/features/workspace';
-import { apiUrl } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
 
 // The plan whose own read a test can watch.
 export const PROBED_PLAN = 'plan-probed';
 
 // One cached read under each part of the dashboard a write can change: every feature, the tickets
-// of the projects (the Builder's list), and one plan's own page.
-const PROBES = {
+// of the projects (the Builder's list), and one plan's own page. Read when a write is run, in the
+// tenant the test shows (D174): a key of a read in a tenant starts with it.
+const probesNow = () => ({
   actors: actorKeys.all,
   builder: builderKeys.all,
   runs: runKeys.all,
@@ -35,11 +35,14 @@ const PROBES = {
   harness: harnessKeys.all,
   runner: runnerKeys.mine,
   worktrees: runnerKeys.worktrees,
-} as const;
+});
 
-export type Probe = keyof typeof PROBES;
+export type Probe = keyof ReturnType<typeof probesNow>;
 
-const PROBE_NAMES = Object.keys(PROBES) as Probe[];
+const PROBE_NAMES = Object.keys(probesNow()) as Probe[];
+
+// Every request the write sends, of the work or of the person's own.
+const anyRequest = (): string => `${window.location.origin}/api/*`;
 
 // What a write makes the dashboard read again: the write, answered 204 by the API, run through the
 // app's query client holding one read under each probe; the probes it invalidated, in the order
@@ -48,15 +51,16 @@ export const invalidatedBy = async <TInput, TOutput>(
   useMutation: () => UseMutationResult<TOutput, Error, TInput>,
   input: NoInfer<TInput>,
 ): Promise<Probe[]> => {
-  server.use(http.all(apiUrl('/*'), () => new HttpResponse(null, { status: 204 })));
+  server.use(http.all(anyRequest(), () => new HttpResponse(null, { status: 204 })));
+  const probes = probesNow();
   const client = createQueryClient();
-  PROBE_NAMES.forEach((probe) => client.setQueryData(PROBES[probe], probe));
+  PROBE_NAMES.forEach((probe) => client.setQueryData(probes[probe], probe));
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
   const { result } = renderHook(useMutation, { wrapper });
   await act(() => result.current.mutateAsync(input));
-  return PROBE_NAMES.filter((probe) => client.getQueryState(PROBES[probe])?.isInvalidated === true);
+  return PROBE_NAMES.filter((probe) => client.getQueryState(probes[probe])?.isInvalidated === true);
 };
 
 // What a write's refusal makes the dashboard read again: the write, refused 409 by the API, run
@@ -66,16 +70,17 @@ export const staleAfterRefusalOf = async <TInput, TOutput>(
   input: NoInfer<TInput>,
 ): Promise<Probe[]> => {
   server.use(
-    http.all(apiUrl('/*'), () =>
+    http.all(anyRequest(), () =>
       HttpResponse.json({ code: 'REFUSED', message: 'Refused' }, { status: 409 }),
     ),
   );
+  const probes = probesNow();
   const client = createQueryClient();
-  PROBE_NAMES.forEach((probe) => client.setQueryData(PROBES[probe], probe));
+  PROBE_NAMES.forEach((probe) => client.setQueryData(probes[probe], probe));
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
   const { result } = renderHook(useMutation, { wrapper });
   await act(() => result.current.mutateAsync(input).catch(() => undefined));
-  return PROBE_NAMES.filter((probe) => client.getQueryState(PROBES[probe])?.isInvalidated === true);
+  return PROBE_NAMES.filter((probe) => client.getQueryState(probes[probe])?.isInvalidated === true);
 };

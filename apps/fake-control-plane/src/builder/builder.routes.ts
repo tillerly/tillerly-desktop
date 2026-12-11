@@ -20,26 +20,32 @@ export class BuilderRoutes implements RouteGroup {
   routes(): readonly FakeRoute[] {
     return [
       this.define.answered(
-        'GET /api/builder-tickets',
+        'GET /api/tenants/:tenantId/builder-tickets',
         { caller: 'person', query: builderTicketsQuerySchema },
         (call) => this.builder.list(call.person(), call.query),
       ),
       this.define.answered(
-        'POST /api/builder-tickets',
+        'POST /api/tenants/:tenantId/builder-tickets',
         { caller: 'person', body: startBuilderTicketBodySchema },
         (call) => this.builder.start(call.person(), call.body),
       ),
-      this.define.answered('GET /api/builder-tickets/:id', { caller: 'person' }, (call) =>
-        this.builder.detail(call.person(), call.param(BUILDER_PARAM)),
-      ),
-      this.define.answered('POST /api/builder-tickets/:id/qa-done', { caller: 'person' }, (call) =>
-        this.builder.qaDone(call.person(), call.param(BUILDER_PARAM)),
-      ),
-      this.define.empty('DELETE /api/builder-tickets/:id', { caller: 'person' }, (call) =>
-        this.builder.cancel(call.person(), call.param(BUILDER_PARAM)),
+      this.define.answered(
+        'GET /api/tenants/:tenantId/builder-tickets/:id',
+        { caller: 'person' },
+        (call) => this.builder.detail(call.person(), call.param(BUILDER_PARAM)),
       ),
       this.define.answered(
-        'GET /api/project-tickets',
+        'POST /api/tenants/:tenantId/builder-tickets/:id/qa-done',
+        { caller: 'person' },
+        (call) => this.builder.qaDone(call.person(), call.param(BUILDER_PARAM)),
+      ),
+      this.define.empty(
+        'DELETE /api/tenants/:tenantId/builder-tickets/:id',
+        { caller: 'person' },
+        (call) => this.builder.cancel(call.person(), call.param(BUILDER_PARAM)),
+      ),
+      this.define.answered(
+        'GET /api/tenants/:tenantId/project-tickets',
         { caller: 'person', query: projectTicketsQuerySchema },
         (call) => this.builder.projectTickets(call.person()),
       ),

@@ -70,8 +70,6 @@ export const connectors = {
       replace: 'Replace the credential',
       save: 'Save',
     },
-    // While the button's writes wait for the service: a credential stored is tested.
-    saving: 'Saving…',
     test: 'Test',
     discard: 'Discard',
     saved: '{{name}} saved',
@@ -116,8 +114,6 @@ export const connectors = {
   card: {
     // A site of a tracker with no URL: its projects are not read.
     siteMissing: 'Set the site URL: the projects on this connector are not read until then.',
-    // Its tools in a session, in the detail's facts.
-    tools: '<code>mcp__{{serverName}}__…</code>',
     serverName: 'Server name in {{account}}',
     // An example, not a label: the name `claude mcp list` gives a claude.ai connector, the only kind of
     // server outside their MCP configuration Claude Code's sessions load (D182).

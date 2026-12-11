@@ -1,24 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { MoneyUtils } from '../../common/utils/money.utils';
 import { RUN_ENDINGS } from '../../protocol/runs/runs.constants';
-import type {
-  FailureFacts,
-  RunFailure,
-  RunnerResult,
-  StatusFacts,
-  SummaryFacts,
-} from '../../protocol/runs/runs.interface';
-import type { ResultEvent, RunStatus, StopReason } from '../../protocol/runs/runs.types';
+import type { FailureFacts, RunFailure, RunnerResult } from '../../protocol/runs/runs.interface';
+import type { StopReason } from '../../protocol/runs/runs.types';
 import { MINUTE_MS } from '../../common/common.constants';
-
-// The word of the last line of a run's log.
-const OUTCOME_WORDS: Record<RunStatus, string> = {
-  succeeded: 'Finished',
-  cancelled: 'Cancelled',
-  failed: 'Failed',
-  queued: 'Failed',
-  running: 'Failed',
-};
 
 // Why a stopped process failed, by what stopped it: its words, and their kind (D159).
 const STOPPED: Record<
@@ -47,11 +31,10 @@ const STOPPED: Record<
   shutdown: () => ({ message: RUN_ENDINGS.runnerStopped, kind: 'interrupted' }),
 };
 
-// How a run ended, from what its process did and what its agent answered.
+// Why a run failed, from what its process did or what stopped it. Its status, its result line and its
+// cost are the API's to write (its own RunOutcomeUtils), from what the Runner reports.
 @Injectable()
 export class RunOutcomeUtils {
-  constructor(private readonly money: MoneyUtils) {}
-
   // Why the run failed before its agent could decide: stopped, not started, or ended without a result.
   failureOf(facts: FailureFacts): RunFailure | null {
     const { stopReason, exit, hasResult, lastStderr } = facts;
@@ -96,36 +79,5 @@ export class RunOutcomeUtils {
         })
         .at(0) ?? null
     );
-  }
-
-  // The agent itself reported an error.
-  resultErrorOf(result: ResultEvent | null): string | null {
-    return result?.isError
-      ? `The agent ended with an error${result.subtype && result.subtype !== 'success' ? ` (${result.subtype})` : ''}`
-      : null;
-  }
-
-  statusOf({ failure, error }: StatusFacts): RunStatus {
-    return failure === RUN_ENDINGS.cancelled ? 'cancelled' : error ? 'failed' : 'succeeded';
-  }
-
-  // "■ Finished in 3m 20s · 12 turns · $0.43 · denied: WebFetch"
-  summaryLine({ status, durationMs, result, costUsd }: SummaryFacts): string {
-    const turns = result?.numTurns === undefined ? '' : ` · ${result.numTurns} turns`;
-    const denials =
-      result && result.permissionDenials.length > 0
-        ? ` · denied: ${result.permissionDenials.join(', ')}`
-        : '';
-    return `■ ${OUTCOME_WORDS[status]} in ${this.formatDuration(durationMs)}${turns}${this.costLine(costUsd)}${denials}`;
-  }
-
-  formatDuration(ms: number): string {
-    const seconds = Math.floor(ms / 1000);
-    return `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
-  }
-
-  // The cost in dollars, as the harness reports it (D112); nothing when it reported none.
-  private costLine(costUsd: number | null): string {
-    return costUsd === null ? '' : ` · ${this.money.dollars(costUsd)}`;
   }
 }

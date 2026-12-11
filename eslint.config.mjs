@@ -208,6 +208,7 @@ const TYPESCRIPT_FILES = [
   'packages/*/src/**/*.{ts,tsx}',
   'e2e/**/*.ts',
   'apps/*/e2e/**/*.ts',
+  'apps/runner/window/src/**/*.{ts,tsx}',
 ];
 const JAVASCRIPT_FILES = ['**/*.{js,mjs,cjs}'];
 const NO_BARE_SCANNER = {
@@ -239,7 +240,7 @@ export default tseslint.config(
       'apps/runner/release/**',
       'apps/runner/stage/**',
       'packages/ui/src/atoms/**',
-      'apps/runner-app/**',
+      'apps/runner/window/src/ui/atoms/**',
       'design/**',
       '.claude/worktrees/**',
     ],

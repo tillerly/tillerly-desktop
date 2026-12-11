@@ -27,7 +27,7 @@ const linkSchema = z.object({ url: z.string() });
 const meSchema = z.object({ member: madeSchema });
 
 // Where an invitation puts its person beside the organization: a team of it, with its role.
-type Placement = Pick<DoorBodyOf<'POST /api/invitations'>, 'teamId' | 'teamRole'>;
+type Placement = Pick<DoorBodyOf<'POST /api/tenants/:tenantId/invitations'>, 'teamId' | 'teamRole'>;
 
 const anonymousOf = ({ app }: World): Caller => new Caller(app, { cookie: '' });
 
@@ -41,11 +41,16 @@ const invitationOf = (
   email = `${unique('invited')}@acme.example`,
   placement: Placement = {},
 ) =>
-  tenants.developer.caller.read(linkSchema, 'POST /api/invitations', '/api/invitations', {
-    email,
-    organizationRole: 'member',
-    ...placement,
-  });
+  tenants.developer.caller.read(
+    linkSchema,
+    'POST /api/tenants/:tenantId/invitations',
+    '/api/tenants/:tenantId/invitations',
+    {
+      email,
+      organizationRole: 'member',
+      ...placement,
+    },
+  );
 
 // A new member of organization A, joined from the member's invitation: their member's id.
 const newMemberOf = async (world: World): Promise<string> => {
@@ -71,8 +76,8 @@ const passwordLinkOf = async (world: World) => {
   const memberId = await newMemberOf(world);
   return world.tenants.developer.caller.read(
     linkSchema,
-    'POST /api/members/:id/password-link',
-    `/api/members/${memberId}/password-link`,
+    'POST /api/tenants/:tenantId/members/:id/password-link',
+    `/api/tenants/:tenantId/members/${memberId}/password-link`,
   );
 };
 
@@ -184,9 +189,14 @@ proveDoors('secrets', [
     door: 'POST /api/invitations/accept',
     arrange: async (world) => {
       const { developer, teammate } = world.tenants;
-      const team = await developer.caller.read(madeSchema, 'POST /api/teams', '/api/teams', {
-        name: unique('Team'),
-      });
+      const team = await developer.caller.read(
+        madeSchema,
+        'POST /api/tenants/:tenantId/teams',
+        '/api/tenants/:tenantId/teams',
+        {
+          name: unique('Team'),
+        },
+      );
       const invited = await invitationOf(world, teammate.email, {
         teamId: team.id,
         teamRole: 'member',

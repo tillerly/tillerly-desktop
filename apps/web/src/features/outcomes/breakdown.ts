@@ -4,9 +4,6 @@ import { figureOf, type OutcomeMetric } from './metrics';
 
 // The breakdown under the chart: the organization's by team, a team's by member, a row each
 // over the period, sorted by a figure — Spent first, as the API answers — and opening its own scope.
-
-export type BreakdownColumn = 'name' | OutcomeMetric;
-
 export type BreakdownMetric =
   'spent' | 'merged' | 'pullRequests' | 'costPerTicket' | 'timeToMerge' | 'followUps';
 

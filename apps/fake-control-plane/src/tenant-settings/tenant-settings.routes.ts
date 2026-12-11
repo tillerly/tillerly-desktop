@@ -5,9 +5,8 @@ import type { RouteGroup } from '../http/http-routes.interface';
 import type { RouteDefinitionsUtils } from '../http/utils/route-definitions.utils';
 import type { TenantStore } from '../world/tenant.store';
 
-// What holds for everyone in a tenant (D119): its log retention, read and changed on its route of
-// before (the person's organization) and on its own route in a tenant, any tenant's — a person's
-// own included.
+// What holds for everyone in a tenant (D119): its log retention, read and changed under the tenant
+// the URL names, any tenant's — a person's own included.
 export class TenantSettingsRoutes implements RouteGroup {
   constructor(
     private readonly define: RouteDefinitionsUtils,
@@ -16,14 +15,6 @@ export class TenantSettingsRoutes implements RouteGroup {
 
   routes(): readonly FakeRoute[] {
     return [
-      this.define.answered('GET /api/organization/settings', { caller: 'person' }, (call) =>
-        this.read(call.person().tenant.id),
-      ),
-      this.define.answered(
-        'PATCH /api/organization/settings',
-        { caller: 'person', body: updateTenantSettingsBodySchema },
-        (call) => this.written(call.person().tenant.id, call.body.logRetentionDays),
-      ),
       this.define.answered('GET /api/tenants/:tenantId/settings', { caller: 'person' }, (call) =>
         this.read(call.person().tenant.id),
       ),

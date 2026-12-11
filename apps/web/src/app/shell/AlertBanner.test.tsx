@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
 import { get } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
-import { renderPage } from '@/test/render';
+import { renderPage, pageInTenant } from '@/test/render';
 import { AlertBanner } from './AlertBanner';
 import type { Alert } from '@tillerly/contracts/overview/overview.types';
 
@@ -42,7 +42,7 @@ describe('AlertBanner', () => {
     // then
     expect(await screen.findByText('The Jira token expired')).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Fix it' }).getAttribute('href')).toBe(
-      '/settings/connectors',
+      pageInTenant('/settings/connectors'),
     );
     expect(screen.queryByText('No project enabled')).toBeNull();
   });

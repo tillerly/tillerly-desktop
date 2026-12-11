@@ -28,7 +28,7 @@ proveDoors('permission-requests', [
   // The pending requests of the caller's sessions: theirs only, the teammate's and the stranger's
   // never listed.
   ownDoor({
-    door: 'GET /api/permission-requests',
+    door: 'GET /api/tenants/:tenantId/permission-requests',
     arrange: async (world) => {
       const requests = await ofEachParty((party) => pendingOf(world, party));
       return {
@@ -41,13 +41,13 @@ proveDoors('permission-requests', [
         ],
       };
     },
-    request: () => ({ path: '/api/permission-requests?status=pending' }),
+    request: () => ({ path: '/api/tenants/:tenantId/permission-requests?status=pending' }),
   }),
 
   // An answer is its member's: the stranger's request is not found, the teammate's refused,
   // each left pending; the caller's own answered.
   idDoor({
-    door: 'POST /api/permission-requests/:id/answer',
+    door: 'POST /api/tenants/:tenantId/permission-requests/:id/answer',
     arrange: async (world) => {
       const requests = await ofEachParty((party) => pendingOf(world, party));
       return {
@@ -57,7 +57,7 @@ proveDoors('permission-requests', [
       };
     },
     request: ({ id }) => ({
-      path: `/api/permission-requests/${id}/answer`,
+      path: `/api/tenants/:tenantId/permission-requests/${id}/answer`,
       body: { answer: 'once' },
     }),
   }),

@@ -20,9 +20,9 @@ import {
 import type { BreakdownShare, DaySums, ExampleDay, OutcomesAsked } from './outcomes.interface';
 import type { CalendarUtils } from './utils/calendar.utils';
 
-// GET /api/outcomes (D149): the example's few days of figures, grouped as asked, the period before of
-// the same length, and the breakdown — by team for the organization, by member for a team, none for a
-// member —, each row a share of the scope's figures. Every field written.
+// GET /api/tenants/:tenantId/outcomes (D149): the example's few days of figures, grouped as asked,
+// the period before of the same length, and the breakdown — by team for the organization, by member
+// for a team, none for a member —, each row a share of the scope's figures. Every field written.
 export class OutcomesBuilders {
   // Whose figures they are, by the scope asked.
   private readonly subjects: Record<
@@ -125,8 +125,8 @@ export class OutcomesBuilders {
     };
   }
 
-  // The figures of some sums, at a share of them (a row of the breakdown): what divides by the merged
-  // tickets, and the medians, are null with nothing merged.
+  // The figures of some sums, at a share of them (a row of the breakdown): what divides by the
+  // merged tickets, and the medians, are null with nothing merged.
   private shaped(sums: DaySums, share: number): OutcomeFiguresView {
     const merged = Math.round(sums.merged * share);
     const spentByAgent = actorTypeSchema.options.map((agent) => ({

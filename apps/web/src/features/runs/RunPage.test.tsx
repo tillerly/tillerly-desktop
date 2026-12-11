@@ -18,7 +18,7 @@ import { ADA, BEA, meView } from '@/mocks/fixtures/members';
 import { permissionRequestView } from '@/mocks/fixtures/permission-requests';
 import { apiUrl, get, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
-import { renderPage, renderRoutes } from '@/test/render';
+import { renderPage, renderRoutes, pageInTenant } from '@/test/render';
 import { SidebarProvider } from '@tillerly/ui/atoms/sidebar';
 import { RunList } from './components/RunList';
 import { RUN_ROUTE, runPath } from './paths';
@@ -173,7 +173,7 @@ describe('RunPage, the header and the log', () => {
     const heading = await screen.findByRole('heading', { level: 1 });
     expect(heading.textContent).toBe('Builder/PAYX-1423/Resolver 2');
     expect(within(heading).getByRole('link', { name: 'Builder' }).getAttribute('href')).toBe(
-      '/builder',
+      pageInTenant('/builder'),
     );
     screen.getByText('Running');
     await screen.findByRole('button', { name: 'Stop' });
@@ -204,7 +204,7 @@ describe('RunPage, the header and the log', () => {
       within(heading)
         .getByRole('link', { name: 'Split the installments service' })
         .getAttribute('href'),
-    ).toBe('/plans/plan-7');
+    ).toBe(pageInTenant('/plans/plan-7'));
     const notice = screen.getByRole('alert');
     within(notice).getByText('Failed');
     within(notice).getByText(error);
@@ -553,7 +553,7 @@ describe('RunPage, the detail pane', () => {
       'a version of its owner’s Custom prompt',
       { kind: 'version', promptId: 'prompt-1', name: 'Careful', number: 3, coreRevision: 'c1' },
       'Careful v3',
-      '/prompts/resolver/prompt-1?version=3',
+      pageInTenant('/prompts/resolver/prompt-1?version=3'),
     ],
     ['a first-version Custom prompt', { kind: 'firstVersion' }, 'Custom (first version)', null],
     ['the Default prompt', DEFAULT_PROMPT, 'Default', null],
@@ -786,7 +786,7 @@ describe('RunPage, Why it stopped (D159)', () => {
     details.getByText(/Answered: EUR, the account's/);
     details.getByText('Waiting for your answer');
     expect(details.getByRole('link', { name: 'Answer in Work' }).getAttribute('href')).toBe(
-      '/work/ha-stopped',
+      pageInTenant('/work/ha-stopped'),
     );
   });
 
@@ -801,7 +801,7 @@ describe('RunPage, Why it stopped (D159)', () => {
     stopped.getByText('Its harness did not start on this machine.');
     expect(
       stopped.getByRole('link', { name: 'Fix it on Settings › Harness' }).getAttribute('href'),
-    ).toBe('/settings/harness');
+    ).toBe(pageInTenant('/settings/harness'));
     expect(stopped.queryByRole('list')).toBeNull();
   });
 

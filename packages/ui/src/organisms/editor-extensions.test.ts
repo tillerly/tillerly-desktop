@@ -1,12 +1,8 @@
 import { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { afterEach, describe, expect, test } from 'vitest';
-import {
-  blockExtensionsOf,
-  openedTextOf,
-  placeholdersEffectOf,
-  readOnlyExtensionsOf,
-} from './editor-extensions';
+import { openedTextOf } from '../test/editor-texts';
+import { blockExtensionsOf, placeholdersEffectOf, readOnlyExtensionsOf } from './editor-extensions';
 import type { PlaceholderSpec } from './placeholder-marks';
 
 // The engine of a Markdown editor of placeholders, with no word of a prompt (D178): a text opened

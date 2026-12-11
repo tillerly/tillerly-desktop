@@ -19,11 +19,6 @@ export type UpdateResolverSlotsBody = z.infer<typeof updateResolverSlotsBodySche
 // keeps or raises them.
 export type SlotsChangeKind = 'lowered' | 'kept';
 
-// What the sessions of an actor work on: a project (the triage, the resolvers) or a plan (the planner,
-// the publisher). An actor of projectActorTypeSchema works on a project, every other on a plan: its
-// definition does not compile otherwise (ActorDefinition.worksOn).
-export type ActorWorkSubject = 'project' | 'plan';
-
 // The slots an actor fills: one (the triage, a plan's planner and publisher), or one per instance
 // (the resolvers, numbered). A slot of the second kind is a resolver, and a ticket moves with it.
 export type ActorSlots = 'one' | 'per_instance';

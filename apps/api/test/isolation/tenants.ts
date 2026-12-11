@@ -4,7 +4,7 @@ import { TEST_DEV_PASSWORD, TEST_PLATFORM_TOKEN } from '../common/test-config';
 import { parseAnswer } from '../compatibility/answers';
 import { metAnswerOf } from '../../../../scripts/answers.mjs';
 import type { DoorBodyOf, EmptyBody } from './door-bodies';
-import { hasTenantTwin, tenantPathOf, type DoorName } from './doors';
+import type { DoorName } from './doors';
 import type { IsolationApp } from './isolation-app';
 import { TENANT_KIND, TENANT_ROUTE_PARAM } from '../../src/tenants/tenants.constants';
 
@@ -50,14 +50,17 @@ export const methodOf = (door: DoorName): string =>
 // A caller of the service over HTTP, as the dashboard calls it: signed in by its cookie, a write
 // sent with the dashboard's Origin and a JSON body — or with a bearer token: a member's Runner, or, on
 // the server itself, the platform (D114). Each call names its door, whose method it uses and whose
-// body it sends (door-bodies.ts); headers of the call's own are added to its credential's.
+// body it sends (door-bodies.ts); headers of the call's own are added to its credential's. A person
+// acts in a tenant: the path of a route of the work names it `:tenantId`, as its door does, and the
+// caller writes there the tenant it acts in (D174).
 export class Caller {
   constructor(
     private readonly app: IsolationApp,
     private readonly credential: { cookie: string } | { bearer: string },
     // The headers it sends with every call.
     private readonly always: CallHeaders = {},
-    // The tenant its calls of a door with a twin name in their URL; none, the routes of before.
+    // The tenant it acts in, which its calls of a route of the work name in their URL; none for a
+    // caller who calls no route of the work (a Runner, the platform, nobody signed in yet).
     private readonly tenantId: string | null = null,
   ) {}
 
@@ -72,16 +75,19 @@ export class Caller {
     );
   }
 
-  // The same caller, calling every door that has a twin in a tenant by its twin in that one.
+  // The same caller, acting in the tenant given.
   inTenant(tenantId: string): Caller {
     return new Caller(this.app, this.credential, this.always, tenantId);
   }
 
-  // A door's path, in the caller's tenant when it has a twin there.
-  private pathOf(door: DoorName, path: string): string {
-    return this.tenantId === null || !hasTenantTwin(door)
-      ? path
-      : tenantPathOf(path).replace(`:${TENANT_ROUTE_PARAM}`, this.tenantId);
+  // A path as it is sent: the tenant it names, the one the caller acts in. A caller in no tenant
+  // calling a route of the work is the test's mistake, never the service's answer.
+  private urlPathOf(door: DoorName, path: string): string {
+    const tenantParam = `:${TENANT_ROUTE_PARAM}`;
+    if (path.includes(tenantParam) && this.tenantId === null) {
+      throw new Error(`${door} called by a caller acting in no tenant`);
+    }
+    return path.replace(tenantParam, this.tenantId ?? tenantParam);
   }
 
   async call<Door extends DoorName>(
@@ -105,7 +111,7 @@ export class Caller {
         signedIn && WRITES.has(method) ? new URL(this.app.config.dashboardUrl).origin : undefined,
       'content-type': body === undefined ? undefined : 'application/json',
     };
-    const response = await fetch(`${this.app.base}${this.pathOf(door, path)}`, {
+    const response = await fetch(`${this.app.base}${this.urlPathOf(door, path)}`, {
       method,
       headers: headersOf(sent),
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -216,9 +222,10 @@ const ownTenantOf = async (
   return { tenantId, memberId: member.id };
 };
 
+// A person of an organization, acting in it.
 const personOf = async (app: IsolationApp, email: string, cookie: string): Promise<Person> => {
-  const caller = new Caller(app, { cookie });
-  const me = await caller.read(meSchema, 'GET /api/me', '/api/me');
+  const signedIn = new Caller(app, { cookie });
+  const me = await signedIn.read(meSchema, 'GET /api/me', '/api/me');
   const member = me.member ?? Promise.reject(new Error(`${email} is no member`));
   const { id, organization, teams } = await member;
   return {
@@ -228,12 +235,12 @@ const personOf = async (app: IsolationApp, email: string, cookie: string): Promi
     tenantId: organization.id,
     teamId: teams[0]?.id ?? NO_TEAM,
     own: await ownTenantOf(app, me.user.id, me.tenants),
-    caller,
+    caller: signedIn.inTenant(organization.id),
   };
 };
 
-// The same person acting in their own tenant (D174): its member theirs, no team, every door with a
-// twin called there.
+// The same person acting in their own tenant (D174): its member theirs, no team, every route of the
+// work called there.
 export const inTheirOwnTenant = (person: Person): Person => ({
   email: person.email,
   userId: person.userId,
@@ -303,8 +310,8 @@ export const arrangeTenants = async (app: IsolationApp): Promise<Tenants> => {
 
   const invited = await developer.caller.read(
     invitedSchema,
-    'POST /api/invitations',
-    '/api/invitations',
+    'POST /api/tenants/:tenantId/invitations',
+    '/api/tenants/:tenantId/invitations',
     {
       email: 'teammate@acme.example',
       organizationRole: 'member',
@@ -333,12 +340,17 @@ export const arrangeTenants = async (app: IsolationApp): Promise<Tenants> => {
   );
   const strangerCookie = await joinFrom(app, adminInvited.url, 'Stranger');
   const withoutTeam = await personOf(app, 'stranger@globex.example', strangerCookie);
-  const team = await withoutTeam.caller.read(madeSchema, 'POST /api/teams', '/api/teams', {
-    name: 'Globex team',
-  });
+  const team = await withoutTeam.caller.read(
+    madeSchema,
+    'POST /api/tenants/:tenantId/teams',
+    '/api/tenants/:tenantId/teams',
+    {
+      name: 'Globex team',
+    },
+  );
   await withoutTeam.caller.ok(
-    'PUT /api/teams/:id/members/:memberId',
-    `/api/teams/${team.id}/members/${withoutTeam.memberId}`,
+    'PUT /api/tenants/:tenantId/teams/:id/members/:memberId',
+    `/api/tenants/:tenantId/teams/${team.id}/members/${withoutTeam.memberId}`,
     { role: 'admin' },
   );
   const stranger = await personOf(app, 'stranger@globex.example', strangerCookie);

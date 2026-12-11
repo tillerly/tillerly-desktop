@@ -4,7 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, test } from 'vitest';
 import { apiUrl, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
-import { renderRoutes } from '@/test/render';
+import { renderRoutes, outsideEveryTenant } from '@/test/render';
 import { SIGN_IN_PATH } from '../paths';
 import { SignInPage } from './SignInPage';
 
@@ -29,6 +29,8 @@ const fill = async (email: string, password: string) => {
   await user.click(screen.getByRole('button', { name: 'Sign in' }));
   return user;
 };
+
+outsideEveryTenant();
 
 describe('The sign-in page (/sign-in, D115)', () => {
   test('Given an email and a password, when the person signs in, then the API is sent them, and the page they were sent away from opens', async () => {

@@ -178,13 +178,11 @@ const UTILS = [
     RunsService,
     RunQueriesService,
     RunTokensService,
-    PromptTemplatesService,
     RunEventsService,
     // What the Permission requests ask of the Runners' channel (D154).
     RunnerChannelService,
     SlotNameUtils,
     NewTicketFieldsUtils,
-    TicketSelectionUtils,
   ],
 })
 export class RunsModule {}

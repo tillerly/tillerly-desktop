@@ -1,9 +1,19 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { z } from 'zod';
 import { ACTOR_DEFINITIONS } from '../../src/actors/actor-definitions';
-import { DOORS, TENANT_DOORS } from './doors';
+import { TEST_DEV_PASSWORD } from '../common/test-config';
+import {
+  DOORS,
+  type DoorName,
+  PATHS_OUTSIDE_A_TENANT,
+  TENANT_PATH_PREFIX,
+  isOutsideATenant,
+  isTenantDoor,
+} from './doors';
 import { startIsolationApp, type IsolationApp } from './isolation-app';
+import { Caller, type JsonValue } from './tenants';
 
 let app: IsolationApp;
 
@@ -14,6 +24,20 @@ beforeAll(async () => {
 afterAll(async () => {
   await app.close();
 });
+
+const pathOf = (door: string): string => door.split(' ')[1] ?? '';
+
+// A route of the work's path with its tenant taken out, and no id of a row.
+const withoutTenant = (door: DoorName): string =>
+  pathOf(door)
+    .replace(TENANT_PATH_PREFIX, '/api')
+    .replace(/:[A-Za-z]+/g, 'no-such-id');
+
+// A refusal's code, as the API's filter answers it.
+const codeOf = (body: JsonValue): JsonValue => {
+  const refusal = z.object({ code: z.string() }).safeParse(body);
+  return refusal.success ? refusal.data.code : body;
+};
 
 // The doors the service has, as it started: its routes from Nest's metadata, the workflow MCP tools
 // the actors' definitions give their sessions, the loops on an interval.
@@ -26,11 +50,44 @@ const doorsOfTheService = (): string[] =>
 
 describe('The doors of the API, each with its isolation test (D121)', () => {
   test('Given the service started, when its routes, tools and loops are listed, then each has a row of doors.ts, and each row a door', () => {
+    expect(DOORS.map(({ door }): string => door).sort()).toEqual(doorsOfTheService());
+  });
+
+  test('Given every route under /api, when its path is read, then it is under its tenant or one of the routes outside a tenant, and each route outside a tenant has a door', () => {
+    const ofTheApi = DOORS.map(({ door }): string => door).filter((door) =>
+      pathOf(door).startsWith('/api/'),
+    );
+
+    expect(ofTheApi.filter((door) => isTenantDoor(door) === isOutsideATenant(door))).toEqual([]);
     expect(
-      DOORS.map(({ door }): string => door)
-        .concat(TENANT_DOORS.map(({ door }) => door))
-        .sort(),
-    ).toEqual(doorsOfTheService());
+      PATHS_OUTSIDE_A_TENANT.filter(
+        (path) =>
+          !ofTheApi.some((door) => pathOf(door) === path || pathOf(door).startsWith(`${path}/`)),
+      ),
+    ).toEqual([]);
+  });
+
+  test('Given a member signed in, when every route of the work is called without its tenant, then each answers 404 ROUTE_NOT_FOUND: there is no route there (D174)', async () => {
+    const signedIn = await new Caller(app, { cookie: '' }).call(
+      'POST /api/sign-in',
+      '/api/sign-in',
+      {
+        email: app.config.devUserEmail,
+        password: TEST_DEV_PASSWORD,
+      },
+    );
+    const member = new Caller(app, { cookie: (signedIn.setCookie ?? '').split(';')[0] ?? '' });
+    const ofTheWork = DOORS.map(({ door }): DoorName => door).filter((door) => isTenantDoor(door));
+    const answers: [DoorName, number, JsonValue][] = [];
+    for (const door of ofTheWork) {
+      const answer = await member.call(door, withoutTenant(door));
+      answers.push([door, answer.status, codeOf(answer.body)]);
+    }
+
+    expect(ofTheWork.length).toBeGreaterThan(0);
+    expect(answers).toEqual(
+      ofTheWork.map((door): [DoorName, number, JsonValue] => [door, 404, 'ROUTE_NOT_FOUND']),
+    );
   });
 
   test('Given doors.ts, when its rows are read, then no door is listed twice', () => {

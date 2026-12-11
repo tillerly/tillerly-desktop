@@ -28,7 +28,7 @@ import {
 } from '@/mocks/fixtures/prompts';
 import { apiUrl, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
-import { renderRoutes } from '@/test/render';
+import { renderRoutes, pageInTenant } from '@/test/render';
 import { LIVE_CLASS } from '@tillerly/ui/organisms/markdown-live';
 import { Toaster } from '@tillerly/ui/atoms/sonner';
 import { aWindowThatResizes, inAWideWindow } from '@/test/window';
@@ -426,7 +426,7 @@ describe(
 
       screen.getByText(/Your Policy adds nothing to the Resolver’s prompt\./);
       expect(screen.getByRole('link', { name: 'Open Policies' }).getAttribute('href')).toBe(
-        '/policies',
+        pageInTenant('/policies'),
       );
     });
 
@@ -492,7 +492,7 @@ describe(
       await screen.findByText(/Your draft is safe on the server/);
       screen.getByRole('button', { name: 'Try again' });
       expect(screen.getByRole('link', { name: 'Back to the Library' }).getAttribute('href')).toBe(
-        '/prompts/resolver',
+        pageInTenant('/prompts/resolver'),
       );
     });
   },

@@ -514,8 +514,8 @@ relatively by the Runner. **The protocol is contract only**: zod schemas,
 types, interfaces and constants, with a module contract's suffixes; no Nest, no
 class, no code of the Runner's, and it imports nothing but `zod` and itself.
 **Generic helpers are each package's own copy** — the domain error and its
-assertions, `Registry<T>`, `ErrorUtils`, `JsonUtils`, `OptionalUtils`,
-`MoneyUtils`, the prompt renderer, a run's outcome, the data directory and the
+assertions, `Registry<T>`, `ErrorUtils`, `JsonUtils`, `OptionalUtils`, the
+prompt renderer, a run's outcome, the data directory and the
 port —, each tested where it is, never moved into the protocol because both
 happen to use them. A harness is told on each side: its descriptor is the
 API's, its adapter the Runner's, and a spec of the API holds the two together.

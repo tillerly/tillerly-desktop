@@ -13,7 +13,7 @@ import { CODEX_GUIDANCE, harnessInUse } from '@/mocks/fixtures/harness';
 import { connectorView, ROLE_CONNECTORS } from '@/mocks/fixtures/workspace';
 import { apiUrl, get, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
-import { renderRoutes } from '@/test/render';
+import { renderRoutes, pageInTenant } from '@/test/render';
 import { Toaster } from '@tillerly/ui/atoms/sonner';
 import { FirstConnectorRedirect } from './components/FirstConnectorRedirect';
 import { ConnectorsPage } from './ConnectorsPage';
@@ -197,7 +197,9 @@ describe('ConnectorsPage', () => {
     const { router } = openPage(CONNECTORS, CONNECTORS_PATH);
 
     await waitFor(() =>
-      expect(router.state.location.pathname).toBe('/settings/connectors/conn-bitbucket'),
+      expect(router.state.location.pathname).toBe(
+        pageInTenant('/settings/connectors/conn-bitbucket'),
+      ),
     );
     await screen.findByRole('region', { name: 'Code host' });
     expect(
@@ -282,7 +284,9 @@ describe('ConnectorsPage', () => {
     const { router } = openPage(CONNECTORS, '/settings/connectors/conn-gone');
 
     await waitFor(() =>
-      expect(router.state.location.pathname).toBe('/settings/connectors/conn-bitbucket'),
+      expect(router.state.location.pathname).toBe(
+        pageInTenant('/settings/connectors/conn-bitbucket'),
+      ),
     );
   });
 
@@ -566,7 +570,7 @@ describe('ConnectorsPage', () => {
       name: 'Discard your changes to Sentry?',
     });
     await user.click(within(ask).getByRole('button', { name: 'Keep editing' }));
-    expect(router.state.location.pathname).toBe('/settings/connectors/conn-sentry');
+    expect(router.state.location.pathname).toBe(pageInTenant('/settings/connectors/conn-sentry'));
     detail = await screen.findByRole('dialog', { name: 'Connector' });
     expect((within(detail).getByLabelText('Token') as HTMLInputElement).value).toBe('sntryu');
 
@@ -577,7 +581,9 @@ describe('ConnectorsPage', () => {
     );
 
     await waitFor(() =>
-      expect(router.state.location.pathname).toBe('/settings/connectors/conn-atlassian'),
+      expect(router.state.location.pathname).toBe(
+        pageInTenant('/settings/connectors/conn-atlassian'),
+      ),
     );
   });
 
@@ -734,7 +740,9 @@ describe('ConnectorsPage: Add a connector', () => {
 
     // then
     await waitFor(() =>
-      expect(router.state.location.pathname).toBe('/settings/connectors/conn-jira-acme'),
+      expect(router.state.location.pathname).toBe(
+        pageInTenant('/settings/connectors/conn-jira-acme'),
+      ),
     );
     expect(sent).toEqual({
       key: 'jira-acme',

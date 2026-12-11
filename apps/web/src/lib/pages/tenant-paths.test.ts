@@ -51,6 +51,8 @@ describe('the pages of a tenant', () => {
   });
 
   test('Given no tenant shown, when a link is made, then it is kept', () => {
+    showTenant(null);
+
     expect(inShownTenant('/work')).toBe('/work');
   });
 

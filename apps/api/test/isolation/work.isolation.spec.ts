@@ -133,15 +133,15 @@ const alertingOf = ({ app, tenants }: World) =>
 
 proveDoors('work', [
   ownDoor({
-    door: 'GET /api/tickets',
+    door: 'GET /api/tenants/:tenantId/tickets',
     arrange: async (world) => {
       const tickets = await ticketsOf(world);
       return { own: [tickets.own.id], others: [tickets.teammate.id, tickets.stranger.id] };
     },
-    request: () => ({ path: '/api/tickets' }),
+    request: () => ({ path: '/api/tenants/:tenantId/tickets' }),
   }),
   ownDoorWithIds({
-    door: 'GET /api/tickets',
+    door: 'GET /api/tenants/:tenantId/tickets',
     arrange: async (world) => {
       const tickets = await ticketsOf(world);
       return {
@@ -150,10 +150,12 @@ proveDoors('work', [
         ids: { projectId: tickets.stranger.projectId },
       };
     },
-    request: (_world, { projectId }) => ({ path: `/api/tickets?projectId=${projectId}` }),
+    request: (_world, { projectId }) => ({
+      path: `/api/tenants/:tenantId/tickets?projectId=${projectId}`,
+    }),
   }),
   ownDoorWithIds({
-    door: 'GET /api/tickets',
+    door: 'GET /api/tenants/:tenantId/tickets',
     arrange: async (world) => {
       const tickets = await ticketsOf(world);
       return {
@@ -162,47 +164,49 @@ proveDoors('work', [
         ids: { projectId: tickets.teammate.projectId },
       };
     },
-    request: (_world, { projectId }) => ({ path: `/api/tickets?projectId=${projectId}` }),
+    request: (_world, { projectId }) => ({
+      path: `/api/tenants/:tenantId/tickets?projectId=${projectId}`,
+    }),
   }),
   idDoor({
-    door: 'GET /api/tickets/:id',
+    door: 'GET /api/tenants/:tenantId/tickets/:id',
     arrange: async (world) => {
       const tickets = await ticketsOf(world);
       return { own: { id: tickets.own.id }, stranger: { id: tickets.stranger.id } };
     },
-    request: ({ id }) => ({ path: `/api/tickets/${id}` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/tickets/${id}` }),
   }),
   idDoor({
-    door: 'PATCH /api/tickets/:id',
+    door: 'PATCH /api/tenants/:tenantId/tickets/:id',
     arrange: async (world) => idsOf(await ticketsOf(world)),
     request: ({ id }) => ({
-      path: `/api/tickets/${id}`,
+      path: `/api/tenants/:tenantId/tickets/${id}`,
       body: { status: 'needs_human', notes: 'Waiting for the human', slot: 2 },
     }),
   }),
   idDoor({
-    door: 'DELETE /api/tickets/:id',
+    door: 'DELETE /api/tenants/:tenantId/tickets/:id',
     arrange: async (world) => idsOf(await ticketsOf(world)),
-    request: ({ id }) => ({ path: `/api/tickets/${id}` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/tickets/${id}` }),
   }),
   ownDoor({
-    door: 'GET /api/human-actions',
+    door: 'GET /api/tenants/:tenantId/human-actions',
     arrange: async (world) => {
       const actions = await humanActionsOf(world);
       return { own: [actions.own.id], others: [actions.teammate.id, actions.stranger.id] };
     },
-    request: () => ({ path: '/api/human-actions' }),
+    request: () => ({ path: '/api/tenants/:tenantId/human-actions' }),
   }),
   ownDoor({
-    door: 'GET /api/human-actions',
+    door: 'GET /api/tenants/:tenantId/human-actions',
     arrange: async (world) => {
       const actions = await humanActionsOf(world, true);
       return { own: [actions.own.id], others: [actions.teammate.id, actions.stranger.id] };
     },
-    request: () => ({ path: '/api/human-actions?done=true' }),
+    request: () => ({ path: '/api/tenants/:tenantId/human-actions?done=true' }),
   }),
   ownDoorWithIds({
-    door: 'GET /api/human-actions',
+    door: 'GET /api/tenants/:tenantId/human-actions',
     arrange: async (world) => {
       const actions = await humanActionsOf(world);
       return {
@@ -211,10 +215,12 @@ proveDoors('work', [
         ids: { projectId: actions.stranger.projectId },
       };
     },
-    request: (_world, { projectId }) => ({ path: `/api/human-actions?projectId=${projectId}` }),
+    request: (_world, { projectId }) => ({
+      path: `/api/tenants/:tenantId/human-actions?projectId=${projectId}`,
+    }),
   }),
   ownDoorWithIds({
-    door: 'GET /api/human-actions',
+    door: 'GET /api/tenants/:tenantId/human-actions',
     arrange: async (world) => {
       const actions = await humanActionsOf(world);
       return {
@@ -223,20 +229,22 @@ proveDoors('work', [
         ids: { projectId: actions.teammate.projectId },
       };
     },
-    request: (_world, { projectId }) => ({ path: `/api/human-actions?projectId=${projectId}` }),
+    request: (_world, { projectId }) => ({
+      path: `/api/tenants/:tenantId/human-actions?projectId=${projectId}`,
+    }),
   }),
   idDoor({
-    door: 'POST /api/human-actions/:id/done',
+    door: 'POST /api/tenants/:tenantId/human-actions/:id/done',
     arrange: async (world) => idsOf(await humanActionsOf(world)),
-    request: ({ id }) => ({ path: `/api/human-actions/${id}/done` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/human-actions/${id}/done` }),
   }),
   idDoor({
-    door: 'POST /api/human-actions/:id/reopen',
+    door: 'POST /api/tenants/:tenantId/human-actions/:id/reopen',
     arrange: async (world) => idsOf(await humanActionsOf(world, true)),
-    request: ({ id }) => ({ path: `/api/human-actions/${id}/reopen` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/human-actions/${id}/reopen` }),
   }),
   ownDoor({
-    door: 'GET /api/alerts',
+    door: 'GET /api/tenants/:tenantId/alerts',
     arrange: async (world) => {
       const alerting = await alertingOf(world);
       const { tenantId, memberId } = world.tenants.developer;
@@ -258,12 +266,12 @@ proveDoors('work', [
         ],
       };
     },
-    request: () => ({ path: '/api/alerts' }),
+    request: () => ({ path: '/api/tenants/:tenantId/alerts' }),
   }),
   // The answers to a stopped session's questions resume its ticket (D159): before the resume's case,
   // since the session it queues is dispatched behind the test's back.
   idDoor({
-    door: 'POST /api/human-actions/:id/answers',
+    door: 'POST /api/tenants/:tenantId/human-actions/:id/answers',
     arrange: async (world) => {
       const asked = await askedOf(world);
       return {
@@ -273,15 +281,15 @@ proveDoors('work', [
       };
     },
     request: ({ id, questionId }) => ({
-      path: `/api/human-actions/${id}/answers`,
+      path: `/api/tenants/:tenantId/human-actions/${id}/answers`,
       body: { answers: [{ questionId, answer: 'EUR' }] },
     }),
   }),
   // Last: the session a resume queues is dispatched behind the test's back, and would change rows
   // under the next case's snapshots.
   idDoor({
-    door: 'POST /api/tickets/:id/resume',
+    door: 'POST /api/tenants/:tenantId/tickets/:id/resume',
     arrange: async (world) => idsOf(await ticketsOf(world, true)),
-    request: ({ id }) => ({ path: `/api/tickets/${id}/resume` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/tickets/${id}/resume` }),
   }),
 ]);

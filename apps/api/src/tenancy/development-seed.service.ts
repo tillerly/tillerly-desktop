@@ -15,7 +15,7 @@ import { ENTITLEMENT_GIVER } from '../entitlements/entitlements.constants';
 
 // The development seed (D33, D34): one organization with its settings (D119), one team and its
 // person, admin of both — and their own tenant and `online` (D185), made with them at the first
-// start —, by the fixed ids of DEVELOPMENT_SEED, which the migrations of the seed's data use too.
+// start —, by the fixed ids of DEVELOPMENT_SEED.
 // Each family writes its own rows, in the order their foreign keys need; every write creates only
 // what is missing, so a start that stopped halfway is completed by the next one — the person's team
 // membership aside, written once with them — and running it at every start changes nothing but

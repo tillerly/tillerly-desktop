@@ -11,7 +11,7 @@ import { updateTenantSettingsBodySchema } from './tenant-settings.validators';
 // A tenant's settings (D119): every member reads them; an organization admin changes an
 // organization's, and a person their own tenant's. At /api/organization/settings, the organization's,
 // while a version reads it, and at /api/tenants/:tenantId/settings, the tenant's the URL names.
-@TenantController('organization/settings', 'settings')
+@TenantController('settings')
 export class TenantSettingsController {
   constructor(private readonly settings: TenantSettingsService) {}
 

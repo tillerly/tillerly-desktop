@@ -14,7 +14,6 @@ import { ErrorUtils as RunnerErrorUtils } from '@runner/src/common/utils/error.u
 import { JsonFileService } from '@runner/src/common/json-file.service';
 import { RunnerExitService } from '@runner/src/common/runner-exit.service';
 import { FileFailureUtils } from '@runner/src/common/utils/file-failure.utils';
-import { MoneyUtils } from '@runner/src/common/utils/money.utils';
 import { ProcessUtils } from '@runner/src/common/utils/process.utils';
 import type { RunnerConfig } from '@runner/src/config/config.interface';
 import { HarnessAdapters } from '@runner/src/harnesses/harness-adapters';
@@ -206,7 +205,7 @@ export const startRealRunner = (
     new HarnessProcessService(
       processes,
       environment(),
-      new RunOutcomeUtils(new MoneyUtils()),
+      new RunOutcomeUtils(),
       new RedactionUtils(),
       new CacheHintsUtils(),
     ),
@@ -238,7 +237,7 @@ export const startRealRunner = (
       new OptionalUtils(),
       new MachineKeyService(config, new ConfirmationLinesUtils()),
     ),
-    new RunOutcomeUtils(new MoneyUtils()),
+    new RunOutcomeUtils(),
     permissions,
     new CloneRemotesUtils(git, remotes),
     machineSettings,

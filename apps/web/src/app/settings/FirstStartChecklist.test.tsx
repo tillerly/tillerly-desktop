@@ -4,7 +4,7 @@ import { get } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
 import { myRunnerView } from '@/mocks/fixtures/runner';
 import { projectView } from '@/mocks/fixtures/workspace';
-import { renderPage } from '@/test/render';
+import { renderPage, pageInTenant } from '@/test/render';
 import { FirstStartChecklist } from './FirstStartChecklist';
 import { harnessView } from './settings-fixtures';
 
@@ -15,7 +15,7 @@ describe('FirstStartChecklist', () => {
     server.use(
       get('/runners/mine', myRunnerView(null)),
       get('/harnesses', []),
-      get('/settings', SETTINGS),
+      get('/workspace', SETTINGS),
       get('/projects', [
         projectView({ connectors: { tickets: null, documentation: null, logs: null } }),
       ]),
@@ -30,14 +30,14 @@ describe('FirstStartChecklist', () => {
     expect(screen.getByText('The repositories folder is set')).toBeTruthy();
     const rowOf = (words: string) =>
       within(screen.getByText(words).closest('li') as HTMLElement).getByRole('link');
-    expect(rowOf('Pair your Runner').getAttribute('href')).toBe('/settings/runner');
+    expect(rowOf('Pair your Runner').getAttribute('href')).toBe(pageInTenant('/settings/runner'));
     expect(rowOf('Pair your Runner').textContent).toBe('Open Runner');
     expect(rowOf('Choose the harness and its model').getAttribute('href')).toBe(
-      '/settings/harness',
+      pageInTenant('/settings/harness'),
     );
     expect(rowOf('Choose the harness and its model').textContent).toBe('Open Harness');
     expect(rowOf('Enable a project and choose where its tickets are').getAttribute('href')).toBe(
-      '/settings/projects',
+      pageInTenant('/settings/projects'),
     );
     expect(
       within(
@@ -50,7 +50,7 @@ describe('FirstStartChecklist', () => {
     server.use(
       get('/runners/mine', myRunnerView(null)),
       get('/harnesses', []),
-      get('/settings', SETTINGS),
+      get('/workspace', SETTINGS),
       get('/projects', []),
     );
 
@@ -64,7 +64,7 @@ describe('FirstStartChecklist', () => {
     server.use(
       get('/runners/mine', myRunnerView()),
       get('/harnesses', [harnessView()]),
-      get('/settings', SETTINGS),
+      get('/workspace', SETTINGS),
       get('/projects', [projectView()]),
     );
 

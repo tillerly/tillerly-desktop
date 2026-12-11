@@ -20,7 +20,7 @@ import {
 import { sessionView } from '@/mocks/fixtures/runs';
 import { apiUrl, get, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
-import { renderRoutes } from '@/test/render';
+import { renderRoutes, pageInTenant } from '@/test/render';
 import { SidebarProvider } from '@tillerly/ui/atoms/sidebar';
 import { Toaster } from '@tillerly/ui/atoms/sonner';
 import { TooltipProvider } from '@tillerly/ui/atoms/tooltip';
@@ -240,7 +240,7 @@ describe('BuilderStartPage, the list', () => {
     );
     expect(
       screen.getByRole('link', { name: 'Open Settings › Projects' }).getAttribute('href'),
-    ).toBe('/settings/projects');
+    ).toBe(pageInTenant('/settings/projects'));
     rowOf('PAYX-1501');
   });
 
@@ -338,7 +338,7 @@ describe('BuilderStartPage, the ticket chosen and its Start', () => {
 
     await user.click(await screen.findByText('Show the fee on the summary'));
 
-    expect(router.state.location.pathname).toBe(builderStartTicketPath('PAYX-1501'));
+    expect(router.state.location.pathname).toBe(pageInTenant(builderStartTicketPath('PAYX-1501')));
     expect(router.state.location.search).toBe('?q=PAYX');
     const pane = await screen.findByRole('dialog', { name: 'Ticket' });
     expect(within(pane).getByRole('link', { name: 'PAYX-1501' }).getAttribute('href')).toBe(
@@ -370,13 +370,13 @@ describe('BuilderStartPage, the ticket chosen and its Start', () => {
 
     await screen.findByText('PAYX-1501 is in the Builder: the planner reads it next');
     expect(sent).toEqual([{ key: 'PAYX-1501', projectId: CHECKOUT.id, withPlan: true }]);
-    expect(router.state.location.pathname).toBe(BUILDER_START_PATH);
+    expect(router.state.location.pathname).toBe(pageInTenant(BUILDER_START_PATH));
 
     // A click with no pointer: sonner captures the pointer of a toast pressed, which jsdom has not.
     fireEvent.click(screen.getByRole('button', { name: 'Open' }));
 
     await screen.findByText('The Builder ticket');
-    expect(router.state.location.pathname).toBe(builderTicketPath('bt-1501'));
+    expect(router.state.location.pathname).toBe(pageInTenant(builderTicketPath('bt-1501')));
   });
 
   test('Given a ticket two projects read, when a branch of the first is chosen, then Without a plan and the second repository, then it is sent so, on a new branch: a branch is one repository’s (D136)', async () => {
@@ -445,7 +445,7 @@ describe('BuilderStartPage, the ticket chosen and its Start', () => {
       'It is a ticket of the plan “Refunds”: it starts when the plan is implemented.',
     );
     expect(within(detail()).getByRole('link', { name: 'Open the plan' }).getAttribute('href')).toBe(
-      planPath('plan-x'),
+      pageInTenant(planPath('plan-x')),
     );
     expect(within(detail()).queryByRole('button', { name: 'Start Workflow' })).toBeNull();
   });

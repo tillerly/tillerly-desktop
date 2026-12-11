@@ -49,8 +49,3 @@ export const waitingReasonOf = ({
   blockedReason,
 }: Pick<RunView, 'status' | 'blockedReason'>): string | null =>
   isActive(status) ? blockedReason : null;
-
-// The error a failed session ended with: the sessions table shows it under the badge. Why a
-// session was cancelled is left to its page.
-export const failureOf = ({ status, error }: Pick<RunView, 'status' | 'error'>): string | null =>
-  status === 'failed' ? error : null;

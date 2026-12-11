@@ -18,14 +18,13 @@ import type { OwnerView } from '../tenancy/tenancy.types';
 // role, a team or defaults, not invited.
 export abstract class MemberRepository {
   // The user's member: of their first organization (a person belongs to one, D62); null for a user
-  // who is a member of none, or was deactivated.
-  // With their teams, in the same statement (D122): every request of the dashboard reads it.
-  // With their teams and their user's entitlements, in the same statement (D122, D185): every request
-  // of the dashboard reads it, and a request in an organization needs `online`.
+  // who is a member of none, or was deactivated. With their teams and their user's entitlements, in
+  // the same statement (D122, D185): an invitation accepted asks which organization the person is in.
   abstract findCurrentOfUser(userId: string): Promise<MemberAccess | null>;
 
   // The member a user is in the tenant a route names, still there, with their teams and their
-  // user's entitlements; null when they are none there. One statement, as findCurrentOfUser.
+  // user's entitlements; null when they are none there. One statement (D122): every request of the
+  // work reads it, and a request in an organization needs `online` (D185).
   abstract findInTenant(userId: string, tenant: TenantRef): Promise<MemberAccess | null>;
 
   // Who is asking, for the dashboard, in one statement (D122): the user, whether a super admin, and

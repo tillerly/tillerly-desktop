@@ -255,8 +255,8 @@ export const selectedHarnessOf = async (world: World, party: Party): Promise<str
     select: { id: true },
   });
   await world.tenants[party].caller.ok(
-    'POST /api/harnesses/:id/select',
-    `/api/harnesses/${id}/select`,
+    'POST /api/tenants/:tenantId/harnesses/:id/select',
+    `/api/tenants/:tenantId/harnesses/${id}/select`,
   );
   return id;
 };
@@ -280,17 +280,21 @@ export const triageableOf = async (world: World, party: Party) => {
   const [datadog, jira] = await Promise.all([connectorOf('datadog'), connectorOf('jira')]);
   const apiKey = unique(`dd-key-of-${party}`);
   await person.caller.ok(
-    'PUT /api/connectors/:id/credential',
-    `/api/connectors/${datadog.id}/credential`,
+    'PUT /api/tenants/:tenantId/connectors/:id/credential',
+    `/api/tenants/:tenantId/connectors/${datadog.id}/credential`,
     {
       label: unique('datadog'),
       apiKey,
       applicationKey: unique(`dd-app-of-${party}`),
     },
   );
-  await person.caller.ok('PATCH /api/connectors/:id', `/api/connectors/${datadog.id}`, {
-    authMode: 'credential',
-  });
+  await person.caller.ok(
+    'PATCH /api/tenants/:tenantId/connectors/:id',
+    `/api/tenants/:tenantId/connectors/${datadog.id}`,
+    {
+      authMode: 'credential',
+    },
+  );
   const projectId = await projectOf(prisma, person);
   await prisma.project.update({ where: { id: projectId }, data: { enabled: true } });
   await prisma.projectConnector.createMany({
@@ -302,10 +306,14 @@ export const triageableOf = async (world: World, party: Party) => {
   // The Atlassian MCP server authorized in the harness as a claude.ai connector, the only kind its
   // sessions load (D182): the triage reads its Tickets through it.
   const atlassian = await connectorOf('atlassian');
-  await person.caller.ok('PATCH /api/connectors/:id', `/api/connectors/${atlassian.id}`, {
-    authMode: 'harness',
-    harnessServerName: ATLASSIAN_CLAUDE_AI_SERVER,
-  });
+  await person.caller.ok(
+    'PATCH /api/tenants/:tenantId/connectors/:id',
+    `/api/tenants/:tenantId/connectors/${atlassian.id}`,
+    {
+      authMode: 'harness',
+      harnessServerName: ATLASSIAN_CLAUDE_AI_SERVER,
+    },
+  );
   const harness: HarnessReport = {
     key: DEFAULT_HARNESS_KEY,
     binaryPath: '/opt/claude',

@@ -1,4 +1,5 @@
 import { expect, type APIResponse, type Page } from '@playwright/test';
+import { ROUTES_OF_THE_PERSON } from '@tillerly/contracts/tenants/tenants.constants';
 import { DASHBOARD_URL, DEVELOPER, VENDORS_URL } from '../../stack/stack.constants';
 import {
   BITBUCKET_PATH,
@@ -40,25 +41,45 @@ export const dashboardPathOf = (link: string): string => {
 
 type WriteMethod = 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
+// Whether a path, as a test writes it, is already the API's own: a route of the person, outside a
+// tenant (ROUTES_OF_THE_PERSON), or a route a test names under a tenant itself.
+const isApiPathAsWritten = (path: string): boolean =>
+  path.startsWith('/tenants/') ||
+  ROUTES_OF_THE_PERSON.some(
+    (route) => path === route || path.startsWith(`${route}/`) || path.startsWith(`${route}?`),
+  );
+
 // The API as the signed-in dashboard calls it, for what a test sets up rather than tests: a write
-// carries the dashboard's Origin, or the API refuses it.
+// carries the dashboard's Origin, or the API refuses it. A route of the work is written as the
+// dashboard writes it, under the tenant (D174) — here the member's organization, the tenant every
+// test of the work acts in —, unless the test names a tenant itself.
 export class StackApi {
+  private organization: Promise<WorkTenantRow> | undefined;
+
   constructor(private readonly page: Page) {}
 
   async get<T>(path: string): Promise<T> {
-    const response = await this.page.request.get(`/api${path}`);
+    const url = await this.urlOf(path);
+    const response = await this.page.request.get(url);
     expect(response.ok(), `GET ${path}`).toBe(true);
-    return this.read<T>('GET', path, response);
+    return this.read<T>('GET', url, response);
+  }
+
+  // The URL a path of a test is asked at: the API's own as written, a route of the work under the
+  // member's organization.
+  private async urlOf(path: string): Promise<string> {
+    if (isApiPathAsWritten(path)) return `/api${path}`;
+    return `/api/tenants/${(await this.organizationTenant()).id}${path}`;
   }
 
   // An answer the test reads, parsed first as the dashboard reads it (answers.ts, D177): what the
   // test sets up from is what the dashboard would read.
-  private async read<T>(method: string, path: string, response: APIResponse): Promise<T> {
+  private async read<T>(method: string, url: string, response: APIResponse): Promise<T> {
     const body: unknown = await response.json();
-    const door = doorOf(method, new URL(`/api${path}`, DASHBOARD_URL).pathname);
+    const door = doorOf(method, new URL(url, DASHBOARD_URL).pathname);
     const misread =
       door === null ? [] : await misreadOf(door, { status: response.status(), json: true, body });
-    expect(misread, `${method} ${path}: what the dashboard reads`).toEqual([]);
+    expect(misread, `${method} ${url}: what the dashboard reads`).toEqual([]);
     return body as T;
   }
 
@@ -67,15 +88,17 @@ export class StackApi {
     return (await this.organizationTenant()).id;
   }
 
-  // The same, as a person's Runner names it (D175): its id and its name.
-  async organizationTenant(): Promise<WorkTenantRow> {
-    const { tenants } = await this.get<MeRow>('/me');
-    const organization = tenants.find((tenant) => tenant.kind === 'organization');
-    return { id: organization?.id ?? '', name: organization?.name ?? '' };
+  // The same, as a person's Runner names it (D175): its id and its name, read once.
+  organizationTenant(): Promise<WorkTenantRow> {
+    this.organization ??= this.get<MeRow>('/me').then(({ tenants }) => {
+      const organization = tenants.find((tenant) => tenant.kind === 'organization');
+      return { id: organization?.id ?? '', name: organization?.name ?? '' };
+    });
+    return this.organization;
   }
 
   async write(method: WriteMethod, path: string, data?: object): Promise<void> {
-    const response = await this.page.request.fetch(`/api${path}`, {
+    const response = await this.page.request.fetch(await this.urlOf(path), {
       method,
       data,
       headers: { Origin: DASHBOARD_URL },
@@ -85,14 +108,14 @@ export class StackApi {
 
   // A read whose refusal the test reads: its status and the code it was answered (D174).
   async refusal(path: string): Promise<Refusal> {
-    const response = await this.page.request.get(`/api${path}`);
+    const response = await this.page.request.get(await this.urlOf(path));
     const body = (await response.json()) as { code: string };
     return { status: response.status(), code: body.code };
   }
 
   // A write whose refusal the test reads: its answer, whatever its status.
-  attempt(method: WriteMethod, path: string, data?: object): Promise<APIResponse> {
-    return this.page.request.fetch(`/api${path}`, {
+  async attempt(method: WriteMethod, path: string, data?: object): Promise<APIResponse> {
+    return this.page.request.fetch(await this.urlOf(path), {
       method,
       data,
       headers: { Origin: DASHBOARD_URL },
@@ -101,12 +124,13 @@ export class StackApi {
 
   // A write whose answer the test reads: what the API created.
   async create<T>(path: string, data: object): Promise<T> {
-    const response = await this.page.request.post(`/api${path}`, {
+    const url = await this.urlOf(path);
+    const response = await this.page.request.post(url, {
       data,
       headers: { Origin: DASHBOARD_URL },
     });
     expect(response.ok(), `POST ${path}: ${await response.text()}`).toBe(true);
-    return this.read<T>('POST', path, response);
+    return this.read<T>('POST', url, response);
   }
 
   async connector(key: string): Promise<ConnectorRow> {

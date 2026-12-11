@@ -209,11 +209,6 @@
       "count": 1
     }
   },
-  "apps/api/src/harnesses/descriptors/harness-descriptors.module.ts": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "apps/api/src/harnesses/harness-usage.service.ts": {
     "no-restricted-syntax": {
       "count": 5
@@ -1753,11 +1748,6 @@
       "count": 1
     },
     "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "apps/runner/src/sessions/utils/run-outcome.utils.ts": {
-    "no-nested-ternary": {
       "count": 1
     }
   },

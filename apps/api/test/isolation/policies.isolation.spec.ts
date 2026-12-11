@@ -31,15 +31,20 @@ const policyOf = async ({ tenants }: World, party: Party): Promise<PartyPolicy> 
   const caller = tenants[party].caller;
   const command = `gcloud auth print-${party}-${unique()}`;
   const variable = `TOKEN_${party.toUpperCase()}_${unique().toUpperCase().replaceAll('-', '_')}`;
-  const rule = await caller.read(idSchema, 'POST /api/policies/rules', '/api/policies/rules', {
-    kind: 'command',
-    command,
-    agents: ['resolver'],
-  });
+  const rule = await caller.read(
+    idSchema,
+    'POST /api/tenants/:tenantId/policies/rules',
+    '/api/tenants/:tenantId/policies/rules',
+    {
+      kind: 'command',
+      command,
+      agents: ['resolver'],
+    },
+  );
   const secret = await caller.read(
     idSchema,
-    'POST /api/policies/command-secrets',
-    '/api/policies/command-secrets',
+    'POST /api/tenants/:tenantId/policies/command-secrets',
+    '/api/tenants/:tenantId/policies/command-secrets',
     { variable, command: `op read ${party}-${unique()}`, agents: ['resolver'] },
   );
   return { ruleId: rule.id, command, secretId: secret.id, variable };
@@ -68,8 +73,8 @@ const customServerOf = async (
   const key = `c-${unique()}`;
   const { id } = await tenants[party].caller.read(
     idSchema,
-    'POST /api/connectors',
-    '/api/connectors',
+    'POST /api/tenants/:tenantId/connectors',
+    '/api/tenants/:tenantId/connectors',
     {
       key,
       name: `MCP of ${party} ${key}`,
@@ -85,8 +90,8 @@ const customServerOf = async (
 const listedServerOf = async (world: World, party: Party): Promise<string> => {
   const { id } = await customServerOf(world, party);
   await world.tenants[party].caller.ok(
-    'PUT /api/connectors/:id/credential',
-    `/api/connectors/${id}/credential`,
+    'PUT /api/tenants/:tenantId/connectors/:id/credential',
+    `/api/tenants/:tenantId/connectors/${id}/credential`,
     { label: `key-of-${party}-${unique()}`, token: `secret-${unique()}` },
   );
   return id;
@@ -135,7 +140,7 @@ proveDoors(
   [
     // The code's servers name the member's connectors that fill a role: never another's.
     ownDoor({
-      door: 'GET /api/policies',
+      door: 'GET /api/tenants/:tenantId/policies',
       arrange: async (world) => {
         const { developer, teammate, stranger } = await ofEachParty((party) =>
           policyOf(world, party),
@@ -149,12 +154,12 @@ proveDoors(
             .concat(connectors.stranger),
         };
       },
-      request: () => ({ path: '/api/policies' }),
+      request: () => ({ path: '/api/tenants/:tenantId/policies' }),
     }),
     // A connector's tools, listed from its server with its own credential: another's is not found,
     // and its server is not asked.
     idDoor({
-      door: 'GET /api/policies/connectors/:id/tools',
+      door: 'GET /api/tenants/:tenantId/policies/connectors/:id/tools',
       arrange: async (world) => {
         world.app.mcpServers.toolNames = ['a_tool'];
         const ids = await ofEachParty((party) => listedServerOf(world, party));
@@ -164,11 +169,11 @@ proveDoors(
           stranger: { id: ids.stranger },
         };
       },
-      request: ({ id }) => ({ path: `/api/policies/connectors/${id}/tools` }),
+      request: ({ id }) => ({ path: `/api/tenants/:tenantId/policies/connectors/${id}/tools` }),
     }),
     // What the member's Resolver sessions were refused: none of a teammate's or a stranger's.
     ownDoor({
-      door: 'GET /api/policies/refusals',
+      door: 'GET /api/tenants/:tenantId/policies/refusals',
       arrange: async (world) => {
         const { developer, teammate, stranger } = await ofEachParty((party) =>
           refusalsOf(world, party),
@@ -178,11 +183,11 @@ proveDoors(
           others: refusalTraceOf(teammate).concat(refusalTraceOf(stranger)),
         };
       },
-      request: () => ({ path: '/api/policies/refusals?agent=resolver' }),
+      request: () => ({ path: '/api/tenants/:tenantId/policies/refusals?agent=resolver' }),
     }),
     // A tool's rule on another's connector: their connector is not found.
     idDoor({
-      door: 'POST /api/policies/rules',
+      door: 'POST /api/tenants/:tenantId/policies/rules',
       arrange: async (world) => {
         const ids = await ofEachParty((party) => connectorOf(world, party));
         return {
@@ -192,12 +197,12 @@ proveDoors(
         };
       },
       request: ({ id }) => ({
-        path: '/api/policies/rules',
+        path: '/api/tenants/:tenantId/policies/rules',
         body: { kind: 'tool', connectorId: id, tool: 'a_tool', agents: ['resolver'] },
       }),
     }),
     idDoor({
-      door: 'DELETE /api/policies/rules/:id',
+      door: 'DELETE /api/tenants/:tenantId/policies/rules/:id',
       arrange: async (world) => {
         const policies = await ofEachParty((party) => policyOf(world, party));
         return {
@@ -206,14 +211,14 @@ proveDoors(
           stranger: { id: policies.stranger.ruleId },
         };
       },
-      request: ({ id }) => ({ path: `/api/policies/rules/${id}` }),
+      request: ({ id }) => ({ path: `/api/tenants/:tenantId/policies/rules/${id}` }),
     }),
   ].concat(
     // A variable is the member's: the teammate's, or the stranger's, is free for the member — a
     // refusal would tell them the other fills it.
     (['stranger', 'teammate'] as const).map((other) =>
       ownDoorWithIds({
-        door: 'POST /api/policies/command-secrets',
+        door: 'POST /api/tenants/:tenantId/policies/command-secrets',
         arrange: async (world) => {
           const theirs = await policyOf(world, other);
           return {
@@ -223,14 +228,14 @@ proveDoors(
           };
         },
         request: (_world, { variable }) => ({
-          path: '/api/policies/command-secrets',
+          path: '/api/tenants/:tenantId/policies/command-secrets',
           body: { variable, command: 'op read mine', agents: ['resolver'] },
         }),
       }),
     ),
     [
       idDoor({
-        door: 'DELETE /api/policies/command-secrets/:id',
+        door: 'DELETE /api/tenants/:tenantId/policies/command-secrets/:id',
         arrange: async (world) => {
           const policies = await ofEachParty((party) => policyOf(world, party));
           return {
@@ -239,7 +244,7 @@ proveDoors(
             stranger: { id: policies.stranger.secretId },
           };
         },
-        request: ({ id }) => ({ path: `/api/policies/command-secrets/${id}` }),
+        request: ({ id }) => ({ path: `/api/tenants/:tenantId/policies/command-secrets/${id}` }),
       }),
     ],
   ),

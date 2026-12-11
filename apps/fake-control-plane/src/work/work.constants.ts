@@ -1,4 +1,3 @@
-import type { TicketStatus } from '@tillerly/contracts/work/work.types';
 import { ACME_REPOSITORIES } from '../world/world.constants';
 
 // The refusals of Work the fake answers: an id its world does not hold (schema rules only, D172).
@@ -15,13 +14,6 @@ export const WORK_IDS = {
   triageAction: 'human-action-triage',
   bugQuestion: 'stop-question-currency',
 } as const;
-
-// The statuses of a ticket no longer open: Work's `?open=true` leaves them out.
-export const CLOSED_TICKET_STATUSES: ReadonlySet<TicketStatus> = new Set([
-  'merged',
-  'declined',
-  'cancelled',
-]);
 
 // The pull request of the example's bug, on the code host.
 export const BUG_PULL_REQUEST = {

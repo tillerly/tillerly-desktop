@@ -54,17 +54,11 @@ export const doorPatternsOf = (answers) =>
     })
     .sort((first, second) => first.parameters - second.parameters);
 
-// A route of the work under the tenant it acts in answers as its route of before.
-const IN_A_TENANT = /^\/api\/tenants\/[^/]+\//;
-
-// The route of a request, as the table names it; null for one it does not name.
-// A route under a tenant the table names itself is its own (the tenant's settings and the
-// member's workspace, named apart); any other is named as its route of before, whose answer it is.
-export const doorOf = (patterns, method, pathname) => {
-  const matching = (path) =>
-    patterns.find((pattern) => pattern.method === method && pattern.path.test(path))?.door;
-  return matching(pathname) ?? matching(pathname.replace(IN_A_TENANT, '/api/')) ?? null;
-};
+// The route of a request, as the table names it — a route of the work by its path under the tenant
+// (D174); null for one it does not name.
+export const doorOf = (patterns, method, pathname) =>
+  patterns.find((pattern) => pattern.method === method && pattern.path.test(pathname))?.door ??
+  null;
 
 const versionAnswersOf = async (tag, folder) => {
   const file = answersFileOf(tag, folder);

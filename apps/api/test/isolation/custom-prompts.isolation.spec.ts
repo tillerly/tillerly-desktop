@@ -36,11 +36,16 @@ interface MadePrompt {
 // A party's Resolver prompt made from the default, with what tells it apart in an answer: its name.
 const promptOf = async ({ tenants }: World, party: Party): Promise<MadePrompt> => {
   const name = `The prompt of ${party} ${unique()}`;
-  const made = await tenants[party].caller.read(promptSchema, 'POST /api/prompts', '/api/prompts', {
-    actorType: 'resolver',
-    name,
-    from: { kind: 'default' },
-  });
+  const made = await tenants[party].caller.read(
+    promptSchema,
+    'POST /api/tenants/:tenantId/prompts',
+    '/api/tenants/:tenantId/prompts',
+    {
+      actorType: 'resolver',
+      name,
+      from: { kind: 'default' },
+    },
+  );
   return {
     id: made.id,
     name,
@@ -54,8 +59,8 @@ const versionOf = async (world: World, party: Party) => {
   const prompt = await promptOf(world, party);
   const version = await world.tenants[party].caller.read(
     versionSchema,
-    'POST /api/prompts/:id/versions',
-    `/api/prompts/${prompt.id}/versions`,
+    'POST /api/tenants/:tenantId/prompts/:id/versions',
+    `/api/tenants/:tenantId/prompts/${prompt.id}/versions`,
     {},
   );
   return { promptId: prompt.id, versionId: version.id };
@@ -95,11 +100,16 @@ const blockSchema = z.object({ id: z.string(), name: z.string() });
 
 // A party's custom block, by its id and its name.
 const blockOf = ({ tenants }: World, party: Party) =>
-  tenants[party].caller.read(blockSchema, 'POST /api/prompt-blocks', '/api/prompt-blocks', {
-    name: `The block of ${party} ${unique()}`,
-    actors: ['resolver'],
-    text: `What ${party} wrote.`,
-  });
+  tenants[party].caller.read(
+    blockSchema,
+    'POST /api/tenants/:tenantId/prompt-blocks',
+    '/api/tenants/:tenantId/prompt-blocks',
+    {
+      name: `The block of ${party} ${unique()}`,
+      actors: ['resolver'],
+      text: `What ${party} wrote.`,
+    },
+  );
 
 // Each party's custom block, by its id.
 const blockIdsOf = async (world: World) => {
@@ -117,31 +127,31 @@ let developerDraftAt = '';
 proveDoors('custom-prompts', [
   // The library: the caller's prompts, none of a teammate's or a stranger's.
   ownDoor({
-    door: 'GET /api/prompts',
+    door: 'GET /api/tenants/:tenantId/prompts',
     arrange: async (world) => {
       const prompts = await ofEachParty(async (party) => (await promptOf(world, party)).name);
       return { own: [prompts.developer], others: [prompts.teammate, prompts.stranger] };
     },
-    request: () => ({ path: '/api/prompts' }),
+    request: () => ({ path: '/api/tenants/:tenantId/prompts' }),
   }),
   // A prompt made for the caller.
   ownDoorWithIds({
-    door: 'POST /api/prompts',
+    door: 'POST /api/tenants/:tenantId/prompts',
     arrange: async () => {
       const name = `The developer's ${unique()}`;
       return { own: [name], others: [], ids: { name } };
     },
     request: (_world, { name }) => ({
-      path: '/api/prompts',
+      path: '/api/tenants/:tenantId/prompts',
       body: { actorType: 'planner', name, from: { kind: 'default' } },
     }),
   }),
   // A prompt made from a version: the caller's own only.
   idDoor({
-    door: 'POST /api/prompts',
+    door: 'POST /api/tenants/:tenantId/prompts',
     arrange: versionIdsOf,
     request: ({ versionId }) => ({
-      path: '/api/prompts',
+      path: '/api/tenants/:tenantId/prompts',
       body: {
         actorType: 'resolver',
         name: `Copy ${unique()}`,
@@ -151,26 +161,29 @@ proveDoors('custom-prompts', [
   }),
   // Activated: the caller's own version only, under the caller's own key.
   idDoor({
-    door: 'PUT /api/prompts/active/:actorType',
+    door: 'PUT /api/tenants/:tenantId/prompts/active/:actorType',
     arrange: versionIdsOf,
-    request: ({ versionId }) => ({ path: '/api/prompts/active/resolver', body: { versionId } }),
+    request: ({ versionId }) => ({
+      path: '/api/tenants/:tenantId/prompts/active/resolver',
+      body: { versionId },
+    }),
   }),
   // Back to the default: the caller's own active version cleared, the others' kept. The actor is the
   // version's own, the Resolver: a version is activated for its prompt's actor alone.
   ownDoor({
-    door: 'DELETE /api/prompts/active/:actorType',
+    door: 'DELETE /api/tenants/:tenantId/prompts/active/:actorType',
     arrange: async (world) => {
       await ofEachParty(async (party) => {
         const { versionId } = await versionOf(world, party);
         await world.tenants[party].caller.ok(
-          'PUT /api/prompts/active/:actorType',
-          '/api/prompts/active/resolver',
+          'PUT /api/tenants/:tenantId/prompts/active/:actorType',
+          '/api/tenants/:tenantId/prompts/active/resolver',
           { versionId },
         );
       });
       return { own: [], others: [] };
     },
-    request: () => ({ path: '/api/prompts/active/resolver' }),
+    request: () => ({ path: '/api/tenants/:tenantId/prompts/active/resolver' }),
     ownStatus: 204,
     after: async ({ app, tenants }) => {
       expect(
@@ -181,24 +194,27 @@ proveDoors('custom-prompts', [
     },
   }),
   idDoor({
-    door: 'GET /api/prompts/:id',
+    door: 'GET /api/tenants/:tenantId/prompts/:id',
     arrange: promptIdsOf,
-    request: ({ id }) => ({ path: `/api/prompts/${id}` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/prompts/${id}` }),
   }),
   idDoor({
-    door: 'PATCH /api/prompts/:id',
+    door: 'PATCH /api/tenants/:tenantId/prompts/:id',
     arrange: promptIdsOf,
-    request: ({ id }) => ({ path: `/api/prompts/${id}`, body: { name: `Renamed ${unique()}` } }),
+    request: ({ id }) => ({
+      path: `/api/tenants/:tenantId/prompts/${id}`,
+      body: { name: `Renamed ${unique()}` },
+    }),
   }),
   // Archived: the caller's own only.
   idDoor({
-    door: 'DELETE /api/prompts/:id',
+    door: 'DELETE /api/tenants/:tenantId/prompts/:id',
     arrange: promptIdsOf,
-    request: ({ id }) => ({ path: `/api/prompts/${id}` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/prompts/${id}` }),
     ownStatus: 204,
   }),
   idDoor({
-    door: 'PUT /api/prompts/:id/draft',
+    door: 'PUT /api/tenants/:tenantId/prompts/:id/draft',
     arrange: async (world) => {
       const prompts = await ofEachParty((party) => promptOf(world, party));
       developerDraftAt = prompts.developer.draftAt;
@@ -209,38 +225,38 @@ proveDoors('custom-prompts', [
       };
     },
     request: ({ id }) => ({
-      path: `/api/prompts/${id}/draft`,
+      path: `/api/tenants/:tenantId/prompts/${id}/draft`,
       body: { text: `A draft ${unique()}`, expectedUpdatedAt: developerDraftAt },
     }),
   }),
   idDoor({
-    door: 'POST /api/prompts/:id/versions',
+    door: 'POST /api/tenants/:tenantId/prompts/:id/versions',
     arrange: promptIdsOf,
-    request: ({ id }) => ({ path: `/api/prompts/${id}/versions`, body: {} }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/prompts/${id}/versions`, body: {} }),
   }),
   idDoor({
-    door: 'GET /api/prompts/:id/versions/:number',
+    door: 'GET /api/tenants/:tenantId/prompts/:id/versions/:number',
     arrange: versionedPromptIdsOf,
-    request: ({ id }) => ({ path: `/api/prompts/${id}/versions/1` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/prompts/${id}/versions/1` }),
   }),
   idDoor({
-    door: 'POST /api/prompts/:id/versions/:number/restore',
+    door: 'POST /api/tenants/:tenantId/prompts/:id/versions/:number/restore',
     arrange: versionedPromptIdsOf,
-    request: ({ id }) => ({ path: `/api/prompts/${id}/versions/1/restore` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/prompts/${id}/versions/1/restore` }),
   }),
   // A revision of the Default instructions, as a prompt made from the default remembers it.
   ownDoorWithIds({
-    door: 'GET /api/prompt-revisions/:hash',
+    door: 'GET /api/tenants/:tenantId/prompt-revisions/:hash',
     arrange: async (world) => {
       const { originRevision } = await promptOf(world, 'developer');
       return { own: [], others: [], ids: { hash: originRevision ?? '' } };
     },
-    request: (_world, { hash }) => ({ path: `/api/prompt-revisions/${hash}` }),
+    request: (_world, { hash }) => ({ path: `/api/tenants/:tenantId/prompt-revisions/${hash}` }),
   }),
   // The library of blocks: the built-in ones and the caller's own, none of a teammate's or a
   // stranger's.
   ownDoor({
-    door: 'GET /api/prompt-blocks',
+    door: 'GET /api/tenants/:tenantId/prompt-blocks',
     arrange: async (world) => {
       const blocks = await ofEachParty(async (party) => (await blockOf(world, party)).name);
       return {
@@ -248,41 +264,41 @@ proveDoors('custom-prompts', [
         others: [blocks.teammate, blocks.stranger],
       };
     },
-    request: () => ({ path: '/api/prompt-blocks' }),
+    request: () => ({ path: '/api/tenants/:tenantId/prompt-blocks' }),
   }),
   // A block made for the caller.
   ownDoorWithIds({
-    door: 'POST /api/prompt-blocks',
+    door: 'POST /api/tenants/:tenantId/prompt-blocks',
     arrange: async () => {
       const name = `The developer's block ${unique()}`;
       return { own: [name], others: [], ids: { name } };
     },
     request: (_world, { name }) => ({
-      path: '/api/prompt-blocks',
+      path: '/api/tenants/:tenantId/prompt-blocks',
       body: { name, actors: ['triage'], text: 'Read the logs.' },
     }),
   }),
   // A copy of the caller's own block only: a teammate's or a stranger's is not found.
   idDoor({
-    door: 'POST /api/prompt-blocks/:id/duplicate',
+    door: 'POST /api/tenants/:tenantId/prompt-blocks/:id/duplicate',
     arrange: blockIdsOf,
     request: ({ id }) => ({
-      path: `/api/prompt-blocks/${id}/duplicate`,
+      path: `/api/tenants/:tenantId/prompt-blocks/${id}/duplicate`,
       body: { origin: 'custom' },
     }),
   }),
   idDoor({
-    door: 'PATCH /api/prompt-blocks/:id',
+    door: 'PATCH /api/tenants/:tenantId/prompt-blocks/:id',
     arrange: blockIdsOf,
     request: ({ id }) => ({
-      path: `/api/prompt-blocks/${id}`,
+      path: `/api/tenants/:tenantId/prompt-blocks/${id}`,
       body: { name: `Renamed ${unique()}` },
     }),
   }),
   idDoor({
-    door: 'DELETE /api/prompt-blocks/:id',
+    door: 'DELETE /api/tenants/:tenantId/prompt-blocks/:id',
     arrange: blockIdsOf,
-    request: ({ id }) => ({ path: `/api/prompt-blocks/${id}` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/prompt-blocks/${id}` }),
     ownStatus: 204,
   }),
 ]);

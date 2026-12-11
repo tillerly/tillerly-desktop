@@ -4,11 +4,8 @@ import type {
   HarnessLoginWay,
 } from '@tillerly/contracts/harnesses/harnesses.types';
 import type { HarnessAuthMode } from '@tillerly/runner/protocol/harnesses/harnesses.types';
-import type { ParseKeys } from 'i18next';
 import type { GlyphState } from '@tillerly/ui/molecules/StatusGlyph';
 import type { GroupKey } from '@/lib/i18n/keys';
-
-export type HarnessKey = ParseKeys<'harness'>;
 
 // Whether sessions can start on the harness in use, as its glyph (D139): ready, a problem, or not
 // checked yet.

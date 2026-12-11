@@ -20,7 +20,8 @@ export const RUN_TRANSITIONS: Record<RunStatus, readonly RunStatus[]> = {
   cancelled: [],
 };
 
-// The parameter of a run's doors (`/api/runs/:id`, `/api/runner/runs/:id/<report>`).
+// The parameter of a run's doors (`/api/tenants/:tenantId/runs/:id`,
+// `/api/runner/runs/:id/<report>`).
 export const RUN_PARAM = 'id';
 
 // The harness and the model the example's sessions run with.
@@ -63,8 +64,8 @@ const SESSION_STARTED = 'Session started';
 // Why a session waits, as the API's dispatch says it (runner_not_paired, runner_offline).
 export const BLOCKED_NO_RUNNER = 'No Runner of yours is connected: pair one from Settings › Runner';
 
-// A run queued by the dashboard, before its Runner accepted it: the words the fake writes first in its
-// log.
+// A run queued by the dashboard, before its Runner accepted it: the words the fake writes first in
+// its log.
 export const QUEUED_LINE = 'Queued by the fake control plane';
 
 // The runs of Acme's example: a triage and a planner's turn that ended, a resolver's session

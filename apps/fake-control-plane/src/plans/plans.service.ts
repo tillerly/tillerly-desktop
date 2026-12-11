@@ -32,9 +32,10 @@ import {
 } from './plans.constants';
 import type { BuilderTicketOfPlan, DraftIds, FakePlan, PlansState } from './plans.interface';
 
-// Planning in memory (D172): a write changes the plan and its drafts as its body says, with the schemas'
-// rules alone — no plan refused for being published, no draft for its blockers. A turn of the planner
-// is a session started; publishing gives each draft a key at once, as if the publisher had run.
+// Planning in memory (D172): a write changes the plan and its drafts as its body says, with the
+// schemas' rules alone — no plan refused for being published, no draft for its blockers. A turn of
+// the planner is a session started; publishing gives each draft a key at once, as if the publisher
+// had run.
 export class PlansService {
   constructor(
     private readonly world: AcmeWorld,
@@ -45,7 +46,8 @@ export class PlansService {
     private readonly reassignViews: ReassignBuilders,
   ) {}
 
-  // GET /api/plans/epics: the example tracker's epics whose summary has the search, case aside.
+  // GET /api/tenants/:tenantId/plans/epics: the example tracker's epics whose summary has the
+  // search, case aside.
   epics(search: string): PlanEpicsView {
     return {
       epics: EXAMPLE_EPICS.filter((epic) =>
@@ -55,7 +57,7 @@ export class PlansService {
     };
   }
 
-  // GET /api/plans/:id/assignees: who can take the plan.
+  // GET /api/tenants/:tenantId/plans/:id/assignees: who can take the plan.
   assignees(asker: PersonInTenant, id: string): PlanAssigneesView {
     return this.reassignViews.assigneesOf(this.plan(asker, id), asker.tenant.id);
   }

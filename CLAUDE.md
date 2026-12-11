@@ -196,7 +196,7 @@ they do not settle one question several ways:
   and the user usually has `npm run dev` running.
 - **`npm run db:migrate` runs against the real development database**
   (`prisma.config.ts` reads the same `DATABASE_URL` as the app). Copy the
-  database first (`CREATE DATABASE atw_copy TEMPLATE atw`) and point
+  database first (`CREATE DATABASE tillerly_db_copy TEMPLATE tillerly_db_postgres`) and point
   `DATABASE_URL` at the copy.
 - **Never edit a migration** that has been committed; write a new one, and read
   every generated one for a table or a column dropped or retyped, and an enum

@@ -46,32 +46,32 @@ export class ProjectsRoutes implements RouteGroup {
   routes(): readonly FakeRoute[] {
     return [
       this.define.answered(
-        'GET /api/projects',
+        'GET /api/tenants/:tenantId/projects',
         { caller: 'person' },
         (call) => this.stateOf(call).projects,
       ),
       this.define.answered(
-        'GET /api/projects/scan',
+        'GET /api/tenants/:tenantId/projects/scan',
         { caller: 'person' },
         (call) => this.stateOf(call).scan,
       ),
       this.define.empty(
-        'POST /api/projects/scan',
+        'POST /api/tenants/:tenantId/projects/scan',
         { caller: 'person', status: STATUS.accepted },
         (call) => this.askScan(call),
       ),
       this.define.answered(
-        'GET /api/projects/import',
+        'GET /api/tenants/:tenantId/projects/import',
         { caller: 'person', query: importableQuerySchema },
         (call) => this.builders.importable(this.stateOf(call).projects, call.query.query),
       ),
       this.define.answered(
-        'POST /api/projects/import',
+        'POST /api/tenants/:tenantId/projects/import',
         { caller: 'person', body: importBodySchema },
         (call) => this.imported(call.body.repositories, this.stateOf(call)),
       ),
       this.define.answered(
-        'PUT /api/projects/source',
+        'PUT /api/tenants/:tenantId/projects/source',
         { caller: 'person', body: projectsSourceBodySchema },
         (call) => {
           const state = this.workspaces.of(call.person().tenant.id);
@@ -83,7 +83,7 @@ export class ProjectsRoutes implements RouteGroup {
         },
       ),
       this.define.answered(
-        'GET /api/projects/:id/branches',
+        'GET /api/tenants/:tenantId/projects/:id/branches',
         { caller: 'person', query: branchesQuerySchema },
         (call) => {
           this.projectOf(call);
@@ -91,7 +91,7 @@ export class ProjectsRoutes implements RouteGroup {
         },
       ),
       this.define.answered(
-        'PATCH /api/projects/:id',
+        'PATCH /api/tenants/:tenantId/projects/:id',
         { caller: 'person', body: updateProjectBodySchema },
         (call) => {
           const connectors = this.connectors.of(call.person().tenant.id).connectors;
@@ -103,27 +103,31 @@ export class ProjectsRoutes implements RouteGroup {
           );
         },
       ),
-      this.define.answered('POST /api/projects/:id/triage', { caller: 'person' }, (call) => {
-        const project = this.projectOf(call);
-        const run = this.sessions.start({
-          asker: call.person(),
-          actorType: 'triage',
-          projectId: project.id,
-          planId: null,
-          ticketKey: null,
-          prompt: TRIAGE_BY_HAND_PROMPT,
-        });
-        this.save(
-          call,
-          this.changes.withActiveTriage(project, {
-            runId: run.id,
-            trigger: run.trigger,
-            status: 'queued',
-            since: run.queuedAt,
-          }),
-        );
-        return run;
-      }),
+      this.define.answered(
+        'POST /api/tenants/:tenantId/projects/:id/triage',
+        { caller: 'person' },
+        (call) => {
+          const project = this.projectOf(call);
+          const run = this.sessions.start({
+            asker: call.person(),
+            actorType: 'triage',
+            projectId: project.id,
+            planId: null,
+            ticketKey: null,
+            prompt: TRIAGE_BY_HAND_PROMPT,
+          });
+          this.save(
+            call,
+            this.changes.withActiveTriage(project, {
+              runId: run.id,
+              trigger: run.trigger,
+              status: 'queued',
+              since: run.queuedAt,
+            }),
+          );
+          return run;
+        },
+      ),
     ];
   }
 

@@ -27,7 +27,7 @@ import { CLAUDE_GUIDANCE, CODEX_GUIDANCE } from '@/mocks/fixtures/harness';
 import { myRunnerView, runnerView } from '@/mocks/fixtures/runner';
 import { apiUrl, get, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
-import { renderPage } from '@/test/render';
+import { renderPage, pageInTenant } from '@/test/render';
 import { HarnessPage } from './HarnessPage';
 import type { ActorView } from '@tillerly/contracts/actors/actors.types';
 import type { CostTotals } from '@tillerly/contracts/runs/views/views.types';
@@ -521,7 +521,7 @@ describe('HarnessPage: the rows', () => {
     const link = await within(await rowOf('Harness')).findByRole('link', {
       name: 'Settings › Runner',
     });
-    expect(link.getAttribute('href')).toBe('/settings/runner');
+    expect(link.getAttribute('href')).toBe(pageInTenant('/settings/runner'));
   });
 
   test("Given the member's Runner not read yet, or its read failing, when the page opens, then Check now is offered with no note: the API decides", async () => {

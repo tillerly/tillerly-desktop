@@ -7,7 +7,7 @@ import { describe, expect, test, beforeEach } from 'vitest';
 import { ADA, BEA, meView } from '@/mocks/fixtures/members';
 import { apiUrl, get, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
-import { renderRoutes } from '@/test/render';
+import { renderRoutes, pageInTenant } from '@/test/render';
 import { SidebarProvider } from '@tillerly/ui/atoms/sidebar';
 import { Toaster } from '@tillerly/ui/atoms/sonner';
 import { DATADOG_LOGS, JIRA_TICKETS, projectView } from '@/mocks/fixtures/workspace';
@@ -182,7 +182,7 @@ describe('TriagePage, the projects', () => {
       within(checkout)
         .getByRole('link', { name: /^Running · started / })
         .getAttribute('href'),
-    ).toBe('/runs/run-now');
+    ).toBe(pageInTenant('/runs/run-now'));
     const payments = await projectRow(PAYMENTS);
     expect(within(payments).getByRole('radio', { name: 'Off' }).getAttribute('aria-checked')).toBe(
       'true',
@@ -198,7 +198,7 @@ describe('TriagePage, the projects', () => {
     expect(within(worker).queryByRole('button', { name: /^Actions for/ })).toBeNull();
     expect(screen.queryByRole('listitem', { name: ARCHIVE.name })).toBeNull();
     expect(screen.getByRole('link', { name: 'Settings › Projects' }).getAttribute('href')).toBe(
-      '/settings/projects',
+      pageInTenant('/settings/projects'),
     );
   });
 
@@ -336,8 +336,8 @@ describe('TriagePage, the triages run', () => {
 
     const links = await within(await pastTriages()).findAllByRole('link');
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
-      triagePath(RUNNING.id),
-      triagePath(FOUND.id),
+      pageInTenant(triagePath(RUNNING.id)),
+      pageInTenant(triagePath(FOUND.id)),
     ]);
     expect(links[0]?.textContent).toContain('Now · running');
     expect(links[1]?.textContent).toMatch(/ · 2 bugs filed$/);
@@ -365,7 +365,7 @@ describe('TriagePage, the triages run', () => {
     expect(within(pane).getByText('$0.41')).toBeTruthy();
     expect(within(pane).queryByText('Owner')).toBeNull();
     expect(within(pane).getByRole('link', { name: 'Open the run' }).getAttribute('href')).toBe(
-      '/runs/run-1',
+      pageInTenant('/runs/run-1'),
     );
     // The sheet, modal, hides the sidebar from a screen reader: read it as the eye does.
     const list = await screen.findByRole('navigation', { name: 'Past triages', hidden: true });

@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { meView, BEA } from '@/mocks/fixtures/members';
 import { apiUrl, get } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
-import { renderPage, renderRoutes } from '@/test/render';
+import { renderPage, renderRoutes, pageInTenant } from '@/test/render';
 import { SidebarProvider } from '@tillerly/ui/atoms/sidebar';
 import { Toaster } from '@tillerly/ui/atoms/sonner';
 import { TooltipProvider } from '@tillerly/ui/atoms/tooltip';
@@ -131,11 +131,11 @@ describe('BuilderTicketList, the Builder tickets in the sidebar', () => {
       'Waiting on others1',
     ]);
     const row = screen.getByRole('link', { name: /Round the last instalment/ });
-    expect(row.getAttribute('href')).toBe(builderTicketPath(QA_WAITING.id));
+    expect(row.getAttribute('href')).toBe(pageInTenant(builderTicketPath(QA_WAITING.id)));
     expect(row.textContent).toContain('PAYX-1423 · QA');
     expect(row.getAttribute('aria-current')).toBe('page');
     expect(screen.getByRole('link', { name: 'Start Workflow' }).getAttribute('href')).toBe(
-      BUILDER_START_PATH,
+      pageInTenant(BUILDER_START_PATH),
     );
   });
 
@@ -211,7 +211,7 @@ describe('BuilderPage, /builder', () => {
 
     // then
     await screen.findByText('The ticket');
-    expect(router.state.location.pathname).toBe(builderTicketPath(QA_WAITING.id));
+    expect(router.state.location.pathname).toBe(pageInTenant(builderTicketPath(QA_WAITING.id)));
     expect(router.state.historyAction).toBe('REPLACE');
   });
 
@@ -223,7 +223,7 @@ describe('BuilderPage, /builder', () => {
     await screen.findByText('No ticket in the Builder yet.');
     screen.getByRole('heading', { level: 1, name: 'Builder' });
     expect(screen.getByRole('link', { name: 'Start Workflow' }).getAttribute('href')).toBe(
-      BUILDER_START_PATH,
+      pageInTenant(BUILDER_START_PATH),
     );
   });
 });
@@ -298,7 +298,7 @@ describe('BuilderTicketPage, the page of a Builder ticket', () => {
       '11:41:00npm test: 1 failed',
     ]);
     expect(screen.getByRole('link', { name: 'Open the run' }).getAttribute('href')).toBe(
-      '/runs/run-1',
+      pageInTenant('/runs/run-1'),
     );
   });
 
@@ -491,7 +491,7 @@ describe('BuilderTicketPage, the page of a Builder ticket', () => {
 
     // then
     await expect.poll(() => cancelled).toBe(RESOLVING.id);
-    await waitFor(() => expect(router.state.location.pathname).toBe(BUILDER_PATH));
+    await waitFor(() => expect(router.state.location.pathname).toBe(pageInTenant(BUILDER_PATH)));
   });
 
   test('Given a ticket of a plan of Plans, when Cancel is chosen in its menu, then the dialog says the plan keeps it and does not start it again (D80)', async () => {
@@ -521,7 +521,7 @@ describe('BuilderTicketPage, the page of a Builder ticket', () => {
 
     // then
     const plan = await screen.findByRole('link', { name: 'Plan duration in the drawer' });
-    expect(plan.getAttribute('href')).toBe(planPath('plan-drawer'));
+    expect(plan.getAttribute('href')).toBe(pageInTenant(planPath('plan-drawer')));
     expect(plan.parentElement?.textContent).toBe('T2 of Plan duration in the drawer');
   });
 

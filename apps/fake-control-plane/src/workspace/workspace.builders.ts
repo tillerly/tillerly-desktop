@@ -23,7 +23,8 @@ export class WorkspaceBuilders {
     return { settings: this.examples[seed.tenant.kind]() };
   }
 
-  // PATCH /api/settings: the folder given replaces it (null clears it), left out it is kept.
+  // PATCH /api/tenants/:tenantId/workspace: the folder given replaces it (null clears it), left out
+  // it is kept.
   updated(settings: WorkspaceSettings, body: UpdateWorkspaceBody): WorkspaceSettings {
     return {
       reposRoot: this.rows.patched(body.reposRoot, settings.reposRoot),
@@ -36,7 +37,7 @@ export class WorkspaceBuilders {
     return { reposRoot: machine.reposRoot, projectsSource: tenant.projectsSource };
   }
 
-  // PUT /api/projects/source.
+  // PUT /api/tenants/:tenantId/projects/source.
   withSource(settings: WorkspaceSettings, source: ProjectsSource): WorkspaceSettings {
     return { reposRoot: settings.reposRoot, projectsSource: source };
   }

@@ -11,9 +11,10 @@ describe('the tenant a request acts in', () => {
     expect(pathInTenant('/runs?before=x', ACME)).toBe(`/tenants/${ACME}/runs?before=x`);
   });
 
-  test('Given a route named apart in a tenant, when it is sent in a tenant, then it is its twin’s path', () => {
-    expect(pathInTenant('/settings', ACME)).toBe(`/tenants/${ACME}/workspace`);
-    expect(pathInTenant('/organization/settings', ACME)).toBe(`/tenants/${ACME}/settings`);
+  test('Given any route of the work, when it is sent in a tenant, then it keeps its own path under the mount, renamed by nothing', () => {
+    expect(pathInTenant('/workspace', ACME)).toBe(`/tenants/${ACME}/workspace`);
+    expect(pathInTenant('/settings', ACME)).toBe(`/tenants/${ACME}/settings`);
+    expect(pathInTenant('/settings?x=1', ACME)).toBe(`/tenants/${ACME}/settings?x=1`);
   });
 
   test('Given a route of the person, when it is sent in a tenant, then it is sent as it is', () => {
@@ -31,6 +32,8 @@ describe('the tenant a request acts in', () => {
   });
 
   test('Given no tenant shown, when a request is sent, then it is sent as it is', () => {
+    showTenant(null);
+
     expect(requestPathOf('/runs')).toBe('/runs');
   });
 

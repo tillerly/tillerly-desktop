@@ -2,12 +2,8 @@ import { history, undo } from '@codemirror/commands';
 import { EditorState } from '@codemirror/state';
 import { EditorView, runScopeHandlers } from '@codemirror/view';
 import { afterEach, describe, expect, it } from 'vitest';
-import {
-  applyChanges,
-  moveSectionDown,
-  moveSectionUp,
-  outlineOf,
-} from '@tillerly/ui/organisms/section-outline';
+import { moveSectionDown, moveSectionUp, outlineOf } from '@tillerly/ui/organisms/section-outline';
+import { applyChanges } from '@tillerly/ui/test/editor-texts';
 import { sectionKeys, sectionMoveOf, sectionStartingAt } from './section-keys';
 
 const TEXT = 'Lead.\n\n## One\n\nFirst.\n\n## Two\n\nSecond.\n';

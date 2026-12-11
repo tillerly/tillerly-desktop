@@ -7,7 +7,7 @@ import { useParams } from 'react-router';
 import { toast } from 'sonner';
 import { apiUrl, get, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
-import { renderPage } from '@/test/render';
+import { renderPage, pageInTenant } from '@/test/render';
 import { builderTicket, steps } from '@/mocks/fixtures/builder';
 import { ACTORS, askedStop, failedStop, humanAction } from '@/mocks/fixtures/delivery';
 import { BEA, meView } from '@/mocks/fixtures/members';
@@ -143,7 +143,7 @@ const answer = ({
   tickets?: BuilderTicketView[];
 } = {}) =>
   server.use(
-    get('/settings', SETTINGS),
+    get('/workspace', SETTINGS),
     get('/projects', LINKED_PROJECTS),
     humanActions(open, done),
     builderTickets(tickets),
@@ -190,7 +190,7 @@ describe('WorkPage', () => {
     expect(screen.getByText('3 need you')).toBeTruthy();
     // No id in the URL: the first is the one shown.
     expect(rows[0]?.getAttribute('aria-current')).toBe('page');
-    expect(rows[0]?.getAttribute('href')).toBe('/work/ha-open-pr');
+    expect(rows[0]?.getAttribute('href')).toBe(pageInTenant('/work/ha-open-pr'));
   });
 
   test('Given an item naming its pull request, when it is chosen, then its detail says its ticket, asks with Open PR and its session, and lists its facts', async () => {
@@ -199,7 +199,7 @@ describe('WorkPage', () => {
 
     await userEvent.click(await within(needsYou()).findByRole('link', { name: /^Open the pull/ }));
 
-    expect(router.state.location.pathname).toBe('/work/ha-open-pr');
+    expect(router.state.location.pathname).toBe(pageInTenant('/work/ha-open-pr'));
     const detail = await detailSheet();
     // What it is about: its ticket, and the summary the Builder holds of it.
     await waitFor(() =>
@@ -214,7 +214,7 @@ describe('WorkPage', () => {
       PULL_REQUEST_URL,
     );
     expect(within(ask).getByRole('link', { name: 'Open the session' }).getAttribute('href')).toBe(
-      '/runs/run-7f3a',
+      pageInTenant('/runs/run-7f3a'),
     );
     expect(within(detail).getByRole('link', { name: 'PAYX-1423' }).getAttribute('href')).toBe(
       'https://acme.atlassian.net/browse/PAYX-1423',
@@ -325,7 +325,7 @@ describe('WorkPage', () => {
       await screen.findByText('No ticket in progress: start one from the Builder.'),
     ).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Start Workflow' }).getAttribute('href')).toBe(
-      '/builder/start',
+      pageInTenant('/builder/start'),
     );
     await userEvent.click(screen.getByRole('button', { name: 'Details' }));
     expect(within(await detailSheet()).getByText('Nothing waits for you.')).toBeTruthy();
@@ -333,7 +333,7 @@ describe('WorkPage', () => {
 
   test('Given the API failing, when Work opens, then each list shows the failure and never says it is empty', async () => {
     server.use(
-      get('/settings', SETTINGS),
+      get('/workspace', SETTINGS),
       get('/projects', LINKED_PROJECTS),
       http.get(apiUrl('/human-actions'), () => refusal(500, INTERNAL_ERROR)),
       http.get(apiUrl('/builder-tickets'), () => refusal(500, INTERNAL_ERROR)),
@@ -360,13 +360,16 @@ describe('Your tickets', () => {
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
       [
         'PAYX-1423Round the last instalment down like the othersPull request · Needs you',
-        '/builder/bt-1423',
+        pageInTenant('/builder/bt-1423'),
       ],
-      ['PAYX-1450Stream the export for large accountsResolve · In progress', '/builder/bt-1450'],
+      [
+        'PAYX-1450Stream the export for large accountsResolve · In progress',
+        pageInTenant('/builder/bt-1450'),
+      ],
     ]);
     expect(
       within(section).getByRole('link', { name: 'All 3 in the Builder' }).getAttribute('href'),
-    ).toBe('/builder');
+    ).toBe(pageInTenant('/builder'));
     // Only a ticket a resolver claimed has the resolvers' ticket to correct.
     expect(within(section).getAllByRole('button', { name: /^More actions for/ })).toHaveLength(1);
   });
@@ -457,13 +460,13 @@ describe('AgentList', () => {
 
     const agents = await screen.findByRole('navigation', { name: 'Agents' });
     const resolver = await within(agents).findByRole('link', { name: /^Resolver 1/ });
-    expect(resolver.getAttribute('href')).toBe('/runs/run-143');
+    expect(resolver.getAttribute('href')).toBe(pageInTenant('/runs/run-143'));
     expect(resolver.textContent).toMatch(/^Resolver 1PAYX-1450 · /);
     expect(
       within(agents)
         .getByRole('link', { name: /^Resolver 2Waits for you$/ })
         .getAttribute('href'),
-    ).toBe('/work/ha-reply');
+    ).toBe(pageInTenant('/work/ha-reply'));
     expect(within(agents).getByText('Resolver 3')).toBeTruthy();
     expect(within(agents).getAllByText('Free')).toHaveLength(3);
     expect(within(agents).queryByText('Publisher')).toBeNull();
@@ -578,7 +581,7 @@ describe('A session that stopped, on Work (D159)', () => {
       within(detail)
         .getByRole('link', { name: 'Fix it on Settings › Harness' })
         .getAttribute('href'),
-    ).toBe('/settings/harness');
+    ).toBe(pageInTenant('/settings/harness'));
     await userEvent.click(within(detail).getByRole('button', { name: 'Resume' }));
 
     await waitFor(() => expect(resumed).toEqual(['ticket-pay-8']));

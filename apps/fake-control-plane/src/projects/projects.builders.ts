@@ -77,8 +77,8 @@ export class ProjectsBuilders {
     };
   }
 
-  // The Tickets of a project on a tracker's site (a connector of the tenant's): its tickets linked on
-  // the site by their key.
+  // The Tickets of a project on a tracker's site (a connector of the tenant's): its tickets linked
+  // on the site by their key.
   tickets(site: TicketsSite): TicketsConnectionView {
     return {
       connectorId: site.id,
@@ -100,8 +100,8 @@ export class ProjectsBuilders {
     return { connectorId: connector.id, connectorKey: connector.key, name: connector.name };
   }
 
-  // GET /api/projects/import: the code host's repositories whose slug holds the query, each named the
-  // tenant's project it is already.
+  // GET /api/tenants/:tenantId/projects/import: the code host's repositories whose slug holds the
+  // query, each named the tenant's project it is already.
   importable(projects: readonly ProjectView[], query: string): ImportablePage {
     return {
       codeHost: EXAMPLE_CODE_HOST.key,
@@ -120,7 +120,8 @@ export class ProjectsBuilders {
     };
   }
 
-  // GET /api/projects/:id/branches: the example's branches whose name holds the query, one page.
+  // GET /api/tenants/:tenantId/projects/:id/branches: the example's branches whose name holds the
+  // query, one page.
   branches(query: string): BranchesView {
     return {
       branches: EXAMPLE_BRANCHES.filter((branch) => branch.name.includes(query)).map((branch) => ({

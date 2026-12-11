@@ -150,16 +150,6 @@ export const moveSectionDown = (text: string, outline: Outline, section: Outline
   return after === null ? null : moveSection(text, section, after.to);
 };
 
-// A section dropped on another: before it, unless it holds the target.
-export const moveSectionBefore = (
-  text: string,
-  section: OutlineSection,
-  target: OutlineSection,
-): OutlineEdit | null =>
-  target.from >= section.from && target.from < section.to
-    ? null
-    : moveSection(text, section, target.from);
-
 // A new section at a line start — before a section, or at the end — kept apart from its neighbours
 // by a blank line, so that it is a heading and the text after it keeps its own.
 export const insertSection = (text: string, at: number, heading: string): OutlineEdit => {
@@ -267,14 +257,3 @@ export const OUTLINE_INDENT: Record<number, string> = {
   5: 'pl-16',
   6: 'pl-20',
 };
-
-// The changes applied to a string, as the editor applies them: each in the positions of the text
-// before them.
-export const applyChanges = (text: string, changes: readonly TextChange[]): string =>
-  changes
-    .slice()
-    .sort((first, second) => second.from - first.from || second.to - first.to)
-    .reduce(
-      (result, change) => result.slice(0, change.from) + change.insert + result.slice(change.to),
-      text,
-    );

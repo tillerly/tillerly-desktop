@@ -110,10 +110,10 @@ const placedOf = async ({ app }: World, person: Person, party: Party) => {
 const notShownToOthers = async (
   world: World,
   door:
-    | 'GET /api/harnesses'
-    | 'GET /api/projects/scan'
-    | 'GET /api/harnesses/:id/usage'
-    | 'GET /api/worktrees',
+    | 'GET /api/tenants/:tenantId/harnesses'
+    | 'GET /api/tenants/:tenantId/projects/scan'
+    | 'GET /api/tenants/:tenantId/harnesses/:id/usage'
+    | 'GET /api/tenants/:tenantId/worktrees',
   path: string,
   values: string[],
 ): Promise<void> => {
@@ -134,12 +134,15 @@ const askRunner = async (
   const runner = (await runnersOf(world))[party];
   const { id } = await caller.read(
     madeSchema,
-    'POST /api/projects/:id/triage',
-    `/api/projects/${projectId}/triage`,
+    'POST /api/tenants/:tenantId/projects/:id/triage',
+    `/api/tenants/:tenantId/projects/${projectId}/triage`,
   );
   await runner.heard(id);
   await runner.caller.ok('POST /api/runner/runs/:id/accepted', `/api/runner/runs/${id}/accepted`);
-  await caller.ok('POST /api/runs/:id/cancel', `/api/runs/${held.runId}/cancel`);
+  await caller.ok(
+    'POST /api/tenants/:tenantId/runs/:id/cancel',
+    `/api/tenants/:tenantId/runs/${held.runId}/cancel`,
+  );
   await runner.heard(held.runId);
 };
 
@@ -342,7 +345,12 @@ proveDoors('runner', [
       },
     }),
     after: (world, { binaryPath }) =>
-      notShownToOthers(world, 'GET /api/harnesses', '/api/harnesses', [binaryPath]),
+      notShownToOthers(
+        world,
+        'GET /api/tenants/:tenantId/harnesses',
+        '/api/tenants/:tenantId/harnesses',
+        [binaryPath],
+      ),
   }),
 
   // A scan of its member's folder, listing a repository the teammate and the stranger each have a
@@ -403,7 +411,12 @@ proveDoors('runner', [
       },
     }),
     after: (world, { path }) =>
-      notShownToOthers(world, 'GET /api/projects/scan', '/api/projects/scan', [path]),
+      notShownToOthers(
+        world,
+        'GET /api/tenants/:tenantId/projects/scan',
+        '/api/tenants/:tenantId/projects/scan',
+        [path],
+      ),
   }),
 
   // What it read of the plan usage: its member's harness's, shown to nobody else.
@@ -428,14 +441,14 @@ proveDoors('runner', [
     }),
     after: async (world, { label, harnessId }) => {
       const own = await world.tenants.developer.caller.call(
-        'GET /api/harnesses/:id/usage',
-        `/api/harnesses/${harnessId}/usage`,
+        'GET /api/tenants/:tenantId/harnesses/:id/usage',
+        `/api/tenants/:tenantId/harnesses/${harnessId}/usage`,
       );
       expect(JSON.stringify(own.body)).toContain(label);
       await notShownToOthers(
         world,
-        'GET /api/harnesses/:id/usage',
-        `/api/harnesses/${harnessId}/usage`,
+        'GET /api/tenants/:tenantId/harnesses/:id/usage',
+        `/api/tenants/:tenantId/harnesses/${harnessId}/usage`,
         [label],
       );
     },
@@ -475,7 +488,12 @@ proveDoors('runner', [
       },
     }),
     after: (world, { branch, path }) =>
-      notShownToOthers(world, 'GET /api/worktrees', '/api/worktrees', [branch, path]),
+      notShownToOthers(
+        world,
+        'GET /api/tenants/:tenantId/worktrees',
+        '/api/tenants/:tenantId/worktrees',
+        [branch, path],
+      ),
   }),
 
   // A report of a run is its member's Runner's only: of the teammate's run or the stranger's —

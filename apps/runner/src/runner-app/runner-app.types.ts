@@ -6,7 +6,6 @@ import type {
   appActionSchema,
   appArgumentsSchema,
   appOptionsSchema,
-  appSettingsSchema,
   dashboardPageSchema,
   environmentChangeSchema,
   notificationMuteSchema,
@@ -67,8 +66,6 @@ export type AppOptions = z.infer<typeof appOptionsSchema>;
 // The variables of the sessions' environment changed in the window: set to a value typed, or
 // removed.
 export type EnvironmentChange = z.infer<typeof environmentChangeSchema>;
-
-export type AppSettings = z.infer<typeof appSettingsSchema>;
 
 // How a pairing the app led ended: paired, cancelled from the window, or the Runner ended first —
 // its --url refused, the control plane unreachable.

@@ -30,12 +30,12 @@ export class WorktreesRoutes implements RouteGroup {
   routes(): readonly FakeRoute[] {
     return [
       this.define.answered(
-        'GET /api/worktrees',
+        'GET /api/tenants/:tenantId/worktrees',
         { caller: 'person' },
         (call) => this.stateOf(call).view,
       ),
       this.define.empty(
-        'POST /api/worktrees/refresh',
+        'POST /api/tenants/:tenantId/worktrees/refresh',
         { caller: 'person', status: STATUS.accepted },
         (call) => {
           this.asks.ask(call.person(), RUNNER_EVENTS.worktrees);
@@ -44,7 +44,7 @@ export class WorktreesRoutes implements RouteGroup {
         },
       ),
       this.define.empty(
-        'DELETE /api/worktrees/:id',
+        'DELETE /api/tenants/:tenantId/worktrees/:id',
         { caller: 'person', status: STATUS.accepted },
         (call) => {
           const id = this.params.parsed(worktreeIdSchema, call.param('id'));

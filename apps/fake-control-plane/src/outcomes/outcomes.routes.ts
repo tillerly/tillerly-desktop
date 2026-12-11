@@ -14,7 +14,7 @@ export class OutcomesRoutes implements RouteGroup {
   routes(): readonly FakeRoute[] {
     return [
       this.define.answered(
-        'GET /api/outcomes',
+        'GET /api/tenants/:tenantId/outcomes',
         { caller: 'person', query: outcomesQuerySchema },
         (call) => this.builders.outcomesOf({ query: call.query, person: call.person() }),
       ),

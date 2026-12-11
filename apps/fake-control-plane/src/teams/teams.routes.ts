@@ -26,19 +26,22 @@ export class TeamsRoutes implements RouteGroup {
 
   routes(): readonly FakeRoute[] {
     return [
-      this.define.answered('GET /api/teams', { caller: 'person' }, (call) =>
+      this.define.answered('GET /api/tenants/:tenantId/teams', { caller: 'person' }, (call) =>
         this.world.teamsOf(this.tenantOf(call)).map((team) => this.builders.teamOf(team)),
       ),
-      this.define.answered('POST /api/teams', { caller: 'person', body: teamBodySchema }, (call) =>
-        this.saved({
-          id: this.world.nextId(TEAM_ID_PREFIX),
-          tenantId: this.tenantOf(call),
-          name: call.body.name,
-          members: [],
-        }),
+      this.define.answered(
+        'POST /api/tenants/:tenantId/teams',
+        { caller: 'person', body: teamBodySchema },
+        (call) =>
+          this.saved({
+            id: this.world.nextId(TEAM_ID_PREFIX),
+            tenantId: this.tenantOf(call),
+            name: call.body.name,
+            members: [],
+          }),
       ),
       this.define.answered(
-        'PATCH /api/teams/:id',
+        'PATCH /api/tenants/:tenantId/teams/:id',
         { caller: 'person', body: teamBodySchema },
         (call) => {
           const team = this.teamOf(call);
@@ -51,7 +54,7 @@ export class TeamsRoutes implements RouteGroup {
         },
       ),
       this.define.answered(
-        'PUT /api/teams/:id/members/:memberId',
+        'PUT /api/tenants/:tenantId/teams/:id/members/:memberId',
         { caller: 'person', body: teamMemberBodySchema },
         (call) => {
           const team = this.teamOf(call);
@@ -60,7 +63,7 @@ export class TeamsRoutes implements RouteGroup {
         },
       ),
       this.define.answered(
-        'DELETE /api/teams/:id/members/:memberId',
+        'DELETE /api/tenants/:tenantId/teams/:id/members/:memberId',
         { caller: 'person' },
         (call) => {
           const team = this.teamOf(call);

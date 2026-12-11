@@ -1,4 +1,5 @@
 import { ACME_IDS, EXAMPLE_PERSON } from '../../src/world/world.constants';
+import { ACME_API } from '../support/support.constants';
 import type { RouteExample } from '../support/support.interface';
 
 // A secret of the protocol's length no pairing was given.
@@ -21,18 +22,34 @@ export const wireExamples = (runId: string): RouteExample[] => [
     body: { current: EXAMPLE_PERSON.password, password: EXAMPLE_PERSON.password },
     status: 204,
   },
-  { door: 'GET /api/runs', path: '/api/runs?actorType=resolver', status: 200 },
-  { door: 'GET /api/runs/costs', path: '/api/runs/costs', status: 200 },
-  { door: 'GET /api/runs/:id', path: `/api/runs/${ACME_IDS.triageEnded}`, status: 200 },
-  { door: 'GET /api/runs/:id/logs', path: `/api/runs/${ACME_IDS.triageEnded}/logs`, status: 200 },
-  { door: 'GET /api/triages', path: '/api/triages', status: 200 },
   {
-    door: 'POST /api/runs/:id/cancel',
-    path: `/api/runs/${ACME_IDS.resolverRunning}/cancel`,
+    door: 'GET /api/tenants/:tenantId/runs',
+    path: `${ACME_API}/runs?actorType=resolver`,
+    status: 200,
+  },
+  { door: 'GET /api/tenants/:tenantId/runs/costs', path: `${ACME_API}/runs/costs`, status: 200 },
+  {
+    door: 'GET /api/tenants/:tenantId/runs/:id',
+    path: `${ACME_API}/runs/${ACME_IDS.triageEnded}`,
+    status: 200,
+  },
+  {
+    door: 'GET /api/tenants/:tenantId/runs/:id/logs',
+    path: `${ACME_API}/runs/${ACME_IDS.triageEnded}/logs`,
+    status: 200,
+  },
+  { door: 'GET /api/tenants/:tenantId/triages', path: `${ACME_API}/triages`, status: 200 },
+  {
+    door: 'POST /api/tenants/:tenantId/runs/:id/cancel',
+    path: `${ACME_API}/runs/${ACME_IDS.resolverRunning}/cancel`,
     body: {},
     status: 204,
   },
-  { door: 'DELETE /api/triages/:id', path: `/api/triages/${ACME_IDS.triageEnded}`, status: 204 },
+  {
+    door: 'DELETE /api/tenants/:tenantId/triages/:id',
+    path: `${ACME_API}/triages/${ACME_IDS.triageEnded}`,
+    status: 204,
+  },
   { door: 'GET /api/runners/mine', path: '/api/runners/mine', status: 200 },
   { door: 'GET /api/runners/pairings/:code', path: '/api/runners/pairings/0000-0000', status: 404 },
   {

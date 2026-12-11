@@ -707,13 +707,11 @@
         "apps/runner/src/common/utils/bearer.utils.ts",
         "apps/runner/src/common/utils/error.utils.ts",
         "apps/runner/src/common/utils/json.utils.ts",
-        "apps/runner/src/common/utils/money.utils.ts",
         "apps/runner/src/common/utils/optional.utils.ts",
         "apps/runner/src/common/utils/ttl-cache.utils.ts",
         "apps/runner/src/common/utils/text.utils.ts",
         "apps/runner/test/common/bearer.spec.ts",
         "apps/runner/test/common/json.spec.ts",
-        "apps/runner/test/common/money.spec.ts",
         "apps/runner/test/common/optional.spec.ts",
         "apps/runner/test/common/text.spec.ts",
         "apps/runner/test/common/pause.spec.ts",
@@ -2615,13 +2613,13 @@
       "from": "builder",
       "to": "teams",
       "type": "depends-on",
-      "why": "a colleague's Builder ticket is told apart through the members barrel: useIsMine (no Step action, no Cancel) and ColleagueName on its row"
+      "why": "a colleague's Builder ticket is told apart through the members barrel: useIsMine (no Step action, no Cancel)"
     },
     {
       "from": "plans",
       "to": "teams",
       "type": "depends-on",
-      "why": "a colleague's plan is read, never changed, through the members barrel: useIsMine, ColleagueName on its row, and useIsOrganizationAdmin for Reassign's sentence when no one can take it"
+      "why": "a colleague's plan is read, never changed, through the members barrel: useIsMine, and useIsOrganizationAdmin for Reassign's sentence when no one can take it"
     },
     {
       "from": "runs",
@@ -2633,7 +2631,7 @@
       "from": "triage",
       "to": "teams",
       "type": "depends-on",
-      "why": "a colleague's past triage is named and cannot be removed: useIsMine and ColleagueName of the members barrel (PastTriageRow)"
+      "why": "a colleague's past triage is named and cannot be removed: useIsMine of the members barrel (PastTriageRow)"
     },
     {
       "from": "app-shell",

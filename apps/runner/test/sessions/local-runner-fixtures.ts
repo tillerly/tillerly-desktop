@@ -13,7 +13,6 @@ import { CacheHintsUtils } from '../../src/sessions/utils/cache-hints.utils';
 import { RedactionUtils } from '../../src/sessions/utils/redaction.utils';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
-import { MoneyUtils } from '../../src/common/utils/money.utils';
 import type { RunnerConfig } from '../../src/config/config.interface';
 import { HarnessAdapter } from '../../src/harnesses/harness.port';
 import { HarnessBinaries } from '../../src/harnesses/harness-binaries.port';
@@ -412,7 +411,7 @@ export const localRunnerOver = ({
     new HarnessProcessService(
       processes,
       new RunEnvironmentUtils(new NodePathUtils(), new EnvironmentUtils()),
-      new RunOutcomeUtils(new MoneyUtils()),
+      new RunOutcomeUtils(),
       new RedactionUtils(),
       new CacheHintsUtils(),
     ),
@@ -430,7 +429,7 @@ export const localRunnerOver = ({
       memberPolicyUtils(),
     ),
     confirmations,
-    new RunOutcomeUtils(new MoneyUtils()),
+    new RunOutcomeUtils(),
     permissions,
     new CloneRemotesUtils(gitUtils(), new GitRemoteUtils()),
     new MachineSettingsService(config, new JsonFileService(), new MachineSettingsUtils()),

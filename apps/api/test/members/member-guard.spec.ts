@@ -47,18 +47,9 @@ const OF_NO_TEAM = memberOf('user-2', 'organization-1', 'organization', []);
 // user-4 works alone, in their own tenant: no team, no role.
 const ALONE = memberOf('user-4', 'personal-4', 'personal', []);
 
-// The member each user is in their organization, the routes of before: user-3 and user-4 are of
-// none.
-const IN_THEIR_ORGANIZATION: Record<UserName, CurrentMember | null> = {
-  'user-1': MEMBER,
-  'user-2': OF_NO_TEAM,
-  'user-3': null,
-  'user-4': null,
-};
-
-// The member each user is in each tenant a route names.
+// The member each user is in each tenant a route names: user-3 is of none.
 const IN_A_TENANT: Record<TenantName, Record<UserName, CurrentMember | null>> = {
-  'organization-1': IN_THEIR_ORGANIZATION,
+  'organization-1': { 'user-1': MEMBER, 'user-2': OF_NO_TEAM, 'user-3': null, 'user-4': null },
   'personal-4': { 'user-1': null, 'user-2': null, 'user-3': null, 'user-4': ALONE },
   nobody: { 'user-1': null, 'user-2': null, 'user-3': null, 'user-4': null },
 };
@@ -84,14 +75,18 @@ const ONLINE: Entitlement[] = ['online'];
 const accessOf = (member: CurrentMember | null): MemberAccess | null =>
   member && { member, entitlements: ONLINE };
 
-const members = {
-  accessOf: (userId: UserName, tenantId: TenantName | undefined) =>
-    Promise.resolve(
-      accessOf(
-        tenantId === undefined ? IN_THEIR_ORGANIZATION[userId] : IN_A_TENANT[tenantId][userId],
-      ),
-    ),
-} as unknown as MembersService;
+// The members, as the guard asks them: the member a user is in the tenant named, each ask kept — a
+// route outside a tenant asks none.
+const membersAsked = (): { service: MembersService; asked: string[] } => {
+  const asked: string[] = [];
+  const service = {
+    accessOf: (userId: UserName, tenantId: TenantName) => {
+      asked.push(`${userId} in ${tenantId}`);
+      return Promise.resolve(accessOf(IN_A_TENANT[tenantId][userId]));
+    },
+  } as unknown as MembersService;
+  return { service, asked };
+};
 
 class WorkController {
   list(): void {}
@@ -111,6 +106,12 @@ class TeamsController {
 class InvitationsController {
   @SignedInAsUser()
   accept(): void {}
+}
+
+// The person's profile, outside a tenant (members/me.controller.ts).
+@SignedInAsUser()
+class MeController {
+  me(): void {}
 }
 
 @SignedInByToken()
@@ -142,9 +143,10 @@ const ACCEPT = {
   controller: InvitationsController,
   handler: InvitationsController.prototype.accept,
 };
+const ME = { controller: MeController, handler: MeController.prototype.me };
 const RUNNER = { controller: RunnerController, handler: RunnerController.prototype.events };
 
-const guardOver = (identity: Identity) =>
+const guardOver = (identity: Identity, members: MembersService = membersAsked().service) =>
   new MemberGuard(
     identity,
     members,
@@ -153,8 +155,8 @@ const guardOver = (identity: Identity) =>
     new IdentityRequestUtils(),
   );
 
-// Whether the route admits the user — on its route of before, or in the tenant named —, or the code
-// of its refusal.
+// Whether the route admits the user — in the tenant named, or outside a tenant —, or the code of
+// its refusal.
 const admits = (route: Route, userId: UserName, tenantId?: TenantName) =>
   guardOver(new TokenIdentity())
     .canActivate(
@@ -170,7 +172,10 @@ const USERS: readonly UserName[] = ['user-1', 'user-2', 'user-3', 'user-4'];
 describe('MemberGuard', () => {
   test('Given a route of the work, when a member of a team asks, then the request carries the user, the member and their entitlements, read with the member (D185)', async () => {
     const identity = new TokenIdentity();
-    const held: Held = { headers: { authorization: 'user-1' }, params: {} };
+    const held: Held = {
+      headers: { authorization: 'user-1' },
+      params: { tenantId: 'organization-1' },
+    };
 
     await expect(guardOver(identity).canActivate(contextOf(WORK, held))).resolves.toBe(true);
 
@@ -180,13 +185,28 @@ describe('MemberGuard', () => {
     expect(identity.asked).toEqual([{ authorization: 'user-1', cookie: undefined }]);
   });
 
-  test('Given each level of route of before, when a member of a team, a member of no team, a person of no organization and a person alone ask, then each is admitted where D51 says, in their organization only', async () => {
+  test('Given a route outside a tenant, when a member of a team, a member of no team, a person of no organization and a person alone ask, then no member is read: a route that needs one is refused NOT_A_MEMBER for each, and a route of the person admits each (D174)', async () => {
     const answers = async (route: Route) =>
       Promise.all(USERS.map((userId) => admits(route, userId)));
 
-    expect(await answers(WORK)).toEqual([true, 'NOT_IN_A_TEAM', 'NOT_A_MEMBER', 'NOT_A_MEMBER']);
-    expect(await answers(TEAMS)).toEqual([true, true, 'NOT_A_MEMBER', 'NOT_A_MEMBER']);
+    expect(await answers(WORK)).toEqual(USERS.map(() => 'NOT_A_MEMBER'));
+    expect(await answers(ACTORS)).toEqual(USERS.map(() => 'NOT_A_MEMBER'));
+    expect(await answers(TEAMS)).toEqual(USERS.map(() => 'NOT_A_MEMBER'));
+    expect(await answers(ME)).toEqual([true, true, true, true]);
     expect(await answers(ACCEPT)).toEqual([true, true, true, true]);
+  });
+
+  test('Given a route of the person (GET /api/me), when a member of an organization asks it outside a tenant, then it is admitted, the request carries the user and no member, and the members are never asked', async () => {
+    const members = membersAsked();
+    const held: Held = { headers: { authorization: 'user-1' }, params: {} };
+
+    await expect(
+      guardOver(new TokenIdentity(), members.service).canActivate(contextOf(ME, held)),
+    ).resolves.toBe(true);
+
+    expect(held.user).toEqual({ userId: 'user-1' });
+    expect(held.member).toBeUndefined();
+    expect(members.asked).toEqual([]);
   });
 
   test("Given a person alone, when they call routes in their own tenant, then the work and the actors are theirs with no team, and an organization's people are refused NOT_AN_ORGANIZATION", async () => {
@@ -195,7 +215,7 @@ describe('MemberGuard', () => {
     expect(await admits(TEAMS, 'user-4', 'personal-4')).toBe('NOT_AN_ORGANIZATION');
   });
 
-  test('Given a tenant in the URL, when a user who is no member of it calls any route there, then it is TENANT_NOT_FOUND, as a tenant that does not exist; a member of it is admitted as on the route of before', async () => {
+  test('Given a tenant in the URL, when a user who is no member of it calls any route there, then it is TENANT_NOT_FOUND, as a tenant that does not exist; a member of it is admitted where D51 says', async () => {
     const answers = async (route: Route, tenantId: TenantName) =>
       Promise.all(USERS.map((userId) => admits(route, userId, tenantId)));
 

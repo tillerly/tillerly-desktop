@@ -32,8 +32,8 @@ describe('People of one organization joining at once (D122), on the service star
     for (const email of people) {
       const { url } = await developer.caller.read(
         invitedSchema,
-        'POST /api/invitations',
-        '/api/invitations',
+        'POST /api/tenants/:tenantId/invitations',
+        '/api/tenants/:tenantId/invitations',
         { email, organizationRole: 'member', teamId: developer.teamId, teamRole: 'member' },
       );
       links.push(url);

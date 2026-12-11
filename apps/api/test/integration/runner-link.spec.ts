@@ -40,7 +40,6 @@ import { JOB_ACCEPT_TIMEOUT_MS } from '../../src/runs/remote-runner/remote-runne
 import { RunnerProtocolUtils } from '../../src/runners/utils/runner-protocol.utils';
 import { RunnerExitService } from '@runner/src/common/runner-exit.service';
 import { FileFailureUtils } from '@runner/src/common/utils/file-failure.utils';
-import { MoneyUtils } from '@runner/src/common/utils/money.utils';
 import { ProcessUtils } from '@runner/src/common/utils/process.utils';
 import type { RunnerConfig } from '@runner/src/config/config.interface';
 import { HarnessUsageService } from '../../src/harnesses/harness-usage.service';
@@ -544,7 +543,7 @@ const startRunner = (
     new HarnessProcessService(
       processes,
       new RunEnvironmentUtils(new NodePathUtils(), new EnvironmentUtils()),
-      new RunOutcomeUtils(new MoneyUtils()),
+      new RunOutcomeUtils(),
       new RedactionUtils(),
       new CacheHintsUtils(),
     ),
@@ -581,7 +580,7 @@ const startRunner = (
       new OptionalUtils(),
       new MachineKeyService(runnerConfig, new ConfirmationLinesUtils()),
     ),
-    new RunOutcomeUtils(new MoneyUtils()),
+    new RunOutcomeUtils(),
     permissions,
     new CloneRemotesUtils(git, remotes),
     machineSettings,

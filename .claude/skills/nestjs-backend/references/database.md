@@ -173,7 +173,7 @@ A refusal reaches the code in Prisma's words, read in one place,
   app uses**, because `prisma.config.ts` reads the same `DATABASE_URL` as the
   app; it also makes and drops a shadow database on the same server. When it
   detects drift it offers to **reset** — to drop every table. Before running it,
-  copy the database (`CREATE DATABASE atw_copy TEMPLATE atw`, with the service
+  copy the database (`CREATE DATABASE tillerly_db_copy TEMPLATE tillerly_db_postgres`, with the service
   stopped) and point `DATABASE_URL` at the copy.
 - **`prisma migrate deploy` is the only command that touches a database with
   data**, and it already runs on `npm run dev` and `npm start`.

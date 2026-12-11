@@ -33,7 +33,7 @@ export class PromptBlocksRoutes implements RouteGroup {
   routes(): readonly FakeRoute[] {
     return [
       this.define.answered(
-        'GET /api/prompt-blocks',
+        'GET /api/tenants/:tenantId/prompt-blocks',
         { caller: 'person', query: promptBlocksQuerySchema },
         (call) =>
           this.stateOf(call).blocks.filter(
@@ -43,19 +43,19 @@ export class PromptBlocksRoutes implements RouteGroup {
           ),
       ),
       this.define.answered(
-        'POST /api/prompt-blocks',
+        'POST /api/tenants/:tenantId/prompt-blocks',
         { caller: 'person', body: createPromptBlockBodySchema },
         (call) =>
           this.added(call, this.builders.createdBlock(this.world.nextId('block'), call.body)),
       ),
       this.define.answered(
-        'POST /api/prompt-blocks/:id/duplicate',
+        'POST /api/tenants/:tenantId/prompt-blocks/:id/duplicate',
         { caller: 'person', body: duplicatePromptBlockBodySchema },
         (call) =>
           this.added(call, this.builders.copied(this.world.nextId('block'), this.blockOf(call))),
       ),
       this.define.answered(
-        'PATCH /api/prompt-blocks/:id',
+        'PATCH /api/tenants/:tenantId/prompt-blocks/:id',
         { caller: 'person', body: updatePromptBlockBodySchema },
         (call) => {
           const block = this.builders.updatedBlock(this.blockOf(call), call.body);
@@ -64,10 +64,14 @@ export class PromptBlocksRoutes implements RouteGroup {
           return block;
         },
       ),
-      this.define.empty('DELETE /api/prompt-blocks/:id', { caller: 'person' }, (call) => {
-        const state = this.stateOf(call);
-        state.blocks = this.rows.removed(state.blocks, this.idOf(call), PROMPT_BLOCK_NOT_FOUND);
-      }),
+      this.define.empty(
+        'DELETE /api/tenants/:tenantId/prompt-blocks/:id',
+        { caller: 'person' },
+        (call) => {
+          const state = this.stateOf(call);
+          state.blocks = this.rows.removed(state.blocks, this.idOf(call), PROMPT_BLOCK_NOT_FOUND);
+        },
+      ),
     ];
   }
 

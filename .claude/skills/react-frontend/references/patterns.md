@@ -4,7 +4,7 @@ The registry gives primitives; it does not say which one a need calls for. This
 file does: for each recurring need of the dashboard, the pattern, when it
 applies, and what it must never become. Choose the pattern here first, then find
 its primitive (`architecture.md`, "Working with shadcn/ui"). A primitive marked
-*to add* is not in `src/ui/atoms/` yet: `npx shadcn@latest add <name>`.
+*to add* is not in `packages/ui/src/atoms/` yet: `npx shadcn@latest add <name>`.
 
 A need this file does not cover is a decision: state the options, recommend
 one, and once the user has chosen, add the entry here.

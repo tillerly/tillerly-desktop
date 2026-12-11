@@ -22,53 +22,41 @@ const SIGNED_IN_USER = {
   entitlements: ['online'],
 };
 
-// A table of routes of which one is literal where another has a parameter at its place.
+// A table of routes of the work, under the tenant (D174), of which one is literal where another
+// has a parameter at its place.
 const RUNS_TABLE = {
-  'GET /api/runs/:id': z.object({ id: z.string() }),
-  'GET /api/runs/costs': z.object({ totalUsd: z.number() }),
-  'GET /api/runs/:id/logs': z.array(z.string()),
-};
-
-// A table naming a route of before and the two routes in a tenant named apart from theirs.
-const SETTINGS_TABLE = {
-  'GET /api/settings': z.object({ reposRoot: z.string() }),
-  'GET /api/tenants/:tenantId/settings': z.object({ logRetentionDays: z.number() }),
-  'GET /api/tenants/:tenantId/workspace': z.object({ reposRoot: z.string() }),
+  'GET /api/tenants/:tenantId/runs/:id': z.object({ id: z.string() }),
+  'GET /api/tenants/:tenantId/runs/costs': z.object({ totalUsd: z.number() }),
+  'GET /api/tenants/:tenantId/runs/:id/logs': z.array(z.string()),
 };
 
 describe('The route of a request', () => {
   test('Given a literal route and one with a parameter at its place, when a path matches both, then it is the literal one, whatever the table’s order', () => {
     const patterns = doorPatternsOf(RUNS_TABLE);
 
-    expect(doorOf(patterns, 'GET', '/api/runs/costs')).toBe('GET /api/runs/costs');
-    expect(doorOf(patterns, 'GET', '/api/runs/run-1')).toBe('GET /api/runs/:id');
-    expect(doorOf(patterns, 'GET', '/api/runs/run-1/logs')).toBe('GET /api/runs/:id/logs');
+    expect(doorOf(patterns, 'GET', '/api/tenants/tenant-1/runs/costs')).toBe(
+      'GET /api/tenants/:tenantId/runs/costs',
+    );
+    expect(doorOf(patterns, 'GET', '/api/tenants/tenant-1/runs/run-1')).toBe(
+      'GET /api/tenants/:tenantId/runs/:id',
+    );
+    expect(doorOf(patterns, 'GET', '/api/tenants/tenant-1/runs/run-1/logs')).toBe(
+      'GET /api/tenants/:tenantId/runs/:id/logs',
+    );
   });
 
-  test('Given a request of a route under a tenant, when its route is asked, then it is its route of before, whose answer it is', () => {
+  test('Given a route of the work asked without its tenant, when its route is asked, then there is none: it is served under the tenant alone', () => {
     const patterns = doorPatternsOf(RUNS_TABLE);
 
-    expect(doorOf(patterns, 'GET', '/api/tenants/tenant-1/runs/costs')).toBe('GET /api/runs/costs');
-    expect(doorOf(patterns, 'GET', '/api/tenants/tenant-1/runs/run-1')).toBe('GET /api/runs/:id');
-  });
-
-  test('Given a route under a tenant the table names itself, when a request of it is asked, then it is that route, not the route of before its path would name', () => {
-    const patterns = doorPatternsOf(SETTINGS_TABLE);
-
-    expect(doorOf(patterns, 'GET', '/api/tenants/tenant-1/settings')).toBe(
-      'GET /api/tenants/:tenantId/settings',
-    );
-    expect(doorOf(patterns, 'GET', '/api/tenants/tenant-1/workspace')).toBe(
-      'GET /api/tenants/:tenantId/workspace',
-    );
-    expect(doorOf(patterns, 'GET', '/api/settings')).toBe('GET /api/settings');
+    expect(doorOf(patterns, 'GET', '/api/runs/costs')).toBeNull();
+    expect(doorOf(patterns, 'GET', '/api/runs/run-1')).toBeNull();
   });
 
   test('Given a request of another method, or a path the table does not name, when its route is asked, then there is none', () => {
     const patterns = doorPatternsOf(RUNS_TABLE);
 
-    expect(doorOf(patterns, 'POST', '/api/runs/costs')).toBeNull();
-    expect(doorOf(patterns, 'GET', '/api/runs/run-1/logs/2')).toBeNull();
+    expect(doorOf(patterns, 'POST', '/api/tenants/tenant-1/runs/costs')).toBeNull();
+    expect(doorOf(patterns, 'GET', '/api/tenants/tenant-1/runs/run-1/logs/2')).toBeNull();
   });
 });
 

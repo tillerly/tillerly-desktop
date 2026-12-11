@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ANSWERS } from '@tillerly/contracts/answers.constants';
+import { TENANT_ROUTE_PARAM } from '@tillerly/contracts/tenants/tenants.constants';
 import type { CallersService } from '../../identity/callers.service';
 import { JSON_STATUS_BY_METHOD, STATUS } from '../http.constants';
 import { FakeAnswerInvalid } from '../http.errors';
@@ -157,10 +158,10 @@ export class RouteDefinitionsUtils {
     };
   }
 
-  // The tenant a request acts in: the one its door names (`:tenantId`), else the one its path names
-  // before a route of before, else none — the person's organization.
+  // The tenant a request acts in: the one its door names (`:tenantId`, every route of the work); none on
+  // a route of the person's (`/api/me`), which reads no member.
   private tenantOf(matched: MatchedRoute): string | null {
-    return matched.params.get('tenantId') ?? matched.tenantId;
+    return matched.params.get(TENANT_ROUTE_PARAM) ?? null;
   }
 
   private parsedAnswer(door: string, schema: z.ZodType<object>, value: unknown): object {

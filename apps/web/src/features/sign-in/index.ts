@@ -2,7 +2,7 @@
 // person signs in on, where a request signed in as nobody leads, and the way out of the frame — the
 // person's menu, which the members' sidebar opens from its head.
 export { SIGN_IN_PATH } from './paths';
-export { signInStateOf, type SignInState } from './next';
+export { signInStateOf } from './next';
 export { PersonMenu } from './components/PersonMenu';
 export { SignOutButton } from './components/SignOutButton';
 // The code's step of a registration and of a password reset.

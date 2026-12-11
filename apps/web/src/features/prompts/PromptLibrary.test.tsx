@@ -26,7 +26,7 @@ import {
 import { date } from '@tillerly/ui/lib/format/format';
 import { apiUrl, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
-import { renderRoutes } from '@/test/render';
+import { renderRoutes, pageInTenant } from '@/test/render';
 import { SidebarProvider } from '@tillerly/ui/atoms/sidebar';
 import { PromptsActorList } from './components/PromptsActorList';
 import { activateChoicesOf, newPromptNameOf, promptsShownOf, recentVersionsOf } from './library';
@@ -234,7 +234,7 @@ describe('the Prompt Library: what runs, the member’s Custom prompts, the Defa
     expect(sent.created).toEqual([
       { actorType: 'resolver', name: 'Resolver prompt', from: { kind: 'default' } },
     ]);
-    expect(router.state.location.pathname).toBe(`/prompts/resolver/${NEW_ID}`);
+    expect(router.state.location.pathname).toBe(pageInTenant(`/prompts/resolver/${NEW_ID}`));
   });
 
   test('Given a prompt with three versions, when one is activated from its detail and confirmed, then it is sent, the row says Active and Runs now names it; Back to the default, confirmed, says none runs', async () => {
@@ -509,8 +509,8 @@ describe('the actors in the sidebar', () => {
     await within(list).findByText('Careful resolver · v3');
     const links = within(list).getAllByRole('link');
     expect(links.map((link) => link.getAttribute('href'))).toEqual(
-      Array.of<ActorType>('triage', 'resolver', 'planner', 'publisher').map(
-        (actor) => `/prompts/${actor}`,
+      Array.of<ActorType>('triage', 'resolver', 'planner', 'publisher').map((actor) =>
+        pageInTenant(`/prompts/${actor}`),
       ),
     );
     expect(links[1]?.getAttribute('aria-current')).toBe('page');

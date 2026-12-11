@@ -28,7 +28,6 @@ import {
 } from './start-filter-options';
 import {
   clearedFilters,
-  isFiltered,
   startFiltersOf,
   withCodeHost,
   withRepositoryShown,
@@ -65,7 +64,6 @@ describe('the filters of Start Workflow, in the URL', () => {
       sprint: FILTER_ANY,
       hidden: [],
     });
-    expect(isFiltered(NO_FILTERS)).toBe(false);
   });
 
   test('Given an old link on the active sprint, or a sprint that is no id, when it is read, then every sprint is', () => {
@@ -92,7 +90,6 @@ describe('the filters of Start Workflow, in the URL', () => {
       withSearch(new URLSearchParams('hide=p-checkout&sprint=142'), 'fee'),
       'github',
     );
-    expect(isFiltered(startFiltersOf(params))).toBe(true);
     expect(clearedFilters(params).toString()).toBe('');
   });
 });

@@ -5,9 +5,8 @@ import {
   useCreateConnector,
   useDeleteConnector,
   useDeleteCredential,
-  useSaveCredential,
+  useSaveConnectorForm,
   useUpdateConnector,
-  useUpdateCredential,
 } from './queries';
 
 describe('the writes of the connectors', () => {
@@ -30,16 +29,16 @@ describe('the writes of the connectors', () => {
     ['a connector removed', () => invalidatedBy(useDeleteConnector, 'sentry')],
     ['a connector checked', () => invalidatedBy(useCheckConnector, 'sentry')],
     [
-      'a credential saved',
+      'a credential stored and its expiry set from the detail',
       () =>
-        invalidatedBy(useSaveCredential, {
+        invalidatedBy(useSaveConnectorForm, {
           id: 'sentry',
-          body: { label: 'Work token', token: 'secret' },
+          saves: {
+            connector: null,
+            credential: { label: 'Work token', token: 'secret' },
+            expiry: { expiresAt: null },
+          },
         }),
-    ],
-    [
-      'a credential changed',
-      () => invalidatedBy(useUpdateCredential, { id: 'credential-1', body: { expiresAt: null } }),
     ],
     ['a credential removed', () => invalidatedBy(useDeleteCredential, 'credential-1')],
   ])(

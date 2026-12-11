@@ -70,8 +70,8 @@ const connectorsOf = (world: World, key: string): Promise<Record<Party, Ids<'con
 const withBitbucket = async (world: World): Promise<void> => {
   const { developer } = world.tenants;
   await developer.caller.ok(
-    'PUT /api/connectors/:id/credential',
-    `/api/connectors/${await connectorOf(world, developer, 'bitbucket')}/credential`,
+    'PUT /api/tenants/:tenantId/connectors/:id/credential',
+    `/api/tenants/:tenantId/connectors/${await connectorOf(world, developer, 'bitbucket')}/credential`,
     { label: 'Audit', username: 'developer@acme.example', token: 'a-bitbucket-token' },
   );
 };
@@ -112,10 +112,12 @@ const connectRunner = async (world: World): Promise<void> => {
   await (await runnersOf(world)).developer.connect();
 };
 
-// PATCH /api/projects/:id with a connector of a role in its body: the project is the member's,
+// PATCH /api/tenants/:tenantId/projects/:id with a connector of a role in its body: the project is the member's,
 // the connector each party's.
-// The connectors of a project's change, by role, as the body of PATCH /api/projects/:id names them.
-type ProjectConnections = NonNullable<DoorBodyOf<'PATCH /api/projects/:id'>['connectors']>;
+// The connectors of a project's change, by role, as the body of PATCH /api/tenants/:tenantId/projects/:id names them.
+type ProjectConnections = NonNullable<
+  DoorBodyOf<'PATCH /api/tenants/:tenantId/projects/:id'>['connectors']
+>;
 
 const connectorCase = (role: 'tickets' | 'documentation' | 'logs', key: string) => {
   let projectId = '';
@@ -127,14 +129,14 @@ const connectorCase = (role: 'tickets' | 'documentation' | 'logs', key: string) 
     logs: (connectorId) => ({ logs: { connectorId } }),
   };
   return idDoor({
-    door: 'PATCH /api/projects/:id',
+    door: 'PATCH /api/tenants/:tenantId/projects/:id',
     arrange: async (world) => {
       projectId = await projectOf(world.app.db.prisma, world.tenants.developer);
       const ids = await connectorsOf(world, key);
       return { own: ids.developer, teammate: ids.teammate, stranger: ids.stranger };
     },
     request: ({ connectorId }) => ({
-      path: `/api/projects/${projectId}`,
+      path: `/api/tenants/:tenantId/projects/${projectId}`,
       body: { connectors: connections[role](connectorId) },
     }),
   });
@@ -142,21 +144,21 @@ const connectorCase = (role: 'tickets' | 'documentation' | 'logs', key: string) 
 
 proveDoors('projects', [
   ownDoor({
-    door: 'GET /api/projects',
+    door: 'GET /api/tenants/:tenantId/projects',
     arrange: async (world) => {
       const projects = await projectsOf(world);
       return { own: [projects.developer], others: [projects.teammate, projects.stranger] };
     },
-    request: () => ({ path: '/api/projects' }),
+    request: () => ({ path: '/api/tenants/:tenantId/projects' }),
   }),
   ownDoor({
-    door: 'GET /api/projects/scan',
-    request: () => ({ path: '/api/projects/scan' }),
+    door: 'GET /api/tenants/:tenantId/projects/scan',
+    request: () => ({ path: '/api/tenants/:tenantId/projects/scan' }),
   }),
   // The code host's repositories, each with the caller's project of it: never the teammate's nor
   // the stranger's of the same repository.
   ownDoor({
-    door: 'GET /api/projects/import',
+    door: 'GET /api/tenants/:tenantId/projects/import',
     arrange: async (world) => {
       await withBitbucket(world);
       const slug = `acme/${unique('shared')}`;
@@ -169,12 +171,12 @@ proveDoors('projects', [
         others: [projects.teammate, projects.stranger],
       };
     },
-    request: () => ({ path: '/api/projects/import?query=shared' }),
+    request: () => ({ path: '/api/tenants/:tenantId/projects/import?query=shared' }),
   }),
   // A repository the teammate and the stranger have a project of: the caller's import adds their
   // own, and touches neither of theirs.
   ownDoorWithIds({
-    door: 'POST /api/projects/import',
+    door: 'POST /api/tenants/:tenantId/projects/import',
     arrange: async (world) => {
       await withBitbucket(world);
       await sourceOf(world, world.tenants.developer, 'code_host');
@@ -188,23 +190,26 @@ proveDoors('projects', [
       return { own: [], others: [teammate, stranger], ids: { slug } };
     },
     request: (_world, { slug }) => ({
-      path: '/api/projects/import',
+      path: '/api/tenants/:tenantId/projects/import',
       body: { codeHost: 'bitbucket', repositories: [slug] },
     }),
   }),
   // Where the caller's projects come from moves their projects only, both ways.
   ownDoor({
-    door: 'PUT /api/projects/source',
+    door: 'PUT /api/tenants/:tenantId/projects/source',
     arrange: async (world) => {
       await sourceOf(world, world.tenants.developer, 'folder');
       await sourceOf(world, world.tenants.teammate, 'folder');
       const projects = await projectsOf(world);
       return { own: [], others: [projects.teammate, projects.stranger] };
     },
-    request: () => ({ path: '/api/projects/source', body: { source: 'code_host' } }),
+    request: () => ({
+      path: '/api/tenants/:tenantId/projects/source',
+      body: { source: 'code_host' },
+    }),
   }),
   ownDoor({
-    door: 'PUT /api/projects/source',
+    door: 'PUT /api/tenants/:tenantId/projects/source',
     arrange: async (world) => {
       await sourceOf(world, world.tenants.developer, 'code_host');
       await sourceOf(world, world.tenants.teammate, 'code_host');
@@ -217,10 +222,10 @@ proveDoors('projects', [
       });
       return { own: [], others: [projects.teammate, projects.stranger] };
     },
-    request: () => ({ path: '/api/projects/source', body: { source: 'folder' } }),
+    request: () => ({ path: '/api/tenants/:tenantId/projects/source', body: { source: 'folder' } }),
   }),
   idDoor({
-    door: 'GET /api/projects/:id/branches',
+    door: 'GET /api/tenants/:tenantId/projects/:id/branches',
     arrange: async (world) => {
       await withBitbucket(world);
       world.app.vendors.answer(/\/refs\/branches/, pageSchema(branchRefSchema), {
@@ -237,10 +242,10 @@ proveDoors('projects', [
         teammate: { id: projects.teammate },
       };
     },
-    request: ({ id }) => ({ path: `/api/projects/${id}/branches?query=ma` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/projects/${id}/branches?query=ma` }),
   }),
   idDoor({
-    door: 'PATCH /api/projects/:id',
+    door: 'PATCH /api/tenants/:tenantId/projects/:id',
     arrange: async (world) => {
       const projects = await projectsOf(world);
       return {
@@ -250,7 +255,7 @@ proveDoors('projects', [
       };
     },
     request: ({ id }) => ({
-      path: `/api/projects/${id}`,
+      path: `/api/tenants/:tenantId/projects/${id}`,
       body: { enabled: true, chosenBaseBranch: 'develop', followComments: true },
     }),
   }),
@@ -258,7 +263,7 @@ proveDoors('projects', [
   connectorCase('documentation', 'atlassian'),
   connectorCase('logs', 'datadog'),
   idDoor({
-    door: 'POST /api/projects/:id/triage',
+    door: 'POST /api/tenants/:tenantId/projects/:id/triage',
     arrange: async (world) => {
       const projects = await ofEachParty((party) => triageableOf(world, world.tenants[party]));
       return {
@@ -267,16 +272,16 @@ proveDoors('projects', [
         teammate: { id: projects.teammate },
       };
     },
-    request: ({ id }) => ({ path: `/api/projects/${id}/triage` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/projects/${id}/triage` }),
   }),
   // Last: the member's Runner stays connected until the service closes.
   ownDoor({
-    door: 'POST /api/projects/scan',
+    door: 'POST /api/tenants/:tenantId/projects/scan',
     arrange: async (world) => {
       await sourceOf(world, world.tenants.developer, 'folder', '/repos');
       await connectRunner(world);
       return { own: [], others: [] };
     },
-    request: () => ({ path: '/api/projects/scan' }),
+    request: () => ({ path: '/api/tenants/:tenantId/projects/scan' }),
   }),
 ]);

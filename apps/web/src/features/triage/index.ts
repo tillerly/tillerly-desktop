@@ -1,7 +1,5 @@
 // The barrel of the triage feature: what app/ may import, leaf modules first.
-export { triageKeys } from './keys';
-export { TRIAGE_PATH, triagePath } from './paths';
-export { TriagePage } from './TriagePage';
+export { TRIAGE_PATH } from './paths';
 export { TriageList } from './components/TriageList';
 // The descriptors of the feature's pages, which app/pages.ts lists for the router, the sidebar and
 // Settings.

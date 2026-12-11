@@ -1,12 +1,11 @@
 import { describe, expect, test } from 'vitest';
-import { MoneyUtils } from '../../src/common/utils/money.utils';
 import type { FailureFacts } from '../../src/protocol/runs/runs.interface';
 import type { StopReason } from '../../src/protocol/runs/runs.types';
 import { RunOutcomeUtils } from '../../src/sessions/utils/run-outcome.utils';
 
 // Why a run failed before its agent could decide, in words and as a kind (D159): the kind tells the
 // API whether its member is asked and where it is fixed.
-const outcomes = new RunOutcomeUtils(new MoneyUtils());
+const outcomes = new RunOutcomeUtils();
 
 const factsOf = (
   stopReason: StopReason,

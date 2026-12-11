@@ -13,7 +13,6 @@ export declare const FILES: string[];
 export declare const UPDATE_FEED: { provider: string; owner: string; repo: string };
 export declare const SIGNING_VARIABLES: readonly string[];
 export declare const NOTARIZING_VARIABLES: readonly string[];
-export declare const PLATFORMS: readonly string[];
 export declare const SAID: { signed: string; unsigned: string; notarized: string };
 
 export interface BuilderTarget {

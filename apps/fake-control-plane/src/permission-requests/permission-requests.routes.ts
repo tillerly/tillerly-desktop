@@ -20,12 +20,12 @@ export class PermissionRequestsRoutes implements RouteGroup {
   routes(): readonly FakeRoute[] {
     return [
       this.define.answered(
-        'GET /api/permission-requests',
+        'GET /api/tenants/:tenantId/permission-requests',
         { caller: 'person', query: permissionRequestsQuerySchema },
         (call) => this.requests.list(call.person(), call.query),
       ),
       this.define.answered(
-        'POST /api/permission-requests/:id/answer',
+        'POST /api/tenants/:tenantId/permission-requests/:id/answer',
         { caller: 'person', body: answerPermissionRequestBodySchema, status: STATUS.ok },
         (call) => this.requests.answer(call.person(), call.param(PERMISSION_PARAM), call.body),
       ),

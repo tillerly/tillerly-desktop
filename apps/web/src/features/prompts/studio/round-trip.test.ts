@@ -1,13 +1,12 @@
 import { CUSTOM_PROMPT_PLACEHOLDERS } from '@tillerly/contracts/custom-prompts/custom-prompts.constants';
 import { describe, expect, test } from 'vitest';
 import {
-  applyChanges,
   moveSectionDown,
   moveSectionUp,
   outlineOf,
   type Outline,
 } from '@tillerly/ui/organisms/section-outline';
-import { openedTextOf } from '@tillerly/ui/organisms/editor-extensions';
+import { applyChanges, openedTextOf } from '@tillerly/ui/test/editor-texts';
 import { placeholderSpecOf, type KnownPlaceholders } from './placeholders';
 
 // The Studio's regression set (spike-fixtures/): four invented prompts with

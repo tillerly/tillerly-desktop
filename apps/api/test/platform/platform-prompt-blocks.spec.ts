@@ -88,8 +88,8 @@ describe('/api/platform/prompt-blocks: the built-in blocks, a super admin’s', 
     const library = libraryIdsSchema.parse(
       (
         await tenants.developer.caller.ok(
-          'GET /api/prompt-blocks',
-          '/api/prompt-blocks?actor=resolver',
+          'GET /api/tenants/:tenantId/prompt-blocks',
+          '/api/tenants/:tenantId/prompt-blocks?actor=resolver',
         )
       ).body,
     );

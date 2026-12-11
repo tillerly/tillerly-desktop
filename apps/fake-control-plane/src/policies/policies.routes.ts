@@ -31,11 +31,11 @@ export class PoliciesRoutes implements RouteGroup {
 
   routes(): readonly FakeRoute[] {
     return [
-      this.define.answered('GET /api/policies', { caller: 'person' }, (call) =>
+      this.define.answered('GET /api/tenants/:tenantId/policies', { caller: 'person' }, (call) =>
         this.builders.view(this.stateOf(call)),
       ),
       this.define.answered(
-        'POST /api/policies/rules',
+        'POST /api/tenants/:tenantId/policies/rules',
         { caller: 'person', body: addPolicyRuleBodySchema },
         (call) => {
           const rule = this.builders.rule(
@@ -48,12 +48,16 @@ export class PoliciesRoutes implements RouteGroup {
           return rule;
         },
       ),
-      this.define.empty('DELETE /api/policies/rules/:id', { caller: 'person' }, (call) => {
-        const state = this.stateOf(call);
-        state.rules = this.rows.removed(state.rules, call.param('id'), POLICY_RULE_NOT_FOUND);
-      }),
+      this.define.empty(
+        'DELETE /api/tenants/:tenantId/policies/rules/:id',
+        { caller: 'person' },
+        (call) => {
+          const state = this.stateOf(call);
+          state.rules = this.rows.removed(state.rules, call.param('id'), POLICY_RULE_NOT_FOUND);
+        },
+      ),
       this.define.answered(
-        'POST /api/policies/command-secrets',
+        'POST /api/tenants/:tenantId/policies/command-secrets',
         { caller: 'person', body: addCommandSecretBodySchema },
         (call) => {
           const secret = this.builders.commandSecret(
@@ -66,7 +70,7 @@ export class PoliciesRoutes implements RouteGroup {
         },
       ),
       this.define.empty(
-        'DELETE /api/policies/command-secrets/:id',
+        'DELETE /api/tenants/:tenantId/policies/command-secrets/:id',
         { caller: 'person' },
         (call) => {
           const state = this.stateOf(call);
@@ -77,11 +81,13 @@ export class PoliciesRoutes implements RouteGroup {
           );
         },
       ),
-      this.define.answered('GET /api/policies/connectors/:id/tools', { caller: 'person' }, (call) =>
-        this.builders.connectorTools(this.connectorLookup(call)(call.param('id'))),
+      this.define.answered(
+        'GET /api/tenants/:tenantId/policies/connectors/:id/tools',
+        { caller: 'person' },
+        (call) => this.builders.connectorTools(this.connectorLookup(call)(call.param('id'))),
       ),
       this.define.answered(
-        'GET /api/policies/refusals',
+        'GET /api/tenants/:tenantId/policies/refusals',
         { caller: 'person', query: policyRefusalsQuerySchema },
         (call) => this.builders.refusalsOf(call.query.agent),
       ),

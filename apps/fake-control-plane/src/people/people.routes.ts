@@ -33,15 +33,17 @@ export class PeopleRoutes implements RouteGroup {
       this.define.answered('GET /api/me', { caller: 'person' }, (call) =>
         this.builders.meOf(call.person().user),
       ),
-      this.define.answered('GET /api/members', { caller: 'person' }, (call) => {
+      this.define.answered('GET /api/tenants/:tenantId/members', { caller: 'person' }, (call) => {
         const tenantId = this.organizations.tenantIdOf(call.person());
         return this.builders.membersOf(tenantId, this.people.of(tenantId));
       }),
-      this.define.answered('GET /api/members/activity', { caller: 'person' }, (call) =>
-        this.builders.activityOf(this.organizations.tenantIdOf(call.person())),
+      this.define.answered(
+        'GET /api/tenants/:tenantId/members/activity',
+        { caller: 'person' },
+        (call) => this.builders.activityOf(this.organizations.tenantIdOf(call.person())),
       ),
       this.define.answered(
-        'PATCH /api/members/:id/role',
+        'PATCH /api/tenants/:tenantId/members/:id/role',
         { caller: 'person', body: memberRoleBodySchema },
         (call) => {
           const member = this.memberOf(call);
@@ -55,18 +57,28 @@ export class PeopleRoutes implements RouteGroup {
           return this.builders.memberOf(changed, this.people.of(changed.tenantId));
         },
       ),
-      this.define.answered('GET /api/members/:id/deactivation', { caller: 'person' }, (call) =>
-        this.builders.deactivationOf(this.memberOf(call)),
+      this.define.answered(
+        'GET /api/tenants/:tenantId/members/:id/deactivation',
+        { caller: 'person' },
+        (call) => this.builders.deactivationOf(this.memberOf(call)),
       ),
-      this.define.empty('POST /api/members/:id/deactivate', { caller: 'person' }, (call) => {
-        const member = this.memberOf(call);
-        this.people.of(member.tenantId).deactivated.add(member.id);
-      }),
-      this.define.answered('POST /api/members/:id/password-link', { caller: 'person' }, (call) => {
-        const token = this.tokens.issue();
-        this.passwords.openLink(token, this.memberOf(call).userId);
-        return { url: `${FAKE_DASHBOARD_URL}${PASSWORD_PATH}#${token}` };
-      }),
+      this.define.empty(
+        'POST /api/tenants/:tenantId/members/:id/deactivate',
+        { caller: 'person' },
+        (call) => {
+          const member = this.memberOf(call);
+          this.people.of(member.tenantId).deactivated.add(member.id);
+        },
+      ),
+      this.define.answered(
+        'POST /api/tenants/:tenantId/members/:id/password-link',
+        { caller: 'person' },
+        (call) => {
+          const token = this.tokens.issue();
+          this.passwords.openLink(token, this.memberOf(call).userId);
+          return { url: `${FAKE_DASHBOARD_URL}${PASSWORD_PATH}#${token}` };
+        },
+      ),
     ];
   }
 

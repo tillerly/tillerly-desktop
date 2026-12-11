@@ -1,7 +1,9 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { meViewSchema } from '@tillerly/contracts/members/members.validators';
+import { TENANT_NOT_FOUND } from '@tillerly/contracts/tenants/tenants.constants';
 import { startFakeControlPlane } from '../src/fake-control-plane';
 import type { FakeControlPlane } from '../src/fake-control-plane.interface';
+import { REFUSAL_CODES } from '../src/http/http.constants';
 import { DESKTOP_HEADERS } from '@tillerly/runner/protocol/desktop/desktop.constants';
 import {
   SIGN_IN_COOKIE,
@@ -105,7 +107,7 @@ describe('signing in to the fake', () => {
     expect((await fetch(`${base}/api/me`, { headers })).status).toBe(401);
   });
 
-  test("Given a route of the work under a tenant of the person's, then it acts in that tenant; under another, it is refused TENANT_NOT_FOUND", async () => {
+  test("Given a route of the work under a tenant of the person's, then it acts in that tenant; under another, it is refused TENANT_NOT_FOUND; outside a tenant, it is no route", async () => {
     const cookie = ((await signIn(JSON_TYPE)).headers.get('set-cookie') ?? '').split(';')[0] ?? '';
     const own = await fetch(`${base}/api/tenants/${PERSONAL_TENANT.id}/runs`, {
       headers: { Cookie: cookie },
@@ -116,18 +118,22 @@ describe('signing in to the fake', () => {
     const other = await fetch(`${base}/api/tenants/tenant-elsewhere/runs`, {
       headers: { Cookie: cookie },
     });
+    const outside = await fetch(`${base}/api/runs`, { headers: { Cookie: cookie } });
     expect(((await own.json()) as { items: object[] }).items).toEqual([]);
     expect(((await acme.json()) as { items: object[] }).items.length).toBeGreaterThan(0);
     expect(other.status).toBe(404);
+    expect(((await other.json()) as { code: string }).code).toBe(TENANT_NOT_FOUND);
+    expect(outside.status).toBe(404);
+    expect(((await outside.json()) as { code: string }).code).toBe(REFUSAL_CODES.noRoute);
   });
 
-  test("Given a person's Runner, which is no tenant's (D175), then /api/runners/mine answers and has no twin under a tenant of theirs", async () => {
+  test("Given a person's Runner, which is no tenant's (D175), then /api/runners/mine answers, and is not served under a tenant of theirs", async () => {
     const cookie = ((await signIn(JSON_TYPE)).headers.get('set-cookie') ?? '').split(';')[0] ?? '';
     const mine = await fetch(`${base}/api/runners/mine`, { headers: { Cookie: cookie } });
-    const twin = await fetch(`${base}/api/tenants/${ACME_TENANT.id}/runners/mine`, {
+    const underTenant = await fetch(`${base}/api/tenants/${ACME_TENANT.id}/runners/mine`, {
       headers: { Cookie: cookie },
     });
     expect(mine.status).toBe(200);
-    expect(twin.status).toBe(404);
+    expect(underTenant.status).toBe(404);
   });
 });

@@ -117,7 +117,7 @@ test.describe('Settings › Projects: the clones of a folder on their code host,
   test.afterEach(async ({ page }) => {
     const api = new StackApi(page);
     await api.write('PUT', '/projects/source', { source: 'code_host' });
-    await api.write('PATCH', '/settings', { reposRoot: null });
+    await api.write('PATCH', '/workspace', { reposRoot: null });
     await runner.stop();
     await forgetDeveloperRunner();
   });
@@ -134,7 +134,7 @@ test.describe('Settings › Projects: the clones of a folder on their code host,
     await api.write('PUT', '/runners/mine', { code: asked.code });
     await runner.claim(asked);
     await api.write('PUT', '/projects/source', { source: 'folder' });
-    await api.write('PATCH', '/settings', { reposRoot: FOLDER });
+    await api.write('PATCH', '/workspace', { reposRoot: FOLDER });
 
     await runner.listFolder(
       {

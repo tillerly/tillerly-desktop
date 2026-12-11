@@ -5,7 +5,7 @@
 // branch chosen as a project's base branch is (D136).
 export { workspaceKeys } from './keys';
 export { PROJECTS_PATH } from './paths';
-export { useProjects, useSettings, useUpdateProject, useUpdateSettings } from './queries';
+export { useProjects, useSettings, useUpdateProject } from './queries';
 export { useTicketUrlOf } from './use-ticket-url';
 export { BranchPicker } from './components/BranchPicker';
 export type { ProjectTicketRef } from './ticket-links';

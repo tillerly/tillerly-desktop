@@ -20,8 +20,8 @@ const answers = (settings: TenantSettingsView = { logRetentionDays: 30 }) => {
   const sent: UpdateTenantSettingsBody[] = [];
   let current = settings;
   server.use(
-    http.get(apiUrl('/organization/settings'), () => HttpResponse.json(current)),
-    http.patch(apiUrl('/organization/settings'), async ({ request }) => {
+    http.get(apiUrl('/settings'), () => HttpResponse.json(current)),
+    http.patch(apiUrl('/settings'), async ({ request }) => {
       const body = (await request.json()) as UpdateTenantSettingsBody;
       sent.push(body);
       current = body;
@@ -116,7 +116,7 @@ describe('Settings › Organization (D119)', () => {
   test('Given a change the API refuses, then its refusal is said under the select', async () => {
     answers();
     server.use(
-      http.patch(apiUrl('/organization/settings'), () =>
+      http.patch(apiUrl('/settings'), () =>
         refusal(403, { code: 'NOT_AN_ORGANIZATION_ADMIN', message: 'Only an admin may.' }),
       ),
     );
@@ -129,7 +129,7 @@ describe('Settings › Organization (D119)', () => {
 
   test('Given settings the API cannot read, then its row says why', async () => {
     server.use(
-      http.get(apiUrl('/organization/settings'), () =>
+      http.get(apiUrl('/settings'), () =>
         refusal(404, {
           code: 'ORGANIZATION_SETTINGS_NOT_FOUND',
           message: 'This organization has no settings.',

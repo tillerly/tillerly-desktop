@@ -13,8 +13,6 @@ import type {
   runSandboxViewSchema,
   costByActorSchema,
   runDefaultPromptViewSchema,
-  runVersionPromptViewSchema,
-  runFirstVersionPromptViewSchema,
 } from './views.validators';
 
 export type ListRunsQuery = z.infer<typeof listRunsQuerySchema>;
@@ -45,7 +43,3 @@ export type RunSandboxView = z.infer<typeof runSandboxViewSchema>;
 export type CostByActor = z.infer<typeof costByActorSchema>;
 
 export type RunDefaultPromptView = z.infer<typeof runDefaultPromptViewSchema>;
-
-export type RunVersionPromptView = z.infer<typeof runVersionPromptViewSchema>;
-
-export type RunFirstVersionPromptView = z.infer<typeof runFirstVersionPromptViewSchema>;

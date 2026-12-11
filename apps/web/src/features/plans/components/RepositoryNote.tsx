@@ -8,7 +8,10 @@ import type { RepositoryOffer } from '../repositories';
 import { inShownTenant } from '@/lib/pages/tenant-paths';
 
 // The page the note sends the member to: Settings › Projects, where a repository is enabled.
-const MARKUP = { projects: <Link to={inShownTenant(PROJECTS_PATH)} className={linkClassName} /> };
+// Made when the note renders, in the tenant shown: a link made at the module's load has no tenant.
+const markup = () => ({
+  projects: <Link to={inShownTenant(PROJECTS_PATH)} className={linkClassName} />,
+});
 
 interface NoteProps {
   // What the repository's checkbox is described by.
@@ -30,7 +33,7 @@ const NotEnabledNote = ({ id }: NoteProps) => {
   const { t } = useTranslation('plans');
   return (
     <FieldDescription id={id} className="text-xs">
-      <Trans t={t} i18nKey="repositoryNote.notEnabled" components={MARKUP} />
+      <Trans t={t} i18nKey="repositoryNote.notEnabled" components={markup()} />
     </FieldDescription>
   );
 };

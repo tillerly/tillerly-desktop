@@ -1,7 +1,8 @@
 import { ACME_IDS, ACME_REPOSITORIES } from '../world/world.constants';
 import type { ExampleProject, TicketPublication } from './plans.interface';
 
-// The refusals of Planning the fake answers: an id its world does not hold (schema rules only, D172).
+// The refusals of Planning the fake answers: an id its world does not hold (schema rules only,
+// D172).
 export const PLANS_NOT_FOUND = {
   plan: 'PLAN_NOT_FOUND',
   ticket: 'TICKET_DRAFT_NOT_FOUND',
@@ -10,7 +11,8 @@ export const PLANS_NOT_FOUND = {
   member: 'MEMBER_NOT_FOUND',
 } as const;
 
-// The parameters of the plans' doors: a plan's (`/api/plans/:id`), and a draft's by its kind.
+// The parameters of the plans' doors: a plan's (`/api/tenants/:tenantId/plans/:id`), and a draft's
+// by its kind.
 export const PLAN_PARAM = 'id';
 export const DRAFT_PARAMS = { ticket: 'ticketId', adr: 'adrId', term: 'termId' } as const;
 

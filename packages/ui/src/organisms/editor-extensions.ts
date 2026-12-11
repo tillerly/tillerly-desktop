@@ -223,7 +223,3 @@ export const compareExtensionsOf = (spec: PlaceholderSpec): Extension[] => [
   EditorView.lineWrapping,
   placeholderExtension(spec),
 ];
-
-// The text an editor opened on a text gives back, untouched: what the round-trip test holds.
-export const openedTextOf = (text: string, spec: PlaceholderSpec): string =>
-  EditorState.create({ doc: text, extensions: readingOf(text, spec) }).sliceDoc();

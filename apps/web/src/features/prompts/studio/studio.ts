@@ -205,13 +205,6 @@ export const activateOfferOf = (
   return newest === null || newest.id === active?.versionId ? null : newest;
 };
 
-// The version saved by its number, once the prompt is read again.
-export const versionNumbered = (
-  prompt: PromptView,
-  number: number | null,
-): PromptVersionSummary | null =>
-  prompt.versions.find((version) => version.number === number) ?? null;
-
 // The header's mark: "Active · v3" when a version of this prompt runs, else "Not active".
 export const activeMarkOf = (promptId: string, active: ActiveVersionView | null): string =>
   active?.promptId === promptId

@@ -16,9 +16,9 @@ import type { RunsBuilders } from './runs.builders';
 import type { RunsService } from './runs.service';
 import type { PageOf } from './runs.types';
 
-// What the runs' pages ask (D172), one method a route: the list and the Triage page by pages, a run's
-// page and its log — where a job's log and result show —, the costs, a session stopped (its cancel
-// pushed on its owner's Runner's stream) and a triage removed (its log gone, its cost kept).
+// What the runs' pages ask (D172), one method a route: the list and the Triage page by pages, a
+// run's page and its log — where a job's log and result show —, the costs, a session stopped (its
+// cancel pushed on its owner's Runner's stream) and a triage removed (its log gone, its cost kept).
 export class RunPagesService {
   constructor(
     private readonly world: AcmeWorld,
@@ -44,7 +44,8 @@ export class RunPagesService {
     return this.runs.logs(asker.tenant.id, runId, query);
   }
 
-  // POST /api/runs/:id/cancel: the run cancelled, by RUN_TRANSITIONS, and its Runner told.
+  // POST /api/tenants/:tenantId/runs/:id/cancel: the run cancelled, by RUN_TRANSITIONS, and its
+  // Runner told.
   cancel(asker: PersonInTenant, runId: string): void {
     const located = { tenantId: asker.tenant.id, run: this.runs.get(asker.tenant.id, runId) };
     this.runs.moved(located, 'cancelled', (detail) =>
@@ -61,7 +62,7 @@ export class RunPagesService {
     return { items: page.items.map((run) => this.builders.triageOf(run.detail)), next: page.next };
   }
 
-  // DELETE /api/triages/:id: removed from the Triage page, its log gone.
+  // DELETE /api/tenants/:tenantId/triages/:id: removed from the Triage page, its log gone.
   removeTriage(asker: PersonInTenant, runId: string): void {
     const run = this.runs.get(asker.tenant.id, runId);
     this.runs.rewritten(

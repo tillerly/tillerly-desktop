@@ -136,8 +136,8 @@ const developerOnJira = async (world: World): Promise<string> => {
     select: { id: true },
   });
   await developer.caller.ok(
-    'PUT /api/connectors/:id/credential',
-    `/api/connectors/${jira.id}/credential`,
+    'PUT /api/tenants/:tenantId/connectors/:id/credential',
+    `/api/tenants/:tenantId/connectors/${jira.id}/credential`,
     {
       label: 'Audit',
       username: 'developer@acme.example',
@@ -174,57 +174,57 @@ const issueOf = (key: string): z.input<typeof issueSchema> => ({
 
 proveDoors('builder', [
   ownDoor({
-    door: 'GET /api/builder-tickets',
+    door: 'GET /api/tenants/:tenantId/builder-tickets',
     arrange: async (world) => {
       const tickets = await builderTicketsOf(world);
       return { own: [tickets.developer, tickets.teammate], others: [tickets.stranger] };
     },
-    request: () => ({ path: '/api/builder-tickets' }),
+    request: () => ({ path: '/api/tenants/:tenantId/builder-tickets' }),
   }),
   ownDoor({
-    door: 'GET /api/builder-tickets',
+    door: 'GET /api/tenants/:tenantId/builder-tickets',
     arrange: async (world) => {
       const tickets = await builderTicketsOf(world);
       return { own: [tickets.developer, tickets.teammate], others: [tickets.stranger] };
     },
-    request: () => ({ path: '/api/builder-tickets?status=active' }),
+    request: () => ({ path: '/api/tenants/:tenantId/builder-tickets?status=active' }),
   }),
   // A key both organizations have: the member's Builder ticket with its own Delivery ticket only.
   ownDoor({
-    door: 'GET /api/builder-tickets',
+    door: 'GET /api/tenants/:tenantId/builder-tickets',
     arrange: async (world) => {
       const { own, others } = await sameKeyAcross(world);
       return { own: [own], others };
     },
-    request: () => ({ path: '/api/builder-tickets' }),
+    request: () => ({ path: '/api/tenants/:tenantId/builder-tickets' }),
   }),
   // The member's Builder ticket, read with its Delivery ticket and its timeline by its key: none
   // of the stranger's of the same key.
   ownDoorWithIds({
-    door: 'GET /api/builder-tickets/:id',
+    door: 'GET /api/tenants/:tenantId/builder-tickets/:id',
     arrange: async (world) => {
       const { own, others } = await sameKeyAcross(world);
       return { own: [own], others, ids: { id: own } };
     },
-    request: (_world, { id }) => ({ path: `/api/builder-tickets/${id}` }),
+    request: (_world, { id }) => ({ path: `/api/tenants/:tenantId/builder-tickets/${id}` }),
   }),
   idDoor({
-    door: 'GET /api/builder-tickets/:id',
+    door: 'GET /api/tenants/:tenantId/builder-tickets/:id',
     arrange: async (world) => {
       const tickets = await builderTicketsOf(world);
       return { own: { id: tickets.developer }, stranger: { id: tickets.stranger } };
     },
-    request: ({ id }) => ({ path: `/api/builder-tickets/${id}` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/builder-tickets/${id}` }),
   }),
   // A teammate reads the member's Builder ticket: the organization's (D64).
   idDoor({
-    door: 'GET /api/builder-tickets/:id',
+    door: 'GET /api/tenants/:tenantId/builder-tickets/:id',
     caller: 'teammate',
     arrange: async (world) => {
       const tickets = await builderTicketsOf(world);
       return { own: { id: tickets.developer }, stranger: { id: tickets.stranger } };
     },
-    request: ({ id }) => ({ path: `/api/builder-tickets/${id}` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/builder-tickets/${id}` }),
   }),
   // Start, the project in its body: the member's starts, the teammate's and the stranger's are not
   // theirs (UnknownRepository). The stranger's Builder ticket, Delivery ticket and plan of the same
@@ -232,7 +232,7 @@ proveDoors('builder', [
   (() => {
     let key = '';
     return idDoor({
-      door: 'POST /api/builder-tickets',
+      door: 'POST /api/tenants/:tenantId/builder-tickets',
       arrange: async (world) => {
         key = keyOf();
         const own = await developerOnJira(world);
@@ -259,13 +259,13 @@ proveDoors('builder', [
         };
       },
       request: ({ projectId }) => ({
-        path: '/api/builder-tickets',
+        path: '/api/tenants/:tenantId/builder-tickets',
         body: { key, projectId, withPlan: true },
       }),
     });
   })(),
   idDoor({
-    door: 'POST /api/builder-tickets/:id/qa-done',
+    door: 'POST /api/tenants/:tenantId/builder-tickets/:id/qa-done',
     arrange: async (world) => {
       const tickets = await builderTicketsOf(world);
       // Each ready for QA: its build green on a commit, its QA waiting for its owner.
@@ -283,10 +283,10 @@ proveDoors('builder', [
         teammate: { id: tickets.teammate },
       };
     },
-    request: ({ id }) => ({ path: `/api/builder-tickets/${id}/qa-done` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/builder-tickets/${id}/qa-done` }),
   }),
   idDoor({
-    door: 'DELETE /api/builder-tickets/:id',
+    door: 'DELETE /api/tenants/:tenantId/builder-tickets/:id',
     arrange: async (world) => {
       const tickets = await builderTicketsOf(world);
       return {
@@ -295,12 +295,12 @@ proveDoors('builder', [
         teammate: { id: tickets.teammate },
       };
     },
-    request: ({ id }) => ({ path: `/api/builder-tickets/${id}` }),
+    request: ({ id }) => ({ path: `/api/tenants/:tenantId/builder-tickets/${id}` }),
   }),
   // The tickets of the member's projects, each with its Builder ticket, its resolver's ticket and
   // its plan: of the member's organization only, never the stranger's of the same key.
   ownDoor({
-    door: 'GET /api/project-tickets',
+    door: 'GET /api/tenants/:tenantId/project-tickets',
     arrange: async (world) => {
       const key = keyOf();
       const own = await developerOnJira(world);
@@ -324,6 +324,6 @@ proveDoors('builder', [
       );
       return { own: [key, own], others };
     },
-    request: () => ({ path: '/api/project-tickets?includeDone=true' }),
+    request: () => ({ path: '/api/tenants/:tenantId/project-tickets?includeDone=true' }),
   }),
 ]);

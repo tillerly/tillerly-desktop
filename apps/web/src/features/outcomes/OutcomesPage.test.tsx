@@ -7,7 +7,7 @@ import { meView } from '@/mocks/fixtures/members';
 import { figuresOf, outcomesView } from '@/mocks/fixtures/outcomes';
 import { developmentTeam } from '@/mocks/fixtures/teams';
 import { server } from '@/mocks/server';
-import { renderPage } from '@/test/render';
+import { renderPage, pageInTenant } from '@/test/render';
 import { OutcomesPage } from './OutcomesPage';
 import { OUTCOMES_PATH } from './paths';
 import type { OutcomesView } from '@tillerly/contracts/outcomes/outcomes.types';
@@ -102,7 +102,9 @@ describe('Outcomes (D149)', () => {
     const teams = await screen.findByRole('table');
     await screen.findByRole('heading', { name: 'Teams' });
     expect(within(teams).getByRole('link', { name: 'Development' }).getAttribute('href')).toBe(
-      `${OUTCOMES_PATH}?scope=team&from=2026-11-18&to=2026-11-19&bucket=day&metric=spent&view=chart&id=team-dev`,
+      pageInTenant(
+        `${OUTCOMES_PATH}?scope=team&from=2026-11-18&to=2026-11-19&bucket=day&metric=spent&view=chart&id=team-dev`,
+      ),
     );
     expect(
       (screen.getByRole('combobox', { name: 'Whose figures' }) as HTMLSelectElement)

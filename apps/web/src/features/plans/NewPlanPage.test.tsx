@@ -10,7 +10,7 @@ import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { apiUrl, get, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
 import { PROJECTS_PATH } from '@/features/workspace';
-import { renderPage } from '@/test/render';
+import { renderPage, pageInTenant } from '@/test/render';
 import { ATLASSIAN_DOCS } from '@/mocks/fixtures/workspace';
 import { meView } from '@/mocks/fixtures/members';
 import { Toaster } from '@tillerly/ui/atoms/sonner';
@@ -32,7 +32,7 @@ const REFUNDS = planSummary();
 const pageOf = (items: PlanSummaryView[]): ApiPage<PlanSummaryView> => ({ items, next: null });
 
 const serve = (plans: PlanSummaryView[] = [REFUNDS]) =>
-  server.use(get('/plans', pageOf(plans)), get('/settings', SETTINGS), get('/projects', PROJECTS));
+  server.use(get('/plans', pageOf(plans)), get('/workspace', SETTINGS), get('/projects', PROJECTS));
 
 // The form of a new plan (/plans/new, D146), as the app renders it: with its toasts.
 const openPage = () =>
@@ -62,7 +62,7 @@ describe('NewPlanPage (D146)', () => {
     // then
     expect(screen.getByRole('heading', { level: 1, name: 'New plan' })).toBeTruthy();
     expect((screen.getByLabelText('Title') as HTMLInputElement).value).toBe('');
-    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/plans'));
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe(pageInTenant('/plans')));
   });
 
   test('Given no plan, when the form of a new plan opens, then it is the only way on: no Cancel', async () => {
@@ -107,7 +107,9 @@ describe('NewPlanPage (D146)', () => {
         documentationProjectId: null,
         brief: 'The customer cannot see whether a refund was issued.',
       } satisfies CreatePlanBody);
-    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/plans/plan-new'));
+    await vi.waitFor(() =>
+      expect(router.state.location.pathname).toBe(pageInTenant('/plans/plan-new')),
+    );
   });
 
   test('Given two repositories whose documentation differs, when they are checked, then the plan asks where it publishes its ADRs and terms, and sends the choice', async () => {
@@ -132,7 +134,7 @@ describe('NewPlanPage (D146)', () => {
       });
     server.use(
       get('/plans', pageOf([REFUNDS])),
-      get('/settings', SETTINGS),
+      get('/workspace', SETTINGS),
       get('/projects', [
         documented(CHECKOUT.id, CHECKOUT.name, 'https://acme.atlassian.net/wiki/x/1'),
         documented(INSTALMENTS.id, INSTALMENTS.name, 'https://acme.atlassian.net/wiki/x/2'),
@@ -345,7 +347,7 @@ describe('NewPlanPage (D146)', () => {
     expect(within(picker).getByLabelText('acme-instalments-api')).toHaveProperty('disabled', false);
     expect(
       within(picker).getByRole('link', { name: 'Settings › Projects' }).getAttribute('href'),
-    ).toBe(PROJECTS_PATH);
+    ).toBe(pageInTenant(PROJECTS_PATH));
     expect(within(picker).queryByText('acme-legacy-backoffice')).toBeNull();
 
     // when

@@ -12,7 +12,7 @@ export class AlertsRoutes implements RouteGroup {
 
   routes(): readonly FakeRoute[] {
     return [
-      this.define.answered('GET /api/alerts', { caller: 'person' }, () =>
+      this.define.answered('GET /api/tenants/:tenantId/alerts', { caller: 'person' }, () =>
         EXAMPLE_ALERTS.map((alert) => ({
           level: alert.level,
           title: alert.title,

@@ -50,11 +50,15 @@ const credentialOf = async (world: World, key: VendorKey, party: Party): Promise
     select: { id: true },
   });
   const token = unique(`${key}-token-of-${party}`);
-  await person.caller.ok('PUT /api/connectors/:id/credential', `/api/connectors/${id}/credential`, {
-    label: unique(key),
-    username: person.email,
-    token,
-  });
+  await person.caller.ok(
+    'PUT /api/tenants/:tenantId/connectors/:id/credential',
+    `/api/tenants/:tenantId/connectors/${id}/credential`,
+    {
+      label: unique(key),
+      username: person.email,
+      token,
+    },
+  );
   return VENDORS[key].shownAs(person.email, token);
 };
 

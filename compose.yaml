@@ -16,15 +16,15 @@ services:
     # `verify` at once — two worktrees — pass 100 (`too many clients already`).
     command: ['postgres', '-c', 'max_connections=300']
     environment:
-      POSTGRES_USER: atw
-      POSTGRES_DB: atw
+      POSTGRES_USER: tillerly_user
+      POSTGRES_DB: tillerly_db_postgres
       POSTGRES_PASSWORD: ${TILLERLY_DATABASE_PASSWORD:?TILLERLY_DATABASE_PASSWORD is not set in apps/api/.env (README, Development)}
     ports:
       - '127.0.0.1:5432:5432'
     volumes:
       - db-postgres:/var/lib/postgresql
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U atw -d atw']
+      test: ['CMD-SHELL', 'pg_isready -U tillerly_user -d tillerly_db_postgres']
       interval: 2s
       timeout: 5s
       retries: 30

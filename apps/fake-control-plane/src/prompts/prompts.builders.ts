@@ -31,11 +31,11 @@ import {
 import type { DefaultPart, ExampleBlock, PromptsState } from './prompts.interface';
 import type { NewPrompt, PromptParts } from './prompts.types';
 
-// The views of the Custom prompts and the blocks, every field written: the library, a prompt and its
-// versions, a revision of a Default prompt's part, a block.
+// The views of the Custom prompts and the blocks, every field written: the library, a prompt and
+// its versions, a revision of a Default prompt's part, a block.
 export class PromptsBuilders {
-  // The example by the kind of the tenant: Acme's Custom prompt of the resolver, active, and its own
-  // block; nothing of the person's own in their own tenant but the built-in blocks.
+  // The example by the kind of the tenant: Acme's Custom prompt of the resolver, active, and its
+  // own block; nothing of the person's own in their own tenant but the built-in blocks.
   private readonly examples: Record<TenantKind, () => PromptsState> = {
     organization: () => {
       const version = this.version({
@@ -71,7 +71,8 @@ export class PromptsBuilders {
     return this.examples[seed.tenant.kind]();
   }
 
-  // GET /api/prompts: each actor's Default prompt, its open Custom prompts and its active one.
+  // GET /api/tenants/:tenantId/prompts: each actor's Default prompt, its open Custom prompts and
+  // its active one.
   library(state: PromptsState): PromptLibraryView {
     return { actors: LIBRARY_ORDER.map((actorType) => this.actorPrompts(actorType, state)) };
   }
@@ -112,7 +113,8 @@ export class PromptsBuilders {
     };
   }
 
-  // The prompt with the parts that differ: its name, whether it is archived, its draft, its versions.
+  // The prompt with the parts that differ: its name, whether it is archived, its draft, its
+  // versions.
   rebuilt(prompt: PromptView, parts: PromptParts): PromptView {
     return {
       id: prompt.id,
@@ -171,7 +173,8 @@ export class PromptsBuilders {
     };
   }
 
-  // PATCH /api/prompt-blocks/:id: each field given replaces its own; a description cleared with null.
+  // PATCH /api/tenants/:tenantId/prompt-blocks/:id: each field given replaces its own; a
+  // description cleared with null.
   updatedBlock(block: PromptBlockView, body: UpdatePromptBlockBody): PromptBlockView {
     return {
       id: block.id,

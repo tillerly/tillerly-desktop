@@ -8,10 +8,10 @@ import type { AccessFacts } from '../members.interface';
 import type { AccessLevel } from '../members.types';
 
 // Who a route of the dashboard admits (D51): the first row that does not hold is the refusal. A
-// tenant in the URL the user is no member of is not found; a person of no organization reaches
-// only their profile and an invitation's acceptance on the routes of before; an organization's people
-// are not a personal tenant's; the work needs a team in an organization, and none in a person's own
-// tenant — D51's rule is an organization's.
+// tenant in the URL the user is no member of is not found; a route outside a tenant reads no member
+// (D174), so one that needs a member is refused there; an organization's people are not a personal
+// tenant's; the work needs a team in an organization, and none in a person's own tenant — D51's rule
+// is an organization's.
 @Injectable()
 export class MemberAccessUtils {
   private readonly needsMember: Record<AccessLevel, boolean> = {

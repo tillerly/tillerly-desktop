@@ -10,7 +10,7 @@ export const peopleKeys = {
   },
 };
 
-// Who is asking is the person's, the same in every tenant (`GET /api/me`, no twin in a tenant): its
+// Who is asking is the person's, the same in every tenant (`GET /api/me`, outside a tenant): its
 // key has none.
 const ME: QueryKey = ['me'];
 

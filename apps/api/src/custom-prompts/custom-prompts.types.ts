@@ -33,10 +33,6 @@ export type SaveDraftBody = z.infer<typeof saveDraftBodySchema>;
 export type SaveVersionBody = z.infer<typeof saveVersionBodySchema>;
 export type ActivateVersionBody = z.infer<typeof activateVersionBodySchema>;
 
-// What an archive of a prompt came to: archived; refused, its prompt holding the active version
-// (custom_prompts_archived_not_active); or none of the member's open prompts has the id.
-export type ArchiveOutcome = 'archived' | 'active' | 'missing';
-
 export type PromptLibraryView = z.infer<typeof promptLibraryViewSchema>;
 
 export type PromptView = z.infer<typeof promptViewSchema>;

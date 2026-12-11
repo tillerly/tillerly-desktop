@@ -18,7 +18,8 @@ export class PeopleBuilders {
   constructor(private readonly world: AcmeWorld) {}
 
   // GET /api/me: the person, their member of their organization and its teams, and every tenant of
-  // theirs, their own first, and what they may use (D185). Never a super admin: the fake has no control panel.
+  // theirs, their own first, and what they may use (D185). Never a super admin: the fake has no
+  // control panel.
   meOf(user: FakeUser): MeView {
     const tenants = this.world.tenantsOf(user.id);
     const organization = this.world.organizationOf(user.id);
@@ -37,7 +38,7 @@ export class PeopleBuilders {
     };
   }
 
-  // GET /api/members: every member of the organization, with their teams.
+  // GET /api/tenants/:tenantId/members: every member of the organization, with their teams.
   membersOf(tenantId: string, state: PeopleState): MemberView[] {
     return this.world.membersOf(tenantId).map((member) => this.memberOf(member, state));
   }
@@ -54,8 +55,8 @@ export class PeopleBuilders {
     };
   }
 
-  // GET /api/members/activity: what each member is doing; no Runner of the example is paired here —
-  // a Runner's presence is the Runner's wire, read on Settings › Runner.
+  // GET /api/tenants/:tenantId/members/activity: what each member is doing; no Runner of the
+  // example is paired here — a Runner's presence is the Runner's wire, read on Settings › Runner.
   activityOf(tenantId: string): MemberActivityView[] {
     return this.world.membersOf(tenantId).map((member) => {
       const figures = MEMBER_ACTIVITY.get(member.id) ?? NO_ACTIVITY;
@@ -69,7 +70,8 @@ export class PeopleBuilders {
     });
   }
 
-  // GET /api/members/:id/deactivation: the member, what keeps them, and whether it does.
+  // GET /api/tenants/:tenantId/members/:id/deactivation: the member, what keeps them, and whether
+  // it does.
   deactivationOf(member: FakeMember): DeactivationView {
     const liveWork = LIVE_WORK.get(member.id) ?? NO_LIVE_WORK;
     return {

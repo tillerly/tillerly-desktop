@@ -17,7 +17,7 @@ features ──import type──▶ @tillerly/contracts/<module>/<module>.{inter
          ✗ the rest of apps/runner                                      (npm run boundaries)
 ```
 
-Group by domain (`features/runs/`), never by technical layer. `src/ui/` is the
+Group by domain (`features/runs/`), never by technical layer. `packages/ui/src/` is the
 one exception, because it has no domain to group by.
 
 ### A feature folder

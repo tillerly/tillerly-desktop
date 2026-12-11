@@ -39,7 +39,6 @@ import { RunnerProtocolUtils } from './utils/runner-protocol.utils';
     RunnerPresenceService,
     RunnerOwnersService,
     RunnerTokenGuard,
-    RunnerSecretsUtils,
     RunnerAnswerUtils,
   ],
 })

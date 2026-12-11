@@ -20,7 +20,7 @@ the checkout, and the values those schemas embed (a ticket key, a branch, a slot
 **protocol**, [`apps/runner/src/protocol/`](../apps/runner/src/protocol/): contract files only (zod,
 types, constants; no Nest, no code of the Runner's), 32 files, about 1,150 lines, exported as
 `@tillerly/runner/protocol/*`. Generic code — the domain error and its assertions,
-`ErrorUtils`, `JsonUtils`, `OptionalUtils`, `MoneyUtils`, the prompt renderer, a run's outcome, the
+`ErrorUtils`, `JsonUtils`, `OptionalUtils`, the prompt renderer, a run's outcome, the
 checkout's placeholders and git remotes, how the data directory and the port are resolved — is each
 package's own copy, tested where it is. So one file name can exist in two or three places
 (`projects/projects.constants.ts` is in the protocol, the API and the Runner, each with its own part;
@@ -40,7 +40,7 @@ flowchart LR
     end
     subgraph RUN["apps/runner: the Runner, standing alone"]
         HAM["HarnessAdaptersModule<br/>HarnessAdapters: the CLIs it runs"]
-        GR["its own generic code<br/>DomainError, assert, ErrorUtils, MoneyUtils,<br/>prompt renderer, run outcome, resolveDataDir"]
+        GR["its own generic code<br/>DomainError, assert, ErrorUtils,<br/>prompt renderer, run outcome, resolveDataDir"]
         PROTO["src/protocol: the wire of /api/runner<br/>remote-runner, pairing, harness reports,<br/>worktree listings, folder scans, the job<br/>zod, types and constants only"]
     end
     HAM -- "relative imports" --> PROTO
@@ -340,8 +340,9 @@ browser ─► http://localhost:5173  (Vite, HMR)       (no dashboard: D106, the
   sources are still longer than 100 characters, most of them test names.
 - **ESLint holds the rules a machine can read** (D165): `eslint` 10.15.0,
   `typescript-eslint` 8.74.0 and `eslint-plugin-sonarjs` 4.2.2, root devDependencies, configured in
-  [`eslint.config.mjs`](../eslint.config.mjs) for every package's `src/` and `test/` and for `e2e/`
-  (not the vendored primitives, the generated client, `dist/`). `npm run lint` runs it, typed
+  [`eslint.config.mjs`](../eslint.config.mjs) for every package's `src/` and `test/`, for `e2e/` and
+  for the Runner's window (`apps/runner/window/src/`) — not the vendored primitives (`packages/ui/src/atoms/`,
+  `apps/runner/window/src/ui/atoms/`), the generated client, `dist/`. `npm run lint` runs it, typed
   (`projectService`), in about twenty seconds, and `npm run verify` runs it after the format check.
   Each rule is there because a defect of its kind was written and a review found it, and its comment
   in the configuration says which:
@@ -990,6 +991,15 @@ sequenceDiagram
 
 ## Against the standards
 
+- **A node's header is copied by hand from `graph.json`, and nothing compares them.**
+  `check-documents.mjs` holds the diagram of `GRAPH.md` to the graph's edges, never a node's
+  **Depends on** and **Depended on by**: twenty-five headers of forty disagree with the graph, sixty-five
+  dependencies missing from them. **Where it lives** and **Tests** restate by hand what the files and
+  the specs say. D190 closes it: what the graph and the code declare is generated into
+  `documents/generated/`, and `npm run docs` refuses it behind.
+- **The table of the commands is written three times** — here, in `README.md` and in `CLAUDE.md` —,
+  each a little apart from the others and from `package.json`. D190 closes it: one table, generated
+  from `package.json` and a sentence a script.
 - **Violations of the lint's rules that predate them** (D165) — listed in `eslint-suppressions.json`,
   which counts them by file and rule: spreads and destructuring rests ("The no-spread rule") the most,
   then conditions on what is never missing, functions over the cyclomatic or the cognitive limit,
@@ -1016,7 +1026,7 @@ sequenceDiagram
   `common/common.constants.ts`, `worktrees/worktrees.constants.ts`…), more in the protocol and the
   API (`runs/runs.interface.ts`, `actors/actors.constants.ts`…): a reader looks in each.
 - **Generic code written twice** (backend `SKILL.md`, "every helper an injectable util") — the domain
-  error, its assertions, `ErrorUtils`, `JsonUtils`, `OptionalUtils`, `MoneyUtils`, `BearerUtils`,
+  error, its assertions, `ErrorUtils`, `JsonUtils`, `OptionalUtils`, `BearerUtils`,
   `TtlCacheUtils`, the prompt renderer, a run's outcome, the checkout's placeholders, git remotes,
   `resolveDataDir` and `resolvePort` are in the API and in the Runner, each tested where it is, and
   nothing checks that the two copies agree but the harness pair's spec. Deliberate (D96: the Runner

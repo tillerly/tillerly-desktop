@@ -5,7 +5,7 @@ import { describe, expect, test } from 'vitest';
 import { usePasswordResetBodySchema } from '@tillerly/contracts/password-resets/password-resets.validators';
 import { apiUrl, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
-import { renderRoutes } from '@/test/render';
+import { renderRoutes, outsideEveryTenant } from '@/test/render';
 import { PASSWORD_RESET_PATH } from '../paths';
 import { PasswordResetPage } from './PasswordResetPage';
 
@@ -53,6 +53,8 @@ const askCode = async () => {
   await user.click(screen.getByRole('button', { name: 'Send a code' }));
   return user;
 };
+
+outsideEveryTenant();
 
 describe('A password forgotten (/password-reset)', () => {
   test('Given an email, when a code is sent and used with a new password, then the code’s step never says whether an account uses it, and the person goes in at once', async () => {

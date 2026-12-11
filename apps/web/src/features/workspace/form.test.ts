@@ -2,13 +2,13 @@ import { describe, expect, test } from 'vitest';
 import {
   enabledBody,
   folderBody,
-  NO_PROJECT_EDITS,
   projectBody,
   projectEditsChanged,
   projectFormChanged,
   projectFormOf,
   ticketFilterOf,
   withProjectEdits,
+  type ProjectEdits,
 } from './form';
 import { withField } from '@/lib/form/use-edits';
 import {
@@ -141,17 +141,20 @@ describe('ticketFilterOf', () => {
   });
 });
 
+// A form nobody touched yet.
+const NO_EDITS: ProjectEdits = {};
+
 describe('the edits of a project’s form', () => {
   test('Given no edit, when the form is read, then it says what the project holds, and nothing changed', () => {
     const view = projectView();
 
-    expect(withProjectEdits(view, NO_PROJECT_EDITS)).toEqual(projectFormOf(view));
+    expect(withProjectEdits(view, NO_EDITS)).toEqual(projectFormOf(view));
     expect(projectFormChanged(view, projectFormOf(view))).toBe(false);
-    expect(projectEditsChanged(view, NO_PROJECT_EDITS)).toBe(false);
+    expect(projectEditsChanged(view, NO_EDITS)).toBe(false);
   });
 
   test('Given a field edited, when the form is read, then that field is the edit, the others follow the project as it is read again', () => {
-    const edits = withField(NO_PROJECT_EDITS, 'label', 'checkout');
+    const edits = withField(NO_EDITS, 'label', 'checkout');
     const read = projectView({ followComments: false });
 
     expect(withProjectEdits(read, edits)).toMatchObject({
@@ -159,12 +162,12 @@ describe('the edits of a project’s form', () => {
       followComments: false,
     });
     expect(projectEditsChanged(read, edits)).toBe(true);
-    expect(NO_PROJECT_EDITS).toEqual({});
+    expect(NO_EDITS).toEqual({});
   });
 
   test('Given the default branch followed again on a project whose member chose one, when the form is read, then the edit is null — not none —, and it is a change', () => {
     const chosen = projectView({ chosenBaseBranch: 'release/9' });
-    const edits = withField(NO_PROJECT_EDITS, 'chosenBaseBranch', null);
+    const edits = withField(NO_EDITS, 'chosenBaseBranch', null);
 
     expect(withProjectEdits(chosen, edits).chosenBaseBranch).toBeNull();
     expect(projectEditsChanged(chosen, edits)).toBe(true);
@@ -173,9 +176,7 @@ describe('the edits of a project’s form', () => {
   test('Given an edit typed back to what is saved, when it is asked, then it is no change; and no project has none', () => {
     const view = projectView();
 
-    expect(projectEditsChanged(view, withField(NO_PROJECT_EDITS, 'projectKey', 'PAYX'))).toBe(
-      false,
-    );
-    expect(projectEditsChanged(null, withField(NO_PROJECT_EDITS, 'label', 'checkout'))).toBe(false);
+    expect(projectEditsChanged(view, withField(NO_EDITS, 'projectKey', 'PAYX'))).toBe(false);
+    expect(projectEditsChanged(null, withField(NO_EDITS, 'label', 'checkout'))).toBe(false);
   });
 });

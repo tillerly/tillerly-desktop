@@ -24,13 +24,13 @@ export class ActorsRoutes implements RouteGroup {
 
   routes(): readonly FakeRoute[] {
     return [
-      this.define.answered('GET /api/actors', { caller: 'person' }, (call) => {
+      this.define.answered('GET /api/tenants/:tenantId/actors', { caller: 'person' }, (call) => {
         const person = call.person();
         const state = this.actors.of(person.tenant.id);
         return state.actors.map((actor) => this.builders.viewOf(actor, state, person.member.id));
       }),
       this.define.answered(
-        'PATCH /api/actors/:id/configuration',
+        'PATCH /api/tenants/:tenantId/actors/:id/configuration',
         { caller: 'person', body: updateActorConfigurationBodySchema },
         (call) => {
           const person = call.person();
@@ -48,7 +48,7 @@ export class ActorsRoutes implements RouteGroup {
         },
       ),
       this.define.answered(
-        'PUT /api/actors/:id/slots',
+        'PUT /api/tenants/:tenantId/actors/:id/slots',
         { caller: 'person', body: updateResolverSlotsBodySchema },
         (call) => {
           const person = call.person();

@@ -18,7 +18,8 @@ export const TENANTS_ORDER = [
 // A member still there: not deactivated (D74).
 export const PRESENT = { removedAt: null } satisfies Prisma.MemberWhereInput;
 
-// A member of an organization (D174): what the routes of before the tenant in the URL act as.
+// A member of an organization (D174): the person's organization, as an invitation accepted and the
+// platform's registry read it.
 export const IN_AN_ORGANIZATION = {
   tenantKind: TENANT_KIND.organization,
 } satisfies Prisma.MemberWhereInput;

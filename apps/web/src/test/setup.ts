@@ -1,8 +1,9 @@
 import { cleanup } from '@testing-library/react';
-import { afterAll, afterEach, beforeAll } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
 import '@/lib/i18n/i18n';
+import { showTenant } from '@/lib/http/tenant';
+import { TENANT_OF_THE_TESTS } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
-import { routeOfBefore } from './routes-of-before';
 
 // Whether an instant has crossed into the next day depends on the zone asking: pinned here.
 process.env.TZ = 'Europe/Rome';
@@ -47,14 +48,19 @@ beforeAll(() => {
   globalThis.fetch = (input: RequestInfo | URL, init?: RequestInit) =>
     intercepted(
       typeof input === 'string' && input.startsWith('/')
-        ? new URL(routeOfBefore(input), window.location.origin)
+        ? new URL(input, window.location.origin)
         : input,
       init,
     );
 });
 
+// Every request of the work is served under a tenant (D174): a test acts in the tenant of the tests,
+// as the frame of a tenant's pages shows it before they render (app/shell/AppShell.tsx).
+beforeEach(() => showTenant(TENANT_OF_THE_TESTS));
+
 afterEach(() => {
   cleanup();
+  showTenant(null);
   server.resetHandlers();
 });
 

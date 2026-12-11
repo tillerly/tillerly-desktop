@@ -1,8 +1,10 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
-import { renderPage } from '@/test/render';
+import { renderPage, outsideEveryTenant } from '@/test/render';
 import { NotFoundPage } from './NotFoundPage';
 import { membersHomeOf } from './way-home';
+
+outsideEveryTenant();
 
 describe('NotFoundPage', () => {
   test('Given an address no page answers, when it opens, then it says so with the address asked, and offers the way home it is given', async () => {

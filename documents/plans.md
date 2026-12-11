@@ -174,7 +174,7 @@ The feature takes from other barrels:
 - `TICKET_STATUS` and `deliveryKeys` from delivery;
 - `runPath` and `runKeys` from runs;
 - `builderKeys` and `builderTicketPath` from the Builder;
-- `useIsMine`, `useIsOrganizationAdmin` and `ColleagueName` from members;
+- `useIsMine` and `useIsOrganizationAdmin` from members;
 - `actorKeys` and `overviewKeys`.
 
 ## The API
@@ -392,7 +392,7 @@ The documentation is by project: a project's **Documentation** names the connect
 | [`apps/api/test/plans/plan-drafts.spec.ts`](../apps/api/test/plans/plan-drafts.spec.ts) | `PlanDraftsUtils`, the defaults and the points of `ticketDraftBodySchema` |
 | [`apps/api/test/plans/ticket-order.spec.ts`](../apps/api/test/plans/ticket-order.spec.ts) | `TicketOrderUtils`: where a saved draft and the others land, the blockers and early dependents at their final positions, `changed` on the published drafts that move |
 | [`apps/web/src/features/plans/PlansPage.tsx`](../apps/web/src/features/plans/PlansPage.tsx), [`apps/web/src/features/plans/NewPlanPage.tsx`](../apps/web/src/features/plans/NewPlanPage.tsx), [`apps/web/src/features/plans/PlanPage.tsx`](../apps/web/src/features/plans/PlanPage.tsx) | The three pages: `/plans` going to a plan, the form of a new one, and a plan's in its panes (`PlanPage` co-owned with plan-publishing-and-implementation) |
-| [`apps/web/src/features/plans/index.ts`](../apps/web/src/features/plans/index.ts) | The barrel: `planKeys`, `PLANS_PATH`, `NEW_PLAN_PATH`, `PLAN_ROUTE`, `planPath`, the labels, the hooks, `ImplementationBadge`, `QuestionCard` and the question rules (D159), `ReassignDialog`, the pages, their descriptors and `PlanList` |
+| [`apps/web/src/features/plans/index.ts`](../apps/web/src/features/plans/index.ts) | The barrel: `planKeys`, `PLANS_PATH`, `NEW_PLAN_PATH`, `planPath`, the labels, the hooks, `QuestionCard` and the question rules (D159), `ReassignDialog`, the descriptors of the pages and `PlanList` |
 | [`apps/web/src/features/plans/pages.tsx`](../apps/web/src/features/plans/pages.tsx) | `PLANS_PAGE` (in the sidebar), `NEW_PLAN_PAGE` and `PLAN_PAGE` (its id parsed first): what `app/pages.ts` lists ([app-shell](app-shell.md)) |
 | [`apps/web/src/features/plans/api.ts`](../apps/web/src/features/plans/api.ts), [`apps/web/src/features/plans/keys.ts`](../apps/web/src/features/plans/keys.ts), [`apps/web/src/features/plans/queries.ts`](../apps/web/src/features/plans/queries.ts) | One function per endpoint (a save creates or replaces by id), `planKeys` (every key under `all`), the hooks, their cadences (`WATCHED_MS` while a turn runs, of `lib/query/cadences.ts`) and what each write invalidates |
 | [`apps/web/src/features/plans/paths.ts`](../apps/web/src/features/plans/paths.ts) | `PLANS_PATH`, `NEW_PLAN_PATH`, `PLAN_ROUTE`, `planPath`: the routes of the pages, and every link to a plan |

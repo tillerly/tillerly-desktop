@@ -16,7 +16,8 @@ import type { ConnectorsState, ExampleConnector } from './connectors.interface';
 // The views of the connectors, every field written: the example's built-in ones, one a person adds,
 // one changed, its credential saved or removed, one checked.
 export class ConnectorsBuilders {
-  // A built-in connector's credential by the kind of the tenant: set in Acme, none in a person's own.
+  // A built-in connector's credential by the kind of the tenant: set in Acme, none in a person's
+  // own.
   private readonly credentials: Record<
     TenantKind,
     (connector: ExampleConnector) => CredentialSummary | null
@@ -49,7 +50,8 @@ export class ConnectorsBuilders {
     };
   }
 
-  // POST /api/connectors: a site of a tracker when it names one, else an MCP server; no credential.
+  // POST /api/tenants/:tenantId/connectors: a site of a tracker when it names one, else an MCP
+  // server; no credential.
   created(id: string, body: CreateConnectorBody): ConnectorView {
     const tracker = body.tracker ?? null;
     const shape = ADDED_CONNECTOR_SHAPES[tracker === null ? 'mcp' : 'api'];
@@ -78,7 +80,8 @@ export class ConnectorsBuilders {
     };
   }
 
-  // PATCH /api/connectors/:id: each field given replaces its own, each left out is kept.
+  // PATCH /api/tenants/:tenantId/connectors/:id: each field given replaces its own, each left out
+  // is kept.
   updated(connector: ConnectorView, body: UpdateConnectorBody): ConnectorView {
     const url = this.rows.patched(body.url, connector.url);
     return this.withCredential(
@@ -109,7 +112,7 @@ export class ConnectorsBuilders {
     );
   }
 
-  // POST /api/connectors/:id/check: it answers, and so does its credential.
+  // POST /api/tenants/:tenantId/connectors/:id/check: it answers, and so does its credential.
   checked(connector: ConnectorView, at: string): ConnectorView {
     const checked = this.withCredential(
       connector,

@@ -11,7 +11,7 @@ import { localMeView, meView, superAdminView } from '@/mocks/fixtures/members';
 import { myRunnerView, runnerView } from '@/mocks/fixtures/runner';
 import { apiUrl, get, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
-import { renderRoutes } from '@/test/render';
+import { renderRoutes, outsideEveryTenant } from '@/test/render';
 import { TooltipProvider } from '@tillerly/ui/atoms/tooltip';
 import { FirstSectionRedirect } from '../settings/FirstSectionRedirect';
 import { CONTROL_PANEL_PATH } from '@/lib/pages/control-panel';
@@ -93,6 +93,8 @@ const ProbePage = () => {
 
 const notSignedIn = () =>
   refusal(401, { code: 'NOT_SIGNED_IN', message: 'Sign in to use the service.' });
+
+outsideEveryTenant();
 
 describe('A super admin in the dashboard (D116, D178)', () => {
   test.each(['/', HOME])(

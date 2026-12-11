@@ -9,11 +9,11 @@ const OWN_RETENTION_DAYS = 7;
 // A repositories folder for the member's own tenant for a moment: an absolute path.
 const OWN_FOLDER = '/tmp/acme-own-repositories';
 
-// The tenant in the URL (D174): every route of the work beside its route of before, under
-// /api/tenants/:tenantId. No screen shows it yet: the dashboard's own requests, made from the
+// The tenant in the URL (D174): every route of the work under /api/tenants/:tenantId, and no path
+// without it. No screen shows it yet: the dashboard's own requests, made from the
 // member's signed-in browser, drive it.
 test.describe('The tenants of a person, in the URL', () => {
-  test("Given the member signed in, when the dashboard asks who they are and calls the work in each tenant of theirs, then their own tenant and their organization are listed, the organization's routes answer as the routes of before, their own tenant has its work and none of an organization's people, and another tenant is not found", async ({
+  test("Given the member signed in, when the dashboard asks who they are and calls the work in each tenant of theirs, then their own tenant and their organization are listed, the organization's work answers under its tenant, their own tenant has its work and none of an organization's people, and another tenant is not found", async ({
     page,
   }) => {
     await signIn(page);
@@ -27,20 +27,20 @@ test.describe('The tenants of a person, in the URL', () => {
     ]);
     const [own, organization] = tenants as [MeTenantRow, MeTenantRow];
 
-    // Their organization by its tenant: the same projects as the route of before.
-    const before = await api.get<ProjectRow[]>('/projects');
+    // Their organization by its tenant: its projects.
     const inTheOrganization = await api.get<ProjectRow[]>(`/tenants/${organization.id}/projects`);
-    expect(inTheOrganization.map(({ id }) => id)).toEqual(before.map(({ id }) => id));
 
     // Their own tenant: its work theirs, none of the organization's projects; no team.
     const inTheirOwn = await api.get<ProjectRow[]>(`/tenants/${own.id}/projects`);
-    expect(inTheirOwn.filter(({ id }) => before.some((project) => project.id === id))).toEqual([]);
+    expect(
+      inTheirOwn.filter(({ id }) => inTheOrganization.some((project) => project.id === id)),
+    ).toEqual([]);
     expect(await api.refusal(`/tenants/${own.id}/teams`)).toEqual({
       status: 403,
       code: 'NOT_AN_ORGANIZATION',
     });
 
-    // The platform's routes have no twin in a tenant: a super admin's, never the dashboard's, and
+    // The platform's routes are outside a tenant: a super admin's, never the dashboard's, and
     // named in no published contract.
     expect((await api.refusal(`/tenants/${organization.id}/platform/organizations`)).status).toBe(
       404,
@@ -53,7 +53,7 @@ test.describe('The tenants of a person, in the URL', () => {
     });
   });
 
-  test("Given the member signed in, when they read and change the settings in each tenant of theirs, then the organization's are the routes of before's, their own tenant's log retention its own, changed by its owner and leaving the organization's as it was, and the repositories folder the person's, the same in both (D179)", async ({
+  test("Given the member signed in, when they read and change the settings in each tenant of theirs, then a route of the work has no path without its tenant (D174), their own tenant's log retention its own, changed by its owner and leaving the organization's as it was, and the repositories folder the person's, the same in both (D179)", async ({
     page,
   }) => {
     await signIn(page);
@@ -61,15 +61,14 @@ test.describe('The tenants of a person, in the URL', () => {
     const { tenants } = await api.get<MeRow>('/me');
     const [own, organization] = tenants as [MeTenantRow, MeTenantRow];
 
-    // The organization's, by its tenant: the routes of before's.
-    const retention = await api.get<TenantSettingsView>('/organization/settings');
-    expect(await api.get<TenantSettingsView>(`/tenants/${organization.id}/settings`)).toEqual(
-      retention,
-    );
-    const workspace = await api.get<WorkspaceSettings>('/settings');
-    expect(await api.get<WorkspaceSettings>(`/tenants/${organization.id}/workspace`)).toEqual(
-      workspace,
-    );
+    // A route of the work is served under its tenant alone: without it, no route answers.
+    for (const path of ['/api/runs', '/api/settings', '/api/organization/settings']) {
+      expect((await page.request.get(path)).status(), path).toBe(404);
+    }
+
+    // The organization's, by its tenant: its settings and the member's workspace, each by its name.
+    const retention = await api.get<TenantSettingsView>(`/tenants/${organization.id}/settings`);
+    const workspace = await api.get<WorkspaceSettings>(`/tenants/${organization.id}/workspace`);
 
     // Their own tenant's log retention, changed by its owner: the organization's stays.
     const ownRetention = await api.get<TenantSettingsView>(`/tenants/${own.id}/settings`);
@@ -79,7 +78,9 @@ test.describe('The tenants of a person, in the URL', () => {
     expect(await api.get<TenantSettingsView>(`/tenants/${own.id}/settings`)).toEqual({
       logRetentionDays: OWN_RETENTION_DAYS,
     });
-    expect(await api.get<TenantSettingsView>('/organization/settings')).toEqual(retention);
+    expect(await api.get<TenantSettingsView>(`/tenants/${organization.id}/settings`)).toEqual(
+      retention,
+    );
 
     // The repositories folder is the person's, one machine's (D179): written from their own tenant,
     // the organization's workspace reads it too; the source of its projects stays the organization's.
@@ -88,7 +89,7 @@ test.describe('The tenants of a person, in the URL', () => {
     expect((await api.get<WorkspaceSettings>(`/tenants/${own.id}/workspace`)).reposRoot).toBe(
       OWN_FOLDER,
     );
-    expect(await api.get<WorkspaceSettings>('/settings')).toEqual({
+    expect(await api.get<WorkspaceSettings>(`/tenants/${organization.id}/workspace`)).toEqual({
       reposRoot: OWN_FOLDER,
       projectsSource: workspace.projectsSource,
     });

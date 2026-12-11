@@ -64,19 +64,23 @@ export class PromptsRoutes implements RouteGroup {
 
   routes(): readonly FakeRoute[] {
     return [
-      this.define.answered('GET /api/prompts', { caller: 'person' }, (call) =>
+      this.define.answered('GET /api/tenants/:tenantId/prompts', { caller: 'person' }, (call) =>
         this.builders.library(this.stateOf(call)),
       ),
       this.define.empty(
-        'PUT /api/prompts/active/:actorType',
+        'PUT /api/tenants/:tenantId/prompts/active/:actorType',
         { caller: 'person', body: activateVersionBodySchema },
         (call) => this.activate(call, call.body.versionId),
       ),
-      this.define.empty('DELETE /api/prompts/active/:actorType', { caller: 'person' }, (call) => {
-        this.stateOf(call).actives.delete(this.actorOf(call));
-      }),
+      this.define.empty(
+        'DELETE /api/tenants/:tenantId/prompts/active/:actorType',
+        { caller: 'person' },
+        (call) => {
+          this.stateOf(call).actives.delete(this.actorOf(call));
+        },
+      ),
       this.define.answered(
-        'POST /api/prompts',
+        'POST /api/tenants/:tenantId/prompts',
         { caller: 'person', body: createPromptBodySchema },
         (call) => {
           const state = this.stateOf(call);
@@ -93,11 +97,11 @@ export class PromptsRoutes implements RouteGroup {
           return prompt;
         },
       ),
-      this.define.answered('GET /api/prompts/:id', { caller: 'person' }, (call) =>
+      this.define.answered('GET /api/tenants/:tenantId/prompts/:id', { caller: 'person' }, (call) =>
         this.promptOf(call),
       ),
       this.define.answered(
-        'PATCH /api/prompts/:id',
+        'PATCH /api/tenants/:tenantId/prompts/:id',
         { caller: 'person', body: renamePromptBodySchema },
         (call) => {
           const prompt = this.promptOf(call);
@@ -106,30 +110,36 @@ export class PromptsRoutes implements RouteGroup {
           return this.save(call, this.builders.rebuilt(prompt, parts));
         },
       ),
-      this.define.empty('DELETE /api/prompts/:id', { caller: 'person' }, (call) => {
-        const prompt = this.promptOf(call);
-        const parts = this.partsOf(prompt);
-        parts.archived = true;
-        this.save(call, this.builders.rebuilt(prompt, parts));
-      }),
+      this.define.empty(
+        'DELETE /api/tenants/:tenantId/prompts/:id',
+        { caller: 'person' },
+        (call) => {
+          const prompt = this.promptOf(call);
+          const parts = this.partsOf(prompt);
+          parts.archived = true;
+          this.save(call, this.builders.rebuilt(prompt, parts));
+        },
+      ),
       this.define.answered(
-        'PUT /api/prompts/:id/draft',
+        'PUT /api/tenants/:tenantId/prompts/:id/draft',
         { caller: 'person', body: saveDraftBodySchema },
         (call) => this.withDraft(call, this.promptOf(call), call.body.text).draft,
       ),
       this.define.answered(
-        'POST /api/prompts/:id/versions',
+        'POST /api/tenants/:tenantId/prompts/:id/versions',
         { caller: 'person', body: saveVersionBodySchema },
         (call) => {
           const prompt = this.promptOf(call);
           return this.addVersion(call, prompt, prompt.draft.text, call.body.description ?? null);
         },
       ),
-      this.define.answered('GET /api/prompts/:id/versions/:number', { caller: 'person' }, (call) =>
-        this.versionOf(call),
+      this.define.answered(
+        'GET /api/tenants/:tenantId/prompts/:id/versions/:number',
+        { caller: 'person' },
+        (call) => this.versionOf(call),
       ),
       this.define.answered(
-        'POST /api/prompts/:id/versions/:number/restore',
+        'POST /api/tenants/:tenantId/prompts/:id/versions/:number/restore',
         { caller: 'person' },
         (call) => {
           const restored = this.versionOf(call);
@@ -137,14 +147,18 @@ export class PromptsRoutes implements RouteGroup {
           return this.addVersion(call, prompt, restored.text, null);
         },
       ),
-      this.define.answered('GET /api/prompt-revisions/:hash', { caller: 'person' }, (call) => {
-        const hash = this.params.parsed(revisionHashParamSchema, call.param('hash'));
-        const revision = this.builders.revisionOf(hash);
-        if (revision === undefined) {
-          throw new FakeRefusal(STATUS.notFound, PROMPT_REVISION_NOT_FOUND, `${hash} not found`);
-        }
-        return revision;
-      }),
+      this.define.answered(
+        'GET /api/tenants/:tenantId/prompt-revisions/:hash',
+        { caller: 'person' },
+        (call) => {
+          const hash = this.params.parsed(revisionHashParamSchema, call.param('hash'));
+          const revision = this.builders.revisionOf(hash);
+          if (revision === undefined) {
+            throw new FakeRefusal(STATUS.notFound, PROMPT_REVISION_NOT_FOUND, `${hash} not found`);
+          }
+          return revision;
+        },
+      ),
     ];
   }
 
