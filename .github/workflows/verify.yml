@@ -1,0 +1,59 @@
+# The gate of every pull request (CONTRIBUTING.md): `npm run verify` and the end-to-end tests, as on a
+# contributor's machine. The database is compose.yaml's, which `db:up` starts on the runner's Docker —
+# PostgreSQL and the mail server the end-to-end tests read their codes from —, with a password that
+# lives as long as the runner. `docs:changed` and `e2e:changed` read the pull request's commits since
+# its base branch (TILLERLY_CHANGES_BASE, scripts/changed-paths.mjs): the working tree of a checkout
+# holds none. When an end-to-end test fails, its videos and the report are attached to the run.
+name: Verify
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # compose.yaml's database on the runner, made and dropped with it: no secret.
+  TILLERLY_DATABASE_PASSWORD: ci
+  DATABASE_URL: postgresql://tillerly_user:ci@127.0.0.1:5432/tillerly_db_postgres
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    env:
+      TILLERLY_CHANGES_BASE: origin/${{ github.base_ref }}
+    steps:
+      # The whole history: the base branch's merge base with the pull request.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run verify
+
+  e2e:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx -w @tillerly/e2e playwright install --with-deps chromium
+      - run: npm run e2e
+      - name: The videos and the report of the tests
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: |
+            e2e/.stack/results/
+            e2e/.stack/report/
+          retention-days: 14

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings · Runner — Tillerly</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#0A0A0A}a:hover{color:#525252}
+.h:hover{background:#F5F5F5}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin 1.1s linear infinite}
+@media (prefers-reduced-motion: reduce){.spin{animation:none}}
+</style>
+</helmet>
+<div style="font-family: Geist, system-ui, sans-serif; color: #0A0A0A; background: #FFFFFF; width: 100%; min-height: 960px; font-size: 13px; display: flex; flex-wrap: wrap; align-items: stretch">
+
+<div style="flex: 0 1 264px; min-width: 240px; background: #FAFAFA; border-right: 1px solid #EAEAEA">
+<dc-import name="WSetNav" active="runner" hint-size="264px,520px"></dc-import>
+</div>
+
+<main style="flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 24px; min-height: 52px; border-bottom: 1px solid #EAEAEA">
+<h1 style="margin: 0; font-size: 15px; font-weight: 600">Runner</h1>
+<span style="font-size: 12.5px; color: #737373">One Runner per member. Your sessions run there, and only there.</span>
+</header>
+
+<section aria-label="Your Runner" style="padding: 20px 24px; border-bottom: 1px solid #EAEAEA; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px">
+<div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 6px">
+<span style="display: flex; align-items: center; gap: 9px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em"><span style="width: 9px; height: 9px; border-radius: 9px; background: #0A0A0A"></span>MacBook</span>
+<span style="color: #525252">Online · paired 21 Oct · last seen now</span>
+</div>
+<dl style="margin: 0; display: flex; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 3px"><dt style="font-size: 12px; color: #737373">Resolvers busy</dt><dd style="margin: 0; font-family: 'Geist Mono', monospace; font-size: 15px">2 / 3</dd></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><dt style="font-size: 12px; color: #737373">Queued</dt><dd style="margin: 0; font-family: 'Geist Mono', monospace; font-size: 15px">1</dd></div>
+</dl>
+<button type="button" style="font: inherit; font-weight: 500; border: 1px solid #E5E5E5; background: #FFFFFF; border-radius: 7px; padding: 7px 12px; cursor: pointer">Revoke</button>
+</section>
+
+<div style="padding: 20px 14px 28px; display: flex; flex-direction: column; gap: 26px">
+<section aria-labelledby="r-ready">
+<h2 id="r-ready" style="margin: 0; padding: 0 10px 6px; font-size: 12px; font-weight: 500; color: #737373">Readiness</h2>
+<sc-for list="{{ready}}" as="c" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-top: 1px solid #F0F0F0"><span style="width: 12px; font-size: 12px">✓</span><span style="flex: 1">{{c.name}}</span><span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #737373">{{c.meta}}</span></div>
+</sc-for>
+</section>
+
+<section aria-labelledby="r-slots">
+<h2 id="r-slots" style="margin: 0; padding: 0 10px 6px; font-size: 12px; font-weight: 500; color: #737373">Slots</h2>
+<sc-for list="{{slots}}" as="s" hint-placeholder-count="4">
+<a class="h" href="WRun.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-top: 1px solid #F0F0F0; text-decoration: none; border-radius: 6px"><span class="{{s.cls}}" style="{{s.glyph}}"></span><span style="width: 100px; flex: none; font-weight: 500">{{s.name}}</span><span style="flex: 1; min-width: 0; color: #525252; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{s.what}}</span><span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #737373">{{s.meta}}</span></a>
+</sc-for>
+</section>
+
+<section aria-labelledby="r-wt">
+<div style="display: flex; justify-content: space-between; padding: 0 10px 6px"><h2 id="r-wt" style="margin: 0; font-size: 12px; font-weight: 500; color: #737373">Worktrees on this machine</h2><span style="font-size: 12px; color: #737373">{{wtLabel}}</span></div>
+<sc-for list="{{worktrees}}" as="w" hint-placeholder-count="4">
+<button type="button" class="h" onClick="{{w.pick}}" aria-pressed="{{w.pressed}}" style="{{w.style}}">
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left">{{w.path}}</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #525252; text-align: left">{{w.branch}}</span>
+<span style="text-align: right; {{w.stateStyle}}">{{w.state}}</span>
+</button>
+</sc-for>
+</section>
+</div>
+</main>
+
+<aside aria-label="Details" style="flex: 1 1 380px; max-width: 460px; min-width: 0; border-left: 1px solid #EAEAEA; display: flex; flex-direction: column; box-sizing: border-box">
+<section style="padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; flex: 1">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; color: #737373">Worktree · {{sel.ticket}}</span>
+<h2 style="margin: 0; font-family: 'Geist Mono', monospace; font-size: 14px; font-weight: 500; line-height: 1.5; word-break: break-all">{{sel.path}}</h2>
+</div>
+<dl style="margin: 0; display: flex; flex-direction: column">
+<sc-for list="{{sel.facts}}" as="f" hint-placeholder-count="5">
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #F0F0F0"><dt style="color: #737373">{{f.k}}</dt><dd style="margin: 0; text-align: right; font-family: 'Geist Mono', monospace; font-size: 12px">{{f.v}}</dd></div>
+</sc-for>
+</dl>
+<p style="margin: 0; font-size: 12.5px; line-height: 1.55; color: #525252">{{sel.note}}</p>
+<div style="display: flex; gap: 8px"><a href="WBuilder.dc.html" style="text-decoration: none; border: 1px solid #E5E5E5; border-radius: 7px; padding: 7px 12px; font-weight: 500">Open the ticket</a><button type="button" style="font: inherit; font-weight: 500; border: 1px solid #0A0A0A; background: #FFFFFF; border-radius: 7px; padding: 7px 12px; cursor: pointer">Delete the worktree</button></div>
+</section>
+
+<section aria-labelledby="r-pair" style="padding: 20px 24px 24px; border-top: 1px solid #EAEAEA; display: flex; flex-direction: column; gap: 12px">
+<h2 id="r-pair" style="margin: 0; font-size: 13px; font-weight: 600">Pair another machine</h2>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; color: #404040">
+<li style="display: flex; gap: 10px"><span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #737373; width: 18px; padding-top: 2px">01</span><span>Start the Runner on that machine. It prints a code.</span></li>
+<li style="display: flex; gap: 10px"><span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #737373; width: 18px; padding-top: 2px">02</span><span>Type the code here.</span></li>
+</ol>
+<label style="display: flex; gap: 8px"><span style="position: absolute; left: -9999px">Pairing code</span><input type="text" placeholder="XXXX-XXXX" style="font-family: 'Geist Mono', monospace; font-size: 14px; letter-spacing: 0.08em; flex: 1; min-width: 0; border: 1px solid #E5E5E5; border-radius: 7px; padding: 9px 10px; color: #0A0A0A"><button type="button" style="font: inherit; font-weight: 600; border: 0; background: #0A0A0A; color: #FFFFFF; border-radius: 7px; padding: 0 14px; cursor: pointer">Pair</button></label>
+<span style="font-size: 12px; color: #737373">Pairing another Runner ends what MacBook is running.</span>
+</section>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: 0 }; }
+  renderVals() {
+    const ready = [['Claude Code CLI', 'found'], ['git, logged in over SSH', 'bitbucket.org'], ['OS sandbox', 'available'], ['Node', '22.12']].map(([name, meta]) => ({ name, meta }));
+    const b = 'width:9px;height:9px;box-sizing:border-box;flex:none;';
+    const G = { run: [b + 'border-radius:99px;border:1.5px solid #D4D4D4;border-top-color:#0A0A0A', 'spin'], you: [b + 'border-radius:99px;background:#0A0A0A', ''], idle: [b + 'border-radius:99px;border:1.5px solid #A3A3A3', ''] };
+    const slots = [['run', 'Resolver 1', 'ACME 143 · Stream the export for large accounts', '12 min'], ['you', 'Resolver 2', 'ACME 139 · waits for your decision', '—'], ['idle', 'Resolver 3', 'Free', '—'], ['idle', 'Triage', 'Paused by Datadog', '—']].map(([k, name, what, meta]) => ({ name, what, meta, glyph: G[k][0], cls: G[k][1] }));
+    const W = [
+      ['api.tickets/slot-1/ACME-143', 'feat/ACME-143', 'Changed', 'ACME 143', '3 files changed, not pushed', 'Resolver 1 · running', 'A session is working here. Deleting it stops the session.'],
+      ['api.tickets/slot-1/ACME-142', 'feat/ACME-142', 'Clean', 'ACME 142', 'Pushed · a1b2c3d', 'Resolver 1 · ended 09:55', 'Kept until the ticket is merged, so a review can go on from it.'],
+      ['web.tickets/slot-2/ACME-139', 'feat/ACME-139', 'Clean', 'ACME 139', 'Pushed · e4f5a6b', 'Resolver 2 · waiting', 'Kept while PR 87 is open.'],
+      ['billing.tickets/slot-3/ACME-131', 'feat/ACME-131', 'Merged', 'ACME 131', 'Merged · PR 84', 'Resolver 3 · ended yesterday', 'Its ticket is merged: safe to delete.']
+    ];
+    const sel = this.state.sel;
+    const worktrees = W.map(([path, branch, state], i) => ({ path, branch, state, stateStyle: state === 'Changed' ? 'font-weight:600' : 'color:#525252',
+      pressed: i === sel ? 'true' : 'false', pick: () => this.setState({ sel: i }),
+      style: 'font:inherit;color:#0A0A0A;width:100%;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 70px;gap:12px;align-items:center;padding:10px;border:0;border-top:1px solid #F0F0F0;border-radius:6px;cursor:pointer;' + (i === sel ? 'background:#EDEDED' : 'background:transparent') }));
+    const w = W[sel];
+    return { ready, slots, worktrees, wtLabel: W.length + ' worktrees',
+      sel: { path: '~/projects/acme/' + w[0], ticket: w[3], note: w[6], facts: [['Branch', w[1]], ['Git state', w[4]], ['Last session', w[5]], ['Sandbox', 'writes only here']].map(([k, v]) => ({ k, v })) } };
+  }
+}
+</script>
+</body>
+</html>

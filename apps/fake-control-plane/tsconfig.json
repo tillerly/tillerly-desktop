@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2025"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "types": ["node"],
+    "experimentalDecorators": true,
+    "paths": {
+      "@tillerly/contracts/*": ["../api/src/*"],
+      "@tillerly/runner/protocol/*": ["../runner/src/protocol/*"],
+      "@runner/*": ["../runner/*"]
+    }
+  },
+  "include": ["src", "test", "vitest.config.mts"]
+}

@@ -1,0 +1,438 @@
+// The rules a machine can hold of the standards, for every package and its tests. Written from
+// the source repository’s own configuration at each copy, its comments left there. What predates
+// a rule is listed in eslint-suppressions.json, a list that only shrinks. Prettier owns the
+// layout; no rule here is about it.
+
+import sonarjs from 'eslint-plugin-sonarjs';
+import tseslint from 'typescript-eslint';
+const COGNITIVE_COMPLEXITY = 6;
+const CYCLOMATIC_COMPLEXITY = 8;
+const MAX_DEPTH = 3;
+const MAX_PARAMS = {
+  selector:
+    "FunctionDeclaration[params.length>4], ArrowFunctionExpression[params.length>4], MethodDefinition[kind!='constructor'] > FunctionExpression[params.length>4]",
+  message: 'More than four parameters: name them as one object, in the contract of the module.',
+};
+const NO_SPREAD = [
+  {
+    selector: 'SpreadElement',
+    message:
+      'No spread: write each field in the mapper or the builder that owns the shape (CLAUDE.md §3).',
+  },
+  {
+    selector: 'JSXSpreadAttribute',
+    message: 'No spread: pass each prop by its name (CLAUDE.md §3).',
+  },
+  {
+    selector: 'ObjectPattern > RestElement, ArrayPattern > RestElement',
+    message: 'No destructuring rest: name what is read (CLAUDE.md §3).',
+  },
+  {
+    selector: "CallExpression[callee.object.name='Object'][callee.property.name='assign']",
+    message: 'No merge by Object.assign: a builder writes each field (CLAUDE.md §3).',
+  },
+];
+const NO_UNCHECKED_CUT = {
+  selector:
+    'CallExpression[callee.property.name=/^(slice|substring)$/] CallExpression[callee.property.name=/^(indexOf|lastIndexOf)$/]',
+  message:
+    'A cut at an index of -1 fails in silence: read the parts with a pattern, in a named util that refuses what does not match.',
+};
+const DEFAULTS_AT_THE_EDGE = [
+  {
+    selector:
+      "LogicalExpression[operator='??'][right.type='ArrayExpression'][right.elements.length=0]",
+    message: 'A missing list is settled in the schema (`.default([])`), not where it is read.',
+  },
+  {
+    selector: "LogicalExpression[operator='??'][right.type='Literal'][right.value='']",
+    message: 'A missing text is settled in the schema, not where it is read.',
+  },
+];
+const NO_MADE_UP_ARGUMENT = {
+  selector: "CallExpression > ObjectExpression > Property[value.type='Literal'][value.value='']",
+  message:
+    'An empty text passed to fit a signature: share a private method that takes only what it needs.',
+};
+const VIEWS_ARE_SCHEMAS = {
+  selector: 'TSInterfaceDeclaration[id.name=/View$/]',
+  message:
+    "A view is a zod schema of the module's validators, its type z.infer of it in its types (D177).",
+};
+const TYPES_IN_TYPES = {
+  selector: 'TSTypeAliasDeclaration',
+  message: "A type alias lives in the module's *.types.ts, never in an interface file.",
+};
+const INTERFACES_IN_INTERFACE_FILES = {
+  selector: 'TSInterfaceDeclaration',
+  message: "An interface lives in the module's *.interface.ts, never in a types file.",
+};
+const CONTRACTS_IMPORT_NO_CLASS = {
+  patterns: [
+    {
+      group: [
+        '**/common/domain-error',
+        '**/*.port',
+        '**/config/*',
+        '../config/*',
+        '../../config/*',
+      ],
+      message:
+        'A contract imports no class, port or server configuration: put what carries one in a <module>-internal file (D177).',
+    },
+    {
+      group: ['@nestjs/*', '@prisma/*', '**/generated/**'],
+      message: 'A contract imports zod, the protocol and other contracts only (D177).',
+    },
+  ],
+};
+const SCHEMA_IN_CONSTANTS_MESSAGE =
+  "A schema is declared in the module's validators, never in a constants file.";
+const NO_SCHEMA_IN_CONSTANTS = [
+  {
+    selector: "CallExpression[callee.object.name='z']",
+    message: SCHEMA_IN_CONSTANTS_MESSAGE,
+  },
+  {
+    selector: 'CallExpression[callee.name=/SchemaOf$/]',
+    message: SCHEMA_IN_CONSTANTS_MESSAGE,
+  },
+  {
+    selector: 'CallExpression[callee.object.name=/Schema$/]',
+    message: SCHEMA_IN_CONSTANTS_MESSAGE,
+  },
+  {
+    selector: 'CallExpression[callee.object.property.name=/Schema$/]',
+    message: SCHEMA_IN_CONSTANTS_MESSAGE,
+  },
+];
+const APPLICATIONS_IMPORT_NO_ERROR_CLASS = {
+  patterns: [
+    {
+      group: ['@tillerly/contracts/**/*.errors'],
+      message: "Read a refusal's code from the module's constants, never an error class (D177).",
+    },
+  ],
+};
+const SILENT_HANDLER = ':matches(ArrowFunctionExpression, FunctionExpression)[params.length=0]';
+const SILENT_CATCH_HANDLERS = [
+  `CallExpression[callee.property.name='catch'] > ${SILENT_HANDLER}`,
+  `CallExpression[callee.property.name='then'][arguments.length=2] > ${SILENT_HANDLER}:nth-child(2)`,
+];
+const EMPTY_ANSWERS = [
+  "[body.type='ArrayExpression'][body.elements.length=0]",
+  "[body.type='Literal'][body.raw=/^(null|false)$/]",
+  "[body.type='Identifier'][body.name='undefined']",
+  ' > BlockStatement[body.length=0]',
+  " > BlockStatement[body.length=1] > ReturnStatement[argument.type='ArrayExpression'][argument.elements.length=0]",
+  " > BlockStatement[body.length=1] > ReturnStatement[argument.type='Literal'][argument.raw=/^(null|false)$/]",
+  " > BlockStatement[body.length=1] > ReturnStatement[argument.type='Identifier'][argument.name='undefined']",
+];
+const NO_SILENT_CATCH = SILENT_CATCH_HANDLERS.flatMap((handler) =>
+  EMPTY_ANSWERS.map((answer) => `${handler}${answer}`),
+).map((selector) => ({
+  selector,
+  message:
+    'A catch that answers an empty value fails open in silence: read the failure it expects with a schema and let any other throw (standards-review).',
+}));
+const NO_SKIP_DUPLICATES = {
+  selector: "Property[key.name='skipDuplicates'], Property[key.value='skipDuplicates']",
+  message:
+    'skipDuplicates skips every unique index, partial ones too: name the conflict (ON CONFLICT (<its key>) DO NOTHING).',
+};
+const NAMED_PARAMETER_TYPES = {
+  selector: ':function > Identifier[typeAnnotation.typeAnnotation.type="TSTypeLiteral"]',
+  message:
+    'A parameter typed by an object literal: name its shape (an interface of the contract, a type of the test).',
+};
+const CASES_CAST_ONCE = {
+  selector: ':matches(TSAsExpression, TSTypeAssertion) > MemberExpression[computed=true]',
+  message:
+    "A table's entry cast: read a table of cases through CasesUtils.handle (the fake) or viewOf (the dashboard), the one place that casts.",
+};
+const SOURCE_SYNTAX_BUT_CASES = [
+  NO_SPREAD,
+  NO_UNCHECKED_CUT,
+  MAX_PARAMS,
+  NO_SILENT_CATCH,
+  NO_SKIP_DUPLICATES,
+  NAMED_PARAMETER_TYPES,
+].flat();
+const SOURCE_SYNTAX = SOURCE_SYNTAX_BUT_CASES.concat(CASES_CAST_ONCE);
+const PROVIDERS_SYNTAX = SOURCE_SYNTAX.concat(
+  DEFAULTS_AT_THE_EDGE,
+  NO_MADE_UP_ARGUMENT,
+  VIEWS_ARE_SCHEMAS,
+);
+const NO_DUPLICATE_IMPORTS = ['error', { allowSeparateTypeImports: true }];
+const FOCUS_BACK = {
+  selector:
+    "JSXAttribute[name.name='onCloseAutoFocus'] > JSXExpressionContainer > ArrowFunctionExpression",
+  message:
+    'Give the focus back with focusBackTo of @tillerly/ui/molecules/focus-back, or a named handler, not an inline one written again.',
+};
+const ERROR_PROP_UNKNOWN = {
+  selector: "TSPropertySignature[key.name='error'] > TSTypeAnnotation > TSUnknownKeyword",
+  message: 'A failure is Error | null, as TanStack Query gives it: not unknown.',
+};
+const WINDOW_LOCATION = [
+  {
+    selector:
+      "CallExpression > MemberExpression.callee[object.object.name='window'][object.property.name='location']",
+    message: 'Leave the application through replaceWholePage of lib/pages/whole-page.ts.',
+  },
+  {
+    selector:
+      "AssignmentExpression > MemberExpression.left[object.object.name='window'][object.property.name='location']",
+    message: 'Leave the application through replaceWholePage of lib/pages/whole-page.ts.',
+  },
+];
+const KEYS_AT_MODULE_LOAD = [
+  'Program > VariableDeclaration > VariableDeclarator',
+  'Program > ExportNamedDeclaration > VariableDeclaration > VariableDeclarator',
+].flatMap((declarator) =>
+  [
+    `${declarator} > MemberExpression[object.name=/Keys$/]`,
+    `${declarator} > ArrayExpression MemberExpression[object.name=/Keys$/]`,
+    `${declarator} > CallExpression MemberExpression[object.name=/Keys$/]`,
+    `${declarator} > ObjectExpression MemberExpression[object.name=/Keys$/]`,
+  ].map((selector) => ({
+    selector,
+    message:
+      'A key object read at module load is in no tenant: build the keys in a function, read when a write or a read is made.',
+  })),
+);
+const TYPESCRIPT_FILES = [
+  'apps/*/src/**/*.{ts,tsx}',
+  'apps/*/test/**/*.{ts,tsx}',
+  'packages/*/src/**/*.{ts,tsx}',
+  'e2e/**/*.ts',
+  'apps/*/e2e/**/*.ts',
+];
+const JAVASCRIPT_FILES = ['**/*.{js,mjs,cjs}'];
+const NO_BARE_SCANNER = {
+  object: 'ts',
+  property: 'createScanner',
+  message:
+    "The scanner alone reads JSX and a template's text as code: read comments off the syntax tree (ts.getLeadingCommentRanges, ts.getTrailingCommentRanges).",
+};
+const PACKAGE_WORDS = [
+  {
+    selector:
+      "CallExpression[callee.name='useTranslation'][arguments.length=0]:not([typeArguments])",
+    message:
+      'Name UI_NAMESPACE: the package has words of its own, never the application’s default.',
+  },
+  {
+    selector: 'Literal[value=/^(common|shell|errors):/]',
+    message: 'A key of an application’s bundle in the package: its words are under UI_NAMESPACE.',
+  },
+];
+const DUPLICATE_STRING_THRESHOLD = 3;
+export default tseslint.config(
+  {
+    ignores: [
+      '**/dist/**',
+      '**/node_modules/**',
+      '**/generated/**',
+      'e2e/.stack/**',
+      'apps/runner/release/**',
+      'apps/runner/stage/**',
+      'packages/ui/src/atoms/**',
+      'apps/runner-app/**',
+      'design/**',
+      '.claude/worktrees/**',
+    ],
+  },
+  {
+    files: TYPESCRIPT_FILES,
+    languageOptions: {
+      parser: tseslint.parser,
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    linterOptions: { reportUnusedDisableDirectives: 'error' },
+    plugins: { '@typescript-eslint': tseslint.plugin, sonarjs },
+    rules: {
+      'sonarjs/cognitive-complexity': ['error', COGNITIVE_COMPLEXITY],
+      complexity: ['error', { max: CYCLOMATIC_COMPLEXITY }],
+      'max-depth': ['error', MAX_DEPTH],
+      'no-nested-ternary': 'error',
+      'sonarjs/no-duplicate-string': ['error', { threshold: DUPLICATE_STRING_THRESHOLD }],
+      'no-restricted-syntax': ['error'].concat(SOURCE_SYNTAX),
+      'no-duplicate-imports': NO_DUPLICATE_IMPORTS,
+      '@typescript-eslint/no-unnecessary-condition': 'error',
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/no-non-null-assertion': 'error',
+      '@typescript-eslint/no-floating-promises': 'error',
+    },
+  },
+  {
+    files: ['apps/api/src/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': ['error'].concat(SOURCE_SYNTAX, VIEWS_ARE_SCHEMAS),
+    },
+  },
+  {
+    files: ['apps/api/src/**/*.{validators,types,interface,constants}.ts'],
+    ignores: [
+      '**/*-internal.*',
+      '**/prisma/**',
+      'apps/api/src/config/**',
+      'apps/api/src/providers/**',
+    ],
+    rules: { 'no-restricted-imports': ['error', CONTRACTS_IMPORT_NO_CLASS] },
+  },
+  {
+    files: ['apps/web/src/**/*.{ts,tsx}', 'apps/admin/src/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-imports': ['error', APPLICATIONS_IMPORT_NO_ERROR_CLASS] },
+  },
+  {
+    files: ['apps/api/src/providers/**/*.ts'],
+    ignores: ['**/*.validators.ts'],
+    rules: {
+      'no-restricted-syntax': ['error'].concat(PROVIDERS_SYNTAX),
+    },
+  },
+  {
+    files: ['apps/api/src/**/*.constants.ts'],
+    ignores: ['apps/api/src/providers/**'],
+    rules: {
+      'no-restricted-syntax': ['error'].concat(
+        SOURCE_SYNTAX,
+        VIEWS_ARE_SCHEMAS,
+        NO_SCHEMA_IN_CONSTANTS,
+      ),
+    },
+  },
+  {
+    files: ['apps/api/src/providers/**/*.constants.ts'],
+    rules: {
+      'no-restricted-syntax': ['error'].concat(
+        SOURCE_SYNTAX,
+        DEFAULTS_AT_THE_EDGE,
+        NO_MADE_UP_ARGUMENT,
+        VIEWS_ARE_SCHEMAS,
+        NO_SCHEMA_IN_CONSTANTS,
+      ),
+    },
+  },
+  {
+    files: ['apps/web/src/**/*.{ts,tsx}', 'apps/admin/src/**/*.{ts,tsx}'],
+    ignores: ['**/lib/pages/whole-page.ts'],
+    rules: {
+      'no-restricted-syntax': ['error'].concat(
+        SOURCE_SYNTAX,
+        FOCUS_BACK,
+        ERROR_PROP_UNKNOWN,
+        WINDOW_LOCATION,
+      ),
+    },
+  },
+  {
+    files: ['apps/web/src/**/*.{ts,tsx}'],
+    ignores: ['**/lib/pages/whole-page.ts', '**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': ['error'].concat(
+        SOURCE_SYNTAX,
+        FOCUS_BACK,
+        ERROR_PROP_UNKNOWN,
+        WINDOW_LOCATION,
+        KEYS_AT_MODULE_LOAD,
+      ),
+    },
+  },
+  {
+    files: ['packages/ui/src/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': ['error'].concat(SOURCE_SYNTAX, FOCUS_BACK, PACKAGE_WORDS),
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'react-router',
+              message: 'The interface’s package does not route: take the link as a prop.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['apps/api/src/**/*.interface.ts'],
+    ignores: ['apps/api/src/providers/**'],
+    rules: {
+      'no-restricted-syntax': ['error'].concat(SOURCE_SYNTAX, VIEWS_ARE_SCHEMAS, TYPES_IN_TYPES),
+    },
+  },
+  {
+    files: ['apps/api/src/**/*.types.ts'],
+    ignores: ['apps/api/src/providers/**'],
+    rules: {
+      'no-restricted-syntax': ['error'].concat(
+        SOURCE_SYNTAX,
+        VIEWS_ARE_SCHEMAS,
+        INTERFACES_IN_INTERFACE_FILES,
+      ),
+    },
+  },
+  {
+    files: ['apps/api/src/providers/**/*.interface.ts'],
+    rules: {
+      'no-restricted-syntax': ['error'].concat(PROVIDERS_SYNTAX, TYPES_IN_TYPES),
+    },
+  },
+  {
+    files: ['apps/api/src/providers/**/*.types.ts'],
+    rules: {
+      'no-restricted-syntax': ['error'].concat(PROVIDERS_SYNTAX, INTERFACES_IN_INTERFACE_FILES),
+    },
+  },
+  {
+    files: ['apps/runner/src/**/*.interface.ts', 'apps/fake-control-plane/src/**/*.interface.ts'],
+    rules: {
+      'no-restricted-syntax': ['error'].concat(SOURCE_SYNTAX, TYPES_IN_TYPES),
+    },
+  },
+  {
+    files: ['apps/runner/src/**/*.types.ts', 'apps/fake-control-plane/src/**/*.types.ts'],
+    rules: {
+      'no-restricted-syntax': ['error'].concat(SOURCE_SYNTAX, INTERFACES_IN_INTERFACE_FILES),
+    },
+  },
+  {
+    files: [
+      'apps/*/test/**/*.{ts,tsx}',
+      'apps/*/src/**/*.test.{ts,tsx}',
+      'packages/*/src/**/*.test.{ts,tsx}',
+      'e2e/**/*.ts',
+      'apps/*/e2e/**/*.ts',
+    ],
+    rules: {
+      'sonarjs/cognitive-complexity': 'off',
+      complexity: 'off',
+      'sonarjs/no-duplicate-string': 'off',
+      'no-restricted-syntax': ['error'].concat(NO_SPREAD, NO_UNCHECKED_CUT, NAMED_PARAMETER_TYPES),
+    },
+  },
+  {
+    files: ['apps/fake-control-plane/src/common/utils/cases.utils.ts'],
+    rules: { 'no-restricted-syntax': ['error'].concat(SOURCE_SYNTAX_BUT_CASES) },
+  },
+  {
+    files: ['apps/web/src/lib/kind-views.ts'],
+    rules: {
+      'no-restricted-syntax': ['error'].concat(
+        SOURCE_SYNTAX_BUT_CASES,
+        FOCUS_BACK,
+        ERROR_PROP_UNKNOWN,
+        WINDOW_LOCATION,
+        KEYS_AT_MODULE_LOAD,
+      ),
+    },
+  },
+  {
+    files: TYPESCRIPT_FILES.concat(JAVASCRIPT_FILES),
+    rules: { 'no-restricted-properties': ['error', NO_BARE_SCANNER] },
+  },
+);

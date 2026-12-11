@@ -1,0 +1,447 @@
+import { Injectable } from '@nestjs/common';
+import type { Unnamed, WithoutReassignable } from '../tenancy/tenancy.types';
+import type { NewDomainEvent } from '../domain-events/domain-events.interface';
+import { storedPrioritySchema } from './plans.validators';
+import type { Prisma } from '../generated/prisma/client';
+import { projectSelect, ProjectMapper } from '../projects/project.mapper';
+import { OwnerUtils } from '../tenancy/utils/owner.utils';
+import type { PlanTicketsRef, RunPrompt } from '../runs/runs.interface';
+import type {
+  NewPlanQuestions,
+  PlanAdrRecord,
+  PlanDetailFacts,
+  PlanDomainTermRecord,
+  PlanEventFacts,
+  PlanOfTenant,
+  PlanRecord,
+  PlanSummaryFacts,
+  PlanSummaryRecord,
+  PlanTicketFacts,
+  PlanTicketRecord,
+  PlannedTicketRef,
+} from './plans.interface';
+import type {
+  OpenQuestionCountRow,
+  PlanAdrRow,
+  PlanDomainTermRow,
+  PlannedTicketRow,
+  PlanOfTenantRow,
+  PlanTenantRow,
+  PlanMessageRow,
+  PlanQuestionRow,
+  PlanRow,
+  PlanSummaryRow,
+  PlanTicketRow,
+} from './prisma/prisma-plan.types';
+import { BUILDER_ACTIVE } from './plans.constants';
+import type {
+  PlanEventName,
+  PlanAdrView,
+  PlanDetailView,
+  PlanDomainTermView,
+  PlanMessageView,
+  PlanQuestionView,
+  PlanSummaryView,
+  PlanTicketView,
+} from './plans.types';
+import { DocumentationUtils } from './publishing/utils/documentation.utils';
+import type { OwnedRow, OwnerRef, TenantRef } from '../tenancy/tenancy.interface';
+
+export const planTicketSelect = {
+  id: true,
+  projectId: true,
+  position: true,
+  origin: true,
+  type: true,
+  title: true,
+  impactedService: true,
+  storyPoints: true,
+  priority: true,
+  description: true,
+  ticketKey: true,
+  branch: true,
+  publishError: true,
+  publishedAt: true,
+  changedAt: true,
+  implementationWithdrawnAt: true,
+  project: { select: projectSelect },
+  blockedBy: { select: { blockerId: true } },
+  // A read of the Builder's table, for the rule of a plan's deletion (Against the standards).
+  builderTicket: { select: { status: true } },
+} satisfies Prisma.PlanTicketSelect;
+
+export const planAdrSelect = {
+  id: true,
+  title: true,
+  tags: { select: { tag: true }, orderBy: { position: 'asc' } },
+  body: true,
+  pageId: true,
+  pageUrl: true,
+  publishError: true,
+  publishedAt: true,
+} satisfies Prisma.PlanAdrSelect;
+
+export const planDomainTermSelect = {
+  id: true,
+  term: true,
+  definition: true,
+  publishError: true,
+  publishedAt: true,
+} satisfies Prisma.PlanDomainTermSelect;
+
+// A plan and every draft of it: its tickets in the order of work, the rest as they were written.
+export const planSelect = {
+  id: true,
+  tenantId: true,
+  ownerId: true,
+  title: true,
+  summary: true,
+  status: true,
+  epicKey: true,
+  createEpic: true,
+  harnessSessionId: true,
+  implementationRequestedAt: true,
+  publishedAt: true,
+  documentationProjectId: true,
+  createdAt: true,
+  updatedAt: true,
+  projects: { select: { project: { select: projectSelect } } },
+  tickets: { select: planTicketSelect, orderBy: { position: 'asc' } },
+  adrs: { select: planAdrSelect, orderBy: { createdAt: 'asc' } },
+  domainTerms: { select: planDomainTermSelect, orderBy: { createdAt: 'asc' } },
+  builderTicket: { select: { id: true, key: true } },
+} satisfies Prisma.PlanSelect;
+
+// What the list of plans reads of each (D122): the columns its summary shows, its
+// repositories, its Builder ticket, and of its drafts only the columns the summary counts.
+export const planSummarySelect = {
+  id: true,
+  tenantId: true,
+  ownerId: true,
+  title: true,
+  status: true,
+  epicKey: true,
+  createEpic: true,
+  implementationRequestedAt: true,
+  documentationProjectId: true,
+  createdAt: true,
+  updatedAt: true,
+  projects: { select: { project: { select: projectSelect } } },
+  tickets: { select: { id: true, ticketKey: true, changedAt: true } },
+  adrs: { select: { pageUrl: true } },
+  domainTerms: { select: { publishedAt: true } },
+  builderTicket: { select: { id: true, key: true } },
+} satisfies Prisma.PlanSelect;
+
+// What a plan's event says of it.
+export const planEventSelect = {
+  id: true,
+  tenantId: true,
+} satisfies Prisma.PlanSelect;
+
+export const planMessageSelect = {
+  id: true,
+  role: true,
+  content: true,
+  runId: true,
+  createdAt: true,
+} satisfies Prisma.PlanMessageSelect;
+
+export const planQuestionSelect = {
+  id: true,
+  runId: true,
+  question: true,
+  recommendation: true,
+  why: true,
+  options: { select: { text: true }, orderBy: { position: 'asc' } },
+  status: true,
+  answer: true,
+  createdAt: true,
+  answeredAt: true,
+} satisfies Prisma.PlanQuestionSelect;
+
+export const plannedTicketSelect = {
+  id: true,
+  ticketKey: true,
+  title: true,
+  projectId: true,
+  implementationWithdrawnAt: true,
+  position: true,
+  origin: true,
+  planId: true,
+  plan: { select: { title: true, ownerId: true } },
+  project: { select: { name: true } },
+} satisfies Prisma.PlanTicketSelect;
+
+export const planOfTenantSelect = {
+  id: true,
+  tenantId: true,
+} satisfies Prisma.PlanSelect;
+
+@Injectable()
+export class PlanMapper {
+  constructor(
+    private readonly projects: ProjectMapper,
+    private readonly documentation: DocumentationUtils,
+    private readonly owners: OwnerUtils,
+  ) {}
+
+  // A plan's events have no Jira key of their own: their subject is the plan.
+  toPlanEvent(name: PlanEventName, { id, tenantId }: PlanEventFacts): NewDomainEvent {
+    return { subjectKey: null, tenantId, event: { name, payload: { planId: id } } };
+  }
+
+  // A new plan's row, of its owner (D34).
+  ownerColumnsOf(owner: OwnerRef): OwnedRow {
+    return this.owners.columnsOf(owner);
+  }
+
+  toRecord(row: PlanRow): PlanRecord {
+    return {
+      ...row,
+      owner: this.owners.ownerOf(row),
+      projects: row.projects.map((link) => this.projects.toRecord(link.project)),
+      tickets: row.tickets.map((ticket) => this.toTicket(ticket)),
+      adrs: row.adrs.map((adr) => this.toAdr(adr)),
+      domainTerms: row.domainTerms.map((term) => this.toDomainTerm(term)),
+    };
+  }
+
+  toSummaryRecord(row: PlanSummaryRow): PlanSummaryRecord {
+    return {
+      ...row,
+      owner: this.owners.ownerOf(row),
+      projects: row.projects.map((link) => this.projects.toRecord(link.project)),
+    };
+  }
+
+  toTicket({ builderTicket, ...row }: PlanTicketRow): PlanTicketRecord {
+    return {
+      ...row,
+      inBuilder: builderTicket?.status === BUILDER_ACTIVE,
+      priority: storedPrioritySchema.parse(row.priority),
+      project: this.projects.toRecord(row.project),
+      blockedBy: row.blockedBy.map((dependency) => dependency.blockerId),
+    };
+  }
+
+  toAdr(row: PlanAdrRow): PlanAdrRecord {
+    return {
+      ...row,
+      tags: row.tags.map(({ tag }) => tag),
+    };
+  }
+
+  toDomainTerm(row: PlanDomainTermRow): PlanDomainTermRecord {
+    return { ...row };
+  }
+
+  toMessage(row: PlanMessageRow): PlanMessageView {
+    return {
+      id: row.id,
+      role: row.role,
+      content: row.content,
+      runId: row.runId,
+      createdAt: row.createdAt.toISOString(),
+    };
+  }
+
+  toQuestion(row: PlanQuestionRow): PlanQuestionView {
+    return {
+      id: row.id,
+      runId: row.runId,
+      question: row.question,
+      recommendation: row.recommendation,
+      why: row.why,
+      options: row.options.map(({ text }) => text),
+      status: row.status,
+      answer: row.answer,
+      askedAt: row.createdAt.toISOString(),
+      answeredAt: row.answeredAt?.toISOString() ?? null,
+    };
+  }
+
+  // The rows of the questions a turn asks, a millisecond apart so that they read back in the order
+  // they were asked, each with its options in their order.
+  toQuestionRows(
+    { planId, runId, questions }: NewPlanQuestions,
+    at: Date,
+  ): Prisma.PlanQuestionUncheckedCreateInput[] {
+    return questions.map((question, index) => ({
+      planId,
+      runId,
+      question: question.question,
+      recommendation: question.recommendation,
+      why: question.why,
+      options: { create: question.options.map((text, position) => ({ position, text })) },
+      createdAt: new Date(at.getTime() + index),
+    }));
+  }
+
+  // The row of the prompt a plan's planner conversation started with: written whole, created or
+  // replaced.
+  toConversationPromptData(
+    planId: string,
+    prompt: RunPrompt,
+  ): Prisma.PlanConversationPromptUncheckedCreateInput {
+    return {
+      planId,
+      promptVersionId: prompt.versionId,
+      coreRevision: prompt.coreRevision,
+      defaultInstructionsRevision: prompt.defaultInstructionsRevision,
+    };
+  }
+
+  toPlanOfTenant(row: PlanOfTenantRow): PlanOfTenant {
+    return { tenantId: row.tenantId, planId: row.id };
+  }
+
+  // Only the tickets on Jira have a key: the row is read with one.
+  toPlannedTicket(row: PlannedTicketRow): PlannedTicketRef {
+    return {
+      id: row.id,
+      ticketKey: row.ticketKey ?? '',
+      title: row.title,
+      projectId: row.projectId,
+      position: row.position,
+      origin: row.origin,
+      planId: row.planId,
+      planTitle: row.plan.title,
+      planOwnerId: row.plan.ownerId,
+      projectName: row.project.name,
+      withdrawn: row.implementationWithdrawnAt !== null,
+    };
+  }
+
+  // The plan and its tickets, whose sessions' facts its summary shows.
+  toPlanTickets(plan: PlanSummaryRecord): PlanTicketsRef {
+    return { planId: plan.id, planTicketIds: plan.tickets.map((ticket) => ticket.id) };
+  }
+
+  toSummary(
+    plan: PlanSummaryRecord,
+    { runs, openQuestions, mergedTickets }: PlanSummaryFacts,
+  ): Unnamed<WithoutReassignable<PlanSummaryView>> {
+    const count = <T>(items: T[], isPublished: (item: T) => boolean) => ({
+      total: items.length,
+      published: items.filter(isPublished).length,
+    });
+    const publishesIn = this.documentation.publishesIn({
+      repositories: plan.projects,
+      chosenId: plan.documentationProjectId,
+    });
+    return {
+      ownerId: plan.owner.memberId,
+      id: plan.id,
+      title: plan.title,
+      status: plan.status,
+      epicKey: plan.epicKey,
+      createEpic: plan.createEpic,
+      repositories: plan.projects.map((project) => ({
+        id: project.id,
+        name: project.name,
+        path: project.path,
+        codeHostRepo: project.codeHostRepo,
+        enabled: project.enabled,
+        present: project.present,
+      })),
+      tickets: {
+        total: plan.tickets.length,
+        published: plan.tickets.filter((ticket) => Boolean(ticket.ticketKey)).length,
+        changed: plan.tickets.filter((ticket) => ticket.changedAt).length,
+        merged: mergedTickets,
+      },
+      openQuestions,
+      adrs: count(plan.adrs, (adr) => Boolean(adr.pageUrl)),
+      domainTerms: count(plan.domainTerms, (term) => Boolean(term.publishedAt)),
+      documentationProjectId: plan.documentationProjectId,
+      builderTicket: plan.builderTicket,
+      publishesIn: publishesIn && { projectId: publishesIn.id, projectName: publishesIn.name },
+      documentationLeftOut: this.documentation.leftOut(plan, publishesIn),
+      activeRun: runs.activeRun,
+      implementationRequestedAt: plan.implementationRequestedAt?.toISOString() ?? null,
+      planningCostUsd: runs.planningCostUsd,
+      implementationCostUsd: runs.implementationCostUsd,
+      createdAt: plan.createdAt.toISOString(),
+      updatedAt: plan.updatedAt.toISOString(),
+    };
+  }
+
+  // Each plan's open questions, in the order of the ids: a plan the GROUP BY did not find has none.
+  toOpenQuestionCounts(
+    planIds: readonly string[],
+    rows: readonly OpenQuestionCountRow[],
+  ): number[] {
+    return planIds.map((planId) => rows.find((row) => row.planId === planId)?._count._all ?? 0);
+  }
+
+  // A plan as the dashboard shows it, composed of what the service gathered.
+  toDetailView(
+    plan: PlanRecord,
+    { summary, messages, questions, ticketDrafts }: PlanDetailFacts,
+  ): Unnamed<WithoutReassignable<PlanDetailView>> {
+    return {
+      ...summary,
+      summary: plan.summary,
+      publishedAt: plan.publishedAt?.toISOString() ?? null,
+      messages,
+      questions,
+      ticketDrafts,
+      adrDrafts: plan.adrs.map((adr) => this.toAdrView(adr)),
+      domainTermDrafts: plan.domainTerms.map((term) => this.toDomainTermView(term)),
+    };
+  }
+
+  // A ticket of a plan, with its summary on its tracker and where its implementation is.
+  toTicketView(
+    ticket: PlanTicketRecord,
+    { trackerSummary, implementation }: PlanTicketFacts,
+  ): PlanTicketView {
+    return {
+      id: ticket.id,
+      position: ticket.position,
+      origin: ticket.origin,
+      projectId: ticket.projectId,
+      projectName: ticket.project.name,
+      codeHostRepo: ticket.project.codeHostRepo,
+      type: ticket.type,
+      title: ticket.title,
+      impactedService: ticket.impactedService,
+      storyPoints: ticket.storyPoints,
+      priority: ticket.priority,
+      description: ticket.description,
+      blockedBy: ticket.blockedBy,
+      trackerSummary,
+      ticketKey: ticket.ticketKey,
+      publishError: ticket.publishError,
+      publishedAt: ticket.publishedAt?.toISOString() ?? null,
+      changedAt: ticket.changedAt?.toISOString() ?? null,
+      implementation,
+    };
+  }
+
+  toAdrView(adr: PlanAdrRecord): PlanAdrView {
+    return {
+      id: adr.id,
+      title: adr.title,
+      tags: adr.tags,
+      body: adr.body,
+      pageUrl: adr.pageUrl,
+      publishError: adr.publishError,
+      publishedAt: adr.publishedAt?.toISOString() ?? null,
+    };
+  }
+
+  toDomainTermView(term: PlanDomainTermRecord): PlanDomainTermView {
+    return {
+      id: term.id,
+      term: term.term,
+      definition: term.definition,
+      publishError: term.publishError,
+      publishedAt: term.publishedAt?.toISOString() ?? null,
+    };
+  }
+  toTenant({ tenantId }: PlanTenantRow): TenantRef {
+    return { tenantId };
+  }
+}

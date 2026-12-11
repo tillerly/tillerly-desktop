@@ -1,0 +1,51 @@
+{
+  "name": "tillerly",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Tillerly: AI agents doing engineering work on the person's own machine, in their own repositories — the API, the Runner and Tillerly Desktop, the dashboard, the control panel, and a fake control plane to develop against.",
+  "license": "Apache-2.0",
+  "workspaces": [
+    "packages/ui",
+    "apps/runner",
+    "apps/api",
+    "apps/web",
+    "apps/admin",
+    "apps/fake-control-plane",
+    "e2e"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "npm run db:up && npm run build -w @tillerly/runner && concurrently -n protocol,api,web,admin -c gray,blue,magenta,cyan \"npm run watch -w @tillerly/runner\" \"npm run dev -w @tillerly/api\" \"npm run dev -w @tillerly/web\" \"npm run dev -w @tillerly/admin\"",
+    "build": "npm run build -w @tillerly/runner && npm run build -w @tillerly/api && npm run build -w @tillerly/web",
+    "runner": "npm run start -w @tillerly/runner --",
+    "runner:build": "npm run bundle -w @tillerly/runner",
+    "package": "npm run package -w @tillerly/runner",
+    "start": "concurrently -n api,runner -c blue,green \"npm run start -w @tillerly/api\" \"npm run start -w @tillerly/runner\"",
+    "test": "npm run test -w @tillerly/api && npm run test -w @tillerly/runner && npm run test -w @tillerly/ui && npm run test -w @tillerly/web && npm run test -w @tillerly/admin && npm run test -w @tillerly/fake-control-plane",
+    "e2e": "npm run db:up && npm run e2e -w @tillerly/e2e --",
+    "e2e:desktop": "npm run e2e -w @tillerly/runner",
+    "e2e:changed": "node scripts/check-e2e.mjs",
+    "typecheck": "npm run typecheck -w @tillerly/runner && npm run typecheck -w @tillerly/api && npm run typecheck -w @tillerly/ui && npm run typecheck -w @tillerly/web && npm run typecheck -w @tillerly/admin && npm run typecheck -w @tillerly/fake-control-plane && npm run typecheck -w @tillerly/e2e",
+    "boundaries": "node scripts/check-boundaries.mjs",
+    "contracts:export": "node scripts/export-contracts.mjs",
+    "db:up": "node scripts/database.mjs up",
+    "db:down": "node scripts/database.mjs down",
+    "docs": "node scripts/check-documents.mjs",
+    "docs:changed": "node scripts/check-documents.mjs --changed",
+    "lint": "eslint .",
+    "lint:prune": "eslint . --prune-suppressions",
+    "verify": "npm run db:up && npm run format:check && npm run lint && npm run typecheck && npm run boundaries && npm test && npm run docs:changed && npm run e2e:changed && npm run public-text",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "public-text": "node scripts/check-public-text.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "10.0.5",
+    "eslint": "10.15.0",
+    "eslint-plugin-sonarjs": "4.2.2",
+    "prettier": "3.9.9",
+    "typescript-eslint": "8.74.0"
+  }
+}

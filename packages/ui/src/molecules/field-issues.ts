@@ -1,0 +1,27 @@
+import type { Namespace, ParseKeys, TFunction } from 'i18next';
+import { count } from '@tillerly/ui/lib/format/format';
+
+// A key of a bundle, with its namespace ('plans:invalid.title'): the molecule reads any bundle.
+export type BundleKey = Extract<ParseKeys<Namespace>, `${string}:${string}`>;
+
+// What a refused field needs: a sentence of the feature's bundle, and the schema's bounds it
+// states (read from the contract by the feature, never restated).
+export interface FieldIssue {
+  key: BundleKey;
+  values?: Readonly<Record<string, number>>;
+}
+
+// The issues of one form, by the body field each input fills.
+export type FieldIssues = { readonly [field: string]: FieldIssue | undefined };
+
+// The bounds as the sentence states them: numbers in the current locale.
+export const issueValuesOf = ({ values = {} }: FieldIssue): Record<string, string> =>
+  Object.fromEntries(Object.entries(values).map(([name, value]) => [name, count(value)]));
+
+// i18next checks a sentence's variables against one literal key, and a table holds a union of
+// keys (whose variables it intersects): the sentence is asked for through this one signature,
+// where the compiler still checks that the key exists. The one assertion of the module.
+type IssueTranslate = (key: BundleKey, values: Readonly<Record<string, string>>) => string;
+
+export const issueSentenceOf = (t: TFunction<Namespace>, issue: FieldIssue): string =>
+  (t as IssueTranslate)(issue.key, issueValuesOf(issue));

@@ -1,0 +1,187 @@
+import type { ProgramKind } from './policies.types';
+
+// A member's Policy (D153), as the API and the Runner must agree on it: the shape of what a job may
+// carry, and the code's fixed limits, which both check — the API when a rule is added, the Runner again
+// on every job, whatever the job says.
+
+// A word of a command a rule or a command secret names: what a shell reads as itself — no operator,
+// quote, variable, glob, redirection nor `~` —, so that a command is its words, never a line.
+const COMMAND_WORD = '[A-Za-z0-9._/@:+=,%-]+';
+
+// The words a command may have at most, its program included.
+export const POLICY_COMMAND_WORDS_MAX = 8;
+
+// A command of a rule or of a command secret: its words, one space apart.
+export const POLICY_COMMAND = new RegExp(
+  `^${COMMAND_WORD}(?: ${COMMAND_WORD}){0,${POLICY_COMMAND_WORDS_MAX - 1}}$`,
+);
+
+// The longest command a rule or a command secret holds.
+export const POLICY_COMMAND_MAX_CHARS = 200;
+
+// The programs that never run outside the sandbox, whatever a rule says (D153): git, whose push is
+// the Runner's alone (D86); a shell or an interpreter, which would run anything; what installs or runs
+// a package, another program or the repository's own code, which the session writes; an editor or a
+// pager, which opens a shell; what relays a connection. Compared by the program's name, each side's
+// `programOf`: a path's last part, in lower case, its version dropped (`/usr/bin/Python3.12` is
+// `python`). A
+// deterrent of the code, not a guarantee: a program not named here runs as the member allowed it, and a
+// Runner keeps no list of its own of what its member allowed (D153 amends D6). By kind, so that a page
+// says them in a few words (D155).
+export const NEVER_OUTSIDE_THE_SANDBOX_BY_KIND: Readonly<Record<ProgramKind, readonly string[]>> = {
+  git_and_shells: [
+    'git',
+    'sh',
+    'bash',
+    'zsh',
+    'fish',
+    'dash',
+    'ksh',
+    'csh',
+    'tcsh',
+    'pwsh',
+    'powershell',
+  ],
+  interpreters: [
+    'python',
+    'node',
+    'deno',
+    'bun',
+    'bunx',
+    'perl',
+    'ruby',
+    'php',
+    'lua',
+    'luajit',
+    'tclsh',
+    'wish',
+    'java',
+    'jshell',
+    'kotlin',
+    'scala',
+    'groovy',
+    'julia',
+    'r',
+    'rscript',
+    'swift',
+    'elixir',
+    'erl',
+    'escript',
+    'osascript',
+    'expect',
+  ],
+  program_runners: [
+    'eval',
+    'exec',
+    'env',
+    'sudo',
+    'su',
+    'doas',
+    'pkexec',
+    'xargs',
+    'nohup',
+    'nice',
+    'time',
+    'timeout',
+    'watch',
+    'command',
+    'builtin',
+    'open',
+    'launchctl',
+    'crontab',
+    'at',
+    'script',
+    'tmux',
+    'screen',
+    'chroot',
+    'gdb',
+    'lldb',
+    'find',
+    'awk',
+    'sed',
+    'tar',
+    'zip',
+  ],
+  editors: ['vi', 'vim', 'nvim', 'emacs', 'ed', 'less', 'more', 'man'],
+  packages: [
+    'make',
+    'npm',
+    'npx',
+    'pnpm',
+    'yarn',
+    'pip',
+    'pipx',
+    'uv',
+    'uvx',
+    'poetry',
+    'pdm',
+    'hatch',
+    'conda',
+    'gem',
+    'bundle',
+    'rake',
+    'composer',
+    'cargo',
+    'go',
+    'gradle',
+    'gradlew',
+    'mvn',
+    'mvnw',
+    'dotnet',
+    'mix',
+    'brew',
+    'nix',
+    'docker',
+    'podman',
+  ],
+  network: ['ssh', 'scp', 'sftp', 'rsync', 'curl', 'wget', 'nc', 'ncat', 'socat', 'telnet'],
+};
+
+// Every program of NEVER_OUTSIDE_THE_SANDBOX_BY_KIND, in one list: what a command is compared with.
+export const NEVER_OUTSIDE_THE_SANDBOX: readonly string[] = Object.values(
+  NEVER_OUTSIDE_THE_SANDBOX_BY_KIND,
+).flat();
+
+// What a program's name drops before it is compared (NEVER_OUTSIDE_THE_SANDBOX): its version, the
+// digits and dots it ends with (`python3.12`, `perl5.34`, `pip3`).
+export const PROGRAM_VERSION = /[\d.]+$/;
+
+// A variable of a command secret: upper-case letters, digits and `_`.
+export const SECRET_VARIABLE = /^[A-Z][A-Z0-9_]{1,63}$/;
+
+// The variables a command secret never sets: what changes how a shell or a program starts, the proxy
+// of the sandbox, and the names of the Runner's own. The harness's own are its adapter's to name
+// (`HarnessAdapter.reservedEnvPrefixes`), which the Runner checks once it knows the job's harness.
+export const RESERVED_VARIABLE =
+  /^(?:PATH|HOME|SHELL|USER|LOGNAME|TMPDIR|PWD|IFS|ENV|BASH_ENV|PROMPT_COMMAND|NODE_OPTIONS|NODE_PATH|PYTHONPATH|PYTHONSTARTUP|PERL5OPT|RUBYOPT|(?:LD|DYLD|GIT|SSH|TILLERLY|NPM_CONFIG)_[A-Z0-9_]*|(?:HTTP|HTTPS|ALL|NO)_PROXY)$/;
+
+// A host of a destination rule: a name in lower case or an IPv4 address, `*.` first for every name
+// below it.
+export const POLICY_HOST =
+  /^(?:(?:\*\.)?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*|\d{1,3}(?:\.\d{1,3}){3})$/;
+
+// The longest host a destination rule names: a DNS name's limit.
+export const POLICY_HOST_MAX = 253;
+
+export const PORT_MIN = 1;
+export const PORT_MAX = 65_535;
+
+// What a job carries of a member's Policy at most.
+export const JOB_COMMANDS_MAX = 50;
+export const JOB_DESTINATIONS_MAX = 50;
+export const JOB_COMMAND_SECRETS_MAX = 20;
+
+// The capability of a Runner that applies a member's Policy (D137, D153): a job carrying commands,
+// destinations or command secrets needs it, and a Runner older than it is refused that job.
+export const MEMBER_POLICY_CAPABILITY = 'member_policy';
+
+// The capability of a Runner that asks its member for what their Policy does not allow (D154):
+// a Runner without it asks nothing — its harness refuses as before — and is sent no answer.
+export const PERMISSION_REQUESTS_CAPABILITY = 'permission_requests';
+
+// The longest target a Permission request names: a command (POLICY_COMMAND_MAX_CHARS), a harness's
+// tool, a destination as host:port.
+export const PERMISSION_TARGET_MAX = 300;
+
+// The longest detail a Permission request carries: a tool's arguments as the harness gave them, cut.
+export const PERMISSION_DETAIL_MAX = 2_000;

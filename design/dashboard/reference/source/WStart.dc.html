@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Start Workflow — Tillerly</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#0A0A0A}a:hover{color:#525252}
+.h:hover{background:#F5F5F5}
+</style>
+</helmet>
+<div style="font-family: Geist, system-ui, sans-serif; color: #0A0A0A; background: #FFFFFF; width: 100%; min-height: 900px; font-size: 13px; display: flex; flex-wrap: wrap; align-items: stretch">
+
+<div style="flex: 0 1 264px; min-width: 240px; background: #FAFAFA; border-right: 1px solid #EAEAEA; display: flex; flex-direction: column">
+<dc-import name="WNav" active="builder" hint-size="264px,300px"></dc-import>
+<div style="padding: 6px 8px; display: flex; flex-direction: column; gap: 14px">
+<fieldset style="margin: 0; padding: 0; border: 0">
+<legend style="padding: 6px 10px; font-size: 11.5px; font-weight: 500; color: #737373">Repository</legend>
+<sc-for list="{{repos}}" as="r" hint-placeholder-count="3">
+<button type="button" class="h" onClick="{{r.toggle}}" aria-pressed="{{r.pressed}}" style="font: inherit; color: #0A0A0A; width: 100%; display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 0; background: transparent; border-radius: 7px; cursor: pointer"><span style="{{r.box}}">{{r.sym}}</span><span style="flex: 1; text-align: left">{{r.name}}</span><span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #737373">{{r.n}}</span></button>
+</sc-for>
+</fieldset>
+<fieldset style="margin: 0; padding: 0; border: 0">
+<legend style="padding: 6px 10px; font-size: 11.5px; font-weight: 500; color: #737373">Sprint</legend>
+<sc-for list="{{sprints}}" as="s" hint-placeholder-count="3">
+<button type="button" class="h" onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" style="{{s.style}}">{{s.name}}</button>
+</sc-for>
+</fieldset>
+</div>
+</div>
+
+<main style="flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 24px; min-height: 52px; border-bottom: 1px solid #EAEAEA">
+<nav aria-label="Breadcrumb" style="display: flex; gap: 8px; align-items: center"><a href="WBuilder.dc.html" style="color: #737373; text-decoration: none">Builder</a><span style="color: #A3A3A3" aria-hidden="true">/</span><h1 style="margin: 0; font-size: 15px; font-weight: 600">Start Workflow</h1></nav>
+<span style="font-size: 12.5px; color: #737373">{{countLabel}}</span>
+</header>
+<div style="padding: 12px 24px; border-bottom: 1px solid #EAEAEA">
+<label style="display: flex; align-items: center; gap: 10px; color: #737373">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<span style="position: absolute; left: -9999px">Search the tickets of your projects</span>
+<input type="search" placeholder="Search the tickets of your projects by key or summary" style="font: inherit; font-size: 14px; flex: 1; border: 0; outline: none; color: #0A0A0A; min-height: 28px">
+</label>
+</div>
+<div style="padding: 8px 14px 24px">
+<sc-for list="{{tickets}}" as="t" hint-placeholder-count="6">
+<button type="button" class="h" onClick="{{t.pick}}" aria-pressed="{{t.pressed}}" style="{{t.style}}">
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #737373; width: 70px; flex: none; text-align: left">{{t.key}}</span>
+<span style="flex: 1; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{t.title}}</span>
+<span style="width: 52px; flex: none; text-align: left; color: #737373">{{t.type}}</span>
+<span style="width: 60px; flex: none; text-align: left; color: #737373">{{t.repo}}</span>
+<span style="width: 74px; flex: none; text-align: right; color: #737373">{{t.sprint}}</span>
+</button>
+</sc-for>
+<p style="margin: 14px 10px 0; font-size: 12px; color: #737373">Read from Jira with each project’s ticket filter. Epics and tickets already in the Builder are not listed.</p>
+</div>
+</main>
+
+<aside aria-label="Ticket to start" style="flex: 1 1 380px; max-width: 460px; min-width: 0; border-left: 1px solid #EAEAEA; padding: 20px 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; color: #737373"><span style="font-family: 'Geist Mono', monospace">{{sel.key}}</span> · {{sel.type}} · {{sel.sprint}}</span>
+<h2 style="margin: 0; font-size: 18px; font-weight: 600; line-height: 1.3; letter-spacing: -0.015em">{{sel.title}}</h2>
+</div>
+<p style="margin: 0; line-height: 1.6; color: #404040; font-size: 13.5px">{{sel.desc}}</p>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #737373">Starts in
+<select style="font: inherit; font-size: 13px; color: #0A0A0A; border: 1px solid #E5E5E5; border-radius: 7px; padding: 8px 10px; background: #FFFFFF; min-height: 36px"><option>{{sel.repo}}</option><option>Another enabled project on this site</option></select>
+</label>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+<li style="display: flex; gap: 10px"><span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #737373; width: 18px">01</span><span>A plan is created with this ticket as T1.</span></li>
+<li style="display: flex; gap: 10px"><span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #737373; width: 18px">02</span><span>The planner reads the code and asks only what it can’t decide.</span></li>
+<li style="display: flex; gap: 10px"><span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #737373; width: 18px">03</span><span>A resolver takes it when a slot is free. Now: 1 of 3 free.</span></li>
+</ol>
+<a href="WBuilder.dc.html" style="margin-top: auto; text-decoration: none; text-align: center; background: #0A0A0A; color: #FFFFFF; border-radius: 8px; padding: 11px; font-weight: 600">Start Workflow</a>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: 'ACME 152', off: {}, sprint: 'All' }; }
+  renderVals() {
+    const T = [
+      ['ACME 152', 'Timeout exporting more than 10,000 invoices', 'Bug', 'api', 'Sprint 31', 'Filed by Triage. The export loads every invoice in memory before writing the file.'],
+      ['ACME 147', 'Credit notes in the invoices list', 'Story', 'web', 'Sprint 31', 'Show credit notes beside invoices, with their own status.'],
+      ['ACME 140', 'Wrong currency symbol on CHF invoices', 'Bug', 'web', 'Sprint 31', 'CHF invoices show the euro sign in the list and in the PDF.'],
+      ['ACME 145', 'Move VAT rates to the tax service', 'Task', 'billing', 'Sprint 32', 'VAT rates are hard-coded in billing. Read them from the tax service.'],
+      ['ACME 144', 'Customer portal: download all invoices', 'Story', 'web', 'Backlog', 'One button to download every invoice of a customer as a zip.'],
+      ['ACME 138', 'Retry failed webhooks with backoff', 'Task', 'api', 'Backlog', 'Failed payment webhooks are dropped. Retry them with exponential backoff.']
+    ].map(([key, title, type, repo, sprint, desc]) => ({ key, title, type, repo, sprint, desc }));
+    const { sel, off, sprint } = this.state;
+    const repos = [['api', 96], ['web', 104], ['billing', 48]].map(([name, n]) => {
+      const on = !off[name];
+      return { name, n, sym: on ? '✓' : '', pressed: on ? 'true' : 'false', toggle: () => this.setState({ off: Object.assign({}, off, { [name]: on }) }),
+        box: 'width:14px;height:14px;border-radius:4px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:10px;flex:none;' + (on ? 'background:#0A0A0A;color:#FFFFFF' : 'border:1.5px solid #A3A3A3') };
+    });
+    const sprints = ['All', 'Sprint 31', 'Sprint 32', 'Backlog'].map((name) => ({ name, pressed: name === sprint ? 'true' : 'false', pick: () => this.setState({ sprint: name }),
+      style: 'font:inherit;width:100%;text-align:left;padding:7px 10px;border:0;border-radius:7px;cursor:pointer;' + (name === sprint ? 'background:#EDEDED;color:#0A0A0A;font-weight:500' : 'background:transparent;color:#525252') }));
+    const list = T.filter((t) => !off[t.repo] && (sprint === 'All' || t.sprint === sprint));
+    const tickets = list.map((t) => Object.assign({}, t, { pressed: t.key === sel ? 'true' : 'false', pick: () => this.setState({ sel: t.key }),
+      style: 'font:inherit;color:#0A0A0A;width:100%;display:flex;align-items:center;gap:12px;padding:10px;border:0;border-radius:7px;cursor:pointer;' + (t.key === sel ? 'background:#EDEDED' : 'background:transparent') }));
+    return { repos, sprints, tickets, sel: T.find((t) => t.key === sel), countLabel: 'Showing ' + list.length + ' of 248' };
+  }
+}
+</script>
+</body>
+</html>

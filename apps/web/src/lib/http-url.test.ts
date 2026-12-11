@@ -1,0 +1,16 @@
+import { describe, expect, test } from 'vitest';
+import { isHttpUrl } from './http-url';
+
+describe('isHttpUrl', () => {
+  test('Given an http or https URL, when it is read, then it is one; any other scheme or text is not', () => {
+    expect(
+      [
+        'https://bitbucket.org/acme/checkout/pull-requests/42',
+        'http://127.0.0.1:4100',
+        'javascript:alert(1)',
+        'data:text/html,hi',
+        'see https://example.com',
+      ].map(isHttpUrl),
+    ).toEqual([true, true, false, false, false]);
+  });
+});

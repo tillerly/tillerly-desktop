@@ -1,0 +1,53 @@
+import { Injectable } from '@nestjs/common';
+import type { PullRequest } from '../../../connectors/code-hosts/code-hosts.interface';
+import { CLOSED_PULL_REQUEST_STATES } from '../../work.constants';
+import {
+  OPEN_PULL_REQUEST_OUTCOMES,
+  OPEN_PULL_REQUEST_STATE,
+} from '../pull-request-sync.constants';
+import type { FollowedTicket } from '../../work.interface';
+import type { PullRequestOutcome } from '../pull-request-sync.types';
+
+// Which pull request on the code host is a ticket's, and what it does to it.
+@Injectable()
+export class PullRequestMatchUtils {
+  // The pull request of the ticket's lifecycle among some: of its branch, the newest — an open one
+  // whenever it was created, so that a ticket started on an existing branch takes its open pull
+  // request (D136); a merged or closed one only when created since the ticket was claimed — a branch
+  // name comes back, with the pull request of the lifecycle before. A pull request whose creation the
+  // code host does not say is taken.
+  ofLifecycle(
+    pullRequests: readonly PullRequest[],
+    { branch, claimedAt }: Pick<FollowedTicket, 'branch' | 'claimedAt'>,
+  ): PullRequest | undefined {
+    return pullRequests
+      .filter((pr) => branch !== null && pr.sourceBranch === branch)
+      .filter(
+        (pr) =>
+          pr.state === OPEN_PULL_REQUEST_STATE ||
+          pr.createdOn === null ||
+          Date.parse(pr.createdOn) >= claimedAt.getTime(),
+      )
+      .sort((a, b) => Date.parse(b.createdOn ?? '') - Date.parse(a.createdOn ?? ''))[0];
+  }
+
+  // The pull request the ticket already has, among some.
+  ofId(
+    pullRequests: readonly PullRequest[],
+    { pullRequestId }: Pick<FollowedTicket, 'pullRequestId'>,
+  ): PullRequest | undefined {
+    return pullRequests.find((pr) => pr.id === pullRequestId);
+  }
+
+  outcomeOf(
+    { status }: Pick<FollowedTicket, 'status'>,
+    { state }: PullRequest,
+  ): PullRequestOutcome {
+    if (CLOSED_PULL_REQUEST_STATES[state] !== undefined) {
+      return 'closed';
+    }
+    return state === OPEN_PULL_REQUEST_STATE
+      ? (OPEN_PULL_REQUEST_OUTCOMES[status] ?? 'ignored')
+      : 'ignored';
+  }
+}

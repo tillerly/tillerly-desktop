@@ -1,0 +1,67 @@
+import { describe, expect, test } from 'vitest';
+import {
+  listingLanded,
+  scanNoteOf,
+  scanSummary,
+  shownFindingOf,
+  skippedCountOf,
+} from './scan-summary';
+import type { ScanView } from '@tillerly/contracts/projects/projects.types';
+
+describe('scanSummary', () => {
+  test('Given no repository left the folder, when the listing is summed up, then the sentence does not mention missing ones', () => {
+    expect(
+      scanSummary({ root: '/Users/you/projects', found: 12, added: 2, missing: 0, skipped: 0 }),
+    ).toEqual({
+      key: 'scan.found',
+      values: { count: 12, root: '/Users/you/projects', added: 2, missing: 0 },
+    });
+  });
+
+  test('Given repositories that left the folder, when the listing is summed up, then the sentence names how many', () => {
+    expect(
+      scanSummary({ root: '/Users/you/projects', found: 12, added: 0, missing: 1, skipped: 0 }).key,
+    ).toBe('scan.foundWithMissing');
+  });
+
+  test('Given repositories found and not listed, when the listing is summed up, then a second sentence says how many and why; none, no sentence (D48)', () => {
+    const result = { root: '/Users/you/projects', found: 12, added: 0, missing: 0 };
+    expect(skippedCountOf({ ...result, skipped: 3 })).toBe(3);
+    expect(skippedCountOf({ ...result, skipped: 0 })).toBeNull();
+  });
+});
+
+describe('the listing of the folder by the member’s Runner', () => {
+  test('Given a Runner that cannot be asked, when the note is chosen, then it says why, before whether it answered; one that can says only that it did not answer', () => {
+    expect(scanNoteOf('offline', 'silent')).toBe('scan.runner.offline');
+    expect(scanNoteOf('none', 'none')).toBe('scan.runner.none');
+    expect(scanNoteOf('connecting', 'none')).toBe('scan.runner.connecting');
+    expect(scanNoteOf('online', 'silent')).toBe('scan.runner.silent');
+    expect(scanNoteOf('unknown', 'waiting')).toBeNull();
+  });
+
+  test('Given the listing read before, when a later read says another answer arrived, then it landed; the first read, or the same answer, did not', () => {
+    expect(listingLanded(null, '2026-10-19T10:00:00.000Z')).toBe(true);
+    expect(listingLanded('2026-10-19T10:00:00.000Z', '2026-10-19T10:01:00.000Z')).toBe(true);
+    expect(listingLanded(undefined, '2026-10-19T10:00:00.000Z')).toBe(false);
+    expect(listingLanded('2026-10-19T10:00:00.000Z', '2026-10-19T10:00:00.000Z')).toBe(false);
+    expect(listingLanded(null, null)).toBe(false);
+  });
+
+  test('Given an answer read before, when the API no longer has one (it restarted), then no listing landed', () => {
+    expect(listingLanded('2026-10-19T10:00:00.000Z', null)).toBe(false);
+  });
+
+  test('Given the last listing, when a new one is awaited or went unanswered, then what the last one came to is not said as its answer', () => {
+    const view: ScanView = {
+      answer: 'none',
+      answeredAt: '2026-10-19T10:00:00.000Z',
+      result: null,
+      failure: '/Users/you/projets is not a folder',
+    };
+    expect(shownFindingOf(view)).toEqual({ result: null, failure: view.failure });
+    expect(shownFindingOf({ ...view, answer: 'waiting' })).toEqual({ result: null, failure: null });
+    expect(shownFindingOf({ ...view, answer: 'silent' })).toEqual({ result: null, failure: null });
+    expect(shownFindingOf(undefined)).toEqual({ result: null, failure: null });
+  });
+});

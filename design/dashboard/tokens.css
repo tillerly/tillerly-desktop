@@ -1,0 +1,185 @@
+/*
+ * Tillerly dashboard tokens — shadcn/ui variables, Tailwind CSS v4.
+ * Merge into the app's global stylesheet (the one the shadcn CLI created).
+ * The palette of the Tillerly commercial (D148): black for what waits for the member, white panes on
+ * an off-white frame, greys with a green cast, green the supporting accent, red a problem.
+ * Dark is derived from the same palette. packages/ui/src/global.css holds these values.
+ */
+
+:root {
+  --radius: 0.4375rem; /* 7px controls; cards use rounded-[10px] */
+
+  --background: #ffffff;         /* the panes */
+  --foreground: #0f1111;
+
+  --card: #ffffff;
+  --card-foreground: #0f1111;
+  --popover: #ffffff;
+  --popover-foreground: #0f1111;
+
+  --primary: #0f1111;            /* solid black = "yours" */
+  --primary-foreground: #ffffff;
+
+  --secondary: #ecefed;          /* hover of a row */
+  --secondary-foreground: #0f1111;
+  --muted: #ecefed;
+  --muted-foreground: #666d67;   /* lightest text gray allowed: the commercial's #6e756f moved, 4.95:1 on #f6f7f5 */
+  --accent: #ecefed;             /* a menu item hovered */
+  --accent-foreground: #0f1111;
+
+  --destructive: #be3535;        /* red in words: 4.7:1 on its tint */
+  --destructive-mark: #e95b5b;   /* red in shapes: the failed glyph, the failed Step */
+
+  --border: #d9deda;             /* between regions */
+  --input: #d9deda;              /* control borders */
+  --ring: #0f1111;
+
+  /* a chart's series (D152), in a fixed order: blue, aqua, violet, magenta; the fifth, grey, a period
+     drawn for comparison */
+  --chart-1: #2a78d6;
+  --chart-2: #1baf7a;
+  --chart-3: #6250d6;
+  --chart-4: #e87ba4;
+  --chart-5: #666d67;
+
+  --sidebar: #f6f7f5;            /* the off-white frame */
+  --sidebar-foreground: #0f1111;
+  --sidebar-primary: #0f1111;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ecefed;     /* an entry hovered */
+  --sidebar-accent-foreground: #0f1111;
+  --sidebar-border: #d9deda;
+  --sidebar-ring: #0f1111;
+
+  /* Tillerly additions */
+  --row-border: #ecefed;         /* hairline between rows */
+  --text-2: #3e4440;             /* secondary text */
+  --text-3: #666d67;             /* tertiary text, labels */
+  --on-primary-muted: #9aa19c;   /* small label inside a black card */
+  --step-pending: #d9deda;
+  --step-waiting: #666d67;
+  --diff-added: #ecefed;
+  --success: #3bcb67;            /* done, a check, the ok dot, progress */
+  --success-line: #69e36f;       /* a line, a Step running */
+  --success-soft: #c9f7c8;       /* border of a green pill or choice */
+  --success-tint: #eafbe9;       /* background of a green pill or choice */
+  --selected: #eafbe9;           /* a row selected, the active entry */
+}
+
+.dark {
+  --background: #111315;
+  --foreground: #f6f7f5;
+  --card: #1a1d1f;
+  --card-foreground: #f6f7f5;
+  --popover: #1a1d1f;
+  --popover-foreground: #f6f7f5;
+  --primary: #f6f7f5;
+  --primary-foreground: #0f1111;
+  --secondary: #202427;
+  --secondary-foreground: #f6f7f5;
+  --muted: #202427;
+  --muted-foreground: #9aa19c;
+  --accent: #202427;
+  --accent-foreground: #f6f7f5;
+  --destructive: #e95b5b;
+  --destructive-mark: #e95b5b;
+  --border: #2b302d;
+  --input: #2b302d;
+  --ring: #f6f7f5;
+  --chart-1: #3987e5;
+  --chart-2: #199e70;
+  --chart-3: #9085e9;
+  --chart-4: #d55181;
+  --chart-5: #9aa19c;
+  --sidebar: #0f1111;
+  --sidebar-foreground: #f6f7f5;
+  --sidebar-primary: #f6f7f5;
+  --sidebar-primary-foreground: #0f1111;
+  --sidebar-accent: #202427;
+  --sidebar-accent-foreground: #f6f7f5;
+  --sidebar-border: #2b302d;
+  --sidebar-ring: #f6f7f5;
+  --row-border: #1a1d1f;
+  --text-2: #c2c8c3;
+  --text-3: #9aa19c;
+  --on-primary-muted: #666d67;
+  --step-pending: #2b302d;
+  --step-waiting: #6e756f;
+  --diff-added: #1a1d1f;
+  --success-soft: #2a5a35;
+  --success-tint: #16301c;
+  --selected: #16301c;
+}
+
+/* The other theme, inside one region of the page: the ask card of a Builder ticket and the product's
+   half of Sign in (03-COMPONENTS.md, AskCard) */
+.inverse {
+  --background: #0f1111;
+  --foreground: #f6f7f5;
+  --primary: #f6f7f5;
+  --primary-foreground: #0f1111;
+  --muted-foreground: #9aa19c;
+  --accent: #202427;
+  --accent-foreground: #f6f7f5;
+  --destructive: #e95b5b;
+  --border: #2b302d;
+  --input: #2b302d;
+  --ring: #f6f7f5;
+}
+
+.dark .inverse {
+  --background: #ffffff;
+  --foreground: #0f1111;
+  --primary: #0f1111;
+  --primary-foreground: #ffffff;
+  --muted-foreground: #666d67;
+  --accent: #ecefed;
+  --accent-foreground: #0f1111;
+  --destructive: #be3535;
+  --border: #d9deda;
+  --input: #d9deda;
+  --ring: #0f1111;
+}
+
+@theme inline {
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-row-border: var(--row-border);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-on-primary-muted: var(--on-primary-muted);
+  --color-step-pending: var(--step-pending);
+  --color-step-waiting: var(--step-waiting);
+  --color-destructive-mark: var(--destructive-mark);
+  --color-success-line: var(--success-line);
+  --color-success-soft: var(--success-soft);
+  --color-success-tint: var(--success-tint);
+  --color-selected: var(--selected);
+  --color-diff-added: var(--diff-added);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* type scale: 13px base */
+  --text-2xs: 0.6875rem;   /* 11px   mono meta, kbd */
+  --text-xs: 0.75rem;      /* 12px   labels, meta */
+  --text-sm: 0.8125rem;    /* 13px   body (default) */
+  --text-base: 0.875rem;   /* 14px   emphasized body, ask text */
+  --text-lg: 0.9375rem;    /* 15px   page title in the header */
+  --text-xl: 1.125rem;     /* 18px   title of the Detail pane */
+  --text-2xl: 1.25rem;     /* 20px   big numbers */
+}
+
+@layer base {
+  body { font-size: 0.8125rem; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+}
+
+@keyframes tl-spin { to { transform: rotate(360deg); } }
+.tl-spin { animation: tl-spin 1.1s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .tl-spin { animation: none; } }
+
+/* failed Step: diagonal hatch, in the red of a problem's shapes */
+.tl-hatch { background: repeating-linear-gradient(135deg, var(--destructive-mark) 0 2px, var(--background) 2px 4px); }

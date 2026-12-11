@@ -1,0 +1,3089 @@
+{
+  "version": 1,
+  "repository": "tillerly",
+  "description": "Documentation graph of tillerly. Each node is a markdown file in documents/ describing what one feature or one cross-cutting area does today, in every package (the API, the Runner and its protocol, the dashboard); each edge means 'you cannot fully understand the source without the target'. Agents: start at documents/GRAPH.md.",
+  "verifiedAgainstWorkingTree": "2026-10-03",
+  "entryPoint": "documents/GRAPH.md",
+  "conventions": {
+    "nodeKinds": [
+      "feature",
+      "cross-cutting",
+      "infrastructure",
+      "operations"
+    ],
+    "edgeTypes": [
+      "depends-on"
+    ],
+    "authority": "The code is the authority. Where a document and a file disagree, the file is right and the document has a bug. For any request between the apps, the API module's controller and contract are the authority.",
+    "standardsLiveElsewhere": [
+      ".claude/skills/nestjs-backend/",
+      ".claude/skills/react-frontend/"
+    ],
+    "domainLivesElsewhere": "CONTEXT.md",
+    "gapsAgainstTheStandards": "Every node has an 'Against the standards' section: the alignment backlog of its area.",
+    "language": "English, in the code, the documents and on screen; the words are those of CONTEXT.md."
+  },
+  "readFirst": [
+    "api-architecture",
+    "web-architecture",
+    "persistence",
+    "server-state"
+  ],
+  "nodes": [
+    {
+      "id": "overview",
+      "title": "Alerts",
+      "kind": "feature",
+      "owns": "the alerts and the API behind them: every condition, its level, its message and where it sends the member, the plan usage alerts, and the banner's list.",
+      "path": "documents/overview.md",
+      "code": [
+        "apps/api/src/overview/",
+        "apps/api/test/overview/",
+        "apps/web/src/features/overview/",
+        "apps/web/src/lib/i18n/en/overview.ts"
+      ]
+    },
+    {
+      "id": "actors",
+      "title": "Actors",
+      "kind": "feature",
+      "owns": "the four agents as the code states them (one definition per actor in the explicit list `ACTOR_DEFINITIONS`, every per-actor table derived from it: `ACTOR_PROFILES` — name, description, timeout, policy —, the workflow tools, each role's access, the keys runs, the Builder and the prompts read), the actor rows seeded from them, the organization's maximum of resolvers an organization admin sets, each member's own resolvers (the tickets worked at once), and their field on Settings › Harness.",
+      "path": "documents/actors.md",
+      "code": [
+        "apps/api/src/actors/",
+        "apps/runner/src/protocol/actors/",
+        "apps/web/src/features/actors/",
+        "apps/api/test/actors/slot.spec.ts",
+        "apps/web/src/lib/i18n/en/actors.ts",
+        "apps/api/test/actors/actor-rules.spec.ts",
+        "apps/api/test/actors/actor-tables.spec.ts"
+      ]
+    },
+    {
+      "id": "runs",
+      "title": "Runs",
+      "kind": "feature",
+      "owns": "the life of a session: how it is queued, whether and with what it can start, how its job is handed to its owner's Runner and its log stored and, past its organization's log retention, deleted, how its outcome is recorded, its run token, the `RunFinished` event, the triages' routes, and the run page with its log.",
+      "path": "documents/runs.md",
+      "code": [
+        "apps/api/src/runs/dispatch/run-events.service.ts",
+        "apps/api/src/runs/dispatch/run-dispatch.service.ts",
+        "apps/api/src/runs/runner.port.ts",
+        "apps/api/src/runs/dispatch/run-log.writer.ts",
+        "apps/api/src/runs/dispatch/run-logs.service.ts",
+        "apps/api/src/runs/run-log.repository.ts",
+        "apps/api/src/runs/prisma/prisma-run-log.repository.ts",
+        "apps/api/src/runs/planning/run-planner.service.ts",
+        "apps/api/src/runs/queue/run-queue.service.ts",
+        "apps/api/src/runs/dispatch/run-tokens.service.ts",
+        "apps/api/src/runs/views/runs.controller.ts",
+        "apps/api/src/runs/runs.module.ts",
+        "apps/api/src/runs/views/runs.service.ts",
+        "apps/api/src/runs/queue/scheduler.service.ts",
+        "apps/api/src/runs/run-lifecycle.repository.ts",
+        "apps/api/src/runs/prisma/prisma-run-lifecycle.repository.ts",
+        "apps/api/src/runs/views/run-view.mapper.ts",
+        "apps/api/src/runs/prisma/prisma-run.types.ts",
+        "apps/runner/src/protocol/runs/runs.validators.ts",
+        "apps/api/src/runs/runs.validators.ts",
+        "apps/runner/src/protocol/runs/runs.types.ts",
+        "apps/api/src/runs/runs.types.ts",
+        "apps/runner/src/protocol/runs/runs.interface.ts",
+        "apps/api/src/runs/runs.interface.ts",
+        "apps/runner/src/sessions/sessions.interface.ts",
+        "apps/runner/src/protocol/runs/runs.constants.ts",
+        "apps/api/src/runs/runs.constants.ts",
+        "apps/api/src/runs/runs.errors.ts",
+        "apps/api/src/runs/planning/utils/ticket-selection.utils.ts",
+        "apps/runner/src/sessions/utils/node-path.utils.ts",
+        "apps/api/src/runs/planning/utils/project-target-rules.utils.ts",
+        "apps/api/src/runs/planning/utils/run-owner-rules.utils.ts",
+        "apps/runner/src/sessions/utils/run-environment.utils.ts",
+        "apps/api/src/runs/utils/slot-name.utils.ts",
+        "apps/api/src/runs/utils/run-log-lines.utils.ts",
+        "apps/api/test/runs/ticket-selection.spec.ts",
+        "apps/api/test/runs/ci-fixtures.ts",
+        "apps/web/src/features/runs/",
+        "apps/web/src/lib/i18n/en/runs.ts",
+        "apps/api/test/integration/run-status.spec.ts",
+        "apps/api/test/runs/run-dispatch.spec.ts",
+        "apps/runner/test/sessions/local-runner.spec.ts",
+        "apps/api/test/runs/run-planner.spec.ts",
+        "apps/api/test/runs/blocked.spec.ts",
+        "apps/api/test/runs/session-target-parts.spec.ts",
+        "apps/api/test/runs/resolver-ticket.spec.ts",
+        "apps/api/test/runs/session-readiness-rules.spec.ts",
+        "apps/runner/test/sessions/local-runner-fixtures.ts",
+        "apps/api/test/runs/project-target-rules.spec.ts",
+        "apps/api/src/runs/views/project-triage.controller.ts",
+        "apps/api/src/runs/queue/utils/triage-request-rules.utils.ts",
+        "apps/api/src/runs/planning/utils/triage-window.utils.ts",
+        "apps/api/test/runs/triage-window.spec.ts",
+        "apps/api/src/runs/views/triages.controller.ts",
+        "apps/api/test/runs/run-queue-slots.spec.ts",
+        "apps/api/src/runs/planning/utils/blocked.utils.ts",
+        "apps/api/src/runs/queue/utils/least-busy-slots.utils.ts",
+        "apps/api/test/runs/least-busy-slots.spec.ts",
+        "apps/api/test/integration/follow-ups.spec.ts",
+        "apps/api/src/runs/planning/utils/session-tickets.utils.ts",
+        "apps/api/test/runs/session-tickets.spec.ts",
+        "apps/api/src/runs/run-lifecycle.mapper.ts",
+        "apps/api/src/runs/plannable-run.mapper.ts",
+        "apps/api/src/runs/run-plan-work.repository.ts",
+        "apps/api/src/runs/run-plan-work.mapper.ts",
+        "apps/api/src/runs/prisma/prisma-run-queue.repository.ts",
+        "apps/api/src/runs/prisma/prisma-run-plan-work.repository.ts",
+        "apps/api/src/runs/prisma/prisma-run-views.repository.ts",
+        "apps/api/src/runs/prisma/prisma-run.queries.ts",
+        "apps/api/src/runs/planning/planning.interface.ts",
+        "apps/api/src/runs/planning/planning.types.ts",
+        "apps/api/src/runs/planning/planning.constants.ts",
+        "apps/api/src/runs/planning/session-readiness.service.ts",
+        "apps/api/src/runs/planning/session-target-parts.service.ts",
+        "apps/api/src/runs/planning/project-session-target.service.ts",
+        "apps/api/src/runs/planning/planner-session-target.service.ts",
+        "apps/api/src/runs/planning/publisher-session-target.service.ts",
+        "apps/api/src/runs/planning/utils/once.utils.ts",
+        "apps/api/src/runs/planning/utils/resolver-ticket.utils.ts",
+        "apps/api/src/runs/planning/utils/session-readiness-rules.utils.ts",
+        "apps/api/src/runs/queue/queue.interface.ts",
+        "apps/api/src/runs/queue/queue.constants.ts",
+        "apps/api/src/runs/queue/run-queue.repository.ts",
+        "apps/api/src/runs/queue/run-dispatch-loop.service.ts",
+        "apps/api/src/runs/queue/run-reconciliation.service.ts",
+        "apps/api/src/runs/dispatch/dispatch.interface.ts",
+        "apps/api/src/runs/dispatch/dispatch.types.ts",
+        "apps/api/src/runs/views/views.interface.ts",
+        "apps/api/src/runs/views/views.types.ts",
+        "apps/api/src/runs/views/views.validators.ts",
+        "apps/api/src/runs/views/views.constants.ts",
+        "apps/api/src/runs/views/run-views.repository.ts",
+        "apps/api/src/runs/views/run-queries.service.ts",
+        "apps/api/test/runs/run-repositories.ts",
+        "apps/api/test/runs/run-queue-fixtures.ts",
+        "apps/api/src/runs/retention/",
+        "apps/api/test/runs/log-retention.spec.ts",
+        "apps/api/test/integration/run-log-retention.spec.ts",
+        "apps/api/src/runs/run-log.mapper.ts",
+        "apps/api/test/runs/run-log.mapper.spec.ts",
+        "apps/api/src/runs/views/utils/run-prompt.utils.ts",
+        "apps/api/test/runs/run-prompt.spec.ts",
+        "apps/api/test/runs/run-prompt-fixtures.ts",
+        "apps/api/test/integration/run-prompt.spec.ts",
+        "apps/api/src/runs/refusals/prisma/prisma-run-refusal.repository.ts",
+        "apps/api/src/runs/refusals/refusals.interface.ts",
+        "apps/api/src/runs/refusals/refusals.types.ts",
+        "apps/api/src/runs/refusals/refusals.validators.ts",
+        "apps/api/src/runs/refusals/run-refusal-queries.service.ts",
+        "apps/api/src/runs/refusals/run-refusal.mapper.ts",
+        "apps/api/src/runs/refusals/run-refusal.repository.ts",
+        "apps/api/src/runs/refusals/run-refusals.module.ts",
+        "apps/api/src/runs/planning/planning-internal.interface.ts",
+        "apps/api/test/runs/target-source.spec.ts"
+      ]
+    },
+    {
+      "id": "prompts-and-permissions",
+      "title": "Prompts and permissions",
+      "kind": "feature",
+      "owns": "what an agent is told and what it may do: the four default prompts and the guides of the integrations, the members' Custom prompts (`/api/prompts`, and their page, Prompts), the Prompt Studio's library of blocks, built in and each member's (`/api/prompt-blocks`), which prompt a session gets, how its `{{placeholders}}` are filled, the session's policy and the MCP tools each role is granted (`SessionToolsUtils`, `SessionPolicyUtils`), the egress of a confined session through its Runner's proxy (`EgressService`, D133), and the labels and titles the agents put on the Jira tickets they create.",
+      "path": "documents/prompts-and-permissions.md",
+      "code": [
+        "apps/api/prompts/",
+        "apps/api/src/custom-prompts/",
+        "apps/api/test/custom-prompts/",
+        "apps/api/test/isolation/custom-prompts.isolation.spec.ts",
+        "e2e/tests/custom-prompts.spec.ts",
+        "apps/web/src/features/prompts/",
+        "apps/web/src/lib/i18n/en/prompts.ts",
+        "apps/web/src/mocks/fixtures/prompts.ts",
+        "e2e/tests/prompts.spec.ts",
+        "apps/api/src/runs/utils/prompt-renderer.utils.ts",
+        "apps/api/src/runs/planning/prompt-templates.service.ts",
+        "apps/api/test/runs/prompt-templates.spec.ts",
+        "apps/api/src/runs/planning/utils/session-policy.utils.ts",
+        "apps/api/src/runs/utils/new-ticket-fields.utils.ts",
+        "apps/api/src/runs/planning/utils/planner-prompt.utils.ts",
+        "apps/api/test/runs/prompt-renderer.spec.ts",
+        "apps/api/test/runs/session-policy.spec.ts",
+        "apps/api/test/runs/new-ticket-fields.spec.ts",
+        "apps/api/test/runs/planner-prompt.spec.ts",
+        "apps/api/src/runs/planning/utils/session-tools.utils.ts",
+        "apps/api/test/runs/session-tools.spec.ts",
+        "apps/api/src/runs/planning/utils/documentation-pages.utils.ts",
+        "apps/api/test/runs/documentation-pages.spec.ts",
+        "apps/runner/src/sessions/utils/run-sandbox.utils.ts",
+        "apps/runner/src/sessions/utils/named-files.utils.ts",
+        "apps/runner/src/sessions/utils/bounded-walk.utils.ts",
+        "apps/runner/src/sessions/utils/working-folder-links.utils.ts",
+        "apps/runner/test/sessions/run-sandbox.spec.ts",
+        "apps/runner/test/sessions/run-environment.spec.ts",
+        "apps/runner/test/sessions/named-files.spec.ts",
+        "apps/runner/test/sessions/bounded-walk.spec.ts",
+        "apps/runner/test/sessions/working-folder-links.spec.ts",
+        "apps/runner/src/egress/",
+        "apps/runner/src/protocol/sandbox/",
+        "apps/runner/test/egress/",
+        "e2e/tests/prompt-studio.spec.ts",
+        "e2e/tests/support/prompts.ts"
+      ]
+    },
+    {
+      "id": "harness",
+      "title": "Harness",
+      "kind": "feature",
+      "owns": "the agent CLI the sessions run on: each harness told twice — what the API knows of it without running it, its `HarnessDescriptor` (the API's `harnesses/descriptors/`), and how the Runner runs it, its `HarnessAdapter` (`apps/runner`), Claude Code today, what the two agree on in the Runner's protocol —, whether sessions can start on it from what the member's Runner reports of the CLI, its login and its servers, the harness API key, the models and the default model, turning the CLI's `stream-json` output into log events, the plan usage of its account as the Runner reads it, the Runner's `ProcessUtils`, and the Harness page.",
+      "path": "documents/harness.md",
+      "code": [
+        "apps/api/src/harnesses/",
+        "apps/runner/src/protocol/harnesses/",
+        "apps/runner/src/harnesses/",
+        "apps/runner/src/common/utils/process.utils.ts",
+        "apps/api/test/harnesses/",
+        "apps/runner/test/harnesses/",
+        "apps/web/src/features/harness/",
+        "apps/web/src/lib/i18n/en/harness.ts",
+        "apps/runner/test/common/process.spec.ts",
+        "apps/api/src/common/registry.ts",
+        "e2e/tests/harness.spec.ts"
+      ]
+    },
+    {
+      "id": "connectors",
+      "title": "Connectors",
+      "kind": "feature",
+      "owns": "the Connectors page and the API behind it: the connectors, how each one authenticates, the stored credentials (schemes, hint, expiry, health), the connection tests, and how a connector reaches the MCP configuration of an agent's run.",
+      "path": "documents/connectors.md",
+      "code": [
+        "apps/api/src/connectors/connectors.controller.ts",
+        "apps/api/src/connectors/connectors.module.ts",
+        "apps/api/src/connectors/connectors.service.ts",
+        "apps/api/src/connectors/run-connectors.service.ts",
+        "apps/api/src/connectors/connector-health.service.ts",
+        "apps/api/src/connectors/probes/",
+        "apps/api/src/connectors/utils/connector-catalogue.utils.ts",
+        "apps/api/src/connectors/utils/run-connector-parts.utils.ts",
+        "apps/runner/src/protocol/connectors/connectors.validators.ts",
+        "apps/api/src/connectors/connectors.validators.ts",
+        "apps/api/src/connectors/connectors.types.ts",
+        "apps/api/src/connectors/connectors.interface.ts",
+        "apps/api/src/connectors/connectors.constants.ts",
+        "apps/api/src/connectors/connectors.errors.ts",
+        "apps/api/src/connectors/connector.repository.ts",
+        "apps/api/src/connectors/prisma/prisma-connector.repository.ts",
+        "apps/api/src/connectors/connector.mapper.ts",
+        "apps/api/src/connectors/prisma/prisma-connector.types.ts",
+        "apps/api/src/credentials/",
+        "apps/api/test/credentials/",
+        "apps/api/src/connectors/utils/connector-names.utils.ts",
+        "apps/api/src/connectors/utils/connector-rules.utils.ts",
+        "apps/web/src/features/connectors/",
+        "apps/web/src/lib/i18n/en/connectors.ts",
+        "apps/api/test/connectors/credential-probe.spec.ts",
+        "apps/api/test/connectors/agent-mcp-check.spec.ts",
+        "apps/api/test/connectors/mcp-verdicts.spec.ts",
+        "apps/api/test/connectors/run-connector-parts.spec.ts",
+        "apps/api/test/connectors/tool-listing.spec.ts",
+        "apps/api/test/connectors/connector-names.spec.ts",
+        "apps/api/test/integration/credentials.spec.ts",
+        "apps/api/test/integration/tracker-connectors.spec.ts",
+        "apps/api/test/integration/run-credentials.spec.ts",
+        "apps/api/test/connectors/connector-rules.spec.ts",
+        "apps/api/src/connectors/integrations/",
+        "apps/api/test/connectors/integrations.spec.ts",
+        "apps/api/src/connectors/connector-plugin.interface.ts",
+        "apps/api/test/connectors/catalogue-fixtures.ts",
+        "apps/api/test/connectors/connector-plugins.spec.ts",
+        "e2e/tests/connectors.spec.ts",
+        "e2e/tests/support/connectors.ts"
+      ]
+    },
+    {
+      "id": "workspace",
+      "title": "Workspace",
+      "kind": "feature",
+      "owns": "the Projects page and the API behind it: each member's projects (D48: the repositories of their folder, or imported from their code host, one per repository), their scanning and git remote, the repository rule of a ticket, where a run works on them (the checkout), their enabled flag, the member's triage schedule as a project shows and sets it, their connectors by role, and the member's settings (`members_settings`).",
+      "path": "documents/workspace.md",
+      "code": [
+        "apps/api/src/projects/",
+        "apps/runner/src/protocol/projects/",
+        "apps/runner/src/projects/",
+        "apps/api/src/settings/settings.controller.ts",
+        "apps/api/src/settings/settings.module.ts",
+        "apps/api/src/settings/settings.service.ts",
+        "apps/api/src/settings/prisma/prisma-member-setting.repository.ts",
+        "apps/api/src/settings/member-setting.repository.ts",
+        "apps/api/src/settings/setting.mapper.ts",
+        "apps/api/src/settings/prisma/prisma-setting.types.ts",
+        "apps/runner/src/protocol/settings/settings.validators.ts",
+        "apps/api/src/settings/settings.validators.ts",
+        "apps/runner/src/protocol/settings/settings.types.ts",
+        "apps/api/src/settings/settings.types.ts",
+        "apps/api/src/settings/settings.interface.ts",
+        "apps/runner/src/protocol/settings/settings.constants.ts",
+        "apps/api/src/settings/settings.constants.ts",
+        "apps/api/test/projects/",
+        "apps/runner/test/projects/",
+        "apps/web/src/features/workspace/",
+        "apps/web/src/lib/i18n/en/workspace.ts",
+        "apps/api/test/integration/project-connectors.spec.ts",
+        "apps/api/test/integration/retired-connectors.spec.ts",
+        "apps/api/test/integration/project-scan.spec.ts",
+        "apps/api/src/settings/settings.errors.ts",
+        "apps/api/src/settings/utils/workspace-rules.utils.ts",
+        "apps/api/test/integration/project-import.spec.ts",
+        "apps/runner/test/protocol/",
+        "e2e/tests/projects.spec.ts",
+        "e2e/tests/support/projects.ts"
+      ]
+    },
+    {
+      "id": "delivery",
+      "title": "Delivery",
+      "kind": "feature",
+      "owns": "the Delivery ticket and human action rows (their statuses, claims, corrections by the human, their move with a Reassign, and what a resolver's session that stopped or failed asks its member, D159) and the Work page that shows them.",
+      "path": "documents/delivery.md",
+      "code": [
+        "apps/api/src/work/tickets/",
+        "apps/api/src/work/human-actions/",
+        "apps/api/test/work/resolver-tickets.spec.ts",
+        "apps/api/test/work/ticket-branch.spec.ts",
+        "apps/web/src/lib/external-links.test.ts",
+        "apps/api/src/work/work.controller.ts",
+        "apps/api/src/work/work.module.ts",
+        "apps/runner/src/protocol/work/work.validators.ts",
+        "apps/api/src/work/work.validators.ts",
+        "apps/api/src/work/work.types.ts",
+        "apps/api/src/work/work.interface.ts",
+        "apps/runner/src/protocol/work/work.constants.ts",
+        "apps/api/src/work/work.constants.ts",
+        "apps/api/src/work/work.errors.ts",
+        "apps/web/src/features/delivery/",
+        "apps/web/src/lib/i18n/en/delivery.ts",
+        "apps/api/test/work/ticket-events.spec.ts",
+        "apps/api/test/work/closure.spec.ts",
+        "apps/api/test/integration/ticket-waiting.spec.ts",
+        "apps/api/test/work/planned-ticket.spec.ts",
+        "apps/api/test/integration/ticket-summary.spec.ts",
+        "apps/api/src/work/stops/",
+        "apps/api/test/integration/session-stops.spec.ts",
+        "apps/api/test/work/stops-tables.spec.ts",
+        "e2e/tests/session-stops.spec.ts",
+        "e2e/tests/support/session-stops.ts",
+        "apps/api/src/work/work-internal.interface.ts"
+      ]
+    },
+    {
+      "id": "pull-request-follow-up",
+      "title": "Pull request follow-up",
+      "kind": "feature",
+      "owns": "how the service follows a ticket after the resolver pushed it or asked a question: the pull request sync and the head commit of each pull request, the build sync and the CI builds of that commit, the review listener, the answer listener, the follow-up sessions that they, **Resume** and the answers to a stopped session's questions start, and the listener that makes a failed resolver session ask its member (D159).",
+      "path": "documents/pull-request-follow-up.md",
+      "code": [
+        "apps/api/src/work/pull-request-sync/",
+        "apps/api/src/work/builds/",
+        "apps/api/src/work/tickets/followed-ticket.repository.ts",
+        "apps/api/src/work/tickets/prisma/prisma-followed-ticket.repository.ts",
+        "apps/api/src/work/tickets/prisma/prisma-ticket.queries.ts",
+        "apps/api/test/work/build-state.spec.ts",
+        "apps/api/test/work/build-sync-failure.spec.ts",
+        "apps/api/test/work/resumable.spec.ts",
+        "apps/api/test/work/ticket-branch-schema.spec.ts",
+        "apps/api/test/work/code-host-failure.spec.ts",
+        "apps/api/test/work/pull-request-sync.spec.ts",
+        "apps/api/src/follow-up/",
+        "apps/api/test/follow-up/",
+        "apps/api/test/integration/follow-ups.spec.ts",
+        "apps/api/test/connectors/code-host-stand-in.ts"
+      ]
+    },
+    {
+      "id": "plans",
+      "title": "Plans",
+      "kind": "feature",
+      "owns": "the Plan aggregate on both apps: plans and their repositories, the conversation with the planner and its questions, the plan's optional epic and the open epics it is chosen from, the drafts (ticket drafts with their blocking chain, ADR drafts, domain terms), what can be edited when, and the repository whose Documentation a plan publishes its ADRs and terms on.",
+      "path": "documents/plans.md",
+      "code": [
+        "apps/api/src/plans/plans.controller.ts",
+        "apps/api/src/plans/plans.module.ts",
+        "apps/api/src/plans/plans.service.ts",
+        "apps/api/src/plans/plan.repository.ts",
+        "apps/api/src/plans/plan.mapper.ts",
+        "apps/api/src/plans/plans.validators.ts",
+        "apps/api/src/plans/plans.types.ts",
+        "apps/api/src/plans/plans.interface.ts",
+        "apps/api/src/plans/plans.constants.ts",
+        "apps/api/src/plans/plans.errors.ts",
+        "apps/api/src/plans/plan-run-listener.service.ts",
+        "apps/api/test/plans/plan-drafts.spec.ts",
+        "apps/web/src/features/plans/",
+        "apps/web/src/lib/i18n/en/plans.ts",
+        "apps/web/src/lib/i18n/en/plans/",
+        "apps/api/src/plans/utils/imported-ticket.utils.ts",
+        "apps/api/test/plans/imported-ticket.spec.ts",
+        "apps/api/test/plans/ticket-order.spec.ts",
+        "apps/api/src/plans/utils/plan-rules.utils.ts",
+        "apps/api/test/plans/plan-rules.spec.ts",
+        "apps/api/test/plans/plan-repositories.spec.ts",
+        "apps/api/test/plans/plan-fixtures.ts",
+        "apps/api/test/integration/plan-documentation.spec.ts",
+        "apps/api/test/plans/documentation.spec.ts",
+        "apps/api/src/plans/utils/plan-questions.utils.ts",
+        "apps/api/test/plans/plan-questions.spec.ts",
+        "apps/api/test/integration/plan-questions.spec.ts",
+        "apps/api/src/plans/plan-epics.service.ts",
+        "apps/api/src/plans/utils/plan-epics.utils.ts",
+        "apps/api/test/plans/plan-epics.spec.ts",
+        "apps/api/src/plans/utils/plan-repositories.utils.ts",
+        "apps/api/test/integration/plan-repositories.spec.ts",
+        "apps/api/src/plans/drafts/",
+        "apps/api/src/plans/prisma/",
+        "apps/api/src/plans/plan-conversation.service.ts",
+        "apps/api/src/plans/plan-conversation.repository.ts",
+        "apps/api/src/plans/plan-queries.service.ts",
+        "apps/api/test/integration/planning-over.ts",
+        "apps/api/src/plans/plans-internal.interface.ts"
+      ]
+    },
+    {
+      "id": "plan-publishing-and-implementation",
+      "title": "Plan publishing and implementation",
+      "kind": "feature",
+      "owns": "what happens to a plan after the human decides: the publisher session that writes the drafts to Jira and Confluence item by item, re-publishing the changed tickets, the plan status it leaves, and implementation — how published tickets become resolver sessions once their blockers are merged, and the implementation state of each planned ticket.",
+      "path": "documents/plan-publishing-and-implementation.md",
+      "code": [
+        "apps/api/test/plans/implementation-state.spec.ts",
+        "apps/api/test/plans/ticket-summary.spec.ts",
+        "apps/web/src/features/plans/publishing.ts",
+        "apps/web/src/features/plans/publishing.test.ts",
+        "apps/web/src/features/plans/implementation.ts",
+        "apps/web/src/features/plans/implementation.test.ts",
+        "apps/web/src/features/plans/components/PublishButton.tsx",
+        "e2e/tests/plans-publish.spec.ts",
+        "apps/web/src/features/plans/components/PublishError.tsx",
+        "apps/web/src/features/plans/components/ImplementButton.tsx",
+        "apps/web/src/features/plans/components/ImplementationBadge.tsx",
+        "apps/web/src/features/plans/components/StartTicketButton.tsx",
+        "apps/web/src/features/plans/components/TicketPublication.tsx",
+        "apps/web/src/features/plans/PlanPage.tsx",
+        "apps/api/test/plans/plan-run-listener.spec.ts",
+        "apps/api/test/integration/plan-publishing.spec.ts",
+        "apps/api/test/plans/publishing.spec.ts",
+        "apps/api/src/plans/publishing/",
+        "apps/api/src/plans/implementation/"
+      ]
+    },
+    {
+      "id": "builder",
+      "title": "Builder",
+      "kind": "feature",
+      "owns": "the Builder on both apps: the list of the tickets of the member's projects and the repository rule, the Builder tickets and their Steps, the fixed flow from plan to merge, the listener that moves the Steps from the domain events, Start and its checks, QA Done, Cancel until the merge, and the Builder page with the page of each Builder ticket.",
+      "path": "documents/builder.md",
+      "code": [
+        "apps/api/src/builder/",
+        "apps/api/test/builder/",
+        "apps/web/src/features/builder/",
+        "apps/web/src/lib/i18n/en/builder.ts",
+        "apps/api/test/integration/builder-start.spec.ts"
+      ]
+    },
+    {
+      "id": "reassign",
+      "title": "Reassign",
+      "kind": "feature",
+      "owns": "Reassign (D59): a plan moving to another member with everything open of it — its Builder tickets not yet merged or cancelled with their resolvers' tickets, its open human actions, its queued sessions — in one transaction onto the new owner's projects; who may ask it and who may take it; its two routes; and its dialog, opened from the plan's header, the Builder ticket's header and the Builder's row menu.",
+      "path": "documents/reassign.md",
+      "code": [
+        "apps/api/src/reassign/",
+        "apps/api/test/reassign/",
+        "apps/api/test/integration/reassign.spec.ts",
+        "apps/web/src/features/plans/reassign.ts",
+        "apps/web/src/features/plans/reassign.test.ts",
+        "apps/web/src/features/plans/components/ReassignDialog.tsx",
+        "apps/web/src/features/plans/components/ReassignForm.tsx",
+        "apps/web/src/features/plans/components/AssigneeList.tsx",
+        "apps/web/src/features/builder/components/TicketMenu.tsx",
+        "apps/web/src/features/plans/components/PlanMenu.tsx"
+      ]
+    },
+    {
+      "id": "workflow-mcp",
+      "title": "Workflow MCP server",
+      "kind": "feature",
+      "owns": "the workflow MCP server at `/mcp`: its transport, the run token check, and every tool each actor role may call, with its arguments, answers and refusals.",
+      "path": "documents/workflow-mcp.md",
+      "code": [
+        "apps/api/src/mcp/",
+        "apps/runner/src/common/utils/tool-result.utils.ts",
+        "apps/api/test/mcp/tool-result.spec.ts",
+        "apps/api/test/mcp/tool-shapes.spec.ts",
+        "apps/api/test/mcp/workflow-tools.spec.ts",
+        "apps/runner/test/common/tool-result.spec.ts"
+      ]
+    },
+    {
+      "id": "api-architecture",
+      "title": "API architecture",
+      "kind": "cross-cutting",
+      "owns": "the module graph of `apps/api`: which Nest modules exist, the bounded context each one serves, what each imports and which tables it writes, `AppModule` and `CommonModule`, and every place where the code's dependency direction departs from the context map of `CONTEXT.md`.",
+      "path": "documents/api-architecture.md",
+      "code": [
+        "apps/api/src/app.module.ts",
+        "apps/api/src/common/common.module.ts",
+        "apps/api/src/common/utils/date-format.utils.ts",
+        "apps/api/src/common/utils/ttl-cache.utils.ts",
+        "apps/api/test/common/date-format.spec.ts",
+        "apps/api/test/common/ttl-cache.spec.ts",
+        "apps/api/src/common/domain-error.ts",
+        "apps/api/src/common/domain-error.ts",
+        "apps/api/src/common/assert.ts",
+        "apps/api/src/common/assert.ts",
+        "apps/api/src/common/common.types.ts",
+        "apps/api/src/common/common.types.ts",
+        "apps/api/src/common/common.validators.ts",
+        "apps/api/src/common/common.interface.ts",
+        "apps/api/src/common/common.interface.ts",
+        "apps/runner/src/common/common.interface.ts",
+        "apps/api/src/common/common.constants.ts",
+        "apps/api/src/common/common.constants.ts",
+        "apps/api/src/common/platform.constants.ts",
+        "apps/runner/src/common/common.constants.ts",
+        "apps/api/src/common/utils/error.utils.ts",
+        "apps/runner/src/common/utils/text.utils.ts",
+        "apps/api/src/common/utils/optional.utils.ts",
+        "apps/api/test/common/optional.spec.ts",
+        "apps/api/src/common/concurrency-gate.ts",
+        "apps/api/test/common/concurrency-gate.spec.ts",
+        "apps/api/src/common/common-internal.interface.ts"
+      ]
+    },
+    {
+      "id": "http-edge",
+      "title": "HTTP edge",
+      "kind": "cross-cutting",
+      "owns": "how a request reaches the API and how it is answered: `main.ts` and `setUpEdge` (`edge.ts`: host, port, the proxy it trusts, the `/api` prefix with `/mcp` outside it, the shutdown hooks; no dashboard, D106), the rate limits (`rate-limit/`, D97), `ZodValidationPipe`, the exception filter and the `{ code, message }` bodies on the wire, the cursor pages of `PaginationUtils`, `GET /api/health` (`health/`, D125), and the `426 UPDATE_REQUIRED` of a Tillerly Desktop under the minimum (`desktop-versions/`, D173).",
+      "path": "documents/http-edge.md",
+      "code": [
+        "apps/api/src/main.ts",
+        "apps/api/src/common/pipes/zod-validation.pipe.ts",
+        "apps/api/src/common/filters/domain-exception.filter.ts",
+        "apps/api/src/common/common.errors.ts",
+        "apps/api/src/common/utils/pagination.utils.ts",
+        "apps/api/test/common/pagination.spec.ts",
+        "apps/api/test/common/domain-exception.filter.spec.ts",
+        "apps/api/src/common/edge.ts",
+        "apps/api/src/rate-limit/",
+        "apps/api/test/rate-limit/",
+        "apps/api/src/health/",
+        "apps/api/src/desktop-versions/",
+        "apps/api/test/desktop-versions/"
+      ]
+    },
+    {
+      "id": "persistence",
+      "title": "Persistence",
+      "kind": "infrastructure",
+      "owns": "the PostgreSQL database and the way the code reaches it: `schema.prisma` (every table, its keys, indexes and `onDelete`), the migration and its hand-written rules, `compose.yaml` (the development database), `prisma.config.ts`, `PrismaService` (the `pg` pool), `PrismaTransactions` (`Serializable`, the retry, the parts of a transaction), the reader of Prisma's errors (`PrismaErrorsUtils`), and the JSON readers `JsonUtils.parseValue` (a `jsonb` column) and `parseText` (a text that must parse).",
+      "path": "documents/persistence.md",
+      "code": [
+        "apps/api/prisma/",
+        "apps/api/prisma.config.ts",
+        "apps/api/src/prisma/",
+        "compose.yaml",
+        "scripts/database.mjs",
+        "scripts/api-env.mjs",
+        "scripts/api-env.d.mts",
+        "apps/api/test/tooling/api-env.spec.ts",
+        "scripts/disk-space.mjs",
+        "scripts/disk-space.d.mts",
+        "apps/api/test/tooling/disk-space.spec.ts",
+        "apps/api/test/common/json.spec.ts",
+        "apps/api/test/prisma/",
+        "apps/api/test/integration/connection.spec.ts",
+        "apps/api/test/integration/constraints.spec.ts",
+        "apps/api/test/integration/lists.spec.ts",
+        "apps/api/src/common/utils/json.utils.ts",
+        "apps/api/test/capacity/"
+      ]
+    },
+    {
+      "id": "configuration-and-bootstrap",
+      "title": "Configuration and bootstrap",
+      "kind": "infrastructure",
+      "owns": "how the API and the Runner are configured — the API's `AppConfig` (`APP_CONFIG`), the Runner's `RunnerConfig` (`RUNNER_CONFIG`), the data directory and port both resolve the same way (`resolveDataDir`, `resolvePort`, each package's own copy), the API's environment file (`apps/api/.env`) and the twelve environment variables, the data directory and its layout — and what `BootstrapService` creates or updates at every start, with every default that is stated in more than one place.",
+      "path": "documents/configuration-and-bootstrap.md",
+      "code": [
+        "apps/api/src/config/",
+        "apps/runner/src/config/environment.ts",
+        "apps/runner/src/config/",
+        "apps/api/src/bootstrap/",
+        "apps/api/test/config/",
+        "apps/api/.env.example",
+        "apps/runner/src/config/config.constants.ts",
+        "apps/api/src/config/local.constants.ts",
+        "apps/runner/test/config/runner-config.spec.ts",
+        "apps/runner/test/config/runner-version.spec.ts",
+        "apps/runner/test/config/runner-edition.spec.ts"
+      ]
+    },
+    {
+      "id": "security",
+      "title": "Security",
+      "kind": "cross-cutting",
+      "owns": "the security posture of the local service as it is today — who can reach it (the `127.0.0.1` binding, the proxy in front of it online (D93), the local access policy: `Host`, fetch metadata, `Origin`, a Runner's Bearer, JSON bodies only, and the rate limits by address, D97), how the secrets it checks are kept (HMAC-SHA256 with `TILLERLY_TOKEN_KEY`, D95), how credentials are encrypted at rest (`SecretBoxUtils`, `CryptoService`, `secret.key`) and where they are read and decrypted, what reaches child processes and agents (their environment, the run's files, the run token), what is logged — and, under \"Against the standards\", the security backlog.",
+      "path": "documents/security.md",
+      "code": [
+        "apps/api/src/common/crypto.service.ts",
+        "apps/api/src/common/local-access.middleware.ts",
+        "apps/api/src/common/local-access.ts",
+        "apps/runner/src/common/utils/process.utils.ts",
+        "apps/api/src/common/utils/secret-box.utils.ts",
+        "apps/api/test/common/local-access.middleware.spec.ts",
+        "apps/api/test/common/local-access.spec.ts",
+        "apps/api/test/common/secret-box.spec.ts",
+        "apps/api/test/common/crypto.service.spec.ts",
+        "apps/api/src/common/utils/bearer.utils.ts",
+        "apps/api/src/common/utils/secret-token.utils.ts",
+        "apps/api/test/common/bearer.spec.ts",
+        "apps/api/test/common/secret-token.spec.ts",
+        "apps/api/src/common/utils/identity-request.utils.ts",
+        "apps/runner/src/protocol/desktop/desktop.constants.ts",
+        "apps/runner/src/protocol/desktop/desktop.validators.ts",
+        "apps/runner/src/protocol/desktop/desktop.types.ts"
+      ]
+    },
+    {
+      "id": "runner",
+      "title": "Runner",
+      "kind": "cross-cutting",
+      "owns": "the members' Runners and their link to the API: the Runner process that runs a member's sessions on their machine (`apps/runner`) with its pairing and credentials, its connection (the stream of events, the hello, the reports and their outbox, the reconnection, its revocation), the protocol under `/api/runner` (endpoints, SSE events, bodies — their schemas in the Runner's protocol, `apps/runner/src/protocol/`, which the API imports —, the pairing, the token guard), the Runners' rows (the API's `src/runners/`: the pairings Runners ask for, tokens, revocation, presence, why a member's sessions wait), Settings › Runner, the worktrees of each member's Runner (`src/worktrees/` of the API and of the Runner: listed by the Runner, kept in memory, deleted by their owner), and the API's side of the link, `RemoteRunner`, bound to the Runner port: one stream per member, jobs pushed to their owner's Runner, outcomes followed, runs followed again after a restart of the API.",
+      "path": "documents/runner.md",
+      "code": [
+        "apps/runner/src/runner/",
+        "apps/runner/src/control-plane/",
+        "apps/runner/src/connection/",
+        "apps/runner/src/sessions/",
+        "apps/runner/src/ticket-tools/",
+        "apps/runner/src/common/runner-common.module.ts",
+        "apps/runner/src/common/utils/coalesce.utils.ts",
+        "apps/api/src/runs/remote-runner/",
+        "apps/runner/src/protocol/runs/remote-runner/",
+        "apps/api/src/runs/remote-runner/utils/hello-runs.utils.ts",
+        "apps/runner/scripts/wait-for-api.mjs",
+        "apps/runner/test/control-plane/",
+        "apps/runner/test/connection/",
+        "apps/runner/test/sessions/",
+        "apps/runner/test/ticket-tools/",
+        "apps/runner/test/common/coalesce.spec.ts",
+        "apps/api/test/runs/remote-runner.spec.ts",
+        "apps/api/test/runs/hello-runs.spec.ts",
+        "apps/api/test/integration/runner-link.spec.ts",
+        "apps/api/test/integration/runner-restart.spec.ts",
+        "apps/runner/src/common/json-file.service.ts",
+        "apps/runner/src/common/utils/pause.utils.ts",
+        "apps/runner/src/common/utils/environment.utils.ts",
+        "apps/runner/test/common/environment.spec.ts",
+        "apps/api/test/runs/remote-runner-timings.spec.ts",
+        "apps/api/src/runners/",
+        "apps/runner/src/protocol/runners/",
+        "apps/api/test/runners/",
+        "apps/api/test/integration/runner-pairing.spec.ts",
+        "apps/api/test/integration/runner-replace-wait.spec.ts",
+        "apps/web/src/features/runner/",
+        "apps/web/src/lib/i18n/en/runner.ts",
+        "apps/web/src/mocks/fixtures/runner.ts",
+        "apps/api/src/worktrees/",
+        "apps/runner/src/protocol/worktrees/",
+        "apps/runner/src/worktrees/",
+        "apps/api/test/worktrees/",
+        "apps/runner/test/worktrees/",
+        "apps/runner/test/runner/",
+        "apps/api/test/runs/remote-runner-fixtures.ts",
+        "apps/runner/src/protocol/common/",
+        "apps/runner/src/common/assert.ts",
+        "apps/runner/src/common/common.types.ts",
+        "apps/runner/src/common/domain-error.ts",
+        "apps/runner/src/common/registry.ts",
+        "apps/runner/src/common/utils/bearer.utils.ts",
+        "apps/runner/src/common/utils/error.utils.ts",
+        "apps/runner/src/common/utils/json.utils.ts",
+        "apps/runner/src/common/utils/money.utils.ts",
+        "apps/runner/src/common/utils/optional.utils.ts",
+        "apps/runner/src/common/utils/ttl-cache.utils.ts",
+        "apps/runner/src/common/utils/text.utils.ts",
+        "apps/runner/test/common/bearer.spec.ts",
+        "apps/runner/test/common/json.spec.ts",
+        "apps/runner/test/common/money.spec.ts",
+        "apps/runner/test/common/optional.spec.ts",
+        "apps/runner/test/common/text.spec.ts",
+        "apps/runner/test/common/pause.spec.ts",
+        "apps/runner/test/common/pause-fixtures.ts",
+        "apps/runner/test/common/ttl-cache.spec.ts",
+        "apps/runner/src/service/",
+        "apps/runner/test/service/",
+        "apps/runner/src/control/",
+        "apps/runner/test/control/",
+        "apps/runner/src/common/runner-exit.service.ts",
+        "apps/api/test/compatibility/published-runners.spec.ts",
+        "apps/api/test/compatibility/published-runners.ts",
+        "e2e/tests/runner.spec.ts",
+        "apps/runner/src/common/common.errors.ts",
+        "apps/runner/src/common/utils/path-containment.utils.ts",
+        "apps/runner/test/common/path-containment.spec.ts",
+        "apps/runner/src/common/utils/private-folder.utils.ts",
+        "apps/runner/test/common/private-folder.spec.ts",
+        "apps/runner/src/common/common.validators.ts",
+        "apps/runner/src/common/utils/file-failure.utils.ts",
+        "apps/runner/test/common/file-failure.spec.ts",
+        "apps/runner/src/machine-settings/",
+        "apps/runner/src/code-hosts/",
+        "apps/runner/test/machine-settings/",
+        "apps/api/test/runs/runner-ask-events.spec.ts",
+        "apps/runner/src/protocol/tenants/tenants.constants.ts",
+        "apps/runner/src/protocol/tenants/tenants.types.ts",
+        "apps/runner/src/protocol/tenants/tenants.validators.ts"
+      ]
+    },
+    {
+      "id": "tenancy",
+      "title": "Tenancy",
+      "kind": "cross-cutting",
+      "owns": "who is asking: the tenants every row belongs to — a person's own or an organization (D174) —, the organizations, their members and teams with their routes, the invitations into an organization and its teams with their API, the platform API a super admin calls with the platform's token from the server or signed in from the control panel (D114, D116) and the super admins it makes, the identity port and its adapter, the sign-in with an email and a password (the passwords, the sign-ins, their cookie, their life by the kind of user, the count of wrong passwords, D115), joining from an invitation's link, the password links and a change of password, the member guard every dashboard route passes with its access levels, GET /api/me, a member's deactivation, a user's entitlements and the guard of the phase 2's routes (D185), the sign-in with no password of a person's machine (POST /api/sign-ins/local), and the development seed, and the organization's settings — its log retention, read by every member and changed by an organization admin (D119).",
+      "path": "documents/tenancy.md",
+      "code": [
+        "apps/api/src/tenancy/",
+        "apps/api/src/tenants/",
+        "apps/api/src/organizations/",
+        "apps/api/src/users/",
+        "apps/api/src/members/",
+        "apps/api/src/teams/",
+        "apps/api/test/tenancy/",
+        "apps/api/test/tenants/",
+        "apps/api/test/members/",
+        "apps/api/test/integration/tenancy.spec.ts",
+        "apps/api/test/integration/tenant-reads.spec.ts",
+        "apps/api/test/isolation/",
+        "apps/api/src/invitations/",
+        "apps/api/test/invitations/",
+        "apps/api/test/integration/invitations.spec.ts",
+        "apps/api/src/platform/",
+        "apps/api/test/platform/",
+        "apps/api/test/integration/platform.spec.ts",
+        "apps/api/test/organizations/",
+        "apps/api/test/integration/member-settings.spec.ts",
+        "apps/api/test/integration/teams.spec.ts",
+        "apps/api/src/deactivation/",
+        "apps/api/test/deactivation/",
+        "apps/api/test/integration/deactivation.spec.ts",
+        "apps/api/src/member-activity/",
+        "apps/api/test/member-activity/",
+        "apps/api/test/integration/member-activity.spec.ts",
+        "apps/api/src/tenancy/utils/ownership.utils.ts",
+        "apps/api/test/tenancy/ownership.spec.ts",
+        "apps/api/src/sign-ins/",
+        "apps/api/test/sign-ins/",
+        "apps/api/test/users/",
+        "apps/api/test/integration/sign-ins.spec.ts",
+        "apps/api/test/integration/sign-ins-http.spec.ts",
+        "apps/api/src/password-links/",
+        "apps/api/test/integration/passwords.spec.ts",
+        "apps/api/test/integration/control-panel.spec.ts",
+        "apps/api/src/tenant-settings/",
+        "apps/api/test/tenant-settings/",
+        "apps/api/test/integration/tenant-settings.spec.ts",
+        "apps/api/src/entitlements/",
+        "apps/api/test/entitlements/",
+        "apps/api/test/integration/local-sign-ins.spec.ts",
+        "apps/api/test/integration/online-routes.spec.ts"
+      ]
+    },
+    {
+      "id": "background-work",
+      "title": "Background work",
+      "kind": "cross-cutting",
+      "owns": "the inventory of what the service does on its own: the eight `@Interval` loops of the API and the two of the Runner, the queue's dispatcher and the reconciliation at start — for each one its owner, cadence, what one tick does, overlap protection, idempotency, restart behaviour and failure handling.",
+      "path": "documents/background-work.md",
+      "code": [
+        "apps/api/src/runs/queue/scheduler.service.ts",
+        "apps/api/src/work/pull-request-sync/pull-request-sync.service.ts",
+        "apps/api/src/follow-up/review-listener.service.ts",
+        "apps/api/src/follow-up/answer-listener.service.ts",
+        "apps/api/src/plans/implementation/plan-implementation.service.ts",
+        "apps/runner/src/connection/runner-reports.service.ts",
+        "apps/api/src/domain-events/domain-events.service.ts",
+        "apps/api/src/work/builds/build-sync.service.ts",
+        "apps/api/src/common/periodic-job.ts",
+        "apps/api/test/common/periodic-job.spec.ts",
+        "apps/api/src/runs/retention/run-log-retention.service.ts"
+      ]
+    },
+    {
+      "id": "domain-events",
+      "title": "Domain events",
+      "kind": "cross-cutting",
+      "owns": "the outbox: the `domain_events` table, the catalog of domain events and their payloads, how a producer appends an event in the transaction of its fact (`PrismaDomainEventWriter`), and how `DomainEventsService` delivers the events to their listeners — after a commit, at start and every minute — until each is handled.",
+      "path": "documents/domain-events.md",
+      "code": [
+        "apps/api/src/domain-events/",
+        "apps/api/test/domain-events/domain-events.spec.ts"
+      ]
+    },
+    {
+      "id": "costs",
+      "title": "Costs",
+      "kind": "cross-cutting",
+      "owns": "what a session costs: where the amount comes from — the harness's estimate, in dollars (D112) —, how a run stores its cost, and every place costs are summed and shown.",
+      "path": "documents/costs.md",
+      "code": [
+        "apps/api/src/common/utils/money.utils.ts",
+        "apps/api/src/runs/utils/run-outcome.utils.ts",
+        "apps/api/test/common/money.spec.ts",
+        "apps/api/test/integration/run-costs.spec.ts"
+      ]
+    },
+    {
+      "id": "providers",
+      "title": "Providers",
+      "kind": "infrastructure",
+      "owns": "the hexagon's shell (D130): every vendor's adapters in `apps/api/src/providers/<vendor>/`, one plug-in per provider listed by `providers/providers.ts` — Atlassian's `JiraClient` behind the `TicketTracker` port, `BitbucketClient` behind the `CodeHost` port and its MCP server, GitHub's `GitHubClient` behind the `CodeHost` port too, GitLab's `GitLabClient` behind it too (D162), Buildkite's `BuildkiteClient` behind the `CiProvider` port and its MCP server, Datadog's and Slack's MCP servers —; the ports and their families (`connectors/code-hosts/`, `trackers/`, `ci/`); what the domain offers the providers (`connectors/vendors/`: `VendorConnections`, the member's connection and its headers, and `VendorHttpUtils`); which connector's credential a request of a tracker's site uses, the auth headers of every stored credential, how payloads and refusals are read, and the read-only rule the clients keep.",
+      "path": "documents/providers.md",
+      "code": [
+        "apps/api/src/providers/",
+        "apps/api/src/connectors/vendors/",
+        "apps/api/src/common/utils/repository-url.utils.ts",
+        "apps/api/src/common/utils/site-url.utils.ts",
+        "apps/api/src/connectors/code-hosts/",
+        "apps/api/src/connectors/trackers/",
+        "apps/api/src/connectors/ci/",
+        "apps/api/test/connectors/vendor-http.spec.ts",
+        "apps/api/src/connectors/utils/auth-headers.utils.ts",
+        "apps/api/test/connectors/auth-headers.spec.ts",
+        "apps/api/test/connectors/bitbucket-refusal.spec.ts",
+        "apps/api/test/connectors/jira-sprints.spec.ts",
+        "apps/api/test/connectors/tracker-sites.spec.ts",
+        "apps/api/test/connectors/jira-jql.spec.ts",
+        "apps/api/test/connectors/ticket-trackers.spec.ts",
+        "apps/api/test/connectors/buildkite.spec.ts",
+        "apps/api/test/connectors/repository-url.spec.ts",
+        "apps/api/test/connectors/adf.spec.ts",
+        "apps/api/test/connectors/code-hosts.spec.ts",
+        "apps/api/test/connectors/jira-fields.spec.ts",
+        "apps/api/test/connectors/jira-site.spec.ts",
+        "apps/api/test/connectors/bitbucket-repositories.spec.ts",
+        "apps/api/test/connectors/vendor-connections.spec.ts",
+        "apps/api/test/connectors/bitbucket-cursor.spec.ts",
+        "apps/api/test/connectors/ci-providers.spec.ts",
+        "apps/api/test/connectors/ci-log-readers.spec.ts",
+        "apps/api/test/connectors/github-code-host.spec.ts",
+        "apps/api/test/connectors/github-issues.spec.ts",
+        "apps/api/test/connectors/github-actions.spec.ts",
+        "apps/api/test/connectors/gitlab-code-host.spec.ts",
+        "apps/api/test/connectors/gitlab-issues.spec.ts",
+        "apps/api/test/connectors/gitlab-pipelines.spec.ts",
+        "apps/api/test/connectors/gitlab-review.spec.ts"
+      ]
+    },
+    {
+      "id": "web-architecture",
+      "title": "Web architecture",
+      "kind": "cross-cutting",
+      "owns": "the folder shape of `apps/web` (`app/`, `features/<feature>/`, `ui/`, `lib/`), the import direction between them and the barrels that carry it, the `@/`, `@tillerly/contracts/*` and `@tillerly/runner/protocol/*` aliases, and its compiler and generator settings (`tsconfig.json`, `components.json`).",
+      "path": "documents/web-architecture.md",
+      "code": [
+        "apps/web/tsconfig.json",
+        "apps/web/components.json",
+        "apps/web/src/features/*/index.ts",
+        "apps/web/src/features/*/paths.ts"
+      ]
+    },
+    {
+      "id": "api-boundary",
+      "title": "API boundary",
+      "kind": "cross-cutting",
+      "owns": "the one HTTP client of the dashboard (`lib/http/client.ts`: `fetch`, `ApiError`, `searchParams`), the features' `api.ts` (one function per endpoint, typed by the API's contract files), how a refusal becomes a sentence on screen, and the form helpers that validate a body with the contract's own schema before it is sent.",
+      "path": "documents/api-boundary.md",
+      "code": [
+        "apps/web/src/lib/http/",
+        "apps/web/src/lib/form/",
+        "apps/web/src/features/*/api.ts",
+        "apps/web/src/lib/i18n/en/errors.ts",
+        "apps/web/src/lib/http/error-sentence.ts",
+        "apps/web/src/lib/clipboard/",
+        "apps/web/src/lib/http/error-sentence.test.ts",
+        "apps/api/src/answers.constants.ts"
+      ]
+    },
+    {
+      "id": "server-state",
+      "title": "Server state",
+      "kind": "cross-cutting",
+      "owns": "how the dashboard holds server data: the QueryClient and its policy (`app/query-client.ts`), the named polling cadences, the paged lists, the writes and what each refreshes (`lib/query/`), and the convention of a key object and a queries module per feature.",
+      "path": "documents/server-state.md",
+      "code": [
+        "apps/web/src/lib/query/",
+        "apps/web/src/app/query-client.ts",
+        "apps/web/src/features/*/keys.ts",
+        "apps/web/src/features/*/queries.ts"
+      ]
+    },
+    {
+      "id": "design-system",
+      "title": "Design system",
+      "kind": "cross-cutting",
+      "owns": "the look, the words and the shared building blocks of the dashboard and the control panel: `@tillerly/ui` (`packages/ui`, D178) — the theme (`global.css`), the vendored shadcn/ui primitives (`atoms/`), the domain-free molecules, organisms and page templates, the badge tones, the package's own words and how a failure reads (`ErrorSentenceContext`), the prompt editor's engine, the formatters and the layout's storage —, and the dashboard's i18next with its typed English bundles, and its link and kind-view helpers.",
+      "path": "documents/design-system.md",
+      "code": [
+        "packages/ui/src/",
+        "packages/ui/package.json",
+        "packages/ui/tsconfig.json",
+        "packages/ui/vitest.config.ts",
+        "packages/ui/components.json",
+        "apps/web/src/lib/layout/",
+        "apps/web/src/lib/external-links.ts",
+        "apps/web/src/lib/kind-views.ts",
+        "apps/web/src/lib/kind-views.test.ts",
+        "apps/web/src/app/badge-tones.test.ts",
+        "apps/web/src/lib/i18n/i18n.ts",
+        "apps/web/src/lib/i18n/resources.ts",
+        "apps/web/src/lib/i18n/resources.test.ts",
+        "apps/web/src/lib/i18n/i18next.d.ts",
+        "apps/web/src/lib/i18n/en/common.ts",
+        "apps/web/src/lib/i18n/keys.ts",
+        "apps/web/src/lib/i18n/field-issues.test.ts",
+        "apps/web/src/lib/http-url.ts",
+        "apps/web/src/lib/http-url.test.ts",
+        "apps/web/src/lib/optional.ts",
+        "apps/web/src/lib/optional.test.ts",
+        "apps/web/components.json"
+      ]
+    },
+    {
+      "id": "app-shell",
+      "title": "App shell",
+      "kind": "cross-cutting",
+      "owns": "the frame every page of the dashboard renders in, the members' (the control panel is an application of its own, D178): the HTML entry and the site icons, the providers and their order, the router, the parsing of route parameters and the Page not found, who is asking before any frame is drawn, the sidebar with its navigation, its alerts banner and its Work badge, and where a person signed in as nobody is sent (/sign-in, D115) and a super admin (the control panel, /admin/, D178).",
+      "path": "documents/app-shell.md",
+      "code": [
+        "apps/web/src/app/main.tsx",
+        "apps/web/src/app/Providers.tsx",
+        "apps/web/src/app/Router.tsx",
+        "apps/web/src/app/pages.ts",
+        "apps/web/src/features/*/pages.tsx",
+        "apps/web/src/lib/pages/",
+        "apps/web/src/app/routes/",
+        "apps/web/src/app/shell/",
+        "apps/web/src/app/settings/",
+        "apps/web/src/lib/i18n/en/shell.ts",
+        "apps/web/index.html",
+        "apps/web/public/",
+        "e2e/tests/first-start.spec.ts"
+      ]
+    },
+    {
+      "id": "admin",
+      "title": "Admin app",
+      "kind": "cross-cutting",
+      "owns": "`apps/admin`, the control panel's application (D178): a private Vite + React app for the super admin, served under `/admin` at the dashboard's origin — its entry, providers and router (basename `/admin`), its frame (`PanelShell`, `PanelFrame`, the header's pages), its sign-in page and header menu, its HTTP module (its one `fetch`), its words, its copies of the dashboard's people pieces, a block's text over the package's editor engine, its tests' setup and mocks, and how it is served in development, in the end-to-end stack and online.",
+      "path": "documents/admin.md",
+      "code": [
+        "apps/admin/package.json",
+        "apps/admin/tsconfig.json",
+        "apps/admin/vite.config.ts",
+        "apps/admin/vitest.config.ts",
+        "apps/admin/index.html",
+        "apps/admin/public/",
+        "apps/admin/src/app/",
+        "apps/admin/src/lib/",
+        "apps/admin/src/features/members/",
+        "apps/admin/src/features/sign-in/",
+        "apps/admin/src/features/passwords/",
+        "apps/admin/src/features/invitations/",
+        "apps/admin/src/features/prompt-text/",
+        "apps/admin/src/test/",
+        "apps/admin/src/mocks/"
+      ]
+    },
+    {
+      "id": "build-and-tooling",
+      "title": "Build and tooling",
+      "kind": "operations",
+      "owns": "the npm workspaces and their scripts, the Node version, the TypeScript, Nest CLI and Vite configuration of the apps, the Runner's protocol export, the releases by tag (D126), the formatting configuration, the package boundaries check, the documents check and the public text's check, the community's files (the licence, the notice, how to contribute and report) and the checks of a pull request (the gate, the end-to-end tests, the sign-offs).",
+      "path": "documents/build-and-tooling.md",
+      "code": [
+        "package.json",
+        ".nvmrc",
+        ".prettierrc",
+        ".prettierignore",
+        "eslint.config.mjs",
+        "eslint-suppressions.json",
+        ".gitignore",
+        ".gitlab-ci.yml",
+        ".github/workflows/desktop-release.yml",
+        ".github/workflows/verify.yml",
+        ".github/workflows/dco.yml",
+        "LICENSE",
+        "NOTICE",
+        "SECURITY.md",
+        "CONTRIBUTING.md",
+        "CODE_OF_CONDUCT.md",
+        "apps/web/package.json",
+        "apps/web/tsconfig.json",
+        "apps/web/vite.config.ts",
+        "scripts/check-documents.mjs",
+        "apps/api/package.json",
+        "apps/api/nest-cli.json",
+        "apps/api/tsconfig.json",
+        "apps/api/tsconfig.build.json",
+        "apps/api/scripts/check-build-output.mjs",
+        "apps/runner/scripts/wait-for-api.mjs",
+        "scripts/check-boundaries.mjs",
+        "scripts/check-e2e.mjs",
+        "scripts/changed-paths.mjs",
+        "scripts/changed-paths.d.mts",
+        "apps/api/test/tooling/changed-paths.spec.ts",
+        "scripts/check-dco.mjs",
+        "scripts/dco.mjs",
+        "scripts/dco.d.mts",
+        "apps/api/test/tooling/dco.spec.ts",
+        "scripts/check-public-text.mjs",
+        "scripts/public-text.mjs",
+        "scripts/public-text.d.mts",
+        "apps/api/test/tooling/public-text.spec.ts",
+        "scripts/check-retro.mjs",
+        "apps/runner/package.json",
+        "apps/runner/tsconfig.json",
+        "apps/runner/tsconfig.build.json",
+        "apps/runner/vitest.config.mts",
+        "apps/runner/test/runner/package.spec.ts",
+        "scripts/missing-migrations.mjs",
+        "scripts/start-server.sh",
+        "scripts/contracts.mjs",
+        "scripts/export-contracts.mjs",
+        "scripts/protocol-imports.mjs",
+        "scripts/published-contracts.mjs",
+        "scripts/published-contracts.d.mts"
+      ]
+    },
+    {
+      "id": "testing",
+      "title": "Testing",
+      "kind": "operations",
+      "owns": "how the code is tested: the Vitest configuration of the API, the Runner and the dashboard, the layout and style of `apps/api/test` and `apps/runner/test`, the dashboard's tests beside its code with jsdom, Testing Library and MSW, what each suite covers, and what has no test, and the end-to-end tests of `e2e/` (D131): Playwright on a stack of their own, the vendors faked.",
+      "path": "documents/testing.md",
+      "code": [
+        "apps/api/vitest.config.mts",
+        "scripts/vitest-shared.mjs",
+        "scripts/vitest-shared.d.mts",
+        "apps/web/vitest.config.ts",
+        "apps/web/src/test/",
+        "apps/web/src/mocks/",
+        "apps/api/test/integration/",
+        "apps/runner/vitest.config.mts",
+        "apps/runner/test/common/runner-utils.ts",
+        "apps/api/test/common/test-config.ts",
+        "apps/api/test/global-setup.ts",
+        "apps/api/test/budget/",
+        "e2e/",
+        "apps/api/test/compatibility/answers.ts",
+        "apps/api/test/compatibility/answers.spec.ts",
+        "apps/api/test/compatibility/contracts.spec.ts",
+        "apps/api/test/compatibility/fixtures/",
+        "apps/api/test/compatibility/answers-reader.spec.ts",
+        "scripts/answers.mjs",
+        "scripts/answers.d.mts"
+      ]
+    },
+    {
+      "id": "triage",
+      "title": "Triage",
+      "kind": "feature",
+      "owns": "the Triage page: the triages run in the sidebar with New triage at its foot, the enabled projects with the member's schedule of each — saved as it is chosen — and the triage running on each, and the triage chosen beside them with its bugs, each with Start Workflow, and Delete; and the members' triage schedules (`triage-schedules/`): the schedules due that the scheduler queues, a member's turned off by a deactivation, how far back a triage reads; and the claims of the errors' signatures (`error-signatures/`, D107): one per organization and repository, taken by a triage before it files a bug.",
+      "path": "documents/triage.md",
+      "code": [
+        "apps/web/src/features/triage/",
+        "apps/web/src/lib/i18n/en/triage.ts",
+        "e2e/tests/triage.spec.ts",
+        "e2e/tests/support/triage.ts",
+        "apps/api/src/triage-schedules/",
+        "apps/api/src/error-signatures/",
+        "apps/api/test/error-signatures/",
+        "apps/api/test/integration/error-signature-claims.spec.ts"
+      ]
+    },
+    {
+      "id": "teams",
+      "title": "Teams",
+      "kind": "feature",
+      "owns": "the organization's people on the dashboard, and the platform above them: Settings › Teams (the teams and their members, the members and their roles, a member's password link, the open invitations with their links), the page an invitation's link opens (/join) and its three ways in, the sign-in page (/sign-in), the page a password link opens (/password), the person's menu with Change password and Sign out (D115), the super admin's control panel's pages (/admin, an organization's registry and the built-in prompt blocks, D116), in the control panel's own application (D178), Settings › Organization and its log retention (D119), and what a person signed in as nobody, of no organization, or a member of no team, reaches (D51).",
+      "path": "documents/teams.md",
+      "code": [
+        "apps/web/src/features/teams/",
+        "apps/web/src/lib/i18n/en/teams.ts",
+        "apps/web/src/features/members/",
+        "apps/web/src/features/invitations/",
+        "apps/web/src/lib/i18n/en/members.ts",
+        "apps/web/src/lib/i18n/en/invitations.ts",
+        "apps/web/src/features/sign-in/",
+        "apps/web/src/lib/i18n/en/signIn.ts",
+        "apps/web/src/features/passwords/",
+        "apps/web/src/lib/i18n/en/passwords.ts",
+        "apps/admin/src/features/platform/",
+        "apps/admin/src/lib/i18n/en/platform.ts",
+        "apps/web/src/features/organization-settings/",
+        "apps/web/src/lib/i18n/en/organizationSettings.ts",
+        "apps/web/src/mocks/fixtures/member-activity.ts",
+        "e2e/tests/teams.spec.ts",
+        "e2e/tests/organization-settings.spec.ts",
+        "e2e/tests/passwords.spec.ts",
+        "e2e/tests/platform.spec.ts",
+        "e2e/tests/platform-prompt-blocks.spec.ts",
+        "e2e/tests/support/platform.ts",
+        "e2e/tests/support/teams.ts"
+      ]
+    },
+    {
+      "id": "outcomes",
+      "title": "Outcomes",
+      "kind": "feature",
+      "owns": "what the agents delivered over any range of days, for the organization, a team or a member (D149): GET /api/outcomes, the North Star — tickets merged through the Builder — with the volume and the guardrails, the period asked beside the previous one, bucketed by day, week or month in the viewer's time zone, how each figure is defined and computed when read, and who reads whose; and the page /outcomes that shows them — tiles, the chart of the one chosen, the breakdown — over any days chosen, everything in its URL.",
+      "path": "documents/outcomes.md",
+      "code": [
+        "apps/api/src/outcomes/",
+        "apps/api/test/outcomes/",
+        "apps/api/test/integration/outcomes.spec.ts",
+        "e2e/tests/outcomes.spec.ts",
+        "apps/web/src/features/outcomes/",
+        "apps/web/src/lib/i18n/en/outcomes.ts",
+        "apps/web/src/mocks/fixtures/outcomes.ts"
+      ]
+    },
+    {
+      "id": "policies",
+      "title": "Policies",
+      "kind": "feature",
+      "owns": "a member's Policy (D153): what their sessions may do beyond the code's permissions — their rules (a command run outside the sandbox, a tool of one of their connectors, a destination their Runner's proxy lets through) and their command secrets, each for the agents it names —, the code's fixed limits no rule opens, /api/policies, what a session's job carries of it and how the Runner applies it, the Machine confirmations (D160: what the member's machine lets out of the sandbox, `tillerly-runner policy confirm`), the Permission requests (D154: what a session asks its member, the dialog that answers it), and Policies.",
+      "path": "documents/policies.md",
+      "code": [
+        "apps/api/src/policies/",
+        "apps/web/src/features/policies/",
+        "apps/web/src/features/permission-requests/",
+        "apps/runner/src/protocol/policies/",
+        "apps/runner/src/sessions/command-secrets.service.ts",
+        "apps/runner/src/sessions/sessions.errors.ts",
+        "apps/runner/src/sessions/utils/member-policy.utils.ts",
+        "apps/runner/src/sessions/utils/redaction.utils.ts",
+        "apps/web/src/lib/i18n/en/policies.ts",
+        "apps/web/src/lib/i18n/en/permissionRequests.ts",
+        "apps/web/src/mocks/fixtures/policies.ts",
+        "apps/web/src/mocks/fixtures/permission-requests.ts",
+        "apps/api/test/policies/",
+        "apps/api/test/integration/policies.spec.ts",
+        "apps/api/test/isolation/policies.isolation.spec.ts",
+        "apps/runner/test/sessions/member-policy.spec.ts",
+        "e2e/tests/policies.spec.ts",
+        "apps/runner/src/confirmations/",
+        "apps/runner/test/confirmations/",
+        "apps/api/src/permission-requests/",
+        "apps/api/test/permission-requests/",
+        "apps/api/test/integration/permission-requests.spec.ts",
+        "apps/api/test/isolation/permission-requests.isolation.spec.ts",
+        "e2e/tests/permission-requests.spec.ts",
+        "e2e/tests/support/permission-requests.ts",
+        "apps/runner/src/permissions/",
+        "apps/runner/test/permissions/"
+      ]
+    },
+    {
+      "id": "runner-app",
+      "title": "Runner app",
+      "kind": "feature",
+      "owns": "the Runner app (D157, D158), Tillerly Desktop's shell (D180): the Electron app of the Runner's package, `tillerly-runner app`, in the Dock, the macOS menu bar and the Linux tray — its two windows: the dashboard's on the application's scheme `tillerly-app://dashboard/`, its `/api` forwarded by the main process with the desktop sign-in's token kept in `safeStorage`, the bridge `window.tillerlyDesktop` and the dashboard's `lib/desktop`, the links of `tillerly://`; and This machine (Settings of this machine, the pairing it approves by itself, the notifications muted, Confirm on this machine and Confirmed on this machine, D160) —, its menu, what it runs of the Runner's command to start, stop, restart, pair, update and change the Runner's service, the Runner's state it reads on the control socket, its login agent and launchers, the system's notifications of what waits for its member —, the commands of the Runner it added for it: `service status --json`, `service env`, `app [--url]`, `app uninstall`, and the API's side of its notifications: `GET /api/runner/notifications`, the listener that tells them, the member's mutes it applies and `GET`/`PUT /api/runner/notification-mutes` (D161), the summary of a stream opened, the protocol's `notifications/`.",
+      "path": "documents/runner-app.md",
+      "code": [
+        "apps/runner/src/runner-app/",
+        "apps/runner/window/",
+        "apps/runner/assets/",
+        "apps/runner/scripts/draw-icons.mjs",
+        "apps/runner/src/service/utils/service-environment.utils.ts",
+        "apps/runner/test/runner-app/",
+        "e2e/tests/runner-app.spec.ts",
+        "e2e/tests/support/runner-app.ts",
+        "apps/runner/e2e/",
+        "apps/api/src/notifications/",
+        "apps/api/test/notifications/",
+        "apps/api/test/integration/notifications.spec.ts",
+        "apps/runner/src/protocol/notifications/",
+        "e2e/tests/notifications.spec.ts",
+        "e2e/tests/support/notifications.ts",
+        "apps/runner/scripts/write-release.mjs",
+        "apps/runner/scripts/package.mjs",
+        "apps/runner/scripts/package-config.mjs",
+        "apps/runner/scripts/package-config.d.mts",
+        "apps/runner/test/packaging/",
+        "apps/web/src/lib/desktop/",
+        "apps/web/src/features/desktop-update/",
+        "apps/web/src/lib/i18n/en/desktopUpdate.ts",
+        "e2e/tests/desktop-update.spec.ts",
+        "e2e/tests/tillerly-desktop.spec.ts",
+        "apps/web/src/features/desktop-start/",
+        "apps/web/src/lib/i18n/en/desktopStart.ts",
+        "e2e/tests/local-edition.spec.ts",
+        "e2e/tests/support/local-stack.ts",
+        "apps/runner/scripts/api-staging.mjs",
+        "apps/runner/scripts/api-staging.d.mts",
+        "apps/runner/scripts/stage-api.mjs",
+        "apps/runner/scripts/api-prisma.config.mjs"
+      ]
+    },
+    {
+      "id": "registrations",
+      "title": "Registrations",
+      "kind": "feature",
+      "owns": "a person's own way in (D174) and its two pages, /register and /password-reset: a registration made a user, their own tenant and a sign-in by the six-digit code sent to its email; a password reset by a code; the codes (their HMAC, 15 minutes, five tries, three sends per email in 15 minutes); the mailer — the port Mailer, its SMTP adapter over nodemailer, the English mails, Mailpit in development and in the end-to-end tests —; and the work a route does after its answer, so that the answer and its timing are the same for every email (AfterAnswerUtils).",
+      "path": "documents/registrations.md",
+      "code": [
+        "apps/api/src/registrations/",
+        "apps/api/src/password-resets/",
+        "apps/api/src/mailer/",
+        "apps/api/src/common/utils/one-time-code.utils.ts",
+        "apps/api/src/common/utils/after-answer.utils.ts",
+        "apps/api/src/rate-limit/code-sends.service.ts",
+        "apps/api/test/registrations/",
+        "apps/api/test/password-resets/",
+        "apps/api/test/mailer/",
+        "apps/api/test/integration/registrations.spec.ts",
+        "apps/api/test/integration/password-resets.spec.ts",
+        "apps/api/test/integration/own-way-in.ts",
+        "apps/api/test/common/fake-mailer.ts",
+        "apps/api/test/common/one-time-code.spec.ts",
+        "apps/api/test/common/after-answer.spec.ts",
+        "apps/api/test/common/error-kind.spec.ts",
+        "apps/api/test/rate-limit/code-sends.spec.ts",
+        "e2e/tests/registrations.spec.ts",
+        "e2e/tests/support/mailbox.ts",
+        "apps/web/src/features/registrations/",
+        "apps/web/src/features/password-resets/",
+        "apps/web/src/lib/i18n/en/registrations.ts",
+        "apps/web/src/lib/i18n/en/passwordResets.ts"
+      ]
+    },
+    {
+      "id": "fake-control-plane",
+      "title": "Fake control plane",
+      "kind": "operations",
+      "owns": "apps/fake-control-plane (D172): the control plane a contributor develops against — TypeScript on node:http, an acme world in memory, every row of ANSWERS and the Runner's whole wire answered, every request parsed by its contract and every answer by its schema, the /mcp relay answered with examples, a /_control for its tests — and its tests in npm run verify.",
+      "path": "documents/fake-control-plane.md",
+      "code": [
+        "apps/fake-control-plane/"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "overview",
+      "to": "runs",
+      "type": "depends-on",
+      "why": "the run alerts come from RunQueriesService.waitingReasons: the blocked reasons of the member's queued runs"
+    },
+    {
+      "from": "overview",
+      "to": "harness",
+      "type": "depends-on",
+      "why": "the usage alerts read HarnessUsageService.get, the last reading the member's Runner sent (every 5 minutes, or on Refresh), kept in memory per harness and member; the no-harness and not-ready alerts come from HarnessesService"
+    },
+    {
+      "from": "overview",
+      "to": "connectors",
+      "type": "depends-on",
+      "why": "the credential and connector alerts read CredentialsService.withOwners and ConnectorsService.list, with CredentialExpiryUtils for the expiry and the stored statuses for refusal and health"
+    },
+    {
+      "from": "overview",
+      "to": "server-state",
+      "type": "depends-on",
+      "why": "the 15 s polling of /alerts (useAlerts, SLOW_MS), named in lib/query/cadences.ts"
+    },
+    {
+      "from": "overview",
+      "to": "app-shell",
+      "type": "depends-on",
+      "why": "the shell's AlertBanner shows the non-info alerts (useAlerts, urgentAlertsOf, AlertList) above every page, for a member of a team only"
+    },
+    {
+      "from": "overview",
+      "to": "delivery",
+      "type": "depends-on",
+      "why": "the \"items need you\" alert counts the viewer's open human actions (HumanActionsService.countOpen)"
+    },
+    {
+      "from": "overview",
+      "to": "workspace",
+      "type": "depends-on",
+      "why": "the enabled repositories count and the workspace settings the alerts read"
+    },
+    {
+      "from": "actors",
+      "to": "runs",
+      "type": "depends-on",
+      "why": "a member's lowering of their resolvers is refused while their runs queued or running hold a resolver it turns off (ActorRepository.busySlotsTurnedOff reads the runs table); the resolver writes invalidate the runs' keys"
+    },
+    {
+      "from": "actors",
+      "to": "prompts-and-permissions",
+      "type": "depends-on",
+      "why": "each actor's prompt is its type's folder in apps/api/prompts (its core and its instructions), and its policy (ACTOR_PROFILES) is what the session's policy and tools are built from (SessionPolicyUtils, SessionToolsUtils); no prompt or permission is edited from the dashboard"
+    },
+    {
+      "from": "actors",
+      "to": "harness",
+      "type": "depends-on",
+      "why": "each actor's policy (ACTOR_PROFILES[type].policy) is the harness's ActorPolicy type, which each HarnessAdapter writes in its own rules"
+    },
+    {
+      "from": "actors",
+      "to": "workspace",
+      "type": "depends-on",
+      "why": "a member's own resolvers are their members_settings row, read and written through SettingsService (D58)"
+    },
+    {
+      "from": "actors",
+      "to": "configuration-and-bootstrap",
+      "type": "depends-on",
+      "why": "BootstrapService runs ActorsService.ensureDefaults, which upserts the four actor rows with the code's name and description (ACTOR_PROFILES); their policy, timeout and tools stay the code's"
+    },
+    {
+      "from": "actors",
+      "to": "server-state",
+      "type": "depends-on",
+      "why": "useActors reads /actors on mount and after a write, never polled; the resolver writes (useWrite) invalidate the actors', runs', delivery's and overview's keys"
+    },
+    {
+      "from": "actors",
+      "to": "design-system",
+      "type": "depends-on",
+      "why": "TicketsAtOnceRow is a SettingRow with a Stepper, ResolverLimitRow too (Async, ErrorNotice); a lowering asks first in PendingConfirmDialog"
+    },
+    {
+      "from": "actors",
+      "to": "tenancy",
+      "type": "depends-on",
+      "why": "the organization's limit of resolvers (D72) is changed by an organization admin: the @OrganizationAdmin() guard and MemberRolesUtils of members/"
+    },
+    {
+      "from": "runs",
+      "to": "harness",
+      "type": "depends-on",
+      "why": "the run planner asks HarnessesService.readiness and checks the session's policy against the adapter's guarantees (SessionPolicyUtils); the job names its harness by key, whose adapter the Runner's LocalRunner prepares and parses"
+    },
+    {
+      "from": "runs",
+      "to": "prompts-and-permissions",
+      "type": "depends-on",
+      "why": "a run waits when its rendered prompt has missing placeholders, and its permissions are resolved per session"
+    },
+    {
+      "from": "runs",
+      "to": "connectors",
+      "type": "depends-on",
+      "why": "connector blockers keep a run queued and the connectors' MCP servers and server names go into the session"
+    },
+    {
+      "from": "runs",
+      "to": "workspace",
+      "type": "depends-on",
+      "why": "a project's enabled and present flags, codeHostRepo and connectors decide a project run (ProjectTargetRulesUtils); its connectors, name, codeHostRepo and base branch fill the prompt"
+    },
+    {
+      "from": "runs",
+      "to": "delivery",
+      "type": "depends-on",
+      "why": "follow-up targets and the closed-ticket rule read Delivery's statuses (FOLLOW_UP_BY_STATUS, CLOSED_TICKET_STATUSES), and the run mapper folds the head commit's builds with BuildStateUtils and finds the last ended session with TicketSessionsUtils.lastEndedOf"
+    },
+    {
+      "from": "runs",
+      "to": "plans",
+      "type": "depends-on",
+      "why": "planner and publisher targets read the plan and its messages, and RunFinished is consumed by PlanRunListener"
+    },
+    {
+      "from": "runs",
+      "to": "persistence",
+      "type": "depends-on",
+      "why": "the runs and run_logs tables, their indexes, the partial unique index runs_one_active_per_slot_key (one queued or running session of a slot's own per project) and run_logs' unique (run_id, seq)"
+    },
+    {
+      "from": "runs",
+      "to": "costs",
+      "type": "depends-on",
+      "why": "RunDispatchService stores the cost in dollars the harness reported, and RunOutcomeUtils writes it in the result line (D112)"
+    },
+    {
+      "from": "runs",
+      "to": "server-state",
+      "type": "depends-on",
+      "why": "the run page's cadences (FAST_MS, WATCHED_MS), the cost totals at SLOW_MS, and what the cancel's useWrite invalidates"
+    },
+    {
+      "from": "prompts-and-permissions",
+      "to": "runs",
+      "type": "depends-on",
+      "why": "the run planner assembles the variables, renders the prompt and blocks on missing placeholders"
+    },
+    {
+      "from": "prompts-and-permissions",
+      "to": "actors",
+      "type": "depends-on",
+      "why": "the prompt is the actor type's folder in apps/api/prompts, its core and its instructions composed (PromptTemplatesService.promptOf); a session's policy, workflow tools and connector access are ACTOR_PROFILES, WORKFLOW_TOOLS, ROLE_ACCESS and CODE_HOST_ACTORS, read by RunPlannerService and SessionToolsUtils"
+    },
+    {
+      "from": "prompts-and-permissions",
+      "to": "workspace",
+      "type": "depends-on",
+      "why": "each project's own settings fill the prompt variables"
+    },
+    {
+      "from": "prompts-and-permissions",
+      "to": "connectors",
+      "type": "depends-on",
+      "why": "the session tools grant each role's integration tools on the MCP server of the project's connector (SessionToolsUtils, IntegrationsUtils), and SessionPolicyUtils keeps the servers resolveForRun returns, by their harness names"
+    },
+    {
+      "from": "prompts-and-permissions",
+      "to": "harness",
+      "type": "depends-on",
+      "why": "the adapter writes the resolved permissions into settings.json and reports denials"
+    },
+    {
+      "from": "prompts-and-permissions",
+      "to": "configuration-and-bootstrap",
+      "type": "depends-on",
+      "why": "the prompt files and the guides are read from AppConfig.promptsDir (apps/api/prompts), through APP_CONFIG"
+    },
+    {
+      "from": "prompts-and-permissions",
+      "to": "plans",
+      "type": "depends-on",
+      "why": "a planner turn's prompt is built by PlannerPromptUtils.build from the plan's messages (PlanMessageRole) and its epic"
+    },
+    {
+      "from": "prompts-and-permissions",
+      "to": "app-shell",
+      "type": "depends-on",
+      "why": "Prompts, a page of the frame in the sidebar after Policies, and the leave guard of its editor"
+    },
+    {
+      "from": "prompts-and-permissions",
+      "to": "server-state",
+      "type": "depends-on",
+      "why": "the member's prompts read when the page opens, a save or a reset refreshing them"
+    },
+    {
+      "from": "prompts-and-permissions",
+      "to": "api-boundary",
+      "type": "depends-on",
+      "why": "CustomPromptsView, saveCustomPromptBodySchema and CUSTOM_PROMPT_MAX_LENGTH imported from the API's contract"
+    },
+    {
+      "from": "prompts-and-permissions",
+      "to": "design-system",
+      "type": "depends-on",
+      "why": "the tabs, the Builder's notice, the bounded editor and the confirm of Back to the default"
+    },
+    {
+      "from": "harness",
+      "to": "connectors",
+      "type": "depends-on",
+      "why": "the harness API key is a credential stored and decrypted by CredentialsService, shown with the connectors' CredentialForm and CredentialSummaryView"
+    },
+    {
+      "from": "harness",
+      "to": "configuration-and-bootstrap",
+      "type": "depends-on",
+      "why": "BootstrapService calls HarnessesService.ensureDefaults at every start: each plug-in of HARNESS_PLUGINS is upserted with its models; the default model is not stored, HarnessMapper falls back to its plug-in's defaultModelKey (HarnessCatalogueUtils)"
+    },
+    {
+      "from": "harness",
+      "to": "security",
+      "type": "depends-on",
+      "why": "the CLI is a child process with the member's logins: environment, files with credentials, no shell"
+    },
+    {
+      "from": "harness",
+      "to": "server-state",
+      "type": "depends-on",
+      "why": "the Harness page's usage polling and the prefixes each write invalidates"
+    },
+    {
+      "from": "harness",
+      "to": "design-system",
+      "type": "depends-on",
+      "why": "setting rows (SettingRow), ChoiceCard and Segmented, the panes (DetailPanes), StatusGlyph, Progress bars and Async on the page"
+    },
+    {
+      "from": "connectors",
+      "to": "security",
+      "type": "depends-on",
+      "why": "the secret is encrypted by CryptoService (SecretBoxUtils) and decrypted (CredentialsService.secretOf) into the job, whose MCP config the Runner writes to the run's private folder"
+    },
+    {
+      "from": "connectors",
+      "to": "harness",
+      "type": "depends-on",
+      "why": "harness-mode connectors are tested and gated through the harness readiness and HarnessAdapter.serverStatusOf over the servers the member's Runner reported; the harness API key shares CredentialsService and the credential components; the page says a server is authorized in the account of the member's harness (useHarnessInUse, HarnessView.guidance, D105)"
+    },
+    {
+      "from": "connectors",
+      "to": "providers",
+      "type": "depends-on",
+      "why": "ConnectorsModule.forPlugins is given the providers' list (CONNECTOR_PLUGINS, from the AppModule) and builds the catalogue, the integrations and the ports' registries from it; a connection test goes through each port's checkAccess; AuthHeadersUtils.build turns every credential into headers; the module provides the TicketTracker port (TicketTrackersService)"
+    },
+    {
+      "from": "connectors",
+      "to": "configuration-and-bootstrap",
+      "type": "depends-on",
+      "why": "the built-in connectors (ConnectorsService.ensureDefaults) are created for every owner when BootstrapService runs, and for a new member when an invitation is accepted"
+    },
+    {
+      "from": "connectors",
+      "to": "runs",
+      "type": "depends-on",
+      "why": "resolveForRun is called by the run planner (its blockers become the blocked reason) and recordHarnessServers by RunDispatchService on the harness's init event"
+    },
+    {
+      "from": "connectors",
+      "to": "prompts-and-permissions",
+      "type": "depends-on",
+      "why": "each integration of a connector plug-in names its guide, a file of its provider's prompts/, rendered into {{ticketsGuide}}, {{documentationGuide}} and {{logsGuide}}; the server names a run's connectors resolve to are the MCP grants of SessionPolicyUtils.of"
+    },
+    {
+      "from": "connectors",
+      "to": "server-state",
+      "type": "depends-on",
+      "why": "the page's key object, its absence of polling, and the prefixes each write invalidates"
+    },
+    {
+      "from": "workspace",
+      "to": "configuration-and-bootstrap",
+      "type": "depends-on",
+      "why": "APP_CONFIG gives the folders the checkouts lay out: the plans' (CheckoutLayoutUtils) and the Runner's own clones (CloneCheckout); the settings write nothing at start (D85: no ~/projects of the API's machine)"
+    },
+    {
+      "from": "workspace",
+      "to": "runs",
+      "type": "depends-on",
+      "why": "the scheduler reads the due triage schedules and writes their nextRunAt (ProjectsService.dueTriages, scheduleNext), New triage enqueues (POST /api/projects/:id/triage, RunQueueService.enqueueTriage), the run planner blocks runs of a disabled, absent, code-host-less or connector-less project (ProjectTargetRulesUtils), and the last triage is read from the runs"
+    },
+    {
+      "from": "workspace",
+      "to": "prompts-and-permissions",
+      "type": "depends-on",
+      "why": "a project's name, base branch, codeHostRepo, ticket filter and documentation pages fill the placeholders of the triage and resolver prompts; CheckoutPlaceholdersUtils leaves {{repoPath}} and {{worktreesDir}} for the Runner"
+    },
+    {
+      "from": "workspace",
+      "to": "persistence",
+      "type": "depends-on",
+      "why": "a member's settings are columns of members_settings (with hand-written CHECKs); projects are unique on (member, path) and (member, codeHostRepo), their configurations on (project, actor), project_connectors on (project, role)"
+    },
+    {
+      "from": "workspace",
+      "to": "server-state",
+      "type": "depends-on",
+      "why": "the 15 s polling of projects, the settings read only on mount and after a write, and the prefixes each write invalidates"
+    },
+    {
+      "from": "delivery",
+      "to": "runs",
+      "type": "depends-on",
+      "why": "follow-up runs, the runs_tickets rows the claim and the tracked pull request link, and the run facts a ticket shows (its sessions, ACTIVE_RUN_STATUSES)"
+    },
+    {
+      "from": "delivery",
+      "to": "workflow-mcp",
+      "type": "depends-on",
+      "why": "the resolvers write tickets and human actions through claim_ticket, update_ticket and add_human_action"
+    },
+    {
+      "from": "delivery",
+      "to": "pull-request-follow-up",
+      "type": "depends-on",
+      "why": "the loops move ticket statuses, close the 'open the PR' items, and own the Resume endpoint"
+    },
+    {
+      "from": "delivery",
+      "to": "actors",
+      "type": "depends-on",
+      "why": "a resolver's git policy is the actor's own_branches (no prefix, D136), tickets and human actions name an actor type (projectActorTypeSchema), and the ticket writes invalidate the actors' keys"
+    },
+    {
+      "from": "delivery",
+      "to": "persistence",
+      "type": "depends-on",
+      "why": "the unique (organization_id, key) index of tickets (D61) decides the claim race"
+    },
+    {
+      "from": "delivery",
+      "to": "http-edge",
+      "type": "depends-on",
+      "why": "ZodValidationPipe refusals and cursor pagination of the lists"
+    },
+    {
+      "from": "delivery",
+      "to": "server-state",
+      "type": "depends-on",
+      "why": "the key object, the 5 s polling and the prefixes each write of the Work page invalidates"
+    },
+    {
+      "from": "delivery",
+      "to": "design-system",
+      "type": "depends-on",
+      "why": "StatusBadge for TICKET_STATUS, ConfirmDialog, Async, LoadMore, EmptyState and ErrorNotice"
+    },
+    {
+      "from": "delivery",
+      "to": "workspace",
+      "type": "depends-on",
+      "why": "useTicketUrlOf builds the links of the tickets and human actions from the site of each project's Tickets connector"
+    },
+    {
+      "from": "pull-request-follow-up",
+      "to": "delivery",
+      "type": "depends-on",
+      "why": "the ticket statuses, reviewCommentId/lastCommentSeen and the resumable rule these loops read and write"
+    },
+    {
+      "from": "pull-request-follow-up",
+      "to": "runs",
+      "type": "depends-on",
+      "why": "enqueueFollowUp and the run planner's choice between a review session and a resumption"
+    },
+    {
+      "from": "pull-request-follow-up",
+      "to": "connectors",
+      "type": "depends-on",
+      "why": "the read-only CodeHostsService and TicketTrackersService ports, whose CodeHostError and TrackerError with no status or a 401 end a tick (CodeHostFailureUtils)"
+    },
+    {
+      "from": "pull-request-follow-up",
+      "to": "background-work",
+      "type": "depends-on",
+      "why": "the four @Interval loops (pull-request-sync, build-sync, review-listener, answer-listener), their cadences and their running guards"
+    },
+    {
+      "from": "pull-request-follow-up",
+      "to": "workspace",
+      "type": "depends-on",
+      "why": "Follow comments (followComments), the enabled/present project filters, and the project's tracker URL the answer listener reads the comments on"
+    },
+    {
+      "from": "pull-request-follow-up",
+      "to": "prompts-and-permissions",
+      "type": "depends-on",
+      "why": "the resolver prompt's Phase A and the 'open the PR' wording the sync matches"
+    },
+    {
+      "from": "plans",
+      "to": "runs",
+      "type": "depends-on",
+      "why": "every turn is a planner session: enqueuePlanTurn, the per-plan dispatch key, plannerTarget builds the prompt, RunDispatchService binds the turn's messages (bindPlanMessages), RunFinished ends the turn"
+    },
+    {
+      "from": "plans",
+      "to": "workflow-mcp",
+      "type": "depends-on",
+      "why": "the planner reads and edits the same drafts through get_plan, update_plan and ask_questions (PlansService) and the save_ and delete_ tools of tickets, ADRs and domain terms (PlanDraftsService)"
+    },
+    {
+      "from": "plans",
+      "to": "prompts-and-permissions",
+      "type": "depends-on",
+      "why": "the planner prompt (planner.md) and its placeholders (planTitle, repositories, epic, ticketSummaryFormat, the guides), filled by RunPlannerService through PlannerPromptUtils; a placeholder left empty keeps the turn waiting (PromptRendererUtils.render)"
+    },
+    {
+      "from": "plans",
+      "to": "workspace",
+      "type": "depends-on",
+      "why": "plans pick their members' projects (ProjectsService); a planned ticket's summary names its repository by its short name (RepositoryNameUtils.shortNameOf); an import reads the ticket on the site of its project's Tickets connector"
+    },
+    {
+      "from": "plans",
+      "to": "delivery",
+      "type": "depends-on",
+      "why": "removing a blocker of a published ticket adds a human action through HumanActionsService; ticket views read Delivery ticket statuses"
+    },
+    {
+      "from": "plans",
+      "to": "plan-publishing-and-implementation",
+      "type": "depends-on",
+      "why": "PlanPublishingService drives the publishing, published and publish_failed transitions, and the implementation state shown beside each published ticket (ImplementationBadge) is defined there; the lock on drafts while publishing (PlanBeingPublished) is plans' own"
+    },
+    {
+      "from": "plans",
+      "to": "server-state",
+      "type": "depends-on",
+      "why": "the plan polled every 1.5 s while the planner or the publisher works (5 s otherwise), and the prefixes each of its writes invalidates"
+    },
+    {
+      "from": "plan-publishing-and-implementation",
+      "to": "plans",
+      "type": "depends-on",
+      "why": "the Plan aggregate, its drafts, changedAt, the publish lock (editable), ticketViews and the RunFinished listener that calls finish"
+    },
+    {
+      "from": "plan-publishing-and-implementation",
+      "to": "runs",
+      "type": "depends-on",
+      "why": "enqueuePublish, enqueueImplementation on the least busy resolver, the run planner's publisher and planned-ticket targets, and the outbox's RunFinished that every ending (a cancel and an interrupted restart included) emits, which settles a publishing plan"
+    },
+    {
+      "from": "plan-publishing-and-implementation",
+      "to": "workflow-mcp",
+      "type": "depends-on",
+      "why": "the publisher's tools get_plan_for_publish, record_published, record_publish_error"
+    },
+    {
+      "from": "plan-publishing-and-implementation",
+      "to": "prompts-and-permissions",
+      "type": "depends-on",
+      "why": "the order of publishing (epic, tickets, links, ADRs, terms) lives in publisher.md, not in code"
+    },
+    {
+      "from": "plan-publishing-and-implementation",
+      "to": "delivery",
+      "type": "depends-on",
+      "why": "a planned ticket's state after the claim is its Delivery ticket status; a blocker counts as merged only through it"
+    },
+    {
+      "from": "plan-publishing-and-implementation",
+      "to": "pull-request-follow-up",
+      "type": "depends-on",
+      "why": "the pull request sync marking a ticket merged is what unblocks the next planned tickets"
+    },
+    {
+      "from": "plan-publishing-and-implementation",
+      "to": "background-work",
+      "type": "depends-on",
+      "why": "the plan-implementation @Interval loop (30 s, PLAN_IMPLEMENTATION_MS) and its running guard"
+    },
+    {
+      "from": "workflow-mcp",
+      "to": "runs",
+      "type": "depends-on",
+      "why": "the run token is issued by RunDispatchService.execute (RunTokensService), handed to the Runner in job.secrets.runToken for the run's MCP config, registered again on resume and revoked when the run ends; McpController resolves it to the RunContext that binds every tool"
+    },
+    {
+      "from": "workflow-mcp",
+      "to": "delivery",
+      "type": "depends-on",
+      "why": "the resolver and triage tools call TicketsService and HumanActionsService"
+    },
+    {
+      "from": "workflow-mcp",
+      "to": "plans",
+      "type": "depends-on",
+      "why": "the planner tools call PlansService and PlanDraftsService and inherit their draft rules and refusals"
+    },
+    {
+      "from": "workflow-mcp",
+      "to": "plan-publishing-and-implementation",
+      "type": "depends-on",
+      "why": "the publisher tools call PlanPublishingService"
+    },
+    {
+      "from": "workflow-mcp",
+      "to": "connectors",
+      "type": "depends-on",
+      "why": "the tools reach the connectors module (ConnectorsModule) for the code host of the resolver's projects (CodeHostsService.ofProjects, with the member's credential), and check ticket keys with ticketKeySchema"
+    },
+    {
+      "from": "workflow-mcp",
+      "to": "prompts-and-permissions",
+      "type": "depends-on",
+      "why": "each session's policy grants exactly these tools of the workflow server (WORKFLOW_TOOLS, through SessionPolicyUtils.of), which the harness adapter writes as mcp__workflow__<tool>"
+    },
+    {
+      "from": "workflow-mcp",
+      "to": "security",
+      "type": "depends-on",
+      "why": "/mcp passes the local access policy's Host, cross-site and JSON rules but not its Origin rule; the run token is its only identity"
+    },
+    {
+      "from": "workflow-mcp",
+      "to": "workspace",
+      "type": "depends-on",
+      "why": "the resolver tools read the repository of their run through ProjectsService"
+    },
+    {
+      "from": "api-architecture",
+      "to": "persistence",
+      "type": "depends-on",
+      "why": "the Writes column and the tables with several writers name the tables described there"
+    },
+    {
+      "from": "http-edge",
+      "to": "api-architecture",
+      "type": "depends-on",
+      "why": "AppModule wires the routes the port answers (/api and /mcp only: no dashboard, D106); CommonModule registers DomainExceptionFilter and TenancyModule MemberGuard globally; there is no global pipe"
+    },
+    {
+      "from": "http-edge",
+      "to": "configuration-and-bootstrap",
+      "type": "depends-on",
+      "why": "the host, the port and the dashboard folder come from AppConfig"
+    },
+    {
+      "from": "configuration-and-bootstrap",
+      "to": "persistence",
+      "type": "depends-on",
+      "why": "config/paths resolves the data directory and the database file that prisma.config.ts and PrismaService open; BootstrapService orders the modules' ensureDefaults, which write their tables' rows"
+    },
+    {
+      "from": "security",
+      "to": "configuration-and-bootstrap",
+      "type": "depends-on",
+      "why": "the data directory, the key path and the hard-coded host are defined there"
+    },
+    {
+      "from": "security",
+      "to": "http-edge",
+      "type": "depends-on",
+      "why": "the /api and /mcp routes, main.ts's JSON-only body parser and the bodiless POSTs are what the local access policy guards from a browser"
+    },
+    {
+      "from": "security",
+      "to": "runs",
+      "type": "depends-on",
+      "why": "a session's run token is issued by RunDispatchService (RunTokensService); its environment (RunEnvironmentUtils) and its files under runs/<id>/ are made by the Runner's LocalRunner"
+    },
+    {
+      "from": "security",
+      "to": "connectors",
+      "type": "depends-on",
+      "why": "CredentialsService (credentials/) encrypts and decrypts with CryptoService; secretOf is called by ConnectorsService and by the Jira, Bitbucket and Buildkite clients"
+    },
+    {
+      "from": "security",
+      "to": "workflow-mcp",
+      "type": "depends-on",
+      "why": "what a run token authorizes, tool by tool, is described there"
+    },
+    {
+      "from": "security",
+      "to": "prompts-and-permissions",
+      "type": "depends-on",
+      "why": "an agent is bounded by its actor's policy (ACTOR_PROFILES: files, shell, git) and its MCP grants, written by the harness as its rules, by the confined shell's sandbox (RunSandboxUtils) and the pre-push hook (GitGuardUtils); a harness that cannot guarantee them keeps the session waiting (SessionPolicyUtils.refusalOf)"
+    },
+    {
+      "from": "background-work",
+      "to": "runs",
+      "type": "depends-on",
+      "why": "every loop that starts work goes through the queue's enqueue paths and the dispatcher, and the reconciliation is RunQueueService's"
+    },
+    {
+      "from": "background-work",
+      "to": "pull-request-follow-up",
+      "type": "depends-on",
+      "why": "the pull request sync, the build sync and the two listeners belong to it"
+    },
+    {
+      "from": "background-work",
+      "to": "plan-publishing-and-implementation",
+      "type": "depends-on",
+      "why": "the plan-implementation loop and the readiness of planned tickets belong to it"
+    },
+    {
+      "from": "background-work",
+      "to": "harness",
+      "type": "depends-on",
+      "why": "the Runner's runner-reports loop checks the harnesses and reads the plan usage with their adapters, for the harness's readiness and usage"
+    },
+    {
+      "from": "background-work",
+      "to": "persistence",
+      "type": "depends-on",
+      "why": "idempotency and overlap rest on PrismaTransactions' Serializable transactions and on the partial unique index runs_one_active_per_slot_key (one queued or running session of a slot's own per project), which createOnFreeSlot relies on"
+    },
+    {
+      "from": "costs",
+      "to": "runs",
+      "type": "depends-on",
+      "why": "RunDispatchService.finish computes and stores the cost; run-ticket links, cascades and follow-up runs decide what each total includes"
+    },
+    {
+      "from": "costs",
+      "to": "harness",
+      "type": "depends-on",
+      "why": "the cost in dollars is total_cost_usd of the harness adapter's result event"
+    },
+    {
+      "from": "costs",
+      "to": "persistence",
+      "type": "depends-on",
+      "why": "the cost is runs.cost_usd, a double precision column, summed in PostgreSQL for the totals and the plans"
+    },
+    {
+      "from": "providers",
+      "to": "connectors",
+      "type": "depends-on",
+      "why": "each client is given its member's connection through the VendorConnections port (connectors/vendors/), which reads the connector row — for Jira, the connector of the site among the connectors of the tracker —, refuses no credential or an expired one in the client's words, and builds its headers; the plug-ins are ConnectorPlugin rows of the module's catalogue"
+    },
+    {
+      "from": "providers",
+      "to": "security",
+      "type": "depends-on",
+      "why": "the secret is decrypted per request and the read-only, least-privilege rule for the Bitbucket and Jira tokens comes from there"
+    },
+    {
+      "from": "providers",
+      "to": "workspace",
+      "type": "depends-on",
+      "why": "a ticket is read on the site of its project's Tickets connector (TicketTrackersService), with the connector of that URL a human added, else the built-in one (TrackerSitesUtils); the repository slug a code host reads is the project's codeHostRepo, which the scan (repositorySlugOf) and the import ask the code host for"
+    },
+    {
+      "from": "web-architecture",
+      "to": "build-and-tooling",
+      "type": "depends-on",
+      "why": "the `@`, `@tillerly/contracts` and `@tillerly/ui` aliases are declared three times, in tsconfig.json, vite.config.ts and vitest.config.ts"
+    },
+    {
+      "from": "web-architecture",
+      "to": "api-architecture",
+      "type": "depends-on",
+      "why": "the features import each API module's contract files through `@tillerly/contracts/*`: types only, plus its validators and constants"
+    },
+    {
+      "from": "api-boundary",
+      "to": "http-edge",
+      "type": "depends-on",
+      "why": "the /api prefix (with /mcp outside it) and the { code, message } of a refusal from DomainExceptionFilter are what ApiError carries, with the status; the issues of a refused body are not kept"
+    },
+    {
+      "from": "api-boundary",
+      "to": "api-architecture",
+      "type": "depends-on",
+      "why": "the contract files of each module are what api.ts and the forms import"
+    },
+    {
+      "from": "api-boundary",
+      "to": "web-architecture",
+      "type": "depends-on",
+      "why": "the `@tillerly/contracts/*` alias, and the rule that a contract is imported for its types, its validators and its constants only"
+    },
+    {
+      "from": "server-state",
+      "to": "api-boundary",
+      "type": "depends-on",
+      "why": "every query and write calls its feature's api.ts, the paged lists through usePagedQuery on the path api.ts names; the client policy reads ApiError.status"
+    },
+    {
+      "from": "server-state",
+      "to": "http-edge",
+      "type": "depends-on",
+      "why": "the paged lists follow the API's `before` cursor and Page shape"
+    },
+    {
+      "from": "design-system",
+      "to": "web-architecture",
+      "type": "depends-on",
+      "why": "the layers of `ui/` (atoms, molecules, organisms, templates) and the one-way direction they keep"
+    },
+    {
+      "from": "design-system",
+      "to": "api-boundary",
+      "type": "depends-on",
+      "why": "ErrorNotice turns an ApiError into its sentence through the errors bundle"
+    },
+    {
+      "from": "app-shell",
+      "to": "server-state",
+      "type": "depends-on",
+      "why": "Providers builds the one QueryClient with createQueryClient, and the shell polls /alerts and the open human actions"
+    },
+    {
+      "from": "app-shell",
+      "to": "design-system",
+      "type": "depends-on",
+      "why": "the shell is the vendored sidebar atom and the theme tokens; the not-found page is EmptyState in Page"
+    },
+    {
+      "from": "app-shell",
+      "to": "overview",
+      "type": "depends-on",
+      "why": "what an alert is, its level and the page it links to: AlertList and urgentAlertsOf from the overview barrel"
+    },
+    {
+      "from": "app-shell",
+      "to": "delivery",
+      "type": "depends-on",
+      "why": "the Work badge counts the open human actions through the delivery barrel"
+    },
+    {
+      "from": "build-and-tooling",
+      "to": "configuration-and-bootstrap",
+      "type": "depends-on",
+      "why": "TILLERLY_PORT and the data directory that the scripts and prisma.config.ts resolve are defined there"
+    },
+    {
+      "from": "build-and-tooling",
+      "to": "persistence",
+      "type": "depends-on",
+      "why": "the scripts run prisma generate, migrate deploy and migrate dev against the development database"
+    },
+    {
+      "from": "build-and-tooling",
+      "to": "api-architecture",
+      "type": "depends-on",
+      "why": "AppModule is what node dist/main.js boots; it serves no dashboard (D106)"
+    },
+    {
+      "from": "build-and-tooling",
+      "to": "testing",
+      "type": "depends-on",
+      "why": "npm test and npm run verify run the Vitest suite described there"
+    },
+    {
+      "from": "testing",
+      "to": "build-and-tooling",
+      "type": "depends-on",
+      "why": "the scripts that run the suite and the tsconfig that typechecks it"
+    },
+    {
+      "from": "testing",
+      "to": "persistence",
+      "type": "depends-on",
+      "why": "every integration spec opens a copy of the template database the global setup migrates once per run (PostgreSQL in Docker Compose); its hand-written rules are asserted by constraints.spec.ts"
+    },
+    {
+      "from": "testing",
+      "to": "server-state",
+      "type": "depends-on",
+      "why": "renderPage renders a screen with createQueryClient, the app's own policy, retries off"
+    },
+    {
+      "from": "testing",
+      "to": "api-boundary",
+      "type": "depends-on",
+      "why": "the MSW handlers answer /api like the API, refusals as its ErrorAnswer"
+    },
+    {
+      "from": "domain-events",
+      "to": "persistence",
+      "type": "depends-on",
+      "why": "the outbox is the domain_events table, appended to inside the producers' transactions"
+    },
+    {
+      "from": "background-work",
+      "to": "domain-events",
+      "type": "depends-on",
+      "why": "the domain-events-replay loop and the dispatch after each commit are in the inventory"
+    },
+    {
+      "from": "delivery",
+      "to": "domain-events",
+      "type": "depends-on",
+      "why": "the ticket repository writes TicketStatusChanged and HeadCommitChanged through the outbox, in the transaction of the write"
+    },
+    {
+      "from": "runs",
+      "to": "domain-events",
+      "type": "depends-on",
+      "why": "the run repository writes RunQueued, RunStarted and RunFinished through the outbox"
+    },
+    {
+      "from": "plan-publishing-and-implementation",
+      "to": "domain-events",
+      "type": "depends-on",
+      "why": "the plan repository writes ImplementationRequested, PlanPublished and PlanPublishFailed through the outbox"
+    },
+    {
+      "from": "pull-request-follow-up",
+      "to": "domain-events",
+      "type": "depends-on",
+      "why": "the head commit and the builds are announced as HeadCommitChanged and BuildChanged through the outbox"
+    },
+    {
+      "from": "pull-request-follow-up",
+      "to": "providers",
+      "type": "depends-on",
+      "why": "the pull request sync and the review listener read the open pull requests, a pull request, its comments, the full hash of a head commit and the token's account through the CodeHost port (CodeHostsService); the build sync asks every CiProvider for the builds of a head commit; the answer listener reads a ticket's latest comments through its project's TicketTracker"
+    },
+    {
+      "from": "plans",
+      "to": "providers",
+      "type": "depends-on",
+      "why": "importing a ticket reads it once through the project's TicketTracker (siteOf, ticketDetail): its description as markdown and its story points"
+    },
+    {
+      "from": "builder",
+      "to": "plans",
+      "type": "depends-on",
+      "why": "Start imports the ticket as T1 of a new plan (PlansService.importTicket, or importTicketWithoutRevision without a plan); Cancel of a started ticket discards its plan with its sessions (PlansService.discard), of a planned one (D80) withdraws it from its plan's implementation and keeps the plan"
+    },
+    {
+      "from": "builder",
+      "to": "runs",
+      "type": "depends-on",
+      "why": "Cancel stops the sessions left on the ticket's resolvers' ticket (RunQueueService.cancelTicketRuns)"
+    },
+    {
+      "from": "builder",
+      "to": "plan-publishing-and-implementation",
+      "type": "depends-on",
+      "why": "once T1 is published the Builder requests implementation (PlanImplementationService.request)"
+    },
+    {
+      "from": "builder",
+      "to": "domain-events",
+      "type": "depends-on",
+      "why": "BuilderEventsListener moves the Steps from the outbox's run, plan, ticket status, head commit and build events (QA Done and Start without a plan move them directly); the timeline is the outbox by subject, where a Reassign writes OwnerChanged"
+    },
+    {
+      "from": "builder",
+      "to": "persistence",
+      "type": "depends-on",
+      "why": "builder_tickets and builder_steps, their unique key and step"
+    },
+    {
+      "from": "builder",
+      "to": "http-edge",
+      "type": "depends-on",
+      "why": "the builder-tickets endpoints, their pipes and refusals"
+    },
+    {
+      "from": "builder",
+      "to": "delivery",
+      "type": "depends-on",
+      "why": "the view carries the Delivery ticket of its key and whether it is resumable; Fix the build is Resume; Cancel releases it (TicketsService.cancel)"
+    },
+    {
+      "from": "builder",
+      "to": "server-state",
+      "type": "depends-on",
+      "why": "the list and the detail poll at LIVE_MS; Start, QA Done and Cancel state what they invalidate"
+    },
+    {
+      "from": "builder",
+      "to": "design-system",
+      "type": "depends-on",
+      "why": "the Tables of the lists, the Card of each Step node, StatusBadge, the Sheet of a Step and the page template; React Flow themed in global.css"
+    },
+    {
+      "from": "builder",
+      "to": "app-shell",
+      "type": "depends-on",
+      "why": "the sidebar entry and the routes /builder and /builder/:id"
+    },
+    {
+      "from": "builder",
+      "to": "workspace",
+      "type": "depends-on",
+      "why": "the panel's empty state and notice link to the Projects page (PROJECTS_PATH), where a project's ticket source is set"
+    },
+    {
+      "from": "runner",
+      "to": "runs",
+      "type": "depends-on",
+      "why": "the Runner port, the job, the reporter and the result are the dispatch's; the Runner process runs a job with LocalRunner"
+    },
+    {
+      "from": "runner",
+      "to": "harness",
+      "type": "depends-on",
+      "why": "the Runner finds a harness's CLI with the adapter's detection, checks it, lists the servers it authorizes and reads the plan usage, and reports them; HarnessAdaptersModule"
+    },
+    {
+      "from": "runner",
+      "to": "workspace",
+      "type": "depends-on",
+      "why": "FolderCheckout finds the clones of the repositories folder by git remote, the folder read from the workspace setting; RunnerScanService lists that folder with RepositoryScannerUtils.listed and RemoteRunner hands the listing to ProjectScansService"
+    },
+    {
+      "from": "runner",
+      "to": "security",
+      "type": "depends-on",
+      "why": "the local access policy admits /api/runner with the Runner token, and a job carries credentials and the run token over the stream"
+    },
+    {
+      "from": "runner",
+      "to": "configuration-and-bootstrap",
+      "type": "depends-on",
+      "why": "both processes read AppConfig: the data directory, the port; the Runner its credentials path"
+    },
+    {
+      "from": "runner",
+      "to": "http-edge",
+      "type": "depends-on",
+      "why": "the SSE endpoint, the JSON bodies, ZodValidationPipe and the { code, message } refusals of /api/runner"
+    },
+    {
+      "from": "runs",
+      "to": "runner",
+      "type": "depends-on",
+      "why": "the Runner port is bound to RemoteRunner; the queue's start waits for the Runner's hello and follows the runs it reports"
+    },
+    {
+      "from": "background-work",
+      "to": "runner",
+      "type": "depends-on",
+      "why": "the Runner's connection, its reconnection and the grace period of the start reconciliation"
+    },
+    {
+      "from": "security",
+      "to": "runner",
+      "type": "depends-on",
+      "why": "a Runner is the third caller the local access policy admits, by a Bearer its token guard looks up"
+    },
+    {
+      "from": "workflow-mcp",
+      "to": "runner",
+      "type": "depends-on",
+      "why": "after a restart of the API the Runner's hello (RemoteRunner, RunDispatchService.resume) registers again the run tokens McpController resolves"
+    },
+    {
+      "from": "build-and-tooling",
+      "to": "runner",
+      "type": "depends-on",
+      "why": "npm run dev builds and watches the Runner, npm start starts its process beside the API"
+    },
+    {
+      "from": "workflow-mcp",
+      "to": "providers",
+      "type": "depends-on",
+      "why": "the resolver's pull request tools read the code host through the CodeHost port (CodeHostsService.ofProjects): the open pull requests, a pull request, its comments, and their CodeHostError refusals"
+    },
+    {
+      "from": "workspace",
+      "to": "providers",
+      "type": "depends-on",
+      "why": "the scan asks the code hosts where each remote is (CodeHostsService.locate): the code host whose declared remote its host and path fit, read by RepositoryUrlUtils (D164)"
+    },
+    {
+      "from": "builder",
+      "to": "providers",
+      "type": "depends-on",
+      "why": "the list of the projects' tickets and the checks of Start read the tickets through the TicketTracker port (ticketsOf, ticket, myself) on the site of each project's Tickets connector"
+    },
+    {
+      "from": "triage",
+      "to": "runs",
+      "type": "depends-on",
+      "why": "the triages, New triage and Delete are the runs module's endpoints (GET and DELETE /api/triages, POST /api/projects/:id/triage); a triage's glyph (runGlyphOf), its status's words (RUN_STATUS) and the session's path come from the runs barrel"
+    },
+    {
+      "from": "triage",
+      "to": "workspace",
+      "type": "depends-on",
+      "why": "the projects, their triage now and their schedule: useProjects, useUpdateProject and useTicketUrlOf of the workspace barrel; the triage schedules due are on the projects shown (SHOWN_PROJECT of projects/prisma/prisma-project.queries.ts)"
+    },
+    {
+      "from": "triage",
+      "to": "builder",
+      "type": "depends-on",
+      "why": "a bug the triage filed starts from its detail with the Builder's StartWorkflow, through its barrel, in the project the triage read"
+    },
+    {
+      "from": "triage",
+      "to": "server-state",
+      "type": "depends-on",
+      "why": "usePagedQuery and useWrite, with the invalidations it states"
+    },
+    {
+      "from": "triage",
+      "to": "design-system",
+      "type": "depends-on",
+      "why": "DetailPanes, FactRows, ConfirmButton, StatusGlyph, Segmented, the sidebar's rows, Dialog, DropdownMenu, Async and LoadMore"
+    },
+    {
+      "from": "app-shell",
+      "to": "triage",
+      "type": "depends-on",
+      "why": "the sidebar's Triage entry and the route read TRIAGE_PATH and TriagePage from the barrel"
+    },
+    {
+      "from": "tenancy",
+      "to": "persistence",
+      "type": "depends-on",
+      "why": "the six tables, their hand-written triggers (same organization, keep an admin, one organization per person, normalized emails) and the partial unique index of pending invitations are written by hand in the migration, beside Prisma's own"
+    },
+    {
+      "from": "tenancy",
+      "to": "configuration-and-bootstrap",
+      "type": "depends-on",
+      "why": "the development seed runs by environment and sets the development user's password from TILLERLY_DEV_PASSWORD (AppConfig.devPassword); the sign-in's cookie is AppConfig.signInCookie"
+    },
+    {
+      "from": "tenancy",
+      "to": "http-edge",
+      "type": "depends-on",
+      "why": "TenancyModule registers MemberGuard as an APP_GUARD on every route, and NOT_SIGNED_IN answers through the HTTP edge's DomainExceptionFilter"
+    },
+    {
+      "from": "tenancy",
+      "to": "security",
+      "type": "depends-on",
+      "why": "the guard runs after the local access policy, which still decides who reaches the service at all"
+    },
+    {
+      "from": "configuration-and-bootstrap",
+      "to": "tenancy",
+      "type": "depends-on",
+      "why": "BootstrapService calls DevelopmentSeedService.prepare() first: the development seed, the development user and their password"
+    },
+    {
+      "from": "http-edge",
+      "to": "tenancy",
+      "type": "depends-on",
+      "why": "every route passes the member guard but the token routes and the three before a sign-in (@BeforeSignIn), the unauthenticated kind answers 401, and the sign-in sets its cookie"
+    },
+    {
+      "from": "runner",
+      "to": "tenancy",
+      "type": "depends-on",
+      "why": "RunnerController is @SignedInByToken(): a Runner proves itself with the token its pairing gave it, and acts for its member"
+    },
+    {
+      "from": "workflow-mcp",
+      "to": "tenancy",
+      "type": "depends-on",
+      "why": "McpController is @SignedInByToken(): an agent proves itself with its run token, not as a member"
+    },
+    {
+      "from": "workspace",
+      "to": "tenancy",
+      "type": "depends-on",
+      "why": "the Projects endpoints are a member's: their triage is the member's schedule (D39), read and written through @CurrentMemberOf()"
+    },
+    {
+      "from": "runs",
+      "to": "tenancy",
+      "type": "depends-on",
+      "why": "every run names the member it works for (NewRun.owner, RunContext.owner): an OwnerRef of the Tenancy context; every organization's log retention (TenantSettingsQueriesService), which its loop deletes the expired logs by"
+    },
+    {
+      "from": "delivery",
+      "to": "tenancy",
+      "type": "depends-on",
+      "why": "a ticket and a human action are their owner's: the run's, through ClaimInput and AddHumanActionInput"
+    },
+    {
+      "from": "plans",
+      "to": "tenancy",
+      "type": "depends-on",
+      "why": "a plan is its owner's (PlanRecord.owner, D34: its creator until a Reassign moves it), written and read through OwnerUtils; who may act on it is OwnershipUtils.refusalOf"
+    },
+    {
+      "from": "builder",
+      "to": "tenancy",
+      "type": "depends-on",
+      "why": "a Builder ticket is the member's who started it, through @CurrentMemberOf() and OwnerUtils"
+    },
+    {
+      "from": "connectors",
+      "to": "tenancy",
+      "type": "depends-on",
+      "why": "a connector and its credential are a member's (D30): the built-in ones are ensured for every member of MembersService.owners()"
+    },
+    {
+      "from": "harness",
+      "to": "tenancy",
+      "type": "depends-on",
+      "why": "a harness's API key is each member's (D30): its readiness and its view are read for a member"
+    },
+    {
+      "from": "overview",
+      "to": "tenancy",
+      "type": "depends-on",
+      "why": "the alerts are the viewer's: their harness key, their credentials, their connectors"
+    },
+    {
+      "from": "pull-request-follow-up",
+      "to": "tenancy",
+      "type": "depends-on",
+      "why": "the syncs and the listeners read with each ticket owner's credential (D31), grouped by OwnerUtils.byOwner"
+    },
+    {
+      "from": "providers",
+      "to": "tenancy",
+      "type": "depends-on",
+      "why": "every method of the three ports that reads a remote takes the member whose connector and credential it reads (D31); the remote-URL and link helpers take none"
+    },
+    {
+      "from": "domain-events",
+      "to": "tenancy",
+      "type": "depends-on",
+      "why": "an event names its organization, and a timeline is read in one organization"
+    },
+    {
+      "from": "builder",
+      "to": "pull-request-follow-up",
+      "type": "depends-on",
+      "why": "Cancel reads the ticket's pull request first (PullRequestSyncService.refresh), so that a merge the sync has not seen yet refuses it"
+    },
+    {
+      "from": "tenancy",
+      "to": "connectors",
+      "type": "depends-on",
+      "why": "an accepted invitation gives the new member the built-in connectors at once (ConnectorsService.ensureDefaults); a member's deactivation deletes their credentials, in its transaction (CredentialsService.deleteAllOf)"
+    },
+    {
+      "from": "tenancy",
+      "to": "triage",
+      "type": "depends-on",
+      "why": "a member's deactivation turns their triage schedules off, in its transaction (TriageScheduleQueriesService.turnOffTriagesOf)"
+    },
+    {
+      "from": "tenancy",
+      "to": "builder",
+      "type": "depends-on",
+      "why": "a member's deactivation reads their active Builder tickets, and the plans being implemented among them (BuilderService.activeOf), as live work that keeps them; what the members are doing counts each one's active Builder tickets (countActiveOfMembers)"
+    },
+    {
+      "from": "tenancy",
+      "to": "runs",
+      "type": "depends-on",
+      "why": "a member's deactivation reads their queued and running sessions (RunQueriesService.activeOf), named as their log names them (SlotNameUtils); what the members are doing sums each one's sessions of the last 7 days (costSinceOfMembers)"
+    },
+    {
+      "from": "tenancy",
+      "to": "delivery",
+      "type": "depends-on",
+      "why": "a member's deactivation counts their resolvers' open tickets and their open items (TicketsService.countOpen, HumanActionsService.countOpen)"
+    },
+    {
+      "from": "tenancy",
+      "to": "runner",
+      "type": "depends-on",
+      "why": "a member's deactivation revokes their Runner in its transaction (RunnersService.revokeWithin) and announces it once that committed (announceRevoked); what the members are doing reads each one's Runner and whether it is connected (RunnersService.ofMembers)"
+    },
+    {
+      "from": "tenancy",
+      "to": "workspace",
+      "type": "depends-on",
+      "why": "what the members are doing counts each one's enabled projects (ProjectQueriesService.countEnabledOfMembers)"
+    },
+    {
+      "from": "teams",
+      "to": "tenancy",
+      "type": "depends-on",
+      "why": "the API of its screens: GET /api/me, the teams' and members' routes, the invitations (lookup and join among them), the sign-in, and the access levels the gate mirrors, and the organization's settings (GET and PATCH /api/organization/settings)"
+    },
+    {
+      "from": "teams",
+      "to": "server-state",
+      "type": "depends-on",
+      "why": "its reads poll at SLOW_MS and every write reads peopleKeys.all again (PEOPLE_WRITES), the prefix of the members', teams' and invitations' keys"
+    },
+    {
+      "from": "teams",
+      "to": "api-boundary",
+      "type": "depends-on",
+      "why": "one function per endpoint in api.ts, typed by the contract; the invitation and team forms read by the contract's schemas"
+    },
+    {
+      "from": "teams",
+      "to": "design-system",
+      "type": "depends-on",
+      "why": "DetailPanes, Segmented, rows, FactRows, popover with command, dialogs and alert dialogs, its i18next bundle"
+    },
+    {
+      "from": "teams",
+      "to": "web-architecture",
+      "type": "depends-on",
+      "why": "three features (teams, members, invitations), each reached through its barrel by app/"
+    },
+    {
+      "from": "teams",
+      "to": "builder",
+      "type": "depends-on",
+      "why": "the Deactivate dialog links each active Builder ticket of the member (builderTicketPath, through the builder barrel)"
+    },
+    {
+      "from": "teams",
+      "to": "plans",
+      "type": "depends-on",
+      "why": "the Deactivate dialog links each plan the member is implementing, where its Reassign is (planPath, through the plans barrel)"
+    },
+    {
+      "from": "teams",
+      "to": "runs",
+      "type": "depends-on",
+      "why": "the Deactivate dialog links each queued or running session of the member to its log (runPath, through the runs barrel)"
+    },
+    {
+      "from": "teams",
+      "to": "runner",
+      "type": "depends-on",
+      "why": "a member's Runner on their row of Settings › Teams is drawn connected as Settings › Runner draws it (PRESENCE_GLYPH, through the runner barrel)"
+    },
+    {
+      "from": "app-shell",
+      "to": "teams",
+      "type": "depends-on",
+      "why": "the shell and Settings read who is asking (useMe) and show each access what it reaches (D51), sending a person signed in as nobody to /sign-in and showing the person's menu (D115); the router mounts Settings › Teams, /sign-in and /join"
+    },
+    {
+      "from": "harness",
+      "to": "runner",
+      "type": "depends-on",
+      "why": "Check and Refresh ask the member's Runner through RunnerPresenceService (RunnersModule); the readiness and the plan usage are what it reports"
+    },
+    {
+      "from": "reassign",
+      "to": "plans",
+      "type": "depends-on",
+      "why": "it moves the plan, its repositories and its tickets with PlansService.reassign (PlanRepository.reassign), clearing its conversation's harness session"
+    },
+    {
+      "from": "reassign",
+      "to": "builder",
+      "type": "depends-on",
+      "why": "it moves the plan's open Builder tickets (active, or declined and not cancelled) with BuilderService.reassign, each with an OwnerChanged on its timeline"
+    },
+    {
+      "from": "reassign",
+      "to": "delivery",
+      "type": "depends-on",
+      "why": "it moves the resolvers' tickets of its Builder tickets neither merged nor cancelled, a declined one included (TicketsService.openOfKeys and reassign), their branch and pull request kept, and their open human actions (HumanActionsService.openOfKeys and reassign)"
+    },
+    {
+      "from": "reassign",
+      "to": "runs",
+      "type": "depends-on",
+      "why": "it moves the queued sessions and gives the work to the new owner's least busy resolvers; the start of a session holds its owner"
+    },
+    {
+      "from": "reassign",
+      "to": "workspace",
+      "type": "depends-on",
+      "why": "every row goes onto the new owner's project of the same repository (D48), read with ProjectsService"
+    },
+    {
+      "from": "reassign",
+      "to": "tenancy",
+      "type": "depends-on",
+      "why": "who may reassign (MemberRolesUtils.mayReassign) and who may take it are read from the members' roles and teams"
+    },
+    {
+      "from": "reassign",
+      "to": "runner",
+      "type": "depends-on",
+      "why": "the dialog says whose Runner is offline, from RunnerPresenceService"
+    },
+    {
+      "from": "reassign",
+      "to": "domain-events",
+      "type": "depends-on",
+      "why": "the Builder's OwnerChanged of each ticket that moves (BuilderService.reassign) is appended to the outbox inside ReassignService's Transactions.run, the outbox writer joining it"
+    },
+    {
+      "from": "reassign",
+      "to": "persistence",
+      "type": "depends-on",
+      "why": "one transaction across the modules' repositories (D46): each writes through PrismaTransactions.client()"
+    },
+    {
+      "from": "reassign",
+      "to": "server-state",
+      "type": "depends-on",
+      "why": "the dialog's read and the write's invalidations"
+    },
+    {
+      "from": "reassign",
+      "to": "design-system",
+      "type": "depends-on",
+      "why": "the dialog, its Command list and its notices"
+    },
+    {
+      "from": "plans",
+      "to": "reassign",
+      "type": "depends-on",
+      "why": "the plan's header offers Reassign, and its views carry reassignable"
+    },
+    {
+      "from": "builder",
+      "to": "reassign",
+      "type": "depends-on",
+      "why": "the Builder's row menu and ticket page open Reassign's dialog (ReassignDialog, ReassignButton, POST /api/plans/:id/reassign) to move a ticket with its plan; its views carry reassignable (MembersService.reassignableFor)"
+    },
+    {
+      "from": "delivery",
+      "to": "builder",
+      "type": "depends-on",
+      "why": "Work reads the Builder through its barrel: StartWorkflow (a human action that starts a ticket's flow), useBuilderTickets and builderTicketPath (a ticket's Builder ticket), BUILDER_PATH, and builderKeys in the ticket writes"
+    },
+    {
+      "from": "builder",
+      "to": "teams",
+      "type": "depends-on",
+      "why": "a colleague's Builder ticket is told apart through the members barrel: useIsMine (no Step action, no Cancel) and ColleagueName on its row"
+    },
+    {
+      "from": "plans",
+      "to": "teams",
+      "type": "depends-on",
+      "why": "a colleague's plan is read, never changed, through the members barrel: useIsMine, ColleagueName on its row, and useIsOrganizationAdmin for Reassign's sentence when no one can take it"
+    },
+    {
+      "from": "runs",
+      "to": "teams",
+      "type": "depends-on",
+      "why": "a colleague's session offers no Stop and names its owner first in its details: useIsMine of the members barrel (StopRunButton, RunDetail)"
+    },
+    {
+      "from": "triage",
+      "to": "teams",
+      "type": "depends-on",
+      "why": "a colleague's past triage is named and cannot be removed: useIsMine and ColleagueName of the members barrel (PastTriageRow)"
+    },
+    {
+      "from": "app-shell",
+      "to": "runner",
+      "type": "depends-on",
+      "why": "the router mounts Settings › Runner (RUNNER_PATH, RunnerPage), and the first start's checklist reads the member's Runner (useMyRunner)"
+    },
+    {
+      "from": "app-shell",
+      "to": "harness",
+      "type": "depends-on",
+      "why": "the router mounts Settings › Harness (HARNESS_PATH, HarnessPage), and the first start's checklist reads the harnesses (useHarnesses)"
+    },
+    {
+      "from": "app-shell",
+      "to": "workspace",
+      "type": "depends-on",
+      "why": "the router mounts Settings › Projects (PROJECTS_PATH, ProjectsPage), and the first start's checklist reads the folder and the projects (useSettings, useProjects)"
+    },
+    {
+      "from": "workspace",
+      "to": "runner",
+      "type": "depends-on",
+      "why": "the member's Runner lists their folder (D85): ProjectScansService asks it through RunnerPresenceService, and RunnerAnswerUtils says whether its answer is awaited"
+    },
+    {
+      "from": "runner",
+      "to": "delivery",
+      "type": "depends-on",
+      "why": "a worktree's deletion is refused while a session of its member is queued or running on its ticket: WorktreesService reads the member's tickets (TicketsService.byKeys) for the slot of one of a layout before the slots' folders, and their active sessions (RunQueriesService.activeOf); Settings › Runner lists the Agents' rows of Work (agentRowsOf) as its Slots, and counts the resolvers busy"
+    },
+    {
+      "from": "runs",
+      "to": "triage",
+      "type": "depends-on",
+      "why": "the scheduler queues the triages of the members' schedules due (TriageScheduleQueriesService.tenantsWithDueTriages, dueTriages, scheduleNext), and a triage's session reads how far back its member's schedule reads (triageWindowOf)"
+    },
+    {
+      "from": "runs",
+      "to": "builder",
+      "type": "depends-on",
+      "why": "a session's page leads to the Builder: its breadcrumb's first part for a resolver's session, BUILDER_PATH of the builder barrel"
+    },
+    {
+      "from": "workspace",
+      "to": "triage",
+      "type": "depends-on",
+      "why": "a project shows its member's triage schedule and its change sets it, in the change's transaction: the listing joins the schedules with TriageScheduleMapper's select, the view and the change read ScheduleUtils of triage-schedules"
+    },
+    {
+      "from": "workflow-mcp",
+      "to": "triage",
+      "type": "depends-on",
+      "why": "the triage's tools claim an error's signature and complete the claim with its bug through ErrorSignaturesService (D107)"
+    },
+    {
+      "from": "security",
+      "to": "tenancy",
+      "type": "depends-on",
+      "why": "who is asking is the sign-in of D115: the passwords, the cookie and the count of wrong passwords that the threats of a guessed password, a stolen cookie and a list of users are answered by"
+    },
+    {
+      "from": "server-state",
+      "to": "teams",
+      "type": "depends-on",
+      "why": "createQueryClient reads who is asking again (membersKeys.me) on any NOT_SIGNED_IN refusal (isSignedOut), and the writes that change who is asking remove every query (D115)"
+    },
+    {
+      "from": "workspace",
+      "to": "design-system",
+      "type": "depends-on",
+      "why": "DetailPanes and Page, Segmented (the source), StatusGlyph (a cell that needs the member), ConfirmContent (leaving with changes), FormField, Async, EmptyState and ErrorNotice"
+    },
+    {
+      "from": "connectors",
+      "to": "design-system",
+      "type": "depends-on",
+      "why": "DetailPanes and Page, Segmented (the way of authenticating), StatusGlyph (each state), AskCard (Blocks your runs), FactRows, LeaveChangesDialog, ConfirmButton, Async and EmptyState"
+    },
+    {
+      "from": "runner",
+      "to": "builder",
+      "type": "depends-on",
+      "why": "a worktree names the Builder ticket of its folder's key (BuilderService.refsOf), which Settings › Runner opens"
+    },
+    {
+      "from": "runner",
+      "to": "design-system",
+      "type": "depends-on",
+      "why": "Settings › Runner is built of the shared panes, facts, glyphs and molecules: DetailPanes, FactRows, StatusGlyph, NumberedSteps"
+    },
+    {
+      "from": "teams",
+      "to": "actors",
+      "type": "depends-on",
+      "why": "Settings › Organization shows the organization's limit of tickets worked at once, ResolverLimitRow of the actors barrel"
+    },
+    {
+      "from": "teams",
+      "to": "prompts-and-permissions",
+      "type": "depends-on",
+      "why": "the control panel's Prompt blocks page writes a built-in block's text in the Prompt Studio's editor (BlockTextEditor) and names the actors (PROMPT_ACTORS, actorNameOf), through the prompts barrel"
+    },
+    {
+      "from": "outcomes",
+      "to": "builder",
+      "type": "depends-on",
+      "why": "a merged ticket is a Builder ticket whose merge Step is done, read through BuilderService.mergedWithin, placed in its period and bucket; its plan and planned ticket link its sessions to it"
+    },
+    {
+      "from": "outcomes",
+      "to": "runs",
+      "type": "depends-on",
+      "why": "the sessions' spend grouped by PostgreSQL (spendWithin), those of the merged tickets and the spans of the runs that waited, through RunQueriesService"
+    },
+    {
+      "from": "outcomes",
+      "to": "delivery",
+      "type": "depends-on",
+      "why": "the human actions of a merged ticket's key (HumanActionsService.countsByKey) and the owners of the pull requests merged (TicketQueriesService.ownersOf)"
+    },
+    {
+      "from": "outcomes",
+      "to": "domain-events",
+      "type": "depends-on",
+      "why": "the pull requests merged from TicketStatusChanged and the waits for an offline Runner from RunBlocked (D150), through DomainEventsService.ticketMergesWithin and waitsWithin"
+    },
+    {
+      "from": "outcomes",
+      "to": "tenancy",
+      "type": "depends-on",
+      "why": "who reads whose is decided on the viewer's roles, the organization's teams and members, and every stay in its teams (D151)"
+    },
+    {
+      "from": "outcomes",
+      "to": "persistence",
+      "type": "depends-on",
+      "why": "the SQL of a window (PeriodSqlUtils) places each fact in its period and bucket in the viewer's time zone; the index domain_events (organization_id, name, created_at) holds the reads of the outbox over years"
+    },
+    {
+      "from": "outcomes",
+      "to": "app-shell",
+      "type": "depends-on",
+      "why": "its descriptor in PAGES: the sidebar's entry Outcomes after the Triage and the route /outcomes, the page loaded when opened"
+    },
+    {
+      "from": "outcomes",
+      "to": "server-state",
+      "type": "depends-on",
+      "why": "useOutcomes reads at SLOW_MS under outcomesKeys.view(query), keeping the figures shown while another period's are read; nothing the dashboard writes invalidates it"
+    },
+    {
+      "from": "outcomes",
+      "to": "api-boundary",
+      "type": "depends-on",
+      "why": "getOutcomes in api.ts, typed by the contract; the URL read with the contract's schemas (calendarDaySchema, periodBucketSchema, outcomeScopeKindSchema) and its MAX_DAY_POINTS"
+    },
+    {
+      "from": "outcomes",
+      "to": "design-system",
+      "type": "depends-on",
+      "why": "Chart and Calendar (D152) in the theme's --chart-* colours, Segmented, SwitchField, NativeSelect, Popover, Table, Empty and Skeleton; calendarDay and percent of lib/format; its i18next bundle"
+    },
+    {
+      "from": "app-shell",
+      "to": "policies",
+      "type": "depends-on",
+      "why": "the Permission requests' dialog the frame mounts on every page, and their line under the Runner's (D154)"
+    },
+    {
+      "from": "policies",
+      "to": "prompts-and-permissions",
+      "type": "depends-on",
+      "why": "the code's permissions a Policy widens, and how the harness's adapter writes a session's policy: its tools, its sandbox"
+    },
+    {
+      "from": "policies",
+      "to": "connectors",
+      "type": "depends-on",
+      "why": "a tool's rule is on one of the member's connectors (ConnectorsService.get), every tool only of a custom server; it goes with its connector"
+    },
+    {
+      "from": "policies",
+      "to": "actors",
+      "type": "depends-on",
+      "why": "which agents run commands (their profile's shell), and what the code gives each: workflow tools, the Runner's, role access"
+    },
+    {
+      "from": "policies",
+      "to": "runner",
+      "type": "depends-on",
+      "why": "the protocol's shapes and fixed limits, the capability member_policy, and the Runner that applies a job's grants: command secrets, redaction, the proxy's destinations"
+    },
+    {
+      "from": "policies",
+      "to": "tenancy",
+      "type": "depends-on",
+      "why": "a member's own rows, read and written by them alone; the doors of /api/policies"
+    },
+    {
+      "from": "policies",
+      "to": "persistence",
+      "type": "depends-on",
+      "why": "policy_rules and command_secrets, their hand-written partial unique indexes and CHECKs"
+    },
+    {
+      "from": "policies",
+      "to": "app-shell",
+      "type": "depends-on",
+      "why": "Policies, a page of the frame in the sidebar after Outcomes (D156)"
+    },
+    {
+      "from": "policies",
+      "to": "server-state",
+      "type": "depends-on",
+      "why": "the Policy read when the page opens, its writes refreshing it"
+    },
+    {
+      "from": "policies",
+      "to": "api-boundary",
+      "type": "depends-on",
+      "why": "its views, bodies and refusals imported from the API's contract"
+    },
+    {
+      "from": "policies",
+      "to": "design-system",
+      "type": "depends-on",
+      "why": "the sections' tables, the dialogs and the confirm of a removal"
+    },
+    {
+      "from": "runs",
+      "to": "policies",
+      "type": "depends-on",
+      "why": "the run planner reads a session's grants of its member's Policy (PolicyQueriesService), joins its tools, writes its prompt's note (PolicyPromptUtils) and puts the rest in the job, which needs member_policy"
+    },
+    {
+      "from": "policies",
+      "to": "runs",
+      "type": "depends-on",
+      "why": "Refused recently reads what an agent's sessions were refused through RunRefusalsModule (D155)"
+    },
+    {
+      "from": "policies",
+      "to": "runner-app",
+      "type": "depends-on",
+      "why": "a Machine confirmation is asked in the Runner app's window, Confirm on this machine, answered and removed on the control socket (D160)"
+    },
+    {
+      "from": "runner-app",
+      "to": "runner",
+      "type": "depends-on",
+      "why": "the Runner's state on its control socket (GET /watch), its service driven through its own command (service start|stop|restart|install|env, status --json) and its pairing in a terminal's mode"
+    },
+    {
+      "from": "runner-app",
+      "to": "build-and-tooling",
+      "type": "depends-on",
+      "why": "shipped in the Runner's bundle (bundle/app, bundle/window, bundle/assets) with Electron among the package's dependencies, downloaded at its first start"
+    },
+    {
+      "from": "runner-app",
+      "to": "security",
+      "type": "depends-on",
+      "why": "a window hardened (context isolation, a sandbox, a preload, a CSP, its calls read with schemas), a variable's value never shown nor put in arguments"
+    },
+    {
+      "from": "runner-app",
+      "to": "design-system",
+      "type": "depends-on",
+      "why": "its window wears a copy of the dashboard's palette (D148) and of shadcn's primitives"
+    },
+    {
+      "from": "runner-app",
+      "to": "testing",
+      "type": "depends-on",
+      "why": "its e2e spec drives Electron with Playwright against a fake Runner on the stack"
+    },
+    {
+      "from": "runner",
+      "to": "runner-app",
+      "type": "depends-on",
+      "why": "Settings › Runner's command installs the Runner and opens its app (D157); in Tillerly Desktop, its button opens This machine through the bridge (lib/desktop, D180)"
+    },
+    {
+      "from": "runner-app",
+      "to": "domain-events",
+      "type": "depends-on",
+      "why": "its notifications are told from the outbox — HumanActionOpened, BuildChanged to failed, TicketStatusChanged to pr_open (D158) —, each once while it is recent"
+    },
+    {
+      "from": "runner-app",
+      "to": "delivery",
+      "type": "depends-on",
+      "why": "a human action opened is announced in the transaction of its insert (HumanActionOpened) and read back with HumanActionsService.viewOf; a ticket is found by its key for its owner (TicketQueriesService.findByKey)"
+    },
+    {
+      "from": "runner-app",
+      "to": "runs",
+      "type": "depends-on",
+      "why": "another actor's failed session is told from the dispatch's run end (RunEventsService.onFinished), which names its member"
+    },
+    {
+      "from": "runner-app",
+      "to": "workspace",
+      "type": "depends-on",
+      "why": "the member's notification mutes (D161): members_settings.muted_notifications, read and written through SettingsService, applied before a notification is sent"
+    },
+    {
+      "from": "prompts-and-permissions",
+      "to": "policies",
+      "type": "depends-on",
+      "why": "the library's policyNote, the Effective prompt's third layer: PolicyQueriesService.forSession and PolicyPromptUtils.noteOf, as the run planner tells a session"
+    },
+    {
+      "from": "admin",
+      "to": "design-system",
+      "type": "depends-on",
+      "why": "its every component, its theme and its words' namespace `ui` are @tillerly/ui's; it gives ErrorNotice its errorSentence through ErrorSentenceContext"
+    },
+    {
+      "from": "admin",
+      "to": "teams",
+      "type": "depends-on",
+      "why": "its pages are the control panel's of features/platform, and its sign-in, passwords, invitations and members are copies of the dashboard's"
+    },
+    {
+      "from": "admin",
+      "to": "tenancy",
+      "type": "depends-on",
+      "why": "it calls /api/platform with a super admin's sign-in, /api/me and /api/sign-in, at the dashboard's origin, which the local access policy and the cookie already know"
+    },
+    {
+      "from": "admin",
+      "to": "app-shell",
+      "type": "depends-on",
+      "why": "its frame was the dashboard's control panel's (D116), cut out by D178; the dashboard sends a super admin to /admin/"
+    },
+    {
+      "from": "admin",
+      "to": "build-and-tooling",
+      "type": "depends-on",
+      "why": "a workspace of its own, started by npm run dev, served under /admin by the dashboard's Vite and the end-to-end stack's preview, held by npm run boundaries"
+    },
+    {
+      "from": "teams",
+      "to": "admin",
+      "type": "depends-on",
+      "why": "the control panel's pages render in the admin app's frame, with its copies of the people features"
+    },
+    {
+      "from": "registrations",
+      "to": "tenancy",
+      "type": "depends-on",
+      "why": "a registration makes the user and their own tenant (UsersService.create, TenantsService.makePersonal) and a sign-in (SignInsService.begin); a reset sets the password and ends the sign-ins"
+    },
+    {
+      "from": "registrations",
+      "to": "persistence",
+      "type": "depends-on",
+      "why": "registrations and password_resets, their checks of tries and of the email, written in PrismaTransactions"
+    },
+    {
+      "from": "registrations",
+      "to": "configuration-and-bootstrap",
+      "type": "depends-on",
+      "why": "TILLERLY_SMTP_URL and TILLERLY_MAIL_FROM (AppConfig.smtpUrl, mailFrom), TILLERLY_TOKEN_KEY for the codes' HMAC"
+    },
+    {
+      "from": "registrations",
+      "to": "http-edge",
+      "type": "depends-on",
+      "why": "the tokenless throttler counts each call by its address; TOO_MANY_CODES_SENT is answered 429 with Retry-After by the exception filter; CodeSendsService over FailureWindowUtils"
+    },
+    {
+      "from": "registrations",
+      "to": "security",
+      "type": "depends-on",
+      "why": "the codes are secrets: their HMAC alone kept, never logged; the same answer and timing whatever the email"
+    },
+    {
+      "from": "registrations",
+      "to": "connectors",
+      "type": "depends-on",
+      "why": "ConnectorsService.welcome gives a member just made the start's defaults"
+    },
+    {
+      "from": "registrations",
+      "to": "testing",
+      "type": "depends-on",
+      "why": "FakeMailer in the API's tests, development's Mailpit in the end-to-end tests"
+    },
+    {
+      "from": "tenancy",
+      "to": "registrations",
+      "type": "depends-on",
+      "why": "a person's own tenant is made at a registration's code, and the isolation audit's secrets try the five doors"
+    },
+    {
+      "from": "fake-control-plane",
+      "to": "api-boundary",
+      "type": "depends-on",
+      "why": "its routes are the rows of ANSWERS, each request parsed by the contract's schema and each answer by the row's"
+    },
+    {
+      "from": "fake-control-plane",
+      "to": "runner",
+      "type": "depends-on",
+      "why": "it speaks the protocol: RUNNER_ROUTES, the pairing, the job, the reports, the streams, the notifications"
+    },
+    {
+      "from": "fake-control-plane",
+      "to": "workflow-mcp",
+      "type": "depends-on",
+      "why": "its /mcp relay answers the workflow tools of each actor, their arguments parsed by the API's shapes"
+    },
+    {
+      "from": "fake-control-plane",
+      "to": "tenancy",
+      "type": "depends-on",
+      "why": "its sign-in is the API's — the cookie and the desktop's headers — and a route under /api/tenants/:tenantId answers in that tenant"
+    },
+    {
+      "from": "fake-control-plane",
+      "to": "testing",
+      "type": "depends-on",
+      "why": "its tests run in npm test, beside the API's and the Runner's"
+    },
+    {
+      "from": "fake-control-plane",
+      "to": "build-and-tooling",
+      "type": "depends-on",
+      "why": "npm run boundaries allows it the contracts and the protocol alone, and the contracts' export publishes what it imports"
+    },
+    {
+      "from": "teams",
+      "to": "runner-app",
+      "type": "depends-on",
+      "why": "on the hosted dashboard, outside Tillerly Desktop, an invitation's and a password link's pages hand their link to the application as tillerly://join# and tillerly://password# (lib/desktop, D180)"
+    },
+    {
+      "from": "registrations",
+      "to": "teams",
+      "type": "depends-on",
+      "why": "its pages take the sign-in feature's code field and its two ways out (OneTimeCodeField, CodeStepLinks), and the sign-in page leads to them"
+    },
+    {
+      "from": "registrations",
+      "to": "api-boundary",
+      "type": "depends-on",
+      "why": "its pages send their bodies through lib/http, checked by the contract's schemas first, their two steps lib/form/code-steps's"
+    }
+  ]
+}

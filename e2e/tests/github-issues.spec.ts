@@ -1,0 +1,143 @@
+import { expect, test } from './support/answers';
+import {
+  removeBuilderTicket,
+  START_WORKFLOW,
+  startDetailOf,
+  startRowOf,
+  TICKET_PAGE,
+} from './support/builder';
+import { chooseProject } from './support/projects';
+import { signIn, StackApi } from './support/stack-api';
+
+const SHOP = 'acme/storefront';
+const EPIC = 'acme/storefront#10';
+const KEY = 'acme/storefront#12';
+const CATALOG = 'acme/catalog';
+const CATALOG_KEY = 'acme/catalog#3';
+const PAYMENTS = 'acme/payments';
+// A repository of the fake Bitbucket no other spec imports, its tickets the fake Jira's ACME-101.
+const ON_BITBUCKET = 'acme/service-44';
+const JIRA_KEY = 'ACME-101';
+
+// GitHub Issues as a project's Tickets (D129): the fake GitHub's issues of acme/storefront with the
+// label tillerly — an epic, #10, and a ticket under it, #12 —, read with the GitHub card's one token.
+test.describe('GitHub Issues: a project’s tickets on GitHub, listed and started in the Builder', () => {
+  test('Given a GitHub project whose Tickets are its own issues with a label, when the member configures it, then the field is its Issues repository; and on Start Workflow its issues are listed, the epic not, and the ticket under it, linked to its page on GitHub, starts', async ({
+    page,
+  }) => {
+    await signIn(page);
+    const api = new StackApi(page);
+    await api.connectGitHub();
+    const [shop] = await api.importRepositories([SHOP], 'github');
+    await api.write('PATCH', `/projects/${shop.id}`, { enabled: true });
+    await api.ticketsOnGitHub(shop.id, SHOP, 'tillerly');
+
+    // The project's form names what GitHub's tickets are read in.
+    await page.goto('/settings/projects');
+    const project = await chooseProject(page, shop.name);
+    await expect(project.getByRole('textbox', { name: 'Issues repository' })).toHaveValue(SHOP);
+
+    await page.goto(START_WORKFLOW);
+
+    // An issue with sub-issues is an epic: not listed; the ticket under it is, and chosen, its
+    // key links to its page on GitHub.
+    await expect(startRowOf(page, KEY)).toBeVisible();
+    await expect(startRowOf(page, EPIC)).toHaveCount(0);
+    await startRowOf(page, KEY).click();
+    const detail = startDetailOf(page);
+    await expect(detail.getByRole('link', { name: KEY })).toHaveAttribute(
+      'href',
+      'https://github.com/acme/storefront/issues/12',
+    );
+
+    await detail.getByRole('button', { name: 'Start Workflow' }).click();
+
+    await expect(
+      page.getByText(`${KEY} is in the Builder: the planner reads it next`),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Open', exact: true }).click();
+    await page.waitForURL(TICKET_PAGE);
+    await expect(page.getByText(shop.name).first()).toBeVisible();
+  });
+
+  test('Given a GitHub project whose Issues repository is left empty, and one naming a repository GitHub does not show, when the member saves and opens the Builder, then a Jira key is refused, the empty one reads its own issues, and only the other is named not read: neither fails the list', async ({
+    page,
+  }) => {
+    await signIn(page);
+    const api = new StackApi(page);
+    await api.connectGitHub();
+    const [catalog, payments] = await api.importRepositories([CATALOG, PAYMENTS], 'github');
+    await api.write('PATCH', `/projects/${catalog.id}`, { enabled: true });
+    await api.write('PATCH', `/projects/${payments.id}`, { enabled: true });
+    await api.ticketsOnGitHub(catalog.id, CATALOG);
+    await api.ticketsOnGitHub(payments.id, 'acme/gone');
+
+    // A project key of Jira's is no repository: refused when it is saved, in the project's form.
+    await page.goto('/settings/projects');
+    const detail = await chooseProject(page, catalog.name);
+    const repository = detail.getByRole('textbox', { name: 'Issues repository' });
+    await expect(
+      detail.getByText('owner/name. Empty: the issues of this repository.'),
+    ).toBeVisible();
+    await repository.fill('KL');
+    await detail.getByRole('button', { name: 'Save' }).click();
+    await expect(detail.getByText(/KL is not a project of the tracker/)).toBeVisible();
+
+    // Left empty, it is the project's own repository: the form shows it once saved.
+    await repository.fill('');
+    await detail.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText(`${catalog.name} saved`)).toBeVisible();
+    await expect(repository).toHaveValue(CATALOG);
+
+    await page.goto(START_WORKFLOW);
+
+    await expect(startRowOf(page, CATALOG_KEY)).toBeVisible();
+    await expect(
+      page.getByText(`Not read: ${payments.name}. Its tracker could not read its project`, {
+        exact: false,
+      }),
+    ).toBeVisible();
+    await expect(page.getByText('The tickets on', { exact: false })).toHaveCount(0);
+  });
+
+  test('Given a project on GitHub with its issues and one on Bitbucket with its tickets on Jira, when Start Workflow opens, then both are listed; and a code host chosen in the sidebar lists only the tickets of its repositories, the choice in the URL', async ({
+    page,
+  }) => {
+    await signIn(page);
+    const api = new StackApi(page);
+    await api.connectGitHub();
+    await api.connectBitbucket();
+    await api.connectJira();
+    const [catalog] = await api.importRepositories([CATALOG], 'github');
+    const [onBitbucket] = await api.importRepositories([ON_BITBUCKET]);
+    for (const project of [catalog, onBitbucket]) {
+      await api.write('PATCH', `/projects/${project.id}`, { enabled: true });
+    }
+    await api.ticketsOnGitHub(catalog.id, CATALOG);
+    await api.ticketsOnJira(onBitbucket.id, 'ACME', 'team-acme');
+
+    // Every ticket of every site, whoever it is assigned to. The Jira ticket out of the
+    // Builder, where builder.spec may have started it: in it, it is not listed.
+    await removeBuilderTicket(JIRA_KEY);
+    await page.goto(START_WORKFLOW);
+    await expect(startRowOf(page, CATALOG_KEY)).toBeVisible();
+    await expect(startRowOf(page, JIRA_KEY)).toHaveCount(1);
+
+    // The code host, in the sidebar: one at a time, in the URL.
+    const codeHost = page
+      .getByRole('navigation', { name: 'Filters' })
+      .getByRole('group', { name: 'Code host' });
+    await codeHost.getByRole('button', { name: 'GitHub', exact: true }).click();
+    await expect(page).toHaveURL(/codeHost=github/);
+    await expect(codeHost.getByRole('button', { name: 'GitHub', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(startRowOf(page, CATALOG_KEY)).toBeVisible();
+    await expect(startRowOf(page, JIRA_KEY)).toHaveCount(0);
+
+    await codeHost.getByRole('button', { name: 'Bitbucket', exact: true }).click();
+    await expect(startRowOf(page, JIRA_KEY)).toHaveCount(1);
+    await expect(startRowOf(page, CATALOG_KEY)).toHaveCount(0);
+  });
+});

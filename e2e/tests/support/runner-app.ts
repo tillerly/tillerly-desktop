@@ -1,0 +1,308 @@
+import { _electron, type ElectronApplication, type Page, test } from '@playwright/test';
+import { execFile, execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { promisify } from 'node:util';
+import { ROOT, VENDORS_URL } from '../../stack/stack.constants';
+import { UPDATES_PATH } from '../../vendors/vendors.constants';
+import type {
+  AskedQuestion,
+  ConfirmationAskedOfMachine,
+  FakeRunnerConfirmations,
+  FakeRunnerCommand,
+  FakeRunnerSession,
+  FakeRunnerState,
+  ShownNotification,
+} from './support.interface';
+
+// The Runner app as npm installs it (D157): its main process in the Runner's bundle, which the stack
+// builds (global-setup.ts) — started by its path, never imported (D131) —, driving the fake Runner of
+// e2e/vendors instead of the Runner's command.
+const APP_MAIN = resolve(ROOT, 'apps', 'runner', 'bundle', 'app', 'main.js');
+// The Runner's own end-to-end specs drive the same fake, against the fake control plane: it lives
+// beside them, the one copy both suites start by its path.
+const FAKE_RUNNER = resolve(ROOT, 'apps', 'runner', 'e2e', 'support', 'fake-runner.mts');
+// The Runner's command as npm installs it: the bundle's, which starts the app with tillerly-runner app.
+const RUNNER_MAIN = resolve(ROOT, 'apps', 'runner', 'bundle', 'main.js');
+// The feed of Tillerly Desktop's updates the app reads (--update-feed): the fake vendors'.
+const UPDATE_FEED = `${VENDORS_URL}${UPDATES_PATH}`;
+const COMMAND_MS = 30_000;
+// This machine's own size (WINDOW_SIZE of the app): its video is the window as the member sees it.
+export const APP_VIDEO_SIZE = { width: 680, height: 780 } as const;
+// The dashboard's window (DASHBOARD_WINDOW_SIZE of the app, D180).
+export const DASHBOARD_VIDEO_SIZE = { width: 1280, height: 800 } as const;
+// Electron's own keychain stands in for the system's (Chromium's switch): the safeStorage of the
+// application under test never touches the member's Keychain (D180).
+const MOCK_KEYCHAIN = '--use-mock-keychain';
+// The dashboard's origin in the application's window (D180), and This machine's, a file.
+export const DASHBOARD_ORIGIN = 'tillerly-app://dashboard';
+const THIS_MACHINE_SCHEME = 'file:';
+
+// The app started on a home and a data folder of the test's, so that its login agent and launchers
+// are written there, never in the member's; its control plane the stack's API; its feed of updates
+// the fake vendors' one; the Node that runs its Runner the one given — the test's own, or the one of
+// nodeWithFakeNpm. Filmed into the test's folder.
+export const launchRunnerApp = (
+  home: string,
+  controlPlane: string,
+  node: string,
+  video: { width: number; height: number } = APP_VIDEO_SIZE,
+): Promise<ElectronApplication> =>
+  _electron.launch({
+    args: [APP_MAIN, '--url', controlPlane, '--update-feed', UPDATE_FEED, MOCK_KEYCHAIN],
+    env: {
+      PATH: process.env.PATH ?? '',
+      HOME: home,
+      LANG: 'en_US.UTF-8',
+      TILLERLY_DATA_DIR: dataDirOf(home),
+      TILLERLY_RUNNER_NODE: node,
+      TILLERLY_RUNNER_SCRIPT: FAKE_RUNNER,
+    },
+    recordVideo: { dir: test.info().outputDir, size: video },
+  });
+
+// The app started on this machine's API: no --url, its data folder the local stack's application's
+// folder, where the API's service keeps endpoint.json; the local secret read from the end-to-end
+// tests' keychain, never the member's — an application not installed honours it. Filmed at the
+// dashboard's window's size.
+export const launchOnThisMachine = (
+  home: string,
+  testKeychain: string,
+): Promise<ElectronApplication> =>
+  _electron.launch({
+    args: [APP_MAIN, '--update-feed', UPDATE_FEED, MOCK_KEYCHAIN],
+    env: {
+      PATH: process.env.PATH ?? '',
+      HOME: home,
+      LANG: 'en_US.UTF-8',
+      TILLERLY_DATA_DIR: dataDirOf(home),
+      TILLERLY_RUNNER_NODE: process.execPath,
+      TILLERLY_RUNNER_SCRIPT: FAKE_RUNNER,
+      TILLERLY_TEST_KEYCHAIN: testKeychain,
+    },
+    recordVideo: { dir: test.info().outputDir, size: DASHBOARD_VIDEO_SIZE },
+  });
+
+// The dashboard's window (D180): the application's first, opened at a person's start.
+export const dashboardOf = async (app: ElectronApplication): Promise<Page> => {
+  const window = await app.firstWindow();
+  await window.waitForURL(`${DASHBOARD_ORIGIN}/**`);
+  return window;
+};
+
+// This machine, the Runner app's window: the one open, else opened from the dashboard's bridge,
+// as Settings › Runner's button opens it.
+export const thisMachineOf = async (app: ElectronApplication): Promise<Page> => {
+  const open = app.windows().find((window) => window.url().startsWith(THIS_MACHINE_SCHEME));
+  if (open !== undefined) {
+    return open;
+  }
+  const dashboard = await dashboardOf(app);
+  const opening = app.waitForEvent('window');
+  await dashboard.evaluate(() =>
+    (
+      window as unknown as { tillerlyDesktop: { openThisMachine(): void } }
+    ).tillerlyDesktop.openThisMachine(),
+  );
+  const machine = await opening;
+  await machine.waitForLoadState('domcontentloaded');
+  return machine;
+};
+
+export const dataDirOf = (home: string): string => join(home, 'data');
+
+// The environment of a command typed in the test's home: its data folder, never the member's.
+const environmentOf = (home: string): NodeJS.ProcessEnv => ({
+  PATH: process.env.PATH ?? '',
+  HOME: home,
+  LANG: 'en_US.UTF-8',
+  TILLERLY_DATA_DIR: dataDirOf(home),
+});
+
+// A machine paired already, its service installed and its Runner online: the fake Runner's credentials
+// and its service's command, as a pairing leaves them.
+export const seedPairedRunner = (home: string, controlPlane: string): void => {
+  mkdirSync(join(dataDirOf(home), 'runner'), { recursive: true, mode: 0o700 });
+  writeFileSync(
+    join(dataDirOf(home), 'runner', 'credentials.json'),
+    JSON.stringify({ url: controlPlane, token: 'e2e-runner-token' }),
+    { mode: 0o600 },
+  );
+  execFileSync(process.execPath, [FAKE_RUNNER, 'service', 'install'], {
+    env: environmentOf(home),
+    timeout: COMMAND_MS,
+  });
+};
+
+// The test's home removed. Electron keeps its folder in the data folder (APP_ELECTRON_DIR), so in the
+// home: an app that quits — the one an update started again, told to stop a moment before — may still
+// write there, and the removal tries again while it does.
+const REMOVAL_TRIES = { maxRetries: 20, retryDelay: 100 } as const;
+export const removeHome = (home: string): void =>
+  rmSync(home, {
+    recursive: true,
+    force: true,
+    maxRetries: REMOVAL_TRIES.maxRetries,
+    retryDelay: REMOVAL_TRIES.retryDelay,
+  });
+
+// tillerly-runner app --url <control plane>, typed again while the app runs: the Runner's real command,
+// which starts Electron on its own. What it printed.
+export const typeAppCommand = async (home: string, controlPlane: string): Promise<string> => {
+  const typed = await promisify(execFile)(
+    process.execPath,
+    [RUNNER_MAIN, 'app', '--url', controlPlane],
+    { env: environmentOf(home), timeout: COMMAND_MS },
+  );
+  return typed.stdout;
+};
+
+// How many Electron the command started for that control plane are still there: none once the one
+// started told the running app and quit.
+export const appsGiven = (controlPlane: string): number => {
+  try {
+    return execFileSync('pgrep', ['-f', '--', `--url ${controlPlane}`], { encoding: 'utf8' })
+      .split('\n')
+      .filter((line) => line.trim() !== '').length;
+  } catch {
+    // pgrep found none.
+    return 0;
+  }
+};
+
+// Whatever Electron the command started for that control plane, were it still there: only a process
+// whose arguments hold the test's own address, never another app.
+export const stopAppsGiven = (controlPlane: string): void => {
+  try {
+    execFileSync('pkill', ['-f', '--', `--url ${controlPlane}`]);
+  } catch {
+    // None left: pkill found no process.
+  }
+};
+
+// The desktop's edges the test cannot drive, replaced in the app's main process: the browser it opens
+// (the links kept for the test), and the questions it asks (kept, and confirmed).
+export const stubDesktop = (app: ElectronApplication): Promise<void> =>
+  app.evaluate(({ dialog, shell, Notification }) => {
+    const kept = globalThis as unknown as {
+      opened: string[];
+      asked: AskedQuestion[];
+      notified: ShownNotification[];
+      answer: number;
+    };
+    kept.opened = [];
+    kept.asked = [];
+    kept.notified = [];
+    kept.answer = 1;
+    // The system's notifications (D158), kept instead of shown: every system has them here.
+    Notification.isSupported = () => true;
+    Notification.prototype.show = function (this: ShownNotification) {
+      kept.notified.push({ title: this.title, body: this.body });
+    };
+    shell.openExternal = (url: string) => {
+      kept.opened.push(url);
+      return Promise.resolve();
+    };
+    dialog.showMessageBox = (...args: unknown[]) => {
+      const options = args.at(-1) as { message: string; detail?: string };
+      kept.asked.push({ title: options.message, detail: options.detail ?? '' });
+      return Promise.resolve({ response: kept.answer, checkboxChecked: false });
+    };
+  });
+
+// The answer the system's dialogs give from now on: confirmed (1), or its cancel (0).
+export const answerQuestions = (app: ElectronApplication, confirmed: boolean): Promise<void> =>
+  app.evaluate((_electron, answer) => {
+    (globalThis as unknown as { answer: number }).answer = answer;
+  }, Number(confirmed));
+
+// The cookies of the application's session: the desktop sign-in sets none.
+export const cookiesOf = (app: ElectronApplication): Promise<number> =>
+  app.evaluate(async ({ session }) => (await session.defaultSession.cookies.get({})).length);
+
+// A link of tillerly:// given to the application as macOS gives it: its open-url event.
+export const openOutsideLink = (app: ElectronApplication, link: string): Promise<void> =>
+  app.evaluate(({ app: electron }, given) => {
+    electron.emit('open-url', { preventDefault: () => undefined }, given);
+  }, link);
+
+export const openedBy = (app: ElectronApplication): Promise<string[]> =>
+  app.evaluate(() => (globalThis as unknown as { opened: string[] }).opened);
+
+export const askedBy = (app: ElectronApplication): Promise<AskedQuestion[]> =>
+  app.evaluate(() => (globalThis as unknown as { asked: AskedQuestion[] }).asked);
+
+// The notifications the app showed, as stubDesktop kept them.
+export const notifiedBy = (app: ElectronApplication): Promise<ShownNotification[]> =>
+  app.evaluate(() => (globalThis as unknown as { notified: ShownNotification[] }).notified);
+
+// The body of the summary of what waits (D161), as the app writes it.
+const SUMMARY_BODY = 'Open Work to see them.';
+
+// The notifications the app showed, but the summary of what waits: told when its stream opens, from
+// whatever the other specs left open for the member.
+export const notifiedButSummaryBy = async (
+  app: ElectronApplication,
+): Promise<ShownNotification[]> =>
+  (await notifiedBy(app)).filter((shown) => shown.body !== SUMMARY_BODY);
+
+// The commands of the Runner the app ran, as the fake Runner kept them: the variables given a value by
+// their names.
+export const commandsOf = (home: string): FakeRunnerCommand[] => {
+  const file = join(dataDirOf(home), 'fake-runner-commands.jsonl');
+  return existsSync(file)
+    ? readFileSync(file, 'utf8')
+        .split('\n')
+        .filter((line) => line !== '')
+        .map((line) => JSON.parse(line) as FakeRunnerCommand)
+    : [];
+};
+
+const stateFile = (home: string): string => join(dataDirOf(home), 'fake-runner.json');
+const stateOf = (home: string): FakeRunnerState =>
+  JSON.parse(readFileSync(stateFile(home), 'utf8')) as FakeRunnerState;
+
+// The sessions the fake Runner says it runs, as a Runner holding them says them on its socket.
+export const runSessions = (home: string, sessions: FakeRunnerSession[]): void => {
+  const state = stateOf(home);
+  writeFileSync(
+    stateFile(home),
+    JSON.stringify({
+      installed: state.installed,
+      enabled: state.enabled,
+      variables: state.variables,
+      sessions,
+      serving: state.serving,
+    }),
+  );
+};
+
+// A job of the fake Runner waiting for its machine's confirmation (D160), as the Runner says it on its
+// control socket: the fake keeps it in its confirmations' file until the app answers.
+const confirmationsFile = (home: string): string =>
+  join(dataDirOf(home), 'fake-runner-confirmations.json');
+
+export const askConfirmation = (home: string, asked: ConfirmationAskedOfMachine): void =>
+  writeFileSync(confirmationsFile(home), JSON.stringify({ asking: [asked], confirmed: [] }));
+
+// What the fake Runner holds of its machine's confirmations: the jobs waiting, the lines kept.
+export const confirmationsOf = (home: string): FakeRunnerConfirmations =>
+  JSON.parse(readFileSync(confirmationsFile(home), 'utf8')) as FakeRunnerConfirmations;
+
+// The Runner the fake service runs, stopped: it outlives the app, as a service does. Never pid 0,
+// which would be the test's own process group.
+export const stopFakeService = (home: string): void => {
+  const serving = existsSync(stateFile(home)) ? stateOf(home).serving : null;
+  stopProcesses([serving]);
+};
+
+const stopProcesses = (pids: readonly (number | null)[]): void =>
+  pids
+    .filter((pid): pid is number => pid !== null && pid > 0)
+    .forEach((pid) => {
+      try {
+        process.kill(pid, 'SIGTERM');
+      } catch {
+        // Gone already.
+      }
+    });

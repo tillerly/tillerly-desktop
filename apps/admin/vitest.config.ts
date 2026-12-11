@@ -1,0 +1,27 @@
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vitest/config';
+import { JSDOM_TEST_TIMEOUT_MS, TEST_WORKERS } from '../../scripts/vitest-shared.mjs';
+
+// The tests of the control panel: jsdom at the panel's address, its aliases, one setup file for the
+// server, the clock zone and the language.
+export default defineConfig({
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '@tillerly/contracts': fileURLToPath(new URL('../api/src', import.meta.url)),
+      '@tillerly/runner/protocol': fileURLToPath(
+        new URL('../runner/src/protocol', import.meta.url),
+      ),
+      '@tillerly/ui': fileURLToPath(new URL('../../packages/ui/src', import.meta.url)),
+    },
+  },
+  test: {
+    // Half the machine's cores (scripts/vitest-shared.mjs).
+    maxWorkers: TEST_WORKERS,
+    testTimeout: JSDOM_TEST_TIMEOUT_MS,
+    environment: 'jsdom',
+    include: ['src/**/*.test.{ts,tsx}'],
+    setupFiles: ['src/test/setup.ts'],
+    environmentOptions: { jsdom: { url: 'http://localhost:5173/admin/' } },
+  },
+});

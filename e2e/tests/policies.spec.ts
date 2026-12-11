@@ -1,0 +1,145 @@
+import { randomInt, randomUUID } from 'node:crypto';
+import { expect, test } from './support/answers';
+import { seedConfinedSession } from './support/runs';
+import { signIn } from './support/stack-api';
+
+// Policies by agent, in the sidebar after Outcomes (D153, D155, D156): a tab per agent — its tools by server, what its sessions
+// were refused with Allow, its commands, network and command secrets —, what the code always refuses.
+test.describe('Policies: what each agent may do (D153, D155, D156)', () => {
+  test('Given the member on Policies, opened from the sidebar, when they allow a host the Resolver was refused, a command and a command secret, try git, read the Planner’s tab, then remove all three, then each shows in its section, git is refused with why, and what is removed goes', async ({
+    page,
+  }) => {
+    // Its own each run: the stack's database outlives a run.
+    const tail = randomUUID().slice(0, 6);
+    const command = `aws sts get-caller-identity --profile e2e-${tail}`;
+    const variable = `E2E_TOKEN_${tail.toUpperCase().replaceAll('-', '_')}`;
+    const port = randomInt(20_000, 40_000);
+    const host = `localhost:${port}`;
+    // A resolver's session whose proxy refused a host on this machine: what Refused recently reads.
+    await seedConfinedSession({
+      id: `e2e-policies-${tail}`,
+      harnessVersion: '2.1.280',
+      destinations: [{ host: 'localhost', port, connections: 2, refused: 'loopback' }],
+      otherDestinations: 0,
+    });
+    await signIn(page);
+    await page.goto('/outcomes');
+    // In the sidebar after Outcomes (D156), and no longer a section of Settings.
+    const sidebar = page.locator('[data-sidebar="sidebar"]');
+    await sidebar.getByRole('link', { name: 'Policies', exact: true }).click();
+
+    await expect(page).toHaveURL(/\/policies(\?|$)/);
+    await expect(page.getByRole('heading', { name: 'Policies', level: 1 })).toBeVisible();
+    await expect(sidebar.getByRole('link', { name: 'Policies', exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await expect(page.getByRole('tab', { name: /Resolver/, selected: true })).toBeVisible();
+    const tools = page.getByRole('region', { name: 'Tools' });
+    await expect(tools.getByRole('button', { name: 'Show the tools of Tillerly' })).toBeVisible();
+
+    // A host its sessions were refused: allowed from Refused recently, its dialog filled.
+    const refused = page.getByRole('region', { name: 'Refused recently' });
+    const refusedLine = refused.getByRole('listitem').filter({ hasText: host });
+    await expect(refusedLine).toContainText('1 session');
+    await refusedLine.getByRole('button', { name: 'Allow a host' }).click();
+    let dialog = page.getByRole('dialog', { name: 'Allow a host' });
+    await expect(dialog.getByLabel('Host')).toHaveValue('localhost');
+    await expect(dialog.getByLabel('Port')).toHaveValue(String(port));
+    await dialog.getByRole('button', { name: 'Allow' }).click();
+    await expect(dialog).toBeHidden();
+    const network = page.getByRole('region', { name: 'Network' });
+    await expect(network.getByRole('listitem').filter({ hasText: host })).toBeVisible();
+    await expect(page.getByRole('listitem').filter({ hasText: host })).toHaveCount(1);
+
+    // A tool of the Atlassian connector, typed by its name: born with a stored credential (D182) and
+    // none stored in the stack, its server cannot be read, so the picker says what to fix and offers
+    // the code's list, the Resolver's locked.
+    await tools.getByRole('button', { name: 'Allow a tool' }).click();
+    dialog = page.getByRole('dialog', { name: 'Allow a tool' });
+    await dialog.getByLabel('Connector').selectOption({ label: 'Atlassian' });
+    await expect(dialog).toContainText(
+      'Its credential is missing or expired: fix it on Settings › Connectors.',
+    );
+    await expect(dialog).toContainText(
+      'Its server could not be read: these are the tools the code knows of it.',
+    );
+    await expect(
+      dialog.getByRole('checkbox', { name: /^getJiraIssue\s*already allowed$/ }),
+    ).toBeDisabled();
+    const tool = `e2eTool${tail.replaceAll('-', '')}`;
+    await dialog.getByLabel('Another tool, by its name').fill(tool);
+    await dialog.getByRole('button', { name: 'Allow' }).click();
+    await expect(dialog).toBeHidden();
+    await tools.getByRole('button', { name: 'Show the tools of Atlassian' }).click();
+    // The tool's own row: the innermost of the rows that hold it, its server's holding it too.
+    const toolLine = tools.getByRole('listitem').filter({ hasText: tool }).last();
+    await expect(toolLine).toContainText('yours');
+    await toolLine.getByRole('button', { name: `Remove Atlassian · ${tool}` }).click();
+    await page
+      .getByRole('alertdialog', { name: 'Remove this rule?' })
+      .getByRole('button', { name: 'Remove' })
+      .click();
+    await expect(tools.getByRole('listitem').filter({ hasText: tool })).toHaveCount(0);
+
+    // A command, for the Resolver: the tab's agent, no other to choose.
+    const commands = page.getByRole('region', { name: 'Commands outside the sandbox' });
+    await commands.getByRole('button', { name: 'Allow a command' }).click();
+    dialog = page.getByRole('dialog', { name: 'Allow a command' });
+    await dialog.getByLabel('Command').fill(command);
+    await dialog.getByRole('button', { name: 'Allow' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(commands.getByRole('listitem').filter({ hasText: command })).toBeVisible();
+
+    // git never leaves the sandbox: the API says why, in the dialog.
+    await commands.getByRole('button', { name: 'Allow a command' }).click();
+    dialog = page.getByRole('dialog', { name: 'Allow a command' });
+    await dialog.getByLabel('Command').fill('git push');
+    await dialog.getByRole('button', { name: 'Allow' }).click();
+    await expect(dialog).toContainText('git never runs outside the sandbox, whatever a rule says');
+    await page.keyboard.press('Escape');
+    await expect(commands.getByRole('listitem').filter({ hasText: 'git push' })).toHaveCount(0);
+
+    // A command secret: its variable and its command, never a value.
+    const secrets = page.getByRole('region', { name: 'Command secrets' });
+    await secrets.getByRole('button', { name: 'Add a secret' }).click();
+    dialog = page.getByRole('dialog', { name: 'Add a secret' });
+    await dialog.getByLabel('Variable').fill(variable);
+    await dialog.getByLabel('Command that prints it').fill('gcloud auth print-access-token');
+    await dialog.getByRole('button', { name: 'Add' }).click();
+    await expect(dialog).toBeHidden();
+    const secretLine = `$${variable} ← gcloud auth print-access-token`;
+    await expect(secrets.getByRole('listitem').filter({ hasText: secretLine })).toBeVisible();
+
+    // Read again from the API: what was saved, all three, in the Resolver's tab of the URL.
+    await page.reload();
+    await expect(commands.getByRole('listitem').filter({ hasText: command })).toBeVisible();
+    await expect(network.getByRole('listitem').filter({ hasText: host })).toBeVisible();
+    await expect(secrets.getByRole('listitem').filter({ hasText: secretLine })).toBeVisible();
+
+    // The Planner runs no command: its tab shows its tools only.
+    await page.getByRole('tab', { name: /Planner/ }).click();
+    await expect(page).toHaveURL(/agent=planner/);
+    await expect(page.getByText('Runs no command: tools only.')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Commands outside the sandbox' })).toHaveCount(0);
+    // Every agent asks its member through the Runner's server, the Planner too (ask_permission, D154).
+    const runnerServer = tools.getByRole('button', { name: 'Show the tools of Runner' });
+    await expect(runnerServer).toBeVisible();
+    await expect(runnerServer).toContainText('ask_permission');
+    await page.getByRole('tab', { name: /Resolver/ }).click();
+
+    // Removed, after asking: the next sessions no longer get them.
+    await commands.getByRole('button', { name: `Remove ${command}` }).click();
+    let ask = page.getByRole('alertdialog', { name: 'Remove this rule?' });
+    await ask.getByRole('button', { name: 'Remove' }).click();
+    await expect(commands.getByRole('listitem').filter({ hasText: command })).toHaveCount(0);
+    await network.getByRole('button', { name: `Remove ${host}` }).click();
+    ask = page.getByRole('alertdialog', { name: 'Remove this rule?' });
+    await ask.getByRole('button', { name: 'Remove' }).click();
+    await expect(network.getByRole('listitem').filter({ hasText: host })).toHaveCount(0);
+    await secrets.getByRole('button', { name: `Remove ${secretLine}` }).click();
+    ask = page.getByRole('alertdialog', { name: 'Remove this command secret?' });
+    await ask.getByRole('button', { name: 'Remove' }).click();
+    await expect(secrets.getByRole('listitem').filter({ hasText: variable })).toHaveCount(0);
+  });
+});

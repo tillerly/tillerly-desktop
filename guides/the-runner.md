@@ -1,0 +1,455 @@
+# The Runner: the agents' home on each machine
+
+This guide follows the **Runner**, the process that runs a member's agents on their own machine:
+how it is paired to its member, how it stays connected to the service, what it reports, and where
+the code its agents work on comes from. What happens inside one session is in
+[one session, under the hood](a-session-under-the-hood.md).
+
+## What the Runner is, and why it lives on the member's machine
+
+Every **session** (one execution of an agent) runs a **harness**: an agent CLI, Claude Code today.
+The Runner is the process that starts it. It has no database, and nothing reaches it from outside
+its machine: it takes jobs from the service, finds the harness and the code on its machine, runs the
+session and reports back.
+
+The agents run on the member's machine, not on a server, because that is where everything they need
+already is:
+
+- **the harness and its login.** The member's CLI is logged in to their own account and plan; no API
+  key is required (D7). A company may allow only the CLI logged in on the machine.
+- **the repositories**, cloned, with their dependencies installed and their `.env` files, which never
+  leave the machine (D9).
+- **the member's git login**, with which the agents push, as the member would (D22).
+
+Today `npm run dev` starts the service and the dashboard side by side, all on `127.0.0.1`; the
+Runner is the member's own — installed as a service, or the repository's started by hand
+(`npm run dev -w @tillerly/runner`), never both at once. The tool is going online: the service becomes shared by an organization, and each
+member's Runner connects to it from their machine. Everything below is built for that, and proved
+on one machine. A service elsewhere is reached through the HTTPS proxy in front of it
+([safety-and-secrets.md](safety-and-secrets.md)), tried on one machine so far: the Runner is started
+with the service's public address, `--url https://…`, and pairs the same way. On a member's
+machine it comes with Tillerly Desktop, which brings it and its runtime and pairs the machine by
+itself once the member is signed in (D171): the Runner is never published on its own, and Settings ›
+Runner gives no command (D187). It runs on macOS and Linux for now. Its version is the application's,
+released by a tag `desktop-v<version>` (D181); members update at their own pace, the service accepting
+the wire before.
+
+```mermaid
+flowchart LR
+    subgraph SVC["The service"]
+        Q["Queue and dispatch"]
+        MCP["Workflow MCP server"]
+        DASH["Settings › Runner"]
+    end
+    subgraph M["The member's machine"]
+        RN["Runner"]
+        H["Harness CLI and its login"]
+        CO["Repositories folder or the Runner's own clones"]
+        F["Session files, deleted at the end"]
+    end
+    CH[("Code host")]
+    RN -- "opens one stream" --> Q
+    Q -- "jobs, cancels, checks" --> RN
+    RN -- "hello, log lines, results, reports" --> Q
+    DASH -.->|"member approves the pairing"| Q
+    RN --> H
+    RN --> CO
+    RN --> F
+    H -- "workflow tools, with the run token" --> RN
+    RN -- "relayed, with the Runner's token beside it" --> MCP
+    CO -- "clone, fetch and push over SSH" --> CH
+```
+
+## Pairing: a code, a link, one click
+
+A Runner that has never been paired asks the service to pair it. It is given a code and prints it
+with a link: "Not paired. To pair this Runner (dana-laptop), open <link> or enter K7QM-3XWD on
+Settings › Runner". The Runner prints it at start. Started from a terminal on a desktop, the
+Runner also opens the browser on that link, once per code (`--no-browser` stops it).
+
+The member opens the link, which fills the code in on **Settings › Runner**, or types it there. The
+page then names the Runner asking with that code — "Runner named “dana-laptop”", the name it gives
+itself, which whoever starts one chooses — and when it asked: a Runner the member just started asked
+just now. Only then can they choose **Pair this Runner**. Meanwhile the Runner asks every 3 seconds, with a secret only it holds,
+whether it was approved. Its next asking gets its token, once. It saves the token and the service's
+address in its data folder (`~/.tillerly` by default), readable by the member only, and
+connects.
+
+- **The code lasts as long as the Runner waits.** Each asking keeps it valid a minute longer; a
+  Runner that stops asking leaves a code that is void a minute later. The code is 8 characters, all
+  random, and only a member signed in to the dashboard can try one, so there is no count of wrong
+  attempts.
+- **The service keeps only hashes** of the code, the secret and the token, made with a key of its
+  own (D95). It checks the token at every request a Runner makes, with no cache, so a revocation
+  holds at once. A Runner whose token the service no longer knows — paired before that key, or
+  after the key changed — is told so, forgets its pairing and prints a new code: its member pairs
+  it again, once.
+- **Asking is limited.** A machine may ask to be paired, and whether it was approved, 60 times a
+  minute each (a Runner asks 20 times); ten wrong tokens in ten minutes refuse its address for ten (D97).
+- **The page warns**: pair only a Runner you started yourself. It runs your sessions, with your
+  credentials.
+- **A Runner stays with the service it is paired with.** Started again with the address of another
+  service, it refuses to start and says how to pair it there: another data folder, or forgetting its
+  pairing. And it reaches a service elsewhere only in `https`.
+
+This is the device flow of `gh auth login` (D75): the machine shows a code, the person approves it
+where they are already signed in. It replaces a first design, in which the member copied a code from the
+dashboard into a command (D71): someone using the dashboard has no terminal in the repository,
+online or not.
+
+## One Runner per person, and revoking it
+
+A person has one Runner, and it runs the sessions of every tenant of theirs — their own and their
+organization's —, each job naming whose work it is ([runner](../documents/runner.md#a-persons-runner-d175-d179),
+D175). Settings › Runner shows the same Runner whichever tenant the person is in. **Pair another
+machine**, under the detail pane of Settings › Runner, with the new machine's code, revokes the
+previous one once the person confirmed it; without that confirmation the service refuses the pairing
+and names the machine still paired, when it was last seen and its sessions running, so that nobody
+moves their sessions to another machine without being asked (Tillerly Desktop asks the same in a
+dialog of its own); **Revoke** does it alone. Both ask first, naming the sessions they stop,
+and are allowed even while sessions run: a lost or broken machine must never block a new one. The
+revoked Runner's sessions end at once ("The Runner was revoked while the run was in progress"). The
+Runner, told it was revoked, stops them on its side, forgets its token and prints a new code,
+without exiting.
+
+A member who is deactivated by an admin keeps their Runner: it is the person's, and serves
+their other tenant too. The organization's work just stops reaching it — no session of it, no
+notification, no project of it in what the Runner reads.
+
+## The connection: one stream per member
+
+The Runner always connects out, to the service's address; the service never looks for the machine
+(D5). Nothing on the member's machine listens for the service, so it works behind any firewall,
+the way self-hosted CI runners do. The Runner's one listener is for its own sessions, on
+`127.0.0.1` (below).
+
+- **One stream, held open**, from the Runner to the service. Down it come the member's **jobs**, the
+  **cancels**, and the dashboard's requests to check the harness or read the plan usage. A
+  keep-alive every 15 seconds: a Runner that hears nothing for 45 seconds drops the stream and
+  connects again (after half a second, one, two, then every 3 seconds).
+- **Everything the Runner says goes up as separate requests**: its **hello** first, then the
+  acceptance of a job, the numbered log lines, the start of the harness, the result.
+- **Only the owner's jobs** (D55). A job goes only to the stream of its owner's Runner, a second
+  stream of the same member is refused, and a report about another member's session is answered as
+  if that session did not exist.
+- **Nothing is lost while the service is away.** The Runner queues what it has to say, in order, and
+  keeps it in a journal on disk. When the service is back, the hello names the sessions it still
+  holds, with their **run tokens** (the secret each session's agent calls the service with), and
+  the queue is sent. The service stores each log line once by its
+  number, so a batch sent twice does no harm.
+
+## Online, offline, and what the member sees
+
+Settings › Runner shows the paired machine's name, **Online**, **Connecting** (paired, not seen yet)
+or **Offline**, when it was paired and last seen, its resolvers busy out of all of them, the sessions
+queued, its version and its slots — what each agent does now, as Work lists them.
+
+While the Runner is offline or unpaired, the member's queued sessions wait, each with a reason
+anyone in the organization can read: "Dana's Runner (dana-laptop) is offline: start it on that
+machine", or "Dana has no Runner paired: pair one on Settings › Runner". A session already running
+whose Runner disconnects waits 2 minutes for it, saying so on its page, then fails. **Check now** on
+the Harness page and the plan usage's **Refresh** are disabled, saying the Runner is not connected or
+not paired, and the last report stays on screen with the machine it came from.
+
+When the Runner comes back the return is calm (D60): one follow-up per ticket was queued however
+many comments arrived, a triage reads back as far as the member chose for its schedule (1 to 48
+hours), and no more sessions start than the member's **slots** (the sessions of each agent their
+Runner runs at once).
+
+## Kept on: started at every login
+
+A Runner started in a terminal stops when the terminal closes, and the member's sessions wait. A
+member can make it (D78) **a service of their user**, which the machine starts at every
+login with no terminal: a launchd agent on macOS, a unit of `systemd --user` on Linux. Tillerly
+Desktop installs it; from a terminal, `tillerly-runner service install` does. When the Runner is
+offline, Settings › Runner says to open Tillerly Desktop on that machine (D187): the Runner is never
+published on its own, so the page gives no command of npm.
+
+Three choices shape it:
+
+- **Installed, not borrowed.** The service starts what Tillerly Desktop installed — its own binary,
+  run as Node —, never a copy that may vanish; the application writes it again when it has moved.
+- **Paired first, in a terminal.** Under the service nobody reads a code and no browser opens. So the
+  service is installed only for a Runner already paired, and a Runner revoked while it runs as a
+  service does not ask for a new code: it writes why in its log and stops, and the machine leaves it
+  stopped until its member pairs it again.
+- **Only what it needs from the member's terminal.** The service records the few variables the Runner
+  needs (where Node and the harness are, the data folder, the network's own authority), and those the
+  member names one by one — never the whole environment, whose tokens would sit in a file in clear.
+  The file is the member's only.
+
+The service is stopped and started without being uninstalled (D157):
+`tillerly-runner service stop` keeps it stopped — at the next login too — until `service start`,
+and `service restart` starts it again. And the Runner tells its machine where it is — connected or
+not, the sessions it runs, the code of a pairing it asks for — on a socket of its data folder only
+its user can open.
+
+That is what the **Runner app** reads ([runner-app](../documents/runner-app.md)):
+an icon in the menu bar — the tray on Linux — of the same package, `tillerly-runner app`, so that
+nobody types a command. It pairs the machine itself — the Runner it starts asks for a
+code, the browser opens on Settings › Runner, the member approves it — and then installs the
+service (it is Tillerly Desktop's shell, D180: the dashboard is its own window,
+and once the member is signed in there the application approves the code itself, no browser opened,
+asking first whether the sessions move here when their Runner runs on another machine — see
+[runner-app](../documents/runner-app.md#tillerly-desktops-shell-d180)); from then on Stop, Start, Restart and Update are in its menu, asked first while sessions run,
+and Settings of this machine holds the variables the sessions get, by name. It never touches launchd or
+systemd itself: it runs the Runner's own commands, so one place knows the service. And it is not the
+Runner: quitting it leaves the Runner running.
+
+In the local edition (D184, D185), Tillerly Desktop installed starts on **this
+machine's API**, a second service beside the Runner's with its own PostgreSQL: it installs that service
+when it is not there, waits for it — the window saying "Starting Tillerly…" —, signs the person in by
+itself with a secret the API keeps in the system's keychain (no password: one person per machine), and
+pairs its Runner as above. When the API cannot start — a migration of an update that fails, PostgreSQL
+that does not start —, the window says so instead: that the data is safe, the first line of what failed,
+the copy taken before the migration, and **Try again**; and when the API does not sign the person in
+with the machine's secret, it says that too, with **Try again**. Nothing of the hosted service of the phase 2 is
+offered there: no teams, no invitations, no sign-out ([runner-app](../documents/runner-app.md#this-machines-api)).
+
+The app also **tells its member what waits for them** (D158), as the system's
+notifications — the Runner stopped or not, since the app stays on. It opens a stream of its own on the
+service with the Runner's token, beside the Runner's, and the service decides what to tell and to
+whom: a human action opened for them — a resolver's session that stopped with its questions, or
+failed, among them —, a build that failed or a pull request opened on a ticket of theirs, and another
+agent's session of theirs that failed. The service sends what happened and the page it opens; the
+app writes the words ("ACME-143 needs you", the question under it) and a click opens the page.
+Settings of this machine mutes each kind at once — a failed session of the triage or a planner is
+muted until the member turns it on —, and the service keeps the mutes for the member (D161): the same on each of their machines, and what they muted is never sent. A Permission request is
+never muted: a session waits for its answer. It is live only: what happened while the app was off is
+not told again, but when the app's stream opens the service sends one summary, "3 things wait for
+you" — the member's open human actions (unless muted) and their Permission requests —, and Work is
+where they wait ([runner-app](../documents/runner-app.md#notifications-d158)).
+
+**The machine has the last word on what leaves the sandbox** (D160). A member's
+Policy may let commands out of the sandbox, and give command secrets whose commands run outside it;
+the service sends them in the job, so a service that was compromised could send others. The Runner
+therefore runs outside the sandbox only what **its machine confirmed**: before a session starts, a
+command or a command secret this machine has not confirmed is asked of the Runner app, whose window
+**Confirm on this machine** opens by itself, in front, naming the ticket waiting and each command
+whole. Confirm, and the machine keeps it — Settings of this machine lists it under **Confirmed on this
+machine**, where Remove has it asked again —; Refuse, and the command stays in the sandbox for that
+session (a command secret refused, the session does not start), asked again next time. The session
+waits for the answer within its own timeout. A machine with no Runner app refuses at once, and the
+session's log names the command to confirm it from a terminal, `tillerly-runner policy confirm`. The
+answer travels on the Runner's socket, which only the member's user opens and no session reaches: an
+agent cannot confirm its own command. What a machine confirmed belongs to its pairing; paired again,
+it asks again ([policies](../documents/policies.md#the-machine-confirmations-d160),
+[runner-app](../documents/runner-app.md#machine-confirmations-d160)).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant S as Tillerly (the service)
+    participant R as Runner
+    participant A as Runner app
+    participant M as Member
+    S->>R: a job, with the commands its member's Policy lets out
+    R->>R: confirmed on this machine already? then it starts
+    R->>A: asks, on its socket: the ticket, each command whole
+    A->>M: Confirm on this machine, in front
+    M->>A: Confirm, or Refuse
+    A->>R: the answer, on the same socket
+    R->>R: confirmed: kept, let out · refused: left in the sandbox
+    R->>R: the harness starts, its timeout less the wait
+```
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant S as Tillerly (the service)
+    participant A as Runner app
+    participant M as Member
+    A->>S: opens its stream, with the Runner's token
+    alt something waits for the member
+      S-->>A: waiting: how many things wait, Work (to this stream only)
+    end
+    A->>S: reads the member's mutes (the Notifications of Settings of this machine)
+    Note over S: a human action opened · a build failed · a pull request opened · a session failed · a Permission request
+    S->>S: a kind the member muted? nothing sent
+    S-->>A: what, on which ticket, and the page it opens (to the owner only)
+    A->>M: the system's notification, in the app's words
+    M->>S: a click: the page on the dashboard (Work, the session)
+```
+
+```mermaid
+flowchart LR
+    I["Tillerly Desktop installed"] --> P["tillerly-runner --url …<br/>paired on Settings › Runner, then Ctrl+C"]
+    P --> S["tillerly-runner service install"]
+    S --> L["launchd / systemd --user<br/>start it now and at every login"]
+    L --> R["Runner connected:<br/>sessions run"]
+    R -- "crashes" --> L
+    R -- "revoked: says why, stops" --> X["stopped until paired again"]
+    X --> P
+    R -- "service stop" --> Z["stopped, at login too"]
+    Z -- "service start" --> L
+    A["Runner app<br/>tillerly-runner app"] -. "pairs it, then service install" .-> S
+    A -. "Stop · Start · Restart · Update" .-> L
+    R -. "its state, control.sock" .-> A
+    A -. "Confirm on this machine (D160)" .-> R
+```
+
+## What the Runner reads and reports besides sessions
+
+**Its configuration is the member's settings** (D56): the repositories folder of Settings ›
+Projects, and the harness's CLI path and login mode of Settings › Harness. The Runner reads them from
+the service when a job starts and before each check, so a change on the dashboard holds for the
+next session.
+
+**Whether the harness is ready is the Runner's word** (D57, D73). At each hello, on **Check now**, after
+a change of the CLI or the login, and every 5 minutes, the Runner reports for each harness: where it
+found the CLI, its version, whether it is logged in, and the MCP servers the harness has authorized
+itself, with their status. The service decides whether a member's sessions can start from that
+report, never by running a CLI of its own: online, it has none.
+
+**The plan usage** of the harness account, the share of each limit already used, is read by the
+Runner the same way: after each hello, every 5 minutes, and on **Refresh**. A reading runs no model
+and costs nothing.
+
+**The member's folder is listed by the Runner** (D85). **Save and
+list repositories** on Settings › Projects asks the member's Runner, as **Check now** does; it reads
+the folder on its machine and reports its repositories, which the service saves as projects. The
+service reads no path a member sets, and gives no folder by default. With the Runner away, the
+folder is saved and the page says it is not listed. A remote reaches the service without the user
+and password a git rule may write in it, and a listing it refuses is answered with why.
+
+**The session files left behind.** A session's settings and MCP configuration hold credentials and
+its run token, and are deleted when it ends. A Runner killed outright cannot; so every 5 minutes it
+deletes the files of any session it no longer holds.
+
+## Where the code comes from
+
+Each member chooses where all of their projects come from, never a mix (D66): **their folder**, or
+**their code host** (Bitbucket, GitHub or GitLab, chosen at each import when they have a token on more than one). The choice decides the **checkout** of every session: where
+on the machine it works.
+
+**From the folder.** When a job starts, the Runner lists the repositories folder and takes the clone
+directly inside it whose git remote is the project's, whatever its folder is named. The member's
+clone is used as it is: their branch, their dependencies, their `.env`. A clone missing from the folder fails the
+session: "payments cannot be checked out on this machine: it is not in the repositories folder".
+
+**From the code host: the Runner's own clones** (D83). The member
+needs no folder at all:
+
+- **Where.** Beside the data folder, never inside it:
+  `~/.tillerly-clones/<host>/<owner>/<repository>`, with a resolver's tickets'
+  repositories beside each clone, as in a folder. The resolver's sandbox forbids the whole data
+  folder, so a clone there would be out of reach of its own checks.
+- **How.** Cloned over SSH with the machine's own git login, the one the member pushes with. No
+  credential that reads or writes the code leaves the service.
+- **Fresh before every session.** The Runner fetches the clone, following a renamed default branch
+  too. When no triage or planner of this Runner is reading the clone, it also moves its working tree
+  to the tip of the project's base branch; while one reads it, it only fetches. A resolver always
+  works in its tickets' own repositories, made from the refs the Runner fetched (below).
+- **Failures.** A clone that cannot be made refuses the session: "payments could not be cloned:
+  <git's first line>". A fetch that fails lets the session start on what was fetched before, with a
+  line in its log saying so.
+- **Dependencies.** A fresh clone has none installed and no `.env`. A resolver installs them in its
+  worktree with the repository's own command; those kept on the code host itself do not install,
+  since the sandbox cannot reach it (D87), and the resolver reports that check as not run. The
+  development secrets stay on the machine: a project that needs them is one of the folder.
+- **Nothing is deleted on its own.** The Runner never deletes a clone or a worktree by itself: a
+  worktree may hold work not pushed, and the machine is the member's. Settings › Runner lists its worktrees (D84,
+  D89), old layout and new; the one chosen shows its branch,
+  last commit and whether it holds changes not committed or commits not pushed, and opens its Builder
+  ticket; **Delete the worktree** asks first, saying what is lost, and is refused while a session is queued or running on the ticket, on its slot, or — for
+  a worktree of no project of the member — on any project (D91). The Runner deletes only a worktree
+  it listed itself, whole and with no link in its path, and the local branch, never the code host's
+  nor the one the clone's work starts from. A session's sandbox writes no folder of
+  the Runner's worktrees but its own slot's (D90): what the Runner lists and deletes there is never a
+  session's. The disk the clones take is a known gap.
+
+How a deletion goes, from the click to the row that disappears — the service never names a path,
+and the Runner checks the place again right before it deletes:
+
+```mermaid
+sequenceDiagram
+    actor M as Member
+    participant D as Settings › Runner
+    participant S as The service
+    participant R as Runner
+    R->>S: its worktrees, at its hello, when a session ends and on Refresh
+    M->>D: Delete, after reading what would be lost
+    D->>S: delete this worktree (the id the Runner gave it)
+    alt a session of the member keeps it, or the Runner is offline
+        S-->>D: refused, and why, on its row
+    else
+        S->>R: delete the worktree of this id
+        R->>R: lists again and finds the id
+        R->>R: no session in its slot now, nothing in its path a link
+        R->>R: deletes it, and its local branch
+        R->>S: the listing after it, and how the deletion went
+        S-->>D: the row gone, or why it is still there
+    end
+```
+
+The Runner reaches git with hardened settings: it accepts only a clone address of the expected
+shape, runs none of the clone's own hooks, and makes each clone apart before moving it in place, so
+a clone stopped half-way is never taken for a whole one.
+
+## The Runner's tools: a resolver's git, confined
+
+Every command of a resolver runs in its **sandbox** (D86), git's included; the sandbox writes no `.git` folder and cannot reach the code host (D87). So each ticket
+gets a **repository of its own** beside the clone, its git data out of any `.git`, borrowing the
+clone's objects. The resolver commits there; what needs the code host, the Runner does, through a
+small MCP server for its own sessions: its only listener, on `127.0.0.1`, reached with a running
+session's run token. Four tools, each taking a ticket of the session, never a command or a path:
+
+- **Open a worktree**: the Runner fetches the clone and makes the ticket's repository, from its
+  pushed branch when there is one, else from the base branch.
+- **Sync a worktree**: the Runner fetches; the resolver merges what came, in its sandbox.
+- **Push a branch**: from the clone, with the member's git login, never forced. A branch someone
+  else moved meanwhile is refused, and the resolver syncs first.
+- **Remove a worktree**: when the resolver saw the ticket merged or declined.
+
+The job names the session's slot and tickets (the open ones its slot holds, and the one it is
+started for): the sandbox protects each one's git configuration and hooks by their exact paths, and
+the folders of the other slots whole — every folder of the Runner's worktrees but its
+own slot's, beside its clone and beside the others (D90), since the Runner lists and deletes there; the Runner makes a repository where no session writes, then
+moves it in place. A ticket followed
+midway gets its repository in its next session. The resolver's own `git push` fails: its repository
+has no address to push to. Worktrees of the old layout stay, with anything not pushed; a ticket
+resumed starts again from its pushed branch.
+
+The same server **relays the workflow tools** of every session (D94): an agent calls
+its Runner, and the Runner passes the call on to the service with its own token beside the run
+token, then hands the answer back as it came. The service takes a run token only from the Runner of
+the run's owner, so a run token alone — read from a session's files, or printed by one of its
+commands — opens nothing. When the service cannot be reached, the agent is told so and may call
+again. Online, a confined session's commands cannot reach the service's host at all.
+
+## Why it works this way
+
+| Choice | Why | What was rejected |
+| --- | --- | --- |
+| The agents run on the member's machine (D5, D7, D9) | Their CLI, login, plan, repositories and secrets are there; a server would have to hold everyone's logins | A shared server; a cloud runner in the first version (D12) |
+| The Runner connects out and keeps one stream (D5) | No inbound port, no NAT or VPN to cross; what a security review accepts, as for self-hosted CI runners | The service reaching into the machine |
+| The service sends jobs, never commands (D6) | A compromised service cannot run a shell on a member's machine | Shell commands sent to the machine |
+| The Runner pairs itself, the member approves (D75) | Nobody using the dashboard can run the repository's script; the device flow of `gh auth login` | A pairing command with the dashboard's code (D71); a list of Runners waiting on the dashboard |
+| A token per Runner, hashed, checked at every request (D54) | Revocable, and it says whose Runner it is; a revocation holds at once | A token per member typed by hand; a code at every start |
+| Pairing or revoking is allowed while sessions run | A lost machine never blocks a new one | Refusing a pairing while sessions run |
+| One stream per member, only the owner's jobs (D55) | A Runner runs only its owner's work, with their credentials (D6, D32) | One stream filtered at the Runner |
+| The Runner's settings stay on the dashboard (D56) | A member has one Runner: their settings and their Runner's are one | A configuration file on the machine |
+| The harness's readiness and plan usage are the Runner's report (D57, D73) | Online, the service has no member's CLI | The service running each member's CLI |
+| The Runner's own clones, over SSH, fetched each session (D83) | No folder needed, code read as it is on the code host, no code credential leaves the service | A short-lived token from the service (D9's first idea); clones in the data folder; a worktree per session for the triage and the planner |
+| Clones and worktrees are never deleted by the Runner (D84) | A worktree may hold work not pushed | Deleting the clones when the Runner is revoked; pruning what is no longer a project |
+| A worktree is deleted only by its owner, whole and by the id the Runner listed it with, never while a session of theirs keeps it (D89, D91) | The service must never name a path to delete, and a session writes beside the clones | A path sent by the service; matching a project by its remote only |
+| A session never writes a folder of the Runner's worktrees but its own slot's (D90) | The Runner lists and deletes there outside any sandbox: a link a session put there would lead it out | The Runner's own checks only |
+| A resolver's git in its sandbox; the push is the Runner's, through tools on `127.0.0.1` (D86) | A push hook could be skipped with a shortened option, and rules on git's words give way to a quoted word | Wider deny rules; a push check git can skip; a route of the service asked at each push; converting the old worktrees |
+
+## Not built yet
+
+- **Windows**, and the Runner's service tried on a Linux machine.
+- **Phase 3**: a Runner in a container, for an organization that allows an API key (D12).
+- **The Runner app's open questions**: a Stop that waits for the sessions to end, the machine
+  renamed.
+
+## Further reading
+
+- [runner](../documents/runner.md): the pairing, the protocol, the restarts, Settings › Runner,
+  [the Runner's tools](../documents/runner.md#the-runners-tools),
+  [the relay of the workflow MCP server](../documents/runner.md#the-relay-of-the-workflow-mcp-server)
+- [workspace](../documents/workspace.md#checkouts): the checkouts, the clones and
+  [the tickets' repositories](../documents/workspace.md#the-tickets-repositories)
+- [harness](../documents/harness.md#readiness): readiness and [plan usage](../documents/harness.md#plan-usage)
+- [security](../documents/security.md#what-child-processes-and-agents-receive): what a session receives, and its sandbox
+- [CONTEXT.md › Agent Runtime](../CONTEXT.md#agent-runtime) and [the online service](../CONTEXT.md#planned-the-online-service)

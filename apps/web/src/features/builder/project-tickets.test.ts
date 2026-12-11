@@ -1,0 +1,80 @@
+import { describe, expect, test } from 'vitest';
+import { projectTicket } from '@/mocks/fixtures/builder';
+import { hasNoSource, unconfiguredOf } from './project-tickets';
+import type { ProjectTicketsView } from '@tillerly/contracts/builder/project-tickets/project-tickets.types';
+
+const view = (overrides: Partial<ProjectTicketsView> = {}): ProjectTicketsView => ({
+  queries: [
+    {
+      tracker: 'jira',
+      siteUrl: 'https://acme.atlassian.net',
+      query: '((project = "PAYX" AND labels = "checkout-web")) AND issuetype != Epic',
+    },
+  ],
+  tickets: [projectTicket()],
+  truncated: false,
+  accounts: [],
+  unconfigured: [],
+  failures: [],
+  ...overrides,
+});
+
+describe('hasNoSource', () => {
+  test('Given no enabled project with its ticket source, when the panel reads its tickets, then nothing was read', () => {
+    expect(hasNoSource(view({ queries: [], tickets: [] }))).toBe(true);
+    expect(hasNoSource(view())).toBe(false);
+  });
+
+  test('Given every site failing, when the panel reads its tickets, then it is not said that no project has a source', () => {
+    expect(
+      hasNoSource(
+        view({
+          queries: [],
+          tickets: [],
+          failures: [
+            {
+              tracker: 'jira',
+              siteUrl: 'https://acme.atlassian.net',
+              message: 'Jira refused the credential (401)',
+            },
+          ],
+        }),
+      ),
+    ).toBe(false);
+  });
+});
+
+describe('unconfiguredOf', () => {
+  test('Given enabled projects not read for two reasons, when the panel names them, then each reason present lists its projects in a sentence, with their count, no Tickets first', () => {
+    expect(
+      unconfiguredOf(
+        view({
+          unconfigured: [
+            { id: 'a', name: 'acme-worker', reason: 'noSite' },
+            { id: 'b', name: 'acme-web', reason: 'noTickets' },
+            { id: 'c', name: 'acme-api', reason: 'noTickets' },
+          ],
+        }),
+      ),
+    ).toEqual([
+      { reason: 'noTickets', names: 'acme-web and acme-api', count: 2 },
+      { reason: 'noSite', names: 'acme-worker', count: 1 },
+    ]);
+    expect(unconfiguredOf(view({ unconfigured: [] }))).toEqual([]);
+  });
+
+  test('Given projects whose Tickets name no project, one of another form, or one their tracker could not read, when the panel names them, then each is its own sentence, after the connectors’ and before the filters that read none', () => {
+    expect(
+      unconfiguredOf(
+        view({
+          unconfigured: [
+            { id: 'a', name: 'acme-ledger', reason: 'readsNoTicket' },
+            { id: 'b', name: 'acme-shop', reason: 'notRead' },
+            { id: 'c', name: 'acme-api', reason: 'badTicketsKey' },
+            { id: 'd', name: 'acme-web', reason: 'noTicketsKey' },
+          ],
+        }),
+      ).map((group) => group.reason),
+    ).toEqual(['noTicketsKey', 'badTicketsKey', 'notRead', 'readsNoTicket']);
+  });
+});

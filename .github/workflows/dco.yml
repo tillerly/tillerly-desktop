@@ -1,0 +1,37 @@
+# The Developer Certificate of Origin (CONTRIBUTING.md): every commit of a pull request,
+# merges aside, carries a Signed-off-by naming its author, or the check fails saying which commits and
+# how to sign them (scripts/check-dco.mjs, its parts in scripts/dco.mjs). No application of a third
+# party: the repository checks itself.
+#
+# The script is the base branch's, checked out at the base's commit, and the pull request's commits
+# are only fetched beside it: a pull request cannot rewrite the check that reads it. Nothing of the
+# pull request runs, so `pull_request` with read-only contents is all it needs, a fork's included.
+name: DCO
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  sign-off:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      # The pull request's head, a fork's too: GitHub keeps it under refs/pull/ of this repository.
+      - name: The pull request's commits
+        env:
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
+        run: git fetch --no-tags origin "refs/pull/${PULL_REQUEST}/head"
+      - name: Every commit signed off by its author
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/check-dco.mjs "$BASE" FETCH_HEAD

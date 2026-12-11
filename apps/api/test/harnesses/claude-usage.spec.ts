@@ -1,0 +1,102 @@
+import { describe, expect, test } from 'vitest';
+import { ClaudeUsageError } from '@runner/src/harnesses/claude/claude.errors';
+import { ClaudeUsageUtils } from '@runner/src/harnesses/claude/utils/claude-usage.utils';
+import { UsageAlertsUtils } from '../../src/overview/utils/usage-alerts.utils';
+import { TextUtils } from '@runner/src/common/utils/text.utils';
+import { JsonUtils } from '@runner/src/common/utils/json.utils';
+
+const usage = new ClaudeUsageUtils(new TextUtils(), new JsonUtils());
+const usageAlerts = new UsageAlertsUtils();
+
+const USAGE_TEXT = [
+  'You are currently using your subscription to power your Claude Code usage',
+  '',
+  'Current session: 7% used · resets Oct 1 at 1:20pm (Europe/Rome)',
+  'Current week (all models): 15% used · resets Oct 3 at 2pm (Europe/Rome)',
+  'Current week (Fable): 0% used · resets Oct 3 at 2pm (Europe/Rome)',
+  '',
+  "What's contributing to your limits usage?",
+  'Last 24h · 1711 requests · 32 sessions',
+  '  70% of your usage was at >150k context',
+].join('\n');
+
+const output = (fields: Record<string, unknown>) =>
+  JSON.stringify({
+    type: 'result',
+    subtype: 'success',
+    is_error: false,
+    total_cost_usd: 0,
+    local_command: 'usage',
+    result: USAGE_TEXT,
+    ...fields,
+  });
+
+describe('ClaudeUsageUtils.parseText', () => {
+  test('Given the text of /usage, when parsed, then each limit has its share and its reset', () => {
+    // when
+    const reading = usage.parseText(USAGE_TEXT);
+
+    // then
+    expect(reading.windows).toEqual([
+      { label: 'Current session', percent: 7, resets: 'Oct 1 at 1:20pm (Europe/Rome)' },
+      { label: 'Current week (all models)', percent: 15, resets: 'Oct 3 at 2pm (Europe/Rome)' },
+      { label: 'Current week (Fable)', percent: 0, resets: 'Oct 3 at 2pm (Europe/Rome)' },
+    ]);
+    expect(reading.details).toMatch(/^What's contributing to your limits usage\?\nLast 24h/);
+  });
+
+  test('Given a limit with no reset, when parsed, then its reset is unknown', () => {
+    expect(usage.parseText('Current session: 100% used').windows).toEqual([
+      { label: 'Current session', percent: 100, resets: null },
+    ]);
+  });
+});
+
+describe('ClaudeUsageUtils.parseOutput', () => {
+  test('Given the JSON of claude -p /usage, when parsed, then it reads the text of the local command', () => {
+    expect(usage.parseOutput(output({})).windows).toHaveLength(3);
+  });
+
+  test('Given a Claude Code that sent /usage to the model, when parsed, then the reading fails', () => {
+    expect(() =>
+      usage.parseOutput(output({ local_command: undefined, result: 'I cannot show usage.' })),
+    ).toThrow(ClaudeUsageError);
+  });
+
+  test('Given an answer with no limit, when parsed, then the reading fails with what Claude Code said', () => {
+    expect(() => usage.parseOutput(output({ result: 'You are using an API key' }))).toThrow(
+      'No plan limit in the answer of /usage: You are using an API key',
+    );
+  });
+
+  test('Given an output that is not JSON, when parsed, then the reading asks for a newer Claude Code', () => {
+    expect(() => usage.parseOutput('error: unknown option')).toThrow(/update it/);
+  });
+});
+
+describe('UsageAlertsUtils.alertsOf', () => {
+  const windows = [
+    { label: 'Current session', percent: 92, resets: 'Oct 1 at 1:20pm' },
+    { label: 'Current week (all models)', percent: 100, resets: null },
+    { label: 'Current week (Fable)', percent: 40, resets: 'Oct 3 at 2pm' },
+  ];
+
+  test('Given limits near and at their end, when checked, then it warns for one and errs for the other', () => {
+    // when
+    const alerts = usageAlerts.alertsOf({ harnessName: 'Claude Code', windows });
+
+    // then
+    expect(alerts).toEqual([
+      {
+        level: 'warning',
+        title: 'Claude Code: Current session at 92%',
+        message: 'At 100% the sessions of the agents fail until it resets Oct 1 at 1:20pm',
+      },
+      {
+        level: 'error',
+        title: 'Claude Code: Current week (all models) limit reached',
+        message: 'The sessions of the agents fail until it resets',
+      },
+    ]);
+  });
+});

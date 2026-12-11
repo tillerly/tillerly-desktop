@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start Workflow — Tillerly</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#0A0A0A}a:hover{color:#525252}
+.h:hover{background:#F5F5F5}
+body{margin:0}</style></head><body>
+<div style="font-family: Geist, system-ui, sans-serif; color: #0A0A0A; background: #FFFFFF; width: 100%; min-height: 900px; font-size: 13px; display: flex; flex-wrap: wrap; align-items: stretch">
+<div style="flex: 0 1 264px; min-width: 240px; background: #FAFAFA; border-right: 1px solid #EAEAEA; display: flex; flex-direction: column">
+
+<nav aria-label="Main" style="font-family: Geist, system-ui, sans-serif; color: #0A0A0A; font-size: 13px; width: 100%; box-sizing: border-box; padding: 12px 8px 10px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 9px; padding: 2px 8px">
+<svg aria-hidden="true" height="20" viewbox="0 0 32 32" width="20"><circle cx="16" cy="16" fill="none" r="10" stroke="#0A0A0A" stroke-width="3"></circle><path d="M27 16H30.5M23.8 23.8L26.25 26.25M16 27V30.5M8.2 23.8L5.75 26.25M5 16H1.5M8.2 8.2L5.75 5.75M16 5V1.5M23.8 8.2L26.25 5.75" stroke="#0A0A0A" stroke-linecap="round" stroke-width="2.6"></path><rect fill="#0A0A0A" height="9" rx="3" width="12" x="10" y="11.5"></rect><rect fill="#FAFAFA" height="4" rx="0.7" width="2" x="12.9" y="14"></rect><rect fill="#FAFAFA" height="4" rx="0.7" width="2" x="17.1" y="14"></rect></svg>
+<span style="font-weight: 600; flex: 1">acme</span>
+<span style="width: 22px; height: 22px; border-radius: 99px; background: #0A0A0A; color: #FFFFFF; font-size: 9.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">AK</span>
+</div>
+<button style="font: inherit; display: flex; align-items: center; gap: 8px; border: 1px solid #E5E5E5; background: #FFFFFF; color: #737373; border-radius: 7px; padding: 6px 10px; cursor: pointer; margin: 0 2px; min-height: 32px" type="button">
+<svg aria-hidden="true" fill="none" height="13" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24" width="13"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<span style="flex: 1; text-align: left">Search or jump</span><kbd style="font-family: 'Geist Mono', monospace; font-size: 11px">⌘K</kbd>
+</button>
+<div style="display: flex; flex-direction: column; gap: 1px">
+<a href="01-work.html" style="display:flex;align-items:center;gap:9px;padding:6px 10px;border-radius:7px;text-decoration:none;min-height:20px;color:#525252"><svg aria-hidden="true" fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24" width="15"><path d="M22 12h-6l-2 3h-4l-2-3H2"></path><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg><span style="flex: 1">Work</span><span style="font-family: 'Geist Mono', monospace; font-size: 11px; font-weight: 500; background: #0A0A0A; color: #FFFFFF; border-radius: 99px; padding: 0 6px">4</span></a>
+<a href="02-builder-ticket.html" style="display:flex;align-items:center;gap:9px;padding:6px 10px;border-radius:7px;text-decoration:none;min-height:20px;background:#EDEDED;color:#0A0A0A;font-weight:500"><svg aria-hidden="true" fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24" width="15"><rect height="7" rx="1.5" width="7" x="3" y="3"></rect><path d="M6.5 10v4a2 2 0 0 0 2 2H14"></path><rect height="7" rx="1.5" width="7" x="14" y="13"></rect></svg><span style="flex: 1">Builder</span></a>
+<a href="04-plan.html" style="display:flex;align-items:center;gap:9px;padding:6px 10px;border-radius:7px;text-decoration:none;min-height:20px;color:#525252"><svg aria-hidden="true" fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24" width="15"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"></path></svg><span style="flex: 1">Plans</span></a>
+<a href="05-triage.html" style="display:flex;align-items:center;gap:9px;padding:6px 10px;border-radius:7px;text-decoration:none;min-height:20px;color:#525252"><svg aria-hidden="true" fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24" width="15"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"></path><circle cx="12" cy="12" r="3"></circle></svg><span style="flex: 1">Triage</span></a>
+<a href="08-settings-projects.html" style="display:flex;align-items:center;gap:9px;padding:6px 10px;border-radius:7px;text-decoration:none;min-height:20px;color:#525252"><svg aria-hidden="true" fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-width="1.75" viewbox="0 0 24 24" width="15"><path d="M20 7h-9M14 17H5"></path><circle cx="17" cy="17" r="3"></circle><circle cx="7" cy="7" r="3"></circle></svg><span style="flex: 1">Settings</span></a>
+</div>
+<a href="10-settings-runner.html" style="display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 12px; color: #525252; text-decoration: none; border-top: 1px solid #EAEAEA; margin-top: 2px; padding-top: 12px"><span style="width: 6px; height: 6px; border-radius: 9px; background: #0A0A0A"></span><span style="flex: 1">Runner online</span><span style="font-family: 'Geist Mono', monospace">2/3 busy</span></a>
+</nav>
+
+<div style="padding: 6px 8px; display: flex; flex-direction: column; gap: 14px">
+<fieldset style="margin: 0; padding: 0; border: 0">
+<legend style="padding: 6px 10px; font-size: 11.5px; font-weight: 500; color: #737373">Repository</legend>
+
+<button aria-pressed="true" class="h" style="font: inherit; color: #0A0A0A; width: 100%; display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 0; background: transparent; border-radius: 7px; cursor: pointer" type="button"><span style="width:14px;height:14px;border-radius:4px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:10px;flex:none;background:#0A0A0A;color:#FFFFFF">✓</span><span style="flex: 1; text-align: left">api</span><span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #737373">96</span></button>
+
+<button aria-pressed="true" class="h" style="font: inherit; color: #0A0A0A; width: 100%; display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 0; background: transparent; border-radius: 7px; cursor: pointer" type="button"><span style="width:14px;height:14px;border-radius:4px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:10px;flex:none;background:#0A0A0A;color:#FFFFFF">✓</span><span style="flex: 1; text-align: left">web</span><span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #737373">104</span></button>
+
+<button aria-pressed="true" class="h" style="font: inherit; color: #0A0A0A; width: 100%; display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 0; background: transparent; border-radius: 7px; cursor: pointer" type="button"><span style="width:14px;height:14px;border-radius:4px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:10px;flex:none;background:#0A0A0A;color:#FFFFFF">✓</span><span style="flex: 1; text-align: left">billing</span><span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #737373">48</span></button>
+
+</fieldset>
+<fieldset style="margin: 0; padding: 0; border: 0">
+<legend style="padding: 6px 10px; font-size: 11.5px; font-weight: 500; color: #737373">Sprint</legend>
+
+<button aria-pressed="true" class="h" style="font:inherit;width:100%;text-align:left;padding:7px 10px;border:0;border-radius:7px;cursor:pointer;background:#EDEDED;color:#0A0A0A;font-weight:500" type="button">All</button>
+
+<button aria-pressed="false" class="h" style="font:inherit;width:100%;text-align:left;padding:7px 10px;border:0;border-radius:7px;cursor:pointer;background:transparent;color:#525252" type="button">Sprint 31</button>
+
+<button aria-pressed="false" class="h" style="font:inherit;width:100%;text-align:left;padding:7px 10px;border:0;border-radius:7px;cursor:pointer;background:transparent;color:#525252" type="button">Sprint 32</button>
+
+<button aria-pressed="false" class="h" style="font:inherit;width:100%;text-align:left;padding:7px 10px;border:0;border-radius:7px;cursor:pointer;background:transparent;color:#525252" type="button">Backlog</button>
+
+</fieldset>
+</div>
+</div>
+<main style="flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 24px; min-height: 52px; border-bottom: 1px solid #EAEAEA">
+<nav aria-label="Breadcrumb" style="display: flex; gap: 8px; align-items: center"><a href="02-builder-ticket.html" style="color: #737373; text-decoration: none">Builder</a><span aria-hidden="true" style="color: #A3A3A3">/</span><h1 style="margin: 0; font-size: 15px; font-weight: 600">Start Workflow</h1></nav>
+<span style="font-size: 12.5px; color: #737373">Showing 6 of 248</span>
+</header>
+<div style="padding: 12px 24px; border-bottom: 1px solid #EAEAEA">
+<label style="display: flex; align-items: center; gap: 10px; color: #737373">
+<svg aria-hidden="true" fill="none" height="14" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24" width="14"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<span style="position: absolute; left: -9999px">Search the tickets of your projects</span>
+<input placeholder="Search the tickets of your projects by key or summary" style="font: inherit; font-size: 14px; flex: 1; border: 0; outline: none; color: #0A0A0A; min-height: 28px" type="search"/>
+</label>
+</div>
+<div style="padding: 8px 14px 24px">
+
+<button aria-pressed="true" class="h" style="font:inherit;color:#0A0A0A;width:100%;display:flex;align-items:center;gap:12px;padding:10px;border:0;border-radius:7px;cursor:pointer;background:#EDEDED" type="button">
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #737373; width: 70px; flex: none; text-align: left">ACME 152</span>
+<span style="flex: 1; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Timeout exporting more than 10,000 invoices</span>
+<span style="width: 52px; flex: none; text-align: left; color: #737373">Bug</span>
+<span style="width: 60px; flex: none; text-align: left; color: #737373">api</span>
+<span style="width: 74px; flex: none; text-align: right; color: #737373">Sprint 31</span>
+</button>
+
+<button aria-pressed="false" class="h" style="font:inherit;color:#0A0A0A;width:100%;display:flex;align-items:center;gap:12px;padding:10px;border:0;border-radius:7px;cursor:pointer;background:transparent" type="button">
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #737373; width: 70px; flex: none; text-align: left">ACME 147</span>
+<span style="flex: 1; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Credit notes in the invoices list</span>
+<span style="width: 52px; flex: none; text-align: left; color: #737373">Story</span>
+<span style="width: 60px; flex: none; text-align: left; color: #737373">web</span>
+<span style="width: 74px; flex: none; text-align: right; color: #737373">Sprint 31</span>
+</button>
+
+<button aria-pressed="false" class="h" style="font:inherit;color:#0A0A0A;width:100%;display:flex;align-items:center;gap:12px;padding:10px;border:0;border-radius:7px;cursor:pointer;background:transparent" type="button">
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #737373; width: 70px; flex: none; text-align: left">ACME 140</span>
+<span style="flex: 1; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Wrong currency symbol on CHF invoices</span>
+<span style="width: 52px; flex: none; text-align: left; color: #737373">Bug</span>
+<span style="width: 60px; flex: none; text-align: left; color: #737373">web</span>
+<span style="width: 74px; flex: none; text-align: right; color: #737373">Sprint 31</span>
+</button>
+
+<button aria-pressed="false" class="h" style="font:inherit;color:#0A0A0A;width:100%;display:flex;align-items:center;gap:12px;padding:10px;border:0;border-radius:7px;cursor:pointer;background:transparent" type="button">
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #737373; width: 70px; flex: none; text-align: left">ACME 145</span>
+<span style="flex: 1; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Move VAT rates to the tax service</span>
+<span style="width: 52px; flex: none; text-align: left; color: #737373">Task</span>
+<span style="width: 60px; flex: none; text-align: left; color: #737373">billing</span>
+<span style="width: 74px; flex: none; text-align: right; color: #737373">Sprint 32</span>
+</button>
+
+<button aria-pressed="false" class="h" style="font:inherit;color:#0A0A0A;width:100%;display:flex;align-items:center;gap:12px;padding:10px;border:0;border-radius:7px;cursor:pointer;background:transparent" type="button">
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #737373; width: 70px; flex: none; text-align: left">ACME 144</span>
+<span style="flex: 1; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Customer portal: download all invoices</span>
+<span style="width: 52px; flex: none; text-align: left; color: #737373">Story</span>
+<span style="width: 60px; flex: none; text-align: left; color: #737373">web</span>
+<span style="width: 74px; flex: none; text-align: right; color: #737373">Backlog</span>
+</button>
+
+<button aria-pressed="false" class="h" style="font:inherit;color:#0A0A0A;width:100%;display:flex;align-items:center;gap:12px;padding:10px;border:0;border-radius:7px;cursor:pointer;background:transparent" type="button">
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #737373; width: 70px; flex: none; text-align: left">ACME 138</span>
+<span style="flex: 1; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Retry failed webhooks with backoff</span>
+<span style="width: 52px; flex: none; text-align: left; color: #737373">Task</span>
+<span style="width: 60px; flex: none; text-align: left; color: #737373">api</span>
+<span style="width: 74px; flex: none; text-align: right; color: #737373">Backlog</span>
+</button>
+
+<p style="margin: 14px 10px 0; font-size: 12px; color: #737373">Read from Jira with each project’s ticket filter. Epics and tickets already in the Builder are not listed.</p>
+</div>
+</main>
+<aside aria-label="Ticket to start" style="flex: 1 1 380px; max-width: 460px; min-width: 0; border-left: 1px solid #EAEAEA; padding: 20px 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; color: #737373"><span style="font-family: 'Geist Mono', monospace">ACME 152</span> · Bug · Sprint 31</span>
+<h2 style="margin: 0; font-size: 18px; font-weight: 600; line-height: 1.3; letter-spacing: -0.015em">Timeout exporting more than 10,000 invoices</h2>
+</div>
+<p style="margin: 0; line-height: 1.6; color: #404040; font-size: 13.5px">Filed by Triage. The export loads every invoice in memory before writing the file.</p>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #737373">Starts in
+<select style="font: inherit; font-size: 13px; color: #0A0A0A; border: 1px solid #E5E5E5; border-radius: 7px; padding: 8px 10px; background: #FFFFFF; min-height: 36px"><option>api</option><option>Another enabled project on this site</option></select>
+</label>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px">
+<li style="display: flex; gap: 10px"><span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #737373; width: 18px">01</span><span>A plan is created with this ticket as T1.</span></li>
+<li style="display: flex; gap: 10px"><span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #737373; width: 18px">02</span><span>The planner reads the code and asks only what it can’t decide.</span></li>
+<li style="display: flex; gap: 10px"><span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #737373; width: 18px">03</span><span>A resolver takes it when a slot is free. Now: 1 of 3 free.</span></li>
+</ol>
+<a href="02-builder-ticket.html" style="margin-top: auto; text-decoration: none; text-align: center; background: #0A0A0A; color: #FFFFFF; border-radius: 8px; padding: 11px; font-weight: 600">Start Workflow</a>
+</aside>
+</div>
+</body></html>

@@ -1,0 +1,330 @@
+import { expect, test } from './support/answers';
+import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { hostname } from 'node:os';
+import { join } from 'node:path';
+import type { ElectronApplication } from '@playwright/test';
+import type { DatabaseError } from 'pg';
+import {
+  ENTITLEMENT,
+  ONLINE_ENTITLEMENT_REQUIRED,
+  ONLINE_INSTANCE_REQUIRED,
+} from '@tillerly/contracts/entitlements/entitlements.constants';
+import { meViewSchema } from '@tillerly/contracts/members/members.validators';
+import { LOCAL_SECRET_REFUSED } from '@tillerly/contracts/sign-ins/local/local-sign-ins.constants';
+import { errorAnswerSchema } from '@tillerly/contracts/common/common.validators';
+import {
+  asRole,
+  failedMachine,
+  localSecretOf,
+  startLocalStack,
+  stopLocalStack,
+  waitingMachine,
+} from './support/local-stack';
+import type { LocalStack } from './support/support.interface';
+import {
+  commandsOf,
+  cookiesOf,
+  DASHBOARD_ORIGIN,
+  dashboardOf,
+  dataDirOf,
+  launchOnThisMachine,
+  removeHome,
+  stopFakeService,
+  stubDesktop,
+  thisMachineOf,
+} from './support/runner-app';
+
+// Tillerly whole on this machine (D183–D185): the local stack — the API's real service on a
+// PostgreSQL of its own, the API in production with its secrets in the end-to-end tests' keychain —
+// and Tillerly Desktop started on it, as a person's installation runs: the API answering as its own
+// role, the phase 2's refusals, the person signed in with no password and their machine paired by
+// itself, the phase 2's entries hidden; and the failed start's screen.
+// Never this machine's own keychain, launchd, ~/.tillerly nor the application's folder.
+
+// The stack's first start makes the cluster and applies every migration.
+const STACK_MS = 240_000;
+// The application signs in, pairs and installs the Runner's service: a few seconds each.
+const PAIRED_MS = 60_000;
+// The headers of Tillerly Desktop's main process (D175): the only client of the local sign-in.
+const DESKTOP = {
+  'tillerly-client': 'desktop/0.5.1',
+  'tillerly-device-name': 'acme-machine',
+  'content-type': 'application/json',
+} as const;
+
+let stack: LocalStack;
+
+const post = (path: string, body: object, headers: Record<string, string> = DESKTOP) =>
+  fetch(`${stack.url}${path}`, { method: 'POST', headers, body: JSON.stringify(body) });
+
+const codeOf = async (answer: Response): Promise<string> =>
+  errorAnswerSchema.parse(await answer.json()).code;
+
+// The desktop sign-in's token the local sign-in answers, as the main process receives it.
+const signedInLocally = async (): Promise<string> => {
+  const answer = await post('/api/sign-ins/local', { secret: localSecretOf(stack) });
+  expect(answer.status).toBe(204);
+  return answer.headers.get('tillerly-sign-in-token') ?? '';
+};
+
+test.describe('Tillerly on this machine (D184, D185)', () => {
+  test.beforeAll(async () => {
+    test.setTimeout(STACK_MS);
+    stack = await startLocalStack();
+  });
+
+  test.afterAll(async () => {
+    await stopLocalStack(stack);
+  });
+
+  test('Given the API’s service started on its own PostgreSQL, then the API is connected as tillerly_api, which reads and writes rows but cannot drop a table nor run a program; the migrations’ role owns the tables', async () => {
+    const connected = await asRole(stack, 'tillerly', async (client) =>
+      (
+        await client.query<{ usename: string }>(
+          "SELECT DISTINCT usename FROM pg_stat_activity WHERE datname = 'tillerly' AND backend_type = 'client backend' AND pid <> pg_backend_pid()",
+        )
+      ).rows.map((row) => row.usename),
+    );
+    const owners = await asRole(stack, 'tillerly', async (client) =>
+      (
+        await client.query<{ tableowner: string }>(
+          "SELECT DISTINCT tableowner FROM pg_tables WHERE schemaname = 'public'",
+        )
+      ).rows.map((row) => row.tableowner),
+    );
+    const refused = await asRole(stack, 'tillerly_api', async (client) => {
+      const users = await client.query<{ count: string }>('SELECT count(*) FROM users');
+      const codeOfStatement = (statement: string): Promise<string> =>
+        client.query(statement).then(
+          () => 'done',
+          (error: DatabaseError) => error.code ?? 'unknown',
+        );
+      return {
+        read: users.rowCount,
+        drop: await codeOfStatement('DROP TABLE users'),
+        alter: await codeOfStatement('ALTER TABLE users ADD COLUMN acme TEXT'),
+        program: await codeOfStatement("COPY (SELECT 1) TO PROGRAM 'true'"),
+      };
+    });
+
+    expect(connected).toEqual(['tillerly_api']);
+    expect(owners).toEqual(['tillerly']);
+    expect(refused).toEqual({ read: 1, drop: '42501', alter: '42501', program: '42501' });
+  });
+
+  test('Given this machine’s API, then a local secret not its own is refused, the sign-in with a password and a registration are the phase 2’s, and the person signed in with the local secret is the system’s user, holding `local` alone, an invitation and a change of password refused to them', async () => {
+    const wrong = await post('/api/sign-ins/local', { secret: 'not-this-machine' });
+    expect([wrong.status, await codeOf(wrong)]).toEqual([401, LOCAL_SECRET_REFUSED]);
+
+    const password = await post('/api/sign-in', { email: 'ada@acme.example', password: 'x' });
+    expect([password.status, await codeOf(password)]).toEqual([403, ONLINE_INSTANCE_REQUIRED]);
+    const registration = await post('/api/registrations', {
+      email: 'ada@acme.example',
+      name: 'Ada',
+      password: 'a password long enough',
+    });
+    expect([registration.status, await codeOf(registration)]).toEqual([
+      403,
+      ONLINE_INSTANCE_REQUIRED,
+    ]);
+
+    const bearer = {
+      authorization: `Bearer ${await signedInLocally()}`,
+      'tillerly-client': DESKTOP['tillerly-client'],
+      'content-type': 'application/json',
+    };
+    const me = meViewSchema.parse(
+      await (await fetch(`${stack.url}/api/me`, { headers: bearer })).json(),
+    );
+    // The system's user: their name, an email at localhost.
+    expect(me.user.email).toMatch(/@localhost$/);
+    expect(me.entitlements).toEqual([ENTITLEMENT.local]);
+    expect(me.tenants.map((tenant) => tenant.kind)).toEqual(['personal']);
+
+    const accepted = await post(
+      '/api/invitations/accept',
+      { token: 'k3Jq7xY2pLm9Qa1Zt8Vb4Nc6Wd0Ef5Gh2Ij7Kl3Mn9O' },
+      bearer,
+    );
+    expect([accepted.status, await codeOf(accepted)]).toEqual([403, ONLINE_ENTITLEMENT_REQUIRED]);
+
+    // Their password, which they do not have: the phase 2's — a super admin keeps it.
+    const changed = await post(
+      '/api/me/password',
+      { current: 'none of theirs', password: 'a password long enough' },
+      bearer,
+    );
+    expect([changed.status, await codeOf(changed)]).toEqual([403, ONLINE_ENTITLEMENT_REQUIRED]);
+  });
+
+  test('Given Tillerly Desktop started on this machine, then it signs the person in by itself — no sign-in page, no cookie, the token in a 0600 file —, pairs the machine by itself, and offers none of the phase 2’s entries: no Work in, Change password nor Sign out, no other machine to pair; the page cannot ask the local sign-in', async () => {
+    test.setTimeout(PAIRED_MS * 3);
+    const app: ElectronApplication = await launchOnThisMachine(stack.home, stack.keychain);
+    try {
+      await stubDesktop(app);
+      const dashboard = await dashboardOf(app);
+
+      // Starting, then the person's own Work: the main process signed them in.
+      await dashboard.waitForURL(`${DASHBOARD_ORIGIN}/t/**/work`, { timeout: PAIRED_MS });
+      expect(dashboard.url()).not.toContain('/sign-in');
+      expect(await cookiesOf(app)).toBe(0);
+      const signInFile = join(dataDirOf(stack.home), 'runner', 'sign-in.json');
+      expect(statSync(signInFile).mode & 0o777).toBe(0o600);
+      expect(readFileSync(signInFile, 'utf8')).not.toContain(localSecretOf(stack));
+
+      // Paired by itself, on this machine's API.
+      const machine = await thisMachineOf(app);
+      await expect(machine.getByRole('status')).toContainText(`Online · ${hostname()}`, {
+        timeout: PAIRED_MS,
+      });
+      expect(commandsOf(stack.home).map((command) => command.args)).toEqual([
+        ['service', 'install'],
+      ]);
+
+      // The person's menu: who they are and the theme, none of the phase 2's entries.
+      await dashboard.bringToFront();
+      await dashboard.getByRole('button', { name: /^Open the menu of / }).click();
+      await expect(dashboard.getByText(/@localhost$/)).toBeVisible();
+      await expect(dashboard.getByRole('menuitem', { name: 'Sign out' })).toHaveCount(0);
+      await expect(dashboard.getByRole('menuitem', { name: 'Change password' })).toHaveCount(0);
+      await expect(dashboard.getByText('Work in')).toHaveCount(0);
+      await dashboard.keyboard.press('Escape');
+
+      // Settings › Runner names This machine; no other machine is offered.
+      await dashboard.goto(`${DASHBOARD_ORIGIN}/settings/runner`);
+      await expect(dashboard.getByRole('heading', { name: hostname() })).toBeVisible();
+      await expect(dashboard.getByRole('region', { name: 'Pair another machine' })).toHaveCount(0);
+      // Settings lists no team: the phase 2's.
+      await expect(dashboard.getByRole('link', { name: 'Teams' })).toHaveCount(0);
+
+      // The page's own local sign-in is nobody's: the secret is the main process's alone.
+      expect(
+        await dashboard.evaluate(() =>
+          fetch('/api/sign-ins/local', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: '{"secret":"guessed"}',
+          }).then((answer) => answer.status),
+        ),
+      ).toBe(404);
+    } finally {
+      await app.close();
+      stopFakeService(stack.home);
+    }
+  });
+
+  test('Given a local secret that is not this machine’s, when Tillerly Desktop starts, then its window says it could not sign the person in, with the refusal’s first line — no sign-in page —; the right secret back, Try again signs them in on their Work', async () => {
+    test.setTimeout(PAIRED_MS * 2);
+    const keychain = join(stack.home, 'keychain-not-this-machine.json');
+    writeFileSync(keychain, JSON.stringify({ 'local-secret': 'not-this-machine' }), {
+      mode: 0o600,
+    });
+    // No token kept by the case before: the application must sign in.
+    rmSync(join(dataDirOf(stack.home), 'runner', 'sign-in.json'), { force: true });
+    const app = await launchOnThisMachine(stack.home, keychain);
+    try {
+      await stubDesktop(app);
+      const dashboard = await dashboardOf(app);
+
+      await expect(
+        dashboard.getByRole('heading', { name: 'Tillerly could not sign you in on this machine' }),
+      ).toBeVisible({ timeout: PAIRED_MS });
+      await expect(dashboard.getByText(/answered 401 LOCAL_SECRET_REFUSED/)).toBeVisible();
+      expect(dashboard.url()).not.toContain('/sign-in');
+      // The video loses this screen (Try again follows at once): its end state is kept for the review.
+      await dashboard.screenshot({ path: test.info().outputPath('sign-in-refused.png') });
+
+      writeFileSync(keychain, JSON.stringify({ 'local-secret': localSecretOf(stack) }), {
+        mode: 0o600,
+      });
+      await dashboard.getByRole('button', { name: 'Try again' }).click();
+      await dashboard.waitForURL(`${DASHBOARD_ORIGIN}/t/**/work`, { timeout: PAIRED_MS });
+    } finally {
+      await app.close();
+      stopFakeService(stack.home);
+    }
+  });
+});
+
+test.describe('The start waiting for the system’s keychain', () => {
+  test('Given this machine’s API waiting for the system’s keychain, locked, when Tillerly Desktop starts, then its window says so and how to unlock it, with nothing to press; the keychain unlocked, the window says Tillerly starts, nothing asked of the service', async () => {
+    const waiting = waitingMachine('Secret Service: unlock prompt was dismissed');
+    const app = await launchOnThisMachine(waiting.home, join(waiting.home, 'keychain.json'));
+    try {
+      const dashboard = await dashboardOf(app);
+
+      await expect(
+        dashboard.getByRole('heading', { name: 'Waiting for your keychain' }),
+      ).toBeVisible();
+      await expect(
+        dashboard.getByText(
+          'Unlock it — signing in to your desktop usually does — and Tillerly goes on by itself.',
+          { exact: false },
+        ),
+      ).toBeVisible();
+      await expect(dashboard.getByRole('button')).toHaveCount(0);
+
+      waiting.unlock();
+
+      await expect(dashboard.getByRole('heading', { name: 'Starting Tillerly…' })).toBeVisible();
+      expect(commandsOf(waiting.home)).toEqual([]);
+    } finally {
+      await app.close();
+      stopFakeService(waiting.home);
+      removeHome(waiting.home);
+    }
+  });
+});
+
+test.describe('The failed start’s screen', () => {
+  test('Given a migration that failed, a copy kept, when Tillerly Desktop starts, then its window says the data is safe, what failed and the copy; Show the copy shows it; How tells the two steps; Try again starts the API’s service again, and the window says Tillerly starts', async () => {
+    const failed = failedMachine({
+      kind: 'migration',
+      firstLine:
+        'Migration 20261205000000_acme failed: ERROR: column "acme" of relation "runs" does not exist',
+      copy: '2026-12-05-1012',
+    });
+    const app = await launchOnThisMachine(failed.home, join(failed.home, 'keychain.json'));
+    try {
+      await stubDesktop(app);
+      await app.evaluate(({ shell }) => {
+        const kept = globalThis as unknown as { shown: string[] };
+        kept.shown = [];
+        shell.showItemInFolder = (path: string) => {
+          kept.shown.push(path);
+        };
+      });
+      const dashboard = await dashboardOf(app);
+
+      await expect(
+        dashboard.getByRole('heading', { name: 'Tillerly could not update its database' }),
+      ).toBeVisible();
+      await expect(
+        dashboard.getByText('Your data is safe: a copy from before the update was kept.'),
+      ).toBeVisible();
+      await expect(dashboard.getByText(/Migration 20261205000000_acme failed/)).toBeVisible();
+      await expect(dashboard.getByText(failed.copy ?? '')).toBeVisible();
+
+      await dashboard.getByRole('button', { name: 'Show the copy' }).click();
+      await expect
+        .poll(() => app.evaluate(() => (globalThis as unknown as { shown: string[] }).shown))
+        .toEqual([failed.copy]);
+
+      await dashboard.getByRole('button', { name: 'How', exact: true }).click();
+      await expect(
+        dashboard.getByText('Install the version of Tillerly you had before this one.'),
+      ).toBeVisible();
+
+      await dashboard.getByRole('button', { name: 'Try again' }).click();
+      await expect(dashboard.getByRole('heading', { name: 'Starting Tillerly…' })).toBeVisible();
+      await expect
+        .poll(() => commandsOf(failed.home).map((command) => command.args))
+        .toEqual([['api', 'start']]);
+      expect(existsSync(join(dataDirOf(failed.home), 'api', 'start-failure.json'))).toBe(false);
+    } finally {
+      await app.close();
+      stopFakeService(failed.home);
+      removeHome(failed.home);
+    }
+  });
+});

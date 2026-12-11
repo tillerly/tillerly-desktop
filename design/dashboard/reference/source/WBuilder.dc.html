@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Builder — Tillerly</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#0A0A0A}a:hover{color:#525252}
+.h:hover{background:#F5F5F5}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin 1.1s linear infinite}
+@media (prefers-reduced-motion: reduce){.spin{animation:none}}
+</style>
+</helmet>
+<div style="font-family: Geist, system-ui, sans-serif; color: #0A0A0A; background: #FFFFFF; width: 100%; min-height: 900px; font-size: 13px; display: flex; flex-wrap: wrap; align-items: stretch">
+
+<div style="flex: 0 1 264px; min-width: 240px; background: #FAFAFA; border-right: 1px solid #EAEAEA; display: flex; flex-direction: column">
+<dc-import name="WNav" active="builder" hint-size="264px,300px"></dc-import>
+<div style="padding: 6px 8px; flex: 1">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+<section style="margin-bottom: 10px">
+<h2 style="margin: 0; padding: 6px 10px; font-size: 11.5px; font-weight: 500; color: #737373">{{g.title}} <span>{{g.n}}</span></h2>
+<sc-for list="{{g.items}}" as="w" hint-placeholder-count="2">
+<button type="button" class="h" onClick="{{w.pick}}" aria-pressed="{{w.pressed}}" style="{{w.style}}">
+<span class="{{w.cls}}" style="{{w.glyph}}"></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; {{w.titleStyle}}">{{w.title}}</span><span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #737373">{{w.key}} · {{w.step}}</span></span>
+</button>
+</sc-for>
+<sc-if value="{{g.more}}" hint-placeholder-val="{{ false }}"><span style="display: block; padding: 6px 10px 0 28px; font-size: 12px; color: #737373">10 more</span></sc-if>
+</section>
+</sc-for>
+</div>
+<a href="WStart.dc.html" style="margin: 8px 10px 14px; text-decoration: none; text-align: center; border: 1px solid #0A0A0A; border-radius: 7px; padding: 8px; font-weight: 500">Start Workflow</a>
+</div>
+
+<main style="flex: 999 1 440px; min-width: 0; display: flex; flex-direction: column">
+<header style="padding: 16px 24px 14px; border-bottom: 1px solid #EAEAEA; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px">
+<h1 style="margin: 0; font-size: 15px; font-weight: 600">{{sel.title}}</h1>
+<span style="font-family: 'Geist Mono', monospace; font-size: 11.5px; color: #737373">{{sel.key}} · {{sel.repo}} · {{sel.cost}}</span>
+</div>
+<ol aria-label="Steps" style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{sel.steps}}" as="s" hint-placeholder-count="7">
+<li style="display: flex; flex-direction: column; gap: 6px"><span style="{{s.bar}}"></span><span style="font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; {{s.label}}">{{s.name}}</span></li>
+</sc-for>
+</ol>
+</header>
+
+<ol aria-label="Activity" style="list-style: none; margin: 0; padding: 14px 14px 8px; flex: 1; display: flex; flex-direction: column; gap: 1px">
+<sc-for list="{{sel.events}}" as="e" hint-placeholder-count="5">
+<li class="h" style="display: grid; grid-template-columns: 42px 16px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 7px 10px; border-radius: 6px">
+<span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #737373">{{e.t}}</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #737373">{{e.g}}</span>
+<span style="{{e.style}}">{{e.x}}</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 11.5px; color: #737373">{{e.m}}</span>
+</li>
+</sc-for>
+</ol>
+
+<sc-if value="{{sel.hasAsk}}" hint-placeholder-val="{{ true }}">
+<div style="margin: 0 24px 14px; background: #0A0A0A; color: #FFFFFF; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 12px; color: #A3A3A3">{{sel.who}} is waiting for you</span>
+<span style="line-height: 1.55; font-size: 14px">{{sel.ask}}</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" style="font: inherit; font-weight: 600; border: 0; background: #FFFFFF; color: #0A0A0A; border-radius: 7px; padding: 7px 12px; cursor: pointer">{{sel.action}} <span style="font-family: 'Geist Mono', monospace; font-weight: 400; color: #737373">⌘↵</span></button>
+<button type="button" style="font: inherit; border: 1px solid #525252; background: transparent; color: #FFFFFF; border-radius: 7px; padding: 6px 12px; cursor: pointer">{{sel.alt}}</button>
+</div>
+</div>
+</sc-if>
+
+<div style="padding: 0 24px 20px">
+<label style="display: flex; align-items: center; gap: 10px; border: 1px solid #E5E5E5; border-radius: 9px; padding: 10px 12px; color: #737373">
+<span style="position: absolute; left: -9999px">Message the agent</span>
+<input type="text" placeholder="{{sel.placeholder}}" style="font: inherit; flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: #0A0A0A">
+<a href="WRun.dc.html" style="font-size: 12px; color: #737373; text-decoration: none; white-space: nowrap">Open the run →</a>
+</label>
+</div>
+</main>
+
+<aside aria-label="Review" style="flex: 1 1 400px; max-width: 480px; min-width: 0; border-left: 1px solid #EAEAEA; display: flex; flex-direction: column; box-sizing: border-box">
+<div role="tablist" aria-label="Review" style="display: flex; gap: 2px; padding: 0 14px; min-height: 52px; align-items: flex-end; border-bottom: 1px solid #EAEAEA">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+<button type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}} <span style="color: #737373; font-weight: 400">{{t.n}}</span></button>
+</sc-for>
+</div>
+
+<sc-if value="{{isChanges}}" hint-placeholder-val="{{ true }}">
+<div style="padding: 12px 14px 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="font-family: 'Geist Mono', monospace; font-size: 12px">
+<sc-for list="{{files}}" as="f" hint-placeholder-count="3">
+<div style="display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border-radius: 6px; background: {{f.bg}}"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{f.path}}</span><span style="flex: none; color: #525252">{{f.add}} {{f.del}}</span></div>
+</sc-for>
+</div>
+<div style="border: 1px solid #EAEAEA; border-radius: 8px; overflow: hidden; font-family: 'Geist Mono', monospace; font-size: 12px; line-height: 1.8">
+<div style="padding: 6px 10px; background: #FAFAFA; color: #737373; border-bottom: 1px solid #EAEAEA">src/invoices/export.ts</div>
+<sc-for list="{{diff}}" as="d" hint-placeholder-count="8">
+<div style="display: grid; grid-template-columns: 32px 14px minmax(0, 1fr); background: {{d.bg}}"><span style="text-align: right; padding-right: 8px; color: #A3A3A3">{{d.n}}</span><span style="color: #0A0A0A">{{d.s}}</span><span style="white-space: pre; overflow: hidden; text-overflow: ellipsis; {{d.style}}">{{d.x}}</span></div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isChecks}}" hint-placeholder-val="{{ false }}">
+<ul style="list-style: none; margin: 0; padding: 8px 14px">
+<sc-for list="{{checks}}" as="c" hint-placeholder-count="3">
+<li style="display: flex; align-items: center; gap: 10px; padding: 11px 10px; border-bottom: 1px solid #F0F0F0"><span style="{{c.glyph}}">{{c.sym}}</span><span style="flex: 1">{{c.name}}</span><span style="font-family: 'Geist Mono', monospace; font-size: 11.5px; color: #737373">{{c.meta}}</span></li>
+</sc-for>
+</ul>
+</sc-if>
+
+<sc-if value="{{isRun}}" hint-placeholder-val="{{ false }}">
+<dl style="margin: 0; padding: 8px 24px; display: flex; flex-direction: column">
+<sc-for list="{{run}}" as="r" hint-placeholder-count="5">
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid #F0F0F0"><dt style="color: #737373">{{r.k}}</dt><dd style="margin: 0; font-family: 'Geist Mono', monospace; font-size: 12px; text-align: right">{{r.v}}</dd></div>
+</sc-for>
+</dl>
+</sc-if>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: 'ACME 142', tab: 'changes' }; }
+  renderVals() {
+    const NAMES = ['Plan', 'Publish', 'Resolve', 'Pull request', 'CI', 'QA', 'Merged'];
+    const W = [
+      { g: 0, key: 'ACME 142', repo: 'api', title: 'Add the CSV export to the invoices list', rail: 'dddnppp', step: 'Pull request', cost: '$8.11', who: 'Resolver 1',
+        ask: 'feat/ACME-142 is pushed and 128 tests pass. Open the pull request on Bitbucket; I follow the reviews and the builds from there.', action: 'Open PR', alt: 'Ask for changes',
+        events: [['09:41', '▸', 'Claimed the ticket in slot 1', 'confined'], ['09:43', '◦', 'Read 4 files in src/invoices', ''], ['09:48', '±', 'Edited export.ts, csv.ts', '+60 −8'], ['09:53', '$', 'npm test', '128 passed'], ['09:55', '↑', 'Pushed the branch, through the Runner', 'a1b2c3d']] },
+      { g: 0, key: 'ACME 139', repo: 'web', title: 'Filter invoices by customer', rail: 'dddnppp', step: 'Pull request', cost: '$5.40', who: 'Resolver 2',
+        ask: 'Marta asks to split the filter and the sort in two pull requests. I fixed 2 comments; the reply is ready to paste.', action: 'Split in two PRs', alt: 'Keep one PR',
+        events: [['10:02', '◦', 'Read 3 new comments on PR 87', ''], ['10:06', '±', 'Edited filters.ts', '+18 −4'], ['10:09', '$', 'npm test filters', '64 passed'], ['10:09', '?', 'Asked you about splitting the PR', '']] },
+      { g: 0, key: 'ACME 136', repo: 'billing', title: 'Round VAT per line, not per invoice', rail: 'ddddfpp', step: 'CI failed', cost: '$3.92', who: 'Resolver 3',
+        ask: 'Build 412 failed in billing-tests on b4c5d6e. I can read the logs and push a fix.', action: 'Fix the build', alt: 'Open build 412',
+        events: [['09:12', '↑', 'Pushed b4c5d6e', ''], ['09:30', '✕', 'Build 412 failed · billing-tests', '2 failed']] },
+      { g: 1, key: 'ACME 143', repo: 'api', title: 'Stream the export for large accounts', rail: 'ddrpppp', step: 'Resolve', cost: '$0.84', who: 'Resolver 1',
+        events: [['10:14', '▸', 'Claimed the ticket in slot 1', 'confined'], ['10:16', '◦', 'Read 4 files in src/invoices', ''], ['10:21', '±', 'Editing stream.ts', '+42 −6'], ['10:26', '$', 'npm test invoices', 'running']] },
+      { g: 1, key: 'ACME 151', repo: 'api', title: 'Null total on refunded invoices', rail: 'rpppppp', step: 'Plan', cost: '$0.32', who: 'Planner',
+        events: [['10:20', '◦', 'Reading the bug Triage filed', ''], ['10:22', '◦', 'Read billing/ledger', '']] },
+      { g: 2, key: 'ACME 128', repo: 'web', title: 'Invoice detail: payment method', rail: 'ddddrpp', step: 'CI', cost: '$4.05', who: 'Resolver 3',
+        events: [['09:02', '↑', 'Pushed c7d8e9f', ''], ['09:03', '◦', 'Build 418 started', 'running']] },
+      { g: 2, key: 'ACME 125', repo: 'api', title: 'Second reminder after 14 days', rail: 'dddpppp', step: 'In review', cost: '$6.12', who: 'Resolver 2',
+        events: [['07:40', '↑', 'PR 80 opened by you', ''], ['07:41', '◦', 'Following comments on PR 80', '']] }
+    ];
+    const { sel, tab } = this.state;
+    const glyph = (w) => {
+      const b = 'width:9px;height:9px;box-sizing:border-box;flex:none;margin-top:4px;';
+      if (w.rail.includes('f')) return [b + 'border-radius:2px;background:#0A0A0A', ''];
+      if (w.g === 0) return [b + 'border-radius:99px;background:#0A0A0A', ''];
+      if (w.g === 1) return [b + 'border-radius:99px;border:1.5px solid #D4D4D4;border-top-color:#0A0A0A', 'spin'];
+      return [b + 'border-radius:99px;border:1.5px solid #A3A3A3', ''];
+    };
+    const items = W.map((w) => { const [gl, cls] = glyph(w); return Object.assign({}, w, { glyph: gl, cls,
+      titleStyle: w.g === 0 ? 'font-weight:500' : '',
+      pressed: w.key === sel ? 'true' : 'false', pick: () => this.setState({ sel: w.key }),
+      style: 'font:inherit;color:#0A0A0A;width:100%;display:flex;align-items:flex-start;gap:9px;padding:7px 10px;border:0;border-radius:7px;cursor:pointer;' + (w.key === sel ? 'background:#EDEDED' : 'background:transparent') }); });
+    const groups = ['Needs you', 'Working', 'Waiting on others'].map((title, i) => { const it = items.filter((x) => x.g === i); return { title, items: it, n: i === 2 ? it.length + 10 : it.length, more: i === 2 }; });
+    const w = W.find((x) => x.key === sel);
+    const cur = w.rail.split('').findIndex((c) => c !== 'd');
+    const bar = (c) => 'display:block;height:4px;border-radius:1px;' + (c === 'd' ? 'background:#0A0A0A' : c === 'n' ? 'background:#FFFFFF;box-shadow:inset 0 0 0 1.5px #0A0A0A' : c === 'r' ? 'background:#737373' : c === 'f' ? 'background:repeating-linear-gradient(135deg,#0A0A0A 0 2px,#FFFFFF 2px 4px)' : 'background:#E5E5E5');
+    const steps = w.rail.split('').map((c, i) => ({ name: NAMES[i], bar: bar(c), label: i === cur ? 'font-weight:600;color:#0A0A0A' : c === 'p' ? 'color:#737373' : 'color:#525252' }));
+    const events = w.events.map(([t, g, x, m]) => ({ t, g, x, m, style: g === '✕' || g === '?' ? 'font-weight:600' : '' }));
+    const files = [['src/invoices/export.ts', '+42', '−6'], ['src/invoices/csv.ts', '+18', '−2'], ['src/invoices/export.test.ts', '+57', '−0']].map(([path, add, del], i) => ({ path, add, del, bg: i === 0 ? '#F2F2F2' : 'transparent' }));
+    const D = [[' ', 12, 'export async function exportInvoices(q) {'], ['−', 13, '  const rows = await all(q)'], ['−', 14, '  return toPdf(rows)'], ['+', 13, '  const paid = q.where({ status: "paid" })'], ['+', 14, '  return stream(toCsv(rows(paid)), {'], ['+', 15, '    type: "text/csv",'], ['+', 16, '  })'], [' ', 17, '}']];
+    const diff = D.map(([s, n, x]) => ({ n, s, x, bg: s === '+' ? '#F2F2F2' : 'transparent', style: s === '+' ? 'color:#0A0A0A;font-weight:500' : s === '−' ? 'color:#737373;text-decoration:line-through' : 'color:#525252' }));
+    const failed = w.rail.includes('f');
+    const ck = (k) => k === 'ok' ? ['✓', 'width:14px;font-size:12px;flex:none'] : k === 'fail' ? ['', 'width:9px;height:9px;border-radius:2px;background:#0A0A0A;flex:none;margin:0 2px'] : ['', 'width:9px;height:9px;border-radius:99px;border:1.5px solid #A3A3A3;box-sizing:border-box;flex:none;margin:0 2px'];
+    const checks = [['ok', 'Unit tests, in the sandbox', '128 passed'], [failed ? 'fail' : 'wait', 'Buildkite · ' + w.repo, failed ? 'build 412 failed' : w.rail[4] === 'p' ? 'waits for the PR' : 'running'], ['wait', 'QA, yours to sign off', 'not reached']]
+      .map(([k, name, meta]) => ({ name, meta, sym: ck(k)[0], glyph: ck(k)[1] }));
+    const run = [['Agent', w.who], ['Sandbox', 'confined'], ['Destinations', '2 allowed · 1 refused'], ['Worktree', 'slot 1 · ' + w.key], ['Cost', w.cost]].map(([k, v]) => ({ k, v }));
+    const tabs = [['changes', 'Changes', 3], ['checks', 'Checks', 3], ['run', 'Run', '']].map(([id, label, n]) => ({ label, n, sel: id === tab ? 'true' : 'false', pick: () => this.setState({ tab: id }),
+      style: 'font:inherit;border:0;background:transparent;padding:10px 10px 12px;cursor:pointer;' + (id === tab ? 'color:#0A0A0A;font-weight:500;box-shadow:inset 0 -2px 0 #0A0A0A' : 'color:#737373') }));
+    return { groups, tabs, files, diff, checks, run, isChanges: tab === 'changes', isChecks: tab === 'checks', isRun: tab === 'run',
+      sel: Object.assign({}, w, { steps, events, hasAsk: !!w.ask, placeholder: 'Steer ' + w.who + '…' }) };
+  }
+}
+</script>
+</body>
+</html>

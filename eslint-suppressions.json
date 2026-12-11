@@ -1,0 +1,2549 @@
+{
+  "apps/api/src/actors/actor.mapper.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/actors/actors.service.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/actors/prisma/prisma-actor.repository.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/builder/builder-ticket.mapper.ts": {
+    "no-restricted-syntax": {
+      "count": 8
+    }
+  },
+  "apps/api/src/builder/planned-tickets.service.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/builder/prisma/prisma-builder-ticket.repository.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/api/src/builder/project-tickets/project-tickets.service.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/api/src/builder/project-tickets/utils/ticket-sources.utils.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 2
+    }
+  },
+  "apps/api/src/builder/utils/builder-flow.utils.ts": {
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 19
+    }
+  },
+  "apps/api/src/builder/utils/builder-timeline.utils.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "apps/api/src/common/common.module.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/common/registry.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/common/utils/pagination.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/common/utils/secret-box.utils.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/config/config.validators.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "apps/api/src/connectors/code-hosts/code-hosts.service.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/api/src/connectors/connector-plugin.interface.ts": {
+    "no-restricted-imports": {
+      "count": 5
+    }
+  },
+  "apps/api/src/connectors/connector.mapper.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/api/src/connectors/connectors.controller.ts": {
+    "sonarjs/no-duplicate-string": {
+      "count": 1
+    }
+  },
+  "apps/api/src/connectors/connectors.module.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/api/src/connectors/prisma/prisma-connector.repository.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/api/src/connectors/probes/mcp-probe.client.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/connectors/trackers/utils/tracker-sites.utils.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/api/src/connectors/trackers/utils/tracker-sprints.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/connectors/utils/connector-names.utils.ts": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "apps/api/src/connectors/utils/run-connector-parts.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/api/src/connectors/vendors/vendors.interface.ts": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "apps/api/src/credentials/credential.mapper.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/api/src/credentials/prisma/prisma-credential.repository.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/api/src/deactivation/deactivation.mapper.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/domain-events/domain-event.repository.ts": {
+    "no-duplicate-imports": {
+      "count": 1
+    }
+  },
+  "apps/api/src/domain-events/domain-events.service.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    },
+    "no-duplicate-imports": {
+      "count": 1
+    }
+  },
+  "apps/api/src/domain-events/utils/domain-events.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/error-signatures/error-signatures.service.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/api/src/error-signatures/prisma/prisma-error-signature.queries.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/follow-up/answer-listener.service.ts": {
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    }
+  },
+  "apps/api/src/follow-up/follow-up.interface.ts": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "apps/api/src/follow-up/review-listener.service.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/api/src/follow-up/session-failure-listener.service.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/api/src/harnesses/descriptors/harness-descriptors.module.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/harnesses/harness-usage.service.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/api/src/harnesses/harness.mapper.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 2
+    },
+    "complexity": {
+      "count": 1
+    }
+  },
+  "apps/api/src/harnesses/prisma/prisma-harness.repository.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/harnesses/utils/harness-selection.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/invitations/invitation.mapper.ts": {
+    "no-restricted-syntax": {
+      "count": 7
+    }
+  },
+  "apps/api/src/invitations/invitations.service.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/mcp/mcp.validators.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/mcp/tools/planner.tools.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/api/src/mcp/tools/publisher.tools.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/mcp/tools/resolver.tools.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/mcp/tools/triage.tools.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/mcp/workflow-mcp.service.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/members/member.mapper.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/api/src/members/members.service.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/api/src/notifications/utils/notification-title.utils.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "apps/api/src/organizations/organization.mapper.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/overview/alerts.service.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/overview/utils/alert-rules.utils.ts": {
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/api/src/password-links/prisma/prisma-password-link.repository.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/permission-requests/permission-requests.service.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 3
+    }
+  },
+  "apps/api/src/plans/drafts/plan-drafts.service.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/plans/drafts/prisma/prisma-plan-draft.repository.ts": {
+    "no-restricted-syntax": {
+      "count": 11
+    }
+  },
+  "apps/api/src/plans/drafts/utils/ticket-order.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/plans/implementation/plan-implementation.service.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/plans/implementation/plan-ticket-views.service.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/plans/implementation/prisma/prisma-plan-implementation.repository.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/plans/plan-run-listener.service.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    }
+  },
+  "apps/api/src/plans/plan.mapper.ts": {
+    "no-restricted-syntax": {
+      "count": 7
+    }
+  },
+  "apps/api/src/plans/prisma/prisma-plan-conversation.repository.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/plans/prisma/prisma-plan.queries.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/plans/prisma/prisma-plan.repository.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/api/src/plans/publishing/plan-publishing.service.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/plans/publishing/utils/ticket-summary.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/plans/utils/plan-epics.utils.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/api/src/plans/utils/plan-questions.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/plans/utils/plan-repositories.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/api/src/platform/platform.mapper.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/projects/prisma/prisma-project.repository.ts": {
+    "no-restricted-syntax": {
+      "count": 22
+    }
+  },
+  "apps/api/src/projects/prisma/prisma-project.types.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/projects/project-scans.service.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/api/src/projects/project.mapper.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
+      "count": 16
+    }
+  },
+  "apps/api/src/projects/projects.service.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/api/src/projects/projects.validators.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/projects/utils/checkout-placeholders.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/api/src/projects/utils/repository-match.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/projects/utils/scan-plan.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/api/src/providers/atlassian/code-host/bitbucket.client.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/providers/atlassian/code-host/bitbucket.mapper.ts": {
+    "complexity": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/providers/atlassian/code-host/utils/bitbucket-cursor.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/providers/atlassian/code-host/utils/bitbucket-refusal.utils.ts": {
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/providers/atlassian/tracker/jira.client.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/api/src/providers/atlassian/tracker/jira.constants.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/providers/atlassian/tracker/jira.mapper.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 8
+    }
+  },
+  "apps/api/src/providers/atlassian/tracker/utils/adf.utils.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "apps/api/src/providers/atlassian/tracker/utils/jira-jql.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/providers/github/ci/github-actions.client.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/providers/github/code-host/github.client.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    }
+  },
+  "apps/api/src/providers/github/code-host/github.mapper.ts": {
+    "complexity": {
+      "count": 2
+    }
+  },
+  "apps/api/src/providers/github/code-host/utils/github-cursor.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/providers/github/tracker/github-issues.client.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/api/src/providers/github/tracker/github-issues.mapper.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 3
+    },
+    "complexity": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/api/src/providers/github/utils/github-api.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/providers/github/utils/github-failure.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/rate-limit/auth-failures.service.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/rate-limit/utils/failure-window.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/reassign/reassign.service.ts": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "apps/api/src/reassign/utils/assignee-rules.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/reassign/utils/project-moves.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 7
+    }
+  },
+  "apps/api/src/reassign/utils/reassign-slots.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/api/src/runners/runners.service.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 2
+    }
+  },
+  "apps/api/src/runners/utils/runner-secrets.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/runs/dispatch/run-dispatch.service.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/api/src/runs/dispatch/run-log.writer.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/runs/plannable-run.mapper.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 7
+    }
+  },
+  "apps/api/src/runs/planning/planner-session-target.service.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/runs/planning/project-session-target.service.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/runs/planning/publisher-session-target.service.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/api/src/runs/planning/session-readiness.service.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/runs/planning/session-target-parts.service.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/api/src/runs/planning/utils/session-policy.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/api/src/runs/planning/utils/session-tools.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "apps/api/src/runs/planning/utils/ticket-selection.utils.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    }
+  },
+  "apps/api/src/runs/prisma/prisma-run-lifecycle.repository.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/runs/prisma/prisma-run-log.repository.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/runs/prisma/prisma-run-plan-work.repository.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/api/src/runs/prisma/prisma-run-queue.repository.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/api/src/runs/prisma/prisma-run-views.repository.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/runs/prisma/prisma-run.queries.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/runs/queue/run-dispatch-loop.service.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/api/src/runs/queue/run-queue.service.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/api/src/runs/remote-runner/utils/hello-runs.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/runs/run-lifecycle.mapper.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/api/src/runs/run-plan-work.mapper.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/api/src/runs/runs.module.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/runs/utils/new-ticket-fields.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/runs/utils/prompt-renderer.utils.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/api/src/runs/utils/run-outcome.utils.ts": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "apps/api/src/runs/views/run-view.mapper.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/settings/prisma/prisma-member-setting.repository.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/sign-ins/utils/sign-in-cookie.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/tenancy/utils/owner.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/api/src/triage-schedules/prisma/prisma-triage-schedule.queries.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/triage-schedules/triage-schedule.mapper.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/triage-schedules/utils/schedule.utils.ts": {
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/work/builds/prisma/prisma-build.repository.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/work/builds/utils/build-state.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/src/work/human-actions/prisma/prisma-human-action.repository.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/api/src/work/pull-request-sync/pull-request-sync.service.ts": {
+    "no-duplicate-imports": {
+      "count": 1
+    }
+  },
+  "apps/api/src/work/tickets/prisma/prisma-followed-ticket.repository.ts": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "apps/api/src/work/tickets/prisma/prisma-ticket.queries.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/api/src/work/tickets/prisma/prisma-ticket.repository.ts": {
+    "no-restricted-syntax": {
+      "count": 24
+    }
+  },
+  "apps/api/src/work/tickets/ticket.mapper.ts": {
+    "no-restricted-syntax": {
+      "count": 18
+    }
+  },
+  "apps/api/src/work/tickets/tickets.service.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "apps/api/src/work/work.controller.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    },
+    "sonarjs/no-duplicate-string": {
+      "count": 1
+    }
+  },
+  "apps/api/src/worktrees/utils/worktrees-state.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/api/test/actors/actor-rules.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/api/test/actors/actor-tables.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/api/test/budget/statement-budget.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/test/builder/builder-flow.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/test/builder/builder-ticket.mapper.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/builder/project-tickets.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/api/test/common/domain-exception.filter.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/api/test/common/local-access.middleware.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/api/test/common/local-access.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 24
+    }
+  },
+  "apps/api/test/config/app-config.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/connectors/bitbucket-repositories.spec.ts": {
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/test/connectors/ci-providers.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/connectors/connector-rules.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/api/test/connectors/github-code-host.spec.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/api/test/connectors/jira-site.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/test/connectors/ticket-trackers.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/test/connectors/tracker-sites.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/connectors/vendor-connections.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/test/deactivation/deactivation-rules.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/api/test/domain-events/domain-events.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 7
+    }
+  },
+  "apps/api/test/follow-up/review-listener.spec.ts": {
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/follow-up/ticket-answers.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/test/global-setup.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/test/harnesses/claude-permissions.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "apps/api/test/harnesses/claude-settings.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/harnesses/claude-usage.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/harnesses/harness-readiness.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/test/harnesses/harness-usage.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/integration/builder-start.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 17
+    }
+  },
+  "apps/api/test/integration/connection.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/integration/constraints.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/api/test/integration/credentials.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/integration/database.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/api/test/integration/deactivation.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/api/test/integration/delivery-events.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/integration/edge.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 8
+    }
+  },
+  "apps/api/test/integration/error-signature-claims.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "apps/api/test/integration/follow-ups.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/test/integration/health.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/integration/lists.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/api/test/integration/member-settings.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/integration/outbox.spec.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 7
+    }
+  },
+  "apps/api/test/integration/passwords.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/test/integration/plan-owner.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/api/test/integration/plan-publishing.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/test/integration/plan-questions.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/integration/plan-run-facts.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 10
+    }
+  },
+  "apps/api/test/integration/planned-builder-tickets.spec.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/integration/platform.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/integration/project-connectors.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 15
+    }
+  },
+  "apps/api/test/integration/project-import.spec.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/api/test/integration/project-scan.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/integration/reassign.spec.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 30
+    },
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "apps/api/test/integration/run-credentials.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/test/integration/run-log-retention.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/test/integration/run-status.spec.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/test/integration/run-triage.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 10
+    }
+  },
+  "apps/api/test/integration/runner-link.spec.ts": {
+    "no-duplicate-imports": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/api/test/integration/runner-pairing.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/integration/runner-restart.spec.ts": {
+    "@typescript-eslint/no-floating-promises": {
+      "count": 4
+    },
+    "no-restricted-syntax": {
+      "count": 13
+    }
+  },
+  "apps/api/test/integration/teams.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/test/integration/tenancy.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/integration/tenant-keys.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/test/integration/tenant-reads.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 12
+    }
+  },
+  "apps/api/test/integration/ticket-holders.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/integration/ticket-summary.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/api/test/integration/triages.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "apps/api/test/invitations/invitation-body.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/invitations/invitation-offer.mapper.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/isolation/connectors.isolation.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "apps/api/test/isolation/harnesses.isolation.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/api/test/isolation/isolation-app.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/api/test/isolation/loops.isolation.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "apps/api/test/isolation/people.isolation.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/isolation/plans.isolation.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "apps/api/test/isolation/rows.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/api/test/isolation/runner.isolation.spec.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 3
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/test/isolation/runners.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/api/test/isolation/secrets.isolation.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/isolation/settings.isolation.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/api/test/isolation/snapshot.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/api/test/isolation/tenants.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/api/test/isolation/workflow-mcp.isolation.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/api/test/mcp/tool-shapes.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/test/mcp/workflow-tools.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/members/member-roles.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/overview/harness-alerts.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/plans/implementation-state.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 13
+    }
+  },
+  "apps/api/test/plans/plan-drafts.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "apps/api/test/plans/plan-epics.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/plans/plan-fixtures.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/test/plans/plan-rules.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 7
+    }
+  },
+  "apps/api/test/plans/plan-run-listener.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/plans/publishing.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/api/test/plans/ticket-order.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/test/platform/platform.mapper.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/api/test/prisma/prisma-errors.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/prisma/prisma-transactions.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/projects/project-fixtures.ts": {
+    "no-restricted-syntax": {
+      "count": 8
+    }
+  },
+  "apps/api/test/projects/project-rules.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 9
+    }
+  },
+  "apps/api/test/projects/repository-match.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/rate-limit/failure-window.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/api/test/rate-limit/rate-limit-fixtures.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/test/reassign/assignee-rules.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/test/reassign/project-moves.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/api/test/reassign/reassign-fixtures.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/api/test/reassign/reassign-slots.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/api/test/runners/runner-secrets.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/runs/project-target-rules.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 7
+    }
+  },
+  "apps/api/test/runs/prompt-templates.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/runs/remote-runner-timings.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/runs/remote-runner.spec.ts": {
+    "no-duplicate-imports": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 14
+    }
+  },
+  "apps/api/test/runs/resolver-ticket.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 10
+    }
+  },
+  "apps/api/test/runs/run-dispatch.spec.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 5
+    },
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/api/test/runs/run-planner.spec.ts": {
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 21
+    }
+  },
+  "apps/api/test/runs/run-queue-slots.spec.ts": {
+    "no-duplicate-imports": {
+      "count": 1
+    }
+  },
+  "apps/api/test/runs/session-policy.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/api/test/runs/session-readiness-rules.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/api/test/work/build-state.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/test/work/pull-request-sync.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/api/test/worktrees/worktrees.service.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/runner/src/common/json-file.service.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/common/registry.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/common/utils/coalesce.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/common/utils/process.utils.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/config/runner-config.ts": {
+    "sonarjs/no-duplicate-string": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/confirmations/machine-confirmations.service.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/confirmations/utils/confirmation-lines.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/connection/held-runs.service.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/runner/src/connection/runner-connection.service.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    },
+    "no-duplicate-imports": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/control-plane/http/http-control-plane.adapter.ts": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "apps/runner/src/control-plane/outbox/runner-outbox.service.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 4
+    },
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/runner/src/control/utils/control-access.utils.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/egress/egress-proxy.server.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/egress/utils/proxy-target.utils.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/harnesses/claude/claude-harness.adapter.ts": {
+    "no-duplicate-imports": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/harnesses/claude/claude-server-list.service.ts": {
+    "no-restricted-syntax": {
+      "count": 9
+    }
+  },
+  "apps/runner/src/harnesses/claude/claude.constants.ts": {
+    "no-restricted-syntax": {
+      "count": 11
+    }
+  },
+  "apps/runner/src/harnesses/claude/utils/claude-event-parser.utils.ts": {
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/harnesses/claude/utils/claude-guidance.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/runner/src/harnesses/claude/utils/claude-usage.utils.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 2
+    }
+  },
+  "apps/runner/src/harnesses/harness-adapters.module.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/harnesses/runner-harnesses.service.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/runner/src/harnesses/utils/harness-report-bounds.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/runner/src/projects/clone-checkout/clone-checkout.adapter.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/runner/src/projects/clone-turns.service.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/projects/folder-checkout/folder-checkout.adapter.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/runner/src/projects/utils/checkout-layout.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/runner/src/projects/utils/checkout-placeholders.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/runner/src/projects/utils/clone-finder.utils.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/projects/utils/git.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/runner/src/projects/utils/local-secrets.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/runner/src/projects/utils/real-path.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/projects/utils/repository-scanner.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/runner/src/projects/utils/served-clones.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/runner/src/projects/utils/ticket-repository.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/runner/src/runner-app/desktop/electron-desktop.adapter.ts": {
+    "@typescript-eslint/no-floating-promises": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/runner-app/login/launchd-login-items.adapter.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/runner-app/login/xdg-login-items.adapter.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/runner-app/utils/app-view.utils.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/runner-app/utils/login-files.utils.ts": {
+    "sonarjs/no-duplicate-string": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/runner/runner-console.logger.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/service/utils/service-file.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/runner/src/service/utils/systemd-unit.utils.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 2
+    }
+  },
+  "apps/runner/src/sessions/local-runner.service.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/sessions/run-files.service.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/runner/src/sessions/utils/prompt-renderer.utils.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/sessions/utils/run-outcome.utils.ts": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/ticket-tools/running-sessions.service.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/ticket-tools/ticket-tools.server.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/worktrees/auto-resolver-worktree.strategy.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/runner/src/worktrees/ticket-worktree.strategy.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/runner/src/worktrees/utils/worktree-git.utils.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 4
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/worktrees/utils/worktree-places.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/worktrees/worktree-listing.service.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "apps/runner/test/control-plane/pairing-browser.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "apps/runner/test/control-plane/runner-outbox.spec.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/runner/test/control-plane/runner-pairing.spec.ts": {
+    "no-duplicate-imports": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/runner/test/control-plane/sse-parser.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/runner/test/egress/egress-service.spec.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/runner/test/harnesses/claude-known-servers.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/test/harnesses/runner-harnesses.spec.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 5
+    },
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/runner/test/projects/clone-checkout.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/test/projects/code-host-on-disk.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/test/projects/folder-checkout.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/runner/test/projects/git.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/test/projects/managed-clone.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/runner/test/projects/real-path.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/test/projects/source-checkout.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/runner/test/runner-app/app-flows.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/test/runner-app/preload.spec.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/runner/test/service/service-host.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/test/sessions/local-runner-fixtures.ts": {
+    "no-duplicate-imports": {
+      "count": 1
+    }
+  },
+  "apps/runner/test/sessions/local-runner.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 10
+    }
+  },
+  "apps/runner/test/ticket-tools/ticket-tools-server.spec.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 3
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/runner/test/worktrees/worktree-listing.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/web/src/app/settings/first-start.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/settings/first-start.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/web/src/app/settings/settings-fixtures.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/builder/BuilderPage.test.tsx": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/builder/BuilderStartPage.test.tsx": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/builder/components/StartFields.tsx": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/builder/flow-layout.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/builder/flow-layout.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/builder/project-tickets.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/builder/step-actions.test.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/web/src/features/builder/ticket-groups.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/builder/unconfigured-notice.ts": {
+    "sonarjs/no-duplicate-string": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/connectors/components/ConnectorDetail.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/web/src/features/connectors/components/CredentialForm.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/web/src/features/connectors/connector-form.ts": {
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/connectors/connector-groups.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/connectors/connector-state.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/connectors/credential-summary.test.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/web/src/features/delivery/WorkPage.test.tsx": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 3
+    }
+  },
+  "apps/web/src/features/delivery/agents.test.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/delivery/human-action-start.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/delivery/message-parts.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/delivery/queries.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/harness/facts.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "apps/web/src/features/harness/guidance.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/invitations/components/JoinPage.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/invitations/join.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/invitations/queries.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/invitations/rules.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/members/components/AccessGate.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/outcomes/OutcomesPage.test.tsx": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/outcomes/chart-data.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/outcomes/components/TooltipFigure.tsx": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/outcomes/periods.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 3
+    }
+  },
+  "apps/web/src/features/overview/alert-rules.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/permission-requests/keys.ts": {
+    "sonarjs/no-duplicate-string": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/plans/NewPlanPage.test.tsx": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/plans/PlanPage.test.tsx": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 2
+    }
+  },
+  "apps/web/src/features/plans/components/EpicPicker.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/plans/components/PlanRepositoryChips.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/plans/components/PublishInField.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/plans/documentation-choice.test.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/web/src/features/plans/drafts.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/plans/form/adr-draft.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/web/src/features/plans/form/form.test.ts": {
+    "no-restricted-syntax": {
+      "count": 9
+    }
+  },
+  "apps/web/src/features/plans/form/new-plan.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/plans/form/ticket-draft.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/web/src/features/plans/implementation.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    },
+    "sonarjs/no-duplicate-string": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/plans/labels.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/plans/markdown.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 5
+    },
+    "complexity": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/web/src/features/plans/plan-status.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/plans/publishing.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/plans/queries.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/plans/questions.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/plans/reassign.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/prompts/components/PromptRow.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/prompts/components/PromptRowMenu.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/prompts/studio/StudioPage.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/prompts/studio/components/SaveVersionDialog.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/prompts/studio/slash.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/prompts/studio/studio.ts": {
+    "sonarjs/no-duplicate-string": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/runner/api.ts": {
+    "sonarjs/no-duplicate-string": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/runner/components/AskingRunner.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/runner/pairing.test.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/web/src/features/runner/queries.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/runs/RunPage.test.tsx": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 10
+    }
+  },
+  "apps/web/src/features/runs/labels.ts": {
+    "sonarjs/no-duplicate-string": {
+      "count": 5
+    }
+  },
+  "apps/web/src/features/runs/run-log.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/web/src/features/teams/TeamsPage.test.tsx": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/teams/components/MemberListRow.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/teams/components/TeamNameDialog.tsx": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/web/src/features/workspace/ProjectsPage.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/workspace/api.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/web/src/features/workspace/form.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/workspace/import-selection.test.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/web/src/features/workspace/project-detail.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/workspace/project-row.ts": {
+    "no-nested-ternary": {
+      "count": 1
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/workspace/scan-summary.test.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/web/src/features/workspace/shared-filter.test.ts": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "apps/web/src/features/workspace/source.test.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/web/src/lib/clipboard/clipboard.test.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/web/src/lib/form/form.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/web/src/lib/form/use-schema-form.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/lib/i18n/en/builder.ts": {
+    "sonarjs/no-duplicate-string": {
+      "count": 1
+    }
+  },
+  "apps/web/src/lib/i18n/en/plans.ts": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "apps/web/src/lib/i18n/en/prompts.ts": {
+    "sonarjs/no-duplicate-string": {
+      "count": 2
+    }
+  },
+  "apps/web/src/lib/pages/page.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/web/src/mocks/fixtures/builder.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "apps/web/src/mocks/fixtures/delivery.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "apps/web/src/mocks/fixtures/member-activity.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/mocks/fixtures/members.ts": {
+    "sonarjs/no-duplicate-string": {
+      "count": 1
+    }
+  },
+  "apps/web/src/mocks/fixtures/permission-requests.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "apps/web/src/mocks/fixtures/plans.ts": {
+    "no-restricted-syntax": {
+      "count": 10
+    }
+  },
+  "apps/web/src/mocks/fixtures/policies.ts": {
+    "sonarjs/no-duplicate-string": {
+      "count": 1
+    }
+  },
+  "apps/web/src/mocks/fixtures/runner.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "apps/web/src/mocks/fixtures/workspace.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/web/src/mocks/handlers.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/mocks/server.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/test/invalidation.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/test/render.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/web/src/test/setup.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 3
+    }
+  },
+  "e2e/stack/processes.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 4
+    },
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "e2e/tests/notifications.spec.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 3
+    }
+  },
+  "e2e/tests/support/notifications.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 2
+    }
+  },
+  "e2e/vendors/fake-bitbucket.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "e2e/vendors/fake-github.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "e2e/vendors/fake-jira.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "e2e/vendors/vendors.constants.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/ui/src/molecules/BoundedTextarea.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/ui/src/molecules/BusyButton.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/ui/src/molecules/ConfirmButton.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/ui/src/molecules/ConfirmDialog.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/ui/src/molecules/PasswordInput.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/ui/src/molecules/PendingConfirmDialog.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/ui/src/molecules/RowActionsCell.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/ui/src/molecules/ScrollingDialogContent.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/ui/src/molecules/Trail.tsx": {
+    "no-restricted-imports": {
+      "count": 1
+    }
+  },
+  "packages/ui/src/organisms/code-editor-theme.ts": {
+    "sonarjs/no-duplicate-string": {
+      "count": 11
+    }
+  },
+  "packages/ui/src/organisms/markdown-live.ts": {
+    "sonarjs/no-duplicate-string": {
+      "count": 1
+    }
+  },
+  "packages/ui/src/organisms/text-compare.ts": {
+    "sonarjs/no-duplicate-string": {
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,433 @@
+import { EGRESS_CONFIG } from '../sessions/local-runner-fixtures';
+import { request, type ClientRequest } from 'node:http';
+import { connect, createServer, isIP, type Server, type Socket } from 'node:net';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { ErrorUtils } from '../../src/common/utils/error.utils';
+import { EgressProxyServer } from '../../src/egress/egress-proxy.server';
+import { EgressService } from '../../src/egress/egress.service';
+import type {
+  DestinationAsking,
+  ResolvedAddress,
+  UpstreamRequest,
+} from '../../src/egress/egress.interface';
+import type { MachineConfirmationsService } from '../../src/confirmations/machine-confirmations.service';
+import type { HarnessPermissionPrompt } from '../../src/harnesses/harnesses.interface';
+import { permissionSessionOf, permissionsOver, until } from '../permissions/permission-fixtures';
+import { Upstream } from '../../src/egress/upstream.port';
+import { DestinationsUtils } from '../../src/egress/utils/destinations.utils';
+import { EgressRulesUtils } from '../../src/egress/utils/egress-rules.utils';
+import { ProxyTargetUtils } from '../../src/egress/utils/proxy-target.utils';
+
+// The network as the proxy sees it: names resolved by a table, and every connection to a public
+// address reaching the test's own server instead — the proxy refuses the loopback, so the server it
+// reaches stands behind an address it does not.
+class TableUpstream extends Upstream {
+  readonly connected: string[] = [];
+
+  constructor(
+    private readonly table: Readonly<Record<string, ResolvedAddress>>,
+    private readonly serverPort: () => number,
+  ) {
+    super();
+  }
+
+  // An address is its own, as the machine's resolver answers it.
+  resolve(host: string): Promise<ResolvedAddress> {
+    const resolved = isIP(host) === 0 ? this.table[host] : { address: host, family: isIP(host) };
+    return resolved ? Promise.resolve(resolved) : Promise.reject(new Error('ENOTFOUND'));
+  }
+
+  connect(address: string, port: number): Socket {
+    this.connected.push(`${address}:${port}`);
+    return connect({ host: '127.0.0.1', port: this.serverPort() });
+  }
+
+  request({ address, port, method, path, headers }: UpstreamRequest): ClientRequest {
+    this.connected.push(`${address}:${port}`);
+    return request({
+      host: '127.0.0.1',
+      port: this.serverPort(),
+      method,
+      path,
+      headers,
+      agent: false,
+      setHost: false,
+    });
+  }
+}
+
+const TABLE: Record<string, ResolvedAddress> = {
+  'registry.test': { address: '203.0.113.10', family: 4 },
+  localhost: { address: '127.0.0.1', family: 4 },
+  'rebind.test': { address: '127.0.0.1', family: 4 },
+  'metadata.test': { address: '169.254.169.254', family: 4 },
+};
+const UNREACHABLE = ['bitbucket.org', '*.bitbucket.org'];
+
+let upstreamServer: Server;
+let received: string[];
+let upstream: TableUpstream;
+let egress: EgressService;
+let told: string[];
+
+beforeEach(async () => {
+  received = [];
+  told = [];
+  // A host that records the first bytes it was sent, then answers a plain request `200 ok` and echoes
+  // anything else.
+  upstreamServer = createServer((socket) => {
+    socket.once('data', (chunk) => {
+      const text = chunk.toString('latin1');
+      received.push(text);
+      socket.end(
+        text.startsWith('GET ')
+          ? 'HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\nX-Upstream: yes\r\n\r\nok'
+          : `echo:${text}`,
+      );
+    });
+  });
+  await new Promise<void>((resolve) => upstreamServer.listen(0, '127.0.0.1', resolve));
+  const address = upstreamServer.address();
+  upstream = new TableUpstream(TABLE, () =>
+    typeof address === 'object' && address ? address.port : 0,
+  );
+  const destinations = new DestinationsUtils();
+  egress = new EgressService(
+    EGRESS_CONFIG,
+    new EgressProxyServer(
+      new ProxyTargetUtils(),
+      new EgressRulesUtils(),
+      destinations,
+      upstream,
+      new ErrorUtils(),
+    ),
+    destinations,
+    new ErrorUtils(),
+  );
+});
+
+afterEach(async () => {
+  await new Promise<void>((resolve) => upstreamServer.close(() => resolve()));
+});
+
+// A session that asks nothing of its member: what its proxy refuses, it refuses as before D154.
+const NOT_ASKING: DestinationAsking = {
+  asks: false,
+  holdMs: 0,
+  ask: () => Promise.reject(new Error('a session that asks nothing is never asked for')),
+};
+
+const open = (asking: DestinationAsking = NOT_ASKING) =>
+  egress.open({
+    runId: 'run-1',
+    mode: 'confined',
+    unreachableHosts: UNREACHABLE,
+    allowedDestinations: [],
+    onRefused: (message) => told.push(message),
+    asking,
+  });
+
+// Everything the proxy answers a client that sent `text` and then waited for it to close.
+const exchange = (port: number, text: string | Buffer): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const socket = connect({ host: '127.0.0.1', port });
+    let answer = '';
+    socket.on('data', (chunk) => {
+      answer = answer.concat(chunk.toString('latin1'));
+    });
+    socket.on('close', () => resolve(answer));
+    socket.on('error', reject);
+    socket.write(text);
+  });
+
+describe('EgressService: the Runner’s proxy of a confined session (D133)', () => {
+  test('Given a CONNECT to an allowed host, when it is asked, then the tunnel opens to the address resolved and carries the bytes as they are', async () => {
+    const { port } = await open();
+
+    const answer = await exchange(port ?? 0, 'CONNECT registry.test:443 HTTP/1.1\r\n\r\nTLS-HELLO');
+
+    expect(answer).toBe('HTTP/1.1 200 Connection Established\r\n\r\necho:TLS-HELLO');
+    expect(upstream.connected).toEqual(['203.0.113.10:443']);
+    await egress.close('run-1');
+  });
+
+  test('Given a plain HTTP request, when it is asked, then the host receives it in origin form, its Host the URL’s, with no proxy header, and its answer comes back without the connection’s headers', async () => {
+    const { port } = await open();
+
+    const answer = await exchange(
+      port ?? 0,
+      'GET http://registry.test/pkg HTTP/1.1\r\nHost: elsewhere.test\r\nProxy-Authorization: Basic eA==\r\nConnection: close\r\n\r\n',
+    );
+
+    expect(received).toEqual([
+      'GET /pkg HTTP/1.1\r\nHost: registry.test\r\nConnection: close\r\n\r\n',
+    ]);
+    expect(upstream.connected).toEqual(['203.0.113.10:80']);
+    expect(answer).toMatch(/^HTTP\/1\.1 200 OK\r\n/);
+    expect(answer).toContain('X-Upstream: yes\r\n');
+    expect(answer.endsWith('\r\n\r\nok')).toBe(true);
+    await egress.close('run-1');
+  });
+
+  test('Given a GET with a chunked body, when it is sent on, then the host receives it chunked, framed as it came', async () => {
+    const { port } = await open();
+
+    await exchange(
+      port ?? 0,
+      'GET http://registry.test/q HTTP/1.1\r\nHost: registry.test\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n2\r\nhi\r\n0\r\n\r\n',
+    );
+
+    expect(received.join('')).toMatch(
+      /^GET \/q HTTP\/1\.1\r\nHost: registry\.test\r\nTransfer-Encoding: chunked\r\n[\s\S]*\r\n\r\n2\r\nhi\r\n/,
+    );
+    await egress.close('run-1');
+  });
+
+  test('Given two plain requests on one connection, when the second goes to a host never reached, then the first is sent on and the second refused 403: every request of a connection is checked', async () => {
+    const { port } = await open();
+
+    const answer = await exchange(
+      port ?? 0,
+      'GET http://registry.test/a HTTP/1.1\r\nHost: registry.test\r\n\r\nGET http://bitbucket.org/ HTTP/1.1\r\nHost: bitbucket.org\r\nConnection: close\r\n\r\n',
+    );
+
+    expect(answer).toMatch(/^HTTP\/1\.1 200 OK\r\n[\s\S]*\r\n\r\nokHTTP\/1\.1 403 Forbidden\r\n/);
+    expect(upstream.connected).toEqual(['203.0.113.10:80']);
+    expect(told).toEqual([
+      'Refused by the Runner: bitbucket.org:80 — a session never reaches this host',
+    ]);
+    await egress.close('run-1');
+  });
+
+  test.each([
+    ['a request in origin form', 'GET /pkg HTTP/1.1\r\nHost: registry.test\r\n\r\n'],
+    ['an https URL in absolute form', 'GET https://registry.test/ HTTP/1.1\r\n\r\n'],
+    ['a CONNECT with no port', 'CONNECT registry.test HTTP/1.1\r\n\r\n'],
+    ['bytes that are no HTTP', 'HELLO\r\n\r\n'],
+    [
+      'a head longer than the proxy reads',
+      `CONNECT registry.test:443 HTTP/1.1\r\nX: ${'a'.repeat(17_000)}\r\n\r\n`,
+    ],
+  ])(
+    'Given %s, when it arrives, then it is answered 400 and nothing is connected',
+    async (_case, text) => {
+      const { port } = await open();
+
+      const answer = await exchange(port ?? 0, text);
+
+      expect(answer).toMatch(/^HTTP\/1\.1 400 Bad Request\r\n/);
+      expect(
+        answer.endsWith("The Runner's proxy reads CONNECT host:port, or an absolute http:// URL"),
+      ).toBe(true);
+      expect(upstream.connected).toEqual([]);
+      expect(told).toEqual([]);
+      await egress.close('run-1');
+    },
+  );
+
+  test.each([
+    ['a host of the code host', 'bitbucket.org', 'a session never reaches this host'],
+    ['the loopback by its name', 'localhost', 'the loopback is out of reach of a session'],
+    [
+      'a name resolving to the loopback',
+      'rebind.test',
+      'the loopback is out of reach of a session',
+    ],
+    ['the loopback by its address', '127.0.0.1', 'the loopback is out of reach of a session'],
+    [
+      'the cloud’s metadata',
+      'metadata.test',
+      'a link-local address (where a cloud serves its metadata) is out of reach of a session',
+    ],
+  ])(
+    'Given a CONNECT to %s, when it is asked, then it is refused 403 with its rule, nothing is connected, and the refusal is told once in the log',
+    async (_case, host, rule) => {
+      const { port } = await open();
+
+      const first = await exchange(port ?? 0, `CONNECT ${host}:5432 HTTP/1.1\r\n\r\n`);
+      await exchange(port ?? 0, `CONNECT ${host}:5432 HTTP/1.1\r\n\r\n`);
+
+      expect(first).toMatch(/^HTTP\/1\.1 403 Forbidden\r\n/);
+      expect(first.endsWith(`Refused by the Runner: ${rule}`)).toBe(true);
+      expect(upstream.connected).toEqual([]);
+      expect(told).toEqual([`Refused by the Runner: ${host}:5432 — ${rule}`]);
+      const report = await egress.close('run-1');
+      expect(report.destinations).toEqual([
+        expect.objectContaining({ host, port: 5432, connections: 2 }),
+      ]);
+      expect(report.destinations[0].refused).not.toBeNull();
+    },
+  );
+
+  test('Given a SOCKS greeting, when it arrives, then the connection is closed and the refusal told once', async () => {
+    const { port } = await open();
+
+    const answer = await exchange(port ?? 0, Buffer.from([0x05, 0x01, 0x00]));
+
+    expect(answer).toBe('');
+    expect(told).toEqual([
+      "Refused by the Runner: a SOCKS connection — the Runner's proxy speaks HTTP only",
+    ]);
+    await egress.close('run-1');
+  });
+
+  test('Given a host that cannot be resolved, when it is asked, then the client is answered 502 and the destination counted, not refused', async () => {
+    const { port } = await open();
+
+    const answer = await exchange(port ?? 0, 'CONNECT nowhere.test:443 HTTP/1.1\r\n\r\n');
+
+    expect(answer).toMatch(/^HTTP\/1\.1 502 Bad Gateway\r\n/);
+    expect((await egress.close('run-1')).destinations).toEqual([
+      expect.objectContaining({ host: 'nowhere.test', connections: 1, refused: null }),
+    ]);
+  });
+
+  test('Given a session whose sandbox reaches no host, or that runs no command, when its egress opens, then it has no proxy, and its report says its mode with no destination', async () => {
+    const handles = [
+      await egress.open({
+        runId: 'run-2',
+        mode: 'read_only',
+        unreachableHosts: ['*'],
+        allowedDestinations: [],
+        onRefused: () => undefined,
+        asking: NOT_ASKING,
+      }),
+      await egress.open({
+        runId: 'run-3',
+        mode: 'none',
+        unreachableHosts: [],
+        allowedDestinations: [],
+        onRefused: () => undefined,
+        asking: NOT_ASKING,
+      }),
+    ];
+
+    expect(handles).toEqual([{ port: null }, { port: null }]);
+    expect([await egress.close('run-2'), await egress.close('run-3')]).toEqual([
+      { mode: 'read_only', destinations: [], otherDestinations: 0 },
+      { mode: 'none', destinations: [], otherDestinations: 0 },
+    ]);
+  });
+
+  test('Given a session’s proxy closed, when a command connects to its port, then nothing answers, and closing it again is refused', async () => {
+    const { port } = await open();
+    await egress.close('run-1');
+
+    await expect(
+      exchange(port ?? 0, 'CONNECT registry.test:443 HTTP/1.1\r\n\r\n'),
+    ).rejects.toThrow();
+    await expect(egress.close('run-1')).rejects.toThrow('No proxy is open for run run-1');
+  });
+});
+
+describe('EgressService: a destination asked of the member while the proxy holds it (D154)', () => {
+  // The session's Permission requests, its API never reached: a test reads what it asked and answers
+  // as the stream would.
+  const asking = () => {
+    const permissions = permissionsOver({} as MachineConfirmationsService);
+    permissions.requests.open(
+      permissionSessionOf({} as HarnessPermissionPrompt, told, new AbortController().signal),
+    );
+    const held: DestinationAsking = {
+      asks: true,
+      holdMs: 150,
+      ask: (destination, hold) => permissions.requests.destination('run-1', destination, hold),
+    };
+    return { permissions, held };
+  };
+
+  test('Given a CONNECT to the loopback, when its member allows it while the proxy holds it, then the tunnel opens to it, and the request named it as host:port', async () => {
+    const { permissions, held } = asking();
+    const { port } = await open({ asks: true, holdMs: 5_000, ask: held.ask });
+
+    const answer = exchange(port ?? 0, 'CONNECT localhost:5432 HTTP/1.1\r\n\r\nPG');
+    await until(() => permissions.asked().length === 1);
+    const [request] = permissions.asked();
+    permissions.requests.answered({ runId: 'run-1', requestId: request.id, answer: 'once' });
+
+    expect(await answer).toBe('HTTP/1.1 200 Connection Established\r\n\r\necho:PG');
+    expect(request).toEqual({
+      id: request.id,
+      kind: 'destination',
+      target: 'localhost:5432',
+      detail: null,
+    });
+    expect(upstream.connected).toEqual(['127.0.0.1:5432']);
+    await egress.close('run-1');
+  });
+
+  test('Given a CONNECT to the loopback nobody answers, when the hold is over, then it is refused 403 saying to try again, the request stays pending, and once the member answers once the next attempt passes — and the one after asks again', async () => {
+    const { permissions, held } = asking();
+    const { port } = await open(held);
+
+    const first = await exchange(port ?? 0, 'CONNECT localhost:5432 HTTP/1.1\r\n\r\n');
+    expect(first).toMatch(/^HTTP\/1\.1 403 Forbidden\r\n/);
+    // The proxy's words in UTF-8, as the client reads them.
+    expect(
+      Buffer.from(first, 'latin1')
+        .toString('utf8')
+        .endsWith(
+          'Refused by the Runner: localhost:5432 — asked your member: try again once they answer',
+        ),
+    ).toBe(true);
+    expect(upstream.connected).toEqual([]);
+    const [request] = permissions.asked();
+    permissions.requests.answered({ runId: 'run-1', requestId: request.id, answer: 'once' });
+
+    const second = await exchange(port ?? 0, 'CONNECT localhost:5432 HTTP/1.1\r\n\r\nPG');
+    const third = await exchange(port ?? 0, 'CONNECT localhost:5432 HTTP/1.1\r\n\r\n');
+
+    expect(second).toBe('HTTP/1.1 200 Connection Established\r\n\r\necho:PG');
+    expect(third).toMatch(/^HTTP\/1\.1 403 Forbidden\r\n/);
+    expect(permissions.asked()).toHaveLength(2);
+    expect(told).toContain(
+      'Refused by the Runner: localhost:5432 — asked your member: try again once they answer',
+    );
+    await egress.close('run-1');
+  });
+
+  test('Given a destination its member allowed for the session, when the session connects again, then it passes at once, asking nobody', async () => {
+    const { permissions, held } = asking();
+    const { port } = await open({ asks: true, holdMs: 5_000, ask: held.ask });
+    const first = exchange(port ?? 0, 'CONNECT localhost:5432 HTTP/1.1\r\n\r\nA');
+    await until(() => permissions.asked().length === 1);
+    permissions.requests.answered({
+      runId: 'run-1',
+      requestId: permissions.asked()[0].id,
+      answer: 'session',
+    });
+    await first;
+
+    const again = await exchange(port ?? 0, 'CONNECT localhost:5432 HTTP/1.1\r\n\r\nB');
+
+    expect(again).toBe('HTTP/1.1 200 Connection Established\r\n\r\necho:B');
+    expect(permissions.asked()).toHaveLength(1);
+    await egress.close('run-1');
+  });
+
+  test.each([
+    [
+      'the local API’s port, which no rule opens',
+      'localhost:4100',
+      'the loopback is out of reach of a session',
+    ],
+    [
+      'the cloud’s metadata',
+      'metadata.test:80',
+      'a link-local address (where a cloud serves its metadata) is out of reach of a session',
+    ],
+    ['a host of the code host', 'bitbucket.org:443', 'a session never reaches this host'],
+  ])(
+    'Given a CONNECT to %s, when the session asks, then it is refused at once with its rule, asking nobody',
+    async (_case, destination, rule) => {
+      const { permissions, held } = asking();
+      const { port } = await open(held);
+
+      const answer = await exchange(port ?? 0, `CONNECT ${destination} HTTP/1.1\r\n\r\n`);
+
+      expect(answer.endsWith(`Refused by the Runner: ${rule}`)).toBe(true);
+      expect(permissions.asked()).toEqual([]);
+      await egress.close('run-1');
+    },
+  );
+});

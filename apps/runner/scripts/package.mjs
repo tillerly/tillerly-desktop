@@ -1,0 +1,58 @@
+// npm run package (D181): the bundle made first (npm run bundle and npm run bundle:api, before
+// this script), then, for each architecture asked, PostgreSQL's binaries and Prisma's schema engine
+// staged outside the archive (D184: stage/<os>-<arch>), then Tillerly Desktop's installer
+// for this system and its architecture — or those `--arch` names, comma separated (the GitHub Actions
+// workflow's arm64,x64 on macOS) — into release/. Never published: electron-builder is told so; the
+// workflow uploads what it wrote.
+import { existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { parseArgs } from 'node:util';
+import { fileURLToPath } from 'node:url';
+import { build, Platform } from 'electron-builder';
+import { BUILDER_OS, sizeOf, stagePostgres, stageSchemaEngine } from './api-staging.mjs';
+import { electronDistOf, packageConfigOf, STAGE_DIR } from './package-config.mjs';
+
+const PACKAGE_DIR = fileURLToPath(new URL('..', import.meta.url));
+const REPOSITORY = join(PACKAGE_DIR, '..', '..');
+
+// The platform's builder target, by Node's name for it.
+const PLATFORMS = { darwin: Platform.MAC, linux: Platform.LINUX };
+
+const { values } = parseArgs({ options: { arch: { type: 'string', default: process.arch } } });
+
+// Electron's own binary, the one npm installed beside the Runner, when the architecture is this
+// machine's and it was downloaded (electronDistOf); else electron-builder downloads it.
+const archs = values.arch.split(',');
+const installed = join(dirname(createRequire(import.meta.url).resolve('electron')), 'dist');
+const electronDist = electronDistOf(archs, process.arch, installed, existsSync(installed));
+
+const megabytes = (bytes) => `${Math.round(bytes / 1048576)} MB`;
+for (const arch of archs) {
+  const stage = join(PACKAGE_DIR, STAGE_DIR, `${BUILDER_OS[process.platform]}-${arch}`);
+  const sizes = stagePostgres({
+    repository: REPOSITORY,
+    platform: process.platform,
+    arch,
+    out: join(stage, 'postgres'),
+  });
+  console.log(`PostgreSQL for ${arch}: ${megabytes(sizes.from)} pruned to ${megabytes(sizes.to)}.`);
+  await stageSchemaEngine({
+    repository: REPOSITORY,
+    platform: process.platform,
+    arch,
+    out: join(stage, 'prisma'),
+  });
+  console.log(`Prisma's schema engine for ${arch}: ${megabytes(sizeOf(join(stage, 'prisma')))}.`);
+}
+
+const { config, said } = packageConfigOf(process.platform, archs, process.env, electronDist);
+said.forEach((line) => console.log(line));
+
+const written = await build({
+  projectDir: PACKAGE_DIR,
+  config,
+  publish: 'never',
+  targets: PLATFORMS[process.platform].createTarget(),
+});
+written.forEach((path) => console.log(`Written: ${path}`));

@@ -1,0 +1,176 @@
+import { randomUUID } from 'node:crypto';
+import { expect, test } from './support/answers';
+import { chooseProject, projectDetailOf, projectRowOf } from './support/projects';
+import { FakeRunner, forgetDeveloperRunner } from './support/runners';
+import { signIn, StackApi } from './support/stack-api';
+
+// The fake code host's repositories are more than one page of the import (50), its branches more than
+// one page of the base branch's picker (vendors.constants.ts): each list loads the next page by the
+// cursor the API answered.
+test.describe('Settings › Projects: a repository imported from the code host, its base branch chosen, its changes asked before they are left (D120)', () => {
+  test.beforeEach(async ({ page }) => {
+    await signIn(page);
+    await new StackApi(page).connectBitbucket();
+    await page.goto('/settings/projects');
+    await page.getByRole('radio', { name: 'Your code host' }).click();
+  });
+
+  test('Given more repositories than a page, when the member loads more and imports one of the second page, then its project is listed, off', async ({
+    page,
+  }) => {
+    await page.getByRole('button', { name: 'Import from the code host' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Import from the code host' });
+    await expect(dialog.getByRole('checkbox', { name: 'acme/service-50' })).toBeVisible();
+    await expect(dialog.getByRole('checkbox', { name: 'acme/service-51' })).toHaveCount(0);
+
+    await dialog.getByRole('button', { name: 'Load more' }).click();
+    await dialog.getByRole('checkbox', { name: 'acme/service-55' }).check();
+    await dialog.getByRole('button', { name: 'Import' }).click();
+
+    await expect(page.getByRole('switch', { name: 'Enable service-55' })).not.toBeChecked();
+  });
+
+  test('Given an imported project, when the member loads more branches and saves one of the second page, then it is the base branch its form and its row show', async ({
+    page,
+  }) => {
+    await new StackApi(page).importRepositories(['acme/service-31']);
+    await page.reload();
+    const detail = await chooseProject(page, 'service-31');
+
+    await detail.getByRole('combobox', { name: 'Base branch' }).click();
+    await expect(page.getByRole('option', { name: 'release/49' })).toBeVisible();
+    await expect(page.getByRole('option', { name: 'release/55' })).toHaveCount(0);
+    await page.getByRole('option', { name: 'Load more branches' }).click();
+    await expect(page.getByRole('option', { name: 'release/49' })).toBeVisible();
+    // The last page: nothing more to load.
+    await expect(page.getByRole('option', { name: 'Load more branches' })).toHaveCount(0);
+    await page.getByRole('option', { name: 'release/55' }).click();
+    await detail.getByRole('button', { name: 'Save' }).click();
+
+    await expect(page.getByText('service-31 saved')).toBeVisible();
+    await expect(projectRowOf(page, 'service-31')).toContainText('release/55 · chosen');
+    await page.reload();
+    await expect(projectDetailOf(page).getByRole('combobox', { name: 'Base branch' })).toHaveText(
+      /release\/55/,
+    );
+  });
+
+  test('Given an imported project, when the member searches a branch by name, then the code host is asked for it and only the branches that match are offered', async ({
+    page,
+  }) => {
+    await new StackApi(page).importRepositories(['acme/service-32']);
+    await page.reload();
+    const detail = await chooseProject(page, 'service-32');
+    await detail.getByRole('combobox', { name: 'Base branch' }).click();
+
+    await page.getByRole('combobox', { name: 'Search the branches by name' }).fill('release/58');
+
+    await expect(page.getByRole('option', { name: 'release/58' })).toBeVisible();
+    await expect(page.getByRole('option', { name: 'release/49' })).toHaveCount(0);
+    await expect(page.getByRole('option', { name: 'Load more branches' })).toHaveCount(0);
+  });
+
+  test('Given a change not saved, when the member chooses another project, then it asks first: Keep editing stays with the change, Discard goes to the other, the change gone', async ({
+    page,
+  }) => {
+    await new StackApi(page).importRepositories(['acme/service-33', 'acme/service-34']);
+    await page.reload();
+    const detail = await chooseProject(page, 'service-33');
+    const follow = detail.getByRole('switch', { name: 'Follow comments' });
+    await expect(follow).toBeChecked();
+    await follow.click();
+
+    await projectRowOf(page, 'service-34').getByRole('link').click();
+    const ask = page.getByRole('alertdialog', { name: 'Discard your changes to service-33?' });
+    await ask.getByRole('button', { name: 'Keep editing' }).click();
+    await expect(detail.getByRole('heading', { name: 'service-33' })).toBeVisible();
+    await expect(follow).not.toBeChecked();
+
+    await projectRowOf(page, 'service-34').getByRole('link').click();
+    await ask.getByRole('button', { name: 'Discard' }).click();
+
+    await expect(detail.getByRole('heading', { name: 'service-34' })).toBeVisible();
+    // The change discarded is nobody's: the other project opens as saved, nothing to discard.
+    await expect(detail.getByRole('switch', { name: 'Follow comments' })).toBeChecked();
+    await expect(detail.getByRole('button', { name: 'Discard' })).toBeDisabled();
+    await projectRowOf(page, 'service-33').getByRole('link').click();
+    await expect(detail.getByRole('heading', { name: 'service-33' })).toBeVisible();
+    await expect(detail.getByRole('switch', { name: 'Follow comments' })).toBeChecked();
+  });
+});
+
+// The member's folder, as their Runner names it: no disk is read, the Runner is faked.
+const FOLDER = '/e2e/repos';
+
+// A folder's clones, each read as its code host's repository by the one parser of a remote (D164): a
+// clone on GitHub's SSH endpoint, as a member behind a firewall closing port 22 clones, and a
+// GitLab project in a group named after GitHub's domain. Their names are this run's: the stack's
+// database keeps the projects of the runs before (testing.md, Gotchas).
+test.describe('Settings › Projects: the clones of a folder on their code host, read from their remote (D164)', () => {
+  let runner: FakeRunner;
+
+  test.beforeEach(async () => {
+    await forgetDeveloperRunner();
+    runner = await FakeRunner.start();
+  });
+
+  test.afterEach(async ({ page }) => {
+    const api = new StackApi(page);
+    await api.write('PUT', '/projects/source', { source: 'code_host' });
+    await api.write('PATCH', '/settings', { reposRoot: null });
+    await runner.stop();
+    await forgetDeveloperRunner();
+  });
+
+  test('Given a folder whose clones are on GitHub’s SSH endpoint and in a GitLab group named github.com, when its Runner lists it, then each is a project of its code host’s repository: GitHub’s by its owner and name, GitLab’s by its whole path', async ({
+    page,
+  }) => {
+    const run = randomUUID().slice(0, 8);
+    const onSshEndpoint = `wallet-${run}`;
+    const inGroupNamedGitHub = `ledger-${run}`;
+    await signIn(page);
+    const api = new StackApi(page);
+    const asked = await runner.askToPair('e2e-folder');
+    await api.write('PUT', '/runners/mine', { code: asked.code });
+    await runner.claim(asked);
+    await api.write('PUT', '/projects/source', { source: 'folder' });
+    await api.write('PATCH', '/settings', { reposRoot: FOLDER });
+
+    await runner.listFolder(
+      {
+        root: FOLDER,
+        repositories: [
+          {
+            name: onSshEndpoint,
+            path: `${FOLDER}/${onSshEndpoint}`,
+            remoteUrl: `ssh://git@ssh.github.com:443/acme/${onSshEndpoint}.git`,
+            baseBranch: 'main',
+          },
+          {
+            name: inGroupNamedGitHub,
+            path: `${FOLDER}/${inGroupNamedGitHub}`,
+            remoteUrl: `git@gitlab.com:acme/github.com/${inGroupNamedGitHub}.git`,
+            baseBranch: 'main',
+          },
+        ],
+      },
+      await api.organizationTenantId(),
+    );
+    await page.goto('/settings/projects');
+
+    // Before D164, the first was on no code host and skipped, the second read as GitHub's
+    // github.com/<name>: each is now its own code host's, its repository read whole.
+    // Each is listed — a clone on no code host would be skipped, and fail here, not at a click.
+    await expect(projectRowOf(page, onSshEndpoint)).toBeVisible();
+    await expect(projectRowOf(page, inGroupNamedGitHub)).toBeVisible();
+    // Its detail names its clone, its base branch and its code host's repository.
+    const onGitHub = await chooseProject(page, onSshEndpoint);
+    await expect(onGitHub).toContainText(
+      `${FOLDER}/${onSshEndpoint} · main · acme/${onSshEndpoint}`,
+    );
+    const onGitLab = await chooseProject(page, inGroupNamedGitHub);
+    await expect(onGitLab).toContainText(
+      `${FOLDER}/${inGroupNamedGitHub} · main · acme/github.com/${inGroupNamedGitHub}`,
+    );
+  });
+});

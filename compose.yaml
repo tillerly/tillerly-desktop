@@ -1,0 +1,39 @@
+# The development database (D109, D113): Postgres, its data in the volume db-postgres, published on
+# this machine only. `npm run db:up` starts it (`npm run dev` and `npm run verify` too), `npm run db:down`
+# stops it and keeps the volume; `docker volume rm tillerly_db-postgres` deletes the data.
+# Its password is TILLERLY_DATABASE_PASSWORD, which scripts/database.mjs hands it from apps/api/.env, and is
+# set when the volume is created.
+# Mailpit takes the service's emails in development and in the end-to-end tests, which read
+# the codes from its API: SMTP on 127.0.0.1:1025 (TILLERLY_SMTP_URL), its web UI on
+# http://127.0.0.1:8025. It sends nothing on, and keeps its mails in memory.
+name: tillerly
+
+services:
+  postgres:
+    image: postgres:18.6
+    # 300 connections, not PostgreSQL's 100: each application the API's tests start holds a pool of 20
+    # (TILLERLY_DATABASE_POOL_SIZE), on half the machine's cores, beside `npm run dev`'s 20; two
+    # `verify` at once — two worktrees — pass 100 (`too many clients already`).
+    command: ['postgres', '-c', 'max_connections=300']
+    environment:
+      POSTGRES_USER: atw
+      POSTGRES_DB: atw
+      POSTGRES_PASSWORD: ${TILLERLY_DATABASE_PASSWORD:?TILLERLY_DATABASE_PASSWORD is not set in apps/api/.env (README, Development)}
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - db-postgres:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U atw -d atw']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:v1.33.1
+    ports:
+      - '127.0.0.1:1025:1025'
+      - '127.0.0.1:8025:8025'
+
+volumes:
+  db-postgres:

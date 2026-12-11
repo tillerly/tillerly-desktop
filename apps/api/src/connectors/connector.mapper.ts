@@ -1,0 +1,135 @@
+import { Injectable } from '@nestjs/common';
+import type { Prisma } from '../generated/prisma/client';
+import {
+  credentialSelect,
+  CredentialMapper,
+  storedCredentialSelect,
+} from '../credentials/credential.mapper';
+import type {
+  ConnectorForUse,
+  ConnectorRecord,
+  ConnectorViewFacts,
+  IntegratedConnector,
+  NewConnector,
+} from './connectors.interface';
+import type { ConnectorForUseRow, ConnectorRow } from './prisma/prisma-connector.types';
+import { ConnectorNamesUtils } from './utils/connector-names.utils';
+import { IntegrationsUtils } from './integrations/utils/integrations.utils';
+import { ticketTrackerSchema } from './trackers/trackers.validators';
+import type { ConnectorKind, ConnectorView } from './connectors.types';
+import type { TrackerKind } from './trackers/trackers.types';
+
+export const connectorSelect = {
+  id: true,
+  tenantId: true,
+  memberId: true,
+  key: true,
+  name: true,
+  description: true,
+  kind: true,
+  authMode: true,
+  authScheme: true,
+  url: true,
+  harnessServerName: true,
+  tracker: true,
+  builtIn: true,
+  status: true,
+  statusMessage: true,
+  checkedAt: true,
+  credential: { select: credentialSelect },
+  // The projects that use it, in any role: it cannot be deleted while one does.
+  projects: { select: { project: { select: { name: true } } } },
+} satisfies Prisma.ConnectorSelect;
+
+// The connector as the code that calls it reads it: the only select that reaches the secret.
+export const connectorForUseSelect = {
+  id: true,
+  tenantId: true,
+  memberId: true,
+  key: true,
+  name: true,
+  kind: true,
+  authMode: true,
+  authScheme: true,
+  url: true,
+  harnessServerName: true,
+  tracker: true,
+  builtIn: true,
+  credential: { select: storedCredentialSelect },
+} satisfies Prisma.ConnectorSelect;
+
+@Injectable()
+export class ConnectorMapper {
+  constructor(
+    private readonly credentials: CredentialMapper,
+    private readonly names: ConnectorNamesUtils,
+    private readonly integrations: IntegrationsUtils,
+  ) {}
+
+  toRecord({ projects, ...row }: ConnectorRow): ConnectorRecord {
+    return {
+      ...row,
+      tracker: this.trackerOf(row.tracker),
+      credential: row.credential && this.credentials.toRecord(row.credential),
+      usedBy: [...new Set(projects.map(({ project }) => project.name))].sort(),
+    };
+  }
+
+  toForUse(row: ConnectorForUseRow): ConnectorForUse {
+    return {
+      ...row,
+      tracker: this.trackerOf(row.tracker),
+      credential: row.credential && this.credentials.toStored(row.credential),
+    };
+  }
+
+  toView(
+    connector: ConnectorRecord,
+    { siteUrl, credential, harnessKey, guidance, group }: ConnectorViewFacts,
+  ): ConnectorView {
+    return {
+      id: connector.id,
+      key: connector.key,
+      name: connector.name,
+      description: connector.description,
+      kind: connector.kind,
+      authMode: connector.authMode,
+      authScheme: connector.authScheme,
+      url: connector.url,
+      harnessServerName: connector.harnessServerName,
+      tracker: connector.tracker,
+      roles: this.integrations.rolesOf(connector),
+      siteUrl,
+      builtIn: connector.builtIn,
+      status: connector.status,
+      statusMessage: connector.statusMessage,
+      checkedAt: connector.checkedAt?.toISOString() ?? null,
+      serverName: this.names.serverNameOf(connector, harnessKey),
+      credential,
+      usedBy: connector.usedBy,
+      guidance,
+      group,
+    };
+  }
+
+  // What the rules of a project read of a connector it is given: the roles it fills.
+  toIntegrated(connector: ConnectorRecord): IntegratedConnector {
+    return {
+      id: connector.id,
+      name: connector.name,
+      roles: this.integrations.rolesOf(connector),
+      tracker: connector.tracker,
+    };
+  }
+
+  // A connector a human adds is an MCP server, or, with a tracker, a site the service reads itself.
+  kindOf({ tracker }: NewConnector): ConnectorKind {
+    return tracker ? 'api' : 'mcp';
+  }
+
+  // A tracker the code no longer reads makes the connector an ordinary API connector.
+  private trackerOf(value: string | null): TrackerKind | null {
+    const parsed = ticketTrackerSchema.safeParse(value);
+    return parsed.success ? parsed.data : null;
+  }
+}

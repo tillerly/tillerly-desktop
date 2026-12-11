@@ -1,0 +1,90 @@
+import type { ActorType } from '@tillerly/contracts/actors/actors.types';
+import type {
+  CreatePromptBody,
+  PromptSource,
+  PromptSourceKind,
+  RenamePromptBody,
+  PromptSummary,
+  PromptVersionSummary,
+  PromptView,
+} from '@tillerly/contracts/custom-prompts/custom-prompts.types';
+import {
+  createPromptBodySchema,
+  renamePromptBodySchema,
+} from '@tillerly/contracts/custom-prompts/custom-prompts.validators';
+import { LAST_SEGMENT, parseWith, type FormResult } from '@/lib/form/form';
+import { i18n } from '@/lib/i18n/i18n';
+import type { FieldIssues } from '@tillerly/ui/molecules/field-issues';
+import type { SegmentedOption } from '@tillerly/ui/molecules/Segmented';
+import type { PromptsKey } from './library';
+
+// What a new prompt and a renamed one send, accepted by the contract's own schemas first.
+
+// The inputs, named after the fields of the body they fill.
+export const NAME_FIELD = 'name';
+export const VERSION_FIELD = 'versionId';
+
+// What a new prompt starts from, in the order the dialog offers them.
+export const SOURCE_KINDS: readonly PromptSourceKind[] = ['blank', 'default', 'version'];
+
+const SOURCE_WORD: Record<PromptSourceKind, PromptsKey> = {
+  blank: 'newPrompt.sources.blank',
+  default: 'newPrompt.sources.default',
+  version: 'newPrompt.sources.version',
+};
+
+// A version is offered once one of the actor's prompts has one.
+export const sourceOptionsOf = (withVersions: boolean): SegmentedOption[] =>
+  SOURCE_KINDS.map((kind) => ({
+    value: kind,
+    label: i18n.t(`prompts:${SOURCE_WORD[kind]}`),
+    disabled: kind === 'version' && !withVersions,
+  }));
+
+// The member's prompts a new one may start from: those with a version.
+export const versionedPromptsOf = (prompts: readonly PromptSummary[]): PromptSummary[] =>
+  prompts.filter((prompt) => prompt.latestVersion !== null);
+
+// The kind a dialog opens on, as the menu chose it: a version, only when there is one.
+export const startKindOf = (chosen: PromptSourceKind, withVersions: boolean): PromptSourceKind =>
+  chosen === 'version' && !withVersions ? 'blank' : chosen;
+
+// A prompt's versions among the options, newest first: none while the prompt is read, its group
+// filled once it is.
+export const versionOptionsOf = (prompt: PromptView | undefined): PromptVersionSummary[] =>
+  prompt === undefined ? [] : prompt.versions.slice().reverse();
+
+// What a version reads as among the options: its prompt and its number.
+export const versionOptionOf = (name: string, number: number): string =>
+  i18n.t('prompts:newPrompt.versionOption', { name, number });
+
+// The source of each kind: only a version names one, the one chosen ('' when none is).
+const SOURCE_OF: Record<PromptSourceKind, (versionId: string) => PromptSource> = {
+  blank: () => ({ kind: 'blank' }),
+  default: () => ({ kind: 'default' }),
+  version: (versionId) => ({ kind: 'version', versionId }),
+};
+
+export const sourceOf = (kind: PromptSourceKind, versionId: string): PromptSource =>
+  SOURCE_OF[kind](versionId);
+
+export const NEW_PROMPT_ISSUES: FieldIssues = {
+  [NAME_FIELD]: { key: 'prompts:newPrompt.invalidName' },
+  [VERSION_FIELD]: { key: 'prompts:newPrompt.invalidVersion' },
+};
+
+export const RENAME_ISSUES: FieldIssues = {
+  [NAME_FIELD]: { key: 'prompts:rename.invalid' },
+};
+
+// A new prompt of the actor: its name, and what its draft starts from. A nested field (the version
+// of `from`) is named by its last segment.
+export const parseNewPrompt = (
+  actorType: ActorType,
+  name: string,
+  from: PromptSource,
+): FormResult<CreatePromptBody> =>
+  parseWith(createPromptBodySchema, { actorType, name, from }, LAST_SEGMENT);
+
+export const parseRename = (name: string): FormResult<RenamePromptBody> =>
+  parseWith(renamePromptBodySchema, { name });

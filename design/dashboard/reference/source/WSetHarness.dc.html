@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings · Harness — Tillerly</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#0A0A0A}a:hover{color:#525252}
+.h:hover{background:#F5F5F5}
+</style>
+</helmet>
+<div style="font-family: Geist, system-ui, sans-serif; color: #0A0A0A; background: #FFFFFF; width: 100%; min-height: 960px; font-size: 13px; display: flex; flex-wrap: wrap; align-items: stretch">
+
+<div style="flex: 0 1 264px; min-width: 240px; background: #FAFAFA; border-right: 1px solid #EAEAEA">
+<dc-import name="WSetNav" active="harness" hint-size="264px,520px"></dc-import>
+</div>
+
+<main style="flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 24px; min-height: 52px; border-bottom: 1px solid #EAEAEA">
+<h1 style="margin: 0; font-size: 15px; font-weight: 600">Harness</h1>
+<span style="font-size: 12.5px; color: #737373">The agent CLI that runs your sessions</span>
+</header>
+
+<div style="width: 100%; max-width: 760px; padding: 8px 24px 32px; box-sizing: border-box; display: flex; flex-direction: column">
+
+<section style="display: flex; flex-wrap: wrap; gap: 12px 32px; padding: 20px 0; border-bottom: 1px solid #EAEAEA">
+<div style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 13.5px; font-weight: 600">Harness</h2><span style="font-size: 12.5px; color: #737373; line-height: 1.5">Every agent of yours runs with it.</span></div>
+<div style="flex: 1 1 320px; display: flex; align-items: center; gap: 12px; border: 1px solid #0A0A0A; border-radius: 9px; padding: 12px 14px"><span style="width: 14px; height: 14px; border-radius: 99px; border: 1.5px solid #0A0A0A; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><span style="width: 6px; height: 6px; border-radius: 99px; background: #0A0A0A"></span></span><span style="flex: 1; font-weight: 500">Claude Code</span><span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #737373">found on MacBook</span></div>
+</section>
+
+<section style="display: flex; flex-wrap: wrap; gap: 12px 32px; padding: 20px 0; border-bottom: 1px solid #EAEAEA">
+<div style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 13.5px; font-weight: 600">Account</h2><span style="font-size: 12.5px; color: #737373; line-height: 1.5">The model sees what the agent reads, through this login.</span></div>
+<div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 12px">
+<div role="group" aria-label="How the harness signs in" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid #E5E5E5; border-radius: 7px; padding: 2px">
+<sc-for list="{{auths}}" as="a" hint-placeholder-count="2"><button type="button" onClick="{{a.pick}}" aria-pressed="{{a.pressed}}" style="{{a.style}}">{{a.label}}</button></sc-for>
+</div>
+<sc-if value="{{byAccount}}" hint-placeholder-val="{{ true }}"><span style="display: flex; align-items: center; gap: 8px; color: #525252"><span style="width: 12px; font-size: 12px; color: #0A0A0A">✓</span>Signed in on MacBook. Nothing is stored here.</span></sc-if>
+<sc-if value="{{byKey}}" hint-placeholder-val="{{ false }}"><label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #737373">Anthropic API key<input type="password" placeholder="•••• •••• 2b9e" autocomplete="off" style="font-family: 'Geist Mono', monospace; font-size: 12.5px; border: 1px solid #E5E5E5; border-radius: 7px; padding: 8px 10px; color: #0A0A0A"><span>Stored encrypted. An API key has no plan limits.</span></label></sc-if>
+</div>
+</section>
+
+<section style="display: flex; flex-wrap: wrap; gap: 12px 32px; padding: 20px 0; border-bottom: 1px solid #EAEAEA">
+<div style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 13.5px; font-weight: 600">Models</h2><span style="font-size: 12.5px; color: #737373; line-height: 1.5">Enable the ones you want. The default is the model of every agent.</span></div>
+<div style="flex: 1 1 320px; border: 1px solid #EAEAEA; border-radius: 9px; overflow: hidden">
+<sc-for list="{{models}}" as="m" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-top: {{m.sep}}; color: {{m.tone}}">
+<button type="button" role="switch" aria-checked="{{m.checked}}" aria-label="{{m.aria}}" onClick="{{m.toggle}}" style="{{m.track}}"><span style="width: 14px; height: 14px; border-radius: 99px; background: #FFFFFF"></span></button>
+<span style="flex: 1; font-weight: 500">{{m.name}}</span>
+<button type="button" onClick="{{m.setDefault}}" aria-pressed="{{m.isDefault}}" style="{{m.defStyle}}">{{m.defLabel}}</button>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="display: flex; flex-wrap: wrap; gap: 12px 32px; padding: 20px 0">
+<div style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 13.5px; font-weight: 600">Tickets worked at once</h2><span style="font-size: 12.5px; color: #737373; line-height: 1.5">How many resolvers run on your Runner. acme allows up to 5.</span></div>
+<div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px"><button type="button" aria-label="One fewer" onClick="{{less}}" style="font: inherit; font-size: 16px; width: 36px; height: 36px; border: 1px solid #E5E5E5; background: #FFFFFF; border-radius: 7px; cursor: pointer">−</button><span style="font-family: 'Geist Mono', monospace; font-size: 20px; width: 24px; text-align: center">{{slots}}</span><button type="button" aria-label="One more" onClick="{{more}}" style="font: inherit; font-size: 16px; width: 36px; height: 36px; border: 1px solid #E5E5E5; background: #FFFFFF; border-radius: 7px; cursor: pointer">+</button>
+<span style="display: flex; gap: 4px; margin-left: 8px" aria-hidden="true"><sc-for list="{{pips}}" as="p" hint-placeholder-count="5"><span style="{{p}}"></span></sc-for></span></div>
+<span style="font-size: 12.5px; color: #525252">{{slotsNote}}</span>
+</div>
+</section>
+</div>
+</main>
+
+<aside aria-label="Usage and cost" style="flex: 1 1 380px; max-width: 460px; min-width: 0; border-left: 1px solid #EAEAEA; padding: 20px 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+<section style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 13.5px; font-weight: 600">Plan usage</h2><span style="font-size: 12px; color: #737373">{{usageSource}}</span></div>
+<sc-if value="{{byAccount}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<sc-for list="{{usage}}" as="u" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 7px"><span style="display: flex; justify-content: space-between; align-items: baseline"><span>{{u.label}}</span><span style="font-family: 'Geist Mono', monospace; font-size: 18px">{{u.pct}}</span></span><span style="display: block; height: 6px; border-radius: 1px; background: #EDEDED; overflow: hidden" aria-hidden="true"><span style="{{u.bar}}"></span></span><span style="font-size: 12px; color: #737373">{{u.reset}}</span></div>
+</sc-for>
+<span style="font-size: 12px; color: #525252; line-height: 1.5">The agents use the same limits as everything you do with this account.</span>
+</div>
+</sc-if>
+<sc-if value="{{byKey}}" hint-placeholder-val="{{ false }}"><span style="color: #525252; line-height: 1.55">An API key has no plan limits. You pay what the runs cost.</span></sc-if>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 13.5px; font-weight: 600">Cost</h2><span style="font-size: 12px; color: #737373">At API prices, as the harness estimates</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 12px; color: #737373">Today</span><span style="font-family: 'Geist Mono', monospace; font-size: 18px">$4.21</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 12px; color: #737373">This week</span><span style="font-family: 'Geist Mono', monospace; font-size: 18px">$38.90</span></div>
+<div style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 12px; color: #737373">This month</span><span style="font-family: 'Geist Mono', monospace; font-size: 18px">$142.60</span></div>
+</div>
+<dl style="margin: 0; display: flex; flex-direction: column">
+<sc-for list="{{byAgent}}" as="a" hint-placeholder-count="4">
+<div style="display: grid; grid-template-columns: 80px minmax(0, 1fr) 56px; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid #F0F0F0"><dt>{{a.name}}</dt><dd style="margin: 0; display: block; height: 4px; background: #EDEDED" aria-hidden="true"><span style="{{a.bar}}"></span></dd><dd style="margin: 0; text-align: right; font-family: 'Geist Mono', monospace; font-size: 12px">{{a.cost}}</dd></div>
+</sc-for>
+</dl>
+<span style="font-size: 12px; color: #737373">This week, by agent.</span>
+</section>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { auth: 'account', off: { 'Claude Haiku': true }, def: 'Claude Sonnet', slots: 3 }; }
+  renderVals() {
+    const { auth, off, def, slots } = this.state;
+    const auths = [['account', 'Claude account'], ['key', 'API key']].map(([id, label]) => ({ label, pressed: id === auth ? 'true' : 'false', pick: () => this.setState({ auth: id }),
+      style: 'font:inherit;border:0;border-radius:5px;padding:6px 12px;cursor:pointer;' + (id === auth ? 'background:#0A0A0A;color:#FFFFFF;font-weight:500' : 'background:transparent;color:#525252') }));
+    const models = ['Claude Opus', 'Claude Sonnet', 'Claude Haiku'].map((name, i) => { const on = !off[name], isDef = name === def;
+      return { name, sep: i ? '1px solid #F0F0F0' : '0', tone: on ? '#0A0A0A' : '#737373', checked: on ? 'true' : 'false', aria: 'Enable ' + name,
+        toggle: () => { if (!isDef) this.setState({ off: Object.assign({}, off, { [name]: on }) }); },
+        track: 'width:30px;height:18px;border-radius:99px;border:0;padding:2px;flex:none;display:flex;cursor:' + (isDef ? 'not-allowed' : 'pointer') + ';justify-content:' + (on ? 'flex-end' : 'flex-start') + ';background:' + (on ? '#0A0A0A' : '#D4D4D4'),
+        isDefault: isDef ? 'true' : 'false', setDefault: () => { if (on) this.setState({ def: name }); },
+        defLabel: isDef ? 'Default' : on ? 'Make default' : '',
+        defStyle: 'font:inherit;font-size:12px;border-radius:99px;padding:3px 10px;' + (isDef ? 'border:0;background:#0A0A0A;color:#FFFFFF;font-weight:500;cursor:default' : on ? 'border:1px solid #E5E5E5;background:#FFFFFF;color:#525252;cursor:pointer' : 'display:none') }; });
+    const pips = [1, 2, 3, 4, 5].map((n) => 'display:block;width:18px;height:6px;border-radius:1px;background:' + (n <= slots ? '#0A0A0A' : '#E5E5E5'));
+    const usage = [['Current session', 42, 'Resets in 3 h'], ['Current week', 18, 'Resets on Monday']].map(([label, p, reset]) => ({ label, pct: p + '%', reset, bar: 'display:block;height:100%;background:#0A0A0A;width:' + p + '%' }));
+    const byAgent = [['Planner', 18.4], ['Resolvers', 16.2], ['Triage', 3.1], ['Publisher', 1.2]].map(([name, c]) => ({ name, cost: '$' + c.toFixed(2), bar: 'display:block;height:100%;background:#0A0A0A;width:' + Math.round(c / 18.4 * 100) + '%' }));
+    return { auths, models, pips, usage, byAgent, slots, byAccount: auth === 'account', byKey: auth === 'key',
+      usageSource: auth === 'account' ? 'From /usage of Claude Code' : '',
+      slotsNote: 'Resolver 1 to Resolver ' + slots + '. A ticket stays on its resolver.',
+      less: () => this.setState({ slots: Math.max(1, slots - 1) }), more: () => this.setState({ slots: Math.min(5, slots + 1) }) };
+  }
+}
+</script>
+</body>
+</html>

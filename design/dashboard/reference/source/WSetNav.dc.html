@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings navigation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="font-family: Geist, system-ui, sans-serif; color: #0A0A0A; font-size: 13px; width: 100%; display: flex; flex-direction: column">
+<dc-import name="WNav" active="settings" hint-size="264px,300px"></dc-import>
+<nav aria-label="Settings" style="padding: 6px 8px; display: flex; flex-direction: column; gap: 10px">
+<section style="display: flex; flex-direction: column; gap: 1px">
+<h2 style="margin: 0; padding: 6px 10px; font-size: 11.5px; font-weight: 500; color: #737373">You</h2>
+<a href="WSettings.dc.html" style="{{projects}}">Projects</a>
+<a href="WSetConnectors.dc.html" style="{{connectors}}"><span style="flex: 1">Connectors</span><span aria-label="1 needs you" style="width: 8px; height: 8px; border-radius: 2px; background: #0A0A0A"></span></a>
+<a href="WSetRunner.dc.html" style="{{runner}}">Runner</a>
+<a href="WSetHarness.dc.html" style="{{harness}}">Harness</a>
+</section>
+<section style="display: flex; flex-direction: column; gap: 1px">
+<h2 style="margin: 0; padding: 6px 10px; font-size: 11.5px; font-weight: 500; color: #737373">acme</h2>
+<a href="WSetTeams.dc.html" style="{{teams}}">Teams</a>
+</section>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["projects","connectors","runner","harness","teams"],"default":"projects"},"$preview":{"width":264,"height":520}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const a = this.props.active ?? 'projects';
+    const s = (k) => 'display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;text-decoration:none;' + (k === a ? 'background:#EDEDED;color:#0A0A0A;font-weight:500' : 'color:#525252');
+    return { projects: s('projects'), connectors: s('connectors'), runner: s('runner'), harness: s('harness'), teams: s('teams') };
+  }
+}
+</script>
+</body>
+</html>

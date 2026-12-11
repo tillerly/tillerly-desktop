@@ -1,0 +1,44 @@
+{
+  "name": "@tillerly/api",
+  "private": true,
+  "version": "0.1.0",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.31.0",
+    "@napi-rs/keyring": "2.1.2",
+    "@nestjs/common": "12.1.2",
+    "@nestjs/core": "12.1.2",
+    "@nestjs/event-emitter": "12.0.1",
+    "@nestjs/platform-express": "12.1.2",
+    "@nestjs/schedule": "12.0.2",
+    "@nestjs/throttler": "6.7.1",
+    "@prisma/adapter-pg": "7.10.0",
+    "@prisma/client": "7.10.0",
+    "@tillerly/runner": "0.5.1",
+    "nodemailer": "10.6.1",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "12.0.8",
+    "@nestjs/testing": "12.1.2",
+    "@types/express": "5.0.6",
+    "@types/node": "24.19.0",
+    "prisma": "7.10.0",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "vitest": "5.0.3"
+  },
+  "description": "NestJS service: schedules the AI agents on the members' Runners and stores their state in PostgreSQL; it serves no dashboard (D106).",
+  "scripts": {
+    "postinstall": "prisma generate",
+    "dev": "prisma migrate deploy && tsc -p tsconfig.build.json && TILLERLY_ENV=development concurrently -k --raw \"tsc -p tsconfig.build.json --watch --preserveWatchOutput\" \"node --watch-path=dist --watch-path=../runner/dist/protocol dist/main.js\"",
+    "build": "prisma generate && nest build && node scripts/check-build-output.mjs",
+    "start": "node dist/main.js",
+    "migrate": "prisma migrate deploy",
+    "db:migrate": "prisma migrate dev",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --exclude 'test/capacity/**' --exclude 'test/budget/**' && npm run test:capacity",
+    "test:capacity": "vitest run --no-file-parallelism test/capacity test/budget"
+  }
+}

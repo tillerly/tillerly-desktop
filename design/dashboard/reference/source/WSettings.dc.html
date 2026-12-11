@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings · Projects — Tillerly</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#0A0A0A}a:hover{color:#525252}
+.h:hover{background:#F5F5F5}
+</style>
+</helmet>
+<div style="font-family: Geist, system-ui, sans-serif; color: #0A0A0A; background: #FFFFFF; width: 100%; min-height: 960px; font-size: 13px; display: flex; flex-wrap: wrap; align-items: stretch">
+
+<div style="flex: 0 1 264px; min-width: 240px; background: #FAFAFA; border-right: 1px solid #EAEAEA">
+<dc-import name="WSetNav" active="projects" hint-size="264px,520px"></dc-import>
+</div>
+
+<main style="flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column">
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 24px; min-height: 52px; border-bottom: 1px solid #EAEAEA">
+<h1 style="margin: 0; font-size: 15px; font-weight: 600">Projects</h1>
+<span style="font-size: 12.5px; color: #737373">{{enabledLabel}}</span>
+</header>
+
+<section aria-label="Source of the projects" style="padding: 18px 24px; border-bottom: 1px solid #EAEAEA; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<span style="font-weight: 500">Your projects come from</span>
+<div role="group" aria-label="Source of the projects" style="display: flex; border: 1px solid #E5E5E5; border-radius: 7px; padding: 2px">
+<sc-for list="{{sources}}" as="s" hint-placeholder-count="2"><button type="button" onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" style="{{s.style}}">{{s.label}}</button></sc-for>
+</div>
+<span style="font-size: 12px; color: #737373">One or the other, never a mix. Switching keeps your configuration.</span>
+</div>
+<sc-if value="{{fromFolder}}" hint-placeholder-val="{{ true }}">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #737373">Repositories folder, on the machine of your Runner
+<span style="display: flex; flex-wrap: wrap; gap: 8px"><input type="text" value="~/projects/acme" style="font-family: 'Geist Mono', monospace; font-size: 12.5px; flex: 1 1 280px; border: 1px solid #E5E5E5; border-radius: 7px; padding: 8px 10px; color: #0A0A0A; min-height: 20px"><button type="button" style="font: inherit; font-size: 13px; font-weight: 500; color: #0A0A0A; border: 1px solid #0A0A0A; background: #FFFFFF; border-radius: 7px; padding: 0 12px; min-height: 36px; cursor: pointer">Save and list repositories</button></span></label>
+</sc-if>
+<sc-if value="{{fromHost}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px"><span style="color: #525252">Repositories are read from Bitbucket with your credential. Your Runner keeps its own clones.</span><button type="button" style="font: inherit; font-weight: 500; border: 1px solid #0A0A0A; background: #FFFFFF; border-radius: 7px; padding: 0 12px; min-height: 36px; cursor: pointer">Import repositories</button></div>
+</sc-if>
+</section>
+
+<section aria-label="Repositories" style="padding: 14px 14px 28px">
+<div style="display: grid; grid-template-columns: 34px minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.7fr); gap: 12px; padding: 0 10px 8px; font-size: 12px; color: #737373"><span></span><span>Repository</span><span>Tickets</span><span>Documentation</span><span>Logs</span></div>
+<sc-for list="{{repos}}" as="r" hint-placeholder-count="7">
+<div style="{{r.rowStyle}}">
+<button type="button" role="switch" aria-checked="{{r.checked}}" aria-label="{{r.aria}}" onClick="{{r.toggle}}" style="{{r.track}}"><span style="width: 14px; height: 14px; border-radius: 99px; background: #FFFFFF"></span></button>
+<button type="button" class="h" onClick="{{r.pick}}" aria-pressed="{{r.pressed}}" style="font: inherit; color: inherit; grid-column: 2 / 6; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.7fr); gap: 12px; align-items: center; border: 0; background: transparent; padding: 8px 0; cursor: pointer; text-align: left; border-radius: 6px">
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 500">{{r.name}}</span><span style="font-family: 'Geist Mono', monospace; font-size: 11px; color: #737373">{{r.branch}}</span></span>
+<span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.tickets}}</span>
+<span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.docs}}</span>
+<span>{{r.logs}}</span>
+</button>
+</div>
+</sc-for>
+<p style="margin: 14px 10px 0; font-size: 12px; color: #737373">The agents work only on enabled projects, and reach only the connectors each one chose.</p>
+</section>
+</main>
+
+<aside aria-label="Configure the project" style="flex: 1 1 380px; max-width: 460px; min-width: 0; border-left: 1px solid #EAEAEA; display: flex; flex-direction: column; box-sizing: border-box">
+<div style="padding: 20px 24px 0; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; color: #737373">{{sel.state}}</span>
+<h2 style="margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.015em">{{sel.name}}</h2>
+</div>
+<div style="flex: 1; padding: 18px 24px; display: flex; flex-direction: column; gap: 22px">
+<fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 10px">
+<legend style="padding: 0 0 8px; font-weight: 600">Tickets</legend>
+<label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #737373">Connector<select style="font: inherit; font-size: 13px; color: #0A0A0A; border: 1px solid #E5E5E5; border-radius: 7px; padding: 8px 10px; background: #FFFFFF"><option>{{sel.ticketsConn}}</option><option>None</option></select></label>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #737373">Project key<input type="text" value="{{sel.key}}" placeholder="Read from the repository" style="font-family: 'Geist Mono', monospace; font-size: 12.5px; border: 1px solid #E5E5E5; border-radius: 7px; padding: 8px 10px; color: #0A0A0A; min-width: 0"></label>
+<label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #737373">Label, optional<input type="text" value="{{sel.label}}" style="font-family: 'Geist Mono', monospace; font-size: 12.5px; border: 1px solid #E5E5E5; border-radius: 7px; padding: 8px 10px; color: #0A0A0A; min-width: 0"></label>
+</div>
+</fieldset>
+<fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 10px">
+<legend style="padding: 0 0 8px; font-weight: 600">Documentation</legend>
+<label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #737373">Index of the ADRs, optional<input type="url" value="{{sel.adr}}" placeholder="https://" style="font-family: 'Geist Mono', monospace; font-size: 12.5px; border: 1px solid #E5E5E5; border-radius: 7px; padding: 8px 10px; color: #0A0A0A"></label>
+<label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #737373">Domain model page, optional<input type="url" value="{{sel.domain}}" placeholder="https://" style="font-family: 'Geist Mono', monospace; font-size: 12.5px; border: 1px solid #E5E5E5; border-radius: 7px; padding: 8px 10px; color: #0A0A0A"></label>
+</fieldset>
+<fieldset style="margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<legend style="padding: 0 0 8px; font-weight: 600">Logs and git</legend>
+<label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #737373">Logs connector<select style="font: inherit; font-size: 13px; color: #0A0A0A; border: 1px solid #E5E5E5; border-radius: 7px; padding: 8px 10px; background: #FFFFFF"><option>{{sel.logsConn}}</option><option>None</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #737373">Base branch<select style="font: inherit; font-size: 13px; color: #0A0A0A; border: 1px solid #E5E5E5; border-radius: 7px; padding: 8px 10px; background: #FFFFFF"><option>{{sel.branchOpt}}</option><option>main</option></select></label>
+</fieldset>
+<button type="button" role="switch" aria-checked="{{follow.checked}}" onClick="{{follow.toggle}}" style="font: inherit; color: #0A0A0A; display: flex; align-items: center; gap: 12px; border: 0; background: transparent; padding: 0; cursor: pointer; text-align: left">
+<span style="{{follow.track}}"><span style="width: 14px; height: 14px; border-radius: 99px; background: #FFFFFF"></span></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">Follow comments</span><span style="font-size: 12px; color: #737373">New review comments and answers start a session.</span></span>
+</button>
+</div>
+<div style="padding: 14px 24px 20px; border-top: 1px solid #EAEAEA; display: flex; justify-content: flex-end; gap: 8px">
+<button type="button" style="font: inherit; border: 1px solid #E5E5E5; background: #FFFFFF; border-radius: 7px; padding: 8px 14px; cursor: pointer">Discard</button>
+<button type="button" style="font: inherit; font-weight: 600; border: 0; background: #0A0A0A; color: #FFFFFF; border-radius: 7px; padding: 9px 16px; cursor: pointer">Save</button>
+</div>
+</aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: 'billing', src: 'folder', off: { 'external-providers-mock': true, 'acme-legacy': true }, follow: true }; }
+  renderVals() {
+    const { sel, src, off, follow } = this.state;
+    const R = [
+      ['api', 'develop · default', 'ACME', '', 'Datadog', 1],
+      ['web', 'develop · default', 'ACME', '', 'Datadog', 1],
+      ['billing', 'main · chosen', 'ACME', 'billing', 'Datadog', 1],
+      ['worker', 'develop · default', 'ACME', '', 'Datadog', 0],
+      ['terraform', 'main · default', 'ACME', '', '', 0],
+      ['external-providers-mock', 'main · default', '', '', '', 0],
+      ['acme-legacy', 'master · default', '', '', '', 0]
+    ];
+    const track = (on) => 'width:30px;height:18px;border-radius:99px;border:0;padding:2px;cursor:pointer;flex:none;display:flex;justify-content:' + (on ? 'flex-end' : 'flex-start') + ';background:' + (on ? '#0A0A0A' : '#D4D4D4');
+    const repos = R.map(([name, branch, key, label, logs, docs]) => { const on = !off[name]; return { name, branch,
+      tickets: key ? 'Jira · ' + key + (label ? ' · ' + label : '') : 'Not set', docs: docs ? 'Atlassian · ADRs' : 'Not set', logs: logs || 'Not set',
+      checked: on ? 'true' : 'false', aria: 'Enable ' + name, toggle: () => this.setState({ off: Object.assign({}, off, { [name]: on }) }), track: track(on),
+      pressed: name === sel ? 'true' : 'false', pick: () => this.setState({ sel: name }),
+      rowStyle: 'display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:center;padding:1px 10px;border-radius:7px;border-top:1px solid #F0F0F0;color:' + (on ? '#0A0A0A' : '#737373') + ';background:' + (name === sel ? '#EDEDED' : 'transparent') }; });
+    const r = R.find((x) => x[0] === sel);
+    const on = !off[sel];
+    const enabled = R.filter((x) => !off[x[0]]).length;
+    const sources = [['folder', 'Your folder'], ['host', 'Your code host']].map(([id, label]) => ({ label, pressed: id === src ? 'true' : 'false', pick: () => this.setState({ src: id }),
+      style: 'font:inherit;border:0;border-radius:5px;padding:5px 12px;cursor:pointer;' + (id === src ? 'background:#0A0A0A;color:#FFFFFF;font-weight:500' : 'background:transparent;color:#525252') }));
+    return { repos, sources, fromFolder: src === 'folder', fromHost: src === 'host', enabledLabel: enabled + ' enabled of ' + R.length,
+      follow: { checked: follow ? 'true' : 'false', toggle: () => this.setState({ follow: !follow }), track: track(follow) },
+      sel: { name: r[0], state: (on ? 'Enabled' : 'Disabled') + ' · present in your folder', ticketsConn: r[2] ? 'Jira · acme.atlassian.net' : 'None', key: r[2], label: r[3],
+        adr: r[5] ? 'https://acme.atlassian.net/wiki/adr' : '', domain: r[5] ? 'https://acme.atlassian.net/wiki/domain' : '', logsConn: r[4] || 'None', branchOpt: r[1].split(' ')[0] + (r[1].includes('default') ? ' (default)' : '') } };
+  }
+}
+</script>
+</body>
+</html>

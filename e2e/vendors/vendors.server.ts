@@ -1,0 +1,228 @@
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { FakeBitbucket } from './fake-bitbucket';
+import { FakeBuildkite } from './fake-buildkite';
+import { FakeGitHub } from './fake-github';
+import { FakeGitLab } from './fake-gitlab';
+import { FakeJira } from './fake-jira';
+import {
+  BITBUCKET_PATH,
+  BUILDKITE_PATH,
+  CONTROL_PATH,
+  FAKE_DESKTOP_LATEST,
+  GITHUB_PATH,
+  GITLAB_GRAPHQL_PATH,
+  GITLAB_MCP_PATH,
+  GITLAB_PATH,
+  JIRA_PATH,
+  UPDATES_PATH,
+} from './vendors.constants';
+import type {
+  FakeAnswer,
+  FakeBuild,
+  FakeComment,
+  FakeGitLabQuery,
+  FakeJiraSearch,
+  FakeMcpMessage,
+  FakePipeline,
+  FakePullRequest,
+  FakeWorkflowRun,
+} from './vendors.interface';
+
+// The fake vendors' server, on 127.0.0.1 only: the vendors' APIs the stack's connectors point at, and
+// the control the tests set them through (the tests run in other processes than this one).
+export interface VendorsServer {
+  close(): Promise<void>;
+}
+
+const bodyOf = async <T>(request: IncomingMessage): Promise<T> => {
+  const chunks: Buffer[] = [];
+  for await (const chunk of request) {
+    chunks.push(Buffer.from(chunk));
+  }
+  return JSON.parse(Buffer.concat(chunks).toString('utf8')) as T;
+};
+
+// The feed's document of the latest version, as electron-builder writes it beside a release.
+const FEED_YAML = [
+  `version: ${FAKE_DESKTOP_LATEST}`,
+  'files:',
+  `  - url: Tillerly-${FAKE_DESKTOP_LATEST}.zip`,
+  '    sha512: bm90LWEtcmVhbC1maWxl',
+  '    size: 1',
+  `path: Tillerly-${FAKE_DESKTOP_LATEST}.zip`,
+  'sha512: bm90LWEtcmVhbC1maWxl',
+  "releaseDate: '2026-12-01T00:00:00.000Z'",
+  '',
+].join('\n');
+
+const send = (response: ServerResponse, { status, body, headers }: FakeAnswer): void => {
+  for (const [name, value] of Object.entries(headers ?? {})) {
+    response.setHeader(name, value);
+  }
+  response.writeHead(status, { 'Content-Type': 'application/json' });
+  response.end(JSON.stringify(body));
+};
+
+// GitLab's MCP server (D166): its messages are POSTs, each a JSON-RPC message; it opens no stream for
+// a GET.
+const answerMcp = (
+  gitlab: FakeGitLab,
+  request: IncomingMessage,
+  response: ServerResponse,
+): void => {
+  if (request.method !== 'POST') {
+    send(response, { status: 405, body: {} });
+    return;
+  }
+  bodyOf<FakeMcpMessage>(request).then(
+    (message) => send(response, gitlab.answerMcp(message, request.headers.authorization)),
+    (error: unknown) => send(response, { status: 400, body: { error: String(error) } }),
+  );
+};
+
+export const startVendors = (port: number): Promise<VendorsServer> => {
+  const bitbucket = new FakeBitbucket();
+  const jira = new FakeJira();
+  const github = new FakeGitHub();
+  const gitlab = new FakeGitLab();
+  const buildkite = new FakeBuildkite();
+  const controls: Record<string, (request: IncomingMessage) => Promise<void>> = {
+    [`${CONTROL_PATH}/reset`]: async () => {
+      bitbucket.reset();
+      github.reset();
+      gitlab.reset();
+      buildkite.reset();
+    },
+    [`${CONTROL_PATH}/buildkite/builds`]: async (request) =>
+      buildkite.putBuild(await bodyOf<FakeBuild>(request)),
+    [`${CONTROL_PATH}/github/pull-requests`]: async (request) =>
+      github.putPullRequest(await bodyOf<FakePullRequest>(request)),
+    [`${CONTROL_PATH}/github/comments`]: async (request) =>
+      github.addComment(await bodyOf<FakeComment>(request)),
+    [`${CONTROL_PATH}/github/runs`]: async (request) =>
+      github.putRun(await bodyOf<FakeWorkflowRun>(request)),
+    [`${CONTROL_PATH}/gitlab/pull-requests`]: async (request) =>
+      gitlab.putPullRequest(await bodyOf<FakePullRequest>(request)),
+    [`${CONTROL_PATH}/gitlab/comments`]: async (request) =>
+      gitlab.addComment(await bodyOf<FakeComment>(request)),
+    [`${CONTROL_PATH}/gitlab/pipelines`]: async (request) =>
+      gitlab.putPipeline(await bodyOf<FakePipeline>(request)),
+    [`${CONTROL_PATH}/bitbucket/pull-requests`]: async (request) =>
+      bitbucket.putPullRequest(await bodyOf<FakePullRequest>(request)),
+    [`${CONTROL_PATH}/bitbucket/comments`]: async (request) =>
+      bitbucket.addComment(await bodyOf<FakeComment>(request)),
+  };
+  const server = createServer((request, response) => {
+    const url = new URL(request.url ?? '/', 'http://127.0.0.1');
+    const control = request.method === 'POST' ? controls[url.pathname] : undefined;
+    if (control) {
+      control(request).then(
+        () => send(response, { status: 204, body: {} }),
+        (error: unknown) => send(response, { status: 400, body: { error: String(error) } }),
+      );
+      return;
+    }
+    if (url.pathname.startsWith(BITBUCKET_PATH)) {
+      send(
+        response,
+        bitbucket.answer(
+          url.pathname.slice(BITBUCKET_PATH.length),
+          url.searchParams,
+          request.headers.authorization,
+        ),
+      );
+      return;
+    }
+    if (url.pathname === GITLAB_GRAPHQL_PATH) {
+      bodyOf<FakeGitLabQuery>(request).then(
+        (read) => send(response, gitlab.answerQuery(read, request.headers.authorization)),
+        (error: unknown) => send(response, { status: 400, body: { error: String(error) } }),
+      );
+      return;
+    }
+    if (url.pathname === GITLAB_MCP_PATH) {
+      answerMcp(gitlab, request, response);
+      return;
+    }
+    if (url.pathname.startsWith(GITLAB_PATH)) {
+      send(
+        response,
+        gitlab.answer(
+          url.pathname.slice(GITLAB_PATH.length),
+          url.searchParams,
+          request.headers.authorization,
+        ),
+      );
+      return;
+    }
+    // The feed of Tillerly Desktop's updates, as electron-updater reads it (D181): one version,
+    // its file never downloaded by the spec.
+    if (url.pathname.startsWith(UPDATES_PATH)) {
+      response.writeHead(200, { 'Content-Type': 'text/yaml' });
+      response.end(FEED_YAML);
+      return;
+    }
+    if (url.pathname.startsWith(BUILDKITE_PATH)) {
+      send(
+        response,
+        buildkite.answer(
+          url.pathname.slice(BUILDKITE_PATH.length),
+          url.searchParams,
+          request.headers.authorization,
+        ),
+      );
+      return;
+    }
+    // GitHub's REST reads are GETs, with no body; its GraphQL queries are POSTs.
+    if (url.pathname.startsWith(GITHUB_PATH) && request.method === 'GET') {
+      send(
+        response,
+        github.answerRest(
+          url.pathname.slice(GITHUB_PATH.length),
+          url.searchParams,
+          request.headers.authorization,
+        ),
+      );
+      return;
+    }
+    if (url.pathname.startsWith(GITHUB_PATH)) {
+      bodyOf<{ query?: string }>(request).then(
+        (read) =>
+          send(
+            response,
+            github.answer(
+              url.pathname.slice(GITHUB_PATH.length),
+              request.headers.authorization,
+              read,
+            ),
+          ),
+        (error: unknown) => send(response, { status: 400, body: { error: String(error) } }),
+      );
+      return;
+    }
+    if (url.pathname.startsWith(JIRA_PATH)) {
+      const body =
+        request.method === 'POST' ? bodyOf<FakeJiraSearch>(request) : Promise.resolve({});
+      body.then(
+        (read) =>
+          send(
+            response,
+            jira.answer(
+              request.method ?? 'GET',
+              url.pathname.slice(JIRA_PATH.length),
+              request.headers.authorization,
+              read,
+            ),
+          ),
+        (error: unknown) => send(response, { status: 400, body: { error: String(error) } }),
+      );
+      return;
+    }
+    send(response, { status: 404, body: { error: 'No such fake vendor' } });
+  });
+  return new Promise((resolve) =>
+    server.listen(port, '127.0.0.1', () =>
+      resolve({ close: () => new Promise((closed) => server.close(() => closed())) }),
+    ),
+  );
+};

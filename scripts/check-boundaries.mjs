@@ -1,0 +1,379 @@
+#!/usr/bin/env node
+/**
+ * Keeps the packages apart: what each one may import of the others (D96).
+ *
+ *   apps/runner        nothing of another package: it stands alone, published on its own and, one day,
+ *                      a repository of its own; its protocol (src/protocol) is the only door into it
+ *   apps/runner/src/protocol   zod and itself only: the contract both processes speak, no Nest, no
+ *                      code of the Runner's
+ *   apps/api/src       the Runner's protocol (@tillerly/runner/protocol), never the rest of
+ *                      the Runner: the API runs no CLI (its tests may, through @runner/*, to run the
+ *                      two together)
+ *   apps/web/src       the API's contracts (@tillerly/contracts/*), the Runner's protocol and the
+ *                      interface's package (@tillerly/ui), never the rest of the Runner, nothing of the
+ *                      API's providers, and nothing of the control panel (D178)
+ *   apps/admin/src     the control panel (D178): of another package, only the interface's package
+ *                      (@tillerly/ui), the API's contracts (@tillerly/contracts) and the Runner's
+ *                      protocol — never the dashboard, whose copies it holds on purpose
+ *   packages/ui/src    no application: the interface's package is given what it needs (D178)
+ *   apps/fake-control-plane   the fake control plane (D172): the API's contracts
+ *                      (@tillerly/contracts/*) and the Runner's protocol alone — no API, no Runner, no
+ *                      application; its contracts are published with the dashboard's (contracts.mjs);
+ *                      its tests, besides, the rest of the Runner through @runner/* (a real Runner
+ *                      run in their process)
+ *   e2e                nothing of any package but the API's contracts: the end-to-end tests see the
+ *                      service as the browser does, over HTTP (D131), and parse its answers with the
+ *                      contracts' schemas (D177)
+ *
+ * And keeps the contracts contracts only (D177, scripts/contracts.mjs): what the dashboard, the
+ * end-to-end tests and the control panel import as @tillerly/contracts/*, and whatever that imports, is
+ * a module's *.validators, *.types, *.interface, *.errors or *.constants file importing zod, the
+ * Runner's protocol and other contracts only. `npm run contracts:export` writes the dashboard's and the
+ * end-to-end tests' as a package, never the control panel's, and none of them the platform's — a file
+ * named platform*, or naming /api/platform or PLATFORM_PATH: refused here as there.
+ *
+ * And keeps the domain apart from the vendors, inside a package (D130):
+ *
+ *   apps/api/src/providers/<vendor>/   a provider imports its own folder, the domain's side for
+ *                      providers (connectors/vendors/), common/ and the contract files of any module
+ *                      (*.port, *.interface, *.types, *.validators, *.errors, *.constants) — never a
+ *                      service, a repository, a mapper, a util of the domain, nor another provider
+ *   the rest of apps/api/src           nothing of providers/ but the list of plug-ins
+ *                      (providers/providers.ts), imported by the composition root, app.module.ts
+ *   harnesses/<key>/, in the API and the Runner   imported only from their package's harnesses/
+ *                      folder (its list of plug-ins or adapters); a harness imports its own folder, its
+ *                      package's common/, the Runner's protocol and contract files, never another
+ *                      adapter's folder
+ *   a vendor's or a harness's name     in no identifier and no string of the domain's code, in the
+ *                      API and the Runner — only in providers/ and harnesses/, which hold the adapters
+ *                      (and the Runner's code-hosts/, its fixed list of the code hosts, D176)
+ *                      and their lists; a comment may name one. The names are read from the
+ *                      tree: the folders of providers/, the names its adapters' files start with
+ *                      (bitbucket.client.ts), and the harnesses
+ *   the same names     in no word of the actors' prompts (apps/api/prompts/<actor>/*.md), which speak of the
+ *                      roles: a provider's words are in its own prompts/, read through its plug-in
+ *
+ * The compiler cannot hold this: one tsconfig types an app's sources and its tests together, and the
+ * tests reach further. It runs from any directory: paths are resolved from the repository root.
+ */
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
+import {
+  CHECKED_SEED_FOLDERS,
+  CONTRACTS_ALIAS,
+  PROTOCOL_ALIAS,
+  PUBLISHED_SEED_FOLDERS,
+  ROOT,
+  contractsClosure,
+  exportRefusalsOf,
+  filesUnder,
+  SOURCE,
+  specifiersOf,
+} from './contracts.mjs';
+
+const PROTOCOL = 'apps/runner/src/protocol/';
+// The Runner's package, of which the API and the dashboard may import its protocol only.
+const RUNNER_PACKAGE = '@tillerly/runner';
+// The interface's package and the control panel itself (D178); the API's contracts as the control
+// panel imports them are contracts.mjs's alias.
+const UI_ALIAS = '@tillerly/ui/';
+const ADMIN_PACKAGE = '@tillerly/admin';
+const WEB_PACKAGE = '@tillerly/web';
+// Where each package is, the folders an import of it must not reach (but those it may), the aliases
+// it must not use, and, for the protocol, the only packages it may import.
+const RULES = [
+  {
+    from: 'apps/runner/src/protocol',
+    never: ['apps/', 'packages/'],
+    but: [PROTOCOL],
+    aliases: ['@'],
+    packages: ['zod'],
+  },
+  {
+    from: 'apps/runner/src',
+    never: ['apps/api/', 'apps/web/', 'packages/'],
+    aliases: ['@api/', '@runner/', PROTOCOL_ALIAS],
+  },
+  {
+    from: 'apps/runner/test',
+    never: ['apps/api/', 'apps/web/', 'packages/'],
+    aliases: ['@api/', PROTOCOL_ALIAS],
+  },
+  {
+    from: 'apps/api/src',
+    never: ['apps/runner/', 'apps/web/', 'packages/'],
+    aliases: ['@runner/', RUNNER_PACKAGE],
+  },
+  {
+    from: 'apps/web/src',
+    // The API only through the contracts' alias, whose closure the contracts' check reads (D177).
+    never: ['apps/runner/', 'apps/api/', 'apps/admin/', 'packages/'],
+    aliases: ['@runner/', RUNNER_PACKAGE, '@api/', '@tillerly/contracts/providers/', ADMIN_PACKAGE],
+  },
+  {
+    // Of the @tillerly/* names, only those three: `only` lists the prefixes a name of the scope may
+    // start with.
+    from: 'apps/admin/src',
+    never: ['apps/', 'packages/'],
+    but: ['apps/admin/'],
+    aliases: ['@api/', '@runner/', WEB_PACKAGE, ADMIN_PACKAGE],
+    only: { scope: '@tillerly/', prefixes: [UI_ALIAS, CONTRACTS_ALIAS, PROTOCOL_ALIAS] },
+  },
+  {
+    from: 'packages/ui/src',
+    never: ['apps/'],
+    aliases: [
+      '@/',
+      '@api/',
+      '@runner/',
+      RUNNER_PACKAGE,
+      WEB_PACKAGE,
+      ADMIN_PACKAGE,
+      CONTRACTS_ALIAS,
+    ],
+  },
+  {
+    // The fake control plane (D172), its sources: of another package, only the API's contracts
+    // and the Runner's protocol — never the API, the Runner, an application nor the interface's
+    // package; it leaves with the public repository.
+    from: 'apps/fake-control-plane/src',
+    never: ['apps/', 'packages/'],
+    but: ['apps/fake-control-plane/'],
+    aliases: ['@/', '@api/', '@runner/', '@tillerly/contracts/providers/'],
+    only: { scope: '@tillerly/', prefixes: [CONTRACTS_ALIAS, PROTOCOL_ALIAS] },
+  },
+  {
+    // Its tests, the same, and the rest of the Runner through `@runner/*`: the test that runs a real
+    // Runner on the fake builds the Runner's own classes in its process (as the API's tests may, to
+    // run the two together). Never by a relative path.
+    from: 'apps/fake-control-plane/test',
+    never: ['apps/', 'packages/'],
+    but: ['apps/fake-control-plane/'],
+    aliases: ['@/', '@api/', '@tillerly/contracts/providers/'],
+    only: { scope: '@tillerly/', prefixes: [CONTRACTS_ALIAS, PROTOCOL_ALIAS] },
+  },
+  {
+    from: 'e2e',
+    never: ['apps/', 'packages/'],
+    aliases: [
+      '@/',
+      '@api/',
+      '@runner/',
+      PROTOCOL_ALIAS,
+      RUNNER_PACKAGE,
+      '@tillerly/contracts/providers/',
+    ],
+  },
+];
+// The walk of the sources and the reading of their imports are the contracts' (contracts.mjs): the
+// generated client, node_modules and the end-to-end tests' stack are never entered.
+
+// A name of a scope the rule narrows (`only`) that starts with none of its prefixes.
+const outsideOnly = (rule, specifier) =>
+  rule.only !== undefined &&
+  specifier.startsWith(rule.only.scope) &&
+  !rule.only.prefixes.some((prefix) => specifier.startsWith(prefix));
+
+const crossingOf = (rule, file, specifier) => {
+  if (!specifier.startsWith('.')) {
+    if (rule.packages) return rule.packages.includes(specifier) ? null : specifier;
+    if (outsideOnly(rule, specifier)) return specifier;
+    if (specifier.startsWith(PROTOCOL_ALIAS) && !rule.aliases.includes(PROTOCOL_ALIAS)) return null;
+    return rule.aliases.some((alias) => specifier.startsWith(alias)) ? specifier : null;
+  }
+  const target = relative(ROOT, resolve(ROOT, dirname(file), specifier));
+  const allowed = (rule.but ?? []).some((folder) => target.startsWith(folder));
+  return !allowed && rule.never.some((folder) => target.startsWith(folder)) ? target : null;
+};
+
+const crossings = RULES.flatMap((rule) =>
+  filesUnder(rule.from).flatMap((file) =>
+    specifiersOf(file)
+      .map((specifier) => ({ file, crossing: crossingOf(rule, file, specifier) }))
+      .filter(({ crossing }) => crossing !== null),
+  ),
+);
+
+// Inside the API and the Runner: the domain and the vendors' adapters (D130).
+const API = 'apps/api/src/';
+const PROVIDERS = `${API}providers/`;
+const PROVIDER_LIST = `${PROVIDERS}providers.ts`;
+const COMPOSITION_ROOT = `${API}app.module.ts`;
+// Besides contract files, what an adapter's folder may import: for a provider, what the domain offers
+// the providers and what is no domain's at all; for a harness, its package's common/, and the
+// Runner's protocol, which is contract only (D96).
+const FOR_PROVIDERS = [`${API}connectors/vendors/`, `${API}common/`];
+const FOR_HARNESSES = {
+  'apps/api/src/harnesses/': [`${API}common/`],
+  'apps/runner/src/harnesses/': ['apps/runner/src/common/', 'apps/runner/src/protocol/'],
+};
+const CONTRACT = /\.(port|interface|types|validators|errors|constants)\.ts$/;
+const HARNESS_HOMES = ['apps/api/src/harnesses/', 'apps/runner/src/harnesses/'];
+// The harnesses: the folders of the API's harnesses/ that hold a plug-in, <key>/<key>.plugin.ts (D105);
+// the Runner's adapter of each is its folder of the same key.
+const HARNESSES = readdirSync(join(ROOT, HARNESS_HOMES[0]), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .filter((key) => readdirSync(join(ROOT, HARNESS_HOMES[0], key)).includes(`${key}.plugin.ts`));
+
+// The adapter's folder a path is in — providers/<vendor>/ or harnesses/<key>/ —, or null.
+const adapterOf = (path) => {
+  const provider = path.startsWith(PROVIDERS) && path.slice(PROVIDERS.length).split('/');
+  if (provider && provider.length > 1) return `${PROVIDERS}${provider[0]}/`;
+  const home = HARNESS_HOMES.find((folder) => path.startsWith(folder));
+  const harness = home && path.slice(home.length).split('/');
+  return harness && harness.length > 1 && HARNESSES.includes(harness[0])
+    ? `${home}${harness[0]}/`
+    : null;
+};
+const homeOf = (adapter) => adapter.slice(0, adapter.slice(0, -1).lastIndexOf('/') + 1);
+
+const sourceFileOf = (target) =>
+  [`${target}.ts`, target, `${target}/index.ts`].find((candidate) => {
+    try {
+      return readFileSync(join(ROOT, candidate)) && true;
+    } catch {
+      return false;
+    }
+  }) ?? `${target}.ts`;
+
+// Why an import from one file of the API or the Runner to another crosses the boundary, or null.
+const adapterCrossingOf = (file, target) => {
+  const from = adapterOf(file);
+  const to = adapterOf(target);
+  if (from && to && from !== to) return 'another adapter';
+  if (from && to !== from) {
+    const open = from.startsWith(PROVIDERS) ? FOR_PROVIDERS : FOR_HARNESSES[homeOf(from)];
+    const allowed = open.some((folder) => target.startsWith(folder)) || CONTRACT.test(target);
+    return allowed ? null : 'a part of the domain an adapter must not reach';
+  }
+  if (!from && to?.startsWith(PROVIDERS) && file !== PROVIDER_LIST) return 'a provider';
+  if (!from && to && !file.startsWith(homeOf(to))) return "a harness, outside its package's list";
+  if (
+    !from &&
+    target.startsWith(PROVIDERS) &&
+    target === PROVIDER_LIST &&
+    file !== COMPOSITION_ROOT
+  ) {
+    return 'the list of providers, which only the composition root imports';
+  }
+  return null;
+};
+
+const adapterCrossings = ['apps/api/src', 'apps/runner/src'].flatMap((dir) =>
+  filesUnder(dir).flatMap((file) =>
+    specifiersOf(file)
+      .filter((specifier) => specifier.startsWith('.'))
+      .map((specifier) => sourceFileOf(relative(ROOT, resolve(ROOT, dirname(file), specifier))))
+      .map((target) => ({ file, target, why: adapterCrossingOf(file, target) }))
+      .filter(({ why }) => why !== null),
+  ),
+);
+
+// The names the domain's code never holds: each provider's folder, the first word of the files of its
+// ports' folders (providers/atlassian/code-host/bitbucket.client.ts: bitbucket), and each harness.
+const PROVIDER_FOLDERS = readdirSync(join(ROOT, PROVIDERS), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name);
+const ADAPTER_FILES = PROVIDER_FOLDERS.flatMap((vendor) =>
+  readdirSync(join(ROOT, PROVIDERS, vendor), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .flatMap((port) =>
+      readdirSync(join(ROOT, PROVIDERS, vendor, port.name), { withFileTypes: true })
+        .filter((entry) => entry.isFile() && SOURCE.test(entry.name))
+        .map((entry) => entry.name.split('.')[0]),
+    ),
+);
+// And the first word of each of its guides (providers/atlassian/prompts/confluence.md: confluence):
+// a product no adapter is named after.
+const GUIDE_FILES = PROVIDER_FOLDERS.map((vendor) => join(ROOT, PROVIDERS, vendor, 'prompts'))
+  .filter((prompts) => existsSync(prompts))
+  .flatMap((prompts) => readdirSync(prompts).filter((name) => name.endsWith('.md')))
+  .map((name) => name.split('.')[0]);
+const VENDOR_NAMES = Array.from(
+  new Set(PROVIDER_FOLDERS.concat(ADAPTER_FILES, GUIDE_FILES, HARNESSES)),
+);
+const NAMED = new RegExp(VENDOR_NAMES.join('|'), 'i');
+// Where the names belong: the adapters' folders and their lists, the harnesses' contracts in the
+// protocol (D96), and the Runner's fixed list of the code hosts no session reaches (D176: the Runner
+// has no providers/).
+const RUNNER_CODE_HOSTS = 'apps/runner/src/code-hosts/';
+const NAME_HOMES = [PROVIDERS].concat(HARNESS_HOMES, [
+  'apps/runner/src/protocol/harnesses/',
+  RUNNER_CODE_HOSTS,
+]);
+// A comment may name a vendor: block comments and line comments are blanked, line by line, before
+// the code is read. A `//` inside a string (a URL) is no comment.
+const codeOf = (text) =>
+  text
+    .replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' '))
+    .replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1');
+
+const namings = ['apps/api/src', 'apps/runner/src'].flatMap((dir) =>
+  filesUnder(dir)
+    .filter((file) => !NAME_HOMES.some((home) => file.startsWith(home)))
+    .flatMap((file) =>
+      codeOf(readFileSync(join(ROOT, file), 'utf8'))
+        .split('\n')
+        .map((line, index) => ({
+          file,
+          line: index + 1,
+          name: line.match(NAMED)?.[0],
+        }))
+        .filter(({ name }) => name !== undefined),
+    ),
+);
+
+// The actors' prompts, whole: a prompt has no comment. Each actor's is a folder, its core and its
+// instructions: every markdown file below, at any depth.
+const PROMPTS = 'apps/api/prompts';
+const promptNamings = readdirSync(join(ROOT, PROMPTS), { recursive: true })
+  .filter((name) => name.endsWith('.md'))
+  .flatMap((name) =>
+    readFileSync(join(ROOT, PROMPTS, name), 'utf8')
+      .split('\n')
+      .map((line, index) => ({
+        file: `${PROMPTS}/${name}`,
+        line: index + 1,
+        name: line.match(NAMED)?.[0],
+      }))
+      .filter(({ name }) => name !== undefined),
+  );
+
+// The contracts, a closure of contract files (D177): the control panel's included, which the export
+// never writes. Refused as the export refuses them: whatever is no contract, and a contract of the
+// platform among what the export would publish.
+const contracts = contractsClosure(CHECKED_SEED_FOLDERS);
+const published = contractsClosure(PUBLISHED_SEED_FOLDERS);
+const contractRefusals = exportRefusalsOf(contracts, published);
+
+for (const { file, crossing } of crossings) {
+  console.error(`${file} imports ${crossing}, which its package must not reach`);
+}
+for (const { file, target, why } of adapterCrossings) {
+  console.error(`${file} imports ${target}: ${why} (D130)`);
+}
+for (const { file, line, name } of namings) {
+  console.error(`${file}:${line} names "${name}", a vendor or a harness: its port's words instead`);
+}
+for (const { file, line, name } of promptNamings) {
+  console.error(
+    `${file}:${line} names "${name}", a vendor or a harness: a placeholder its port fills instead`,
+  );
+}
+for (const refusal of contractRefusals) {
+  console.error(refusal);
+}
+if (
+  crossings.length +
+    adapterCrossings.length +
+    namings.length +
+    promptNamings.length +
+    contractRefusals.length >
+  0
+) {
+  process.exit(1);
+}
+console.log(
+  `Package boundaries: kept. The domain and the vendors: apart, none of ${VENDOR_NAMES.length} names in its code nor in its prompts. The contracts: ${contracts.files.length} files, contracts only; ${published.files.length} published, none of the platform's.`,
+);

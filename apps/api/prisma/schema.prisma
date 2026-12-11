@@ -1,0 +1,1823 @@
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  moduleFormat    = "cjs"
+  // A nested select read in the same statement, with a join, rather than one statement per relation
+  // (D122): every request reads its relations in one round trip.
+  previewFeatures = ["relationJoins"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ActorType {
+  triage
+  resolver
+  planner
+  publisher
+}
+
+enum RunStatus {
+  queued
+  running
+  succeeded
+  failed
+  cancelled
+}
+
+// The sandbox a session's commands ran in (D133), as its Runner reported it.
+enum SandboxMode {
+  none
+  read_only
+  confined
+}
+
+// Why a run failed, as a closed set (D159, D182, the Runner's protocol runFailureKindSchema): its
+// member is asked when a resolver's session fails, but for a cancel and an interruption.
+enum RunFailureKind {
+  cancelled
+  timeout
+  unknown_servers
+  servers_missing
+  interrupted
+  harness_missing
+  no_result
+  job_refused
+  other
+}
+
+// Why the Runner's proxy refused a destination (D133).
+enum DestinationRefusal {
+  unreachable_host
+  loopback
+  link_local
+}
+
+enum RunTrigger {
+  manual
+  schedule
+}
+
+enum TicketStatus {
+  in_progress
+  pushed
+  pr_open
+  needs_human
+  merged
+  declined
+  cancelled
+}
+
+// mcp: an MCP server the agent calls. api: an HTTP API this service calls for the agent.
+// A CI build, whichever provider ran it.
+enum BuildState {
+  running
+  passed
+  failed
+  cancelled
+}
+
+// The boxes of the Builder's flow, in their order.
+enum BuilderStep {
+  plan
+  publish
+  resolve
+  pull_request
+  ci
+  qa
+  merge
+}
+
+enum BuilderStepState {
+  pending
+  running
+  waiting
+  needs_you
+  done
+  skipped
+  failed
+  closed
+}
+
+enum BuilderTicketStatus {
+  active
+  done
+  declined
+}
+
+// The part a connector plays for a project: where its tickets are, its documentation, its logs.
+enum ConnectorRole {
+  tickets
+  documentation
+  logs
+}
+
+enum ConnectorKind {
+  mcp
+  api
+}
+
+// harness: authorized inside the harness (Claude login, claude.ai connector). credential: stored here.
+enum ConnectorAuthMode {
+  harness
+  credential
+}
+
+enum AuthScheme {
+  basic
+  bearer
+  // Two keys sent together, an API key and an application key.
+  key_pair
+}
+
+enum HarnessAuthMode {
+  account
+  api_key
+}
+
+enum HealthStatus {
+  unknown
+  ok
+  error
+}
+
+// draft: being planned. publishing: the publisher is running. published: every draft is on Jira and
+// Confluence. publish_failed: some drafts could not be published, publishing again retries them.
+enum PlanStatus {
+  draft
+  publishing
+  published
+  publish_failed
+}
+
+// A question of the planner: open until the human answers it, or the planner asks again and it is
+// withdrawn.
+enum PlanQuestionStatus {
+  open
+  answered
+  withdrawn
+}
+
+enum PlanMessageRole {
+  user
+  agent
+  system
+}
+
+// Where a ticket of a plan comes from: drafted in the plan, or a Jira ticket imported as it is.
+enum PlanTicketOrigin {
+  planned
+  imported
+}
+
+enum PlanTicketType {
+  story
+  task
+  bug
+}
+
+enum LogKind {
+  system
+  text
+  tool
+  tool_error
+  retry
+  result
+  stderr
+}
+
+// A user's role on the platform, above every organization (D35).
+enum PlatformRole {
+  super_admin
+}
+
+// Where a sign-in was begun (D175): a browser, its token in a cookie, or Tillerly Desktop, its token
+// kept by the application's main process and sent as a bearer.
+enum SignInKind {
+  browser
+  desktop
+}
+
+// What a user may use of Tillerly (D185): `local`, Tillerly whole on their own machine, and
+// `online`, the hosted service of the phase 2.
+enum Entitlement {
+  local
+  online
+}
+
+// What gave a user an entitlement: the migration that brought the table (`online` to every user
+// there was), a registration and an invitation accepted (`online`), the first local sign-in (`local`),
+// and the development seed's developer (`online`).
+enum EntitlementGiver {
+  migration
+  registration
+  invitation
+  first_start
+  development_seed
+}
+
+// Whose a tenant is (D174): a person's own, or an organization's.
+enum TenantKind {
+  personal
+  organization
+}
+
+// A member's role in their organization: an admin sets its integrations and its teams (D2).
+enum OrganizationRole {
+  admin
+  member
+}
+
+// A member's role in a team: an admin configures its projects and actors and invites (D2, D15).
+enum TeamRole {
+  admin
+  member
+}
+
+// Whom a row belongs to (D174): a person's own, or an organization, whose row has the same id.
+// Every row of the work names its tenant; a personal tenant has no organization row, so no team and
+// no invitation (their foreign keys are the organization's).
+model Tenant {
+  id                   String                @id @default(cuid())
+  kind                 TenantKind
+  createdAt            DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  // Its organization, when it is one.
+  organization         Organization?
+  // The people working in it: its owner alone in a personal tenant.
+  members              Member[]
+  settings             TenantSettings?
+  projects             Project[]
+  connectors           Connector[]
+  credentials          Credential[]
+  policyRules          PolicyRule[]
+  commandSecrets       CommandSecret[]
+  customPrompts        CustomPrompt[]
+  promptDrafts         PromptDraft[]
+  promptVersions       PromptVersion[]
+  activePromptVersions ActivePromptVersion[]
+  promptBlocks         PromptBlock[]
+  runs                 Run[]
+  tickets              Ticket[]
+  humanActions         HumanAction[]
+  permissionRequests   PermissionRequest[]
+  plans                Plan[]
+  builderTickets       BuilderTicket[]
+  domainEvents         DomainEvent[]
+  actorConfigurations  ActorConfiguration[]
+  errorSignatureClaims ErrorSignatureClaim[]
+
+  // What a row's composite foreign key names, so that its CHECK sees the tenant's kind.
+  @@unique([id, kind])
+  @@map("tenants")
+}
+
+// A company using the service (D1): one to one with its tenant, of the same id. A hand-written
+// CHECK keeps tenant_kind 'organization' (organizations_of_an_organization_tenant).
+model Organization {
+  id          String       @id
+  tenantKind  TenantKind   @default(organization) @map("tenant_kind")
+  name        String
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  tenant      Tenant       @relation(fields: [id, tenantKind], references: [id, kind], onDelete: Cascade)
+  teams       Team[]
+  invitations Invitation[]
+
+  // Prisma asks a one-to-one relation for its fields unique together; the id alone already is.
+  @@unique([id, tenantKind])
+  @@map("organizations")
+}
+
+// What holds for everyone in a tenant (D119), written only by the organization-settings module:
+// one row per tenant — the migrations made those there, and a tenant is made with its row.
+model TenantSettings {
+  tenantId         String   @id @map("tenant_id")
+  // How many days after a run finishes its log is kept: 1 to 365 (a hand-written CHECK).
+  logRetentionDays Int      @default(30) @map("log_retention_days")
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  tenant           Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@map("tenant_settings")
+}
+
+// A person (D27): its email, its password (D115), and the subject an identity provider would give
+// (dev:<email> for the person of the development seed; null for anyone else until one is plugged
+// in).
+model User {
+  id            String         @id @default(cuid())
+  subject       String?        @unique
+  email         String         @unique
+  name          String
+  // super_admin: the platform's control panel (D35); null for everyone else.
+  platformRole  PlatformRole?  @map("platform_role")
+  // Node's scrypt of the person's password, with its salt and parameters (PasswordUtils, D115); null
+  // until they choose one. Never selected but to check a sign-in.
+  passwordHash  String?        @map("password_hash")
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  memberships   Member[]
+  invitations   Invitation[]
+  signIns       SignIn[]
+  passwordLink  PasswordLink?
+  passwordReset PasswordReset?
+  // Their Runner, and the ones they revoked (D54, D175: a person's, serving every tenant of theirs).
+  runners       Runner[]
+  // What is their machine's, whichever tenant asks (D179): their folder, their mutes, their harnesses.
+  settings      UserSettings?
+  harnesses     UserHarness[]
+  // What they may use of Tillerly (D185): local, online, or both.
+  entitlements  UserEntitlement[]
+
+  @@map("users")
+}
+
+// A person's way in from one browser or one Tillerly Desktop (D115, D175): the HMAC of its token with
+// TILLERLY_TOKEN_KEY, never the token. It ends after its kind's time unused, and at expires_at at most
+// (SIGN_IN_LIVES: a browser's 7 and 30 days, a desktop's 30 and 90, a super admin's 30 minutes and 8
+// hours). A desktop one names its machine (device_name); a browser's none — a hand-written CHECK,
+// sign_ins_device_name_of_desktop.
+model SignIn {
+  id         String     @id @default(cuid())
+  userId     String     @map("user_id")
+  tokenHash  String     @unique @map("token_hash")
+  kind       SignInKind @default(browser)
+  deviceName String?    @map("device_name")
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastUsedAt DateTime   @map("last_used_at") @db.Timestamptz(3)
+  expiresAt  DateTime   @map("expires_at") @db.Timestamptz(3)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sign_ins")
+}
+
+// A user's entitlement (D185): one row per user and entitlement, saying when it was given and what
+// gave it. One user at most holds `local` — the person of an installation —, by a hand-written
+// partial unique index, user_entitlements_one_local_person, which also makes the first local sign-ins
+// asked at once make one person.
+model UserEntitlement {
+  userId      String           @map("user_id")
+  entitlement Entitlement
+  givenAt     DateTime         @default(now()) @map("given_at") @db.Timestamptz(3)
+  givenBy     EntitlementGiver @map("given_by")
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, entitlement])
+  @@map("user_entitlements")
+}
+
+// A password link (D115): one use, 24 hours, for a person to choose their password —
+// a forgotten one, or a super admin's first. Only an open link has a row: issuing another replaces
+// it (one per person), and using it deletes it. By its token's HMAC, as a sign-in.
+model PasswordLink {
+  id        String   @id @default(cuid())
+  userId    String   @unique @map("user_id")
+  tokenHash String   @unique @map("token_hash")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_links")
+}
+
+// A registration waiting for its code (D174): a person's email, name and password's hash, and the
+// HMAC of a code of six digits sent to the email, valid 15 minutes, five tries. The user,
+// their own tenant and a sign-in are made when the code is right, and the row goes: no user is ever
+// unverified. One per email, a new one replacing it; an expired one deleted at each write.
+// Hand-written: tries 0 to 5 (registrations_tries_check), the email trimmed and in lower case
+// (registrations_email_normalized).
+model Registration {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String   @map("password_hash")
+  codeHash     String   @map("code_hash")
+  tries        Int      @default(0)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt    DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("registrations")
+}
+
+// A password forgotten: the HMAC of a code of six digits sent to the person's email, valid 15
+// minutes, five tries; one per person, a new one replacing it, used or expired it goes.
+// Hand-written: tries 0 to 5 (password_resets_tries_check).
+model PasswordReset {
+  id        String   @id @default(cuid())
+  userId    String   @unique @map("user_id")
+  codeHash  String   @map("code_hash")
+  tries     Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@map("password_resets")
+}
+
+// A user in an organization, with their role: what the code calls a member (D27). Hand-written
+// triggers keep an admin in every organization (organization_members_keep_an_admin_*, D38) and a
+// person in one (organization_members_one_organization_*), among the members still there.
+model Member {
+  id                   String                 @id @default(cuid())
+  tenantId             String                 @map("tenant_id")
+  // The kind of its tenant, for the CHECK of its role, held equal by the composite foreign key.
+  tenantKind           TenantKind             @map("tenant_kind")
+  userId               String                 @map("user_id")
+  // A role in an organization; none in a person's own tenant (members_role_in_an_organization).
+  role                 OrganizationRole?
+  createdAt            DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  // When an admin deactivated them (D74, 7.4c): they no longer sign in, their rows keep their name,
+  // and an invitation of their email makes them a member again. Null while they are one.
+  removedAt            DateTime?              @map("removed_at") @db.Timestamptz(3)
+  tenant               Tenant                 @relation(fields: [tenantId, tenantKind], references: [id, kind], onDelete: Cascade)
+  user                 User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  teams                TeamMember[]
+  triageSchedules      TriageSchedule[]
+  connectors           Connector[]
+  policyRules          PolicyRule[]
+  commandSecrets       CommandSecret[]
+  customPrompts        CustomPrompt[]
+  activePromptVersions ActivePromptVersion[]
+  promptBlocks         PromptBlock[]
+  credentials          Credential[]
+  runs                 Run[]
+  tickets              Ticket[]
+  humanActions         HumanAction[]
+  // What their sessions asked them for (D154).
+  permissionRequests   PermissionRequest[]
+  plans                Plan[]
+  builderTickets       BuilderTicket[]
+  // Their own harness, models and folder (D44, D45).
+  harnesses            HarnessConfiguration[]
+  models               ModelMember[]
+  settings             MemberSettings?
+  projects             Project[]
+
+  @@unique([tenantId, userId])
+  @@index([userId])
+  @@map("members")
+}
+
+// A person's Runner (D54, D71, D75, D175): made by the person's approval of a Runner asking to be
+// paired (RunnerPairing), then holding the hash of the token the Runner claimed. It is no tenant's row:
+// it runs the jobs of every tenant of its user, each job naming its tenant. A hand-written partial
+// unique index keeps one Runner not revoked per person (runners_one_paired_per_user).
+model Runner {
+  id              String         @id @default(cuid())
+  userId          String         @map("user_id")
+  // The machine's name, as the Runner sent it when it asked to be paired.
+  name            String
+  // Null from the member's approval until the Runner claims its token (D75).
+  tokenHash       String?        @unique @map("token_hash")
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  pairedAt        DateTime       @map("paired_at") @db.Timestamptz(3)
+  lastSeenAt      DateTime?      @map("last_seen_at") @db.Timestamptz(3)
+  revokedAt       DateTime?      @map("revoked_at") @db.Timestamptz(3)
+  // What its last hello said (D117, D137), refused or not: its package's version (null from a
+  // Runner older than 8f-1, or before its first hello), the version of the channel it speaks, and the
+  // capabilities it has (none from a Runner before D137, or before its first hello).
+  version         String?        @map("version")
+  protocolVersion Int?           @map("protocol_version")
+  capabilities    String[]       @default([]) @map("capabilities")
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pairing         RunnerPairing?
+
+  @@index([userId])
+  @@map("runners")
+}
+
+// A Runner asking to be paired (D75): the code it prints and the secret it asks with, kept hashed,
+// valid while it keeps asking; a member's approval links it to the Runner it made, whose token the
+// Runner then claims, and the row goes.
+model RunnerPairing {
+  id         String   @id @default(cuid())
+  codeHash   String   @unique @map("code_hash")
+  secretHash String   @unique @map("secret_hash")
+  name       String
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(3)
+  runnerId   String?  @unique @map("runner_id")
+  runner     Runner?  @relation(fields: [runnerId], references: [id], onDelete: Cascade)
+
+  @@map("runner_pairings")
+}
+
+model Team {
+  id             String       @id @default(cuid())
+  organizationId String       @map("organization_id")
+  name           String
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  members        TeamMember[]
+  invitations    Invitation[]
+
+  @@unique([organizationId, name])
+  @@map("teams")
+}
+
+// A member in a team, with their role, from when they joined to when they left (D151): taking a member
+// out of a team closes their row, putting them back opens another, so that a team's history is kept.
+// Hand-written: a trigger refuses a member of another organization than the team's
+// (team_members_same_organization); a partial unique index keeps one open row per team and member
+// (team_members_one_open_per_member).
+model TeamMember {
+  id       String    @id @default(cuid())
+  teamId   String    @map("team_id")
+  memberId String    @map("member_id")
+  role     TeamRole
+  joinedAt DateTime  @default(now()) @map("joined_at") @db.Timestamptz(3)
+  // Null while the member is in the team.
+  leftAt   DateTime? @map("left_at") @db.Timestamptz(3)
+  team     Team      @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  member   Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([teamId])
+  @@index([memberId])
+  @@map("team_members")
+}
+
+// An invitation of an email into an organization, with a role in it, and optionally into one of its
+// teams with a role there (D37). Only the hash of its token is kept. Hand-written: a team role
+// exactly with a team (invitations_team_role_with_team), a team of the invitation's organization
+// (invitations_team_of_organization_*), and one open invitation per organization and email
+// (invitations_one_open_per_email).
+model Invitation {
+  id               String           @id @default(cuid())
+  organizationId   String           @map("organization_id")
+  organizationRole OrganizationRole @map("organization_role")
+  teamId           String?          @map("team_id")
+  teamRole         TeamRole?        @map("team_role")
+  email            String
+  tokenHash        String           @unique @map("token_hash")
+  // The token itself, sealed with the service's key, so that its link can always be copied (D43).
+  // The default is a leftover of SQLite, which added a NOT NULL column with one, kept by the baseline:
+  // every invitation is written with its token.
+  tokenEncrypted   String           @default("") @map("token_encrypted")
+  // The user who invited; null for an invitation the platform made (D114): a super admin with the
+  // platform's token is no user.
+  invitedById      String?          @map("invited_by")
+  expiresAt        DateTime         @map("expires_at") @db.Timestamptz(3)
+  acceptedAt       DateTime?        @map("accepted_at") @db.Timestamptz(3)
+  revokedAt        DateTime?        @map("revoked_at") @db.Timestamptz(3)
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  organization     Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  team             Team?            @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  invitedBy        User?            @relation(fields: [invitedById], references: [id], onDelete: Cascade)
+
+  @@index([teamId])
+  @@index([invitedById])
+  @@map("invitations")
+}
+
+// A member's automatic triage of a project (D39): on every interval_hours, or off keeping its
+// interval. One triage at a time per project, whoever's schedule fired (runs_one_active_per_slot_key).
+model TriageSchedule {
+  id             String    @id @default(cuid())
+  projectId      String    @map("project_id")
+  memberId       String    @map("member_id")
+  enabled        Boolean   @default(false)
+  intervalHours  Int       @map("interval_hours")
+  // How far back a triage reads the errors, at most (D60): TRIAGE_WINDOW_HOURS. The default is
+  // for the rows the migration found; a write states DEFAULT_TRIAGE_WINDOW_HOURS itself.
+  maxWindowHours Int       @default(24) @map("max_window_hours")
+  nextRunAt      DateTime? @map("next_run_at") @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  project        Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  member         Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, memberId])
+  @@index([memberId])
+  @@index([enabled, nextRunAt])
+  @@map("triage_schedules")
+}
+
+// A member's own settings (D45): the folder their repositories are in, on the machine their Runner
+// runs on (D9). A member with no row has none set.
+// A person's settings of their machine (D179): their repositories folder (D45, the Projects page) and the
+// kinds of notification their Runner apps do not show (D161) — the same in every tenant of theirs, since
+// one Runner serves them all. Outlives a pairing made again. Hand-written: only the kinds a person mutes
+// (user_settings_muted_notifications_check, as members_settings' was).
+model UserSettings {
+  userId             String   @id @map("user_id")
+  reposRoot          String?  @map("repos_root")
+  mutedNotifications String[] @default(["session_failed"]) @map("muted_notifications")
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_settings")
+}
+
+// A member's choices in their tenant (D45, D58, D179): where their projects come from and how many
+// tickets their resolvers work at once. What is the machine's — the folder, the mutes — is the person's,
+// user_settings.
+model MemberSettings {
+  memberId           String   @id @map("member_id")
+  // Where all of the member's projects come from: 'folder' (the scan of reposRoot) or 'code_host'
+  // (the import), never a mix (a hand-written CHECK).
+  projectsSource     String   @default("folder") @map("projects_source")
+  // How many tickets their resolvers work at once (D58): null is as many as the organization allows,
+  // its number of resolvers being each member's maximum (D72). At least 1 (a hand-written CHECK).
+  resolverSlots      Int?     @map("resolver_slots")
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  member             Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@map("members_settings")
+}
+
+model Harness {
+  id             String                 @id @default(cuid())
+  key            String                 @unique
+  name           String
+  description    String
+  available      Boolean                @default(true)
+  createdAt      DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  // Each member's configuration of it, and which harness they selected (D44).
+  configurations HarnessConfiguration[]
+  // Each person's machine part of it: its CLI and what their Runner last reported (D179).
+  machines       UserHarness[]
+  models         Model[]
+  // Each member's key of the harness, when its auth mode is api_key (D30).
+  credentials    Credential[]
+
+  @@map("harnesses")
+}
+
+// A member's configuration of a harness in their tenant (D44, D179): the one they selected, its login (the
+// account, or their API key) and their default model. A member with none has the defaults: not selected
+// unless it is the catalogue's default harness, the account login, the catalogue's default model. One
+// selected per member: harnesses_configurations_one_selected_per_member (hand-written, partial). What is
+// the machine's — the CLI, the check — is the person's, user_harnesses.
+model HarnessConfiguration {
+  id             String          @id @default(cuid())
+  harnessId      String          @map("harness_id")
+  memberId       String          @map("member_id")
+  selected       Boolean         @default(false)
+  authMode       HarnessAuthMode @default(account) @map("auth_mode")
+  defaultModelId String?         @map("default_model_id")
+  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  harness        Harness         @relation(fields: [harnessId], references: [id], onDelete: Cascade)
+  defaultModel   Model?          @relation(fields: [defaultModelId], references: [id], onDelete: SetNull)
+  member         Member          @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([harnessId, memberId])
+  @@index([memberId])
+  @@map("harnesses_configurations")
+}
+
+// A person's harness on their machine (D179): the path of its CLI they set, and what their Runner last
+// reported of it — where it found the CLI, its version, the outcome of its check (status), when and on
+// which machine — the same in every tenant of theirs, since one Runner checks it once. A person with
+// none: the CLI detected, not checked yet. Outlives a pairing made again, whose Runner writes over it.
+model UserHarness {
+  id                 String                @id @default(cuid())
+  harnessId          String                @map("harness_id")
+  userId             String                @map("user_id")
+  binaryPath         String?               @map("binary_path")
+  resolvedBinaryPath String?               @map("resolved_binary_path")
+  version            String?
+  status             HealthStatus          @default(unknown)
+  statusMessage      String?               @map("status_message")
+  checkedAt          DateTime?             @map("checked_at") @db.Timestamptz(3)
+  // The machine of the Runner whose report this is (its name); the MCP servers the harness authorizes
+  // itself as it reported them are harness_report_servers (D111).
+  checkedOn          String?               @map("checked_on")
+  // What the person asked their Runner (Check, a change of the CLI or the login), and which ask the
+  // last report recorded answered, both by the API's clock: the page waits while the first is later.
+  // When the last report was recorded, by the API's clock: a report after an ask the Runner never
+  // heard ends the wait too.
+  askedAt            DateTime?             @map("asked_at") @db.Timestamptz(3)
+  answeredAskAt      DateTime?             @map("answered_ask_at") @db.Timestamptz(3)
+  reportedAt         DateTime?             @map("reported_at") @db.Timestamptz(3)
+  updatedAt          DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+  harness            Harness               @relation(fields: [harnessId], references: [id], onDelete: Cascade)
+  user               User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  servers            HarnessReportServer[]
+
+  @@unique([harnessId, userId])
+  @@index([userId])
+  @@map("user_harnesses")
+}
+
+// An MCP server the person's harness authorizes itself, as their Runner's last report named it (step
+// 7.3b, D179): its status one of the protocol's (harnessServerStatusSchema), in the order reported.
+model HarnessReportServer {
+  userHarnessId String      @map("user_harness_id")
+  position      Int
+  name          String
+  status        String
+  userHarness   UserHarness @relation(fields: [userHarnessId], references: [id], onDelete: Cascade)
+
+  @@id([userHarnessId, position])
+  @@map("harness_report_servers")
+}
+
+model Model {
+  id              String                 @id @default(cuid())
+  harnessId       String                 @map("harness_id")
+  key             String
+  name            String
+  createdAt       DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  harness         Harness                @relation(fields: [harnessId], references: [id], onDelete: Cascade)
+  harnessDefaults HarnessConfiguration[]
+  // Each member's choice of it (D44); a member with none has it enabled.
+  members         ModelMember[]
+
+  @@unique([harnessId, key])
+  @@map("models")
+}
+
+// A member's choice of a model of the catalogue: enabled or not (D44). A model a member has no row
+// for is enabled, so a model the catalogue adds is offered to everyone until they turn it off.
+model ModelMember {
+  modelId   String   @map("model_id")
+  memberId  String   @map("member_id")
+  enabled   Boolean
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  model     Model    @relation(fields: [modelId], references: [id], onDelete: Cascade)
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@id([modelId, memberId])
+  @@index([memberId])
+  @@map("models_members")
+}
+
+// A connector of a member (D30), with its credential.
+model Connector {
+  id                String             @id @default(cuid())
+  tenantId          String             @map("tenant_id")
+  memberId          String             @map("member_id")
+  key               String
+  name              String
+  description       String
+  kind              ConnectorKind
+  authMode          ConnectorAuthMode  @map("auth_mode")
+  authScheme        AuthScheme         @map("auth_scheme")
+  url               String?
+  // The name the harness gives the server when the harness authorizes it, e.g. claude_ai_Datadog.
+  harnessServerName String?            @map("harness_server_name")
+  // A site of a ticket tracker (jira): the projects whose tracker URL is its URL are read with its
+  // credential. null: not a tracker.
+  tracker           String?
+  builtIn           Boolean            @default(false) @map("built_in")
+  status            HealthStatus       @default(unknown)
+  statusMessage     String?            @map("status_message")
+  checkedAt         DateTime?          @map("checked_at") @db.Timestamptz(3)
+  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+  tenant            Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  member            Member             @relation(fields: [memberId], references: [id], onDelete: NoAction)
+  credential        Credential?
+  policyRules       PolicyRule[]
+  projects          ProjectConnector[]
+
+  // A member's connectors have a key each: every member has their own built-in ones (D30).
+  @@unique([memberId, key])
+  // What a credential's composite foreign key names (D32).
+  @@unique([id, memberId])
+  @@index([tenantId])
+  @@map("connectors")
+}
+
+// A secret of a connector or of a harness, encrypted with the key in the data directory: a member's
+// (D30), as its connector is.
+model Credential {
+  id            String       @id @default(cuid())
+  tenantId      String       @map("tenant_id")
+  memberId      String       @map("member_id")
+  connectorId   String?      @unique @map("connector_id")
+  harnessId     String?      @map("harness_id")
+  label         String
+  username      String?
+  secret        String
+  hint          String
+  expiresAt     DateTime?    @map("expires_at") @db.Timestamptz(3)
+  status        HealthStatus @default(unknown)
+  statusMessage String?      @map("status_message")
+  validatedAt   DateTime?    @map("validated_at") @db.Timestamptz(3)
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  // A connector's credential is its connector's member's (D32): the foreign key names both.
+  connector     Connector?   @relation(fields: [connectorId, memberId], references: [id, memberId], onDelete: Cascade)
+  harness       Harness?     @relation(fields: [harnessId], references: [id], onDelete: Cascade)
+  tenant        Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  member        Member       @relation(fields: [memberId], references: [id], onDelete: NoAction)
+
+  // A member's key of a harness: one each (D30). A connector's is one per connector, its member's. A
+  // credential is a connector's or a harness's, exactly one (credentials_of_one_owner, hand-written).
+  @@unique([connectorId, memberId])
+  @@unique([harnessId, memberId])
+  @@index([tenantId])
+  @@index([memberId])
+  @@map("credentials")
+}
+
+// What a rule of a member's Policy lets their sessions do beyond the code's permissions (D153).
+enum PolicyRuleKind {
+  command
+  tool
+  destination
+}
+
+// A rule of a member's Policy (D153): a command their agents run outside the sandbox, a tool of one of
+// their connectors, or a destination their proxy lets through, for the agents it names, in every
+// project of theirs. One rule by member, kind and target, a tool's by its connector
+// (policy_rules_member_target_key, policy_rules_member_tool_key, partial, hand-written); a tool's rule
+// names its connector and no other does (policy_rules_tool_has_connector), and at least one agent
+// (policy_rules_some_agents), both hand-written.
+model PolicyRule {
+  id          String         @id @default(cuid())
+  tenantId    String         @map("tenant_id")
+  memberId    String         @map("member_id")
+  kind        PolicyRuleKind
+  // A command's words; a tool's name, `*` for every tool of a custom MCP server; `host:port`.
+  target      String
+  connectorId String?        @map("connector_id")
+  agents      ActorType[]
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  tenant      Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  member      Member         @relation(fields: [memberId], references: [id], onDelete: NoAction)
+  // A tool's connector is the rule's member's: the foreign key names both, and the rule goes with it.
+  connector   Connector?     @relation(fields: [connectorId, memberId], references: [id, memberId], onDelete: Cascade)
+
+  @@index([memberId])
+  @@index([tenantId])
+  @@map("policy_rules")
+}
+
+// A command secret of a member's Policy (D153): a variable of their sessions' environment their Runner
+// fills, before a session starts, with the output of a command run outside the sandbox. Only the
+// command is kept, never its value. One by member and variable; at least one agent
+// (command_secrets_some_agents, hand-written).
+model CommandSecret {
+  id        String      @id @default(cuid())
+  tenantId  String      @map("tenant_id")
+  memberId  String      @map("member_id")
+  variable  String
+  command   String
+  agents    ActorType[]
+  createdAt DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  tenant    Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  member    Member      @relation(fields: [memberId], references: [id], onDelete: NoAction)
+
+  @@unique([memberId, variable])
+  @@index([tenantId])
+  @@map("command_secrets")
+}
+
+// A member's named Custom prompt of an actor, all four: the instructions part of its sessions' prompt
+// once one of its versions is active (active_prompt_versions). Several by member and actor. Never
+// deleted: archived (archived_at), it leaves the library and its versions stay readable by the runs
+// that used them. Archived while it holds the active version: refused (custom_prompts_archived_not_active,
+// a hand-written trigger).
+model CustomPrompt {
+  id               String          @id @default(cuid())
+  tenantId         String          @map("tenant_id")
+  memberId         String          @map("member_id")
+  actorType        ActorType       @map("actor_type")
+  name             String
+  // The Default instructions' revision it was made from; null from scratch or from another prompt.
+  originRevision   String?         @map("origin_revision")
+  // Made by the migration from a first-version Custom prompt: the page asks for a review.
+  fromFirstVersion Boolean         @default(false) @map("from_first_version")
+  archivedAt       DateTime?       @map("archived_at") @db.Timestamptz(3)
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  tenant           Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  member           Member          @relation(fields: [memberId], references: [id], onDelete: NoAction)
+  origin           PromptRevision? @relation(fields: [originRevision], references: [hash], onDelete: NoAction)
+  draft            PromptDraft?
+  versions         PromptVersion[]
+
+  // What its draft's and its versions' composite foreign keys reference: their member, and their
+  // actor, are their prompt's.
+  @@unique([id, memberId])
+  @@unique([id, memberId, actorType])
+  @@index([memberId, actorType])
+  @@index([tenantId])
+  @@map("custom_prompts")
+}
+
+// The one draft of a Custom prompt: autosaved by the dashboard, never run. At most 100,000 characters
+// (prompt_drafts_text_length, hand-written).
+model PromptDraft {
+  promptId  String       @id @map("prompt_id")
+  tenantId  String       @map("tenant_id")
+  memberId  String       @map("member_id")
+  text      String
+  updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  tenant    Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  prompt    CustomPrompt @relation(fields: [promptId, memberId], references: [id, memberId], onDelete: Cascade)
+
+  @@unique([promptId, memberId])
+  @@index([tenantId])
+  @@map("prompt_drafts")
+}
+
+// A version of a Custom prompt: numbered 1, 2, 3… per prompt, never updated nor deleted
+// (prompt_versions_immutable, a hand-written trigger, lets a row go only with its organization). At
+// most 100,000 characters (prompt_versions_text_length, hand-written). Its member and its actor are
+// copied from its prompt — the composite foreign key holds them equal — so that the active row's key
+// can hold both.
+model PromptVersion {
+  id            String                   @id @default(cuid())
+  tenantId      String                   @map("tenant_id")
+  promptId      String                   @map("prompt_id")
+  memberId      String                   @map("member_id")
+  actorType     ActorType                @map("actor_type")
+  number        Int
+  text          String
+  description   String?
+  createdAt     DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  tenant        Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  prompt        CustomPrompt             @relation(fields: [promptId, memberId, actorType], references: [id, memberId, actorType], onDelete: NoAction)
+  activations   ActivePromptVersion[]
+  // The runs that ran it, and the planner's conversations that started with it.
+  runs          Run[]
+  conversations PlanConversationPrompt[]
+
+  @@unique([promptId, number])
+  @@unique([id, memberId, actorType])
+  @@index([tenantId])
+  @@map("prompt_versions")
+}
+
+// The version a member's sessions of an actor run: at most one per member and actor, changed in one
+// write. None: the Default prompt. Never an archived prompt's (active_prompt_versions_not_archived, a
+// hand-written trigger).
+model ActivePromptVersion {
+  tenantId    String        @map("tenant_id")
+  memberId    String        @map("member_id")
+  actorType   ActorType     @map("actor_type")
+  versionId   String        @map("version_id")
+  activatedAt DateTime      @default(now()) @map("activated_at") @db.Timestamptz(3)
+  tenant      Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  member      Member        @relation(fields: [memberId], references: [id], onDelete: NoAction)
+  // A version of another actor, or of another member, cannot be active here: the key names both.
+  version     PromptVersion @relation(fields: [versionId, memberId, actorType], references: [id, memberId, actorType], onDelete: NoAction)
+
+  @@id([memberId, actorType])
+  @@index([tenantId])
+  @@index([versionId])
+  @@map("active_prompt_versions")
+}
+
+// The two parts of a Default prompt (apps/api/prompts/<actor>/): the Core instructions, Tillerly's,
+// always sent, and the Default instructions, what a member's Custom prompt replaces.
+enum PromptPart {
+  core
+  instructions
+}
+
+// Every text a Default prompt's part has had, by its hash: what a run's recorded revision reads back,
+// and what a Custom prompt made from the default compares with. Written when the API starts, never
+// changed nor deleted. Not tenant data: the code's text, the same for every organization. Hand-written
+// in the migration: prompt_revisions_hash_of_text, the hash is the sha256 of the text.
+model PromptRevision {
+  hash          String         @id
+  actorType     ActorType      @map("actor_type")
+  part          PromptPart
+  text          String
+  firstSeenAt   DateTime       @default(now()) @map("first_seen_at") @db.Timestamptz(3)
+  customPrompts CustomPrompt[]
+
+  @@map("prompt_revisions")
+}
+
+// A built-in block of the Prompt Studio's library: the platform's, the same for every
+// organization, managed by a super admin (D116) through /api/platform/prompt-blocks. Copied into a
+// prompt when inserted, never linked. Its id is chosen at creation, lowercase and hyphen-separated, and
+// never changes. The first set is written by the migration prompt_blocks; nothing at start reads or
+// writes these rows. Not tenant data. Hand-written: builtin_prompt_blocks_id_format,
+// builtin_prompt_blocks_some_actors, builtin_prompt_blocks_text_length.
+model BuiltinPromptBlock {
+  id          String      @id
+  name        String      @unique
+  description String
+  actors      ActorType[]
+  text        String
+  // Its order in the library.
+  position    Int
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("builtin_prompt_blocks")
+}
+
+// A member's own block of the Prompt Studio's library: theirs alone; copied into a prompt when
+// inserted, never linked. One name by member. Hand-written: prompt_blocks_some_actors,
+// prompt_blocks_text_length.
+model PromptBlock {
+  id          String      @id @default(cuid())
+  tenantId    String      @map("tenant_id")
+  memberId    String      @map("member_id")
+  name        String
+  description String?
+  actors      ActorType[]
+  text        String
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  tenant      Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  member      Member      @relation(fields: [memberId], references: [id], onDelete: NoAction)
+
+  @@unique([memberId, name])
+  @@index([tenantId])
+  @@map("prompt_blocks")
+}
+
+// What a session asks its member for, beyond their Policy (D154): the protocol's permissionKindSchema.
+enum PermissionKind {
+  command
+  tool
+  destination
+}
+
+// Where a Permission request is: waiting for its member, answered — allowed or denied —, or
+// closed with its run, unanswered.
+enum PermissionRequestStatus {
+  pending
+  allowed
+  denied
+  closed
+}
+
+// The member's answer: the protocol's permissionAnswerSchema.
+enum PermissionAnswer {
+  once
+  session
+  always
+  deny
+}
+
+// A Permission request of a running session (D154): a command outside the sandbox, a tool, a
+// destination its Policy does not allow, asked by its member's Runner and answered on the dashboard.
+// Its id is the Runner's: a post sent twice is stored once. One pending by run, kind and target
+// (permission_requests_one_pending, partial); its status and its answer go together
+// (permission_requests_answer_check), both hand-written.
+model PermissionRequest {
+  id         String                  @id
+  tenantId   String                  @map("tenant_id")
+  // The member whose run asks: the run's.
+  memberId   String                  @map("member_id")
+  runId      String                  @map("run_id")
+  kind       PermissionKind
+  // The command, the harness's name of the tool, the destination as host:port.
+  target     String
+  // A tool's arguments, as the harness gave them, cut.
+  detail     String?
+  status     PermissionRequestStatus @default(pending)
+  answer     PermissionAnswer?
+  askedAt    DateTime                @default(now()) @map("asked_at") @db.Timestamptz(3)
+  answeredAt DateTime?               @map("answered_at") @db.Timestamptz(3)
+  tenant     Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  member     Member                  @relation(fields: [memberId], references: [id], onDelete: NoAction)
+  run        Run                     @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  // The member's pending ones, oldest first: what the dashboard polls.
+  @@index([memberId, status, askedAt])
+  @@index([runId])
+  @@index([tenantId])
+  @@map("permission_requests")
+}
+
+model Actor {
+  id                    String                 @id @default(cuid())
+  type                  ActorType              @unique
+  name                  String
+  description           String
+  // Each organization's configuration of it (D45); an organization with none has the code's.
+  configurations        ActorConfiguration[]
+  projectConfigurations ProjectConfiguration[]
+  runs                  Run[]
+
+  @@map("actors")
+}
+
+// What an organization still sets of an actor (D45): how many instances run, for the resolvers
+// the tickets worked at once, changed by an organization admin. Its prompt, permissions and timeout
+// are the code's; its harness and model the run owner's (D44). An organization with no row runs the
+// actor's own number (ACTOR_PROFILES).
+model ActorConfiguration {
+  id        String   @id @default(cuid())
+  actorId   String   @map("actor_id")
+  tenantId  String   @map("tenant_id")
+  instances Int      @default(1)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  actor     Actor    @relation(fields: [actorId], references: [id], onDelete: Cascade)
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([actorId, tenantId])
+  @@index([tenantId])
+  @@map("actors_configurations")
+}
+
+// A repository of the organization (D25). Its team (D26) is null while it is not assigned: imported,
+// and no agent runs on it.
+model Project {
+  id               String                 @id @default(cuid())
+  tenantId         String                 @map("tenant_id")
+  // The member whose project it is (D47, D48): only they read, change and work on it.
+  memberId         String                 @map("member_id")
+  name             String
+  // Its clone in the member's folder, for a member whose projects come from their folder; null for
+  // one whose projects come from their code host.
+  path             String?
+  remoteUrl        String?                @map("remote_url")
+  // The code host its repository is on, by its connector's key — the adapter that recognized its
+  // remote at the scan, or the one the import read —, with its repository's slug there: both
+  // set or both null (a hand-written CHECK).
+  codeHost         String?                @map("code_host")
+  codeHostRepo     String?                @map("code_host_repo")
+  // The default branch of its git remote, read by the scan or named by the code host at the import;
+  // null until either read it.
+  baseBranch       String?                @map("base_branch")
+  // The branch its member chose its work starts from (D120): it wins over baseBranch, which a scan and
+  // an import go on refreshing; null to follow baseBranch.
+  chosenBaseBranch String?                @map("chosen_base_branch")
+  enabled          Boolean                @default(false)
+  present          Boolean                @default(true)
+  createdAt        DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  tenant           Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  member           Member                 @relation(fields: [memberId], references: [id], onDelete: NoAction)
+  connectors       ProjectConnector[]
+  configurations   ProjectConfiguration[]
+  runs             Run[]
+  tickets          Ticket[]
+  humanActions     HumanAction[]
+  plans            PlanProject[]
+  documentedPlans  Plan[]                 @relation("PlanDocumentation")
+  planTickets      PlanTicket[]
+  builderTickets   BuilderTicket[]
+  triageSchedules  TriageSchedule[]
+
+  // One project per path and per code host repository of a member (D48); two members may each have
+  // their own of one repository, and one owner/repo on two code hosts is two repositories.
+  @@unique([memberId, path])
+  @@unique([memberId, codeHost, codeHostRepo])
+  @@index([tenantId])
+  @@map("projects")
+}
+
+// The connector a project uses in one role: one per project and role. A connector a project uses
+// cannot be deleted. The tickets of a project are those of the tracker's project key, narrowed to
+// the label when there is one (hand-written CHECKs: a project key for Tickets only, and a label too).
+model ProjectConnector {
+  id             String        @id @default(cuid())
+  projectId      String        @map("project_id")
+  role           ConnectorRole
+  connectorId    String        @map("connector_id")
+  projectKey     String?       @map("project_key")
+  label          String?
+  // Documentation only (a hand-written CHECK): the URL of the index of the ADRs, whose child pages
+  // they are, and of the domain model page; each optional.
+  adrLocation    String?       @map("adr_location")
+  domainLocation String?       @map("domain_location")
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  project        Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  connector      Connector     @relation(fields: [connectorId], references: [id], onDelete: Restrict)
+
+  @@unique([projectId, role])
+  @@index([connectorId])
+  @@map("project_connectors")
+}
+
+model ProjectConfiguration {
+  id             String   @id @default(cuid())
+  projectId      String   @map("project_id")
+  actorId        String   @map("actor_id")
+  // Resolvers only: new comments on the open pull requests start a review session, and a comment on
+  // its tracker follows up a ticket that needs a human or whose pull request is open (D82).
+  followComments Boolean  @default(true) @map("follow_reviews")
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  project        Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  actor          Actor    @relation(fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, actorId])
+  @@map("projects_configurations")
+}
+
+// One session of an actor: the triage or resolver <slot> on one project, or a planner or publisher
+// session of a plan. A resolver session with a plan ticket implements that ticket;
+// one with a follow-up ticket goes back to a ticket it holds: it answers the new comments on its pull
+// request, or resumes it when it waited for a human.
+model Run {
+  id                          String                @id @default(cuid())
+  tenantId                    String                @map("tenant_id")
+  // The member whose Runner runs it (D39).
+  memberId                    String                @map("member_id")
+  actorId                     String                @map("actor_id")
+  slot                        Int
+  projectId                   String?               @map("project_id")
+  planId                      String?               @map("plan_id")
+  planTicketId                String?               @map("plan_ticket_id")
+  followUpTicketId            String?               @map("review_ticket_id")
+  sessionId                   String?               @map("session_id")
+  trigger                     RunTrigger
+  status                      RunStatus             @default(queued)
+  blockedReason               String?               @map("blocked_reason")
+  // Why it waits, by its code (runBlockedCodeSchema): set with blockedReason and cleared with it.
+  // The waiting sessions' alert reads a wait for the Runner again live by it.
+  blockedCode                 String?               @map("blocked_code")
+  harnessKey                  String?               @map("harness_key")
+  model                       String?
+  queuedAt                    DateTime              @default(now()) @map("queued_at") @db.Timestamptz(3)
+  startedAt                   DateTime?             @map("started_at") @db.Timestamptz(3)
+  finishedAt                  DateTime?             @map("finished_at") @db.Timestamptz(3)
+  durationMs                  Int?                  @map("duration_ms")
+  numTurns                    Int?                  @map("num_turns")
+  costUsd                     Float?                @map("cost_usd")
+  summary                     String?
+  error                       String?
+  // When it was deleted from the Triage page: its log is gone, the row stays for its cost.
+  removedAt                   DateTime?             @map("removed_at") @db.Timestamptz(3)
+  // When its log was deleted (D119): by its organization's log retention, or by its removal from the
+  // Triage page. The row stays, with its status, cost and final report.
+  logRemovedAt                DateTime?             @map("log_removed_at") @db.Timestamptz(3)
+  // The HMAC of its run token (D94), written when it starts: after a restart of the API, the token its
+  // Runner's hello reports is checked against it, never taken on its word.
+  runTokenHash                String?               @map("run_token_hash")
+  // The version of its harness the member's Runner last reported when it started (D133).
+  harnessVersion              String?               @map("harness_version")
+  // Whether it ran its owner's first-version Custom prompt: no longer written, kept so that the
+  // runs of the first version still say so.
+  customPrompt                Boolean               @default(false) @map("custom_prompt")
+  // The Custom prompt version it ran (null: the Default instructions), and the revisions
+  // (prompt_revisions.hash) of the parts of the code it ran — the Default instructions' null when a
+  // version ran. A resumed planner turn records what its conversation started with
+  // (plan_conversation_prompts). Written when it starts.
+  promptVersionId             String?               @map("prompt_version_id")
+  corePromptRevision          String?               @map("core_prompt_revision")
+  defaultInstructionsRevision String?               @map("default_instructions_revision")
+  // The sandbox its commands ran in, and how many destinations past the 500 it keeps were counted
+  // (D133): null for a run whose Runner sent no report of its sandbox.
+  sandboxMode                 SandboxMode?          @map("sandbox_mode")
+  // Why it failed, as a kind (D159): null when it did not fail before its agent decided.
+  failureKind                 RunFailureKind?       @map("failure_kind")
+  otherDestinations           Int?                  @map("other_destinations")
+  actor                       Actor                 @relation(fields: [actorId], references: [id], onDelete: Cascade)
+  project                     Project?              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  // A plan deleted leaves its sessions, their cost with them (D151).
+  plan                        Plan?                 @relation(fields: [planId], references: [id], onDelete: SetNull)
+  planTicket                  PlanTicket?           @relation(fields: [planTicketId], references: [id], onDelete: SetNull)
+  followUpTicket              Ticket?               @relation(fields: [followUpTicketId], references: [id], onDelete: SetNull)
+  tenant                      Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  member                      Member                @relation(fields: [memberId], references: [id], onDelete: NoAction)
+  // Restrict in effect: a version is never deleted (prompt_versions_immutable) but with its
+  // organization, whose runs go in the same statement — NO ACTION checks at its end, RESTRICT at once.
+  promptVersion               PromptVersion?        @relation(fields: [promptVersionId], references: [id], onDelete: NoAction)
+  planMessages                PlanMessage[]
+  planQuestions               PlanQuestion[]
+  logs                        RunLog[]
+  tickets                     RunTicket[]
+  humanActions                HumanAction[]
+  errorSignatureClaims        ErrorSignatureClaim[]
+  permissionDenials           RunPermissionDenial[]
+  permissionRequests          PermissionRequest[]
+  hosts                       RunHost[]
+
+  @@index([actorId, slot, queuedAt])
+  @@index([projectId, queuedAt])
+  @@index([planId, queuedAt])
+  @@index([status])
+  // The lists of sessions and of triages, in their order (D122): a page is read by this
+  // index and stops at its last row, its relations joined for that page only. It serves every read by
+  // the organization alone too.
+  @@index([tenantId, queuedAt(sort: Desc), id(sort: Desc)])
+  // The runs whose log the log retention may delete (run-log-retention).
+  @@index([tenantId, finishedAt])
+  @@index([memberId])
+  // The sessions of a plan's tickets (the list of plans' costs, a plan's tickets) and of a followed
+  // ticket (Work): read on every poll (D122).
+  @@index([planTicketId])
+  @@index([followUpTicketId])
+  // What the foreign key of a version checks when its organization goes.
+  @@index([promptVersionId])
+  @@map("runs")
+}
+
+// The name of a tool the harness denied a run, in the order its result named them.
+model RunPermissionDenial {
+  runId    String @map("run_id")
+  position Int
+  tool     String
+  run      Run    @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@id([runId, position])
+  @@map("run_permission_denials")
+}
+
+// A destination of a confined session (D133): a host and a port its commands asked the Runner's proxy
+// for, how many times, when first and last, and whether it was refused — never what was sent. At most
+// 500 a run (the others counted on the run), kept past the log's retention, gone with the run.
+model RunHost {
+  runId       String              @map("run_id")
+  host        String
+  port        Int
+  connections Int
+  firstAt     DateTime            @map("first_at") @db.Timestamptz(3)
+  lastAt      DateTime            @map("last_at") @db.Timestamptz(3)
+  refused     DestinationRefusal?
+  run         Run                 @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@id([runId, host, port])
+  @@map("runs_hosts")
+}
+
+// A triage's claim of an error's signature, made before it files the error's bug (D18, D107): one per
+// organization and repository, whichever member's project the triage ran on, so that two members'
+// triages of one repository never file the same bug. No foreign key to the project: the claim outlives
+// it. Its run is the triage that holds it (null once that run is gone); its ticket key, the bug that
+// triage reported. A claim with no bug whose run is no longer queued or running is taken again; one
+// whose bug is the one a new claim supersedes is replaced (PrismaErrorSignatureRepository.claim).
+model ErrorSignatureClaim {
+  id           String   @id @default(cuid())
+  tenantId     String   @map("tenant_id")
+  // The code host of the repository whose error it is, by its connector's key.
+  codeHost     String   @map("code_host")
+  codeHostRepo String   @map("code_host_repo")
+  // issue:<id> or frame:<type>|<file>|<function> (SignatureKeyUtils).
+  signature    String
+  runId        String?  @map("run_id")
+  ticketKey    String?  @map("ticket_key")
+  claimedAt    DateTime @default(now()) @map("claimed_at") @db.Timestamptz(3)
+  tenant       Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  run          Run?     @relation(fields: [runId], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, codeHost, codeHostRepo, signature], map: "error_signature_claims_repository_signature_key")
+  @@index([runId])
+  @@map("error_signature_claims")
+}
+
+model RunLog {
+  id      Int      @id @default(autoincrement())
+  runId   String   @map("run_id")
+  seq     Int
+  at      DateTime @default(now()) @db.Timestamptz(3)
+  kind    LogKind
+  // true for the lines of a subagent.
+  nested  Boolean  @default(false)
+  message String
+  detail  String?
+  run     Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@unique([runId, seq])
+  @@map("run_logs")
+}
+
+// A Jira ticket a resolver works on: the rows of the old STATE.md "Tickets" table.
+model Ticket {
+  id                  String       @id @default(cuid())
+  tenantId            String       @map("tenant_id")
+  // The member whose session claimed it: its work is theirs (D19).
+  ownerId             String       @map("owner_id")
+  projectId           String       @map("project_id")
+  key                 String
+  slot                Int
+  branch              String?
+  pullRequestId       Int?         @map("pull_request_id")
+  // The full hash of the commit at the head of its pull request, kept by the pull request sync.
+  headCommit          String?      @map("head_commit")
+  status              TicketStatus
+  lastCommentSeen     String?      @map("last_comment_seen")
+  // The cursor of the newest pull request comment a review session was started for, as its code
+  // host's adapter writes it; a bare id for one written before.
+  reviewCommentCursor String?      @map("review_comment_cursor")
+  // When it was last set needs_human, by the write that set it; null in any other status. A
+  // comment on its ticket written after it is an answer.
+  waitingSince        DateTime?    @map("waiting_since") @db.Timestamptz(3)
+  // Its summary on the tracker, as the session that claimed it knew it: the title of the planned
+  // ticket it was started for. Null for a ticket claimed before, tracked from a pull request, or
+  // claimed by a session started for another ticket.
+  summary             String?
+  notes               String?
+  // When its lifecycle began: the claim that created it, or the one that took it again closed. A
+  // pull request of its branch counts for it only when created since (a branch name comes back).
+  claimedAt           DateTime     @default(now()) @map("claimed_at") @db.Timestamptz(3)
+  createdAt           DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+  project             Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  tenant              Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  owner               Member       @relation(fields: [ownerId], references: [id], onDelete: NoAction)
+  runs                RunTicket[]
+  followUpRuns        Run[]
+  builds              Build[]
+
+  // One holder per tracker ticket in the organization (D61), whichever member's project it is worked
+  // on: the claim of two members' resolvers on one repository is decided here. And one open ticket per
+  // branch in the organization (D136): tickets_one_open_per_branch, partial and hand-written in the
+  // migration.
+  @@unique([tenantId, key])
+  @@index([projectId])
+  // A tenant's tickets of a status (the per-organization loops' reads), and which organizations
+  // have tickets of a status (the loops' GROUP BY): each leads with what its query fixes.
+  @@index([tenantId, status])
+  @@index([status, tenantId])
+  @@index([ownerId])
+  @@map("tickets")
+}
+
+// A CI build of the head commit of a ticket's pull request, as the build sync last read it.
+model Build {
+  id         String     @id @default(cuid())
+  ticketId   String     @map("ticket_id")
+  // The connector key of the CI provider that ran it.
+  provider   String
+  // The provider's own id of the build.
+  externalId String     @map("external_id")
+  pipeline   String
+  number     Int
+  commit     String
+  state      BuildState
+  webUrl     String     @map("web_url")
+  startedAt  DateTime?  @map("started_at") @db.Timestamptz(3)
+  finishedAt DateTime?  @map("finished_at") @db.Timestamptz(3)
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  ticket     Ticket     @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, externalId])
+  @@index([ticketId, commit])
+  @@map("builds")
+}
+
+// The runs that worked on a ticket.
+model RunTicket {
+  runId    String @map("run_id")
+  ticketId String @map("ticket_id")
+  run      Run    @relation(fields: [runId], references: [id], onDelete: Cascade)
+  ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@id([runId, ticketId])
+  @@map("runs_tickets")
+}
+
+// Something an agent asks a human to do: the old STATE.md "Needs human" list.
+model HumanAction {
+  id            String                @id @default(cuid())
+  tenantId      String                @map("tenant_id")
+  // Whose it is: the owner of the run that asked (D19).
+  memberId      String                @map("member_id")
+  projectId     String                @map("project_id")
+  actorType     ActorType?            @map("actor_type")
+  slot          Int?
+  ticketKey     String?               @map("ticket_key")
+  pullRequestId Int?                  @map("pull_request_id")
+  runId         String?               @map("run_id")
+  message       String
+  // A session that stopped (D159): what it tried and why it stopped, in its own words; its questions
+  // below. A session that failed: why, as a kind, its words in the message.
+  tried         String?
+  failureKind   RunFailureKind?       @map("failure_kind")
+  done          Boolean               @default(false)
+  doneAt        DateTime?             @map("done_at") @db.Timestamptz(3)
+  createdAt     DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  project       Project               @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  run           Run?                  @relation(fields: [runId], references: [id], onDelete: SetNull)
+  tenant        Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  member        Member                @relation(fields: [memberId], references: [id], onDelete: NoAction)
+  questions     HumanActionQuestion[]
+
+  @@index([projectId, done])
+  @@index([tenantId])
+  @@index([memberId])
+  @@map("human_actions")
+}
+
+// What a resolver's session that stopped asks its member (D159): 1 to 3 questions of its human
+// action, in order, each with its recommended answer and why; answered together, once.
+model HumanActionQuestion {
+  id             String                      @id @default(cuid())
+  humanActionId  String                      @map("human_action_id")
+  position       Int
+  question       String
+  recommendation String
+  why            String
+  answer         String?
+  answeredAt     DateTime?                   @map("answered_at") @db.Timestamptz(3)
+  humanAction    HumanAction                 @relation(fields: [humanActionId], references: [id], onDelete: Cascade)
+  // The other answers the session offers, 0 to 3, in its order.
+  options        HumanActionQuestionOption[]
+
+  @@unique([humanActionId, position])
+  @@map("human_action_questions")
+}
+
+model HumanActionQuestionOption {
+  questionId String              @map("question_id")
+  position   Int
+  text       String
+  question   HumanActionQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@id([questionId, position])
+  @@map("human_action_question_options")
+}
+
+// A planning session: the human and the planner agree on a design, grilled against the ADRs and the
+// domain model, and the planner drafts its Jira tickets, ADRs and domain terms. Nothing leaves the
+// dashboard until the human publishes the plan.
+model Plan {
+  id                        String                  @id @default(cuid())
+  tenantId                  String                  @map("tenant_id")
+  // The member who created it: its turns run on their Runner (D34).
+  ownerId                   String                  @map("owner_id")
+  title                     String
+  summary                   String?
+  status                    PlanStatus              @default(draft)
+  // An existing epic, or the epic created at publish time.
+  epicKey                   String?                 @map("epic_key")
+  createEpic                Boolean                 @default(true) @map("create_epic")
+  // The harness conversation the planner resumes at each message.
+  harnessSessionId          String?                 @map("harness_session_id")
+  implementationRequestedAt DateTime?               @map("implementation_requested_at") @db.Timestamptz(3)
+  publishedAt               DateTime?               @map("published_at") @db.Timestamptz(3)
+  // The repository whose Documentation the plan publishes its ADRs and terms on, when the human
+  // chose one: one of its repositories.
+  documentationProjectId    String?                 @map("documentation_project_id")
+  createdAt                 DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                 DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
+  documentationProject      Project?                @relation("PlanDocumentation", fields: [documentationProjectId], references: [id], onDelete: SetNull)
+  tenant                    Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  owner                     Member                  @relation(fields: [ownerId], references: [id], onDelete: NoAction)
+  projects                  PlanProject[]
+  messages                  PlanMessage[]
+  tickets                   PlanTicket[]
+  adrs                      PlanAdr[]
+  domainTerms               PlanDomainTerm[]
+  questions                 PlanQuestion[]
+  runs                      Run[]
+  builderTicket             BuilderTicket?
+  conversationPrompt        PlanConversationPrompt?
+
+  // The list of plans, in its order (D122): a page is read by this index. It serves every
+  // read by the organization alone too.
+  @@index([tenantId, updatedAt(sort: Desc), id(sort: Desc)])
+  // plans_implementation_requested, partial and hand-written (the baseline migration):
+  // which organizations have a plan whose implementation was requested. Prisma does not model it.
+  @@index([ownerId])
+  @@map("plans")
+}
+
+// The prompt the planner's current harness conversation of a plan started with: a resumed turn sends
+// only the new messages, so it ran the prompt of the turn that started it, whatever was activated
+// since. The Custom prompt version (null: the Default instructions) and the revisions of the parts of
+// the code, as a run records them. Written by the first turn of each conversation; one row per
+// plan. None: a conversation started before these rows were written, whose turns record nothing.
+model PlanConversationPrompt {
+  planId                      String         @id @map("plan_id")
+  promptVersionId             String?        @map("prompt_version_id")
+  coreRevision                String?        @map("core_revision")
+  defaultInstructionsRevision String?        @map("default_instructions_revision")
+  updatedAt                   DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  plan                        Plan           @relation(fields: [planId], references: [id], onDelete: Cascade)
+  // Restrict in effect, as Run.promptVersion.
+  promptVersion               PromptVersion? @relation(fields: [promptVersionId], references: [id], onDelete: NoAction)
+
+  @@index([promptVersionId])
+  @@map("plan_conversation_prompts")
+}
+
+// The repositories a plan involves.
+model PlanProject {
+  planId    String  @map("plan_id")
+  projectId String  @map("project_id")
+  plan      Plan    @relation(fields: [planId], references: [id], onDelete: Cascade)
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@id([planId, projectId])
+  @@map("plans_projects")
+}
+
+model PlanMessage {
+  id        String          @id @default(cuid())
+  planId    String          @map("plan_id")
+  role      PlanMessageRole
+  content   String
+  // For a human message: the planner session that read it. For an answer: the session that wrote it.
+  runId     String?         @map("run_id")
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  plan      Plan            @relation(fields: [planId], references: [id], onDelete: Cascade)
+  run       Run?            @relation(fields: [runId], references: [id], onDelete: SetNull)
+  answers   PlanQuestion[]
+
+  @@index([planId, createdAt])
+  @@map("plan_messages")
+}
+
+// A question the planner asks the human with its recommended answer, through ask_questions. Open
+// until the human answers it; withdrawn when the planner asks again. The answered ones are the
+// decisions of the plan. A hand-written CHECK holds that an answered question has its answer and
+// when it was given (in the migration).
+model PlanQuestion {
+  id              String               @id @default(cuid())
+  planId          String               @map("plan_id")
+  // The planner turn that asked it.
+  runId           String?              @map("run_id")
+  question        String
+  recommendation  String
+  why             String
+  status          PlanQuestionStatus   @default(open)
+  answer          String?
+  // The human message that carried the answer.
+  answerMessageId String?              @map("answer_message_id")
+  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  answeredAt      DateTime?            @map("answered_at") @db.Timestamptz(3)
+  plan            Plan                 @relation(fields: [planId], references: [id], onDelete: Cascade)
+  run             Run?                 @relation(fields: [runId], references: [id], onDelete: SetNull)
+  answerMessage   PlanMessage?         @relation(fields: [answerMessageId], references: [id], onDelete: SetNull)
+  // The other answers the planner offers, 0 to 3, in its order.
+  options         PlanQuestionOption[]
+
+  @@index([planId, status])
+  @@map("plan_questions")
+}
+
+// An answer the planner offers beside its recommendation, in the order it gave them.
+model PlanQuestionOption {
+  questionId String       @map("question_id")
+  position   Int
+  text       String
+  question   PlanQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@id([questionId, position])
+  @@map("plan_question_options")
+}
+
+// A Jira ticket of a plan: one repository, one deployable unit. Draft until ticketKey is set.
+model PlanTicket {
+  id                        String                 @id @default(cuid())
+  planId                    String                 @map("plan_id")
+  projectId                 String                 @map("project_id")
+  // T<position>: the order in which the tickets are worked.
+  position                  Int
+  type                      PlanTicketType
+  title                     String
+  impactedService           String                 @map("impacted_service")
+  storyPoints               Int                    @map("story_points")
+  priority                  String                 @default("Medium")
+  description               String
+  ticketKey                 String?                @map("ticket_key")
+  // The existing branch a human chose at Start for a Builder ticket's T1 (D136): its resolver works on
+  // it and its claim writes it on the ticket. Null for a new branch, and for every ticket of a Plan.
+  branch                    String?
+  publishError              String?                @map("publish_error")
+  publishedAt               DateTime?              @map("published_at") @db.Timestamptz(3)
+  // Set when a published ticket is edited in the plan: publishing again updates it on Jira.
+  changedAt                 DateTime?              @map("changed_at") @db.Timestamptz(3)
+  // Set when its Builder ticket was cancelled: the implementation of the plan does not start it
+  // again, until Start again on the plan (D80).
+  implementationWithdrawnAt DateTime?              @map("implementation_withdrawn_at") @db.Timestamptz(3)
+  createdAt                 DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                 DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  plan                      Plan                   @relation(fields: [planId], references: [id], onDelete: Cascade)
+  project                   Project                @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  blockedBy                 PlanTicketDependency[] @relation("blocked")
+  blocks                    PlanTicketDependency[] @relation("blocker")
+  runs                      Run[]
+  origin                    PlanTicketOrigin       @default(planned)
+  // Its Builder ticket, once its plan's implementation was requested (D80).
+  builderTicket             BuilderTicket?
+
+  // One ticket per position, checked at the commit (DEFERRABLE INITIALLY DEFERRED, written by hand in
+  // its migration: Prisma does not express it, and declaring it keeps the next migration from
+  // dropping it).
+  @@unique([planId, position], map: "plan_tickets_one_per_position")
+  @@map("plan_tickets")
+}
+
+// blocker blocks blocked: the blocked ticket starts when the blocker is merged.
+model PlanTicketDependency {
+  blockerId String     @map("blocker_id")
+  blockedId String     @map("blocked_id")
+  blocker   PlanTicket @relation("blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked   PlanTicket @relation("blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@id([blockerId, blockedId])
+  @@map("plan_tickets_dependencies")
+}
+
+// An ADR of a plan, published as a child page of the location the plans are published in.
+model PlanAdr {
+  id           String    @id @default(cuid())
+  planId       String    @map("plan_id")
+  title        String
+  body         String
+  pageId       String?   @map("page_id")
+  pageUrl      String?   @map("page_url")
+  publishError String?   @map("publish_error")
+  publishedAt  DateTime? @map("published_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  plan         Plan      @relation(fields: [planId], references: [id], onDelete: Cascade)
+  // 2 to 5 lowercase tags, in their order.
+  tags         AdrTag[]
+
+  @@map("plan_adrs")
+}
+
+// A tag of an ADR draft, in the order it was given.
+model AdrTag {
+  adrId    String  @map("adr_id")
+  position Int
+  tag      String
+  adr      PlanAdr @relation(fields: [adrId], references: [id], onDelete: Cascade)
+
+  @@id([adrId, position])
+  @@map("adr_tags")
+}
+
+// A term of the ubiquitous language the plan adds or sharpens, published on the "Domain model" page
+// of the location the plans are published in.
+model PlanDomainTerm {
+  id           String    @id @default(cuid())
+  planId       String    @map("plan_id")
+  term         String
+  definition   String
+  publishError String?   @map("publish_error")
+  publishedAt  DateTime? @map("published_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  plan         Plan      @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@map("plan_domain_terms")
+}
+
+// The outbox: a fact another context reacts to, written in the transaction of the fact and emitted
+// after it commits, then again until every listener handled it. The id is the order of the facts;
+// it never leaves the service.
+model DomainEvent {
+  id         Int       @id @default(autoincrement())
+  // The organization of the row the event is about.
+  tenantId   String    @map("tenant_id")
+  name       String
+  // The Jira key the event is about, when it has one: the timeline of that ticket.
+  subjectKey String?   @map("subject_key")
+  // The payload of the event (jsonb), its shape named by `name` (domain-events.validators.ts).
+  payload    Json
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  handledAt  DateTime? @map("handled_at") @db.Timestamptz(3)
+  tenant     Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([handledAt, id])
+  @@index([tenantId, subjectKey, id])
+  // The events of a name in an organization over weeks: the waits for an offline Runner (D150).
+  @@index([tenantId, name, createdAt])
+  @@map("domain_events")
+}
+
+// A Jira ticket going through the Builder: one per Jira key. Its plan is set once the plan exists:
+// the row is written first, so that of two Starts of one key only one creates a plan.
+model BuilderTicket {
+  id           String              @id @default(cuid())
+  tenantId     String              @map("tenant_id")
+  // The member who started it: its sessions run on their Runner (D19).
+  ownerId      String              @map("owner_id")
+  key          String
+  summary      String
+  projectId    String              @map("project_id")
+  planId       String?             @unique @map("plan_id")
+  // A ticket of a plan of Plans, put in the Builder by its implementation (D80): it has no plan of
+  // its own. Its plan deleted, the ticket keeps its history without it.
+  planTicketId String?             @unique @map("plan_ticket_id")
+  status       BuilderTicketStatus @default(active)
+  // QA Done holds for this head commit only: a new commit reopens QA.
+  qaDoneCommit String?             @map("qa_done_commit")
+  qaDoneAt     DateTime?           @map("qa_done_at") @db.Timestamptz(3)
+  closedAt     DateTime?           @map("closed_at") @db.Timestamptz(3)
+  createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  project      Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  // A plan of a Builder ticket goes only with it (its cancel): deleting it alone is refused.
+  plan         Plan?               @relation(fields: [planId], references: [id], onDelete: NoAction)
+  planTicket   PlanTicket?         @relation(fields: [planTicketId], references: [id], onDelete: SetNull)
+  tenant       Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  owner        Member              @relation(fields: [ownerId], references: [id], onDelete: NoAction)
+  steps        BuilderTicketStep[]
+
+  // One Builder ticket per tracker key in an organization: two organizations may share a key.
+  @@unique([tenantId, key])
+  @@index([status, createdAt])
+  @@index([ownerId])
+  @@map("builder_tickets")
+}
+
+// The state of one Step of a Builder ticket, written only by the Builder.
+model BuilderTicketStep {
+  id              String           @id @default(cuid())
+  builderTicketId String           @map("builder_ticket_id")
+  step            BuilderStep
+  state           BuilderStepState @default(pending)
+  // What the box shows (jsonb): the run, the error, the pull request, the commit (builder.validators.ts).
+  detail          Json?
+  // How many times the Step started: a review, an answer or a fix sends the ticket back.
+  attempt         Int              @default(0)
+  startedAt       DateTime?        @map("started_at") @db.Timestamptz(3)
+  finishedAt      DateTime?        @map("finished_at") @db.Timestamptz(3)
+  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  builderTicket   BuilderTicket    @relation(fields: [builderTicketId], references: [id], onDelete: Cascade)
+
+  @@unique([builderTicketId, step])
+  @@map("builder_steps")
+}

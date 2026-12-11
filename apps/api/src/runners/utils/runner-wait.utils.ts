@@ -1,0 +1,66 @@
+import { Injectable } from '@nestjs/common';
+import { RUNNER_CONNECTING_MS } from '../runners.constants';
+import type { RunnerPresence, RunnerState } from '../runners.types';
+import type { RunnerPresenceFacts, RunnerWait, RunnerWaitFacts } from '../runners.interface';
+
+// Why a member's session waits for their Runner, by where the Runner is. Its reason is stored
+// as the run's blocked reason, which every member of the organization reads, and read again live by
+// the waiting sessions' alert: the member is named, never "you". Its state goes with it, so that a wait
+// is counted without reading the sentence (D150).
+const WAITS: Record<RunnerState, (facts: RunnerWaitFacts) => RunnerWait | null> = {
+  not_paired: ({ memberName }) => ({
+    state: 'not_paired',
+    reason: `${memberName} has no Runner paired: pair one on Settings › Runner`,
+  }),
+  connecting: ({ memberName, machine }) => ({
+    state: 'connecting',
+    reason: `${memberName}'s Runner (${machine}) is connecting`,
+  }),
+  offline: ({ memberName, machine }) => ({
+    state: 'offline',
+    reason: `${memberName}'s Runner (${machine}) is offline: start it on that machine`,
+  }),
+  connected: () => null,
+};
+
+// By whether a Runner is paired, connected now, and within its window of connecting (never seen,
+// paired less than RUNNER_CONNECTING_MS ago). A Runner connected whose row was revoked a moment ago
+// is about to be dropped: it is not paired.
+const STATES: Record<`${boolean}:${boolean}:${boolean}`, RunnerState> = {
+  'true:true:true': 'connected',
+  'true:true:false': 'connected',
+  'true:false:true': 'connecting',
+  'true:false:false': 'offline',
+  'false:true:true': 'not_paired',
+  'false:true:false': 'not_paired',
+  'false:false:true': 'not_paired',
+  'false:false:false': 'not_paired',
+};
+
+// A Runner's state as Settings › Runner says it. A view is only ever of a paired Runner: one whose row
+// a revocation just ended reads as offline until the page reads again.
+const PRESENCES: Record<RunnerState, RunnerPresence> = {
+  not_paired: 'offline',
+  connected: 'online',
+  connecting: 'connecting',
+  offline: 'offline',
+};
+
+@Injectable()
+export class RunnerWaitUtils {
+  stateOf({ runner, connected, now }: RunnerPresenceFacts): RunnerState {
+    const connecting =
+      runner !== null &&
+      runner.lastSeenAt === null &&
+      now.getTime() - runner.pairedAt.getTime() < RUNNER_CONNECTING_MS;
+    return STATES[`${runner !== null}:${connected}:${connecting}`];
+  }
+
+  waitOf(facts: RunnerWaitFacts): RunnerWait | null {
+    return WAITS[facts.state](facts);
+  }
+
+  presenceOf(state: RunnerState): RunnerPresence {
+    return PRESENCES[state];
+  }
+}

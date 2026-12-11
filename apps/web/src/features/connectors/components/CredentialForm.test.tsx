@@ -1,0 +1,57 @@
+import type { CredentialInputBody } from '@tillerly/contracts/credentials/credentials.types';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, test } from 'vitest';
+import { CredentialForm } from './CredentialForm';
+
+describe('CredentialForm', () => {
+  test("Given the harness's API key form, when the key is saved, then it is sent as a token under the caller's words, with its expiry", async () => {
+    // given
+    const user = userEvent.setup();
+    const sent: CredentialInputBody[] = [];
+    render(
+      <CredentialForm
+        scheme="bearer"
+        secretLabel="API key"
+        defaultLabel="Anthropic API key"
+        busy={false}
+        error={null}
+        onSubmit={(body) => sent.push(body)}
+      />,
+    );
+
+    // when
+    await user.type(screen.getByLabelText('API key'), 'sk-ant-api03-7Hq2');
+    await user.type(screen.getByLabelText('Expires on'), '2027-01-31');
+    await user.click(screen.getByRole('button', { name: 'Save and test' }));
+
+    // then
+    expect(sent).toEqual([
+      { label: 'Anthropic API key', token: 'sk-ant-api03-7Hq2', expiresAt: '2027-01-31' },
+    ]);
+    expect(
+      screen.getByText(
+        'The dashboard warns you 14 days before, and the agents stop when it expires.',
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
+  });
+
+  test('Given a save in flight, when the form shows, then its button says it is testing and cannot be pressed again', () => {
+    render(
+      <CredentialForm
+        scheme="basic"
+        defaultLabel="Jira token"
+        busy
+        error={null}
+        onSubmit={() => undefined}
+        onCancel={() => undefined}
+      />,
+    );
+
+    const button = screen.getByRole('button', { name: /Saving and testing…/ }) as HTMLButtonElement;
+
+    expect(button.disabled).toBe(true);
+    expect(screen.getByLabelText('Account email')).toBeTruthy();
+  });
+});

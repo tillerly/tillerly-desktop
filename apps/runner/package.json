@@ -1,0 +1,85 @@
+{
+  "name": "@tillerly/runner",
+  "version": "0.5.1",
+  "private": true,
+  "description": "The Runner: on a member's machine, it pairs with the control plane, takes its owner's jobs and runs their sessions in their repositories. It stands alone, and owns the protocol the control plane speaks to it (D96).",
+  "bin": {
+    "tillerly-runner": "bundle/main.js"
+  },
+  "files": [
+    "bundle"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "os": [
+    "darwin",
+    "linux"
+  ],
+  "exports": {
+    "./protocol/*": {
+      "types": "./dist/protocol/*.d.ts",
+      "default": "./dist/protocol/*.js"
+    }
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.31.0",
+    "@napi-rs/keyring": "2.1.2",
+    "@nestjs/common": "12.1.2",
+    "@nestjs/core": "12.1.2",
+    "@nestjs/schedule": "12.0.2",
+    "electron-updater": "6.8.11",
+    "i18next": "26.4.2",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@fontsource-variable/geist": "5.3.0",
+    "@playwright/test": "1.64.1",
+    "@tailwindcss/vite": "4.3.3",
+    "@types/node": "24.19.0",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.1.1",
+    "class-variance-authority": "0.7.1",
+    "cn": "0.4.0",
+    "electron": "45.4.1",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "lucide-react": "1.49.0",
+    "radix-ui": "1.6.7",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-i18next": "17.0.15",
+    "shadcn": "4.21.0",
+    "tailwindcss": "4.3.3",
+    "tw-animate-css": "1.4.0",
+    "typescript": "6.0.3",
+    "vite": "8.3.1",
+    "vitest": "5.0.3"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "bundle": "npm run build && npm run bundle:main && npm run bundle:app && npm run bundle:dashboard",
+    "bundle:main": "esbuild dist/runner/main.js --bundle --platform=node --format=cjs --target=node22.12 --packages=external --minify --keep-names --legal-comments=none --outfile=bundle/main.js",
+    "bundle:app": "esbuild dist/runner-app/main.js --bundle --platform=node --format=cjs --target=node22.12 --packages=external --minify --keep-names --legal-comments=none --outfile=bundle/app/main.js && esbuild dist/runner-app/preload.js --bundle --platform=node --format=cjs --target=node22.12 --external:electron --minify --legal-comments=none --outfile=bundle/app/preload.js && esbuild dist/runner-app/dashboard-preload.js --bundle --platform=node --format=cjs --target=node22.12 --external:electron --minify --legal-comments=none --outfile=bundle/app/dashboard-preload.js && vite build --config window/vite.config.mts --logLevel warn && node -e \"require('node:fs').cpSync('assets', 'bundle/assets', { recursive: true })\" && node scripts/write-release.mjs",
+    "bundle:dashboard": "vite build ../web --outDir ../runner/bundle/dashboard --emptyOutDir --logLevel warn",
+    "app": "npm run bundle && node bundle/main.js app",
+    "app:dev": "npm run build && npm run bundle:main && npm run bundle:app && TILLERLY_DASHBOARD_SERVER=http://localhost:5173 node bundle/main.js app --url http://127.0.0.1:4100",
+    "bundle:api": "tsc -p ../api/tsconfig.build.json --outDir bundle/api-tsc --tsBuildInfoFile bundle/api-tsc/build.tsbuildinfo && esbuild bundle/api-tsc/main.js --bundle --platform=node --format=cjs --target=node22.12 --packages=external --alias:@tillerly/runner/protocol=./dist/protocol --minify --keep-names --legal-comments=none --outfile=bundle/api/dist/app/main.js && node scripts/stage-api.mjs",
+    "package": "npm run bundle && npm run bundle:api && node scripts/package.mjs",
+    "watch": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "dev": "node scripts/wait-for-api.mjs && node dist/runner/main.js",
+    "start": "node dist/runner/main.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p window/tsconfig.json",
+    "test": "vitest run",
+    "e2e": "playwright test -c e2e/playwright.config.ts"
+  },
+  "optionalDependencies": {
+    "@embedded-postgres/darwin-arm64": "18.6.0-beta.19",
+    "@embedded-postgres/darwin-x64": "18.6.0-beta.19",
+    "@embedded-postgres/linux-arm64": "18.6.0-beta.19",
+    "@embedded-postgres/linux-x64": "18.6.0-beta.19"
+  }
+}

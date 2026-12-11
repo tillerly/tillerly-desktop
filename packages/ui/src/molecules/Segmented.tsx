@@ -1,0 +1,58 @@
+import { ToggleGroup, ToggleGroupItem } from '@tillerly/ui/atoms/toggle-group';
+
+export interface SegmentedOption {
+  value: string;
+  label: string;
+  // An option offered but not now (Day over a year of days): the reason said beside the control.
+  disabled?: boolean;
+}
+
+interface SegmentedProps {
+  options: readonly SegmentedOption[];
+  value: string;
+  // The value chosen; '' when the one chosen is pressed again, which the caller ignores.
+  onChange: (value: string) => void;
+  // What it chooses, for a screen reader: its name, or the id of the label that names it.
+  label?: string;
+  labelledBy?: string;
+  disabled?: boolean;
+  size?: 'sm' | 'default';
+  className?: string;
+}
+
+// One choice among a few, side by side, the one chosen black (design/dashboard/03-COMPONENTS.md,
+// Segmented): the source of the projects, a triage's schedule.
+export const Segmented = ({
+  options,
+  value,
+  onChange,
+  label,
+  labelledBy,
+  disabled,
+  size = 'default',
+  className,
+}: SegmentedProps) => (
+  <ToggleGroup
+    className={className}
+    type="single"
+    variant="outline"
+    size={size}
+    spacing={0}
+    aria-label={label}
+    aria-labelledby={labelledBy}
+    value={value}
+    onValueChange={onChange}
+    disabled={disabled}
+  >
+    {options.map((option) => (
+      <ToggleGroupItem
+        key={option.value}
+        value={option.value}
+        disabled={option.disabled}
+        className="min-w-12 data-[state=on]:bg-foreground data-[state=on]:text-background"
+      >
+        {option.label}
+      </ToggleGroupItem>
+    ))}
+  </ToggleGroup>
+);

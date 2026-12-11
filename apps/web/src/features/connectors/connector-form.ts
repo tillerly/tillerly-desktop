@@ -1,0 +1,206 @@
+import type {
+  UpdateConnectorBody,
+  ConnectorView,
+} from '@tillerly/contracts/connectors/connectors.types';
+import type {
+  CredentialInputBody,
+  CredentialUpdateBody,
+  CredentialSummary,
+} from '@tillerly/contracts/credentials/credentials.types';
+import { updateConnectorBodySchema } from '@tillerly/contracts/connectors/connectors.validators';
+import {
+  credentialInputBodySchema,
+  credentialUpdateBodySchema,
+} from '@tillerly/contracts/credentials/credentials.validators';
+import type { z } from 'zod';
+import { inputValueOf, orNull, parseWith, type FormResult } from '@/lib/form/form';
+import { urlFieldOf } from './connector-card';
+import { credentialBody, dayInputOf, SCHEME_INPUTS, type SchemeInput } from './form';
+
+// The form of the connector chosen, in the detail pane: its address and its credential, or
+// its server name in the harness, sent together by the footer's one button.
+
+export interface ConnectorFormValues {
+  url: string;
+  harnessServerName: string;
+  // The credential's inputs: always empty — a stored secret never comes back.
+  username: string;
+  secret: string;
+  applicationKey: string;
+  expiresAt: string;
+}
+
+export type ConnectorEdits = Partial<ConnectorFormValues>;
+
+export const connectorFormOf = ({
+  url,
+  harnessServerName,
+  credential,
+}: Pick<ConnectorView, 'url' | 'harnessServerName' | 'credential'>): ConnectorFormValues => ({
+  url: inputValueOf(url),
+  harnessServerName: inputValueOf(harnessServerName),
+  username: '',
+  secret: '',
+  applicationKey: '',
+  expiresAt: dayInputOf(credential?.expiresAt ?? null),
+});
+
+const editOr = <T>(edit: T | undefined, saved: T): T => (edit === undefined ? saved : edit);
+
+// The connector as its form shows it, each field the member's edit when there is one.
+export const withConnectorEdits = (
+  connector: ConnectorView,
+  edits: ConnectorEdits,
+): ConnectorFormValues => {
+  const saved = connectorFormOf(connector);
+  return {
+    url: editOr(edits.url, saved.url),
+    harnessServerName: editOr(edits.harnessServerName, saved.harnessServerName),
+    username: editOr(edits.username, saved.username),
+    secret: editOr(edits.secret, saved.secret),
+    applicationKey: editOr(edits.applicationKey, saved.applicationKey),
+    expiresAt: editOr(edits.expiresAt, saved.expiresAt),
+  };
+};
+
+const FORM_FIELDS: readonly (keyof ConnectorFormValues)[] = [
+  'url',
+  'harnessServerName',
+  'username',
+  'secret',
+  'applicationKey',
+  'expiresAt',
+];
+
+// Whether the form says something the connector does not: there is something to save, Discard has
+// something to discard, and leaving asks first.
+export const connectorFormChanged = (
+  connector: ConnectorView,
+  values: ConnectorFormValues,
+): boolean => {
+  const saved = connectorFormOf(connector);
+  return FORM_FIELDS.some((field) => saved[field] !== values[field]);
+};
+
+export const connectorEditsChanged = (
+  connector: ConnectorView | null,
+  edits: ConnectorEdits,
+): boolean =>
+  connector !== null && connectorFormChanged(connector, withConnectorEdits(connector, edits));
+
+// A secret typed: the credential is stored, or replaced, and tested.
+export const secretTyped = (
+  { authScheme }: Pick<ConnectorView, 'authScheme'>,
+  values: ConnectorFormValues,
+): boolean => SCHEME_INPUTS[authScheme].some(({ input }) => values[input] !== '');
+
+// What the footer's button says: once a secret is typed, Connect while none is stored, else
+// Replace the credential; Save for anything else.
+export type PrimaryAction = 'connect' | 'replace' | 'save';
+
+export const primaryOf = (connector: ConnectorView, values: ConnectorFormValues): PrimaryAction => {
+  if (connector.authMode === 'harness' || !secretTyped(connector, values)) {
+    return 'save';
+  }
+  return connector.credential === null ? 'connect' : 'replace';
+};
+
+// What the button sends, in order: the connector first — a credential is tested on its new address —,
+// then the credential stored or replaced, else its expiry alone. Each part only when it changed.
+export interface ConnectorSaves {
+  connector: UpdateConnectorBody | null;
+  credential: CredentialInputBody | null;
+  expiry: CredentialUpdateBody | null;
+}
+
+const connectorChangeOf = (
+  connector: ConnectorView,
+  values: ConnectorFormValues,
+): UpdateConnectorBody | null => {
+  const saved = connectorFormOf(connector);
+  const urlShown = connector.authMode === 'credential' && urlFieldOf(connector) !== null;
+  const url = urlShown && values.url !== saved.url ? orNull(values.url.trim()) : undefined;
+  const harnessServerName =
+    connector.authMode === 'harness' && values.harnessServerName !== saved.harnessServerName
+      ? orNull(values.harnessServerName.trim())
+      : undefined;
+  if (url === undefined && harnessServerName === undefined) {
+    return null;
+  }
+  return { url, harnessServerName };
+};
+
+const credentialOf = (
+  connector: ConnectorView,
+  values: ConnectorFormValues,
+  label: string,
+): CredentialInputBody | null => {
+  if (connector.authMode === 'harness' || !secretTyped(connector, values)) {
+    return null;
+  }
+  return credentialBody(connector.authScheme, {
+    label: connector.credential?.label ?? label,
+    username: values.username,
+    secret: values.secret,
+    applicationKey: values.applicationKey,
+    expiresAt: values.expiresAt,
+  });
+};
+
+const expiryOf = (
+  connector: ConnectorView,
+  values: ConnectorFormValues,
+): CredentialUpdateBody | null => {
+  const unchanged = values.expiresAt === connectorFormOf(connector).expiresAt;
+  if (connector.credential === null || secretTyped(connector, values) || unchanged) {
+    return null;
+  }
+  return { expiresAt: orNull(values.expiresAt) };
+};
+
+// A part that changed, parsed by the contract's own schema; one that did not, nothing to parse.
+const parsedPart = <T>(schema: z.ZodType<T>, body: T | null): FormResult<T | null> =>
+  body === null ? { ok: true, body: null } : parseWith(schema, body);
+
+const invalidOf = <T>(part: FormResult<T>): string[] => (part.ok ? [] : Array.from(part.invalid));
+
+// Each part parsed first: a field the contract refuses is named, and nothing is sent. `label` names
+// a new credential: the connector's, never asked.
+export const connectorSavesOf = (
+  connector: ConnectorView,
+  values: ConnectorFormValues,
+  label: string,
+): FormResult<ConnectorSaves> => {
+  const change = parsedPart(updateConnectorBodySchema, connectorChangeOf(connector, values));
+  const credential = parsedPart(credentialInputBodySchema, credentialOf(connector, values, label));
+  const expiry = parsedPart(credentialUpdateBodySchema, expiryOf(connector, values));
+  if (!change.ok || !credential.ok || !expiry.ok) {
+    return {
+      ok: false,
+      invalid: new Set(invalidOf(change).concat(invalidOf(credential), invalidOf(expiry))),
+    };
+  }
+  return {
+    ok: true,
+    body: { connector: change.body, credential: credential.body, expiry: expiry.body },
+  };
+};
+
+// Nothing changed that the button would send.
+export const nothingToSave = ({ connector, credential, expiry }: ConnectorSaves): boolean =>
+  connector === null && credential === null && expiry === null;
+
+// What a credential input shows while it is empty: the stored secret's last characters, the
+// account it names; and whether its field says the secret is never shown again.
+export interface InputHint {
+  placeholder: string | undefined;
+  saysStored: boolean;
+}
+
+export const inputHintsOf = (
+  credential: Pick<CredentialSummary, 'hint' | 'username'> | null,
+): Record<SchemeInput, InputHint> => ({
+  username: { placeholder: credential?.username ?? undefined, saysStored: false },
+  secret: { placeholder: credential?.hint, saysStored: credential !== null },
+  applicationKey: { placeholder: credential === null ? undefined : '••••', saysStored: false },
+});
