@@ -6,6 +6,7 @@ import type {
   TicketRecord,
   TicketRef,
   TicketSessions,
+  WaitingTicket,
 } from '../work.interface';
 import { FollowedTicketRepository } from './followed-ticket.repository';
 import { TicketRepository } from './ticket.repository';
@@ -62,19 +63,19 @@ export class TicketQueriesService {
     return this.tickets.byKeys(tenant, keys);
   }
 
-  tenantsToReview(): Promise<TenantRef[]> {
-    return this.followed.tenantsToReview();
+  tenantsToSync(): Promise<TenantRef[]> {
+    return this.followed.tenantsToSync();
   }
 
   tenantsWaitingForAnswers(): Promise<TenantRef[]> {
     return this.followed.tenantsWaitingForAnswers();
   }
 
-  toReview(tenant: TenantRef): Promise<FollowedTicket[]> {
-    return this.followed.toReview(tenant);
+  toSync(tenant: TenantRef): Promise<FollowedTicket[]> {
+    return this.followed.toSync(tenant);
   }
 
-  waitingForAnswers(tenant: TenantRef): Promise<TicketSessions[]> {
+  waitingForAnswers(tenant: TenantRef): Promise<WaitingTicket[]> {
     return this.followed.waitingForAnswers(tenant);
   }
 

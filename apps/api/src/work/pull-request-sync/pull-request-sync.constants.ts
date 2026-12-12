@@ -1,11 +1,12 @@
 import type { PullRequestState } from '../../connectors/code-hosts/code-hosts.types';
-import { MINUTE_MS } from '../../common/common.constants';
 import type { TicketStatus } from '../work.types';
 import type { PullRequestOutcome } from './pull-request-sync.types';
 
-// How often the pull request sync runs: every 2 minutes, as the listeners, since it stays a poll online
-// (no webhooks, D108) and a merge it sees is what unblocks a plan's next ticket on the Builder.
-export const PULL_REQUEST_SYNC_MS = 2 * MINUTE_MS;
+// The pull request watch's name (D192), first in each line of its loop and of its walk.
+export const PULL_REQUEST_WATCH = 'pull-request-watch';
+
+// The pull request sync's, first in the line of a ticket it skipped.
+export const PULL_REQUEST_SYNC = 'pull-request-sync';
 
 // A pull request still open, in the domain's words.
 export const OPEN_PULL_REQUEST_STATE: PullRequestState = 'open';

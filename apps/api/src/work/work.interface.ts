@@ -1,6 +1,7 @@
 import type { PullRequestState } from '../connectors/code-hosts/code-hosts.types';
 import type { CodeHostLocation, PullRequest } from '../connectors/code-hosts/code-hosts.interface';
 import type { PageQuery } from '../common/common.types';
+import type { TrackerSite } from '../connectors/trackers/trackers.interface';
 import type { RunStatus } from '@tillerly/runner/protocol/runs/runs.types';
 import type { TicketPatch, TicketStatus } from './work.types';
 import type { FoldedBuildState } from './builds/builds.types';
@@ -224,9 +225,22 @@ export interface ResolverPullRequest extends PullRequest {
   trackedBy: PullRequestTracker;
 }
 
-// A ticket followed on the code host: its repository there, and what the sync and the listeners
-// read.
-export interface FollowedTicket extends TicketRecord, CodeHostLocation {}
+// A ticket the pull request watch follows on the code host (D192): its repository there, and what
+// its sync and its review listener read.
+export interface FollowedTicket extends TicketRecord, CodeHostLocation {
+  // Its project as the review listener reads it (D192): whether it is enabled, present on its
+  // member's machine, and has a resolver following its comments.
+  projectEnabled: boolean;
+  projectPresent: boolean;
+  commentsFollowed: boolean;
+}
+
+// A ticket whose comments on its tracker are followed, with its project's tracker and site: what
+// the answer listener reads the tracker with, in the query of the tickets (D192).
+export interface WaitingTicket {
+  ticket: TicketSessions;
+  trackerSite: TrackerSite;
+}
 
 // What tells whether a resolver may close its ticket: the status it asks, and the pull request as
 // the code host has it (none when there is no pull request to read).

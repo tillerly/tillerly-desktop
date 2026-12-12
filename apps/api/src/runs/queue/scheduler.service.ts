@@ -1,58 +1,52 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Interval } from '@nestjs/schedule';
-import { PeriodicJob } from '../../common/periodic-job';
 import { HOUR_MS } from '../../common/common.constants';
 import { ErrorUtils } from '../../common/utils/error.utils';
 import { TriageScheduleQueriesService } from '../../triage-schedules/triage-schedule-queries.service';
 import { RunQueueService } from './run-queue.service';
 import { RunDispatchLoopService } from './run-dispatch-loop.service';
 import { TRIAGE_ACTOR } from '../../projects/projects.constants';
-import { SCHEDULER_MS } from './queue.constants';
-import { TenantLoopUtils } from '../../tenancy/utils/tenant-loop.utils';
+import { SCHEDULER, SCHEDULER_MS } from './queue.constants';
+import { TenantPeriodicJob } from '../../tenancy/tenant-periodic-job';
 import type { TenantRef } from '../../tenancy/tenancy.interface';
 
 // Queues the triages of the members' schedules when they are due (D39), and retries the queued runs
 // that were waiting for something. A schedule due while its project's triage is queued or running
 // queues nothing (one at a time, runs_one_active_per_slot_key) and waits its next interval.
 @Injectable()
-export class SchedulerService extends PeriodicJob {
-  private readonly logger = new Logger('SchedulerService');
+export class SchedulerService extends TenantPeriodicJob {
+  protected readonly loopName = SCHEDULER;
+  protected readonly logger = new Logger('SchedulerService');
 
   constructor(
     private readonly triageSchedules: TriageScheduleQueriesService,
     private readonly queue: RunQueueService,
     private readonly loop: RunDispatchLoopService,
-    private readonly tenants: TenantLoopUtils,
     private readonly errors: ErrorUtils,
   ) {
     super();
   }
 
-  @Interval('scheduler', SCHEDULER_MS)
+  @Interval(SCHEDULER, SCHEDULER_MS)
   tick(): Promise<void> {
     return this.runTick();
   }
 
-  protected async runStep(): Promise<void> {
-    await this.queueDue(new Date());
+  // The organizations' due triages, then the queued runs dispatched again.
+  protected override async runStep(): Promise<void> {
+    await super.runStep();
     await this.loop.dispatch();
   }
 
-  protected onTickFailed(error: unknown): void {
-    this.logger.error(`Tick failed: ${this.errors.messageOf(error)}`);
+  protected tenantsWithWork(now: Date): Promise<TenantRef[]> {
+    return this.triageSchedules.tenantsWithDueTriages(now);
   }
 
-  // One organization with work at a time: one that fails is logged, and the next still queues.
-  private async queueDue(now: Date): Promise<void> {
-    await this.tenants.each(
-      await this.triageSchedules.tenantsWithDueTriages(now),
-      (tenant) => this.queueDueOf(tenant, now),
-      (error, { tenantId }) =>
-        this.logger.error(`Tick failed in ${tenantId}: ${this.errors.messageOf(error)}`),
-    );
+  protected causeOf(error: unknown): string {
+    return this.errors.messageOf(error);
   }
 
-  private async queueDueOf(tenant: TenantRef, now: Date): Promise<void> {
+  protected async runIn(tenant: TenantRef, now: Date): Promise<void> {
     for (const schedule of await this.triageSchedules.dueTriages(tenant, now)) {
       const queued = await this.queue.enqueue({
         owner: schedule.owner,

@@ -10,6 +10,7 @@ import type {
   TicketRecord,
   TicketSessions,
   TicketWaiting,
+  WaitingTicket,
 } from '../work.interface';
 import type {
   FollowedRow,
@@ -20,6 +21,8 @@ import type {
 } from './prisma/prisma-ticket.types';
 import { BuildStateUtils } from '../builds/utils/build-state.utils';
 import { storedBranchSchema } from '../work.validators';
+import { storedTrackerSchema } from '../../connectors/trackers/trackers.validators';
+import { FOLLOWS_COMMENTS } from './prisma/prisma-ticket.queries';
 import { PlannedTicketUtils } from './utils/planned-ticket.utils';
 import { TicketSessionsUtils } from './utils/ticket-sessions.utils';
 import { OwnerUtils } from '../../tenancy/utils/owner.utils';
@@ -86,7 +89,19 @@ export const ticketListingSelect = {
 // Every session of a ticket: the ones that claimed it and the follow-ups.
 export const ticketSessionsSelect = {
   ...ticketSelect,
-  project: { select: { name: true, enabled: true, codeHost: true, codeHostRepo: true } },
+  project: {
+    select: {
+      name: true,
+      enabled: true,
+      codeHost: true,
+      codeHostRepo: true,
+      // Its Tickets: the tracker the answer listener reads (D192).
+      connectors: {
+        where: { role: 'tickets' as const },
+        select: { connector: { select: { name: true, tracker: true, builtIn: true, url: true } } },
+      },
+    },
+  },
   runs: { select: { run: { select: { status: true, queuedAt: true, finishedAt: true } } } },
   followUpRuns: { select: { status: true, queuedAt: true, finishedAt: true } },
   builds: { select: { provider: true, pipeline: true, number: true, commit: true, state: true } },
@@ -94,7 +109,16 @@ export const ticketSessionsSelect = {
 
 export const followedSelect = {
   ...ticketSelect,
-  project: { select: { codeHost: true, codeHostRepo: true } },
+  project: {
+    select: {
+      codeHost: true,
+      codeHostRepo: true,
+      enabled: true,
+      present: true,
+      // One resolver following its comments is enough.
+      configurations: { where: FOLLOWS_COMMENTS, select: { id: true }, take: 1 },
+    },
+  },
 } satisfies Prisma.TicketSelect;
 
 @Injectable()
@@ -193,8 +217,48 @@ export class TicketMapper {
   }
 
   toFollowed(row: FollowedRow): FollowedTicket {
-    const { project, ...ticket } = row;
-    return { ...ticket, owner: this.owners.ownerOf(ticket), ...project };
+    return {
+      id: row.id,
+      owner: this.owners.ownerOf(row),
+      projectId: row.projectId,
+      key: row.key,
+      slot: row.slot,
+      branch: storedBranchSchema.parse(row.branch),
+      pullRequestId: row.pullRequestId,
+      headCommit: row.headCommit,
+      status: row.status,
+      lastCommentSeen: row.lastCommentSeen,
+      reviewCommentCursor: row.reviewCommentCursor,
+      waitingSince: row.waitingSince,
+      notes: row.notes,
+      claimedAt: row.claimedAt,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+      codeHost: row.project.codeHost,
+      codeHostRepo: row.project.codeHostRepo,
+      projectEnabled: row.project.enabled,
+      projectPresent: row.project.present,
+      commentsFollowed: row.project.configurations.length > 0,
+    };
+  }
+
+  // A ticket waiting for answers on its tracker, with its project's Tickets (D192).
+  toWaiting(row: TicketSessionsRow): WaitingTicket {
+    return {
+      ticket: this.toSessions(row),
+      trackerSite: {
+        projectName: row.project.name,
+        tickets:
+          row.project.connectors
+            .map(({ connector }) => ({
+              connectorName: connector.name,
+              tracker: storedTrackerSchema.parse(connector.tracker),
+              builtIn: connector.builtIn,
+              url: connector.url,
+            }))
+            .at(0) ?? null,
+      },
+    };
   }
 
   // The follow-up shown is the last one, while it is queued or running.

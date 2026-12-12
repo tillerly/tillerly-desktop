@@ -1,6 +1,7 @@
 import { Body, Param, Post } from '@nestjs/common';
 import { TenantController } from '../tenants/tenant-controller.decorator';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
+import { idParamSchema } from '../common/common.validators';
 import { answerQuestionsBodySchema } from '../work/stops/stops.validators';
 import type { AnswerQuestionsBody } from '../work/stops/stops.types';
 import { FollowUpService } from './follow-up.service';
@@ -15,14 +16,17 @@ export class FollowUpController {
   constructor(private readonly followUps: FollowUpService) {}
 
   @Post('tickets/:id/resume')
-  resume(@Param('id') id: string, @CurrentMemberOf() member: CurrentMember): Promise<ResumeResult> {
+  resume(
+    @Param('id', new ZodValidationPipe(idParamSchema)) id: string,
+    @CurrentMemberOf() member: CurrentMember,
+  ): Promise<ResumeResult> {
     return this.followUps.resume(member, id);
   }
 
   // The answers to a stopped session's questions, which resume its ticket (D159).
   @Post('human-actions/:id/answers')
   answer(
-    @Param('id') id: string,
+    @Param('id', new ZodValidationPipe(idParamSchema)) id: string,
     @Body(new ZodValidationPipe(answerQuestionsBodySchema)) body: AnswerQuestionsBody,
     @CurrentMemberOf() member: CurrentMember,
   ): Promise<ResumeResult> {

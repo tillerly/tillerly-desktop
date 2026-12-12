@@ -33,6 +33,7 @@ import { TicketTrackersService } from './trackers/ticket-trackers.service';
 import { PrismaConnectorRepository } from './prisma/prisma-connector.repository';
 import { AuthHeadersUtils } from './utils/auth-headers.utils';
 import { VendorHttpUtils } from './vendors/vendor-http.utils';
+import { VendorFailureUtils } from './utils/vendor-failure.utils';
 import { VendorConnections } from './vendors/vendor-connections.port';
 import { StoredVendorConnections } from './vendors/stored-vendor-connections.adapter';
 import { ConnectorNamesUtils } from './utils/connector-names.utils';
@@ -63,6 +64,7 @@ const CORE_PROVIDERS: Provider[] = [
   RunConnectorPartsUtils,
   AuthHeadersUtils,
   VendorHttpUtils,
+  VendorFailureUtils,
   ConnectorNamesUtils,
   ConnectorRulesUtils,
   IntegrationsUtils,
@@ -125,6 +127,7 @@ export class ConnectorsModule {
         ConnectorHealthService,
         CodeHostsService,
         RepositoryGroupsUtils,
+        VendorFailureUtils,
         CiProvidersService,
         CiLogReadersService,
         TicketTrackersService,

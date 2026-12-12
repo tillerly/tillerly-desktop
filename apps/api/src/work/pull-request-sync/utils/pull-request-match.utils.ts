@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { OptionalUtils } from '../../../common/utils/optional.utils';
 import type { PullRequest } from '../../../connectors/code-hosts/code-hosts.interface';
 import { CLOSED_PULL_REQUEST_STATES } from '../../work.constants';
 import {
@@ -11,6 +12,8 @@ import type { PullRequestOutcome } from '../pull-request-sync.types';
 // Which pull request on the code host is a ticket's, and what it does to it.
 @Injectable()
 export class PullRequestMatchUtils {
+  constructor(private readonly optional: OptionalUtils) {}
+
   // The pull request of the ticket's lifecycle among some: of its branch, the newest — an open one
   // whenever it was created, so that a ticket started on an existing branch takes its open pull
   // request (D136); a merged or closed one only when created since the ticket was claimed — a branch
@@ -37,6 +40,17 @@ export class PullRequestMatchUtils {
     { pullRequestId }: Pick<FollowedTicket, 'pullRequestId'>,
   ): PullRequest | undefined {
     return pullRequests.find((pr) => pr.id === pullRequestId);
+  }
+
+  // The head the ticket's pull request moved to, as the code host abbreviates it: none when the code
+  // host says no head, or when the abbreviation still prefixes the head the ticket holds.
+  movedHeadsOf(
+    { headCommit }: Pick<FollowedTicket, 'headCommit'>,
+    { headCommit: head }: PullRequest,
+  ): string[] {
+    return this.optional
+      .listOf(head)
+      .filter((abbreviated) => abbreviated !== '' && !headCommit?.startsWith(abbreviated));
   }
 
   outcomeOf(

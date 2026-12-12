@@ -18,3 +18,6 @@ export const SILENT_BUILD_STATES: ReadonlySet<BuildState> = new Set<BuildState>(
 // A CI provider's rate limit reached: the member's other tickets would be refused too, so the rest of
 // their tick is left until the next one.
 export const BUILD_SYNC_RATE_LIMITED = DOMAIN_ERROR_STATUS.too_many;
+
+// The loop's name: its @Interval's, first in each of its lines.
+export const BUILD_SYNC = 'build-sync';

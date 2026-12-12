@@ -512,7 +512,6 @@ describe('The background loops read one organization at a time (D40)', () => {
     const theirs = await Promise.all([
       triageSchedules().due(stranger, now),
       followedRepository.toSync(stranger),
-      followedRepository.toReview(stranger),
       followedRepository.waitingForAnswers(stranger),
       builds.followed(stranger),
       planning().implementation.implementationRequested(stranger),
@@ -520,27 +519,25 @@ describe('The background loops read one organization at a time (D40)', () => {
     const mine = await Promise.all([
       triageSchedules().due(developer, now),
       followedRepository.toSync(developer),
-      followedRepository.toReview(developer),
       followedRepository.waitingForAnswers(developer),
       builds.followed(developer),
       planning().implementation.implementationRequested(developer),
     ]);
 
-    expect(theirs.map((rows) => rows.length)).toEqual([0, 0, 0, 0, 0, 0]);
-    expect(mine.map((rows) => rows.length > 0)).toEqual([true, true, true, true, true, true]);
+    expect(theirs.map((rows) => rows.length)).toEqual([0, 0, 0, 0, 0]);
+    expect(mine.map((rows) => rows.length > 0)).toEqual([true, true, true, true, true]);
     for (const name of ['empty-1', 'empty-2', 'empty-3']) {
       await createOrganization(db.prisma, { id: name, name });
     }
     const withWork = await Promise.all([
       triageSchedules().tenantsWithDue(now),
       followedRepository.tenantsToSync(),
-      followedRepository.tenantsToReview(),
       followedRepository.tenantsWaitingForAnswers(),
       builds.tenantsFollowed(),
       planning().implementation.tenantsImplementing(),
     ]);
     // Only the seed member's organization has work: the stranger's and the empty ones are not read.
-    expect(withWork).toEqual(Array(6).fill([{ tenantId: developer.tenantId }]));
+    expect(withWork).toEqual(Array(5).fill([{ tenantId: developer.tenantId }]));
   });
 
   test("Given two due triages of one organization, one on a project on no code host, when the organization's due triages are read, then only the shown project's is: the organization narrows the terms, never replaces them", async () => {

@@ -93,7 +93,7 @@ refuses a session that moved code without its node.
    foreign keys, `CHECK` constraints, atomic conditional writes. Code that
    reads, then decides, then writes to protect an invariant is a race condition
    with good intentions — and this service has many writers at once: the
-   queue, six background loops, every agent through MCP, and the dashboard.
+   queue, seven background loops, every agent through MCP, and the dashboard.
 6. **Never trust input, never over-share output.** Every input — an HTTP body,
    a query string, an MCP tool argument, a Jira or Bitbucket payload, a line of
    a harness's output, a JSON column — is parsed by a zod schema before code
@@ -567,6 +567,12 @@ import:
   (reading `.nvmrc`); its unit test builds it with `new`. A helper used by more
   than one module lives in the lowest module that needs it, or in
   `common/utils/` when it is not about the domain at all.
+- **Before a util is written, the one that exists is searched for** — by what
+  it decides, over the supertype of what it reads, not only by the name the
+  task suggests. A predicate over a tracker's `TrackerError` was written as a
+  copy, line for line, of the one over a code host's `CodeHostError`; both are
+  a `VendorError`, and the rule is one util over it (`VendorFailureUtils`,
+  `connectors/utils/`).
 - **The assertion primitives are the exception**: `raise`, `assertFound`,
   `assertAffected`, `assertAffectedOr` and `assertNoRefusal` in
   `common/assert.ts` (each process has its own) are plain functions,
@@ -817,14 +823,18 @@ Jira, Bitbucket, Buildkite or Claude. What it asks of each is a port
 
 ## Background work
 
-Eight loops run inside the API (`@Interval`: the scheduler, the pull request and
-build syncs, the review and answer listeners, the plan implementation, the run
+Seven loops run inside the API (`@Interval`: the scheduler, the pull request
+watch, the build sync, the answer listener, the plan implementation, the run
 logs' retention, the domain events' replay) next to the queue's dispatcher, and two inside the
 Runner (the run files' sweep, its reports to the API). **Every API loop that may
 not overlap itself extends `PeriodicJob`** (`common/periodic-job.ts`, D101):
 the job owns the guard and the catch; its `@Interval` method only calls
-`runTick()`, and it writes `runStep()` and `onTickFailed()`
-(`work/pull-request-sync/pull-request-sync.service.ts`). The domain events'
+`runTick()`. **A loop that works once per organization with work extends
+`TenantPeriodicJob`** (`tenancy/tenant-periodic-job.ts`, D192), as all six do:
+it names itself (`loopName`), the organizations with work (`tenantsWithWork`),
+one organization's step (`runIn`) and how a failure reads (`causeOf`), and the
+job walks the organizations and writes the lines of a failure
+(`follow-up/pull-request-watch.service.ts`). The domain events'
 replay and the dispatcher coalesce instead (`dispatchAgain`). Each loop obeys
 the same rules:
 
@@ -842,6 +852,13 @@ the same rules:
 - **Nothing a tick knows lives only in memory.** A cache in memory is allowed
   when it can be rebuilt from the database or the remote service; a decision is
   a row.
+- **Loops or steps merged are compared on how they fail and what they cost**,
+  before and after, not only on what each selects and does: what ends each
+  one's tick, and how many calls each makes to a vendor per tick. Two loops
+  merged into the pull request watch's two steps share a tick, so a code host
+  failing as a whole in one step ends the other's share of it, and a read once
+  asked per repository and cached on success is asked again at every
+  repository while it fails — both found only by the review, once built.
 
 ## Child processes and agents
 
@@ -999,8 +1016,9 @@ ones you actually checked:
       only the whole typecheck finds them
 - [ ] `npm run lint` passes, and a suppression the change made useless is
       pruned (`npm run lint:prune`, D165)
-- [ ] a background loop extends `PeriodicJob` (or coalesces), is idempotent,
-      cannot overlap itself, and never throws
+- [ ] a background loop extends `PeriodicJob` — `TenantPeriodicJob` when it
+      works per organization — (or coalesces), is idempotent, cannot overlap
+      itself, and never throws
 - [ ] no vendor, harness or actor is named outside its plug-in or definition
 - [ ] no secret in code, logs, run logs, prompts, error messages or a view
 - [ ] **an end-to-end test** (`e2e/tests/*.spec.ts`, D131) written or changed

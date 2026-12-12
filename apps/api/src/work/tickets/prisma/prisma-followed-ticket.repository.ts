@@ -12,7 +12,7 @@ import type {
   SyncedTicketRef,
   TicketRecord,
   TicketRef,
-  TicketSessions,
+  WaitingTicket,
 } from '../../work.interface';
 import { FollowedTicketRepository } from '../followed-ticket.repository';
 import {
@@ -23,7 +23,7 @@ import {
   ticketSessionsSelect,
 } from '../ticket.mapper';
 import { TicketWaitingUtils } from '../utils/ticket-waiting.utils';
-import { TO_REVIEW, TO_SYNC, WAITING_FOR_ANSWERS } from './prisma-ticket.queries';
+import { TO_SYNC, WAITING_FOR_ANSWERS } from './prisma-ticket.queries';
 
 // The loops' share of the tickets' table: the organizations with work and the tickets each loop
 // follows, the sync's writes on the ticket as it read it, the review cursor, and the open tickets
@@ -61,7 +61,7 @@ export class PrismaFollowedTicketRepository extends FollowedTicketRepository {
 
   async toSync({ tenantId }: TenantRef): Promise<FollowedTicket[]> {
     const rows = await this.prisma.ticket.findMany({
-      where: { tenantId, ...TO_SYNC },
+      where: { AND: [{ tenantId }, TO_SYNC] },
       select: followedSelect,
     });
     return rows.map((row) => this.mapper.toFollowed(row));
@@ -69,19 +69,7 @@ export class PrismaFollowedTicketRepository extends FollowedTicketRepository {
 
   async toSyncOfKey({ tenantId }: TenantRef, { key }: TicketRef): Promise<FollowedTicket[]> {
     const rows = await this.prisma.ticket.findMany({
-      where: { tenantId, key, ...TO_SYNC },
-      select: followedSelect,
-    });
-    return rows.map((row) => this.mapper.toFollowed(row));
-  }
-
-  async tenantsToReview(): Promise<TenantRef[]> {
-    return this.tenantsWith(TO_REVIEW);
-  }
-
-  async toReview({ tenantId }: TenantRef): Promise<FollowedTicket[]> {
-    const rows = await this.prisma.ticket.findMany({
-      where: { tenantId, ...TO_REVIEW },
+      where: { AND: [{ tenantId, key }, TO_SYNC] },
       select: followedSelect,
     });
     return rows.map((row) => this.mapper.toFollowed(row));
@@ -91,12 +79,12 @@ export class PrismaFollowedTicketRepository extends FollowedTicketRepository {
     return this.tenantsWith(WAITING_FOR_ANSWERS);
   }
 
-  async waitingForAnswers({ tenantId }: TenantRef): Promise<TicketSessions[]> {
+  async waitingForAnswers({ tenantId }: TenantRef): Promise<WaitingTicket[]> {
     const rows = await this.prisma.ticket.findMany({
-      where: { tenantId, ...WAITING_FOR_ANSWERS },
+      where: { AND: [{ tenantId }, WAITING_FOR_ANSWERS] },
       select: ticketSessionsSelect,
     });
-    return rows.map((row) => this.mapper.toSessions(row));
+    return rows.map((row) => this.mapper.toWaiting(row));
   }
 
   // A status the code host's facts write, announced when it was written, on the ticket as the sync

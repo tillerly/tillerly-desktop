@@ -189,19 +189,9 @@
       "count": 2
     }
   },
-  "apps/api/src/follow-up/answer-listener.service.ts": {
-    "sonarjs/cognitive-complexity": {
-      "count": 1
-    }
-  },
   "apps/api/src/follow-up/follow-up.interface.ts": {
     "no-restricted-imports": {
       "count": 1
-    }
-  },
-  "apps/api/src/follow-up/review-listener.service.ts": {
-    "no-restricted-syntax": {
-      "count": 3
     }
   },
   "apps/api/src/follow-up/session-failure-listener.service.ts": {
@@ -338,7 +328,7 @@
   },
   "apps/api/src/plans/implementation/plan-implementation.service.ts": {
     "no-restricted-syntax": {
-      "count": 2
+      "count": 1
     }
   },
   "apps/api/src/plans/implementation/plan-ticket-views.service.ts": {
@@ -816,19 +806,9 @@
       "count": 5
     }
   },
-  "apps/api/src/work/pull-request-sync/pull-request-sync.service.ts": {
-    "no-duplicate-imports": {
-      "count": 1
-    }
-  },
   "apps/api/src/work/tickets/prisma/prisma-followed-ticket.repository.ts": {
     "no-restricted-syntax": {
-      "count": 6
-    }
-  },
-  "apps/api/src/work/tickets/prisma/prisma-ticket.queries.ts": {
-    "no-restricted-syntax": {
-      "count": 3
+      "count": 2
     }
   },
   "apps/api/src/work/tickets/prisma/prisma-ticket.repository.ts": {
@@ -838,7 +818,7 @@
   },
   "apps/api/src/work/tickets/ticket.mapper.ts": {
     "no-restricted-syntax": {
-      "count": 18
+      "count": 15
     }
   },
   "apps/api/src/work/tickets/tickets.service.ts": {
@@ -960,14 +940,6 @@
   "apps/api/test/domain-events/domain-events.spec.ts": {
     "no-restricted-syntax": {
       "count": 7
-    }
-  },
-  "apps/api/test/follow-up/review-listener.spec.ts": {
-    "no-nested-ternary": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 1
     }
   },
   "apps/api/test/follow-up/ticket-answers.spec.ts": {
@@ -1245,7 +1217,7 @@
   },
   "apps/api/test/isolation/loops.isolation.spec.ts": {
     "no-restricted-syntax": {
-      "count": 6
+      "count": 5
     }
   },
   "apps/api/test/isolation/people.isolation.spec.ts": {
@@ -1488,11 +1460,6 @@
   "apps/api/test/work/build-state.spec.ts": {
     "no-restricted-syntax": {
       "count": 1
-    }
-  },
-  "apps/api/test/work/pull-request-sync.spec.ts": {
-    "no-restricted-syntax": {
-      "count": 3
     }
   },
   "apps/api/test/worktrees/worktrees.service.spec.ts": {

@@ -134,3 +134,12 @@ export interface FakeMcpMessage {
   method: string;
   params?: { protocolVersion?: string };
 }
+
+// One read of the open pull requests of some repositories on a fake code host, with a print of the
+// credential it was made with: the pull request watch reads each owner's once a tick (D192).
+export interface FakeOpenRead {
+  codeHost: string;
+  repos: string[];
+  credential: string;
+  at: number;
+}

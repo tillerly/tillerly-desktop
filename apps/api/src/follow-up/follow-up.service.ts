@@ -50,13 +50,7 @@ export class FollowUpService {
   }
 
   private async resumeOn(ticket: TicketSessions): Promise<ResumeResult> {
-    const run = await this.queue.enqueueFollowUp({
-      owner: ticket.owner,
-      projectId: ticket.projectId,
-      ticketId: ticket.id,
-      slot: ticket.slot,
-      trigger: 'manual',
-    });
+    const run = await this.queue.enqueueFollowUp(ticket, 'manual');
     return { runId: run.id };
   }
 }

@@ -209,6 +209,14 @@ beside an alert that it "is offline" is a contradiction pinned green.
 `not.toContainText('offline')` beside the page's "Connecting": one state, read
 on both.
 
+**A rule a util adds is inverted against its own unit test, whose data reaches
+every branch.** A test through the service that calls the util proves only the
+branches its fixtures reach: the pull request watch's spec left every head
+commit `null`, so the rule that keeps a moved head (`movedHeadsOf`) was never
+read past its first case, and the rules of the review step (`listenedOf`,
+`newestOf`, `outcomeOf`) were tested only through it. Each now has its cases in
+the util's spec, built with `new`, and each inverted fails there.
+
 **A failure that does not come back is a finding until its cause is named**,
 never flakiness to run again: an `ENOENT` in the copy's staging folder, seen
 once and let go, came back as eight tests failed in the gate — a Runner of the

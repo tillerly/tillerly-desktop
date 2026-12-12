@@ -15,7 +15,6 @@ import { SignInsModule } from '../sign-ins/sign-ins.module';
 import { UsersModule } from '../users/users.module';
 import { OwnerUtils } from './utils/owner.utils';
 import { OwnershipUtils } from './utils/ownership.utils';
-import { TenantLoopUtils } from './utils/tenant-loop.utils';
 
 // Who is asking, and whose a row is (the Tenancy context): the identity port, its adapter over the
 // sign-ins (D115), the development seed over the organizations, users, members and teams modules, the
@@ -38,13 +37,12 @@ import { TenantLoopUtils } from './utils/tenant-loop.utils';
   providers: [
     OwnerUtils,
     OwnershipUtils,
-    TenantLoopUtils,
     DevelopmentSeedService,
     { provide: Identity, useClass: PasswordIdentity },
     { provide: APP_GUARD, useClass: MemberGuard },
     // After the member guard, whose user it reads (D185): the guard of the phase 2's routes.
     { provide: APP_GUARD, useClass: OnlineGuard },
   ],
-  exports: [Identity, DevelopmentSeedService, OwnerUtils, OwnershipUtils, TenantLoopUtils],
+  exports: [Identity, DevelopmentSeedService, OwnerUtils, OwnershipUtils],
 })
 export class TenancyModule {}

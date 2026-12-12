@@ -1,13 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Interval } from '@nestjs/schedule';
-import { PeriodicJob } from '../../common/periodic-job';
 import { assertAffectedOr, assertFound, assertNoRefusal } from '../../common/assert';
 import { ErrorUtils } from '../../common/utils/error.utils';
 import { ResolversNeedEnabledProject } from '../../projects/projects.errors';
 import { RunQueueService } from '../../runs/queue/run-queue.service';
 import type { PlanOfTenant } from '../plans.interface';
 import { PlansService } from '../plans.service';
-import { PLAN_IMPLEMENTATION_MS } from './implementation.constants';
+import { PLAN_IMPLEMENTATION, PLAN_IMPLEMENTATION_MS } from './implementation.constants';
 import {
   PlanNotPublished,
   PlanTicketNotFound,
@@ -18,20 +17,20 @@ import type { ImplementationRequest } from './implementation.interface';
 import { PlanImplementationRepository } from './plan-implementation.repository';
 import { PlanTicketViewsService } from './plan-ticket-views.service';
 import type { OwnerRef, TenantRef } from '../../tenancy/tenancy.interface';
-import { TenantLoopUtils } from '../../tenancy/utils/tenant-loop.utils';
+import { TenantPeriodicJob } from '../../tenancy/tenant-periodic-job';
 
 // Implement: every published ticket of the plan whose blockers are merged gets a resolver session
 // in its repository. A session that ends without taking the ticket is not retried by itself.
 @Injectable()
-export class PlanImplementationService extends PeriodicJob {
-  private readonly logger = new Logger('PlanImplementationService');
+export class PlanImplementationService extends TenantPeriodicJob {
+  protected readonly loopName = PLAN_IMPLEMENTATION;
+  protected readonly logger = new Logger('PlanImplementationService');
 
   constructor(
     private readonly plans: PlansService,
     private readonly implementation: PlanImplementationRepository,
     private readonly ticketViews: PlanTicketViewsService,
     private readonly queue: RunQueueService,
-    private readonly tenants: TenantLoopUtils,
     private readonly errors: ErrorUtils,
   ) {
     super();
@@ -118,35 +117,30 @@ export class PlanImplementationService extends PeriodicJob {
     return plans.flat();
   }
 
-  @Interval('plan-implementation', PLAN_IMPLEMENTATION_MS)
+  @Interval(PLAN_IMPLEMENTATION, PLAN_IMPLEMENTATION_MS)
   tick(): Promise<void> {
     return this.runTick();
   }
 
-  protected async runStep(): Promise<void> {
-    await this.tenants.each(
-      await this.implementation.tenantsImplementing(),
-      (tenant) => this.startReadyIn(tenant),
-      (error, { tenantId }) =>
-        this.logger.error(`Tick failed in ${tenantId}: ${this.errors.messageOf(error)}`),
-    );
+  protected tenantsWithWork(): Promise<TenantRef[]> {
+    return this.implementation.tenantsImplementing();
   }
 
-  protected onTickFailed(error: unknown): void {
-    this.logger.error(`Tick failed: ${this.errors.messageOf(error)}`);
+  protected causeOf(error: unknown): string {
+    return this.errors.messageOf(error);
   }
 
   // The plans of one organization: one that fails is logged, and the next still starts.
-  private async startReadyIn(tenant: TenantRef): Promise<void> {
+  protected async runIn(tenant: TenantRef): Promise<void> {
     for (const plan of await this.implementation.implementationRequested(tenant)) {
       await this.startReady(plan).catch((error: unknown) =>
-        this.logger.error(`Plan ${plan.planId}: ${this.errors.messageOf(error)}`),
+        this.logger.error(`${this.loopName}: plan ${plan.planId}: ${this.errors.messageOf(error)}`),
       );
     }
   }
 
-  private async startReady({ planId, ...tenant }: PlanOfTenant): Promise<void> {
-    const plan = await this.plans.getOrThrow(tenant, planId);
+  private async startReady({ planId, tenantId }: PlanOfTenant): Promise<void> {
+    const plan = await this.plans.getOrThrow({ tenantId }, planId);
     const views = await this.ticketViews.of(plan);
     for (const view of views.filter((ticket) => ticket.implementation.state === 'ready')) {
       await this.queue.enqueueImplementation({

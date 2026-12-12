@@ -33,6 +33,37 @@ describe('TtlCacheUtils: a cache in memory, the entries the caller’s', () => {
     expect(second).toBe(first);
   });
 
+  test('Given a reading kept on success that fails, when it is asked again before it would expire, then the failure answered the fallback and the next asks again', async () => {
+    const entries = new Map<string, TtlEntry<Promise<string[]>>>();
+    const answers = [Promise.reject(new Error('refused')), Promise.resolve(['account-1'])];
+    let readings = 0;
+    const read = () => answers[readings++] ?? Promise.reject(new Error('one reading too many'));
+
+    const failed = await caches.keptOnSuccess(
+      entries,
+      'member:github',
+      { read, failed: [] },
+      { ttlMs: 1_000 },
+    );
+    const second = await caches.keptOnSuccess(
+      entries,
+      'member:github',
+      { read, failed: [] },
+      { ttlMs: 1_000 },
+    );
+    const third = await caches.keptOnSuccess(
+      entries,
+      'member:github',
+      { read, failed: [] },
+      { ttlMs: 1_000 },
+    );
+
+    expect(failed).toStrictEqual([]);
+    expect(second).toStrictEqual(['account-1']);
+    expect(third).toBe(second);
+    expect(readings).toBe(2);
+  });
+
   test('Given a value kept for no time, when it is asked again, then it is made again; what was kept stays readable', () => {
     const entries = new Map<string, TtlEntry<string>>();
     caches.keep(entries, 'site', 'last', { ttlMs: 0, now: 5 });

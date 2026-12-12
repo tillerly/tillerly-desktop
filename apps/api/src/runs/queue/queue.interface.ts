@@ -40,13 +40,14 @@ export interface ImplementationInput {
   trigger: RunTrigger;
 }
 
-export interface FollowUpInput {
+// The ticket a follow-up session goes back to, as every reader of a ticket has it (D192).
+export interface FollowUpTicket {
+  id: string;
   // The ticket's owner (D19).
   owner: OwnerRef;
   projectId: string;
-  ticketId: string;
+  // Its resolver: the one that holds it.
   slot: number;
-  trigger: RunTrigger;
 }
 
 export interface LeastBusyInput {

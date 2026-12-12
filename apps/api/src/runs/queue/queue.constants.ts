@@ -14,3 +14,6 @@ const SLOTS_OF_KIND: Record<ActorSlots, (instances: number) => number[]> = {
 export const SLOTS_OF = Object.fromEntries(
   PROJECT_ACTOR_TYPES.map((type) => [type, SLOTS_OF_KIND[ACTOR_SLOTS[type]]]),
 ) as Record<ProjectActorType, (instances: number) => number[]>;
+
+// The loop's name: its @Interval's, first in each of its lines.
+export const SCHEDULER = 'scheduler';

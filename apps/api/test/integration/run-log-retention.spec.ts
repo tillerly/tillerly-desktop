@@ -12,7 +12,6 @@ import type { ExpiredLogs } from '../../src/runs/retention/retention.interface';
 import { RunLogRetentionService } from '../../src/runs/retention/run-log-retention.service';
 import { LogRetentionUtils } from '../../src/runs/retention/utils/log-retention.utils';
 import type { OwnerRef } from '../../src/tenancy/tenancy.interface';
-import { TenantLoopUtils } from '../../src/tenancy/utils/tenant-loop.utils';
 import { developer, migratedDatabase, tenantSettingsOver, type TestDatabase } from './database';
 
 // The log retention (D119): `RunLogRetentionService` over the real repositories on a migrated
@@ -38,7 +37,6 @@ const retentionOver = (utils: LogRetentionUtils = new LogRetentionUtils()) =>
     ),
     new PrismaRunLogRepository(db.prisma, db.transactions, new RunLogMapper()),
     utils,
-    new TenantLoopUtils(),
     new ErrorUtils(),
   );
 

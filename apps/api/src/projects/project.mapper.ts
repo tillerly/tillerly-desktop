@@ -8,8 +8,7 @@ import type {
   PullRequest,
   RepositoryPage,
 } from '../connectors/code-hosts/code-hosts.interface';
-import type { TrackerKind } from '../connectors/trackers/trackers.types';
-import { ticketTrackerSchema } from '../connectors/trackers/trackers.validators';
+import { storedTrackerSchema } from '../connectors/trackers/trackers.validators';
 import type { ConnectorRole } from '../connectors/integrations/integrations.types';
 import type { Prisma } from '../generated/prisma/client';
 import { ACTIVE_RUN_STATUSES } from '../runs/runs.constants';
@@ -425,17 +424,11 @@ export class ProjectMapper {
         connectorId: row.connector.id,
         connectorKey: row.connector.key,
         connectorName: row.connector.name,
-        tracker: this.trackerOf(row.connector.tracker),
+        tracker: storedTrackerSchema.parse(row.connector.tracker),
         builtIn: row.connector.builtIn,
         url: row.connector.url,
       }) ??
       null
     );
-  }
-
-  // A tracker the code no longer reads is no tracker.
-  private trackerOf(value: string | null): TrackerKind | null {
-    const parsed = ticketTrackerSchema.safeParse(value);
-    return parsed.success ? parsed.data : null;
   }
 }

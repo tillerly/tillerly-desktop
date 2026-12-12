@@ -987,7 +987,8 @@ sequenceDiagram
   duplicate imports, promises nobody awaits, and three contract files importing what a contract may
   not (`connector-plugin.interface.ts`, Nest and four ports; `vendors/vendors.interface.ts`,
   `DomainError`; `follow-up.interface.ts`, a port), which no dashboard reaches → fixed with the code
-  they are in, each fix pruning its suppressions (`npm run lint:prune`).
+  they are in, each fix pruning its suppressions (`npm run lint:prune`): the pull request watch (D192)
+  left none in the loops it rewrote, but the plan implementation's.
 - **Node range looser than the stack** (`SKILL.md`, "NestJS 12 is ESM-only … Node ≥ 22.12") — root
   `engines.node` is `>=22`, and Vitest, Prisma and Vite declare 22.12 → `engines.node` that matches
   the toolchain (`^22.12.0 || >=24`).

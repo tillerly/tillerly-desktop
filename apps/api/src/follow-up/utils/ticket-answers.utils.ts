@@ -3,6 +3,7 @@ import type { TrackerComment } from '../../connectors/trackers/trackers.interfac
 import { TicketSessionsUtils } from '../../work/tickets/utils/ticket-sessions.utils';
 import type { TicketStatus } from '../../work/work.types';
 import type { AnswersQuery, AnswerWindow } from '../follow-up.interface';
+import type { AnswersOutcome } from '../follow-up.types';
 
 // The answer listener: whether someone wrote, on its tracker, on a ticket whose pull request is open
 // (FOLLOWED_ON_TRACKER; one waiting for a human is answered in Work since D159, its row below kept
@@ -33,6 +34,11 @@ export class TicketAnswersUtils {
       (comment) =>
         !comment.fromIntegration && new Date(comment.created).getTime() > since.getTime(),
     );
+  }
+
+  // What the answers found do: none new leaves the ticket, any is followed up.
+  outcomeOf(answers: readonly TrackerComment[]): AnswersOutcome {
+    return answers.length > 0 ? 'answered' : 'none';
   }
 
   // A ticket waiting for a human: the resolver writes its question before it sets the ticket

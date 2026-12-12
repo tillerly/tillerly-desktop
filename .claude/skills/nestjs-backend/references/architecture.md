@@ -375,30 +375,40 @@ it goes to the `<concept>-queries.service.ts`.
 ## Background loops, concretely
 
 ```ts
-// work/pull-request-sync/pull-request-sync.service.ts — the guard and the catch are PeriodicJob's
+// follow-up/pull-request-watch.service.ts — the guard and the catch are PeriodicJob's,
+// the walk of the organizations and the lines of a failure TenantPeriodicJob's
 @Injectable()
-export class PullRequestSyncService extends PeriodicJob {
+export class PullRequestWatchService extends TenantPeriodicJob {
+  protected readonly loopName = PULL_REQUEST_WATCH;
+  protected readonly logger = new Logger('PullRequestWatchService');
   // …constructor: its collaborators, then super()
 
-  @Interval('pull-request-sync', PULL_REQUEST_SYNC_MS)
-  sync(): Promise<void> {
+  @Interval(PULL_REQUEST_WATCH, PULL_REQUEST_WATCH_MS)
+  watch(): Promise<void> {
     return this.runTick();                    // skipped while the previous tick still runs
   }
 
-  protected runStep(): Promise<void> {
-    return this.syncAll();                    // every write inside is conditional on what it read
+  protected tenantsWithWork(): Promise<TenantRef[]> {
+    return this.tickets.tenantsToSync();      // the organizations with work, one statement
   }
 
-  protected onTickFailed(error: unknown): void {
-    this.failures.tickFailed(error, (cause) => this.logger.error(`pull-request-sync: ${cause}`));
+  protected async runIn(tenant: TenantRef): Promise<void> {
+    // every write inside is conditional on what it read
+    await this.walk.walk(await this.tickets.toSync(tenant), (repository) => this.visit(repository));
+  }
+
+  protected causeOf(error: unknown): string | null {
+    return this.failures.causeOf(error);      // null: a failure the Connectors page already says
   }
 }
 ```
 
 The `if (this.running)` lives once, in `common/periodic-job.ts` — the
-scheduling edge, which the no-`if` rule allows; the decisions are in
-`syncAll` and below, where it does not. A new loop is one class and one
-interval constant (D101).
+scheduling edge, which the no-`if` rule allows —, and the walk of the
+organizations, each isolated from the next, once in
+`tenancy/tenant-periodic-job.ts`; the decisions are in `runIn` and below,
+where it does not. A new loop is one class, its name and one interval constant
+(D101, D192).
 
 ## Testing — what DI actually bought you
 

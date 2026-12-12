@@ -14,7 +14,7 @@ The prose is in [the node](../plan-publishing-and-implementation.md).
 
 | File | What it is |
 | --- | --- |
-| [`apps/api/src/plans/implementation/implementation.constants.ts`](../../apps/api/src/plans/implementation/implementation.constants.ts) | Constants: `PLAN_IMPLEMENTATION_MS`. |
+| [`apps/api/src/plans/implementation/implementation.constants.ts`](../../apps/api/src/plans/implementation/implementation.constants.ts) | Constants: `PLAN_IMPLEMENTATION_MS`, `PLAN_IMPLEMENTATION`. |
 | [`apps/api/src/plans/implementation/implementation.errors.ts`](../../apps/api/src/plans/implementation/implementation.errors.ts) | Refusals: `PlanNotPublished`, `PlanTicketNotFound`, `TicketNotPublished`, `ProjectOfTicketDisabled`. |
 | [`apps/api/src/plans/implementation/implementation.interface.ts`](../../apps/api/src/plans/implementation/implementation.interface.ts) | Interfaces: `ImplementationInput`, `ImplementationRequest`, `PlanTicketImplementationFacts`. |
 | [`apps/api/src/plans/implementation/plan-implementation.repository.ts`](../../apps/api/src/plans/implementation/plan-implementation.repository.ts) | The implementation of a plan's published tickets: its request, the tickets a cancelled Builder ticket withdrew from it (D80), and the planned tickets the Builder reads by key. |

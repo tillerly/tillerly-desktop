@@ -19,7 +19,7 @@ import type { RunActor, RunReassignment } from '../runs.interface';
 import type {
   ActiveSlotQuery,
   EnqueueInput,
-  FollowUpInput,
+  FollowUpTicket,
   ImplementationInput,
   LeastBusyInput,
 } from './queue.interface';
@@ -31,7 +31,7 @@ import { DateFormatUtils } from '../../common/utils/date-format.utils';
 import { OptionalUtils } from '../../common/utils/optional.utils';
 import { RunDispatchLoopService } from './run-dispatch-loop.service';
 import { RunQueueRepository } from './run-queue.repository';
-import type { QueuedRunView } from '../runs.types';
+import type { QueuedRunView, RunTrigger } from '../runs.types';
 
 // The queue's use cases: what queues a session — by its schedule, by hand, for a plan, for a ticket
 // — and what cancels one. Each path that queues kicks the dispatcher (RunDispatchLoopService).
@@ -143,21 +143,15 @@ export class RunQueueService {
   // comments on its pull request, or resumes it after a human answered. One waits per ticket
   // (D60): asked while one is queued, it is that one, which reads what is new when it starts. Each
   // ticket queues its own, and the dispatch runs a resolver's one at a time (busySlots).
-  async enqueueFollowUp({
-    owner,
-    projectId,
-    ticketId,
-    slot,
-    trigger,
-  }: FollowUpInput): Promise<QueuedRunView> {
-    const actor = await this.actorOf('resolver', owner);
+  async enqueueFollowUp(ticket: FollowUpTicket, trigger: RunTrigger): Promise<QueuedRunView> {
+    const actor = await this.actorOf('resolver', ticket.owner);
     const run = await this.lifecycle.queueFollowUp({
-      owner,
-      projectId,
+      owner: ticket.owner,
+      projectId: ticket.projectId,
       actorId: actor.id,
-      slot,
+      slot: ticket.slot,
       trigger,
-      followUpTicketId: ticketId,
+      followUpTicketId: ticket.id,
     });
     this.loop.kick();
     return run;

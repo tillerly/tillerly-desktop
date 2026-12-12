@@ -136,8 +136,8 @@ the PR", with its link; on a branch whose pull request is already open, no item:
 
 **4. Pull request.** The resolver cannot open the pull request: the code host credential (Bitbucket
 or GitHub; each project names its own code host, D129, D130) only reads. The member opens it; until then the Step **needs you**, and it **waits** while
-the pull request is open, until the merge, as CI and QA move beside it. The **pull request sync**,
-every 2 minutes, sees it open, marks the ticket `pr_open`, ticks the human action, and follows its
+the pull request is open, until the merge, as CI and QA move beside it. The **pull request watch**,
+every 2 minutes, reads the member's open pull requests; its **pull request sync** sees it open, marks the ticket `pr_open`, ticks the human action, and follows its
 **head commit**, its last commit.
 
 **5. CI.** The **build sync** reads, every minute, the builds of each open pull request's head
@@ -203,8 +203,8 @@ nothing: a restart loses nothing, and the events double as the Builder ticket's 
 
 ## Around the open pull request
 
-**Review comments.** The **review listener** reads the new comments of each open pull request every
-2 minutes. A comment by someone other than the member queues a **review session** on the resolver
+**Review comments.** The **review listener**, the watch's second step on the same read, reads the
+new comments of each open pull request every 2 minutes. A comment by someone other than the member queues a **review session** on the resolver
 that holds the ticket (a fix of the build, which reads the comments too, while the build is red): it
 evaluates every new comment, fixes what it can prove and may change, pushes to the same branch, and
 hands the rest to the member — one human action per pull request with a reply ready to paste, one

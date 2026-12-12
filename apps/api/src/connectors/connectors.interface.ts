@@ -219,3 +219,10 @@ export interface ConnectorUpdateFacts {
 export interface ConnectorDeleteFacts {
   connector: ConnectorRecord;
 }
+
+// One item's share of a loop's tick that reads a vendor, and what to do when it fails alone
+// (VendorFailureUtils.isolate).
+export interface IsolatedWork {
+  work: () => Promise<void>;
+  skipped: (cause: string) => void;
+}

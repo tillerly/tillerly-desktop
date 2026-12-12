@@ -293,8 +293,7 @@ export const DOORS = [
 
   // The loops: each tenant's work with its own owner's credential, on its own rows.
   route('loop scheduler', 'loops', 'tenant'),
-  route('loop pull-request-sync', 'loops', 'tenant'),
-  route('loop review-listener', 'loops', 'tenant'),
+  route('loop pull-request-watch', 'loops', 'tenant'),
   route('loop answer-listener', 'loops', 'tenant'),
   route('loop plan-implementation', 'loops', 'tenant'),
   route('loop build-sync', 'loops', 'tenant'),

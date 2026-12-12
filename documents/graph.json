@@ -278,6 +278,7 @@
         "apps/api/test/credentials/",
         "apps/api/src/connectors/utils/connector-names.utils.ts",
         "apps/api/src/connectors/utils/connector-rules.utils.ts",
+        "apps/api/src/connectors/utils/vendor-failure.utils.ts",
         "apps/web/src/features/connectors/",
         "apps/web/src/lib/i18n/en/connectors.ts",
         "apps/api/test/connectors/credential-probe.spec.ts",
@@ -285,6 +286,8 @@
         "apps/api/test/connectors/mcp-verdicts.spec.ts",
         "apps/api/test/connectors/run-connector-parts.spec.ts",
         "apps/api/test/connectors/tool-listing.spec.ts",
+        "apps/api/test/connectors/stored-tracker.spec.ts",
+        "apps/api/test/connectors/vendor-failure.spec.ts",
         "apps/api/test/connectors/connector-names.spec.ts",
         "apps/api/test/integration/credentials.spec.ts",
         "apps/api/test/integration/tracker-connectors.spec.ts",
@@ -378,7 +381,7 @@
       "id": "pull-request-follow-up",
       "title": "Pull request follow-up",
       "kind": "feature",
-      "owns": "how the service follows a ticket after the resolver pushed it or asked a question: the pull request sync and the head commit of each pull request, the build sync and the CI builds of that commit, the review listener, the answer listener, the follow-up sessions that they, **Resume** and the answers to a stopped session's questions start, and the listener that makes a failed resolver session ask its member (D159).",
+      "owns": "how the service follows a ticket after the resolver pushed it or asked a question: the pull request watch (D192) — one read of each member's open pull requests per code host, its pull request sync and the head commit of each pull request, its review listener —, the build sync and the CI builds of that commit, the answer listener, the follow-up sessions that they, **Resume** and the answers to a stopped session's questions start, and the listener that makes a failed resolver session ask its member (D159).",
       "path": "documents/pull-request-follow-up.md",
       "code": [
         "apps/api/src/work/pull-request-sync/",
@@ -390,8 +393,7 @@
         "apps/api/test/work/build-sync-failure.spec.ts",
         "apps/api/test/work/resumable.spec.ts",
         "apps/api/test/work/ticket-branch-schema.spec.ts",
-        "apps/api/test/work/code-host-failure.spec.ts",
-        "apps/api/test/work/pull-request-sync.spec.ts",
+        "apps/api/test/work/pull-request-match.spec.ts",
         "apps/api/src/follow-up/",
         "apps/api/test/follow-up/",
         "apps/api/test/integration/follow-ups.spec.ts",
@@ -800,12 +802,11 @@
       "id": "background-work",
       "title": "Background work",
       "kind": "cross-cutting",
-      "owns": "the inventory of what the service does on its own: the eight `@Interval` loops of the API and the two of the Runner process, the queue's dispatcher, the reconciliation at start, the Runner's connection and the tolerance period of a closed one — for each one its owner, cadence, what one tick does, overlap protection, idempotency, restart behaviour and failure handling — and `PeriodicJob`, the guard every loop of the API extends (D101).",
+      "owns": "the inventory of what the service does on its own: the seven `@Interval` loops of the API and the two of the Runner process, the queue's dispatcher, the reconciliation at start, the Runner's connection and the tolerance period of a closed one — for each one its owner, cadence, what one tick does, overlap protection, idempotency, restart behaviour and failure handling — and `PeriodicJob`, the guard every loop of the API extends (D101), and `TenantPeriodicJob`, its run once per organization with work (D192).",
       "path": "documents/background-work.md",
       "code": [
         "apps/api/src/runs/queue/scheduler.service.ts",
-        "apps/api/src/work/pull-request-sync/pull-request-sync.service.ts",
-        "apps/api/src/follow-up/review-listener.service.ts",
+        "apps/api/src/follow-up/pull-request-watch.service.ts",
         "apps/api/src/follow-up/answer-listener.service.ts",
         "apps/api/src/plans/implementation/plan-implementation.service.ts",
         "apps/runner/src/connection/runner-reports.service.ts",
@@ -813,6 +814,8 @@
         "apps/api/src/work/builds/build-sync.service.ts",
         "apps/api/src/common/periodic-job.ts",
         "apps/api/test/common/periodic-job.spec.ts",
+        "apps/api/src/tenancy/tenant-periodic-job.ts",
+        "apps/api/test/tenancy/tenant-periodic-job.spec.ts",
         "apps/api/src/runs/retention/run-log-retention.service.ts"
       ]
     },
@@ -1663,13 +1666,13 @@
       "from": "pull-request-follow-up",
       "to": "connectors",
       "type": "depends-on",
-      "why": "the read-only CodeHostsService and TicketTrackersService ports, whose CodeHostError and TrackerError with no status or a 401 end a tick (CodeHostFailureUtils)"
+      "why": "the read-only CodeHostsService and TicketTrackersService ports, whose CodeHostError and TrackerError with no status or a 401 end a tick (VendorFailureUtils)"
     },
     {
       "from": "pull-request-follow-up",
       "to": "background-work",
       "type": "depends-on",
-      "why": "the four @Interval loops (pull-request-sync, build-sync, review-listener, answer-listener), their cadences and their running guards"
+      "why": "the three @Interval loops (pull-request-watch, build-sync, answer-listener), their cadences and their running guards"
     },
     {
       "from": "pull-request-follow-up",

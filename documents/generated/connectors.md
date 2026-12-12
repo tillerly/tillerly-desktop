@@ -10,7 +10,7 @@ The prose is in [the node](../connectors.md).
 
 ## Where it lives
 
-90 files, each told by its own comment, kind or name.
+91 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -21,7 +21,7 @@ The prose is in [the node](../connectors.md).
 | [`apps/api/src/connectors/connectors.constants.ts`](../../apps/api/src/connectors/connectors.constants.ts) | Constants: `CONNECTOR_CATALOGUE`, `CONNECTOR_INTEGRATIONS`, `NO_GUIDANCE`, `CONNECTOR_GROUPS`, `CUSTOM_CONNECTOR_GROUP`, `UNCHECKED`, `NO_MINIMUM_TOOLS`, `VENDOR_TIMEOUT_MS`, `REFUSED_STATUSES`, `TRAILING_SLASHES`. |
 | [`apps/api/src/connectors/connectors.controller.ts`](../../apps/api/src/connectors/connectors.controller.ts) | The HTTP edge of the connectors and of their credential: list, add, edit, delete, test (`POST :id/check`), and the credential saved, its expiry changed and removed — every one the signed-in member's. |
 | [`apps/api/src/connectors/connectors.errors.ts`](../../apps/api/src/connectors/connectors.errors.ts) | Refusals: `ConnectorNotFound`, `ConnectorKeyTaken`, `ApiConnectorNeedsCredential`, `BuiltInAuthenticationFixed`, `BuiltInNotDeletable`, `ConnectorInUse`, `ConnectorHasNoCredential`, `VendorError`. |
-| [`apps/api/src/connectors/connectors.interface.ts`](../../apps/api/src/connectors/connectors.interface.ts) | Interfaces: `CatalogueConnector`, `CatalogueAgentMcp`, `AgentMcpServer`, `IntegratedConnector`, `ConnectorRecord`, `ConnectorForUse`, `ConnectorDefaults`, `ConnectorMinimumTools`, `NewConnector`, `ConnectorChange`, `RunConnectors`, `RunConnectorsInput`, `HarnessServerReport`, `AuthHeadersInput`, `ConnectorStatus`, `ConnectorViewFacts`, `RunConnectorPart`, `RunConnectorContext`, `CredentialPartFacts`, `CredentialPartRule`, `ConnectorUpdateFacts`, `ConnectorDeleteFacts`. |
+| [`apps/api/src/connectors/connectors.interface.ts`](../../apps/api/src/connectors/connectors.interface.ts) | Interfaces: `CatalogueConnector`, `CatalogueAgentMcp`, `AgentMcpServer`, `IntegratedConnector`, `ConnectorRecord`, `ConnectorForUse`, `ConnectorDefaults`, `ConnectorMinimumTools`, `NewConnector`, `ConnectorChange`, `RunConnectors`, `RunConnectorsInput`, `HarnessServerReport`, `AuthHeadersInput`, `ConnectorStatus`, `ConnectorViewFacts`, `RunConnectorPart`, `RunConnectorContext`, `CredentialPartFacts`, `CredentialPartRule`, `ConnectorUpdateFacts`, `ConnectorDeleteFacts`, `IsolatedWork`. |
 | [`apps/api/src/connectors/connectors.module.ts`](../../apps/api/src/connectors/connectors.module.ts) | The Integrations context (CONTEXT.md): the connectors, their credentials and tests, and the ports the rest of the service reads a vendor through. The vendors are plug-ins (ConnectorPlugin), given as an explicit list, once, by the AppModule (CONNECTOR_PLUGINS): the module is global, so the modules that read a port or the connectors import nothing. |
 | [`apps/api/src/connectors/connectors.service.ts`](../../apps/api/src/connectors/connectors.service.ts) | A member's connectors and their credentials, as the Connectors page shows and changes them. What a run gets of them is RunConnectorsService's, what the harness reports of them ConnectorHealthService's, and the connection test ConnectorProbesService's. |
 | [`apps/api/src/connectors/connectors.types.ts`](../../apps/api/src/connectors/connectors.types.ts) | Types: `ConnectorKind`, `ConnectorAuthMode`, `AuthScheme`, `ConnectorGroup`, `AgentMcpBase`, `CreateConnectorBody`, `UpdateConnectorBody`, `ConnectorNaming`, `ConnectorView`, `ConnectorGuidance`. |
@@ -50,6 +50,7 @@ The prose is in [the node](../connectors.md).
 | [`apps/api/src/connectors/utils/connector-names.utils.ts`](../../apps/api/src/connectors/utils/connector-names.utils.ts) | What a connector's server is called in a session, by the rule of the harness that runs it (HarnessDescriptor.toolPrefixOf), resolved by the harness's key: nothing here knows a harness. |
 | [`apps/api/src/connectors/utils/connector-rules.utils.ts`](../../apps/api/src/connectors/utils/connector-rules.utils.ts) | `ConnectorRulesUtils`: the refusals of a connector's update (an API connector the harness cannot authorize, a built-in's scheme fixed) and of its delete (a built-in one, one a project uses), each the first rule of its table that does not hold. |
 | [`apps/api/src/connectors/utils/run-connector-parts.utils.ts`](../../apps/api/src/connectors/utils/run-connector-parts.utils.ts) | `RunConnectorPartsUtils`: what each connector brings to a run's connectors — the part of a stored credential, from a table, and of a server the harness authorizes (`harnessPartOf`) —, the headers its server is sent, and what each part adds under its key (`addTo`). |
+| [`apps/api/src/connectors/utils/vendor-failure.utils.ts`](../../apps/api/src/connectors/utils/vendor-failure.utils.ts) | The loops that read a vendor for many repositories, tickets or pull requests — the pull request watch (a code host), the answer listener (a tracker) — fail in two ways. The vendor as a whole: no credential, an expired one, its API not reachable (a VendorError with no status), the credential refused (401); every item would meet it too, so the organization's share of the tick ends in silence and the Connectors page says why. One item: a 403 or a 404 on it, an answer that does not parse, a write that fails; it is logged and the others go on. |
 | [`apps/api/src/credentials/credential.mapper.ts`](../../apps/api/src/credentials/credential.mapper.ts) | The credentials' mapper: what a view reads of a credential, never its secret, and apart from it what the code that uses one reads, the secret still encrypted; a row reshaped into each. |
 | [`apps/api/src/credentials/credential.repository.ts`](../../apps/api/src/credentials/credential.repository.ts) | The credentials of the connectors and of the harnesses, one per owner. |
 | [`apps/api/src/credentials/credentials.constants.ts`](../../apps/api/src/credentials/credentials.constants.ts) | Constants: `EXPIRING_WITHIN_DAYS`. |
@@ -107,7 +108,7 @@ The prose is in [the node](../connectors.md).
 
 ## Tests
 
-25 specs, 143 tests.
+27 specs, 152 tests.
 
 - [`apps/api/test/connectors/agent-mcp-check.spec.ts`](../../apps/api/test/connectors/agent-mcp-check.spec.ts) — 3 tests. Proves what the check of an API's agents' MCP server says in a connection test (D166): its tools counted when it answers, a refusal with its status in the server's words, and a failure with no status when it does not answer.
   - AgentMcpCheckUtils.messageOf: the agents’ MCP server in a connection test (D166) — 3
@@ -128,10 +129,15 @@ The prose is in [the node](../connectors.md).
 - [`apps/api/test/connectors/run-connector-parts.spec.ts`](../../apps/api/test/connectors/run-connector-parts.spec.ts) — 6 tests. Proves what a connector with a stored credential brings to a run: a credential that cannot be used blocks it without reading the secret, an API adds nothing unless its vendor's MCP server is given to the agent, an MCP server with no URL blocks it, and one with a usable credential joins the session under its key, its headers built then.
   - RunConnectorPartsUtils.credentialPartOf: what a connector with a stored credential brings to a run — 5
   - RunConnectorPartsUtils.serverOf: the MCP server a stored credential reaches in the session — 1
+- [`apps/api/test/connectors/stored-tracker.spec.ts`](../../apps/api/test/connectors/stored-tracker.spec.ts) — 1 test. `storedTrackerSchema`: a tracker as a column stores it — a kind read as it is, none as none, and a value the code no longer reads as no tracker, never a refusal.
+  - storedTrackerSchema — 1
 - [`apps/api/test/connectors/tool-listing.spec.ts`](../../apps/api/test/connectors/tool-listing.spec.ts) — 5 tests. Why a connector's server is not asked for its tools, what its answer says, and what the page is answered (D155).
   - ToolListingUtils.missBeforeProbe: why a server is not asked (D155) — 1
   - ToolListingUtils.missOfProbe: what a server asked says (D155) — 1
   - ToolListingUtils.answerOf: the tools the page is answered (D155) — 3
+- [`apps/api/test/connectors/vendor-failure.spec.ts`](../../apps/api/test/connectors/vendor-failure.spec.ts) — 8 tests. `VendorFailureUtils`: a 404, a 403 and a failure that is not the vendor's are skipped with their cause; no credential, the vendor unreachable and a 401 end the tick — a code host's (Bitbucket) and a tracker's (Jira) alike; a tick ended by the vendor as a whole logs nothing, any other logs its cause.
+  - VendorFailureUtils.isolate — 6
+  - VendorFailureUtils.causeOf — 2
 - [`apps/api/test/credentials/credential-expiry.spec.ts`](../../apps/api/test/credentials/credential-expiry.spec.ts) — 4 tests. Proves the expiry states of `CredentialExpiryUtils.of`: `none` with no date, `expired`, `expiring` with its days left, and `ok`.
   - CredentialExpiryUtils.of — 4
 - [`apps/api/test/integration/credentials.spec.ts`](../../apps/api/test/integration/credentials.spec.ts) — 2 tests. Proves, on a migrated PostgreSQL database, that `PrismaCredentialRepository.recordValidation` stores a test's outcome while the credential holds the secret tested, and leaves a credential saved again meanwhile as it was.

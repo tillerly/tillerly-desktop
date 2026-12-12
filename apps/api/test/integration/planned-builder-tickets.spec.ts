@@ -31,7 +31,6 @@ import { runRepositoriesOver } from '../runs/run-repositories';
 import type { RunQueueService } from '../../src/runs/queue/run-queue.service';
 import { OwnerUtils } from '../../src/tenancy/utils/owner.utils';
 import { OwnershipUtils } from '../../src/tenancy/utils/ownership.utils';
-import { TenantLoopUtils } from '../../src/tenancy/utils/tenant-loop.utils';
 import { PrismaTicketRepository } from '../../src/work/tickets/prisma/prisma-ticket.repository';
 import type { PullRequestSyncService } from '../../src/work/pull-request-sync/pull-request-sync.service';
 import { TicketMapper } from '../../src/work/tickets/ticket.mapper';
@@ -135,7 +134,6 @@ beforeAll(async () => {
     planning.implementation,
     unreached(),
     queue,
-    new TenantLoopUtils(),
     new ErrorUtils(),
   );
   planned = new PlannedTicketsService(

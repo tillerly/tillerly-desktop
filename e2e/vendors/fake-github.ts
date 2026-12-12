@@ -12,6 +12,7 @@ import type {
   FakePullRequest,
   FakeWorkflowRun,
 } from './vendors.interface';
+import type { OpenReads } from './open-reads';
 
 // When the fake repositories were last updated: one minute apart, the first the newest.
 const NEWEST = Date.parse('2026-11-01T12:00:00Z');
@@ -32,6 +33,8 @@ interface GraphQlBody {
 // REST API's workflow runs (answerRest). A query is known by what it selects; a repository the fake does not
 // have is null with a NOT_FOUND error, as GitHub answers.
 export class FakeGitHub {
+  constructor(private readonly openReads: OpenReads) {}
+
   // A branch's ref by its full name, or none: the fake's branches are main and release/01 to /59.
   private refOf(qualifiedName: string): { name: string } | null {
     const name = qualifiedName.replace(/^refs\/heads\//, '');
@@ -107,7 +110,7 @@ export class FakeGitHub {
         /milestones\(states/,
         () => this.withRepository(variables, () => ({ milestones: { nodes: [] } })),
       ],
-      [/r0: repository/, () => this.openPullRequestsOf(variables)],
+      [/r0: repository/, () => this.openPullRequestsOf(variables, authorization)],
       [/viewer \{\s*repositories/, () => this.repositories(variables)],
       [/viewer \{ login/, () => ok({ viewer: FAKE_GITHUB_ACCOUNT })],
       [/reviewThreads/, () => this.commentsOf(variables)],
@@ -191,10 +194,16 @@ export class FakeGitHub {
     });
   }
 
-  private openPullRequestsOf(variables: Variables): FakeAnswer {
+  // The open ones of several repositories, in one query: the watch's one read of the owner's.
+  private openPullRequestsOf(variables: Variables, authorization: string | undefined): FakeAnswer {
     const aliases = Object.keys(variables)
       .filter((name) => /^o\d+$/.test(name))
       .map((name) => Number(name.slice(1)));
+    this.openReads.record(
+      'github',
+      aliases.map((index) => this.slugOf(variables[`o${index}`], variables[`n${index}`])),
+      authorization,
+    );
     const data = Object.fromEntries(
       aliases.map((index) => {
         const slug = this.slugOf(variables[`o${index}`], variables[`n${index}`]);

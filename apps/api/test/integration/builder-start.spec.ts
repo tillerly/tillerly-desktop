@@ -40,7 +40,6 @@ import {
 import type { OwnerRef, TenantRef } from '../../src/tenancy/tenancy.interface';
 import { CodeHostsService } from '../../src/connectors/code-hosts/code-hosts.service';
 import type { CodeHost } from '../../src/connectors/code-hosts/code-host.port';
-import { RepositoryGroupsUtils } from '../../src/connectors/code-hosts/utils/repository-groups.utils';
 import { OwnerUtils } from '../../src/tenancy/utils/owner.utils';
 import { ProjectMapper } from '../../src/projects/project.mapper';
 import { ScheduleUtils } from '../../src/triage-schedules/utils/schedule.utils';
@@ -61,12 +60,12 @@ import { TicketWaitingUtils } from '../../src/work/tickets/utils/ticket-waiting.
 import type { TicketRef } from '../../src/work/work.interface';
 import { ErrorUtils } from '../../src/common/utils/error.utils';
 import { PullRequestSyncService } from '../../src/work/pull-request-sync/pull-request-sync.service';
-import { CodeHostFailureUtils } from '../../src/work/pull-request-sync/utils/code-host-failure.utils';
+import { VendorFailureUtils } from '../../src/connectors/utils/vendor-failure.utils';
 import { PullRequestMatchUtils } from '../../src/work/pull-request-sync/utils/pull-request-match.utils';
-import { TenantLoopUtils } from '../../src/tenancy/utils/tenant-loop.utils';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { TicketBranchUtils } from '../../src/work/tickets/utils/ticket-branch.utils';
 import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils';
+import type { FollowUpTicket } from '../../src/runs/queue/queue.interface';
 
 // `BuilderService.start` over the real Builder repository on a migrated PostgreSQL database, with
 // Planning's edges as stand-ins that write real plan rows: a start with a plan or without; Cancel
@@ -211,11 +210,8 @@ const pullRequestsOf = (merged: readonly number[], unreachable: boolean) =>
       ],
       new RepositoryUrlUtils(),
     ),
-    new CodeHostFailureUtils(new ErrorUtils()),
-    new OwnerUtils(),
-    new TenantLoopUtils(),
-    new PullRequestMatchUtils(),
-    new RepositoryGroupsUtils(),
+    new VendorFailureUtils(new ErrorUtils()),
+    new PullRequestMatchUtils(new OptionalUtils()),
   );
 
 const builderOver = (
@@ -951,8 +947,8 @@ describe('Read the comments: Resume on an open pull request', () => {
     const followUps = new FollowUpService(
       new TicketQueriesService(ticketRowsOf(), followedOf()),
       {
-        enqueueFollowUp: ({ ticketId, trigger }: { ticketId: string; trigger: string }) => {
-          asked.push({ ticketId, trigger });
+        enqueueFollowUp: ({ id }: FollowUpTicket, trigger: string) => {
+          asked.push({ ticketId: id, trigger });
           return Promise.resolve({ id: 'run-read-the-comments' });
         },
       } as unknown as RunQueueService,

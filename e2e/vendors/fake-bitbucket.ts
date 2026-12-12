@@ -1,5 +1,6 @@
 import { FAKE_ACCOUNT, FAKE_BRANCHES, FAKE_REPOSITORIES, REFUSED_TOKEN } from './vendors.constants';
 import type { FakeAnswer, FakeComment, FakePullRequest } from './vendors.interface';
+import type { OpenReads } from './open-reads';
 
 // When the fake repositories and branches were last updated: one minute apart, the first the newest,
 // as Bitbucket sorts them (sort=-updated_on, sort=-target.date).
@@ -26,6 +27,8 @@ const pageOf = <T>(items: readonly T[], page: number, pagelen: number): object =
 // requests and comments: enough for the connection test, the import, the base branch, the pull
 // request sync and the review listener.
 export class FakeBitbucket {
+  constructor(private readonly openReads: OpenReads) {}
+
   private pullRequests: FakePullRequest[] = [];
   private comments: FakeComment[] = [];
 
@@ -60,7 +63,7 @@ export class FakeBitbucket {
       [/^\/repositories\/([^/]+\/[^/]+)\/refs\/branches\/(.+)$/, ([, , name]) => this.branch(name)],
       [
         /^\/repositories\/([^/]+\/[^/]+)\/pullrequests$/,
-        ([, repo]) => this.pullRequestsOf(repo, search),
+        ([, repo]) => this.pullRequestsOf(repo, search, authorization),
       ],
       [
         /^\/repositories\/([^/]+\/[^/]+)\/pullrequests\/(\d+)$/,
@@ -136,9 +139,17 @@ export class FakeBitbucket {
     return index < 0 ? notFound() : ok({ name, target: { date: minutesBefore(index) } });
   }
 
-  private pullRequestsOf(repo: string, search: URLSearchParams): FakeAnswer {
+  private pullRequestsOf(
+    repo: string,
+    search: URLSearchParams,
+    authorization: string | undefined,
+  ): FakeAnswer {
     const states = search.getAll('state');
     const branch = quotedOf(search.get('q'));
+    // The open ones of the repository, as the watch reads them: a read of each repository.
+    if (branch === null && states.includes('OPEN')) {
+      this.openReads.record('bitbucket', [repo], authorization);
+    }
     const found = this.pullRequests
       .filter((each) => each.repo === repo)
       .filter((each) => states.length === 0 || states.includes(each.state))

@@ -86,8 +86,7 @@ background loop — to the node that owns it.
 | GET /api/me, /api/teams, /api/members — who is asking, the teams and the members, and the guard's access levels | [tenancy](tenancy.md) |
 | Resume button (Work, a Step of the Builder) — resuming a ticket left needs_human or in_progress, Fix the build, Read the comments of an open pull request | [delivery](delivery.md) |
 | the ⋯ menu of a row of Your tickets on /work: Change the status, Remove — correcting or untracking a ticket | [delivery](delivery.md) |
-| pull-request-sync loop (every 2 min) — pushed → pr_open, pr_open → merged \| declined | [pull-request-follow-up](pull-request-follow-up.md) |
-| review-listener loop (every 2 min) — new reviewer comments start a review session | [pull-request-follow-up](pull-request-follow-up.md) |
+| pull-request-watch loop (every 2 min) — one read of each member's open pull requests per code host; its sync (pushed → pr_open, pr_open → merged \| declined) and its review listener (new reviewer comments start a review session) | [pull-request-follow-up](pull-request-follow-up.md) |
 | answer-listener loop (every 2 min) — a comment on the tracker of a ticket whose pull request is open (D82) queues a review, or a fix of a red build; a needs_human ticket is answered on Work (D159) | [pull-request-follow-up](pull-request-follow-up.md) |
 | POST /api/tickets/:id/resume — Resume, Fix the build, Read the comments: a follow-up by hand and its refusals | [pull-request-follow-up](pull-request-follow-up.md) |
 | a resolver's session that stopped or failed (D159) — ask_questions, the Needs you of a stopped session on /work/:id, Answer and resume (POST /api/human-actions/:id/answers), Fix it, the run's Why it stopped | [delivery](delivery.md#a-session-that-stops), the resumption and SessionFailureListener [pull-request-follow-up](pull-request-follow-up.md#answers-on-work-and-failed-sessions-d159) |
@@ -122,7 +121,7 @@ background loop — to the node that owns it.
 | ~/.tillerly/secret.key — the AES-256-GCM key, its creation and the directory modes | [security](security.md) |
 | runs/<runId>/mcp.json — credential headers and the run token in clear while a run lives | [security](security.md) |
 | loop scheduler (30 s) — SchedulerService.tick | [background-work](background-work.md) |
-| loops pull-request-sync, review-listener and answer-listener (2 min) — the follow-up of pushed tickets | [background-work](background-work.md) |
+| loops pull-request-watch and answer-listener (2 min) — the follow-up of pushed tickets | [background-work](background-work.md) |
 | loop plan-implementation (30 s) — PlanImplementationService.tick | [background-work](background-work.md) |
 | loop runner-reports (5 min, on the Runner) — the harnesses checked and the plan usage read on the member's machine | [runner](runner.md) |
 | loop build-sync (1 min) — the CI builds of the head commit of every open pull request | [pull-request-follow-up](pull-request-follow-up.md) |

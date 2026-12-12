@@ -22,6 +22,12 @@ export interface TtlEntry<V> {
   expiresAt: number;
 }
 
+// A reading kept once it succeeds (TtlCacheUtils.keptOnSuccess), and what a failed one answers.
+export interface SuccessReading<V> {
+  read: () => Promise<V>;
+  failed: V;
+}
+
 // How long a value is kept, from when (now, unless said).
 export interface TtlOptions {
   ttlMs: number;

@@ -5,6 +5,13 @@ import type { FoldedBuildState } from './builds/builds.types';
 import type { PlanTicketType } from '../plans/plans.types';
 import { DAY_MS } from '../common/common.constants';
 
+// A ticket whose pull request is open: its reviews, its builds and its tracker are followed in it.
+export const PULL_REQUEST_OPEN: TicketStatus = 'pr_open';
+
+// The tickets whose pull request the pull request watch follows (D192): pushed, their pull request
+// not found yet, and open.
+export const PULL_REQUEST_FOLLOWED: readonly TicketStatus[] = ['pushed', PULL_REQUEST_OPEN];
+
 // A merged, declined or cancelled ticket is done: a resolver may claim it again if it comes back to
 // To Do, or, cancelled, when it is started again from the Builder.
 export const CLOSED_TICKET_STATUSES: readonly TicketStatus[] = ['merged', 'declined', 'cancelled'];
@@ -88,7 +95,7 @@ export const RESUMABLE_BY_STATUS: Record<TicketStatus, boolean> = {
 // The tickets whose comments on their tracker the answer listener reads: one whose pull request is
 // open (the member's and the team's requests and decisions, D82). One waiting for a human is
 // answered in Work, and that answer resumes it (D159): nothing written on its tracker resumes it.
-export const FOLLOWED_ON_TRACKER: readonly TicketStatus[] = ['pr_open'];
+export const FOLLOWED_ON_TRACKER: readonly TicketStatus[] = [PULL_REQUEST_OPEN];
 
 // Whether a ticket in this status waits for an answer on its ticket: the write that sets it records
 // when it started waiting, and any other status clears it (TicketWaitingUtils).

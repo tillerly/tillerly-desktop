@@ -241,13 +241,15 @@ describe('A follow-up on a resolver turned off (D58: no takeover)', () => {
       } as unknown as RunLifecycleRepository,
     });
 
-    await queue.enqueueFollowUp({
-      owner: { tenantId: 'acme', memberId: 'member-of-acme' },
-      projectId: 'project-of-acme',
-      ticketId: 'ticket-1',
-      slot: 3,
-      trigger: 'manual',
-    });
+    await queue.enqueueFollowUp(
+      {
+        id: 'ticket-1',
+        owner: { tenantId: 'acme', memberId: 'member-of-acme' },
+        projectId: 'project-of-acme',
+        slot: 3,
+      },
+      'manual',
+    );
 
     expect(created).toEqual([{ slot: 3 }]);
   });

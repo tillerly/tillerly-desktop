@@ -28,15 +28,6 @@ export interface AnswersQuery {
   since: Date;
 }
 
-// The open pull requests of a repository a review listens to, on its code host, and the accounts of
-// its owner's credential there.
-export interface OpenOnRepository {
-  host: CodeHost;
-  repo: string;
-  ownIds: string[];
-  open: PullRequest[];
-}
-
 export interface ReviewTarget {
   host: CodeHost;
   repo: string;

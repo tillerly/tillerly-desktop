@@ -10,7 +10,7 @@ import { HumanActionRepository } from './human-actions/human-action.repository';
 import { HumanActionsService } from './human-actions/human-actions.service';
 import { PrismaHumanActionRepository } from './human-actions/prisma/prisma-human-action.repository';
 import { PullRequestSyncService } from './pull-request-sync/pull-request-sync.service';
-import { CodeHostFailureUtils } from './pull-request-sync/utils/code-host-failure.utils';
+import { PullRequestWalkService } from './pull-request-sync/pull-request-walk.service';
 import { PullRequestMatchUtils } from './pull-request-sync/utils/pull-request-match.utils';
 import { FollowedTicketRepository } from './tickets/followed-ticket.repository';
 import { PrismaFollowedTicketRepository } from './tickets/prisma/prisma-followed-ticket.repository';
@@ -68,11 +68,12 @@ const BUILDS: Provider[] = [
   { provide: BuildRepository, useClass: PrismaBuildRepository },
 ];
 
-// The pull requests of the tickets, followed on the code host.
+// The pull requests of the tickets, followed on the code host: the pull request watch's walk and its
+// sync (D192), whose loop is FollowUpModule's.
 const PULL_REQUEST_SYNC: Provider[] = [
+  PullRequestWalkService,
   PullRequestSyncService,
   PullRequestMatchUtils,
-  CodeHostFailureUtils,
 ];
 
 // The module of the Delivery context, by family: the tickets, the human actions, the stops (D159),
@@ -83,13 +84,13 @@ const PULL_REQUEST_SYNC: Provider[] = [
   exports: [
     TicketsService,
     TicketQueriesService,
+    PullRequestWalkService,
     PullRequestSyncService,
     HumanActionsService,
     SessionStopsService,
     TicketSessionsUtils,
     TicketBranchUtils,
     BuildStateUtils,
-    CodeHostFailureUtils,
   ],
 })
 export class WorkModule {}

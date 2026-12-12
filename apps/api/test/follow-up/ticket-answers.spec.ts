@@ -142,3 +142,10 @@ describe('answersAfter', () => {
     ).toEqual([]);
   });
 });
+
+describe('outcomeOf', () => {
+  test('Given no answer after the window, when read, then the ticket is left; given one, it is answered', () => {
+    expect(answers.outcomeOf([])).toBe('none');
+    expect(answers.outcomeOf([comment('7', '2026-10-01T10:00:00Z')])).toBe('answered');
+  });
+});

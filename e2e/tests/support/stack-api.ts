@@ -12,6 +12,7 @@ import {
 import type {
   FakeBuild,
   FakeComment,
+  FakeOpenRead,
   FakePipeline,
   FakePullRequest,
   FakeWorkflowRun,
@@ -290,4 +291,10 @@ export const fakeVendors = {
   putPipeline: (pipeline: FakePipeline): Promise<void> => control('gitlab/pipelines', pipeline),
   // A build of Buildkite, on a pipeline of the fake organization.
   putBuild: (build: FakeBuild): Promise<void> => control('buildkite/builds', build),
+  // The reads of the open pull requests the fake code hosts answered, in their order (D192).
+  openReads: async (): Promise<FakeOpenRead[]> => {
+    const response = await fetch(`${VENDORS_URL}${CONTROL_PATH}/open-reads`);
+    expect(response.ok, "the fake vendors' open reads").toBe(true);
+    return (await response.json()) as FakeOpenRead[];
+  },
 };

@@ -18,6 +18,7 @@ import type {
   FakePipeline,
   FakePullRequest,
 } from './vendors.interface';
+import type { OpenReads } from './open-reads';
 
 // When the fake projects and branches were last updated: one minute apart, the first the newest.
 const NEWEST = Date.parse('2026-11-01T12:00:00Z');
@@ -59,6 +60,8 @@ const dayOf = (offset: number): string =>
 // sync, the review listener and the build sync. A project is named in a path by its whole path,
 // encoded as one segment; its branches are listed by name, as GitLab lists them, never by their commits' dates.
 export class FakeGitLab {
+  constructor(private readonly openReads: OpenReads) {}
+
   private mergeRequests: FakePullRequest[] = [];
   private notes: FakeComment[] = [];
   private pipelines: FakePipeline[] = [];
@@ -109,7 +112,7 @@ export class FakeGitLab {
       ],
       [
         /^\/projects\/([^/]+)\/merge_requests$/,
-        ([, id]) => this.inProject(id, (slug) => this.mergeRequestsOf(slug, search)),
+        ([, id]) => this.inProject(id, (slug) => this.mergeRequestsOf(slug, search, authorization)),
       ],
       [
         /^\/projects\/([^/]+)\/merge_requests\/(\d+)$/,
@@ -318,9 +321,17 @@ export class FakeGitLab {
 
   // The merge requests of a project, the newest first: of a state unless it is `all`, of a source
   // branch when one is named.
-  private mergeRequestsOf(slug: string, search: URLSearchParams): FakeAnswer {
+  private mergeRequestsOf(
+    slug: string,
+    search: URLSearchParams,
+    authorization: string | undefined,
+  ): FakeAnswer {
     const state = search.get('state') ?? 'all';
     const branch = search.get('source_branch');
+    // The open ones of the project, as the watch reads them: a read of each project.
+    if (branch === null && state === 'opened') {
+      this.openReads.record('gitlab', [slug], authorization);
+    }
     const found = this.mergeRequests
       .filter((each) => each.repo === slug)
       .filter((each) => state === 'all' || each.state === state)

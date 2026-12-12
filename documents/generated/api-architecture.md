@@ -18,7 +18,7 @@ The prose is in [the node](../api-architecture.md).
 | [`apps/api/src/common/assert.ts`](../../apps/api/src/common/assert.ts) | The whole branching budget of a service: the language's throw, made into expressions. Plain functions rather than an injected util, because each one is a keyword, not a collaborator. A refusal is given as a function, built only when it is thrown (D122): an error and its stack built on every call that passes cost the API 2 to 3 % of its CPU. |
 | [`apps/api/src/common/common-internal.interface.ts`](../../apps/api/src/common/common-internal.interface.ts) | Interfaces: `SealInput`, `OpenInput`. |
 | [`apps/api/src/common/common.constants.ts`](../../apps/api/src/common/common.constants.ts) | Constants: `INTERNAL_ERROR`, `SECOND_MS`, `MINUTE_MS`, `HOUR_MS`, `DAY_MS`, `CUT_MARKER`, `BEARER_SCHEME`, `BEARER_HEADER`, `DOMAIN_ERROR_STATUS`, `RETRY_AFTER_HEADER`, `PAGE_SIZE`, `MAX_PAGE_SIZE`, `SECRET_BYTES`, `TOKEN_HASH_ALGORITHM`, `REPARSED_TARGET`, `WRITES`, `WITH_BODY`, `BROWSER_SAME_ORIGIN`, `TRUSTED_PROXY`, `SECRET_BOX_ALGORITHM`, `SECRET_BOX_VERSION`, `GIT_URL_REMOTE`, `GIT_SSH_REMOTE`, `SSH_ENDPOINT`. |
-| [`apps/api/src/common/common.interface.ts`](../../apps/api/src/common/common.interface.ts) | Interfaces: `JsonText`, `JsonValueColumn`, `TtlEntry`, `TtlOptions`, `PageArgs`, `PageSlice`, `LocalAccessPolicy`, `RequestFacts`, `LocalAccessRefusal`, `LocalAccessRule`, `Rule`, `LocalAccessSetup`, `StatusAnswer`, `PeriodWindow`, `PeriodPlace`, `MemberStay`, `RemoteParts`, `AfterAnswer`, `RemoteShape`. |
+| [`apps/api/src/common/common.interface.ts`](../../apps/api/src/common/common.interface.ts) | Interfaces: `JsonText`, `JsonValueColumn`, `TtlEntry`, `SuccessReading`, `TtlOptions`, `PageArgs`, `PageSlice`, `LocalAccessPolicy`, `RequestFacts`, `LocalAccessRefusal`, `LocalAccessRule`, `Rule`, `LocalAccessSetup`, `StatusAnswer`, `PeriodWindow`, `PeriodPlace`, `MemberStay`, `RemoteParts`, `AfterAnswer`, `RemoteShape`. |
 | [`apps/api/src/common/common.module.ts`](../../apps/api/src/common/common.module.ts) | The global module of what every module uses: `CryptoService`, the utils of `common/utils/` — exported, injected like any collaborator, built with `new` in the tests —, and the one exception filter, `DomainExceptionFilter`, as `APP_FILTER`. |
 | [`apps/api/src/common/common.types.ts`](../../apps/api/src/common/common.types.ts) | Types: `DomainErrorKind`, `JsonValue`, `PresentFields`, `PageQuery`, `Page`, `HealthStatus`, `SecretHashEncoding`, `PeriodBucket`, `PeriodName`, `RequestIssue`, `ErrorAnswer`. |
 | [`apps/api/src/common/common.validators.ts`](../../apps/api/src/common/common.validators.ts) | Schemas: `stringArraySchema`, `healthStatusSchema`, `pageQuerySchema`, `requestIssueSchema`, `errorAnswerSchema`, `errorKindSchema`, `pageSchemaOf`, `booleanFlagSchema`, `idParamSchema`, `parserErrorSchema`, `periodBucketSchema`, `calendarDaySchema`, `timeZoneSchema`. |
@@ -35,7 +35,7 @@ The prose is in [the node](../api-architecture.md).
 
 ## Tests
 
-4 specs, 11 tests.
+4 specs, 12 tests.
 
 - [`apps/api/test/common/concurrency-gate.spec.ts`](../../apps/api/test/common/concurrency-gate.spec.ts) — 2 tests. `ConcurrencyGate` (D122): at most so many tasks at once, the others started in their order as one ends; a task that fails gives its failure to its caller, and the next starts.
   - ConcurrencyGate: at most so many tasks at once, the others in turn (D122) — 2
@@ -43,5 +43,5 @@ The prose is in [the node](../api-architecture.md).
   - DateFormatUtils: a moment as a sentence of the service says it, in UTC — 2
 - [`apps/api/test/common/optional.spec.ts`](../../apps/api/test/common/optional.spec.ts) — 4 tests. `OptionalUtils`, what only some cases have, named instead of a ternary: a value made a list of one item or none; items only when a condition holds, as a copy; the present fields, a false, a zero or an empty text kept; fields only when a condition holds.
   - OptionalUtils: what only some cases have, named — 4
-- [`apps/api/test/common/ttl-cache.spec.ts`](../../apps/api/test/common/ttl-cache.spec.ts) — 3 tests. `TtlCacheUtils`, a cache in memory whose entries are the caller's map: a value kept until it expires, then made again; a promise kept shared by the callers meanwhile; a value kept for no time made again, what was kept still readable as the last.
-  - TtlCacheUtils: a cache in memory, the entries the caller’s — 3
+- [`apps/api/test/common/ttl-cache.spec.ts`](../../apps/api/test/common/ttl-cache.spec.ts) — 4 tests. `TtlCacheUtils`, a cache in memory whose entries are the caller's map: a value kept until it expires, then made again; a promise kept shared by the callers meanwhile; a value kept for no time made again, what was kept still readable as the last.
+  - TtlCacheUtils: a cache in memory, the entries the caller’s — 4

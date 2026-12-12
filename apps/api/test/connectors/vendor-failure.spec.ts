@@ -1,12 +1,13 @@
 import { describe, expect, test } from 'vitest';
 import { ErrorUtils } from '../../src/common/utils/error.utils';
 import { BitbucketError } from '../../src/providers/atlassian/code-host/bitbucket.errors';
-import { CodeHostFailureUtils } from '../../src/work/pull-request-sync/utils/code-host-failure.utils';
-// `CodeHostFailureUtils`: a 404, a 403 and a failure that is not the code host's are skipped with
-// their cause; no credential, the code host unreachable and a 401 end the tick; a tick ended by the
-// code host as a whole logs nothing, any other logs its cause.
+import { VendorFailureUtils } from '../../src/connectors/utils/vendor-failure.utils';
+import { JiraError } from '../../src/providers/atlassian/tracker/jira.errors';
+// `VendorFailureUtils`: a 404, a 403 and a failure that is not the vendor's are skipped with their
+// cause; no credential, the vendor unreachable and a 401 end the tick — a code host's (Bitbucket) and a
+// tracker's (Jira) alike; a tick ended by the vendor as a whole logs nothing, any other logs its cause.
 
-const failures = new CodeHostFailureUtils(new ErrorUtils());
+const failures = new VendorFailureUtils(new ErrorUtils());
 
 // The causes `isolate` handed to `skipped`, and what it threw on.
 const isolated = async (error: Error): Promise<{ skipped: string[]; thrown: unknown }> => {
@@ -21,7 +22,7 @@ const isolated = async (error: Error): Promise<{ skipped: string[]; thrown: unkn
   return { skipped, thrown };
 };
 
-describe('CodeHostFailureUtils.isolate', () => {
+describe('VendorFailureUtils.isolate', () => {
   test('Given a pull request Bitbucket does not know (404), when its share fails, then it is skipped with its cause and the tick goes on', async () => {
     const error = new BitbucketError('Bitbucket answered 404 for …/pullrequests/7', 404);
 
@@ -54,6 +55,17 @@ describe('CodeHostFailureUtils.isolate', () => {
     }
   });
 
+  test('Given Jira as a whole failing (no credential, 401), when a ticket’s share fails, then the tick ends; a 404 on one ticket is skipped', async () => {
+    const unreadable = [new JiraError('Jira has no credential'), new JiraError('refused', 401)];
+    for (const error of unreadable) {
+      expect(await isolated(error)).toEqual({ skipped: [], thrown: error });
+    }
+    expect(await isolated(new JiraError('Jira answered 404', 404))).toEqual({
+      skipped: ['Jira answered 404'],
+      thrown: null,
+    });
+  });
+
   test('Given a share that succeeds, when it runs, then nothing is skipped', async () => {
     const skipped: string[] = [];
 
@@ -63,18 +75,12 @@ describe('CodeHostFailureUtils.isolate', () => {
   });
 });
 
-describe('CodeHostFailureUtils.tickFailed', () => {
-  const logged = (error: Error): string[] => {
-    const lines: string[] = [];
-    failures.tickFailed(error, (cause) => lines.push(cause));
-    return lines;
-  };
-
-  test('Given a tick ended by Bitbucket as a whole, when reported, then nothing is logged', () => {
-    expect(logged(new BitbucketError('Bitbucket has no credential'))).toEqual([]);
+describe('VendorFailureUtils.causeOf', () => {
+  test('Given a tick ended by Bitbucket as a whole, when reported, then it has no cause to log', () => {
+    expect(failures.causeOf(new BitbucketError('Bitbucket has no credential'))).toBeNull();
   });
 
   test('Given a tick ended by anything else, when reported, then its cause is logged', () => {
-    expect(logged(new Error('database is locked'))).toEqual(['database is locked']);
+    expect(failures.causeOf(new Error('database is locked'))).toBe('database is locked');
   });
 });

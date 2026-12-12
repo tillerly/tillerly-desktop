@@ -36,7 +36,7 @@ export const GITHUB_RATE_LIMITED = 'RATE_LIMITED';
 export const GITHUB_RATE_LIMIT_STATUS = 429;
 export const GITHUB_NOT_FOUND_STATUS = 404;
 // The status a GraphQL error is said with, by its type: a repository the token may not read fails
-// alone (CodeHostFailureUtils), as a REST answer of that status would.
+// alone (VendorFailureUtils), as a REST answer of that status would.
 export const GITHUB_ERROR_STATUSES: Readonly<Record<string, number>> = {
   NOT_FOUND: GITHUB_NOT_FOUND_STATUS,
   FORBIDDEN: 403,

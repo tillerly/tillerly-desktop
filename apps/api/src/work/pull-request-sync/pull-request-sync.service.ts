@@ -1,29 +1,25 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Interval } from '@nestjs/schedule';
-import { PeriodicJob } from '../../common/periodic-job';
-import type { CodeHostGroup } from '../../connectors/code-hosts/code-hosts.interface';
 import { CodeHostsService } from '../../connectors/code-hosts/code-hosts.service';
-import { RepositoryGroupsUtils } from '../../connectors/code-hosts/utils/repository-groups.utils';
 import type { PullRequest } from '../../connectors/code-hosts/code-hosts.interface';
 import { HumanActionsService } from '../human-actions/human-actions.service';
 import { FollowedTicketRepository } from '../tickets/followed-ticket.repository';
-import { CodeHostFailureUtils } from './utils/code-host-failure.utils';
+import { VendorFailureUtils } from '../../connectors/utils/vendor-failure.utils';
 import { PullRequestMatchUtils } from './utils/pull-request-match.utils';
-import { CLOSED_PULL_REQUEST_STATES } from '../work.constants';
-import { PULL_REQUEST_SYNC_MS } from './pull-request-sync.constants';
+import { CLOSED_PULL_REQUEST_STATES, PULL_REQUEST_OPEN } from '../work.constants';
+import { PULL_REQUEST_SYNC } from './pull-request-sync.constants';
 import type { FollowedTicket, TicketRef } from '../work.interface';
 import type { FoundPullRequest } from './pull-request-sync.interface';
 import type { PullRequestOutcome } from './pull-request-sync.types';
 import type { TicketStatus } from '../work.types';
-import { OwnerUtils } from '../../tenancy/utils/owner.utils';
-import type { OwnerRef, TenantRef } from '../../tenancy/tenancy.interface';
-import { TenantLoopUtils } from '../../tenancy/utils/tenant-loop.utils';
+import type { TenantRef } from '../../tenancy/tenancy.interface';
+import type { WalkedRepository } from './pull-request-sync-internal.interface';
 
-// Follows the pull requests of the resolvers' tickets on the code host, so their status is right even
-// when no resolver runs on the repository: a PR opened by the human makes the ticket pr_open, a
-// merged PR makes it merged, and the tickets of a plan waiting for it can start.
+// The pull request sync, a step of the pull request watch (D192): follows the pull requests of the
+// resolvers' tickets on the code host, so their status is right even when no resolver runs on the
+// repository — a PR opened by the human makes the ticket pr_open, a merged PR makes it merged, and the
+// tickets of a plan waiting for it can start.
 @Injectable()
-export class PullRequestSyncService extends PeriodicJob {
+export class PullRequestSyncService {
   private readonly logger = new Logger('PullRequestSyncService');
 
   // How a ticket's pull request is found, by the ticket's status: among the open ones read for its
@@ -56,27 +52,9 @@ export class PullRequestSyncService extends PeriodicJob {
     private readonly tickets: FollowedTicketRepository,
     private readonly humanActions: HumanActionsService,
     private readonly codeHosts: CodeHostsService,
-    private readonly failures: CodeHostFailureUtils,
-    private readonly owners: OwnerUtils,
-    private readonly tenants: TenantLoopUtils,
+    private readonly failures: VendorFailureUtils,
     private readonly match: PullRequestMatchUtils,
-    private readonly repositories: RepositoryGroupsUtils,
-  ) {
-    super();
-  }
-
-  @Interval('pull-request-sync', PULL_REQUEST_SYNC_MS)
-  sync(): Promise<void> {
-    return this.runTick();
-  }
-
-  protected runStep(): Promise<void> {
-    return this.syncAll();
-  }
-
-  protected onTickFailed(error: unknown): void {
-    this.failures.tickFailed(error, (cause) => this.logger.error(`pull-request-sync: ${cause}`));
-  }
+  ) {}
 
   // One ticket's pull request read now, alone, as the next tick would act on it: what the Builder
   // asks before a ticket leaves it, so that a merge the sync has not seen yet is not cancelled. It
@@ -89,59 +67,14 @@ export class PullRequestSyncService extends PeriodicJob {
     }
   }
 
-  // One organization with work at a time: a code host that refuses one organization's credential
-  // ends its share of the tick, not the others'.
-  private async syncAll(): Promise<void> {
-    await this.tenants.each(
-      await this.tickets.tenantsToSync(),
-      (tenant) => this.syncTenant(tenant),
-      (error, { tenantId }) =>
-        this.failures.tickFailed(error, (cause) =>
-          this.logger.error(`pull-request-sync: ${tenantId}: ${cause}`),
-        ),
-    );
-  }
-
-  private async syncTenant(tenant: TenantRef): Promise<void> {
-    const tickets = await this.tickets.toSync(tenant);
-    // The open pull requests of an owner's repositories are read at once on each code host, with
-    // their credential (D31). A code host, a repository or a ticket that fails alone is logged
-    // and skipped: a wrong codeHostRepo or a pull request id the code host does not know must not stop
-    // the merges of every other ticket.
-    for (const { owner, items } of this.owners.byOwner(tickets)) {
-      for (const group of this.repositories.byCodeHost(items)) {
-        await this.failures.isolate({
-          work: () => this.syncHost(owner, group),
-          skipped: (cause) => this.logger.warn(`pull-request-sync: ${group.codeHost}: ${cause}`),
-        });
-      }
-    }
-  }
-
-  private async syncHost(
-    owner: OwnerRef,
-    { codeHost, repositories }: CodeHostGroup<FollowedTicket>,
-  ): Promise<void> {
-    const reads = await this.codeHosts.of(codeHost).listOpenPullRequestsOf(
-      owner,
-      repositories.map(({ repo }) => repo),
-    );
-    for (const { repo, items } of repositories) {
-      await this.failures.isolate({
-        work: () => this.syncRepo(this.repositories.pullRequestsOf(reads, repo), items),
-        skipped: (cause) => this.logger.warn(`pull-request-sync: ${repo}: ${cause}`),
-      });
-    }
-  }
-
-  private async syncRepo(
-    open: readonly PullRequest[],
-    tickets: readonly FollowedTicket[],
-  ): Promise<void> {
+  // One repository the watch read: each ticket's pull request found among its open ones, or asked
+  // for alone. A ticket that fails alone is logged and skipped: a wrong codeHostRepo or a pull request
+  // id the code host does not know must not stop the merges of every other ticket.
+  async syncRepository({ open, tickets }: WalkedRepository): Promise<void> {
     for (const ticket of tickets) {
       await this.failures.isolate({
         work: () => this.syncTicket(ticket, open),
-        skipped: (cause) => this.logger.warn(`pull-request-sync: ${ticket.key}: ${cause}`),
+        skipped: (cause) => this.logger.warn(`${PULL_REQUEST_SYNC}: ${ticket.key}: ${cause}`),
       });
     }
   }
@@ -157,7 +90,7 @@ export class PullRequestSyncService extends PeriodicJob {
   private async opened({ ticket, pullRequest }: FoundPullRequest): Promise<void> {
     await this.tickets.recordPullRequest(ticket.owner, ticket, {
       pullRequestId: pullRequest.id,
-      status: 'pr_open',
+      status: PULL_REQUEST_OPEN,
     });
     await this.humanActions.pullRequestOpened(ticket.owner, ticket);
     await this.followHead({ ticket, pullRequest });
@@ -175,21 +108,20 @@ export class PullRequestSyncService extends PeriodicJob {
   }
 
   // A code host may abbreviate the head commit (Bitbucket does); the builds are found by the full
-  // hash. It is read only when the abbreviation no longer prefixes the stored hash, so an unchanged
+  // hash. It is read only when the head moved (PullRequestMatchUtils.movedHeadsOf), so an unchanged
   // head costs no call.
   private async followHead({ ticket, pullRequest }: FoundPullRequest): Promise<void> {
-    if (!pullRequest.headCommit || ticket.headCommit?.startsWith(pullRequest.headCommit)) {
-      return;
+    for (const hash of this.match.movedHeadsOf(ticket, pullRequest)) {
+      const commit = await this.codeHosts.of(ticket.codeHost).fullCommitHash(ticket.owner, {
+        repo: ticket.codeHostRepo ?? '',
+        hash,
+      });
+      await this.tickets.setHeadCommit(ticket.owner, {
+        id: ticket.id,
+        claimedAt: ticket.claimedAt,
+        commit,
+      });
     }
-    const commit = await this.codeHosts.of(ticket.codeHost).fullCommitHash(ticket.owner, {
-      repo: ticket.codeHostRepo ?? '',
-      hash: pullRequest.headCommit,
-    });
-    await this.tickets.setHeadCommit(ticket.owner, {
-      id: ticket.id,
-      claimedAt: ticket.claimedAt,
-      commit,
-    });
   }
 
   private async ofBranch({

@@ -4,6 +4,7 @@ import { FakeBuildkite } from './fake-buildkite';
 import { FakeGitHub } from './fake-github';
 import { FakeGitLab } from './fake-gitlab';
 import { FakeJira } from './fake-jira';
+import { OpenReads } from './open-reads';
 import {
   BITBUCKET_PATH,
   BUILDKITE_PATH,
@@ -81,10 +82,11 @@ const answerMcp = (
 };
 
 export const startVendors = (port: number): Promise<VendorsServer> => {
-  const bitbucket = new FakeBitbucket();
+  const openReads = new OpenReads();
+  const bitbucket = new FakeBitbucket(openReads);
   const jira = new FakeJira();
-  const github = new FakeGitHub();
-  const gitlab = new FakeGitLab();
+  const github = new FakeGitHub(openReads);
+  const gitlab = new FakeGitLab(openReads);
   const buildkite = new FakeBuildkite();
   const controls: Record<string, (request: IncomingMessage) => Promise<void>> = {
     [`${CONTROL_PATH}/reset`]: async () => {
@@ -92,6 +94,7 @@ export const startVendors = (port: number): Promise<VendorsServer> => {
       github.reset();
       gitlab.reset();
       buildkite.reset();
+      openReads.reset();
     },
     [`${CONTROL_PATH}/buildkite/builds`]: async (request) =>
       buildkite.putBuild(await bodyOf<FakeBuild>(request)),
@@ -115,6 +118,11 @@ export const startVendors = (port: number): Promise<VendorsServer> => {
   const server = createServer((request, response) => {
     const url = new URL(request.url ?? '/', 'http://127.0.0.1');
     const control = request.method === 'POST' ? controls[url.pathname] : undefined;
+    // The reads of the open pull requests answered so far (D192).
+    if (request.method === 'GET' && url.pathname === `${CONTROL_PATH}/open-reads`) {
+      send(response, { status: 200, body: openReads.list() });
+      return;
+    }
     if (control) {
       control(request).then(
         () => send(response, { status: 204, body: {} }),

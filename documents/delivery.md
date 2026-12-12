@@ -244,7 +244,7 @@ flowchart TB
     TR["TicketRepository"]
     FR["FollowedTicketRepository<br/>the loops' share of the table"]
     TM["TicketMapper · utils/"]
-    TP["prisma/: PrismaTicketRepository, PrismaFollowedTicketRepository,<br/>prisma-ticket.queries.ts (TO_SYNC, TO_REVIEW, WAITING_FOR_ANSWERS)"]
+    TP["prisma/: PrismaTicketRepository, PrismaFollowedTicketRepository,<br/>prisma-ticket.queries.ts (TO_SYNC, WAITING_FOR_ANSWERS, FOLLOWS_COMMENTS)"]
   end
   subgraph actions["human-actions/"]
     HS["HumanActionsService"]
@@ -258,9 +258,10 @@ flowchart TB
     BS["BuildSyncService"]
     BR["BuildRepository · BuildMapper · BuildStateUtils · prisma/"]
   end
-  subgraph sync["pull-request-sync/"]
-    PS["PullRequestSyncService"]
-    PU["PullRequestMatchUtils · CodeHostFailureUtils"]
+  subgraph sync["pull-request-sync/ (the pull request watch's, D192)"]
+    PW["PullRequestWalkService<br/>one read of the open pull requests per member and code host"]
+    PS["PullRequestSyncService<br/>its sync step, and refresh"]
+    PU["PullRequestMatchUtils · VendorFailureUtils"]
   end
   Ctl --> TS
   Ctl --> HS
@@ -281,7 +282,7 @@ flowchart TB
   FR --> TP
 ```
 
-Inside the module a caller injects the repository it reads (`PullRequestSyncService` the `FollowedTicketRepository`); the reads other modules ask for and that decide nothing are gathered in the exported `TicketQueriesService`, so that `TicketsService` keeps only what it decides.
+Inside the module a caller injects the repository it reads (`PullRequestSyncService` the `FollowedTicketRepository`); the pull request watch, whose walk and sync are exported here, is `FollowUpModule`'s ([pull-request-follow-up](pull-request-follow-up.md)); the reads other modules ask for and that decide nothing are gathered in the exported `TicketQueriesService`, so that `TicketsService` keeps only what it decides.
 
 Readers outside the area, all through `TicketsService` (what it decides), `TicketQueriesService` (the reads and moves), `HumanActionsService` or `TicketSessionsUtils`: the alerts (`countOpen`, [`alerts.service.ts`](../apps/api/src/overview/alerts.service.ts)), the implementation state of a plan (`byKeys`, [`plans.service.ts`](../apps/api/src/plans/plans.service.ts)) and Planning's "remove the link" items (`add`), the Builder (its start, cancel, list and views: `startRefusal`, `cancel`, `findByKey`, `sessionsByKeys`, `ticketStarted`, `resumeAsOf`), Reassign (`openOfKeys`, `reassign`), a member's deactivation (`countOpen` of their tickets — not closed — and of their open items, read in its transaction, [tenancy](tenancy.md#deactivation)), the follow-up (`findSessions`, the loops' selections, `resumableStatus`, `hasActiveSession`), and the workflow tools. Two readers still join the rows themselves: the Projects page counts the open tickets and open human actions (`projectListingSelectOf`, [`project.mapper.ts`](../apps/api/src/projects/project.mapper.ts), [workspace](workspace.md)), and the runs read the follow-up ticket, the claimed tickets and the human actions of a run in their selects ([`plannable-run.mapper.ts`](../apps/api/src/runs/plannable-run.mapper.ts), [`run-view.mapper.ts`](../apps/api/src/runs/views/run-view.mapper.ts)) and a ticket's sessions by its key in their repository (`activeIdsOfTicket`, `heldTicketKinds`, [runs](runs.md)). The run planner reads `FOLLOW_UP_BY_STATUS`.
 
@@ -333,6 +334,9 @@ Readers outside the area, all through `TicketsService` (what it decides), `Ticke
 
 **Delivery reads Planning's table**
 - `ticketListingSelect` reads `plan_tickets.plan_id` through `runs.plan_ticket_id` for `TicketView.planId`, and the claim's summary is Planning's `plan_tickets.title` carried by the run token: an id and a title read as stored, with no rule of Planning's, but a join across contexts all the same (Planning imports WorkModule, so Delivery cannot ask `PlansService`) → the same target port that [runs](runs.md) needs for its own reads of `plan_tickets`.
+
+**The tickets' mapper spreads**
+- `TicketMapper.toRecord`, `toListing` and `toSessions` build a record from its row with a spread and a destructuring rest, and the selects spread `ticketSelect` (`toFollowed` writes each field, so it repeats `toRecord`'s; `toWaiting` repeats `ProjectMapper.toConnection`'s reading of a project's Tickets connector) → a method per source shape writing every field, as `toFollowed` does, `toFollowed` reading `toRecord`'s once it is one, and the connection of a project's connector mapped once.
 
 **Money as a float, summed in Node**
 - `TicketMapper.toView` sums `costUsd` floats with `reduce` → an integer amount aggregated in the database (see [costs](costs.md)).

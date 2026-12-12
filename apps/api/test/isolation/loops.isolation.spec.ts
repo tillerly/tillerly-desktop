@@ -10,12 +10,11 @@ import { commentsPageSchema } from '../../src/providers/atlassian/tracker/jira.v
 import { DomainEventsService } from '../../src/domain-events/domain-events.service';
 import { BuilderStep } from '../../src/generated/prisma/enums';
 import { AnswerListenerService } from '../../src/follow-up/answer-listener.service';
-import { ReviewListenerService } from '../../src/follow-up/review-listener.service';
+import { PullRequestWatchService } from '../../src/follow-up/pull-request-watch.service';
 import { PlanImplementationService } from '../../src/plans/implementation/plan-implementation.service';
 import { SchedulerService } from '../../src/runs/queue/scheduler.service';
 import { RunLogRetentionService } from '../../src/runs/retention/run-log-retention.service';
 import { BuildSyncService } from '../../src/work/builds/build-sync.service';
-import { PullRequestSyncService } from '../../src/work/pull-request-sync/pull-request-sync.service';
 import { vendorCredentialsOf, vendorUrlOf } from './credentials';
 import { loopDoor, ofEachParty, proveDoors, type Party, type World } from './door-proofs';
 import { enabledProjectOf, planRowsOf, runOf, type PlanRows } from './rows';
@@ -99,97 +98,68 @@ const sessionsOf = (world: World, party: Party, projectId: string): Promise<numb
     where: { memberId: world.tenants[party].memberId, projectId, trigger: 'schedule' },
   });
 
-const PULL_REQUEST_SYNC = (() => {
-  let tickets: Record<Party, HeldTicket>;
-  return loopDoor({
-    door: 'loop pull-request-sync',
-    // Each party's pull request, merged on the code host: read by its number with its owner's
-    // credential, none of them open any more.
-    arrange: async (world) => {
-      const { app } = world;
-      const credentials = await vendorCredentialsOf(world, 'bitbucket');
-      const repo = `acme/${unique('synced')}`;
-      app.vendors.answer(
-        new RegExp(`${repo}/pullrequests\\?state=OPEN`),
-        pageSchema(pullRequestSchema),
-        {
-          values: [],
-        },
-      );
-      const numbers = await ofEachParty(() => Promise.resolve(nextPullRequest()));
-      tickets = await ofEachParty(async (party) =>
-        heldTicketOf(
-          world,
-          party,
-          await enabledProjectOf(app.db.prisma, world.tenants[party], repo),
-          {
-            status: 'pr_open',
-            pullRequestId: numbers[party],
-          },
-        ),
-      );
-      return ofEachParty(async (party) => {
-        app.vendors.answer(new RegExp(`/pullrequests/${numbers[party]}$`), pullRequestSchema, {
-          id: numbers[party],
-          title: tickets[party].key,
-          state: 'MERGED',
-        });
-        return {
-          marks: [tickets[party].id, `pullrequests/${numbers[party]}`],
-          credential: credentials[party],
-        };
-      });
-    },
-    tick: (app) => app.get(PullRequestSyncService).sync(),
-    after: async ({ app }) => {
-      const statuses = await ofEachParty(async (party) =>
-        app.db.prisma.ticket.findUniqueOrThrow({
-          where: { id: tickets[party].id },
-          select: { status: true },
-        }),
-      );
-      expect(PARTIES.map((party) => statuses[party].status)).toEqual([
-        'merged',
-        'merged',
-        'merged',
-      ]);
-    },
-  });
-})();
+// A ticket of the party's the watch follows, and its pull request's number.
+interface WatchedTicket extends HeldTicket {
+  projectId: string;
+  pullRequest: number;
+}
 
-const REVIEW_LISTENER = (() => {
-  let tickets: Record<Party, HeldTicket & { projectId: string }>;
+const PULL_REQUEST_WATCH = (() => {
+  let synced: Record<Party, WatchedTicket>;
+  let reviewed: Record<Party, WatchedTicket>;
   return loopDoor({
-    door: 'loop review-listener',
-    // Each party's open pull request on the repository, a reviewer's comment new on it: its comments
-    // read with its owner's credential, and a review session of theirs queued.
+    door: 'loop pull-request-watch',
+    // Each party's two tickets on two repositories, read in one tick (D192): one whose pull request was
+    // merged — read by its number with its owner's credential, none open any more — and one whose open
+    // pull request has a reviewer's comment new on it — its comments read with its owner's credential,
+    // and a review session of theirs queued.
     arrange: async (world) => {
       const { app } = world;
       const credentials = await vendorCredentialsOf(world, 'bitbucket');
-      const repo = `acme/${unique('reviewed')}`;
-      const numbers = await ofEachParty(() => Promise.resolve(nextPullRequest()));
-      tickets = await ofEachParty(async (party) => {
-        const projectId = await followedProjectOf(world, party, repo);
+      const syncedRepo = `acme/${unique('synced')}`;
+      const reviewedRepo = `acme/${unique('reviewed')}`;
+      synced = await ofEachParty(async (party) => {
+        const projectId = await enabledProjectOf(app.db.prisma, world.tenants[party], syncedRepo);
+        const pullRequest = nextPullRequest();
         const ticket = await heldTicketOf(world, party, projectId, {
           status: 'pr_open',
-          pullRequestId: numbers[party],
+          pullRequestId: pullRequest,
         });
-        return { ...ticket, projectId };
+        return { id: ticket.id, key: ticket.key, projectId, pullRequest };
+      });
+      reviewed = await ofEachParty(async (party) => {
+        const projectId = await followedProjectOf(world, party, reviewedRepo);
+        const pullRequest = nextPullRequest();
+        const ticket = await heldTicketOf(world, party, projectId, {
+          status: 'pr_open',
+          pullRequestId: pullRequest,
+        });
+        return { id: ticket.id, key: ticket.key, projectId, pullRequest };
       });
       app.vendors.answer(
-        new RegExp(`${repo}/pullrequests\\?state=OPEN`),
+        new RegExp(`${syncedRepo}/pullrequests\\?state=OPEN`),
+        pageSchema(pullRequestSchema),
+        { values: [] },
+      );
+      app.vendors.answer(
+        new RegExp(`${reviewedRepo}/pullrequests\\?state=OPEN`),
         pageSchema(pullRequestSchema),
         {
           values: PARTIES.map((party) => ({
-            id: numbers[party],
-            title: tickets[party].key,
+            id: reviewed[party].pullRequest,
+            title: reviewed[party].key,
             state: 'OPEN' as const,
           })),
         },
       );
       return ofEachParty(async (party) => {
         app.vendors.answer(
-          new RegExp(`/pullrequests/${numbers[party]}/comments`),
+          new RegExp(`/pullrequests/${synced[party].pullRequest}$`),
+          pullRequestSchema,
+          { id: synced[party].pullRequest, title: synced[party].key, state: 'MERGED' },
+        );
+        app.vendors.answer(
+          new RegExp(`/pullrequests/${reviewed[party].pullRequest}/comments`),
           pageSchema(commentSchema),
           {
             values: [
@@ -202,23 +172,40 @@ const REVIEW_LISTENER = (() => {
           },
         );
         return {
-          marks: [tickets[party].id, `pullrequests/${numbers[party]}`],
+          marks: [
+            synced[party].id,
+            `pullrequests/${synced[party].pullRequest}`,
+            reviewed[party].id,
+            `pullrequests/${reviewed[party].pullRequest}`,
+          ],
           credential: credentials[party],
         };
       });
     },
-    tick: (app) => app.get(ReviewListenerService).listen(),
+    tick: (app) => app.get(PullRequestWatchService).watch(),
     after: async (world) => {
-      const reviewed = await ofEachParty(async (party) => ({
+      const prisma = world.app.db.prisma;
+      const statuses = await ofEachParty(async (party) =>
+        prisma.ticket.findUniqueOrThrow({
+          where: { id: synced[party].id },
+          select: { status: true },
+        }),
+      );
+      expect(PARTIES.map((party) => statuses[party].status)).toEqual([
+        'merged',
+        'merged',
+        'merged',
+      ]);
+      const reviews = await ofEachParty(async (party) => ({
         seen: (
-          await world.app.db.prisma.ticket.findUniqueOrThrow({
-            where: { id: tickets[party].id },
+          await prisma.ticket.findUniqueOrThrow({
+            where: { id: reviewed[party].id },
             select: { reviewCommentCursor: true },
           })
         ).reviewCommentCursor,
-        sessions: await sessionsOf(world, party, tickets[party].projectId),
+        sessions: await sessionsOf(world, party, reviewed[party].projectId),
       }));
-      expect(PARTIES.map((party) => reviewed[party])).toEqual(
+      expect(PARTIES.map((party) => reviews[party])).toEqual(
         // The comment's cursor, as Bitbucket's adapter writes it: no creation time given, and its id.
         PARTIES.map(() => ({ seen: '|7', sessions: 1 })),
       );
@@ -540,8 +527,7 @@ const SCHEDULER = (() => {
 })();
 
 proveDoors('loops', [
-  PULL_REQUEST_SYNC,
-  REVIEW_LISTENER,
+  PULL_REQUEST_WATCH,
   ANSWER_LISTENER,
   BUILD_SYNC,
   PLAN_IMPLEMENTATION,

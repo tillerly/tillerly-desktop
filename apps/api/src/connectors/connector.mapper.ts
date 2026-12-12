@@ -15,9 +15,8 @@ import type {
 import type { ConnectorForUseRow, ConnectorRow } from './prisma/prisma-connector.types';
 import { ConnectorNamesUtils } from './utils/connector-names.utils';
 import { IntegrationsUtils } from './integrations/utils/integrations.utils';
-import { ticketTrackerSchema } from './trackers/trackers.validators';
+import { storedTrackerSchema } from './trackers/trackers.validators';
 import type { ConnectorKind, ConnectorView } from './connectors.types';
-import type { TrackerKind } from './trackers/trackers.types';
 
 // The connector's mapper: the selects a connector is read with — `connectorSelect` for its views,
 // its credential without the secret, and `connectorForUseSelect` for the code that calls it — and
@@ -76,7 +75,7 @@ export class ConnectorMapper {
   toRecord({ projects, ...row }: ConnectorRow): ConnectorRecord {
     return {
       ...row,
-      tracker: this.trackerOf(row.tracker),
+      tracker: storedTrackerSchema.parse(row.tracker),
       credential: row.credential && this.credentials.toRecord(row.credential),
       usedBy: [...new Set(projects.map(({ project }) => project.name))].sort(),
     };
@@ -85,7 +84,7 @@ export class ConnectorMapper {
   toForUse(row: ConnectorForUseRow): ConnectorForUse {
     return {
       ...row,
-      tracker: this.trackerOf(row.tracker),
+      tracker: storedTrackerSchema.parse(row.tracker),
       credential: row.credential && this.credentials.toStored(row.credential),
     };
   }
@@ -132,11 +131,5 @@ export class ConnectorMapper {
   // A connector a human adds is an MCP server, or, with a tracker, a site the service reads itself.
   kindOf({ tracker }: NewConnector): ConnectorKind {
     return tracker ? 'api' : 'mcp';
-  }
-
-  // A tracker the code no longer reads makes the connector an ordinary API connector.
-  private trackerOf(value: string | null): TrackerKind | null {
-    const parsed = ticketTrackerSchema.safeParse(value);
-    return parsed.success ? parsed.data : null;
   }
 }

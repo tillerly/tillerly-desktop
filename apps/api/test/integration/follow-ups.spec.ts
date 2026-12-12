@@ -76,7 +76,7 @@ afterEach(() => {
 afterAll(() => db.close());
 
 const followUpOf = (ticketId: string, trigger: 'schedule' | 'manual' = 'schedule') =>
-  queue.enqueueFollowUp({ owner: developer, projectId, ticketId, slot: 1, trigger });
+  queue.enqueueFollowUp({ id: ticketId, owner: developer, projectId, slot: 1 }, trigger);
 
 // The read the repository makes of the queued follow-up, which a test runs something before.
 type FindFirst = TestDatabase['prisma']['run']['findFirst'];
@@ -217,7 +217,101 @@ describe('A ticket whose pull request is open, followed on its tracker (D82), on
     const followed = await tickets().waitingForAnswers(developer);
 
     // then
-    expect(followed.map((ticket) => ticket.key).sort()).toEqual(['PAY-1', 'PAY-2']);
+    expect(followed.map(({ ticket }) => ticket.key).sort()).toEqual(['PAY-1', 'PAY-2']);
+  });
+
+  // The project enabled, its resolver following its comments.
+  const followTheProject = async () => {
+    const actor = await db.prisma.actor.findFirstOrThrow({ select: { id: true } });
+    await db.prisma.project.update({ where: { id: projectId }, data: { enabled: true } });
+    await db.prisma.projectConfiguration.upsert({
+      where: { projectId_actorId: { projectId, actorId: actor.id } },
+      create: { projectId, actorId: actor.id, followComments: true },
+      update: { followComments: true },
+    });
+  };
+
+  test("Given the project's Tickets on a tracker's site, when the answer listener selects its tickets, then each comes with the project's name and that tracker, in the same query (D192)", async () => {
+    // given: the project's Tickets on no tracker yet
+    await followTheProject();
+    const before = await tickets().waitingForAnswers(developer);
+    const { id: connectorId } = await db.prisma.connector.create({
+      data: {
+        tenantId: developer.tenantId,
+        memberId: developer.memberId,
+        key: 'jira-of-acme',
+        name: 'Jira of Acme',
+        description: '',
+        kind: 'api',
+        authMode: 'credential',
+        authScheme: 'basic',
+        tracker: 'jira',
+        url: 'https://acme.atlassian.net',
+      },
+      select: { id: true },
+    });
+    await db.prisma.projectConnector.create({
+      data: { projectId, connectorId, role: 'tickets', projectKey: 'PAY' },
+    });
+
+    // when
+    const followed = await tickets().waitingForAnswers(developer);
+
+    // then
+    const site = {
+      projectName: 'follow-ups',
+      tickets: {
+        connectorName: 'Jira of Acme',
+        tracker: 'jira',
+        builtIn: false,
+        url: 'https://acme.atlassian.net',
+      },
+    };
+    const none = { projectName: 'follow-ups', tickets: null };
+    expect(before.map(({ trackerSite }) => trackerSite)).toEqual([none, none]);
+    expect(followed.map(({ trackerSite }) => trackerSite)).toEqual([site, site]);
+  });
+
+  test('Given the project followed, then turned off, then absent from its machine, then following no comments, when the pull request watch reads its tickets, then each record says whether its comments are listened to (D192)', async () => {
+    // given
+    await followTheProject();
+    const read = async () =>
+      (await tickets().toSync(developer)).map(
+        ({ projectEnabled, projectPresent, commentsFollowed }) => ({
+          projectEnabled,
+          projectPresent,
+          commentsFollowed,
+        }),
+      );
+    const followed = await read();
+    await db.prisma.project.update({ where: { id: projectId }, data: { enabled: false } });
+    const turnedOff = await read();
+    await db.prisma.project.update({ where: { id: projectId }, data: { present: false } });
+    const absent = await read();
+    await db.prisma.project.update({ where: { id: projectId }, data: { present: true } });
+    await db.prisma.projectConfiguration.updateMany({
+      where: { projectId },
+      data: { followComments: false },
+    });
+    const unfollowed = await read();
+    await followTheProject();
+
+    // then
+    const record = (
+      projectEnabled: boolean,
+      projectPresent: boolean,
+      commentsFollowed: boolean,
+    ) => ({
+      projectEnabled,
+      projectPresent,
+      commentsFollowed,
+    });
+    expect({ followed, turnedOff, absent, unfollowed }).toEqual({
+      followed: [record(true, true, true), record(true, true, true)],
+      turnedOff: [record(false, true, true), record(false, true, true)],
+      absent: [record(false, false, true), record(false, false, true)],
+      unfollowed: [record(false, true, false), record(false, true, false)],
+    });
   });
 
   test('Given a claim that ended at 10:00 and a review at 11:00, when a follow-up of the ticket is read to be prepared, then its session reads the tracker since the one that ended last started, 10:55, whichever way it was linked', async () => {

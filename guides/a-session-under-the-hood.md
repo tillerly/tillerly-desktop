@@ -18,8 +18,9 @@ the process on their own machine that runs the agents. Five things queue session
   re-examines every session already waiting, so a fixed problem unblocks within 30 seconds.
 - **A plan's implementation**, every 30 seconds: a published ticket whose blockers are all merged
   gets a resolver session, on the owner's least busy resolver.
-- **The review listener**, every 2 minutes: new comments by someone else on an open pull request
-  queue a follow-up session on the ticket.
+- **The pull request watch**, every 2 minutes: it reads each member's open pull requests once on
+  each code host; its pull request sync follows them, and its review listener queues a follow-up
+  session on the ticket when someone else comments on an open one.
 - **The answer listener**, every 2 minutes: a new comment on the ticket in the tracker (Jira
   today), on a ticket whose pull request is open, does the same.
 - **The answers on Work** (D159): a resolver that stopped asked its questions there; answering them

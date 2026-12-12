@@ -20,6 +20,9 @@ export const trackerEpicSchema = z.object({
   summary: z.string(),
 });
 
+// A tracker as a column stores it: a kind the code no longer reads is no tracker.
+export const storedTrackerSchema = ticketTrackerSchema.nullable().catch(null);
+
 // A site of a tracker that could not be read: the others are still listed.
 export const trackerSiteFailureSchema = z.object({
   tracker: ticketTrackerSchema,
