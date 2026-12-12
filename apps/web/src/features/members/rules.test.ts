@@ -15,6 +15,10 @@ import {
 } from './roles';
 import { teamsLineOf } from './team-line';
 
+// The rules of the people, without a DOM: what a person reaches (D51) — of no organization, of no
+// team, of a team, a super admin, or while who is asking is read or failed —; what each role does
+// with the people (D50), a demotion asked first; a member's teams on one line; `isMine`; who
+// changes and who deactivates a member (D74).
 const organizationAdmin = meView({ role: 'admin', teams: [] });
 const teamAdmin = meView({
   role: 'member',

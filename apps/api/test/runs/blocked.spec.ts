@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { BlockedUtils } from '../../src/runs/planning/utils/blocked.utils';
 
+// The codes of `BlockedUtils` (D150): a reason of the preparation waits as `other`, cancelled only
+// when asked; a Runner away waits with the code of where it is, and a connected Runner blocks
+// nothing.
 const blocked = new BlockedUtils();
 
 describe('Why a queued run waits, and its code (D150)', () => {

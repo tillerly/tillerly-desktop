@@ -8,6 +8,10 @@ import { renderPage, pageInTenant } from '@/test/render';
 import { FirstStartChecklist } from './FirstStartChecklist';
 import { harnessView } from './settings-fixtures';
 
+// The checklist of the first start, on Settings: its label and how many steps are done, a step done
+// with no link, each step to do opening its section (Open Runner, Open Harness, Open Projects); its
+// place kept while its facts load — its label and a row a step —, so the section under it does not
+// move; no checklist once all is done.
 const SETTINGS = { reposRoot: '/Users/you/projects' };
 
 describe('FirstStartChecklist', () => {

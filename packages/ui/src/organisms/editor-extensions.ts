@@ -30,13 +30,6 @@ import {
 } from './placeholder-marks';
 import { sectionKeys } from './section-keys';
 
-// What CodeMirror is given in a Markdown editor of placeholders — a draft typed in, a version read,
-// two texts compared, a short text of a form —, domain-free (D178): the placeholders are
-// the application's PlaceholderSpec, and what the keys and a change do are its handlers. Markdown's
-// highlighting — `markdownLanguage` alone, not `markdown()`, which brings HTML's and JavaScript's
-// (+73 KB) —, line numbers, wrapping, the active line, search and replace, undo and redo, the
-// placeholders marked and offered after `{{`. Nothing here writes the text: it is its owner's.
-
 // Markdown, as Lezer parses it; the outline reads the same parser (section-outline.ts).
 const MARKDOWN = new LanguageSupport(markdownLanguage);
 
@@ -45,8 +38,17 @@ const MARKDOWN = new LanguageSupport(markdownLanguage);
 const lineBreakOf = (text: string): Extension =>
   holdsCrlf(text) ? EditorState.lineSeparator.of(CRLF) : [];
 
-// Whether the text can be typed in, reconfigured while the editor lives (a draft paused, a text only
-// read).
+// What CodeMirror is given in a Markdown editor of placeholders — a draft typed in, a version read,
+// two texts compared, a short text of a form —, domain-free (D178): the placeholders are
+// the application's PlaceholderSpec, and what the keys and a change do are its handlers.
+//
+// It gives Markdown's highlighting — `markdownLanguage` alone, not `markdown()`, which brings
+// HTML's and JavaScript's (+73 KB) —, line numbers, wrapping, the active line, search and replace,
+// undo and redo, the placeholders marked and offered after `{{`. Nothing here writes the text: it
+// is its owner's.
+//
+// Whether the text can be typed in, reconfigured while the editor lives (a draft paused, a text
+// only read).
 export const EDITABLE = new Compartment();
 
 export const editableOf = (editable: boolean): Extension => [

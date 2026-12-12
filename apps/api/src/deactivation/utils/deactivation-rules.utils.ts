@@ -38,6 +38,8 @@ const LIVE_WORK_RULES: readonly Rule<LiveWorkFacts, DomainError>[] = [
   },
 ];
 
+// Who may be deactivated (D74), as tables of rules: an admin never themselves, a member still there,
+// and a member with no live work of any kind. The first rule that does not hold is the refusal.
 @Injectable()
 export class DeactivationRulesUtils {
   refusalOf(facts: DeactivationFacts): DomainError | null {

@@ -2,6 +2,10 @@ import { describe, expect, test } from 'vitest';
 import { worktreeView } from '@/mocks/fixtures/runner';
 import { placeOf, worktreeFactsOf, worktreeSafetyOf, worktreeSummaryOf } from './worktree-detail';
 
+// A worktree on Settings › Runner: its row's word in its order, where it is, its facts — the layout
+// only when old, a repository of no project said — and the line saying whether it is safe to
+// delete.
+
 describe('a worktree on Settings › Runner', () => {
   test.each([
     [

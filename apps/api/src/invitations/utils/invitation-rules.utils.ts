@@ -22,6 +22,9 @@ import type {
 } from '../invitations.interface';
 import type { InvitationView } from '../invitations.types';
 
+// The invitations' rules, as tables (D37, D42, D43, D114): who invites whom, whom the platform
+// invites, who accepts one and while it is open, who sees an invitation, copies its link and revokes
+// it, and what a refusal says of the open invitation of an email.
 @Injectable()
 export class InvitationRulesUtils {
   // Who invites whom (D37, D42): an organization admin into the organization and any of its teams; a

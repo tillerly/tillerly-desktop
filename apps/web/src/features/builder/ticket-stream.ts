@@ -17,7 +17,6 @@ import type { RunLogView } from '@tillerly/contracts/runs/views/views.types';
 
 // What the stream of a Builder ticket's page shows: the attempt of one Step, chosen on the
 // rail and kept in the URL, so that a reload or a link keeps it.
-
 export const STEP_PARAM = 'step';
 
 const stepIn = (param: string | null): BuilderStep | null =>

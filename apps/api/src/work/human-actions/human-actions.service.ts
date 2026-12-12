@@ -19,6 +19,11 @@ import type { Page } from '../../common/common.types';
 import type { HumanActionView } from './human-actions.types';
 import type { SessionStopView } from '../stops/stops.types';
 
+// Human actions, what the agents and the service ask a member to do: listed (open in full, done by
+// pages), added once while open, done and reopened by their owner, an "open the PR" item closed
+// once its pull request is open and the triage's items ticked by a Builder start, moved with a plan
+// (Reassign), counted; and for D159, the answers a resumption reads and why a run stopped. One item
+// as the Runner app is told it (`viewOf`, D158).
 @Injectable()
 export class HumanActionsService {
   constructor(

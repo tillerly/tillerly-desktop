@@ -2,6 +2,12 @@ import { describe, expect, test } from 'vitest';
 import { TicketSelectionUtils } from '../../src/runs/planning/utils/ticket-selection.utils';
 import { ciProviders } from './ci-fixtures';
 
+// `TicketSelectionUtils` over the CI providers the plug-ins bring (`ciProviders`): the
+// `{{ticketSelection}}` text — no ticket skips Phase B; a red build fixed on the same branch with
+// its failed builds; a planned ticket taken without searching; a review answering its comments; a
+// resumed ticket reading the answers given — and the extras of a target: a fix of a build Buildkite
+// failed needs Buildkite's connector and no vendor server (D163), one a provider no plug-in brings
+// failed needs none, any other session nothing more than its actor.
 const selections = new TicketSelectionUtils(ciProviders());
 
 describe('TicketSelectionUtils.selectionFor', () => {

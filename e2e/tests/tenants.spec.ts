@@ -4,6 +4,11 @@ import type { MeRow, MeTenantRow, ProjectRow } from './support/support.interface
 import type { WorkspaceSettings } from '@tillerly/contracts/settings/settings.types';
 import type { TenantSettingsView } from '@tillerly/contracts/tenant-settings/tenant-settings.types';
 
+// The tenants of a person in the URL (D174): their own tenant and their organization listed, every
+// route of the work under its tenant and none without, each tenant's settings its own, every page
+// in the tenant its URL names — a link of before, a tenant not theirs —, and the organization's
+// settings named Personal settings in their own tenant.
+
 // A log retention none of the stack's tenants has: the member's own tenant's for a moment.
 const OWN_RETENTION_DAYS = 7;
 // A repositories folder for the member's own tenant for a moment: an absolute path.

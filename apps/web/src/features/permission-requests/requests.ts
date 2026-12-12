@@ -16,6 +16,10 @@ type Key = ParseKeys<'permissionRequests'>;
 
 const NONE: readonly PermissionRequestView[] = [];
 
+// The Permission requests as the dashboard shows them (D154): what waits, what the dialog shows
+// once Later put some aside, what each kind asks and the answers it offers, the toast an answer
+// leaves, and a request's state on its session's page.
+//
 // What waits, as the dialog and the sidebar read it: nothing until the first read answers, and
 // nothing while it fails — an overlay has no place for a loading or an error state, and the poll
 // tries again in a few seconds.

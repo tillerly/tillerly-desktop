@@ -14,6 +14,10 @@ import {
   type CredentialFormValues,
 } from './form';
 
+// The bodies the Connectors page sends, accepted by the contract first: a credential by its scheme,
+// its expiry, a new connector or site, the authentication's toggle, and the trackers a site's form
+// offers — a value the contract refuses is never sent, nor a throw.
+
 // A credential form filled in: its label and its expiry as given.
 const filledWith = ({
   label = 'Bitbucket token',

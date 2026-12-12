@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { connectorView } from '@/mocks/fixtures/workspace';
 import { firstConnectorOf, groupsOf } from './connector-groups';
 
+// Proves the groups of the Connectors page in the contract's order, each in the API's order, an
+// empty one left out, and the first connector: the first that blocks runs, else the first
+// listed, else none.
 const JIRA = connectorView({ id: 'jira', name: 'Jira', group: 'tickets' });
 const SLACK = connectorView({ id: 'slack', name: 'Slack', group: 'other' });
 const BITBUCKET = connectorView({ id: 'bitbucket', name: 'Bitbucket', group: 'code_host' });

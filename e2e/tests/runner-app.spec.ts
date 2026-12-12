@@ -31,6 +31,11 @@ import type { SeededStep } from './support/support.interface';
 import { seedTicket } from './support/tickets';
 import { WORK } from './support/work';
 
+// The Runner app (D157) driven through This machine, the window of Tillerly Desktop (D180), on a
+// home of the test's own over the fake Runner: a machine paired and its code approved on Settings ›
+// Runner, its service installed and online; a command secret confirmed on this machine (D160); and
+// another control plane typed with the app's command, which starts no second app.
+
 // A value the member types for a variable of their sessions: the window never shows it again, and
 // the app gives it to the Runner's command only.
 const VALUE = 'acme-sandbox-e2e-value';

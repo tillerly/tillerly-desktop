@@ -10,6 +10,12 @@ import { TENANT_KIND, TENANT_ROUTE_PARAM } from '../../src/tenants/tenants.const
 
 // Any JSON a door answers, read by zod's schema of JSON: an answer that is not JSON is its text.
 const jsonSchema = z.json();
+// The people of the isolation audit and how they call a door (D121): `Caller`, each call by its
+// door, in the tenant it acts in; the four people — the member, a teammate, a stranger of
+// organization B, a person alone —, each with their own tenant (D174), arranged through the doors
+// themselves; and what a door answered.
+//
+// The JSON a door answers.
 export type JsonValue = z.infer<typeof jsonSchema>;
 
 // What a door answered: its status and its body.

@@ -20,6 +20,12 @@ import type { RealRunner } from './support/support.interface';
 // A real Runner on the fake (D172): the Runner's own classes, in this process, over its script
 // harness — paired by the dashboard's approval of the code it printed, given a job
 // by /_control/jobs, its harness run, its log and its result shown on the run's page.
+//
+// The Runner's own classes are built in the test's process as `RunnerModule` builds them
+// (`support/real-runner.ts`, as the API's `runner-link.spec.ts` does), started with the fake's URL;
+// the code it printed approved as the dashboard approves it; a planner's job asked by
+// `/_control/jobs` on the script harness; the run's page `succeeded`, its summary and its log's
+// stderr line.
 const WAIT_MS = 15_000;
 // The Runner's tests' harness: a Node script, its lines read as the script adapter reads them.
 const SCRIPT = "console.log('init'); console.error('a warning'); console.log('result')";

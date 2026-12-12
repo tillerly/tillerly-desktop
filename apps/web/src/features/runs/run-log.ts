@@ -2,6 +2,9 @@ import { logsQuerySchema } from '@tillerly/contracts/runs/views/views.validators
 import type { RunsKey } from './labels';
 import type { RunDetailView, RunLogView } from '@tillerly/contracts/runs/views/views.types';
 
+// A session's log as its page reads it: page after page of lines until a page is not full, their
+// count and their time, and why a log is gone (D119).
+//
 // The lines of one request: the page the API answers when it is not told otherwise. A long session
 // has several thousands. Read from the contract's schema, which is where the API states it.
 export const LOG_PAGE_SIZE = logsQuerySchema.parse({}).limit;

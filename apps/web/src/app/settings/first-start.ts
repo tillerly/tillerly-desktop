@@ -7,7 +7,6 @@ import type { RunnerView } from '@tillerly/contracts/runners/runners.types';
 
 // What the agents need before they can work, in the order the first start fills it: the member's
 // Runner, the harness, the folder, a project with its tickets.
-
 export type FirstStartStep = 'runner' | 'harness' | 'folder' | 'project';
 
 export interface FirstStartFacts {

@@ -32,6 +32,9 @@ import type { DraftSavedView, PromptVersionView, PromptView } from '../custom-pr
 // The statements that change a prompt name its member and that it is open, in their `where`.
 const OPEN = { archivedAt: null };
 
+// The members' Custom prompts on PostgreSQL: `custom_prompts`, `prompt_drafts`, `prompt_versions`
+// and `active_prompt_versions`, every statement naming the member, so that another's id reads as
+// one that does not exist.
 @Injectable()
 export class PrismaCustomPromptRepository extends CustomPromptRepository {
   constructor(

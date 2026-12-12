@@ -14,6 +14,11 @@ import { RunnerCapabilitiesUtils } from '../../src/runs/remote-runner/utils/runn
 import { JOB_ACCEPT_TIMEOUT_MS } from '../../src/runs/remote-runner/remote-runner.constants';
 import { RUNNER_PROTOCOL_VERSION } from '@tillerly/runner/protocol/runs/remote-runner/remote-runner.constants';
 
+// RemoteRunner, the API's side of the Runners' link, over doubles: no job without a Runner that
+// said hello, each member's jobs on their own Runner's stream only, a job over the stream and its
+// outcome over POSTs, a stream that closes and the tolerance period, restarts, the configuration,
+// the scans, the harnesses' reports and the usage, and the job as the Runner parses it.
+
 // What a Runner of this version says of its wire in its hello (D117).
 const WIRE = {
   protocolVersion: RUNNER_PROTOCOL_VERSION,

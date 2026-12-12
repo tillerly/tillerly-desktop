@@ -1,5 +1,8 @@
 import type { ActorType } from '@tillerly/contracts/actors/actors.types';
 
+// The routes of Prompts and the queries of their URLs (07-PROMPTS.md, Routes): an actor's Prompt
+// Library, the Prompt Studio on a Custom prompt, and the version, comparison and mode it opens on.
+//
 // Prompts opens on the first actor's Prompt Library (07-PROMPTS.md, Routes).
 export const PROMPTS_PATH = '/prompts';
 
@@ -20,7 +23,8 @@ export const VERSION_PARAM = 'version';
 // `origin` or `default` (07-PROMPTS.md, Routes).
 export const COMPARE_PARAM = 'compare';
 
-// The query of the Studio's mode: Blocks, Markdown, Preview or Split; Markdown when absent.
+// The query of the Studio's mode: one of STUDIO_MODES (Edit, Markdown, Preview, Split, Outline);
+// Edit when absent.
 export const MODE_PARAM = 'mode';
 
 export const promptsActorPath = (actor: ActorType): string => `${PROMPTS_PATH}/${actor}`;

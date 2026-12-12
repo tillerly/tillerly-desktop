@@ -8,6 +8,10 @@ import { renderRoutes, outsideEveryTenant } from '@/test/render';
 import { SIGN_IN_PATH } from '../paths';
 import { SignInPage } from './SignInPage';
 
+// SignInPage (/sign-in, D115), driven against the API's answers mocked: a sign-in that opens the
+// page the person was sent away from, a wrong password's refusal, fields that say what they need
+// with nothing sent, the product beside the form, and the link to a password's reset.
+
 // The sign-in page, and the pages it leads back to: each a heading that says which it is.
 const openSignIn = (state?: unknown) => {
   const rendered = renderRoutes(

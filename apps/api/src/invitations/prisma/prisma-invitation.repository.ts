@@ -20,6 +20,9 @@ import type {
 } from '../invitations.interface';
 import type { InvitationView } from '../invitations.types';
 
+// The invitations in PostgreSQL (D41–D43): one written, its expired predecessor closed first; the
+// open ones of an organization, counted by organization, of an email; one read by its token's hash,
+// its offer before signing in, revoked, accepted while still open.
 @Injectable()
 export class PrismaInvitationRepository extends InvitationRepository {
   constructor(

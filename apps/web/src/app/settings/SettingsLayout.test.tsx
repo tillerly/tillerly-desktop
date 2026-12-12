@@ -5,6 +5,9 @@ import type { Access } from '@/features/members';
 import { renderRoutes } from '@/test/render';
 import { SettingsLayout } from './SettingsLayout';
 
+// Settings for a member of no team (D51): the section open shows, with no checklist of the first
+// start, and no list of sections in the page — they are the sidebar's.
+
 // Settings under the shell, which hands it what the person reaches.
 const openAs = (access: Access, route: string) =>
   renderRoutes(

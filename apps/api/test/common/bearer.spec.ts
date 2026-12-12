@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { BearerUtils } from '../../src/common/utils/bearer.utils';
 
+// The token of an Authorization header, one way for the API and the Runner: `Bearer <token>`, the
+// scheme in any case; none for no header, a header of no scheme, another scheme or two words.
 const bearer = new BearerUtils();
 
 describe('BearerUtils: the token of an Authorization header, one way for the API and the Runner', () => {

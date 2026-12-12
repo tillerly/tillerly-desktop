@@ -1,6 +1,9 @@
 import { listedOf } from '@/lib/pages/selection';
 import type { ProjectView } from '@tillerly/contracts/projects/projects.types';
 
+// The project of the detail pane of Settings › Projects: the one shown, and where it is — a clone
+// of the member's folder, one that left it, or a repository of their code host (D83).
+//
 // The project configured in the detail pane: the one the URL names, else the first in the
 // API's order (enabled first, then by name), else none while there is no project. A URL naming one
 // that is not listed goes back to Projects (isUnlisted of lib/pages) before this is read.

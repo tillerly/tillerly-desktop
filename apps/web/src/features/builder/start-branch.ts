@@ -1,5 +1,7 @@
 import type { GroupKey } from '@/lib/i18n/keys';
 
+// What the Branch of Start says it is (D136): the sentence of the existing branch chosen, or of
+// the new branch, named or not (`startBranchSentenceOf`).
 export interface StartBranchSentence {
   key: GroupKey<'builder', 'start.branch'>;
   values: { name: string };

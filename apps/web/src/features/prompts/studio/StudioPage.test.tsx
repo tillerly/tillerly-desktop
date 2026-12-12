@@ -37,6 +37,15 @@ import { PROMPT_ROUTE } from '../paths';
 import { keepSidePanel } from './side-panel';
 import { DRAFT_AUTOSAVE_MS } from './studio';
 
+// The Prompt Studio over MSW: the five views switched through without typing, the text byte for
+// byte; the side panels one at a time, Edit drawn as a document and Markdown as its source; a
+// change saved two seconds later with the instant read; a draft changed elsewhere never
+// overwritten, and one the API cannot save; Save version with a description, then Activate from its
+// toast; an unknown placeholder said in the dialog, which stays open; Activate in the header; the
+// Effective prompt's three layers, or the Policy adding nothing; HTML read as text; an archived
+// prompt read-only; a version read under its band; the prompt unreadable; and the panels as sheets
+// on a narrow window, the editor kept across a resize.
+
 const CAREFUL = promptSummary('prompt-careful', 'Careful resolver', 3);
 const CAREFUL_PATH = `/prompts/resolver/${CAREFUL.id}`;
 const SAVED_AT = '2026-11-25T10:00:05.000Z';

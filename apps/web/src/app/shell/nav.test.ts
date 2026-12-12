@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { isActive, NAV, NAV_OF, REACHES } from './nav';
 
+// The sidebar's navigation: its entries in their order (D138, D149, D156); an entry lit on its page
+// and below it, never on a page whose path only starts the same, Settings on each of its sections;
+// what each access is offered and reaches (D51). The control panel's header and its marked entry
+// are the control panel's tests.
 describe('NAV', () => {
   test('Given the sidebar, when it is drawn, then it holds Work, the Builder, the Plans, the Triage, Outcomes, Policies, Prompts and Settings, in that order (D138, D149, D156)', () => {
     expect(NAV.map((item) => item.to)).toEqual([

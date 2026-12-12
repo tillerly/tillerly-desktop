@@ -9,6 +9,10 @@ import { renderRoutes } from '@/test/render';
 import { REGISTER_PATH } from '../paths';
 import { RegisterPage } from './RegisterPage';
 
+// A person registers on its page (D174): name, email and password, then the code, whose right one
+// opens their own tenant; a wrong code, a code of the wrong shape, a new code asked, another email
+// chosen with what was typed kept, and too many codes sent.
+
 // The registration's page, and the tenant's home it leads to: a heading that says which it is.
 const openRegister = () =>
   renderRoutes(

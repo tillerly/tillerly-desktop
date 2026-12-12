@@ -20,6 +20,13 @@ import type {
   TicketPlacement,
 } from '../drafts.interface';
 
+// The Prisma PlanDraftRepository: a plan's ticket drafts, ADRs and domain terms, each write of its
+// owner held first in its transaction, and the publisher's records of each draft.
+//
+// The private `held` updates the plan on `editablePlanWhere` before the write; a P2025, or a P2003
+// for a blocker deleted meanwhile, answers null and writes nothing. `saveTicket` and `deleteTicket`
+// write every position in that one transaction; the publisher's records are scoped by plan and
+// organization.
 @Injectable()
 export class PrismaPlanDraftRepository extends PlanDraftRepository {
   constructor(

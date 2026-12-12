@@ -16,6 +16,10 @@ type PlanDrafts = Pick<
 
 type PublishFacts = PlanDrafts & Pick<PlanDetailView, 'status' | 'activeRun' | 'questions'>;
 
+// What Publish and Implement offer, a plan's drafts and tickets read: the unpublished, left-out,
+// changed and failed counts, `canPublish`, which of the two the plan's foot offers, the button's
+// word and question, the confirmation's warning and word, Publish's body, `isImplementable`, the
+// Implement word and tooltip.
 export const isPublishedTicket = ({ ticketKey }: Pick<PlanTicketView, 'ticketKey'>): boolean =>
   ticketKey !== null;
 

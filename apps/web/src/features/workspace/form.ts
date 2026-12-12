@@ -9,9 +9,8 @@ import type { GroupKey } from '@/lib/i18n/keys';
 // What the forms of the Projects page send, built from what the member typed and parsed by the
 // contract's own request schema before it is sent: the form refuses what the API would refuse, and
 // says so beside the field.
-
+//
 // --- The workspace: the repositories folder, the tracker site --------------------------------------
-
 export const folderBody = (reposRoot: string): UpdateWorkspaceBody =>
   updateWorkspaceBodySchema.parse({ reposRoot: orNull(reposRoot) });
 

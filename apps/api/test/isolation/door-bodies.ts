@@ -134,6 +134,11 @@ type BodyOf<Schema extends z.ZodType> = z.input<Schema>;
 type ArgumentsOf<Shape extends z.ZodRawShape> = z.input<z.ZodObject<Shape>>;
 type NoArguments = Record<string, never>;
 
+// What each door of the isolation audit takes (D121): a route's body, as its controller's schema
+// reads it, and a workflow MCP tool's arguments, as its shape in mcp.validators.ts reads them — so
+// that a case sends what the door accepts or does not compile.
+//
+// The arguments each tool is called with, by its name.
 export interface ToolArguments {
   get_state: NoArguments;
   claim_ticket: ArgumentsOf<typeof claimTicketShape>;

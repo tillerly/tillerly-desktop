@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { lastSeqOf, logGoneOf, LOG_PAGE_SIZE, logTime, readLinesAfter } from './run-log';
 import type { RunLogView } from '@tillerly/contracts/runs/views/views.types';
 
+// The log's rules: read page after page from the last line held until a page is not full, only the
+// lines after the last one asked again; where the next lines start; a line's time; whether a log is
+// gone and why — the organization's log retention or its triage's removal (D119).
 const lineAt = (seq: number): RunLogView => ({
   seq,
   at: '2026-10-01T12:05:07.000Z',

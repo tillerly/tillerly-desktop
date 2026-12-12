@@ -2,6 +2,11 @@ import { describe, expect, test } from 'vitest';
 import { humanAction } from '@/mocks/fixtures/delivery';
 import { askerOf, bodyOf, primaryActionOf, titleOf } from './human-action-ask';
 
+// What a human action asks on Work: its first line the title and the rest the ask; its one primary
+// action by what it holds — **Open PR** for an item naming its pull request, **Start Workflow** for
+// an open bug the triage filed, else **Copy the message** —; and who asks, a resolver by its slot,
+// the service as Dashboard.
+
 const REPLY = humanAction({
   id: 'ha-reply',
   message: 'Reply to the reviewer\nComment #9925 asks to round the last instalment down.\n',

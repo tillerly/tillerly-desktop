@@ -3,6 +3,10 @@ import { ANSWERS } from '../../src/answers.constants';
 import { DOORS } from '../isolation/doors';
 import { publishedAnswers } from './answers';
 
+// The tables of the answers the dashboard reads, held to the routes the API has (D173, D177): in
+// today's table and each published Tillerly Desktop's (desktop-v*), each route is a route of the
+// API, and none is the control panel's (D178).
+
 // Every door of the API, by its true path: a route of the work under its tenant (D174).
 const DOOR_NAMES: readonly string[] = DOORS.map(({ door }): string => door);
 

@@ -13,6 +13,11 @@ import { filteredParamsOf, filterTeamOf, membersShownOf, teamFilterOptionsOf } f
 import { membersOutsideOf } from './team-members';
 import type { MemberView } from '@tillerly/contracts/members/members.types';
 
+// The rules of Settings › Teams, without a DOM: the team of the URL, the members it shows and the
+// URL an option writes; the role a row says, a member's Runner and facts; the member chosen; the
+// teams a member may be put in and the members a team lacks (never one deactivated); the header's
+// line; the actions of the team shown by role; the kinds of live work that keep a member, and the
+// dialog's state.
 const [ada, bea, cleo] = memberViews as [MemberView, MemberView, MemberView];
 
 const plainMember = meView({

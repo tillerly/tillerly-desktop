@@ -11,6 +11,10 @@ import {
 } from './connector-form';
 import type { ConnectorView } from '@tillerly/contracts/connectors/connectors.types';
 
+// The form of a connector in the detail pane: what it opens on, its one button's words, and what it
+// sends — the connector, its credential, else its expiry alone, or nothing when nothing changed; a
+// stored secret never shown, only its last characters.
+
 // A custom MCP server with a bearer token, stored or not.
 const serverWith = (stored: boolean): ConnectorView =>
   connectorView({

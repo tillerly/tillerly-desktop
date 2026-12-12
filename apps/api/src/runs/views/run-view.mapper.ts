@@ -36,6 +36,13 @@ import { RunPromptUtils } from './utils/run-prompt.utils';
 import { runBlockedCodeSchema } from '../runs.validators';
 import type { SessionStopView } from '../../work/stops/stops.types';
 
+// A run as the dashboard and the other modules read it: the selects of its views and
+// `RunViewMapper`, which builds `RunView`, `RunDetailView` (its prompt by `RunPromptUtils.viewOf`,
+// its destinations, D133, its stop, D159), `TriageRunView`, `RunLogView`, the cost totals, the
+// waiting reasons and Outcomes' rows (`toSpendRow`, `toTicketRunFact`, `toRunSpan`).
+//
+// The denied tools are the rows of `run_permission_denials`, read in their order; the destinations
+// the rows of `runs_hosts`, the refused first, then by connections, host and port (`runHostOrder`).
 export const runViewSelect = {
   id: true,
   memberId: true,

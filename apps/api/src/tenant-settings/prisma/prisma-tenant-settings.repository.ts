@@ -11,6 +11,8 @@ import { TenantSettingsRepository } from '../tenant-settings.repository';
 import type { LogRetention } from '../tenant-settings.interface';
 import type { UpdateTenantSettingsBody, TenantSettingsView } from '../tenant-settings.types';
 
+// A tenant's settings in PostgreSQL (D119), one row per tenant: ensured with the tenant, read,
+// changed in one statement, and every tenant's log retention, for the runs' loop.
 @Injectable()
 export class PrismaTenantSettingsRepository extends TenantSettingsRepository {
   constructor(

@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { ErrorUtils } from '../../src/common/utils/error.utils';
 import { BitbucketError } from '../../src/providers/atlassian/code-host/bitbucket.errors';
 import { CodeHostFailureUtils } from '../../src/work/pull-request-sync/utils/code-host-failure.utils';
+// `CodeHostFailureUtils`: a 404, a 403 and a failure that is not the code host's are skipped with
+// their cause; no credential, the code host unreachable and a 401 end the tick; a tick ended by the
+// code host as a whole logs nothing, any other logs its cause.
 
 const failures = new CodeHostFailureUtils(new ErrorUtils());
 

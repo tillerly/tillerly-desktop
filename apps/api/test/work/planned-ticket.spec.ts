@@ -4,6 +4,11 @@ import type { TicketRunFacts } from '../../src/work/work.interface';
 import type { StartedForTicket } from '../../src/runs/runs.interface';
 import { TicketBranchUtils } from '../../src/work/tickets/utils/ticket-branch.utils';
 
+// `PlannedTicketUtils`: what a claim records from the session's run — the summary of the ticket it
+// was started for, none for another key or a session started for none; the branch its job named,
+// the one chosen at Start else a new one, none for another key (D136) —, and the plan a ticket
+// implements, the newest planned session's.
+
 const planned = new PlannedTicketUtils(new TicketBranchUtils());
 
 const session = (queuedAt: string, planId: string | null): TicketRunFacts => ({

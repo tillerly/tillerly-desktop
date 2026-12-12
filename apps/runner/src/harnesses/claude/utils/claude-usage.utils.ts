@@ -11,6 +11,9 @@ import { ClaudeUsageError } from '../claude.errors';
 import type { ClaudeUsageResult } from '../claude.types';
 import { usageResultSchema } from '../claude.validators';
 
+// The plan usage of a Claude Code account, read from what `/usage` prints: its windows and their
+// resets (`parseText`), taken out of the JSON of print mode (`parseOutput`), which fails with a
+// `ClaudeUsageError` saying what Claude Code said instead.
 @Injectable()
 export class ClaudeUsageUtils {
   constructor(

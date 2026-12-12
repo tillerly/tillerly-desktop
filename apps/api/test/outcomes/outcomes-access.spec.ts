@@ -11,6 +11,10 @@ import type { TeamStayRecord } from '../../src/teams/teams.interface';
 import type { MemberView } from '../../src/members/members.types';
 import type { TeamView } from '../../src/teams/teams.types';
 
+// OutcomesAccessUtils, who reads whose Outcomes and whose stays count (D149): a member's own whole
+// history; a member by a team's admin on their days in the team; a team's stays and rows; the
+// organization's; each refusal, a team or a member of no organization's not found first.
+
 const access = new OutcomesAccessUtils(new MemberRolesUtils());
 
 const JOINED = new Date('2026-01-01T00:00:00Z');

@@ -4,7 +4,7 @@ import type { PlanActiveRun } from '@tillerly/contracts/runs/runs.types';
 
 // The planner's open questions (CONTEXT.md, Question) and the answers the member picks for them.
 // The answers are sent together, with what was written in the composer, as one message.
-
+//
 // A question's choices, as values of its radio group: the recommended answer, one of the other
 // answers the planner offered, or the member's own.
 export const RECOMMENDED = 'recommended';

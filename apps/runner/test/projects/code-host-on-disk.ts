@@ -14,7 +14,8 @@ import { FileFailureUtils } from '../../src/common/utils/file-failure.utils';
 // branch `develop` holding one commit of `cart.txt`, a working copy that pushes to it as a teammate
 // would, and the member's clone of it, whose `origin` is the bare folder; the tickets' repositories in
 // the folder of slot 1.
-
+//
+// `git` is the tests' own git, with a name and an email to commit with.
 export const git = (args: string[], cwd?: string): string =>
   execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', ...args], {
     cwd,

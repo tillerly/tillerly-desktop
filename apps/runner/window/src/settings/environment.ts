@@ -24,6 +24,10 @@ const STATUS: Readonly<Record<`${boolean}:${VariableEdit['kind'] | 'none'}`, Row
   'false:none': 'kept',
 };
 
+// The rows of Environment of the sessions and what Save sends: each variable's status and the
+// actions it offers, the changes typed kept until Save, and a name or a value refused before the
+// main process refuses it too.
+//
 // What each row offers: a removed one is only undone.
 export const ROW_ACTIONS: Readonly<Record<RowStatus, readonly RowAction[]>> = {
   kept: ['change', 'remove'],

@@ -4,6 +4,10 @@ import { signIn, StackApi } from './support/stack-api';
 import type { PlanRow } from './support/support.interface';
 import { inATenant } from './support/tenant-pages';
 
+// A session's page, opened on a planner's turn that waits for a Runner: its header leading to its
+// plan and its glyph, the plan's sessions in the sidebar, why it waits told once, its log's filter
+// in the URL, its details beside it, and Cancel, which asks first.
+
 // A repository no other spec imports: the plan of this test is on its project.
 const REPOSITORY = 'acme/service-53';
 

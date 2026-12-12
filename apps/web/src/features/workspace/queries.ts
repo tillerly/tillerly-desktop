@@ -32,6 +32,10 @@ import { listingLanded, scanNoteOf, shownFindingOf } from './scan-summary';
 import { DEFAULT_CODE_HOST, importChoicesOf } from './import-selection';
 import type { ImportablePage } from '@tillerly/contracts/projects/projects.types';
 
+// The reads and writes of Settings › Projects: the settings and the projects, the listing of the
+// folder by the member's Runner, the import from the code host and its branches, the source of the
+// projects and a project's change.
+//
 // Edited by the member: read on mount and after a write, never polled, so a form is never
 // overwritten under the cursor.
 export const useSettings = () =>

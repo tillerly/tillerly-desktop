@@ -47,6 +47,10 @@ import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { TicketBranchUtils } from '../../src/work/tickets/utils/ticket-branch.utils';
 import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils';
 
+// The keys of a tenant on a migrated PostgreSQL database (D30): two organizations scanning one path
+// each with their own project; each member's built-in connectors, a key taken refused only for its
+// own member; each member's keys of one harness; one tracker key started in two organizations, each
+// finding its own Builder ticket; a merged ticket claimed again by a teammate's session, theirs.
 let db: TestDatabase;
 let teammate: OwnerRef;
 let stranger: OwnerRef;

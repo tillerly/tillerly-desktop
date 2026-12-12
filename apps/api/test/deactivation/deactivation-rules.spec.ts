@@ -7,6 +7,9 @@ import { SlotNameUtils } from '../../src/runs/utils/slot-name.utils';
 import { developerMember } from '../integration/database';
 import type { LiveWorkView } from '../../src/deactivation/deactivation.types';
 
+// Who may be deactivated (D74), on the rules and the mapper alone: an admin themselves and a member
+// already deactivated refused, in that order; each kind of live work refusing alone, none refusing
+// nothing; a plan of two planned tickets listed once, a started ticket bringing none.
 const rules = new DeactivationRulesUtils();
 const mapper = new DeactivationMapper(new SlotNameUtils());
 

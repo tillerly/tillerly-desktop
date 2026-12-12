@@ -1,6 +1,7 @@
 import { inTenant } from '@/lib/query/tenant-key';
 
-// In the tenant shown.
+// The keys of the workspace's reads, in the tenant shown: the settings, the projects and the
+// folder's listing under one prefix; the code host's repositories and branches outside it.
 export const workspaceKeys = {
   get all() {
     return inTenant(['workspace']);

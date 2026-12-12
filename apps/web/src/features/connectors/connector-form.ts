@@ -19,7 +19,6 @@ import { credentialBody, dayInputOf, SCHEME_INPUTS, type SchemeInput } from './f
 
 // The form of the connector chosen, in the detail pane: its address and its credential, or
 // its server name in the harness, sent together by the footer's one button.
-
 export interface ConnectorFormValues {
   url: string;
   harnessServerName: string;

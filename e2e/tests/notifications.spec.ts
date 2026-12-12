@@ -7,6 +7,12 @@ import type { HeardNotification } from './support/support.interface';
 import { FakeRunner, forgetDeveloperRunner } from './support/runners';
 import { cancelDevelopersQueuedSessions } from './support/runs';
 import { signIn, StackApi } from './support/stack-api';
+// The Runner app's notifications (D158) as the API sends them, with no app: the member pairs a
+// `FakeRunner` on Settings › Runner, which opens the stream with its token; a human action written
+// with its `HumanActionOpened` is told at the outbox's next pass — exactly `human_action`, the
+// ticket, its first line, its link on Work, no count —, and the link opens the item on Work. And
+// the summary (D161): a human action open before the stream opens, which begins with `waiting`,
+// Work as its link; `human_action` muted on the API, a stream opened again says nothing.
 
 const REPOSITORY = 'acme/service-58';
 const TICKET = 'ACME-458';

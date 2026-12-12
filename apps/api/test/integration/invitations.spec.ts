@@ -36,6 +36,12 @@ import {
 import { TEST_TOKEN_KEY, testSecretTokens } from '../common/test-config';
 import { MemberRolesUtils } from '../../src/members/utils/member-roles.utils';
 
+// The invitations on a migrated PostgreSQL database: who invites whom (D37, D42) and the refusals —
+// `INVITEE_ROLE_KEPT`, `ALREADY_A_MEMBER`, `ALREADY_INVITED` —; who sees an invitation, copies its
+// link and revokes it (D43); accepting one, into a team or an organization, the refusals, one
+// accepted twice at once, a team that cannot be joined writing nothing, and a joiner given at once
+// the connectors every member has; a link's offer read before signing in, joining with a name and a
+// password, `ACCOUNT_EXISTS`, `PASSWORD_IS_EMAIL`, and two joins of one link at once (D115).
 let db: TestDatabase;
 let invitations: InvitationsService;
 let members: MembersService;

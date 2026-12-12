@@ -25,6 +25,15 @@ import { planKeys } from './keys';
 import { PlanPage } from './PlanPage';
 import type { PlanDetailView, PlanRepositoryView } from '@tillerly/contracts/plans/plans.types';
 
+// A plan's page against the API faked by MSW: its header, conversation, tabs and foot; a refusal
+// and a failed refresh said; a message sent trimmed, once, the next one typed kept and a refused
+// one given back; repositories added and taken out at once; Publish, Implement and Delete; the open
+// questions one at a time with their recommendation preselected; a colleague's plan read only; and
+// Reassign, its dialog, its refusals and its locks (D59).
+//
+// It runs in the narrow layout, the detail pane a sheet opened by Details: in jsdom the wide panes
+// take every pointer.
+
 const STALE = 'Could not refresh: what is shown may not be current.';
 const INTERNAL_ERROR = { code: 'INTERNAL', message: 'Internal error' };
 const PLAN_ID = 'plan-refunds';

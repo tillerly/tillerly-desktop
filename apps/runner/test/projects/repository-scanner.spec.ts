@@ -8,6 +8,9 @@ import { RealPathUtils } from '../../src/projects/utils/real-path.utils';
 import { FileFailureUtils } from '../../src/common/utils/file-failure.utils';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 
+// `RepositoryScannerUtils.listed`'s refusals: a folder unset refused `REPOS_ROOT_NOT_SET`, one not
+// there `REPOS_ROOT_NOT_A_FOLDER`, each in its words. The rest of the listing is driven through the
+// API's `project-scan.spec.ts` and `runner-scan.spec.ts`.
 const scanner = new RepositoryScannerUtils(
   gitUtils(),
   new RealPathUtils(new FileFailureUtils()),

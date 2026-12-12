@@ -14,6 +14,9 @@ import type { UserKind, UserProfile } from '../users.types';
 import { UserMapper, userCredentialsSelect, userProfileSelect } from '../user.mapper';
 import { UserRepository } from '../user.repository';
 
+// The users in PostgreSQL: the development seed's person, a person who joins or registers, the
+// person of a person's machine (D185), a super admin (D116); a user's kind, profile, email and
+// credentials, and a password's hash set. An email taken answers null, never a row that exists.
 @Injectable()
 export class PrismaUserRepository extends UserRepository {
   constructor(

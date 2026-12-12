@@ -6,6 +6,10 @@ import { ClaudeProjectServersUtils } from '../../src/harnesses/claude/utils/clau
 import { FileFailureUtils } from '../../src/common/utils/file-failure.utils';
 import { JsonUtils } from '../../src/common/utils/json.utils';
 
+// `ClaudeProjectServersUtils.namesAround`, on real folders: the servers of the `.mcp.json` of the
+// session's folder and of one above it, each named once; none, and nothing thrown, for a file
+// missing, not JSON, or without servers; a file the Runner cannot read refusing the session, never
+// read as none (D165); the one above the real path of a folder reached through a symbolic link.
 const servers = new ClaudeProjectServersUtils(new JsonUtils(), new FileFailureUtils());
 const configOf = (...names: string[]) =>
   JSON.stringify({

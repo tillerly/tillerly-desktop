@@ -2,8 +2,11 @@ import type { PermissionAnswer } from '@tillerly/runner/protocol/policies/polici
 import { http, searchParams } from '@/lib/http/client';
 import type { PermissionRequestView } from '@tillerly/contracts/permission-requests/permission-requests.types';
 
-// The member's requests still waiting for them, oldest first (PO-b2): what the dialog and the
-// sidebar's line read.
+// The permission requests, through the API: those still waiting for the member, a session's, and
+// the member's answer to one.
+//
+// The member's requests still waiting for them, oldest first: what the dialog and the sidebar's
+// line read.
 export const listPendingPermissionRequests = () =>
   http.get<PermissionRequestView[]>(`/permission-requests${searchParams({ status: 'pending' })}`);
 

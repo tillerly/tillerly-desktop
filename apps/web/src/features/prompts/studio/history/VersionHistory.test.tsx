@@ -32,6 +32,13 @@ import { PROMPT_PAGE } from '../../pages';
 import { PROMPT_ROUTE } from '../../paths';
 import { keepSidePanel } from '../side-panel';
 
+// The Version History of the Prompt Studio over MSW: the draft, the versions newest first with the
+// active one marked, and the Default instructions a prompt started from (none for a blank prompt);
+// a version read-only under its band and Back to the draft; the rows reached by the keyboard;
+// Compare, its count and its sides; a version restored and a version activated, each asked first;
+// the header's one action on a version read; an archived prompt's version, which nothing restores
+// or activates.
+
 const CAREFUL = promptSummary('prompt-careful', 'Careful resolver', 3);
 const CAREFUL_PATH = `/prompts/resolver/${CAREFUL.id}`;
 const RESTORED_AT = '2026-11-25T11:00:00.000Z';

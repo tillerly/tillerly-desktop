@@ -19,6 +19,10 @@ import { PermissionRequestsLine } from './components/PermissionRequestsLine';
 import { PermissionRequestsProvider } from './components/PermissionRequestsProvider';
 import { ARMED_AFTER_MS } from './use-armed';
 
+// Proves the Permission request dialog in the frame (D154): a command shown whole with the
+// warning and the machine's confirmation, a tool whose Always is not offered, Later and the
+// sidebar's line bringing requests back, a new request reopening it, a request answered
+// elsewhere, an answer refused as already given, and nothing shown when nothing waits.
 const COMMAND = permissionRequestView({
   id: 'request-1',
   kind: 'command',

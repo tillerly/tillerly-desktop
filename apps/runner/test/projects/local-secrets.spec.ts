@@ -7,6 +7,11 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { LocalSecretsUtils } from '../../src/projects/utils/local-secrets.utils';
 import { gitUtils } from '../common/runner-utils';
 
+// `LocalSecretsUtils.of` on real clones, as their git says: none for a clone that ignores nothing;
+// the ignored files of any name (`.env`, `config/local.yml`), never the tracked files nor the
+// folders ignored whole (`node_modules/`, `target/`); the files of an ignored folder git lists one
+// by one (npm workspaces) are no secrets; none for a folder that is no git repository; the clone's
+// fsmonitor hook never run.
 const secrets = new LocalSecretsUtils(gitUtils());
 let base: string;
 let repoPath: string;

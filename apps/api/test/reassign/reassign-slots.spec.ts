@@ -2,6 +2,11 @@ import { describe, expect, test } from 'vitest';
 import { ReassignSlotsUtils } from '../../src/reassign/utils/reassign-slots.utils';
 import { deliveryTicket, humanAction, workRun } from './reassign-fixtures';
 
+// ReassignSlotsUtils (D59): each moving ticket takes the new owner's next least busy resolver and
+// its sessions go with it, a resolver's session of no moving ticket the next, a plan's turn keeps
+// its slot; an open human action of a merged ticket takes the next resolver, one of a moving ticket
+// stays with it.
+
 const slots = new ReassignSlotsUtils();
 
 describe('ReassignSlotsUtils', () => {

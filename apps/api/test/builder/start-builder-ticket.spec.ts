@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { START_MODE } from '../../src/builder/builder.constants';
 import { startBuilderTicketBodySchema } from '../../src/builder/builder.validators';
 
+// Proves the body of Start: `withPlan` absent or `true` starts with a plan, `false` without, and
+// a string is refused.
 const modeOf = (body: Record<string, string | boolean>) =>
   START_MODE[`${startBuilderTicketBodySchema.parse(body).withPlan}`];
 

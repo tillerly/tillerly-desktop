@@ -13,6 +13,14 @@ import type { RunPrompt } from '../../runs/runs.interface';
 import { heldPlanWhere } from './prisma-plan.queries';
 import { HeldPlanUtils } from './utils/held-plan.utils';
 
+// The Prisma PlanConversationRepository: a plan's messages and the planner's questions, the
+// conversation id, the prompt the conversation started with and the messages no turn read yet.
+//
+// `addHumanMessage` is held by the plan's update first in its transaction, its answers conditional
+// on the questions still open; `askQuestions` withdraws the open ones in the same transaction;
+// `recordPrompt` writes `plan_conversation_prompts` (its data by
+// `PlanMapper.toConversationPromptData`); `unbindRunMessages` gives back the messages of a failed
+// turn, and `countUnanswered` counts those of `TURN_INPUT_ROLES` no turn read.
 @Injectable()
 export class PrismaPlanConversationRepository extends PlanConversationRepository {
   constructor(

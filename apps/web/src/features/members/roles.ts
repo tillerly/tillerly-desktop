@@ -16,6 +16,10 @@ const inTheirOwnTenant = (me: MeView): boolean => {
   return tenantId !== null && tenantOf(me, tenantId)?.kind === 'personal';
 };
 
+// What each role lets the person do with the organization's people and the tenant shown (D50): an
+// organization admin, who manages the tenant, a team or a member, who may invite or deactivate,
+// whose the work is, and a change of role applied at once or asked first when it demotes.
+//
 // An admin of the organization, while its tenant is shown (or outside every tenant).
 export const isOrganizationAdmin = (me: MeView): boolean =>
   !inTheirOwnTenant(me) && me.member?.organization.role === 'admin';

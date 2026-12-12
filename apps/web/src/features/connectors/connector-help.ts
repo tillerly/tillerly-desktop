@@ -11,6 +11,8 @@ import type { ConnectorGuidance } from '@tillerly/contracts/connectors/connector
 
 const { credential, harness, apiUrl } = connectors.help;
 
+// The help keys of a connector's guidance: how to create its credential, how to authorize it in
+// the harness, the example of its API URL — each a key of the bundle, or none.
 export const credentialHelpOf = ({ credentialHelp: key }: ConnectorGuidance) =>
   isKeyOf(credential, key) ? (`help.credential.${key}` as const) : undefined;
 

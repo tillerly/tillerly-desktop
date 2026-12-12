@@ -1,6 +1,9 @@
 import type { BuilderTicketView } from '@tillerly/contracts/builder/builder.types';
 import type { HumanActionView } from '@tillerly/contracts/work/human-actions/human-actions.types';
 
+// What Work's detail pane shows: the human action chosen, and the summary of the ticket it is about
+// when the Builder holds it.
+//
 // The human action Work's detail pane shows: the one in the URL among the open ones, or the
 // done ones while they are shown; else the first open one — the next to act on once the one shown is
 // done —; none while nothing waits for the member. A list not read (yet, or not shown) holds none.

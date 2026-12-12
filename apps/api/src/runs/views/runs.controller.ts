@@ -17,7 +17,10 @@ import { CurrentMemberOf } from '../../members/current-member.decorator';
 import type { CurrentMember } from '../../members/members.interface';
 import type { Page } from '../../common/common.types';
 
-// The log is the repository's read as it is: nothing is decided on it (decision 9 of the refactor).
+// The sessions' routes of the dashboard: the list, what they cost, one session, its log and its
+// cancel.
+//
+// The log is the repository's read as it is: nothing is decided on it.
 @TenantController('runs')
 export class RunsController {
   constructor(

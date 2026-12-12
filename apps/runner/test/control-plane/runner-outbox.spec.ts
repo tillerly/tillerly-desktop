@@ -10,6 +10,12 @@ import {
 } from '../../src/protocol/runs/remote-runner/remote-runner.constants';
 import { TextUtils } from '../../src/common/utils/text.utils';
 
+// RunnerOutboxService over an API scripted by path: reports made offline sent in order once the
+// hello is answered, a run's lines in one POST and its result settling it; a failed report sent
+// again numbered as before; offline, it stops and keeps the rest; a run the API no longer follows
+// dropped and settled unknown; lines split over POSTs, a long line cut; a Permission request posted
+// to its route in order (D154).
+
 interface Sent {
   path: string;
   body: object;

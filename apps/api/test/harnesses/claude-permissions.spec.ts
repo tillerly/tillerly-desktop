@@ -8,6 +8,13 @@ import type { McpGrant } from '@tillerly/runner/protocol/harnesses/harnesses.typ
 import { ClaudeFileRulesUtils } from '@runner/src/harnesses/claude/utils/claude-file-rules.utils';
 import type { FileDenial } from '@runner/src/harnesses/harnesses.interface';
 
+// `ClaudePermissionsUtils` of the Runner, through `@runner/*`: each actor's policy in Claude Code's
+// rules, the planner's checked by the commands they let run, matched as Claude Code matches them.
+// The triage calls its tools and runs no command; the planner reads git's history and is refused a
+// write or an option behind it, the Runner's fixed limit winning over the commands a policy names
+// (D137); the resolver edits with no prompt but never under its clone, named by its absolute path,
+// and no rule speaks of git (D86); a server Claude Code loads by itself and the session is not
+// granted denied whole; a grant of every tool allows the server whole.
 const permissions = new ClaudePermissionsUtils(
   new ClaudeServerNameUtils(),
   new ClaudeFileRulesUtils(),

@@ -7,6 +7,10 @@ import { ofEachParty, type Party, type World } from './door-proofs';
 
 const unique = (prefix: string): string => `${prefix}-${randomUUID().slice(0, 8)}`;
 
+// Each party's credential of a vendor (D31) for the isolation audit, set on their own connector as
+// the Connectors page sets it, distinct from everyone's, and how it shows in a vendor's call: what a
+// tool or a loop must read that vendor with, for that party's work only.
+//
 // The vendors a member's credential reads: the code host, the tracker, the CI.
 export type VendorKey = 'bitbucket' | 'jira' | 'buildkite';
 

@@ -8,6 +8,10 @@ import type { WorktreesView, WorktreeView } from '@tillerly/contracts/worktrees/
 
 type RunnerKey = ParseKeys<'runner'>;
 
+// What the worktrees of the member's Runner read on Settings › Runner (D84): a worktree's state and
+// what its deletion loses, its deletion awaited or failed, the Runner's last listing failed or not
+// answered, the note under the list and the empty table.
+//
 // A phrase of the bundle, with the count it says.
 export interface WorktreePhrase {
   key: RunnerKey;

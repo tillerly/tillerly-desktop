@@ -1,6 +1,5 @@
 // The pages of the plans feature: their routes for the router (app/), and their paths, built once
 // here for every link to them.
-
 export const PLANS_PATH = '/plans';
 
 export const PLAN_ROUTE = `${PLANS_PATH}/:id`;

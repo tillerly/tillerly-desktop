@@ -2,6 +2,10 @@ import { describe, expect, test } from 'vitest';
 import { branchLineOf, canSwitch, logsCellOf, projectLocation, ticketsCellOf } from './project-row';
 import { DATADOG_LOGS, JIRA_TICKETS, projectView } from '@/mocks/fixtures/workspace';
 
+// What a project's row says, without a DOM: its Tickets cell — the connector and the filter, or
+// what needs the member (no Tickets, no project read, a key shared without a label) —; its Logs
+// cell; whether its switch works for a repository gone from the folder; what git told of it; the
+// line under its name (chosen, detected, none, not in the folder).
 const CHECKOUT = projectView();
 
 describe('ticketsCellOf', () => {

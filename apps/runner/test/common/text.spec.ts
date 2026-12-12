@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { TextUtils } from '../../src/common/utils/text.utils';
 
+// TextUtils: a text within the bound answered whole, one over it ending with the marker within the
+// bound; the first line that says something, trimmed, or empty when none does.
+
 const text = new TextUtils();
 
 describe('TextUtils.cut', () => {

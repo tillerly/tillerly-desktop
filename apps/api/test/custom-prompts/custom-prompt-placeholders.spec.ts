@@ -9,6 +9,14 @@ import { DefaultPromptsUtils } from '../../src/custom-prompts/utils/default-prom
 import { EffectivePromptUtils } from '../../src/custom-prompts/utils/effective-prompt.utils';
 import { PromptRendererUtils } from '../../src/runs/utils/prompt-renderer.utils';
 
+// The placeholders a Custom prompt may name, by `CustomPromptRulesUtils` over the real files of the
+// Default prompts: both parts of each actor's Default prompt name only placeholders its sessions
+// fill, together exactly those its single file named; each Default instructions within
+// `CUSTOM_PROMPT_MAX_LENGTH`; the Planner's `repositoryPath<n>` and no other actor's; a text naming
+// another actor's or a misspelt placeholder refused naming each once, in order; a shell variable
+// refusing nothing; and why a draft's save matched nothing (`DRAFT_CHANGED` or `PROMPT_NOT_FOUND`)
+// and the instant a draft's write takes, always after the read.
+
 const renderer = new PromptRendererUtils();
 const rules = new CustomPromptRulesUtils(renderer);
 const defaults = new DefaultPromptsUtils(loadApiPaths(), new EffectivePromptUtils());

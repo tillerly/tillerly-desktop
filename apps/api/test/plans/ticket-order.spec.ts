@@ -3,6 +3,12 @@ import type { PlanRecord, PlanTicketRecord } from '../../src/plans/plans.interfa
 import { ticketDraftBodySchema } from '../../src/plans/drafts/drafts.validators';
 import { TicketOrderUtils } from '../../src/plans/drafts/utils/ticket-order.utils';
 
+// TicketOrderUtils on drafts A, B, C at 1, 2, 3: a draft saved at a position lands at that T<N>,
+// the others renumbered; a blocker's and a dependent's final position, an early dependent found;
+// `changed` only on the published drafts whose T<N> moved.
+//
+// Seen failing with the old positions shifted rather than renumbered.
+
 const order = new TicketOrderUtils();
 
 const ticket = (id: string, position: number, facts: Partial<PlanTicketRecord> = {}) =>

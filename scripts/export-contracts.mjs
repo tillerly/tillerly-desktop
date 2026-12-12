@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Writes the API's contracts as the package @tillerly/contracts, into the folder it is given (D173,
- * D177):
+ * D177): the published closure of what the dashboard and the end-to-end tests import, as
+ * TypeScript, its imports of the protocol written as imports of @tillerly/protocol.
  *
  *   npm run contracts:export -- <folder>
  *

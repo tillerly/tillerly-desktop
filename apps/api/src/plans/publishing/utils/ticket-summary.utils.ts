@@ -14,6 +14,8 @@ const SUMMARY_FORMATS: Record<PlanTicketOrigin, (input: TicketSummaryInput) => s
   imported: ({ title }) => title,
 };
 
+// The summary of a ticket on its tracker — `summaryOf`, and `ofTicket` of a plan's ticket and its
+// repository — and the issue type of a planned ticket (`issueTypeOf`).
 @Injectable()
 export class TicketSummaryUtils {
   constructor(private readonly names: RepositoryNameUtils) {}

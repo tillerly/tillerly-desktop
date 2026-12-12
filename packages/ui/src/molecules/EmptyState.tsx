@@ -16,6 +16,7 @@ interface EmptyStateProps {
   action?: ReactNode;
 }
 
+// An empty list said: what it will hold, why it is empty and the one action that fills it.
 export const EmptyState = ({ title, children, action }: EmptyStateProps) => (
   <Empty className="py-8">
     <EmptyHeader>

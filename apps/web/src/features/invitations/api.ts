@@ -9,6 +9,9 @@ import type {
 } from '@tillerly/contracts/invitations/invitations.types';
 import { http } from '@/lib/http/client';
 
+// One function per endpoint of the invitations, typed by the API's contract: the open ones, one
+// made, its link, its revocation, and what a link does — read by its token, accepted, joined by a
+// person with no account.
 export const listInvitations = () => http.get<InvitationView[]>('/invitations');
 
 export const createInvitation = (body: CreateInvitationBody) =>

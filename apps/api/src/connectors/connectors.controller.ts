@@ -12,6 +12,9 @@ import {
 } from '../credentials/credentials.validators';
 import type { CurrentMember } from '../members/members.interface';
 
+// The HTTP edge of the connectors and of their credential: list, add, edit, delete, test
+// (`POST :id/check`), and the credential saved, its expiry changed and removed — every one the
+// signed-in member's.
 @TenantController('connectors')
 export class ConnectorsController {
   constructor(private readonly connectors: ConnectorsService) {}

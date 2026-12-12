@@ -13,6 +13,10 @@ import { server } from '@/mocks/server';
 import { renderPage } from '@/test/render';
 import { OrganizationSettingsPage } from './OrganizationSettingsPage';
 
+// Settings › Organization through the DOM (D119), with MSW typed by the contract: an admin's two
+// setting rows, the retention and the limit of resolvers, a member's retention alone with no
+// select; a longer retention saved at once, a shorter one asked first; one outside the choices
+// shown in its place; the API's refusals; Personal settings in a person's own tenant.
 const ROUTE = '/settings/organization';
 
 // The settings as the API answers them, and every change it is sent, which it keeps.

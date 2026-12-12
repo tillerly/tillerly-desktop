@@ -7,6 +7,8 @@ import { useWrite } from '@/lib/query/use-write';
 import { listTriages, removeTriage, runTriage } from './api';
 import { triageKeys } from './keys';
 
+// The reads and writes of the Triage page: the triages by pages, New triage, and a triage deleted.
+//
 // The triages, newest first, by pages, read again while the page is open: one moves while it runs.
 export const useTriages = () => usePagedQuery({ queryKey: triageKeys.list, readPage: listTriages });
 

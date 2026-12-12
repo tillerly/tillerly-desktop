@@ -7,6 +7,9 @@ import {
   updateResolverSlotsBodySchema,
 } from '@tillerly/contracts/actors/actors.validators';
 
+// What the actors' rows send: the member's tickets at once and the organization's limit, at least
+// one each, and the resolvers a lowering turns off, for the confirmation that names them.
+//
 // A member works at least one ticket at once, and the organization's limit is at least one.
 export const MIN_SLOTS = 1;
 

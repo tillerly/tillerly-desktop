@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { PAGE_SIZE } from '../../src/common/common.constants';
 import { PaginationUtils } from '../../src/common/utils/pagination.utils';
 
+// The cursor pages of `PaginationUtils`: the first page reads one row more, a cursor starts after
+// its row; one row more than the page names the next page, none is the last; a list in memory paged
+// after its cursor, and ended by a cursor no longer in it.
 const pages = new PaginationUtils();
 
 const rows = (count: number) =>

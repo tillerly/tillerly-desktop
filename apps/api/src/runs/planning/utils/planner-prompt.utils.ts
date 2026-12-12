@@ -26,6 +26,9 @@ const NEW_MESSAGE: Record<PlanMessageRole, (content: string) => string> = {
   system: (content) => `**${SPEAKERS.system}:** ${content}`,
 };
 
+// The planner's prompt of a turn — the new messages alone when its conversation is resumed, else
+// the instructions then the conversation so far —, its repositories block (each repository with
+// its pages) and its epic's sentence; and what a turn records of its prompt (`turnPromptOf`).
 @Injectable()
 export class PlannerPromptUtils {
   constructor(private readonly renderer: PromptRendererUtils) {}

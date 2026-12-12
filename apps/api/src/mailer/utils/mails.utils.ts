@@ -3,6 +3,9 @@ import { CODE_PLACEHOLDER, MAILS } from '../mailer.constants';
 import type { Mail } from '../mailer.interface';
 import type { MailKind } from '../mailer.types';
 
+// The service's emails written for their address: a registration's or a password reset's, with its
+// code in place, or one that names no code ("you already have an account").
+//
 // The mails of MAILS, written for their address.
 @Injectable()
 export class MailsUtils {

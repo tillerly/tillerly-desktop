@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { subjectOf, ticketsText } from './run-facts';
 
+// What a session works on (`subjectOf`: its project, else its plan) and its tickets (`ticketsText`:
+// listed, or a dash).
 describe('subjectOf', () => {
   test('Given a session on a project, and a planner’s of a plan, when it is named, then its project, else its plan', () => {
     expect(

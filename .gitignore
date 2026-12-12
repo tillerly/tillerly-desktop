@@ -1,3 +1,6 @@
+# What git never tracks: the installs and the builds, the local `.env`, what the commands and the
+# tests write, and what stays on the maintainer's machine.
+
 **/node_modules/**
 dist/
 *.tsbuildinfo

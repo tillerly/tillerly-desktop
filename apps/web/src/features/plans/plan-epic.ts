@@ -6,9 +6,6 @@ import { isPublishedTicket } from './publishing';
 import type { GroupKey } from '@/lib/i18n/keys';
 import type { PlanDetailView, PlanSummaryView } from '@tillerly/contracts/plans/plans.types';
 
-// The epic of a plan (CONTEXT.md, Epic): an existing one, a new one created when it is published,
-// or none.
-
 type EpicFallback = 'new' | 'none';
 
 const epicFallbackOf = ({ createEpic }: Pick<PlanSummaryView, 'createEpic'>): EpicFallback =>
@@ -19,6 +16,10 @@ const HEADER_EPIC: Record<EpicFallback, GroupKey<'plans', 'plan.epic'>> = {
   none: 'plan.epic.none',
 };
 
+// What a plan's page says and allows of its epic (CONTEXT.md, Epic) — an existing one, a new one
+// created when it is published, or none: the header's words, the lock once a ticket is published,
+// the field's hint and label.
+//
 // What the header of a plan says of it.
 export const headerEpicLabelOf = (
   plan: Pick<PlanSummaryView, 'createEpic'>,

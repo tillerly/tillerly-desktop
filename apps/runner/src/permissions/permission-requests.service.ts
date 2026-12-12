@@ -35,7 +35,7 @@ import { PermissionAsksUtils } from './utils/permission-asks.utils';
 // keeps them: the same kind and target asked again while it is pending waits on the same
 // request, and once it is answered, a call of other arguments than the one its member was shown is
 // decided again — this session, always and deny decide it, an answer once does not: it is asked anew
-// (the security review of PO-b1). A wait ends when the member's answer arrives (permission-answered,
+// (D154's security review). A wait ends when the member's answer arrives (permission-answered,
 // sent again at every hello: an id unknown or settled already is ignored), when its session stops (a
 // cancel, the Runner's stop), or when its own signal aborts (the harness's call closed, its timeout, the
 // proxy's hold): the request then stays pending, and its answer applies to the next ask of its call.

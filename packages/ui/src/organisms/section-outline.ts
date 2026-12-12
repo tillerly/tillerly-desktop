@@ -5,7 +5,6 @@ import { markdownLanguage } from '@codemirror/lang-markdown';
 // heading is no section; a heading inside a list or a quote is no section either: only the
 // document's own headings count. Nothing here rewrites the text: a move or an insertion is a change
 // of ranges, applied by the editor in one transaction, one undo step.
-
 export interface OutlineSection {
   // 1 to 6.
   level: number;

@@ -3,6 +3,8 @@ import type { PlanRecord } from '../plans/plans.interface';
 import type { EligibleAssignee } from './reassign.interface';
 import type { AssigneeView, PlanAssigneesView, ReassignMovesView } from './reassign.types';
 
+// What the dialog of Reassign reads (D59): the plan's title, what moves, whether a session of it
+// runs, and each member who can take it.
 @Injectable()
 export class ReassignMapper {
   // What the dialog reads: the plan's title, what moves, whether a session of it runs, and who can

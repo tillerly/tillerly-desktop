@@ -9,6 +9,10 @@ import { renderRoutes, outsideEveryTenant } from '@/test/render';
 import { PASSWORD_RESET_PATH } from '../paths';
 import { PasswordResetPage } from './PasswordResetPage';
 
+// A password forgotten, on its page: the code sent and used with a new password — never saying
+// whether an account uses the email — and the person in at once; a wrong code, a password too
+// short, a new code asked, another email chosen, and the way back to the sign-in.
+
 // The reset's page, and the root it leads to, which opens the tenant opened when the URL names
 // none.
 const openReset = () =>

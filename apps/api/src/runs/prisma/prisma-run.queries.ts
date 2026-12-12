@@ -5,6 +5,9 @@ import type { OwnerRef } from '../../tenancy/tenancy.interface';
 
 // The where fragments of the runs that are no mapper's: shared by the run repositories, stated once.
 
+// The where fragments of the runs that no mapper owns, stated once for the run repositories: an
+// active run, a triage the Triage page shows, a member's queued runs.
+//
 // A run waiting for its slot, or holding it.
 export const ACTIVE = { in: [...ACTIVE_RUN_STATUSES] };
 

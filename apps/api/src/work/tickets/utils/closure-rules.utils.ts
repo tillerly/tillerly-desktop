@@ -26,6 +26,9 @@ const RULES: readonly Rule<ClosureFacts, DomainError>[] = [
   },
 ];
 
+// Whether a resolver may set its ticket merged or declined, from its pull request on its project's
+// code host: refused `PULL_REQUEST_NOT_CLOSED` with none to read, or one whose state is not that
+// status.
 @Injectable()
 export class ClosureRulesUtils {
   refusalOf(facts: ClosureFacts): DomainError | null {

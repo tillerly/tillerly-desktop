@@ -14,6 +14,13 @@ import { ManagedCloneUtils } from '../../src/projects/utils/managed-clone.utils'
 import { cloneCheckoutOver } from '../sessions/local-runner-fixtures';
 import { gitUtils } from '../common/runner-utils';
 
+// `CloneCheckout` over bare repositories of a temporary code host, the Runner's git all through but
+// for a local path allowed (D83): a first session clones the repository beside the data directory,
+// on its base branch, and a later one fetches and moves to the new tip; a clone a triage reads
+// keeps its working tree until no session reads it, a resolver never counting; an area released
+// twice let go of once; two sessions at once clone once; a failed fetch said in the log; a project
+// that cannot be cloned, or with no clone URL, refused `PROJECT_NOT_CLONED`, and what such a
+// session had counted counted no more.
 let base: string;
 let clonesDir: string;
 let plansDir: string;

@@ -5,7 +5,6 @@ import type { ConnectorToolsView } from '@tillerly/contracts/policies/policies.t
 // The tool picker (D155): a connector's tools, read from its server, each a checkbox — those the
 // agent already has checked and locked —, every tool of a custom server, and what the page says when
 // its server could not be read.
-
 export interface PickerLine {
   name: string;
   label: string;

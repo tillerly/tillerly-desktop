@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { GitRemoteUtils } from '../../src/projects/utils/git-remote.utils';
 
+// `GitRemoteUtils`: two remotes of one repository in any form — SSH, `ssh://`, HTTPS with a user or
+// a port, with or without `.git`, on a host's SSH endpoint — are the same, another repository, host
+// or a null clone are not; a folder used as a remote matches itself only; a remote on an SSH
+// endpoint keeps it in its host and its identity.
 const remotes = new GitRemoteUtils();
 
 describe('GitRemoteUtils.sameRemote', () => {

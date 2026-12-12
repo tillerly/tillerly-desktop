@@ -10,6 +10,13 @@ import { DEFAULT_PROMPT } from '../runs/run-prompt-fixtures';
 import { migratedDatabase, type TestDatabase, developer } from './database';
 import type { CurrentMember } from '../../src/members/members.interface';
 
+// The status writes of a run and their events, on a migrated PostgreSQL database: a run moves only
+// from the status it is in — started and finished announced once each, a run cancelled while
+// dispatched never started, a running run cancelled before its outcome keeping `cancelled` —; why
+// a queued run waits (`block`, D150) written and announced once per change with its code and never
+// its reason, once for several passes at once, nothing on a run started or cancelled since, a code
+// outside the closed list refused by PostgreSQL; and a run queued for the member signed in written
+// with the two ids of its owner.
 let db: TestDatabase;
 let runs: RunRepositories;
 let actorId: string;

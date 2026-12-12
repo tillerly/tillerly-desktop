@@ -26,7 +26,6 @@ import { ROUTES_OUTSIDE_A_TENANT } from '../../src/tenants/tenants-internal.cons
 // - none: nobody's — reached by anyone, before any sign-in, it answers and writes nothing of any
 //   organization (GET /api/health, D125).
 // A loop is tried by one tick, with work in both organizations and in two members' of A.
-
 export type DoorScope =
   'tenant' | 'organization' | 'member' | 'person' | 'platform' | 'secret' | 'none';
 

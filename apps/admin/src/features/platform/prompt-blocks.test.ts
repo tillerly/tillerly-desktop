@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { roleBlock, scopeBlock, testingBlock } from '@/mocks/fixtures/platform';
 import { actorsLineOf, moveOf, NO_BLOCK, parseNewBlock, toggledActorsOf } from './prompt-blocks';
 
+// The rules of the built-in blocks' page, without a DOM: a move swaps two positions, none past an
+// edge; the actors' line and a toggle keeping the API's order; New block's body trimmed by the
+// contract with no position, and every field of an empty one refused.
 const BLOCKS = [roleBlock, testingBlock, scopeBlock];
 
 describe('moveOf', () => {

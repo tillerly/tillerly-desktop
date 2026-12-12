@@ -2,6 +2,10 @@ import { describe, expect, test } from 'vitest';
 import type { ControlPlaneEvent } from '../../src/control-plane/control-plane.interface';
 import { SseParserUtils } from '../../src/control-plane/utils/sse-parser.utils';
 
+// SseParserUtils.parse over the stream Nest writes: every event read once, the keep-alive comment
+// not one, whether the stream comes whole, split at every position or a character at a time; data
+// over several lines joined by a newline; an event not finished waiting in the rest.
+
 const sse = new SseParserUtils();
 
 // What Nest writes: a blank line when the headers go, then each event with its id, a keep-alive

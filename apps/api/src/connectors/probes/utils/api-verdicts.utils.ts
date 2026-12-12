@@ -23,6 +23,9 @@ const PASSED: Pick<ApiVerdictRule, 'verdict'> = {
   verdict: (message) => ({ outcome: { status: 'ok', message }, validations: ['ok'] }),
 };
 
+// `ApiVerdictsUtils`: the outcome of an API connector's checks, from a table — a credential
+// refused, a check failed for any other reason, or every check passed — and what it records on the
+// credential.
 @Injectable()
 export class ApiVerdictsUtils {
   of(results: readonly ApiCheckResult[]): ApiVerdict {

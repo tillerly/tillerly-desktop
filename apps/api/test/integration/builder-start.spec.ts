@@ -68,6 +68,13 @@ import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { TicketBranchUtils } from '../../src/work/tickets/utils/ticket-branch.utils';
 import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils';
 
+// `BuilderService.start` over the real Builder repository on a migrated PostgreSQL database, with
+// Planning's edges as stand-ins that write real plan rows: a start with a plan or without; Cancel
+// until the merge — its sessions stopped, its Delivery ticket cancelled, refused once merged
+// (`BUILDER_TICKET_MERGED`), on a code host that does not answer (`PULL_REQUEST_NOT_CHECKED`),
+// twice at once —; a colleague's work changed by its owner only (D50); and Read the comments: a
+// ticket whose pull request is open, with no red build and no session, resumed by its owner as a
+// `manual` follow-up, and refused `TICKET_SESSION_ACTIVE` once one is queued.
 let db: TestDatabase;
 let projectId: string;
 const flow = new BuilderFlowUtils(new OptionalUtils());

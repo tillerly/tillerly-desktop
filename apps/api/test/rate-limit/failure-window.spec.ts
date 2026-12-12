@@ -3,6 +3,9 @@ import { MINUTE_MS } from '../../src/common/common.constants';
 import type { FailureLimits, FailureWindow } from '../../src/rate-limit/rate-limit.interface';
 import { FailureWindowUtils } from '../../src/rate-limit/utils/failure-window.utils';
 
+// The bound of the failure windows kept, on a bound of three: the key that failed longest ago
+// forgotten, a key failing again moved to the newest end, an ended window going first, none
+// forgotten under the bound.
 const AT = Date.parse('2026-10-22T10:00:00Z');
 const windows = new FailureWindowUtils();
 // A bound of three keys, so that the tests reach it in three failures, not in 10,000.

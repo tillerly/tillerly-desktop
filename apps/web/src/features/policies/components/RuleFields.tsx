@@ -5,6 +5,8 @@ import { FormField } from '@tillerly/ui/molecules/FormField';
 import { InvalidField } from '@tillerly/ui/molecules/InvalidField';
 import { FIELD_ISSUES, type RuleFormValues, type TypedRuleKind } from '../form';
 
+// The fields of a rule typed in its dialog, by its kind (`RULE_FIELDS`, D153): a command, or a
+// destination's host and port, each with its hint and what it needs when refused.
 export interface RuleFieldsProps {
   values: RuleFormValues;
   invalid: ReadonlySet<string>;

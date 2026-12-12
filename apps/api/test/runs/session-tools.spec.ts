@@ -7,6 +7,13 @@ import { IntegrationsUtils } from '../../src/connectors/integrations/utils/integ
 import type { ProjectConnection } from '../../src/projects/projects.interface';
 import { SessionToolsUtils } from '../../src/runs/planning/utils/session-tools.utils';
 
+// `SessionToolsUtils` over `IntegrationsUtils`: the connectors and tools each actor gets from its
+// projects' connectors by role — the triage reads the logs and writes tickets, the planner only
+// reads, the publisher writes, a resolver writes tickets, reads the documentation and needs each
+// code host once —, a project with no connector or a custom server in a role giving nothing, two
+// Jira sites one MCP server; and the guides a session's prompt reads, each once, only those of the
+// roles it reaches.
+
 const sessionTools = new SessionToolsUtils(new IntegrationsUtils(INTEGRATIONS));
 
 const connection = (

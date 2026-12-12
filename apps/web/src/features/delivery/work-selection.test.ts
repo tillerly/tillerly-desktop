@@ -3,6 +3,10 @@ import { builderTicket } from '@/mocks/fixtures/builder';
 import { humanAction } from '@/mocks/fixtures/delivery';
 import { selectedActionOf, ticketSummaryOf } from './work-selection';
 
+// The human action Work's detail shows: the one of the URL among the open ones, or the done ones
+// while shown; else the first open one; none while nothing waits or the list is not read; and its
+// ticket's summary when the Builder holds it in the same project.
+
 const FIRST = humanAction({ id: 'ha-1', message: 'Open the pull request' });
 const SECOND = humanAction({ id: 'ha-2', message: 'Reply to the reviewer' });
 const DONE = humanAction({ id: 'ha-done', message: 'Paste the reply', done: true });

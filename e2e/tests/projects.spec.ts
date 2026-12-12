@@ -4,6 +4,11 @@ import { chooseProject, projectDetailOf, projectRowOf } from './support/projects
 import { FakeRunner, forgetDeveloperRunner } from './support/runners';
 import { signIn, StackApi } from './support/stack-api';
 
+// Settings › Projects, driven in the browser on the stack with the vendors faked: repositories
+// imported from the code host past its first page, a base branch chosen past the picker's first
+// page or by its name, a change not saved asked about before another project (D120), and the clones
+// of a folder read as their code host's repositories from their remote (D164).
+//
 // The fake code host's repositories are more than one page of the import (50), its branches more than
 // one page of the base branch's picker (vendors.constants.ts): each list loads the next page by the
 // cursor the API answered.

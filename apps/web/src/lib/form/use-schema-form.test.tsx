@@ -6,6 +6,8 @@ import { describe, expect, test, vi } from 'vitest';
 import { parseWith } from './form';
 import { useSchemaForm } from './use-schema-form';
 
+// `useSchemaForm` through the DOM: a field the schema refuses said and focused, nothing sent;
+// fixed, the body sent and the refusal forgotten.
 const termSchema = z.object({ term: z.string().trim().min(1), definition: z.string().min(1) });
 
 // A form of two inputs named after the body's fields, and the fields it says are refused.

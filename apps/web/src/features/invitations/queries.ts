@@ -17,6 +17,9 @@ import {
 import type { InvitationMade } from './form';
 import { invitationsKeys } from './keys';
 
+// The reads and writes of the invitations: the open ones, one made with its link copied, revoked or
+// its link copied again (D43), what a link offers, and joining, which changes who is asking.
+//
 // The invitations change when an admin makes or revokes one, from this or another dashboard.
 export const useInvitations = () =>
   useQuery({

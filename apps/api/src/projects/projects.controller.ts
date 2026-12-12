@@ -26,6 +26,10 @@ import {
 } from './projects.validators';
 import type { WorkspaceSettings } from '../settings/settings.types';
 
+// The HTTP edge of the Projects page, in the tenant the URL names: the member's projects, the
+// listing of their folder by their Runner, the import from a code host, where their projects come
+// from, a project's branches on its code host, and a change of a project — enabled, base branch,
+// connectors by role, triage, Follow comments. Every route is the member's (D48); no logic.
 @TenantController('projects')
 export class ProjectsController {
   constructor(

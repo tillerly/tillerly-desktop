@@ -8,6 +8,9 @@ import { PromptLibrary } from './PromptLibrary';
 import { StudioPage } from './studio/StudioPage';
 import { inShownTenant } from '@/lib/pages/tenant-paths';
 
+// The pages of Prompts: its entry, which opens on the first actor's Library, an actor's Prompt
+// Library, and the Prompt Studio on a Custom prompt.
+//
 // Prompts, in the sidebar after Policies: it opens on the first actor's Library (07-PROMPTS.md).
 export const PROMPTS_PAGE = pageOf(
   {

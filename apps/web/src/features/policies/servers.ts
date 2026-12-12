@@ -13,7 +13,7 @@ import type { PolicyLine } from './sections';
 
 // The tools of an agent by MCP server (D155): the code's, locked, and the member's own, which a
 // rule gives and its removal takes back.
-
+//
 // A tool of a server: the code's (`mine` null) or a rule of the member's.
 export interface ToolLine {
   name: string;

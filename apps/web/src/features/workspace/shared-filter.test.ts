@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { sharedWithOf, type TicketFilterRef } from './shared-filter';
 import { JIRA_TICKETS, projectView } from '@/mocks/fixtures/workspace';
 
+// `sharedWithOf`, the other enabled projects a filter without a label reads the tickets of: named
+// whatever their label and the case of the key; nothing for a filter with a label or not filled;
+// never the project itself, a disabled one, another key or another site.
 const ON_PAYX: TicketFilterRef = {
   projectId: 'project-checkout',
   connectorId: JIRA_TICKETS.connectorId,

@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { BuildStateUtils } from '../../src/work/builds/utils/build-state.utils';
 import type { CommitBuild } from '../../src/work/builds/builds.interface';
+// `BuildStateUtils`: the fold of a commit's builds (none waiting, a failed or cancelled one
+// failing, a running one running, else passed); what a read announces; the head commit's fold and
+// its failed builds, by the newest build of each pipeline — a green or running rebuild after a red
+// one, a cancelled rebuild, only cancelled builds, two pipelines, one name on two providers.
 
 const states = new BuildStateUtils();
 

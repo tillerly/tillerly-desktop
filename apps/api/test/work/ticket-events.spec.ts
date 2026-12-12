@@ -10,6 +10,12 @@ import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { TicketBranchUtils } from '../../src/work/tickets/utils/ticket-branch.utils';
 import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils';
 
+// `TicketEventsUtils.statusAnnounced` — every ticket a write changed announced when it set a
+// status, none otherwise —, and the two events of `TicketMapper`: a status change, the ticket's key
+// its subject and its organization the event's, and a new head commit carrying the commit.
+//
+// Like `closure.spec.ts`, it builds `CodeHostsService` with the real `RepositoryUrlUtils` (D164).
+
 const events = new TicketEventsUtils();
 const mapper = new TicketMapper(
   new TicketSessionsUtils(),

@@ -1,3 +1,4 @@
+// The preload of This machine's window: its bridge to the main process, `window.runnerApp`.
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
 import { APP_BRIDGE, APP_CHANNELS } from './ipc.constants';
 import type { AppView, RunnerAppBridge } from './runner-app.interface';

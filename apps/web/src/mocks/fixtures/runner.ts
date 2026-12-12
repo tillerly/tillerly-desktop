@@ -6,7 +6,6 @@ import type {
 import type { WorktreesView, WorktreeView } from '@tillerly/contracts/worktrees/worktrees.types';
 
 // The member's Runner of the tests, typed by the contract. Imported by the tests only.
-
 export const runnerView = (overrides: Partial<RunnerView> = {}): RunnerView => ({
   name: 'MacBook-Pro-Dora',
   online: true,

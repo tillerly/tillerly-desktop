@@ -5,8 +5,8 @@ import type { DesktopStart, DesktopUpdate } from '@tillerly/runner/protocol/desk
 // installed by a restart (D173), and this machine's API's start followed, tried again and its copy
 // shown (D184). Its presence says the dashboard runs in the application; in a
 // browser — development, the end-to-end specs, the super admin's — it is absent. The bridge is frozen
-// and grows by addition only; the application declares the same (apps/runner/src/runner-app/
-// ipc.constants.ts, runner-app.interface.ts).
+// and grows by addition only; the application declares the same
+// (apps/runner/src/runner-app/ipc.constants.ts, runner-app.interface.ts).
 export const DESKTOP_BRIDGE = 'tillerlyDesktop';
 
 export interface TillerlyDesktopBridge {

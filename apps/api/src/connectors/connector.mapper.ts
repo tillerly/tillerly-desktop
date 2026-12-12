@@ -19,6 +19,13 @@ import { ticketTrackerSchema } from './trackers/trackers.validators';
 import type { ConnectorKind, ConnectorView } from './connectors.types';
 import type { TrackerKind } from './trackers/trackers.types';
 
+// The connector's mapper: the selects a connector is read with — `connectorSelect` for its views,
+// its credential without the secret, and `connectorForUseSelect` for the code that calls it — and
+// row → record → view (`roles` from `IntegrationsUtils`), `toIntegrated`, and the kind of a
+// connector a human adds (`kindOf`).
+//
+// The connector as its views read it: its credential without the secret, and the names of the
+// projects that use it.
 export const connectorSelect = {
   id: true,
   tenantId: true,

@@ -7,6 +7,10 @@ import { runnerPackageSchema } from './config.validators';
 import { editionOf, resolveDataDir, resolvePort } from './environment';
 import type { RunnerConfig, RunnerHost } from './config.interface';
 
+// The Runner's configuration, read from its environment and its install: its folders and files
+// under the data directory, the local API's URL, its package's version, the checkout's API it
+// serves, and the host its service is installed for.
+//
 // Where a Runner whose data directory is this one keeps its credentials: its own (RunnerConfig), or
 // the one its service records.
 export const credentialsPathOf = (dataDir: string): string =>

@@ -33,6 +33,8 @@ import { SocketFolderUtils } from '../../../src/service/api/utils/socket-folder.
 
 const ROOT = resolve(__dirname, '..', '..', '..', '..', '..');
 const NODE_MODULES = join(ROOT, 'node_modules');
+// The bench of the API's service's specs on a real PostgreSQL (D184), told above: its machine,
+// keychain and supervisor built as the module builds it. First, this machine's PostgreSQL binaries.
 export const POSTGRES_BIN = join(
   NODE_MODULES,
   '@embedded-postgres',

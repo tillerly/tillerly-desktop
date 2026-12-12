@@ -1,6 +1,9 @@
 import { AlertDialog } from '@tillerly/ui/atoms/alert-dialog';
 import { ConfirmContent } from './ConfirmDialog';
 
+// The question asked when a navigation would leave a form of changes not saved: Discard goes, Keep
+// editing stays, in the feature's words.
+//
 // The words of the question, the feature's.
 export interface LeaveWords {
   title: string;

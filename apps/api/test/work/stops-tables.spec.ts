@@ -3,6 +3,9 @@ import { FAILURE_ASKS_ITS_MEMBER, FIX_PAGES } from '../../src/work/stops/stops.c
 
 // What a failed resolver's session does by its kind (D159, D182): whether it asks its member, and the
 // page of Settings that fixes it.
+//
+// Only a cancel and an interruption ask nobody; each kind's page of Settings, `servers_missing`'s
+// Connectors.
 describe('the stops tables by failure kind (D159, D182)', () => {
   test('Given a session stopped because servers it was given did not load, when its kind is read, then it asks its member and is fixed on Settings › Connectors, where a credential is stored (D182)', () => {
     expect(FAILURE_ASKS_ITS_MEMBER.servers_missing).toBe(true);

@@ -12,6 +12,10 @@ import type {
 import type { ComponentType } from 'react';
 import type { DashboardClient } from '@/lib/desktop/desktop';
 
+// The rules of Settings › Runner over the member's Runner and its pairing: its presence, what the
+// page warns of, the pace it is read at, the Runner asking with the code typed (D77) and whether it
+// can be paired, when Pair another machine opens, and what a pairing sends.
+//
 // Online; connecting — paired, never seen, within the API's RUNNER_CONNECTING_MS of its pairing —;
 // or offline, its person's sessions waiting for it. The API says which (RunnerView.state), by the
 // rule its waiting sessions' alert reads: the page never derives it.

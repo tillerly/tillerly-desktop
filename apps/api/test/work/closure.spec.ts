@@ -19,6 +19,14 @@ import type { PullRequestState } from '../../src/connectors/code-hosts/code-host
 import { TicketBranchUtils } from '../../src/work/tickets/utils/ticket-branch.utils';
 import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils';
 
+// A resolver closes a ticket only as its code host says its pull request is closed:
+// `ClosureRulesUtils` allows merged on a merged pull request and declined on one closed unmerged,
+// and refuses the rest — merged on one closed unmerged, one still open (with its real state),
+// declined on a merged one, none to read —; and `TicketsService.updateOwn` over stand-ins writes
+// nothing while the pull request is open, writes once it is merged, and asks the code host nothing
+// for a status that closes nothing. `CodeHostsService` is built with the real `RepositoryUrlUtils`
+// (D164).
+
 const rules = new ClosureRulesUtils();
 
 describe('ClosureRulesUtils.refusalOf', () => {

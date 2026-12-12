@@ -22,6 +22,9 @@ import {
 } from './api';
 import { promptBlocksKeys, promptsKeys } from './keys';
 
+// The reads and writes of Prompts: the library, a prompt, its versions and revisions, the library
+// of blocks — each read again after the writes that change it, never polled.
+//
 // Read when the page opens and after each write, never polled: only their member changes their
 // prompts (07-PROMPTS.md, Live).
 export const useLibrary = () => useQuery({ queryKey: promptsKeys.library, queryFn: getLibrary });

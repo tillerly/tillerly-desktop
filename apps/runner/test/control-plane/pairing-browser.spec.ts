@@ -6,7 +6,7 @@ import type { BrowserFacts } from '../../src/control-plane/control-plane.interfa
 import { PairingBrowserUtils } from '../../src/control-plane/utils/pairing-browser.utils';
 import { processUtils } from '../common/runner-utils';
 
-// When the Runner opens the browser on its pairing's link (D77, 8d): on a terminal a person reads,
+// When the Runner opens the browser on its pairing's link (D77): on a terminal a person reads,
 // on macOS or Linux with a desktop, never with --no-browser, and only on a web page.
 
 const LINK = 'https://tillerly.acme.example/settings/runner?code=ABCD2345';

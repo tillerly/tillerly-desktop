@@ -8,6 +8,10 @@ import {
 } from './scan-summary';
 import type { ScanView } from '@tillerly/contracts/projects/projects.types';
 
+// What the page says of a listing of the folder: its sentence, with the repositories gone only when
+// there are some, and the clones not listed (D48); the note on the Runner — why it cannot be asked,
+// else that it did not answer —; when a listing landed, never at the first read nor when the API
+// restarted; the last listing not said as the answer to a new one.
 describe('scanSummary', () => {
   test('Given no repository left the folder, when the listing is summed up, then the sentence does not mention missing ones', () => {
     expect(

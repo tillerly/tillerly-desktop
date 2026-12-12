@@ -8,6 +8,10 @@ import { DEVELOPMENT_SEED } from '../../src/tenancy/tenancy.constants';
 import { TEST_DEV_PASSWORD } from '../common/test-config';
 import { cookieRequest, migratedDatabase, signInsOver, type TestDatabase } from './database';
 
+// Signing in with an email and a password (D115) on a migrated PostgreSQL database: the cookie that
+// signs in and only its HMAC kept, the refusals alike, `TOO_MANY_ATTEMPTS` from another address on
+// one email, a sign-in ended by 7 days unused or 30 days on, its use written at most once a minute,
+// a sign-out ending only its own, and the ended rows deleted.
 let db: TestDatabase;
 let signIns: SignInsService;
 

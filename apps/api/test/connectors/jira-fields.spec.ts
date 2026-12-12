@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { JiraFieldsUtils } from '../../src/providers/atlassian/tracker/utils/jira-fields.utils';
 
+// JiraFieldsUtils.storyPointsFieldOf: the Story Points field whatever its case, the story point
+// estimate of a team-managed project, Story Points winning over it, none for no such field or
+// fields that do not parse.
+
 const fields = new JiraFieldsUtils();
 
 describe('JiraFieldsUtils.storyPointsFieldOf: the field a site keeps the story points in', () => {

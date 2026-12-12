@@ -3,6 +3,8 @@ import type { MemberFigure } from '../tenancy/tenancy.interface';
 import type { MemberActivityFacts } from './member-activity.interface';
 import type { MemberActivityView } from './member-activity.types';
 
+// What the members are doing (D147), put back on each member: their Runner, their projects enabled,
+// their active Builder tickets and what their sessions cost in the last 7 days.
 @Injectable()
 export class MemberActivityMapper {
   // One per member, in the members' order; a figure a read did not find for a member is 0.

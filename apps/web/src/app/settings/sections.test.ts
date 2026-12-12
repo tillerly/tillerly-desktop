@@ -8,6 +8,11 @@ import {
   settingsGroupsOf,
 } from './sections';
 
+// The sections of Settings from `PAGES`: in their order, the teams alone for a member of no team
+// (D51); grouped as the member's own, then the organization's, a person's own tenant's settings
+// named Personal settings; of the phase 2 (D185), the person of a machine (`local` alone) given
+// their own sections all but the teams, and an organization's member without `online` neither the
+// teams nor the organization's settings.
 describe('the sections of Settings', () => {
   test('Given the pages of the dashboard, when Settings links its sections, then they are Projects, Connectors, the Runner, the harness and the teams, in that order — the Policies in the sidebar since D156', () => {
     expect(SETTINGS_SECTIONS.map((section) => [section.to, section.label])).toEqual([

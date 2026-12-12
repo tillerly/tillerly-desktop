@@ -6,6 +6,10 @@ import { RunConnectorPartsUtils } from '../../src/connectors/utils/run-connector
 import { OWNER } from '../tenancy/owner-fixtures';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 
+// Proves what a connector with a stored credential brings to a run: a credential that cannot be
+// used blocks it without reading the secret, an API adds nothing unless its vendor's MCP server
+// is given to the agent, an MCP server with no URL blocks it, and one with a usable credential
+// joins the session under its key, its headers built then.
 const parts = new RunConnectorPartsUtils(new OptionalUtils());
 
 // A connector of the run's owner with a stored credential, of its kind.

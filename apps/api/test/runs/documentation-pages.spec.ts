@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { DocumentationPagesUtils } from '../../src/runs/planning/utils/documentation-pages.utils';
 
+// `DocumentationPagesUtils.sentenceOf`: the `{{documentationPages}}` sentence of a repository whose
+// Documentation names both pages, the ADRs' index only, the domain model only, none, and of a
+// repository with no Documentation.
+
 const pages = new DocumentationPagesUtils();
 
 const ADRS = 'https://acme.atlassian.net/wiki/spaces/ENG/pages/43/Decisions';

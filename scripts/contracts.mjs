@@ -20,6 +20,10 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// The API's contracts (D177), followed file by file from what the dashboard, the end-to-end tests
+// and the control panel import of the API: the published closure and the checked one, which `npm
+// run boundaries` holds to contracts only and `npm run contracts:export` publishes. `ROOT` is the
+// repository's, wherever it runs from.
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 // The alias the dashboard and the end-to-end tests import the contracts by, and where it reads them

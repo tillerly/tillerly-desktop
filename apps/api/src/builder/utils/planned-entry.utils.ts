@@ -12,6 +12,8 @@ const STAYS_OUT: readonly ((facts: PlannedEntryFacts) => boolean)[] = [
   ({ deliveryStatus }) => deliveryStatus !== null && REOPENED_STATUSES.includes(deliveryStatus),
 ];
 
+// `PlannedEntryUtils` (D80): whether a published ticket of a plan of Plans enters the Builder —
+// not while withdrawn by a Cancel, nor once its resolvers' ticket was merged or declined.
 @Injectable()
 export class PlannedEntryUtils {
   enters(facts: PlannedEntryFacts): boolean {

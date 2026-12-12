@@ -3,6 +3,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { serviceApiDirOf } from '../../src/config/runner-config';
+// `serviceApiDirOf` (D113): the API of a checkout found from the Runner's build and from its
+// sources, none for a Runner installed on its own — each case on a checkout made in a temporary
+// folder, never this repository, so that they pass outside it too (D172).
 
 let base: string;
 

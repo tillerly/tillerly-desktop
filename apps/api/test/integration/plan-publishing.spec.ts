@@ -9,6 +9,9 @@ import {
   developerOwns,
 } from './database';
 
+// `PrismaPlanPublishingRepository` on a migrated PostgreSQL database: `finishPublishing` twice ends
+// the plan once and announces its outcome once; `startPublishing` twice stores the repository with
+// the status the first time, and the second writes nothing.
 let db: TestDatabase;
 let plans: PrismaPlanPublishingRepository;
 

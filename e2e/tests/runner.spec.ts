@@ -6,6 +6,12 @@ import { signIn, StackApi } from './support/stack-api';
 import type { ListedWorktreeRow, PlanRow } from './support/support.interface';
 import { inATenantUrl } from './support/tenant-pages';
 
+// Settings › Runner in the browser, against a FakeRunner speaking the protocol (D75, D84): a member
+// pairs a Runner from the link it printed — no command of npm offered (D187) —, the alerts and the
+// sidebar say it is connecting, its slots name the queued session, and a worktree it listed opens
+// beside them with what is not pushed, Pair another machine under it, and its ticket in the
+// Builder.
+
 // A command of npm, which no page gives since the Runner reaches a person only inside Tillerly
 // Desktop (D187).
 const NPM = /npm i -g|npx -y/;

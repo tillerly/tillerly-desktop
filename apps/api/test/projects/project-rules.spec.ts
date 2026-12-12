@@ -9,6 +9,11 @@ import { ScheduleUtils } from '../../src/triage-schedules/utils/schedule.utils';
 import { updateProjectBodySchema } from '../../src/projects/projects.validators';
 import { connectionOf, documentationOf, projectRecord } from './project-fixtures';
 
+// The rules of a project's change, built with `new`: `ProjectRulesUtils` (a connector in a role it
+// does not fill, an id of no connector, a triage on without logs, a project not present enabled —
+// each refused, and what passes); `ScheduleUtils` (a triage off or every N hours, when it runs
+// next, how far back it reads); `ProjectMapper.toView` (the Tickets with its filter and site, the
+// triage every N hours and the one active); and the Documentation's two pages, https or nothing.
 const schedule = new ScheduleUtils();
 const rules = new ProjectRulesUtils(schedule);
 const mapper = new ProjectMapper(schedule, new TriageScheduleMapper());

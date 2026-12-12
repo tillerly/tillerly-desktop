@@ -23,6 +23,8 @@ const RULES: readonly Rule<CredentialProblemFacts, string>[] = [
   },
 ];
 
+// `CredentialProblemUtils`: what keeps a stored credential from being used — none, expired,
+// refused by its service — in the words the dashboard and the blocked runs show.
 @Injectable()
 export class CredentialProblemUtils {
   constructor(private readonly expiry: CredentialExpiryUtils) {}

@@ -8,6 +8,9 @@ import { CredentialExpiryUtils } from '../../src/credentials/utils/credential-ex
 import { migratedDatabase, type TestDatabase, developer } from './database';
 import { DateFormatUtils } from '../../src/common/utils/date-format.utils';
 
+// Proves, on a migrated PostgreSQL database, that `PrismaCredentialRepository.recordValidation`
+// stores a test's outcome while the credential holds the secret tested, and leaves a credential
+// saved again meanwhile as it was.
 let db: TestDatabase;
 let credentials: PrismaCredentialRepository;
 

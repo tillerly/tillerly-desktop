@@ -5,6 +5,7 @@ import type { CurrentMember } from '../members/members.interface';
 import { AlertsService } from './alerts.service';
 import type { Alert } from './overview.types';
 
+// `GET /api/alerts`: the alerts of the member who asks, from AlertsService, no logic of its own.
 @TenantController('')
 export class OverviewController {
   constructor(private readonly alerts: AlertsService) {}

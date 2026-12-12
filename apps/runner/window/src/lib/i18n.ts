@@ -13,4 +13,5 @@ void i18next.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 });
 
+// The window's i18next, its words the Runner app's one bundle.
 export { i18next };

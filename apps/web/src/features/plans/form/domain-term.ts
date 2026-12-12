@@ -5,7 +5,6 @@ import { parseWith, type FormResult } from '@/lib/form/form';
 import type { FieldIssues } from '@tillerly/ui/molecules/field-issues';
 
 // A domain term (POST /plans/:id/domain-terms, PATCH …/domain-terms/:termId).
-
 export const EMPTY_TERM: DomainTermBody = { term: '', definition: '' };
 
 // Add term is offered once both are written.

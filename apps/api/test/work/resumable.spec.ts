@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { TicketSessionsUtils } from '../../src/work/tickets/utils/ticket-sessions.utils';
+// What Resume starts (`TicketSessionsUtils.resumeAsOf`): a fix of a red build, a review of an open
+// pull request with a green, running or no build, nothing with a session on it, a resumption of a
+// ticket waiting for a human or left in progress, nothing on a pushed, merged, declined or
+// cancelled one; what a follow-up is (`followUpKindOf`); and the session that ended last
+// (`lastEndedOf`).
 
 const sessions = new TicketSessionsUtils();
 

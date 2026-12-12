@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { messagePartsOf } from './message-parts';
 
+// The links of a human action's message: a URL in the middle a part of its own between the text, a
+// message that is only a URL one link with no empty text, the same URL twice each with its own
+// position, and a `javascript:` address kept as text.
+
 describe('the links of a message', () => {
   test('Given a message with the create-PR link in the middle, when it is split, then the link is a part of its own between the text', () => {
     // given

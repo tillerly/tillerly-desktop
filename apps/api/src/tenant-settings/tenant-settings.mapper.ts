@@ -4,6 +4,8 @@ import type { LogRetention } from './tenant-settings.interface';
 import type { UpdateTenantSettingsBody, TenantSettingsView } from './tenant-settings.types';
 import type { LogRetentionRow, TenantSettingsViewRow } from './prisma/prisma-tenant-settings.types';
 
+// A tenant's settings between their row and the service (D119): their view, a tenant's log
+// retention, and what a change writes.
 export const tenantSettingsViewSelect = {
   logRetentionDays: true,
 } satisfies Prisma.TenantSettingsSelect;

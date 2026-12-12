@@ -230,6 +230,9 @@ const PACKAGE_WORDS = [
   },
 ];
 const DUPLICATE_STRING_THRESHOLD = 3;
+// ESLint's configuration of the whole repository (D165): what no rule reads, then the rules of
+// every TypeScript file — complexity, no spread, the typed rules —, and the syntax each package or
+// kind of file refuses, every rule's message the defect it is there for.
 export default tseslint.config(
   {
     ignores: [

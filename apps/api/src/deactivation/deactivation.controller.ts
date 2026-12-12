@@ -11,8 +11,8 @@ import { DeactivationService } from './deactivation.service';
 import type { DeactivationView } from './deactivation.types';
 import { Online } from '../entitlements/online.decorator';
 
-// A member's deactivation (D74, 7.4c), under the members' routes: an organization admin's, read when
-// its dialog opens, then written.
+// A member's deactivation (D74), under the members' routes: an organization admin's, read when its
+// dialog opens, then written.
 @TenantController('members')
 @OrganizationOnly()
 // A route of the phase 2 (D185): refused to a user without `online`.

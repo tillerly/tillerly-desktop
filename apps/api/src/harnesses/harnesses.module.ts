@@ -16,6 +16,13 @@ import { HarnessSelectionUtils } from './utils/harness-selection.utils';
 import { HarnessUsageUtils } from './utils/harness-usage.utils';
 import { RunnerAskUtils } from './utils/runner-ask.utils';
 
+// The harnesses on the API's side: the service, the usage service, the mapper, the readiness,
+// login, selection, usage-source and ask rules, and the repository bound to its Prisma
+// implementation. It exports the service, `HarnessDescriptorsModule` (`HarnessDescriptors`) and the
+// usage service.
+//
+// It imports `CredentialsModule` (the harness API key), `HarnessDescriptorsModule`, `MembersModule`
+// (the member guard of the routes) and `RunnersModule`.
 @Module({
   // RunnersModule: the person's Runner is asked to check its harnesses and read the usage.
   imports: [CredentialsModule, HarnessDescriptorsModule, MembersModule, RunnersModule],

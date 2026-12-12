@@ -24,4 +24,6 @@ void i18next.use(initReactI18next).init({
   initAsync: false,
 });
 
+// The control panel's i18next, initialised once with every bundle in the browser's language,
+// English when it has none: what a module outside a component translates with.
 export { i18next as i18n };

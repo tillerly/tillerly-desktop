@@ -15,6 +15,9 @@ import {
   stepNumberOf,
 } from './format';
 
+// The formats of the interface's package in English: dollars, durations, moments from now, instants
+// and calendar days (never the day before), counts, shares, lists, step numbers and initials.
+
 // English formats as in Britain; the zone is pinned by the test setup (Europe/Rome).
 const NOW = Date.parse('2026-10-02T09:00:00.000Z');
 const HOUR_MS = 3_600_000;

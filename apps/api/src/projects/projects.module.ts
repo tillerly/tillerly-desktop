@@ -14,6 +14,10 @@ import { RepositoryMatchUtils } from './utils/repository-match.utils';
 import { RepositoryNameUtils } from './utils/repository-name.utils';
 import { ScanPlanUtils } from './utils/scan-plan.utils';
 
+// The projects of Workspace and their configurations. It exports the use cases and the reads the
+// other modules ask (`ProjectsService`, `ProjectQueriesService`, `ProjectScansService`), the mapper
+// the runs and the plans join with, and the rules of a ticket's repository the Builder applies
+// (`RepositoryMatchUtils`, `RepositoryNameUtils`). The `Checkout` port is bound in the Runner.
 @Module({
   // The code host names the repository of a scanned remote; the connectors are chosen by role; the
   // member's Runner lists their folder. A project shows the member's triage schedule and

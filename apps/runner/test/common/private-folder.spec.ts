@@ -3,6 +3,10 @@ import { describe, expect, test } from 'vitest';
 import { FolderNotPrivate } from '../../src/common/common.errors';
 import { PrivateFolderUtils } from '../../src/common/utils/private-folder.utils';
 
+// PrivateFolderUtils.isPrivate (D176): a folder of the user's that no one else enters is private;
+// a link, a file, another user's folder, one others may enter or write, and nothing there are not,
+// the refusal naming the path.
+
 const folders = new PrivateFolderUtils();
 const UID = 501;
 

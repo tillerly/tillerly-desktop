@@ -2,7 +2,7 @@ import { savedFilterOf, sharedWithOf } from './shared-filter';
 import type { ProjectView } from '@tillerly/contracts/projects/projects.types';
 
 // What a project's row says in its Tickets, Documentation and Logs cells, and where the project is.
-
+//
 // How a cell reads: set; not set, in grey; or needing the member, the glyph that says so
 // before its words.
 export type CellMark = 'set' | 'unset' | 'needsYou';

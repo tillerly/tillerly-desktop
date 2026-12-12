@@ -5,6 +5,13 @@ import type { PromptTemplate } from '../../src/runs/planning/planning.interface'
 import type { PlannerTurn, RunPrompt } from '../../src/runs/runs.interface';
 import { DEFAULT_PROMPT, NO_PROMPT_RECORDED, versionPrompt } from './run-prompt-fixtures';
 
+// `PlannerPromptUtils`: a resumed conversation is only the new messages, nothing missing, after the
+// plan's repositories as they are now when the dashboard told of a change; a new one puts the
+// instructions before `## The human says`; a lost one replays the transcript; one repositories line
+// with its path, its code host's repository, its ticket project and its two pages; the epic's
+// sentence; and `turnPromptOf` — a turn that starts its conversation records its template's prompt,
+// one that resumes it what the conversation started with, whatever was activated since.
+
 const prompts = new PlannerPromptUtils(new PromptRendererUtils());
 
 describe('PlannerPromptUtils.build', () => {

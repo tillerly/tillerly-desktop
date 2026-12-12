@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { USAGE_WARNING_PERCENT } from '../overview.constants';
 import type { UsageAlert, UsageAlertsInput } from '../overview.interface';
 
+// The plan usage alerts: a window at 100 % or more an error, from 90 % (`USAGE_WARNING_PERCENT`) a
+// warning, each saying when it resets when the window gives a time.
 @Injectable()
 export class UsageAlertsUtils {
   // One alert per limit of the plan at or above the warning share.

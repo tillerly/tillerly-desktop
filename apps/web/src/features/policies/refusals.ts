@@ -6,7 +6,7 @@ import { emptyRuleOf, withField, type RuleFormValues } from './form';
 
 // What an agent's recent sessions were refused that a rule can allow (D155), as the page says it,
 // and the rule its Allow opens, filled.
-
+//
 // What was refused: a connector's tool, or a host and its port.
 export const refusalTargetOf = (refusal: PolicyRefusalView): string => {
   switch (refusal.kind) {

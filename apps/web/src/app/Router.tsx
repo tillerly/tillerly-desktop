@@ -56,4 +56,6 @@ const router = createBrowserRouter(
   routesIn('outside', ROOT_PATH).concat(membersFrame).concat(intoTenant),
 );
 
+// The dashboard's router, built once: the pages outside every tenant, the members' frame under
+// /t/:tenantId with its pages, Settings and Page not found, and any other path opened in a tenant.
 export const Router = () => <RouterProvider router={router} />;

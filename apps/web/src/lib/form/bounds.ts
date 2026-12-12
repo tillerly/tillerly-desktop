@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 // The bounds a sentence beside a refused field states, read from the contract's schema rather than
 // restated: "of {{min}} to {{max}} characters". None is no bound.
-
+//
 // A type, not an interface: the issue tables read it as a record of numbers.
 export type Bounds = { min: number; max: number };
 

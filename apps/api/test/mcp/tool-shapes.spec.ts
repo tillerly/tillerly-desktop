@@ -8,6 +8,10 @@ import {
 } from '../../src/mcp/mcp.validators';
 import { TICKET_TITLE_MAX_CHARS } from '../../src/plans/plans.constants';
 
+// Proves that the workflow tools' shapes read the bounds of the dashboard's bodies: a draft's texts
+// trimmed and bounded, its story points in the words of `STORY_POINTS`, no default for an update,
+// a comment's cursor kept as given and an id given as a number read as text, a plan's title too
+// short refused.
 const saveTicketDraft = z.object(saveTicketDraftShape);
 const updateTicket = z.object(updateTicketShape);
 const updatePlan = z.object(updatePlanShape);

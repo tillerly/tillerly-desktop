@@ -15,6 +15,12 @@ import { EnvironmentUtils } from '../../src/common/utils/environment.utils';
 import { JsonUtils } from '../../src/common/utils/json.utils';
 import { TtlCacheUtils } from '../../src/common/utils/ttl-cache.utils';
 
+// ClaudeServerListService over a faked `claude mcp list`: each server named as Claude Code knows
+// it, and its status for the Runner's report; the list read once a day per binary and account, a
+// failure hiding nothing and not run again before CLAUDE_SERVER_LIST_RETRY_MS, the servers a
+// session met unlisted kept across a restart, and the list read with neither the API key nor the
+// Claude Code session the service was started with.
+
 // The output of `claude mcp list` on 2.1.280: a header, then one server a line.
 const LISTED = [
   'Checking MCP server health…',

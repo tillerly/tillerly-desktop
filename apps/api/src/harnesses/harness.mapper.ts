@@ -31,6 +31,11 @@ import { HarnessCatalogueUtils } from './utils/harness-catalogue.utils';
 import { HarnessLoginUtils } from './utils/harness-login.utils';
 import type { HarnessView, ModelView } from './harnesses.types';
 
+// The harnesses' rows read and written (D44, D179): the selects of a harness as a member reads it —
+// their choice in their tenant, their person's machine part, their API key — and as their Runner
+// checks it, the view the Harness page reads built from them, a Runner's report as the person's row
+// keeps it, and what a change writes on the member's choice and on the machine part.
+//
 // What a member chose of a harness in their tenant (D44, D179): the one selected, its login, the default
 // model.
 export const harnessConfigurationSelect = {

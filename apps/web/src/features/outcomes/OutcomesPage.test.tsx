@@ -12,6 +12,11 @@ import { OutcomesPage } from './OutcomesPage';
 import { OUTCOMES_PATH } from './paths';
 import type { OutcomesView } from '@tillerly/contracts/outcomes/outcomes.types';
 
+// The Outcomes page over a faked API (D149): the last 30 days by day in the viewer's time zone at
+// first, a tile, the table and the previous period chosen, an organization's teams as rows opening
+// their scope, a quiet period offering longer ones, the API's refusal said, and a year of days read
+// by month with Day disabled.
+
 // Thursday 19 November 2026, 11:00 in Rome, the zone the tests are pinned to.
 const NOW = new Date('2026-11-19T10:00:00Z');
 

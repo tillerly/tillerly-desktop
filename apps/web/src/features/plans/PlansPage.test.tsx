@@ -14,6 +14,12 @@ import { PlansPage } from './PlansPage';
 import type { Page as ApiPage } from '@tillerly/contracts/common/common.types';
 import type { PlanSummaryView } from '@tillerly/contracts/plans/plans.types';
 
+// /plans and the sidebar's list of plans against the API faked by MSW: /plans going to the first
+// plan that needs the member, else the newest, else the form of a new one, and saying when the
+// plans cannot be read; PlanList grouped Needs you, Planning, Implementing, Done, each row a link
+// with one line of state, Load more reading the page after the last (D122), none said with New plan
+// there, a failed refresh keeping the rows, nothing outside Plans.
+
 const STALE = 'Could not refresh: what is shown may not be current.';
 const INTERNAL_ERROR = { code: 'INTERNAL', message: 'Internal error' };
 

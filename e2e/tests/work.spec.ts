@@ -7,6 +7,11 @@ import { seedTicket } from './support/tickets';
 import { seedHumanAction, WORK } from './support/work';
 import { inATenant } from './support/tenant-pages';
 
+// Work, the home: Needs you, the human action chosen in the detail with its one action, Mark as
+// done and Undo; Your tickets, what needs the member first, a claimed one's status corrected and
+// its tracking stopped; the Agents, each slot linked to its session; and the detail as a sheet on a
+// narrow window.
+
 // A repository no other spec imports: the human actions and the tickets of these tests are on its
 // project. The database is the suite's, so the lists hold other specs' too: each test reads its own.
 const REPOSITORY = 'acme/service-47';

@@ -1,5 +1,8 @@
 import { useState } from 'react';
 
+// What a form holds: only the fields the member changed, over the values it started from or the
+// record chosen in a detail pane, so that a field nobody touched follows what is read again.
+//
 // The values with one field changed: a copy, the field written on it (no spread: the shape stays
 // the one the caller typed, every other field as it was).
 export const withField = <T extends object, K extends keyof T>(

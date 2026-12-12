@@ -10,6 +10,10 @@ import { commandSecretSelect, PolicyMapper, policyRuleSelect } from '../policy.m
 import { PolicyRepository } from '../policy.repository';
 import { POLICY_RULE_KEY_OF_KIND } from '../policies.constants';
 
+// The Prisma implementation of `PolicyRepository`, over `policy_rules` and `command_secrets`: a
+// member's rules and command secrets read, counted, added and removed; a rule granted for another
+// module in its open transaction (`grantRule`, D154); and the rules one agent's sessions read
+// (`forAgent`).
 @Injectable()
 export class PrismaPolicyRepository extends PolicyRepository {
   constructor(

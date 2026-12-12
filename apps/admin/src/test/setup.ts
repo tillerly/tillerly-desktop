@@ -1,3 +1,7 @@
+// The setup of the control panel's tests: its words, the zone, what jsdom lacks, the API by MSW.
+//
+// What jsdom lacks is a colour scheme, ResizeObserver and the ranges' measures; a request MSW has
+// no handler for is an error, and the handlers are reset after each test.
 import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import '@/lib/i18n/i18n';

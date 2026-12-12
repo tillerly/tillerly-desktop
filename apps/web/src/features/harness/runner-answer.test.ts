@@ -3,6 +3,9 @@ import { harnessView } from '@/app/settings/settings-fixtures';
 import { askNoteOf, listAnswerOf } from './runner-answer';
 import type { HarnessView } from '@tillerly/contracts/harnesses/harnesses.types';
 
+// The Runner's answer on the Harness page: the list awaits one while any harness does
+// (`listAnswerOf`), and the note under Check and Refresh says why a Runner cannot be asked before
+// whether it answered (`askNoteOf`).
 const waitingHarness = (): HarnessView => harnessView({ answer: 'waiting' });
 
 describe("listAnswerOf: the harnesses' answer", () => {

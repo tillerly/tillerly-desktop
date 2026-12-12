@@ -3,6 +3,9 @@ import { DESKTOP_UPDATE_REQUIRED } from '@tillerly/runner/protocol/desktop/deskt
 import type { UpdateRequiredAnswer } from '@tillerly/runner/protocol/desktop/desktop.types';
 import { requestPathOf } from './tenant';
 
+// The dashboard's one HTTP client (D178): every request to the API, in the tenant it shows, its
+// refusals as ApiError, and the query strings it sends.
+//
 // The codes of the failures the dashboard meets before the API answers: they have no API body.
 export const CLIENT_ERROR_CODES = {
   network: 'NETWORK',

@@ -23,6 +23,10 @@ interface RenderOptions {
   me?: MeView;
 }
 
+// A page as the app renders it, for the dashboard's tests: the app's query client, a router at the
+// URL in the tenant of the tests (D174) or outside every tenant, one page or nested routes, and who
+// is asking already read.
+//
 // The cases of a file outside every tenant (D174), as the pages outside the frame are — the
 // sign-in, a password's reset — and as the shell starts: no tenant shown, where test/setup.ts shows
 // the tenant of the tests before each case.

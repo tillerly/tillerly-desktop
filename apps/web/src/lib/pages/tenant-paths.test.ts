@@ -9,6 +9,10 @@ import {
   TENANT_ROUTE,
 } from './tenant-paths';
 
+// The pages of a tenant (D174): a page under its tenant; a link opened in the tenant shown, one
+// already in a tenant, a relative one, and every link while no tenant is shown kept; a trail's
+// crumbs leading into the tenant; a URL's page read without its tenant; a page's pattern matched
+// under the tenant's route.
 describe('the pages of a tenant', () => {
   afterEach(() => showTenant(null));
 

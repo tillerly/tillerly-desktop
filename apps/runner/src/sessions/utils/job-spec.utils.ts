@@ -8,6 +8,9 @@ import { PromptRendererUtils } from './prompt-renderer.utils';
 import type { HarnessRunSpec } from '../../harnesses/harnesses.interface';
 import type { JobSpecInput } from '../sessions.interface';
 
+// What the harness's adapter is asked to run for a job: its prompt filled with this machine's
+// paths, its working area, its sandbox, and its MCP servers — the workflow MCP server through this
+// Runner's relay (D94), the Runner's own tools when the session is granted them (D86).
 @Injectable()
 export class JobSpecUtils {
   constructor(

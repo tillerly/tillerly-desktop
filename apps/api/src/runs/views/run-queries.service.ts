@@ -19,9 +19,9 @@ import type {
   WaitingReason,
 } from './views.interface';
 
-// What other modules read of the runs, gathered in one exported service (decision 9 of the refactor,
-// CONTEXT.md): each method is the repository's read, so that the services that decide stay small and
-// no other module reaches the runs' repositories.
+// What other modules read of the runs, gathered in one exported service: each method is the
+// repository's read, so that the services that decide stay small and no other module reaches the
+// runs' repositories.
 @Injectable()
 export class RunQueriesService {
   constructor(

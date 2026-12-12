@@ -13,6 +13,18 @@ import { arrangeTenants, type Person, type Tenants } from '../isolation/tenants'
 // hold its questions; the answers, through POST /api/tenants/:tenantId/human-actions/:id/answers, are written once and
 // resume the ticket; a failed session asks its member, but for a cancel and an interruption; the
 // run's page says why it stopped.
+//
+// `ask` on a ticket the resolver holds — the ticket `needs_human`, the item's message its
+// questions, its stop with `tried` and the questions and options in order —; on another member's
+// ticket refused `TICKET_*`, and nothing written; the answers over HTTP refused
+// `SESSION_STILL_RUNNING` while the session that asked runs, then kept once it ended, the item
+// done, one `manual` follow-up queued, and again `HUMAN_ACTION_ANSWERED`; a teammate's
+// `HUMAN_ACTION_NOT_YOURS`, answers not one per question `HUMAN_ACTION_ANSWERS_MISMATCH`, an item
+// that asks nothing `HUMAN_ACTION_NOT_ASKED`, a ticket resumed meanwhile `TICKET_NOT_WAITING`, each
+// writing nothing; two answers at the same instant, one written; failed resolver sessions told
+// through `RunEventsService` — `harness_missing` asks its member with its words, `interrupted`, a
+// cancel and a success do not —, and the run's page with its stop, `fixPage: 'harness'`; a session
+// that asked, its page's Why it stopped.
 let app: IsolationApp;
 let tenants: Tenants;
 

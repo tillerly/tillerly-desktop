@@ -17,6 +17,12 @@ import { FileFailureUtils } from '../../src/common/utils/file-failure.utils';
 import { TextUtils } from '../../src/common/utils/text.utils';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 
+// `RunnerScanService`, the member's folder listed on the Runner's machine (D85), over real clones
+// and a control plane stood in: an ask heard on the stream answered with the repositories, the
+// branch each starts from and the projects' folders it looks at; a folder that is not one, a
+// configuration not answered and a listing the API refuses each answered with why, for the same
+// ask; a remote's credentials never sent; git's variables of the Runner's environment never read; a
+// Runner revoked answering no ask of its last member.
 let base: string;
 let repos: string;
 let sent: RunnerScanBody[];

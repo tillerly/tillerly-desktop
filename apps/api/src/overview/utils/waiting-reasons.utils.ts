@@ -6,9 +6,8 @@ import type { RunnerWait } from '../../runners/runners.interface';
 import type { ReasonNow } from '../overview.types';
 
 // What a waiting session says in the alert, by its code: a wait for the person's Runner by the
-// Runner's state now — none once it is connected —, so that the alert and the sidebar change together;
-// any other wait by the sentence stored when the session was prepared.
-
+// Runner's state now — none once it is connected —, so that the alert and the sidebar change
+// together; any other wait by the sentence stored when the session was prepared.
 @Injectable()
 export class WaitingReasonsUtils {
   private readonly byCode: Record<RunBlockedCode, ReasonNow> = {

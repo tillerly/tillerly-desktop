@@ -13,6 +13,13 @@ import { applyChanges } from '@tillerly/ui/test/editor-texts';
 
 // Blocks as ranges of text: what the outline reads, and what a move or an insertion
 // changes — exactly the section's range, nothing else.
+//
+// The sections of a text (a heading in a list or a quote none, a setext heading one, the preamble),
+// a move down carrying its sub-section with the rest unchanged, a move up, the ends, a last section
+// given its line break, a drop on itself or inside itself refused, an insertion between sections
+// and at a bare end, the outline's keys; a text dropped before a section is a section there,
+// nothing else moved; a drop of nothing, or of a section onto itself, changes nothing;
+// `separatedInsertionOf`'s five neighbourhoods.
 
 const PROMPT = [
   'Lead line.',

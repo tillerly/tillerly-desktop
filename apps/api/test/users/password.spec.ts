@@ -3,6 +3,11 @@ import { ConcurrencyGate } from '../../src/common/concurrency-gate';
 import { NOBODYS_PASSWORD_HASH } from '../../src/users/users.constants';
 import { PasswordUtils } from '../../src/users/utils/password.utils';
 
+// A password kept as scrypt (D115): a hash names scrypt and its parameters, carries its own salt
+// and never the password; only the right password matches, nobody's hash none; a sign-in's
+// credentials answer the user for their own password only, nobody for an email with no user or a
+// user with no password; a password that is the email, whatever its case or spaces,
+// PASSWORD_IS_EMAIL.
 const passwords = new PasswordUtils(new ConcurrencyGate(1));
 const PASSWORD = 'correct horse battery';
 

@@ -2,6 +2,10 @@ import { describe, expect, test } from 'vitest';
 import { ClaudeEventParserUtils } from '../../src/harnesses/claude/utils/claude-event-parser.utils';
 import { TextUtils } from '../../src/common/utils/text.utils';
 
+// `ClaudeEventParserUtils`, Claude Code's `stream-json` read as log, init and result events: the
+// init's servers and start line; a subagent's tool call, nested, with its main argument; a read of
+// a GitHub workflow run's logs naming the run; a failed tool result; the 401 login hint; the result
+// with cost, turns and unique denials; a line that is not JSON kept as a system line.
 const createClaudeEventParser = (): ClaudeEventParserUtils =>
   new ClaudeEventParserUtils(new TextUtils());
 

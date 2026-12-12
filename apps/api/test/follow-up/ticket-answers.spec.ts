@@ -1,6 +1,14 @@
 import { describe, expect, test } from 'vitest';
 import { TicketAnswersUtils } from '../../src/follow-up/utils/ticket-answers.utils';
 import { TicketSessionsUtils } from '../../src/work/tickets/utils/ticket-sessions.utils';
+// `TicketAnswersUtils`: `sinceOf` — an answer written while the session that asked still runs
+// counts; a session queued after the question moves the start past its end, one still running moves
+// nothing; with no `waitingSince`, its `updatedAt`; a ticket whose pull request is open (D82) from
+// the end of its last session, whenever it was queued, else its `updatedAt` —; `answersAfter`, the
+// comments after the start across a time offset; a comment of an integration answering nothing.
+//
+// The answer written while the session that asked still runs was seen failing with the previous
+// rule, the last session's end.
 
 const answers = new TicketAnswersUtils(new TicketSessionsUtils());
 

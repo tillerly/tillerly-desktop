@@ -7,6 +7,9 @@ const ORGANIZATIONS = [PLATFORM[0], 'organizations'] as const;
 
 const PROMPT_BLOCKS = [PLATFORM[0], 'promptBlocks'] as const;
 
+// The keys of the control panel's reads, all under `platform`, and what each kind of write reads
+// again: every read for a write of an organization (`PLATFORM_WRITES`), the blocks alone for a
+// write of a block (`PROMPT_BLOCK_WRITES`).
 export const platformKeys = {
   all: PLATFORM,
   organizations: ORGANIZATIONS,

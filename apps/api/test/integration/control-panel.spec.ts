@@ -26,6 +26,11 @@ import {
   cookieRequest,
 } from './database';
 
+// The control panel's API (D116) on a migrated PostgreSQL database: `PlatformAccessGuard` passing a
+// super admin's sign-in and the platform's token, refusing a member's cookie (`NOT_A_SUPER_ADMIN`),
+// no cookie (`NOT_SIGNED_IN`) and another bearer (`PLATFORM_TOKEN_REQUIRED`); a super admin's
+// sign-in of 8 hours at most, ended after 30 minutes unused; their email's stricter count of wrong
+// passwords, 5 from many addresses; and a super admin never a member, held by PostgreSQL.
 let db: TestDatabase;
 let signIns: SignInsService;
 let users: UsersService;

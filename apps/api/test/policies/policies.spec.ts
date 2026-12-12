@@ -18,6 +18,10 @@ import { PolicyLimitsUtils } from '../../src/policies/utils/policy-limits.utils'
 import { PolicyPromptUtils } from '../../src/policies/utils/policy-prompt.utils';
 import { addPolicyRuleBodySchema } from '../../src/policies/policies.validators';
 
+// Proves the code's fixed limits on a member's Policy by kind (D153), and its room alone as
+// Always's transaction counts it; a command written as a line refused by the schema; the note a
+// session's prompt is given; the mapper's rows, views, connector tools and refusals (D155); and
+// the capability a job of the member's Policy needs of its Runner.
 const limits = new PolicyLimitsUtils(new OptionalUtils());
 const mapper = new PolicyMapper();
 const codeGrants = new CodeGrantsUtils(

@@ -9,7 +9,7 @@ import type { OutcomeFiguresView, OutcomesView } from '@tillerly/contracts/outco
 // The chart of the tile chosen: a bar per bucket of the period, Spent stacked by the agents of its
 // sessions, and the previous period's figure of the same bucket, by its place, drawn dashed when
 // asked.
-
+//
 // A bucket as the chart reads it: its first day, the figure, the previous period's, and what each
 // agent's sessions spent in it. The keys are the chart's series, named as its config names them.
 export type ChartPoint = Record<ActorType, number> & {

@@ -15,6 +15,9 @@ const ticketsKeyOf = (connectors: readonly ConnectorView[], connectorId: string)
   return isKeyOf(ticketsKey, key) ? key : 'projectKey';
 };
 
+// What the project's form calls the project a Tickets connector reads its tickets in, and the hint
+// under it, as the connector's plug-in names it: nothing here knows a vendor.
+//
 // What the project's form calls the project a Tickets connector reads its tickets in.
 export const ticketsKeyLabelOf = (
   connectors: readonly ConnectorView[],

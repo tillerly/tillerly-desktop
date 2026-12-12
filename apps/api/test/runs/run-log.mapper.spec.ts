@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { RunLogMapper } from '../../src/runs/run-log.mapper';
 
+// `RunLogMapper` (D122): a batch of a run's numbered lines as the columns of `run_logs`, each in
+// the lines' order, neither nested nor a detail unless the line says so; an empty batch, every
+// column empty.
 const mapper = new RunLogMapper();
 
 describe("RunLogMapper: a run's numbered lines as the columns of run_logs (D122)", () => {

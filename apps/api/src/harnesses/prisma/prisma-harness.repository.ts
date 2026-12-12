@@ -25,6 +25,10 @@ import type {
 } from '../harnesses.interface';
 import type { OwnerRef } from '../../tenancy/tenancy.interface';
 
+// The Prisma implementation of `HarnessRepository`: the catalogue ensured at the start, each
+// member's selection, configurations and model choices, the CLI paths and logins of the members of
+// one person's Runner, a Runner's report recorded over an older one only (`recordReport`, an older
+// one's `P2025` read as not recorded), and the asks (`recordAsk`).
 @Injectable()
 export class PrismaHarnessRepository extends HarnessRepository {
   constructor(

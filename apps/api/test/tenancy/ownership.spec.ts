@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { OwnershipUtils } from '../../src/tenancy/utils/ownership.utils';
 import { NotFoundError, ForbiddenError } from '../../src/common/domain-error';
 
+// The one owner rule of every kind of work (D68–D70), `OwnershipUtils.refusalOf`: no row is not
+// found whoever asks, another member's is refused as theirs, the viewer's own passes.
 class Missing extends NotFoundError {
   readonly code = 'MISSING';
 }

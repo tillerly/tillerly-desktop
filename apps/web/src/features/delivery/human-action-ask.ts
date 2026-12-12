@@ -9,6 +9,9 @@ import type { HumanActionView } from '@tillerly/contracts/work/human-actions/hum
 
 const LINE_BREAK = /\r?\n/;
 
+// What a human action asks, as Work shows it: its title and the rest of its message, its one
+// primary action, and who asks.
+//
 // The first line of the message: the row's title and the detail's heading.
 export const titleOf = ({ message }: Pick<HumanActionView, 'message'>): string =>
   message.split(LINE_BREAK)[0]?.trim() ?? '';

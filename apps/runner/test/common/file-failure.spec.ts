@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { FileFailureUtils } from '../../src/common/utils/file-failure.utils';
 
+// FileFailureUtils.absentOr: a failure of the file system read for what it says — a path not there,
+// or a code the caller names as nothing there, is the absence the caller gave; any other failure is
+// rejected as it came.
+
 const failures = new FileFailureUtils();
 
 // A failure of the file system, as Node gives one: an error with its code.

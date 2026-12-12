@@ -9,6 +9,9 @@ import {
   useUpdateConnector,
 } from './queries';
 
+// Proves, through `invalidatedBy`, what each write of a connector or a credential, and the
+// detail's save, makes the dashboard read again: the connectors, the agents, the projects, the
+// overview and the Builder's ticket lists.
 describe('the writes of the connectors', () => {
   test.each([
     [

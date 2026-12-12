@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { copyText } from './clipboard';
 
+// `copyText`: a browser that gives the page no clipboard refuses in the bundle's words, never its
+// own; a link still to be read, which the browser refuses as a promise, is written once it is read.
+
 afterEach(() => {
   vi.unstubAllGlobals();
 });

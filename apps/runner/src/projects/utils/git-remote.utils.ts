@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { SSH_ENDPOINT } from '../projects.constants';
 
+// One repository whatever the form of its remote: its identity, `host/path` (`identityOf`), its
+// host, and whether a clone's remote is a project's (`sameRemote`), a host's SSH endpoint — `ssh.`,
+// `altssh.` — read as the host it serves when two are compared. Which code host a remote is on is
+// the API's to read, not this.
 @Injectable()
 export class GitRemoteUtils {
   // "host/path" of a remote, whatever its form: SSH (git@host:path), ssh:// or https:// with a user

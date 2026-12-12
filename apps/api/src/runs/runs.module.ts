@@ -113,6 +113,17 @@ const UTILS = [
   LogRetentionUtils,
 ];
 
+// The Agent Runtime (D103): the runs, wired family by family — planning, queue, dispatch,
+// retention, views, remote-runner —, the five run repositories bound to their Prisma
+// implementations and the `Runner` port to `RemoteRunner`, each member's Runner process.
+//
+// It exports the queue, `RunsService`, `RunQueriesService` (what the other modules read of the
+// runs), the tokens, the events, `RunnerChannelService` (D154), `SlotNameUtils` and
+// `NewTicketFieldsUtils`. The refusals are a module of their own, `RunRefusalsModule`, which
+// imports nothing: policies read it, and this module imports `PoliciesModule`.
+//
+// It imports Actors (`ResolverSlotsUtils`), CustomPrompts, Harnesses, Members, TenantSettings,
+// Tenants, Policies, Projects (its `ProjectMapper` too), Runners, TriageSchedules and Work.
 @Module({
   imports: [
     ActorsModule,

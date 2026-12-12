@@ -32,6 +32,18 @@ import {
 import { DateFormatUtils } from '../../src/common/utils/date-format.utils';
 import type { ProjectChange } from '../../src/projects/projects-internal.interface';
 
+// A project's connectors by role, written by `PrismaProjectRepository.change` on a migrated
+// PostgreSQL database: the three roles stored and read back, a role removed and one left out; a
+// triage turned on without logs refused with nothing of the change written, logs removed under any
+// member's triage on refused, and two such changes at once never leaving a triage on without logs;
+// a connector in use kept by its foreign key; the `CHECK`s of `project_connectors` (a project key
+// on Tickets alone, the two pages on Documentation alone); a window stored that is not offered read
+// as the default.
+//
+// Also: another member reads and changes nothing of a member's project, not found, its member's
+// schedule kept (D48); a member's window of 48 hours stored with the triage off and read back for
+// them, a teammate with no schedule; the two changes at once seen failing with the count inside the
+// transaction removed, and a page on a Tickets or a Logs row seen written without its `CHECK`.
 let db: TestDatabase;
 let projects: PrismaProjectRepository;
 let schedules: PrismaTriageScheduleRepository;

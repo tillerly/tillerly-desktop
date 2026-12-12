@@ -3,6 +3,11 @@ import { isAwaiting, pollingOf, reachOf, RUNNER_ASKABLE, silenceOf } from './ans
 import { FAST_MS } from '@/lib/query/cadences';
 import { myRunnerView } from '@/mocks/fixtures/runner';
 
+// The Runner's answers on a page: pollingOf reads every FAST_MS while an answer is awaited and
+// spins the button while one is on its way; silenceOf says why the Runner gives no answer, in each
+// page's words; a Runner whose read has not answered or failed is not known, and asked all the
+// same.
+
 describe("pollingOf: a read the Runner's answer lands in", () => {
   test('Given an answer the API awaits, when the read is polled, then it is read every FAST_MS; else at its own pace', () => {
     expect(pollingOf('waiting', false)).toBe(FAST_MS);

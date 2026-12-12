@@ -1,7 +1,6 @@
 import type { InvitationView } from '@tillerly/contracts/invitations/invitations.types';
 
 // The invitations of the tests, typed by the contract. Imported by the tests only.
-
 export const ezraInvitation: InvitationView = {
   id: 'inv-ezra',
   email: 'ezra@acme.com',

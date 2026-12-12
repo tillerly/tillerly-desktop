@@ -11,6 +11,8 @@ import { http, searchParams } from '@/lib/http/client';
 import type { ScopeQuery } from './run-scope';
 import type { Page } from '@tillerly/contracts/common/common.types';
 
+// One function per endpoint of the runs the dashboard reads, typed by the contract: a session, its
+// log, the viewer's active sessions, the sessions beside one, Stop or Cancel, the cost totals.
 export const RUNS_PATH = '/runs';
 
 export const getRun = (id: string) => http.get<RunDetailView>(`${RUNS_PATH}/${id}`);

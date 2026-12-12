@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import type { PendingDomainEvent, PendingDomainEvents } from '../domain-events.interface';
 
+// What a drain of the outbox decides of the events it read: which it can deliver and which no
+// longer parse (`split`), and where its next read starts (`cursorAfter`).
 @Injectable()
 export class DomainEventsUtils {
   // The events that can be delivered, and the ids of those whose JSON no longer parses.

@@ -5,6 +5,9 @@ import { cn } from '@tillerly/ui/lib/utils';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@tillerly/ui/atoms/resizable';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@tillerly/ui/atoms/sheet';
 
+// A screen's main pane and its detail pane (D138): side by side and resizable on a wide window, the
+// detail a sheet under it, in the proportions of facts or of a document to read.
+//
 // From this width the detail pane sits beside the main one; under it, it is a sheet.
 export const WIDE_PANES = '(min-width: 1100px)';
 

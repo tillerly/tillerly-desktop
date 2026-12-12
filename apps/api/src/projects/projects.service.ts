@@ -43,6 +43,14 @@ import type { OwnerRef } from '../tenancy/tenancy.interface';
 import type { SourceAct } from './projects-internal.types';
 import type { WorkspaceSettings } from '../settings/settings.types';
 
+// The Projects page's use cases, each for one member (D48): the list, a listing of the folder saved
+// (`recordScan`), the import from a code host, where the projects come from (`setSource`: the
+// source and the projects in one transaction, D66), a change of a project, and its branches on its
+// code host. And what other modules ask that decides something: `findRecord`, `getRecord`,
+// `assertExist`, `enabledProjects`, `repositoryRules`, `sourceOf`, `ensureConfigurations`.
+//
+// A scan and an import read the member's source again inside the transaction that writes, so a
+// change of source made while git or the code host is read never leaves projects of the other one.
 @Injectable()
 export class ProjectsService {
   constructor(

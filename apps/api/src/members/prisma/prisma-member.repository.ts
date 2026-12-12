@@ -39,6 +39,11 @@ import type { InviteeRecord, MemberRecord, OrganizationRole, MeView } from '../m
 import type { OwnerRef, TenantRef } from '../../tenancy/tenancy.interface';
 import type { OwnerView } from '../../tenancy/tenancy.types';
 
+// The members in PostgreSQL: the two reads of every request — the guard's member and who is asking,
+// each one statement with its teams (D122) —, the lists and names of a tenant's members, a role set,
+// a member admitted or made again, a person's own tenant, and a deactivation (D74). What PostgreSQL
+// refuses of an admission — one organization per person, a super admin never a member (D116) — is
+// read back as its refusal.
 @Injectable()
 export class PrismaMemberRepository extends MemberRepository {
   constructor(

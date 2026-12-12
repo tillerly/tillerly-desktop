@@ -4,6 +4,8 @@ import type { ConversationPromptRow, SeededPlanQuestion } from './support.interf
 
 // What the planner asks of a plan.
 
+// The plans as the end-to-end tests read and seed them in the database: the page's path, the prompt
+// a plan's planner conversation recorded, and an open question of its planner.
 export const PLANS = '/plans';
 
 // The prompt the plan's planner conversation started with — its owner's Custom prompt version, null

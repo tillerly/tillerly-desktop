@@ -3,6 +3,10 @@ import { DAY_MS, MINUTE_MS } from '../../src/common/common.constants';
 import { SignInMapper } from '../../src/sign-ins/sign-in.mapper';
 import { BROWSER_SIGN_IN } from '../../src/sign-ins/sign-ins.constants';
 
+// A sign-in's life as the database reads it (D115, D116, D175): its last use is its beginning, its
+// kind and its machine written; a row read back; its end and its user's idle time — a person's
+// browser 7 days, their desktop 30, a super admin's 30 minutes, no desktop sign-in for a super
+// admin — and a minute are the bounds of live, ended and stale.
 const mapper = new SignInMapper();
 const AT = new Date('2026-10-28T10:00:00Z');
 const ago = (ms: number) => new Date(AT.getTime() - ms);

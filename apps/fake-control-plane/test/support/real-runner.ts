@@ -141,6 +141,9 @@ const realPaths = (): RealPathUtils => new RealPathUtils(new FileFailureUtils())
 const environment = (): RunEnvironmentUtils =>
   new RunEnvironmentUtils(new NodePathUtils(), new EnvironmentUtils());
 
+// A real Runner started against the fake's URL in the test's process, its own classes built as
+// `RunnerModule` builds them over its script harness: the code it printed to be paired, and its
+// stop.
 export const startRealRunner = (
   url: string,
   name: string,

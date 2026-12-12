@@ -3,6 +3,8 @@ import { MemberActivityMapper } from '../../src/member-activity/member-activity.
 import type { MemberView } from '../../src/members/members.types';
 import type { MemberRunnerView } from '../../src/runners/runners.types';
 
+// What the members are doing (D147), put back on them by the mapper: one view per member, in their
+// order, 0 and no Runner where a read found nothing for them.
 const memberOf = (id: string): MemberView => ({
   id,
   name: id,

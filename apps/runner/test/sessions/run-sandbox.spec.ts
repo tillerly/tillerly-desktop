@@ -10,6 +10,14 @@ import { HOME_NO_READ, NO_READ_NAMES, SESSION_CACHES } from '../../src/sessions/
 import type { SandboxPlace } from '../../src/sessions/sessions.interface';
 import { RunSandboxUtils } from '../../src/sessions/utils/run-sandbox.utils';
 
+// `RunSandboxUtils` (D86–D88, D113, D133, D176): none for a session that runs no command; a
+// confined session writes its worktrees, its run's `TMPDIR` and the tools' caches, never the rest
+// of the home, and reaches every host but the code host's; the planner's writes nothing and reaches
+// no host; `denialsOf`, one table of rules, never the data directory, the SSH keys, git's
+// configuration, the clones nor any `.git`, and nothing reads what no session reads; which folders
+// beside its working folder a session may be given; the mode of each actor; and the `.env` names
+// denied in any case, `.env.example` not.
+
 const sandboxes = new RunSandboxUtils(new PathContainmentUtils(), new CaselessGlobUtils());
 
 // The policies of the actors (ACTOR_PROFILES, apps/api): what of them the sandbox reads.

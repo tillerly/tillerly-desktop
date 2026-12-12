@@ -59,8 +59,8 @@ import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { TicketBranchUtils } from '../../src/work/tickets/utils/ticket-branch.utils';
 import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils';
 
-// A member's deactivation (D74, 7.4c) through the real repositories of every module it reads and
-// writes, on a migrated PostgreSQL database, in the one transaction PrismaModule provides.
+// A member's deactivation (D74) through the real repositories of every module it reads and writes,
+// on a migrated PostgreSQL database, in the one transaction PrismaModule provides.
 
 let db: TestDatabase;
 let tenancy: TestTenancy;
@@ -262,7 +262,7 @@ beforeEach(async () => {
 
 afterAll(() => db.close());
 
-describe('Deactivating a member (D74, 7.4c), on a migrated PostgreSQL database', () => {
+describe('Deactivating a member (D74), on a migrated PostgreSQL database', () => {
   test('Given a member with live work of every kind, when the dialog reads it, then each is there; and Deactivate is refused MEMBER_HAS_LIVE_WORK, nothing written', async () => {
     // given
     const { builderId, planId, runId } = await liveWork();

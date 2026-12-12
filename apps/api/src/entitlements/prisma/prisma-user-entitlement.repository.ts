@@ -11,6 +11,8 @@ import {
   entitlementSelect,
 } from '../user-entitlement.mapper';
 
+// A user's entitlements (D185) in `user_entitlements`: one given, in the transaction open, and kept as
+// first given; the ones a user holds, in their order; the one person holding `local` here.
 @Injectable()
 export class PrismaUserEntitlementRepository extends UserEntitlementRepository {
   constructor(

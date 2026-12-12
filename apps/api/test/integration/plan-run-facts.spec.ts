@@ -13,6 +13,11 @@ import {
   type TestDatabase,
 } from './database';
 
+// What `RunPlanWorkRepository.planRunFactsOf` answers for a list of plans at once, on a migrated
+// PostgreSQL database (D122): each plan its own active run, planning cost and implementation cost,
+// in the order asked — a resolver's session on a plan's ticket costs its implementation and is no
+// turn of the plan —; none for no plans. The statement budget counts the statements; this, what
+// they answer.
 let db: TestDatabase;
 let planWork: PrismaRunPlanWorkRepository;
 let projectId: string;

@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { isDefaultModel, MODEL_SWITCH_LOCKED, modelRowOf } from './configuration';
 import type { ModelView } from '@tillerly/contracts/harnesses/harnesses.types';
 
+// The Models row (`modelRowOf`, `isDefaultModel`): the default locked on, an enabled model offered
+// as the default, one turned off not; a default turned off still the default; none with no default.
 const OPUS: ModelView = {
   id: 'model-opus',
   key: 'claude-opus-5-5',

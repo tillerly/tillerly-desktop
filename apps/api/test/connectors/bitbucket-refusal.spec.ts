@@ -2,6 +2,10 @@ import { describe, expect, test } from 'vitest';
 import { JsonUtils } from '../../src/common/utils/json.utils';
 import { BitbucketRefusalUtils } from '../../src/providers/atlassian/code-host/utils/bitbucket-refusal.utils';
 
+// BitbucketRefusalUtils: a missing scope names the required and granted scopes; another refusal
+// gives Bitbucket's message; an empty body, HTML or an error without `error` falls back to the
+// scopes hint.
+
 const refusals = new BitbucketRefusalUtils(new JsonUtils());
 
 describe('BitbucketRefusalUtils.describe', () => {

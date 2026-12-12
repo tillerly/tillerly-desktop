@@ -17,6 +17,11 @@ const RENEWS: Record<ExpiryState, boolean> = {
   expired: true,
 };
 
+// The rules of a stored credential's summary, on the Connectors and Harness pages: Renew or
+// Replace (`replaceActionOf`), whether a test has judged it (`isTested`), and its details line
+// (`credentialDetails`).
+//
+// The action offered on a stored credential: its words, and whether it is filled.
 export interface ReplaceAction {
   label: ConnectorsKey;
   // Filled when the credential needs the member: expired, expiring or refused.

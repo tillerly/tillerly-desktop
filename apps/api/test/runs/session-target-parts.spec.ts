@@ -14,6 +14,11 @@ import { BITBUCKET_CI_CONFIG_FILES } from '../../src/providers/atlassian/code-ho
 import { BUILDKITE_CONFIGURED, buildkite } from './ci-fixtures';
 import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils';
 
+// `SessionTargetPartsService.ciConfigFilesOf`, the `{{ciConfigFiles}}` of a resolver's prompt, over
+// `CodeHostsService` with the real `RepositoryUrlUtils` (D164): a project's code host's own CI
+// files only — Bitbucket's pipelines, GitHub's workflows, GitLab's `.gitlab-ci.yml` —, Buildkite's
+// with its member's credential alone, the common CIs' always, so never empty, and a file both name
+// said once.
 const OWNER: OwnerRef = { tenantId: 'org-1', memberId: 'member-1' };
 
 // Bitbucket, whose CI is its own, and a code host with none.

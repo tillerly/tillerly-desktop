@@ -58,6 +58,12 @@ import {
 } from './database';
 import { DateFormatUtils } from '../../src/common/utils/date-format.utils';
 
+// A member's settings on a migrated PostgreSQL database: their harness, models and folder their own
+// (D44, D45), the Runner's reports of the harness — each member's own, one checked earlier arriving
+// late not recorded, Check asked of a connected Runner or refused `RUNNER_OFFLINE` —,
+// `REPOS_ROOT_NOT_ABSOLUTE`; each member's resolvers under the organization's number (D41, D58,
+// D72: `RESOLVERS_ABOVE_MAXIMUM`, `RESOLVERS_BUSY`, an admin's lowering never refused); and what is
+// the machine's is the person's while a tenant keeps its choices (D179).
 let db: TestDatabase;
 let harnesses: HarnessesService;
 let settings: SettingsService;

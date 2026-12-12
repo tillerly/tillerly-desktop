@@ -3,6 +3,9 @@ import { onE2eDatabase } from '../../stack/database';
 import { DEVELOPER } from '../../stack/stack.constants';
 import type { SeededOpenedAction } from './support.interface';
 
+// The member's notifications as the specs set them up (D158, D161): a human action opened with its
+// event in the outbox, and the member's mutes read and put back to the default.
+//
 // A human action opened for the member on a project of theirs, as the API's write opens one (D158):
 // its row and, in the same transaction, its HumanActionOpened in the outbox, not handled — which the
 // API's outbox delivers at its next pass (every minute). Its id, for its URL.

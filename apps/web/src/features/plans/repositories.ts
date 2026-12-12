@@ -2,8 +2,6 @@ import { i18n } from '@/lib/i18n/i18n';
 import type { PlanRepositoryView } from '@tillerly/contracts/plans/plans.types';
 import type { ProjectView } from '@tillerly/contracts/projects/projects.types';
 
-// The repositories of a plan: the ones a new plan or the Details tab offers, and how they are named.
-
 type Candidate = Pick<ProjectView, 'id' | 'name' | 'enabled' | 'present'>;
 
 const matches = (name: string, search: string): boolean =>
@@ -15,6 +13,8 @@ const byName = (a: Candidate, b: Candidate): number => a.name.localeCompare(b.na
 const enabledFirst = (a: Candidate, b: Candidate): number =>
   Number(b.enabled) - Number(a.enabled) || byName(a, b);
 
+// The repositories of a plan: the ones a new plan or the Details tab offers, and how they are named.
+//
 // How a repository is offered to a plan: checked freely; listed but not checkable until it is
 // enabled on Settings › Projects (a ticket of a disabled one could not be implemented); one of
 // the plan's that left the repositories folder, only to be taken out.

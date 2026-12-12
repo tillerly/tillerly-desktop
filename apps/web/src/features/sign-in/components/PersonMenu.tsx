@@ -25,6 +25,9 @@ interface PersonMenuProps {
   offers: PersonMenuOffers;
 }
 
+// The menu of the person signed in, opened from the sidebar's head (D138): what the frame puts
+// first, Change password, what the frame adds, Sign out — the first and the last only where they
+// are offered (`PersonMenuOffers`, D185).
 export interface PersonMenuOffers {
   changePassword: boolean;
   signOut: boolean;

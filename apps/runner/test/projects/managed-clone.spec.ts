@@ -10,6 +10,11 @@ import { ManagedCloneUtils } from '../../src/projects/utils/managed-clone.utils'
 import { gitUtils } from '../common/runner-utils';
 import { PauseUtils } from '../../src/common/utils/pause.utils';
 
+// `ManagedCloneUtils`, the git of the Runner's own clones (D83): every command's settings and the
+// clone's arguments (`--`); the clone made aside and moved in place, what a failed one left removed
+// and a folder of the member's never removed; anything git cannot look into counted as a clone,
+// never cloned over; the fetch and the default branch read again; the tree moved by the full ref;
+// git's reason.
 let base: string;
 let place: ClonePlace;
 const live = new AbortController().signal;

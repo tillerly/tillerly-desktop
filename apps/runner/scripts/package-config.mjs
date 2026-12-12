@@ -4,7 +4,7 @@
 // GitHub Actions workflow runs the same script on each architecture's runner. Nothing is published
 // from here: the build is told `publish: never`, the feed it names is only written into the
 // application (app-update.yml) for electron-updater to read.
-
+//
 // The application's identifier and the name it carries.
 export const APP_ID = 'app.tillerly.desktop';
 export const PRODUCT_NAME = 'Tillerly';

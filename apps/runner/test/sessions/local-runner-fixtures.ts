@@ -90,6 +90,9 @@ import { DestinationsUtils } from '../../src/egress/utils/destinations.utils';
 import { EgressRulesUtils } from '../../src/egress/utils/egress-rules.utils';
 import { ProxyTargetUtils } from '../../src/egress/utils/proxy-target.utils';
 
+// The harness of the Runner's session tests: ScriptHarnessAdapter, a Node script that prints the
+// lines a test chose, what its parser makes of each line, and its account's usage.
+//
 // What the fake harness prints, line by line, and what its parser makes of each line.
 export const EVENTS = new Map<string, HarnessEvent>([
   [

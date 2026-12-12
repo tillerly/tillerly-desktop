@@ -13,6 +13,9 @@ import {
 } from './api';
 import { policiesKeys } from './keys';
 
+// The reads and writes of Policies (D155): the member's Policy, what an agent's sessions were
+// refused, a connector's tools, and the rules and the command secrets added or removed.
+//
 // Read when the page opens, never polled: only its member changes their Policy, from this page.
 export const usePolicy = () => useQuery({ queryKey: policiesKeys.view, queryFn: getPolicy });
 

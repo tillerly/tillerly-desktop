@@ -31,6 +31,10 @@ import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { TicketBranchUtils } from '../../src/work/tickets/utils/ticket-branch.utils';
 import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils';
 
+// The summary and the plan a Delivery ticket lists, from the session that claimed it, on a migrated
+// PostgreSQL database: a planned session's claim records them, a claim of no planned session leaves
+// them null, a session started for one ticket records nothing of another it claims, and a merged
+// ticket claimed again keeps the summary it knows.
 let db: TestDatabase;
 let service: TicketsService;
 let projectId: string;

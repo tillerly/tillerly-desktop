@@ -20,6 +20,9 @@ import { migratedDatabase, type TestDatabase } from '../integration/database';
 // the order of the prompts' library, the contract's (`actorTypeSchema`), not the dashboard's. And the
 // database refuses a built-in block that breaks its rules. That a start of the API writes none of them
 // back is platform-prompt-blocks.spec.ts's, on the service started whole.
+//
+// The 25 rows read by the contract, unique names and positions, passing the rules, General for
+// every actor then each actor's in order; the database's three checks.
 
 let db: TestDatabase;
 

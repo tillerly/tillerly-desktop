@@ -63,13 +63,14 @@ step of every task, before searching the source:
 
 | Read | For |
 |---|---|
-| **`documents/GRAPH.md`** | one table naming every node and what it owns, so one read tells you which files a task touches |
+| **`documents/GRAPH.md`** | its table naming every node and what it owns (`documents/generated/graph.md`), so one read tells you which files a task touches |
 | **the node that owns the area** | what it does, its endpoints and refusals, its gotchas, where it departs from this skill |
 | **`CONTEXT.md`** | the words: bounded contexts, the ubiquitous language, aggregates and their invariants, decisions |
 
-Update the node you changed, in the same change: the prose, the **Where it
-lives** table, the gotchas, the **Against the standards** list, and
-`documents/graph.json` if a file or a node was added. `npm run docs:changed`
+Update the node you changed, in the same change: the prose, the gotchas, the
+**Against the standards** list, and `documents/graph.json` if a file or a node was
+added. A file added says what it is for in the comment above its first export —
+its row in the node's generated file —, then `npm run docs:write` (D190). `npm run docs:changed`
 refuses a session that moved code without its node.
 
 ## The non-negotiables

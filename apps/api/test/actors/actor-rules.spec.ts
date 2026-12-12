@@ -3,6 +3,11 @@ import { ResolversBusy } from '../../src/actors/actors.errors';
 import { ActorRulesUtils } from '../../src/actors/utils/actor-rules.utils';
 import { ResolverSlotsUtils } from '../../src/actors/utils/resolver-slots.utils';
 
+// `ActorRulesUtils`, built with `new`: the resolvers change their number, another actor asked to
+// run as several is refused; what runs for a member — their own number under the limit, the limit
+// when they set none —; a change that lowers and one that does not; above the limit, or several
+// planners, refused; and `ResolversBusy` naming one resolver, several, or none when their sessions
+// ended meanwhile.
 const rules = new ActorRulesUtils(new ResolverSlotsUtils());
 
 describe('ActorRulesUtils.instancesRefusal', () => {

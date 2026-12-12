@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { JiraJqlUtils } from '../../src/providers/atlassian/tracker/utils/jira-jql.utils';
 
+// JiraJqlUtils: quotes escaped; a project with no label read by its project key alone;
+// `projectTicketsJql` with each project's own label, open only, and with done included;
+// `openEpicsJql` without and with a search, its operators taken out, the last word a prefix.
+
 const jiraJql = new JiraJqlUtils();
 
 describe('quoteJql', () => {

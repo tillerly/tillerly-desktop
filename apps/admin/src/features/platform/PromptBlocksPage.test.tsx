@@ -12,6 +12,11 @@ import { renderPage } from '@/test/render';
 import { Toaster } from '@tillerly/ui/atoms/sonner';
 import { PromptBlocksPage } from './PromptBlocksPage';
 
+// The built-in prompt blocks of the control panel, through the DOM with MSW typed by the contract:
+// the blocks in their order, the moves disabled at the edges; none, and the API's refusal; New
+// block sent with no position, or each field refused, and the API's refusals said in the dialog;
+// the placeholders marked unknown following the actors checked; Edit sending every field but the id
+// and the position; Move up, one write per position, and a move refused; Delete asked first.
 const BLOCKS = '/platform/prompt-blocks';
 
 const ALL = [roleBlock, testingBlock, scopeBlock];

@@ -9,6 +9,9 @@ import { BuildkiteClient } from '../../src/providers/buildkite/ci/buildkite.clie
 import { BuildkiteConnectionUtils } from '../../src/providers/buildkite/ci/utils/buildkite-connection.utils';
 import { BuildkiteMapper } from '../../src/providers/buildkite/ci/buildkite.mapper';
 
+// The CI the run tests prepare sessions with: the member's Buildkite connector configured,
+// Buildkite's adapter — its logs read over REST (D163) —, and the CI providers of the plug-ins.
+//
 // The member's Buildkite connector with a credential and a URL: Buildkite is configured.
 export const BUILDKITE_CONFIGURED: VendorConnectorPresence = {
   hasCredential: true,

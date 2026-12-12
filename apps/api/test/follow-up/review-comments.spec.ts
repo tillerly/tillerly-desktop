@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { ReviewCommentsUtils } from '../../src/follow-up/utils/review-comments.utils';
+// `ReviewCommentsUtils.toReview`: reviewer comments each start a review, in their order; the
+// member's replies, by any of the member's ids, start none; of a reply and a reviewer comment, only
+// the reviewer's; with no id of the member known, every comment is a review.
 
 const reviews = new ReviewCommentsUtils();
 

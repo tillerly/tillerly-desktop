@@ -106,6 +106,11 @@ import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { TicketBranchUtils } from '../../src/work/tickets/utils/ticket-branch.utils';
 import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils';
 
+// RunPlannerService.prepare: the plain job of a ready run, its prompt's paths filled by the Runner,
+// its connectors and tools from its projects' roles, prompts that name no vendor and speak of the
+// roles, a policy its harness cannot guarantee, the agents the code's, and the prompt a session
+// runs — its actor's Default prompt, or its owner's active version read when it starts.
+
 // A live object, as the readiness of a harness holds its descriptor: it must never reach the job. It
 // guarantees every policy, unless a test says what it cannot.
 class LiveDescriptor {

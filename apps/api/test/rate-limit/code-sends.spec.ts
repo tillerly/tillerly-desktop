@@ -4,6 +4,8 @@ import { CodeSendsService } from '../../src/rate-limit/code-sends.service';
 import { TooManyCodesSent } from '../../src/rate-limit/rate-limit.errors';
 import { FailureWindowUtils } from '../../src/rate-limit/utils/failure-window.utils';
 
+// The codes sent to an email: a fourth within 15 minutes refused with its wait, another email not;
+// once the window has ended a code is sent again, a refusal counting nothing.
 const AT = Date.UTC(2026, 10, 28, 12);
 
 describe('CodeSendsService', () => {

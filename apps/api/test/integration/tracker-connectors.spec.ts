@@ -13,6 +13,9 @@ import { PrismaErrorsUtils } from '../../src/prisma/utils/prisma-errors.utils';
 import { migratedDatabase, type TestDatabase, developer } from './database';
 import { DateFormatUtils } from '../../src/common/utils/date-format.utils';
 
+// Proves, on a migrated PostgreSQL database, that a Jira site added is an `api` connector of Jira,
+// read by `findTrackersForUse('jira')` and not by `findMcp`, while a connector added without a
+// tracker is an MCP server.
 let db: TestDatabase;
 let connectors: PrismaConnectorRepository;
 

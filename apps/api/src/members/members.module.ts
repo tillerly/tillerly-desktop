@@ -10,6 +10,10 @@ import { OrganizationAdminGuard } from './organization-admin.guard';
 import { MemberAccessUtils } from './utils/member-access.utils';
 import { MemberRolesUtils } from './utils/member-roles.utils';
 
+// The members (D50, D51): who is asking (`GET /api/me`), the members' list and their role, the
+// access of each level of route, the organization admin's guard and who may reassign a member's work.
+// Their teams come from the port Teams provides (`TeamMembershipsModule`), so that the members, which
+// `TeamsModule` imports, need not import it back.
 @Module({
   imports: [TeamMembershipsModule],
   controllers: [MeController, MembersController],

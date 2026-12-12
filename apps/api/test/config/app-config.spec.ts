@@ -21,6 +21,12 @@ import {
 } from '../common/test-config';
 import { TRUSTED_PROXY } from '../../src/common/common.constants';
 
+// loadAppConfig over the variables of each environment: the development user, the public URL, the
+// trusted proxy and the dashboard's ports, the keys, the platform token, the database and its pool,
+// the rate limits, the development password, the sign-in's cookie and the mailer — what refuses to
+// start, naming its variable —; and on a person's machine the secrets from the keychain (D184),
+// made at the first start, the environment's never read.
+
 // The variables a test sets, put back as they were after it: TILLERLY_TOKEN_KEY, TILLERLY_PLATFORM_TOKEN,
 // TILLERLY_CREDENTIALS_KEY, TILLERLY_DEV_PASSWORD and TILLERLY_SMTP_URL are vitest.config.mts's.
 // DATABASE_URL names a database no test opens: the configuration only reads it.

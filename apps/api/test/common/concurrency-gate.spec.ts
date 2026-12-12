@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { ConcurrencyGate } from '../../src/common/concurrency-gate';
 
+// `ConcurrencyGate` (D122): at most so many tasks at once, the others started in their order as one
+// ends; a task that fails gives its failure to its caller, and the next starts.
+//
 // A task the test ends when it says: whether it started, and its end.
 const held = () => {
   let end: () => void = () => undefined;

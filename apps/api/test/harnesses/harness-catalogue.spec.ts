@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { HarnessCatalogueUtils } from '../../src/harnesses/utils/harness-catalogue.utils';
 
+// `HarnessCatalogueUtils`, the catalogue read from the harnesses' plug-ins (D105): Claude Code then
+// OpenAI Codex, each key once; each harness's default model, none with no models or no plug-in;
+// Claude Code's names as the page always said them, another harness's its own, and a key no
+// plug-in has any more said in the default harness's names.
 const catalogue = new HarnessCatalogueUtils();
 
 describe('HarnessCatalogueUtils: the catalogue read from the harnesses plug-ins (D105)', () => {

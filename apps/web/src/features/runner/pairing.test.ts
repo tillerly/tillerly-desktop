@@ -12,6 +12,11 @@ import {
   runnerNoticeOf,
 } from './pairing';
 
+// The rules of pairing on Settings › Runner: a Runner's presence (Connecting for one never seen)
+// and how often the page reads it; what the page warns of under it (D117); the Runner asking with
+// the code typed and when it may be paired (D77); where Pair another machine opens; and whether
+// Pair this Runner replaces a Runner.
+
 describe("A Runner's presence, and how often the page reads it", () => {
   // The API's state, said as it is: a Runner never seen that the API already calls offline — its
   // window of connecting passed — is offline here too, never derived from lastSeenAt again.

@@ -11,6 +11,9 @@ import type { GroupKey } from '@/lib/i18n/keys';
 import type { PrimaryAction } from './connector-form';
 import type { ConnectorBlock, ConnectorStateKind } from './connector-state';
 
+// The Connectors feature's label tables, keys of its bundle: a health and an expiry as tones
+// (also the Harness page's badges), the schemes in the Add form's order, the auth modes, and the
+// page's groups, states, footer button and black card.
 export type ConnectorsKey = ParseKeys<'connectors'>;
 
 export type StateLabel<K extends ConnectorsKey = ConnectorsKey> = ToneLabel<'connectors', K>;

@@ -54,6 +54,10 @@ import {
 } from '../triage-schedules/triage-schedule.mapper';
 import { ScheduleUtils } from '../triage-schedules/utils/schedule.utils';
 
+// A project between its rows and what the projects module answers: the selects of its reads, and
+// ProjectMapper, which builds its record, its listing, its configuration, the scan's view, the
+// project a job names, its repository rules and what an import saves.
+//
 // The connector of a role, with what the agents and the tracker's adapter read of it.
 export const connectionSelect = {
   role: true,

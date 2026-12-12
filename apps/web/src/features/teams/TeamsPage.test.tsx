@@ -21,6 +21,12 @@ import type {
   LiveWorkView,
 } from '@tillerly/contracts/deactivation/deactivation.types';
 
+// Settings › Teams through the DOM (D53), one route component for both routes as the app's is, the
+// window narrow so that the detail is a sheet, with MSW typed by the contract: the list and its
+// filter by team; the member chosen and what they are doing; roles and teams, a demotion asked
+// first; a new team; the invitations, their links and their form; a member's password link;
+// Deactivate and the live work that keeps a member — each by role, an organization admin, a team
+// admin, a plain member.
 type User = ReturnType<typeof userEvent.setup>;
 
 beforeAll(() => {

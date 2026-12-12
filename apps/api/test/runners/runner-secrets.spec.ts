@@ -3,6 +3,11 @@ import { PAIRING_CODE_ALPHABET } from '../../src/runners/runners.constants';
 import { RunnerSecretsUtils } from '../../src/runners/utils/runner-secrets.utils';
 import { TEST_TOKEN_KEY, testSecretTokens } from '../common/test-config';
 
+// RunnerSecretsUtils (D75): a new pairing code is two groups of Crockford base32 and reads back
+// to its characters; one typed in lower case, without its dash, with spaces, with an O, I or L
+// reads as the code; too short, too long, a U or a symbol is none; a secret's hash is stable and
+// not the secret.
+
 const secrets = new RunnerSecretsUtils(testSecretTokens());
 
 describe('A pairing code (D75)', () => {

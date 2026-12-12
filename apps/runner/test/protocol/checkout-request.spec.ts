@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { checkoutRequestSchema } from '../../src/protocol/projects/projects.validators';
 
+// What a job may carry to git, as `checkoutRequestSchema` parses it before git sees any of it
+// (D83): a clone URL with an option, the `ext` transport, a local path, `..` in a path or as a
+// host, or a password becomes none, the job still taken; a base branch git takes is kept, any other
+// none; a job with no source refused.
 interface ProjectFields {
   cloneUrl?: string | null;
   baseBranch?: string | null;

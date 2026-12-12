@@ -7,8 +7,9 @@ import type { ControlService } from './control.service';
 import type { DesktopMinimumService } from '../desktop-versions/desktop-minimum.service';
 import { controlDesktopMinimumBodySchema, controlJobBodySchema } from './control.validators';
 
-// The fake's control (GQ: what follows without a question), as the fake vendors' (e2e/vendors): what a
-// test sets and resets through, never a route of the API. Reached by anyone who reaches 127.0.0.1.
+// The fake's control, as the fake vendors' (e2e/vendors): what a test sets and resets through — the
+// example again, the minimum version of Tillerly Desktop, a session started for a person —, never a
+// route of the API. Reached by anyone who reaches 127.0.0.1.
 export class ControlRoutes implements RouteGroup {
   constructor(
     private readonly define: RouteDefinitionsUtils,

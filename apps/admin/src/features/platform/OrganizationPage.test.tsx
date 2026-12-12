@@ -12,6 +12,12 @@ import { renderPage } from '@/test/render';
 import { TooltipProvider } from '@tillerly/ui/atoms/tooltip';
 import { OrganizationPage } from './OrganizationPage';
 
+// An organization's registry in the control panel, through the DOM with MSW typed by the contract:
+// its title the way to it, its people, teams and open invitations counted, a new one's empty lists;
+// an organization not there, the API's refusal under its title and no Invite; Invite (an admin by
+// default on a new organization, the contract's body, the link shown, a refusal in the dialog);
+// Copy link and the revocation on the platform's own invitation only; a password link for a person
+// still there, made once, and its refusal.
 const ACME = '/platform/organizations/org-acme';
 const GLOBEX = '/platform/organizations/org-globex';
 

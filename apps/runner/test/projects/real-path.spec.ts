@@ -5,6 +5,10 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { RealPathUtils } from '../../src/projects/utils/real-path.utils';
 import { FileFailureUtils } from '../../src/common/utils/file-failure.utils';
 
+// `RealPathUtils` on a temporary disk, each rule once: whether a path is below a folder; what a
+// clone is (a `.git` folder); a folder it may not enter rejected, never read as none or as missing;
+// a ticket's repository whole, not one whose worktree is a link; the folders of a folder, no dotted
+// one, no file, no link.
 const paths = new RealPathUtils(new FileFailureUtils());
 let base: string;
 

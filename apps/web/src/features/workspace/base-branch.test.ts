@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { baseBranchSentenceOf } from './base-branch';
 
+// `baseBranchSentenceOf` (D120): a branch chosen is said whatever was detected; with none chosen,
+// the default branch detected is followed; with neither, none found yet.
 describe('What the base branch of a project says it is (D120)', () => {
   test('Given a branch chosen, then its name is said, whatever was detected', () => {
     expect(baseBranchSentenceOf('master', 'main')).toEqual({

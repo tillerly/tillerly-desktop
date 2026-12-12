@@ -2,6 +2,11 @@ import { describe, expect, test } from 'vitest';
 import { implementationBadgeOf, ticketStartOf } from './implementation';
 import { planTicket } from '@/mocks/fixtures/plans';
 
+// What a planned ticket offers and shows: Start now for a ticket waiting, ready or not requested,
+// Start again for one whose session did not claim it or whose Builder ticket was cancelled (D80),
+// none in a session, once claimed, without a key or on a colleague's plan (`ticketStartOf`); its
+// badge — waiting naming its blockers, running and spinning, a claimed ticket in Delivery's words
+// (`implementationBadgeOf`).
 const onJira = (state: Parameters<typeof implementationBadgeOf>[0]['state']) =>
   planTicket({
     ticketKey: 'PAYX-1502',

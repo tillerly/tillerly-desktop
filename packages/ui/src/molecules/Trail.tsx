@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
+// A page's title as the way to it (06-run): the crumbs of the pages above it, then the page's own
+// name.
 export interface TrailCrumb {
   label: string;
   // Where it leads; none for one that names a thing with no page (a ticket's key), set in mono.

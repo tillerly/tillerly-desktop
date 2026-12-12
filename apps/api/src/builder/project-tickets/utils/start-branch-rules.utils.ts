@@ -45,6 +45,9 @@ const START_BRANCH_RULES: readonly Rule<StartBranchFacts, DomainError>[] = [
   },
 ];
 
+// `StartBranchRulesUtils` (D136): what an existing branch chosen at Start must be — on the code
+// host, not the base branch, no open pull request's destination, no other open ticket's —, a rule
+// table over `StartBranchFacts`, and the branch a ticket still open keeps.
 @Injectable()
 export class StartBranchRulesUtils {
   // The branch of a ticket still open, which its next claim keeps; none for a closed one, which a

@@ -6,6 +6,9 @@ import { SIGN_IN_LIVES, SIGN_IN_TOUCH_MS } from './sign-ins.constants';
 import type { LiveSignIn, NewSignIn, SignInLife } from './sign-ins.interface';
 import type { SignInKind } from './sign-ins.types';
 
+// A sign-in between its row and the service (D115, D116, D175): what is written, what a live one
+// reads, and its life as conditions of the database — live, ended and stale at a moment, by its kind
+// and its user's (`SIGN_IN_LIVES`).
 export const liveSignInSelect = {
   id: true,
   userId: true,

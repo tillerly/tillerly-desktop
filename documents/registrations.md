@@ -1,8 +1,6 @@
 # Registrations
 
-> **Owns** a person's own way in (D174): a registration waiting for the code of six digits sent to its email and made a user, their own tenant and a sign-in when the code is right; a password forgotten and set again by a code (a password reset); the one-time codes (D189: one table and one module, their HMAC, their 15 minutes, their five tries, their sends per email); the mailer — the port `Mailer`, its SMTP adapter over nodemailer, the service's emails in English plain text, Mailpit in development and in the end-to-end tests —; and the work a route does after its answer (`AfterAnswerUtils`).
-> **Depends on** [tenancy](tenancy.md), [persistence](persistence.md), [configuration-and-bootstrap](configuration-and-bootstrap.md), [http-edge](http-edge.md), [security](security.md), [connectors](connectors.md), [testing](testing.md), [teams](teams.md), [api-boundary](api-boundary.md).
-> **Depended on by** [tenancy](tenancy.md).
+> What it owns, what it depends on and what depends on it, where it lives and its tests are generated from graph.json and the code: [generated/registrations.md](generated/registrations.md) (D190).
 
 Its pages are outside every tenant, the dashboard's work being under `/t/:tenantId`:
 [the pages](#the-pages) below. The end-to-end test drives them as a person would
@@ -168,7 +166,8 @@ and counts nothing. It is counted before the answer, in one synchronous step
 wrong passwords are (D97): one instance, and a restart forgets. The address is the tokenless
 throttler's.
 
-**PostgreSQL holds** ([the migration](../apps/api/prisma/migrations/20261211120000_one_time_codes/migration.sql)):
+**PostgreSQL holds** (the model `OneTimeCode` and the enum `OneTimeCodePurpose` of `schema.prisma`,
+[the migration](../apps/api/prisma/migrations/20261211120000_one_time_codes/migration.sql)):
 one code per purpose and email (`one_time_codes_purpose_email_key`); a row's tries 0 to 5
 (`one_time_codes_tries_check`); its email as the users' are stored, trimmed and in lower case
 (`one_time_codes_email_normalized`); a name and a password's hash for a registration and for it only
@@ -221,20 +220,6 @@ send nothing: a spec that sends replaces the Mailer with `FakeMailer`
 ([`fake-mailer.ts`](../apps/api/test/common/fake-mailer.ts)), which keeps the mails and can refuse as a
 server would.
 
-## Where it lives
-
-| What | Where |
-| --- | --- |
-| Registrations: controller, service, contract | [`apps/api/src/registrations/`](../apps/api/src/registrations/) |
-| Password resets: the same | [`apps/api/src/password-resets/`](../apps/api/src/password-resets/) |
-| The one-time codes (D189): `OneTimeCodesService` (`issue`, `use`), the repository, `prisma/`, the mapper, the contract (the purposes, the code's schema, the `ONE_TIME_CODE_*` constants, the two refusals), `OneTimeCodeUtils` (six digits and their HMAC) | [`apps/api/src/one-time-codes/`](../apps/api/src/one-time-codes/) |
-| The mailer: port, SMTP adapter, mails, `MailsUtils` | [`apps/api/src/mailer/`](../apps/api/src/mailer/) |
-| The work after the answer | [`after-answer.utils.ts`](../apps/api/src/common/utils/after-answer.utils.ts), `ErrorUtils.kindOf` |
-| The sends per email | [`code-sends.service.ts`](../apps/api/src/rate-limit/code-sends.service.ts), `CODE_SEND_LIMITS` |
-| The table and its checks | `OneTimeCode` and `OneTimeCodePurpose` in `schema.prisma`; [the migration](../apps/api/prisma/migrations/20261211120000_one_time_codes/migration.sql) |
-| The pages | [`features/registrations/`](../apps/web/src/features/registrations/) (`RegisterPage`, `RegistrationDetails`, `RegistrationCode`, `form.ts`, `api.ts`, `queries.ts`), [`features/password-resets/`](../apps/web/src/features/password-resets/) (`PasswordResetPage`, `ResetEmail`, `ResetCode`, `form.ts`, `api.ts`, `queries.ts`), their words in [`registrations.ts`](../apps/web/src/lib/i18n/en/registrations.ts) and [`passwordResets.ts`](../apps/web/src/lib/i18n/en/passwordResets.ts), and their tests (`RegisterPage.test.tsx`, `PasswordResetPage.test.tsx`: each step, the refusals, a new code, another email) |
-| Tests | [`registrations.spec.ts`](../apps/api/test/integration/registrations.spec.ts), [`password-resets.spec.ts`](../apps/api/test/integration/password-resets.spec.ts) (the service started whole, [`own-way-in.ts`](../apps/api/test/integration/own-way-in.ts)); [`one-time-codes.spec.ts`](../apps/api/test/integration/one-time-codes.spec.ts) (the module's calls on PostgreSQL: twelve wrong codes at once counting no more than five, the right one typed twice at once used once, an expired code, `rightWhen` counted as a try, a step's refusal undoing the use, a code replaced, the purposes apart); `OneTimeCodeMapper`, `MailsUtils`, `CodeSendsService`, `OneTimeCodeUtils`, `AfterAnswerUtils`, `ErrorUtils.kindOf`; the four doors in the isolation audit's secrets ([`secrets.isolation.spec.ts`](../apps/api/test/isolation/secrets.isolation.spec.ts)); end to end, [`registrations.spec.ts`](../e2e/tests/registrations.spec.ts) over Mailpit: a person creates their account from the sign-in page, types the code, lands on their own tenant's Work, resets their password from the sign-in page and signs in with the new one; five wrong codes typed on the reset's page spend its code, the right one then refused and the password unchanged |
-
 ## Gotchas
 
 - **The mail arrives after the answer.** A test reads it by waiting (`FakeMailer.waitFor`,
@@ -262,3 +247,16 @@ server would.
   `use`.
 - The limit of sends lives in memory, as the wrong passwords: a second instance of the API would
   count apart. Recorded with D97.
+
+## Tests
+
+The flows are driven on the service started whole ([`own-way-in.ts`](../apps/api/test/integration/own-way-in.ts)),
+its Mailer replaced by `FakeMailer`; the one-time codes through the module's own calls on PostgreSQL —
+twelve wrong codes typed at once counting no more than five, an expired code, a code replaced among
+them. The two pages are tested at each step, with the refusals, a new code and another email
+(`RegisterPage.test.tsx`, `PasswordResetPage.test.tsx`). The four doors are in the isolation audit's
+secrets ([`secrets.isolation.spec.ts`](../apps/api/test/isolation/secrets.isolation.spec.ts)); end to
+end, over Mailpit, five wrong codes typed on the reset's page spend its code, the right one then
+refused and the password unchanged.
+
+Every spec, what it proves and its describes: [generated/registrations.md](generated/registrations.md#tests).

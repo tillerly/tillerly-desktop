@@ -8,6 +8,10 @@ import { HttpControlPlane } from '../../src/control-plane/http/http-control-plan
 import type { RunnerCredentialsUtils } from '../../src/control-plane/utils/runner-credentials.utils';
 import { SseParserUtils } from '../../src/control-plane/utils/sse-parser.utils';
 
+// HttpControlPlane, the Runner's edge to the API over HTTP: what each answer to a report means to
+// the outbox — a rate limit sent again, never dropped —, a session's call relayed to the workflow
+// MCP server with both tokens (D94), and the stream of events held open until the Runner reads it.
+
 // The Runner paired with an API whose every answer to a report is the status the test gives.
 const answering = (status: number) => {
   vi.stubGlobal('fetch', () => Promise.resolve(new Response(null, { status })));

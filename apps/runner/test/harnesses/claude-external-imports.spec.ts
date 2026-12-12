@@ -9,6 +9,12 @@ import {
 } from '../../src/harnesses/claude/claude.errors';
 import { ClaudeExternalImportsUtils } from '../../src/harnesses/claude/utils/claude-external-imports.utils';
 
+// `ClaudeExternalImportsUtils` (D176), on real folders: no session while Claude Code may import
+// files outside its folders. None approved, or approvals of other folders, start; outside imports
+// approved for its working folder, a folder above it or one it is given refuse it, naming the
+// folder and the file, by the real path too and in `CLAUDE_CONFIG_DIR`'s folder or another file
+// Claude Code may read instead; a `.claude.json` that is not JSON, of another shape or unreadable
+// refuses it, never read as no approval.
 const imports = new ClaudeExternalImportsUtils(new OptionalUtils());
 
 let base: string;

@@ -3,6 +3,11 @@ import type { RequestFacts } from '../../src/common/common.interface';
 import { TEST_EDGE_CONFIG } from './test-config';
 import { localAccessPolicy, refusalOf } from '../../src/common/local-access';
 
+// The local access policy, built and checked rule by rule: the hosts and origins it admits in
+// development, behind a proxy (D93), online (D106) and on a person's machine (D184), and what
+// refusalOf answers for the request target, the dashboard, a page of another site, the agents, the
+// Runner, a super admin on the platform API (D114) and Tillerly Desktop's main process (D175).
+
 // A token a pairing gave a Runner: whose it is, RunnerTokenGuard reads from the database.
 const RUNNER_TOKEN = 'k3Jq7xY2pLm9Qa1Zt8Vb4Nc6Wd0Ef5Gh2Ij7Kl3Mn9O';
 

@@ -4,6 +4,9 @@ import type { GlyphState } from '@tillerly/ui/molecules/StatusGlyph';
 import { RUN_STATUS, RUN_WAITING, type RunStatusLabel } from './labels';
 import type { RunView } from '@tillerly/contracts/runs/views/views.types';
 
+// A session's status as the dashboard shows it: whether it is active, stoppable by its owner or
+// waiting, its badge and its glyph (D139), and why it waits.
+//
 // A session waiting for its slot, or holding it: it can still change, so its page follows it.
 export const isActive = (status: RunStatus): boolean => ACTIVE_RUN_STATUSES.includes(status);
 

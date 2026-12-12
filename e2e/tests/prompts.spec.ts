@@ -5,6 +5,14 @@ import { seedPromptedSession } from './support/runs';
 import { signIn, StackApi } from './support/stack-api';
 import type { PromptLibraryRow, PromptRow, PromptVersionRow } from './support/support.interface';
 
+// Prompts in the browser: from the sidebar to the Triage's Library, the four actors, the Resolver's
+// empty Library and its Default prompt, Customize default opening the Studio, the Library with
+// `?prompt=` listing it with no version, a version saved through the API then activated and
+// confirmed (Runs now, Active, the sidebar's line), Archive refused on the prompt that runs, Back
+// to the default, Archive; an unknown actor's Page not found; three seeded sessions whose Prompt
+// fact says "Careful resolver v1" — a link opening that version read-only in the Studio —, "Custom
+// (first version)" and "Default".
+//
 // The id of the prompt the Studio shows: /prompts/resolver/<id>.
 const promptIdOf = (page: Page): string => new URL(page.url()).pathname.split('/').at(-1) ?? '';
 

@@ -31,6 +31,11 @@ import { pickerLinesOf } from './picker';
 import { refusalSeedOf } from './refusals';
 import { serversOf } from './servers';
 
+// Proves the Policies page against MSW (D155): a tab per agent with its tools by server, its lines
+// and its refusals; a refused host allowed; tools picked from a server, or from the code's list
+// when it cannot be read; a refusal said and the Policy read again; the removals; a command
+// written as a line refused before it is sent; and the page's rules — the tabs, the servers, the
+// picker, a refused tool's Allow.
 const CUSTOM_SERVER = connectorView({
   id: 'connector-acme',
   key: 'acme-tools',

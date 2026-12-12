@@ -3,7 +3,6 @@ import type { SessionStopView } from '@tillerly/contracts/work/stops/stops.types
 import type { HumanActionView } from '@tillerly/contracts/work/human-actions/human-actions.types';
 
 // The human actions and the agents of Work's tests, typed by the contract. Imported by the tests only.
-
 export interface HumanActionFields {
   id: string;
   message: string;

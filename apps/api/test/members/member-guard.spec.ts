@@ -20,6 +20,11 @@ import type { Entitlement } from '../../src/entitlements/entitlements.types';
 import { MemberAccessUtils } from '../../src/members/utils/member-access.utils';
 import type { IdentityRequest, SignedInUser } from '../../src/tenancy/tenancy.interface';
 
+// The member guard (MemberGuard) over a fake identity and fake members: who a route of the work, of
+// the person or of a personal tenant admits (D51, D174), with the entitlements read with the member
+// (D185); NOT_SIGNED_IN, NOT_A_MEMBER, TENANT_NOT_FOUND and NOT_AN_ORGANIZATION refused; and a
+// route signed in by its own token left alone.
+
 // The users of the guard's tests, by their id.
 type UserName = 'user-1' | 'user-2' | 'user-3' | 'user-4';
 

@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { projectView } from '@/mocks/fixtures/workspace';
 import { projectPlaceOf, selectedProjectOf } from './project-detail';
 
+// The project configured (`selectedProjectOf`: the URL's, else the first, else none) and where it
+// is (`projectPlaceOf`: a clone of the folder, one gone from it, a repository of the code host).
 const CHECKOUT = projectView();
 const WORKER = projectView({ id: 'project-worker', name: 'acme-worker' });
 

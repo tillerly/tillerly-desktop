@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { HarnessLoginUtils } from '../../src/harnesses/utils/harness-login.utils';
 
+// `HarnessLoginUtils.checkedWith`, the login a person's Runner checks a harness with (D179): the
+// API key only when every member of the person set it, the account otherwise — by default, and
+// with no member.
 const logins = new HarnessLoginUtils();
 
 describe("HarnessLoginUtils: the login a person's Runner checks a harness with (D179)", () => {

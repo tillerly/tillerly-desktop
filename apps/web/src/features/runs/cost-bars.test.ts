@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { costBarsOf } from './cost-bars';
 
+// `costBarsOf`: the cost of the last 7 days by agent as bars — the planner, the resolvers, the
+// triage and the publisher, the costliest full and the others by their share —, every bar empty
+// when no agent cost anything.
 describe('costBarsOf', () => {
   test('Given the last 7 days by agent, when the bars are drawn, then the planner, the resolvers, the triage and the publisher, the costliest full and the others by their share', () => {
     expect(costBarsOf({ triage: 3, resolver: 16, planner: 20, publisher: 0 })).toEqual([

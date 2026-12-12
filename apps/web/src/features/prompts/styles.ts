@@ -1,5 +1,6 @@
-// The looks the Library repeats.
-
+// The looks the Library repeats: its sections' headings, its rows and their lines, the Default
+// prompt's text.
+//
 // A part of a pane: Runs now, Your Custom prompts, Versions…
 export const SECTION_HEADING = 'text-sm font-medium';
 

@@ -2,6 +2,9 @@ import type { Prisma } from '../../generated/prisma/client';
 import { ACTIVE_RUN_STATUSES } from '../../runs/runs.constants';
 import type { ClaimScope } from '../error-signatures.interface';
 
+// The pieces of the claims' queries (D107): a signature's claim by its unique key, and the claims a
+// run may take over in the one write that does.
+//
 // The claim of one signature in its repository, by the unique (organization, code host, repository,
 // signature).
 export const claimKeyOf = (

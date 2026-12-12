@@ -55,6 +55,9 @@ const HOLDER_RELATIONS: readonly HolderRelation[] = [
   },
 ];
 
+// Who holds a ticket: whether it is the claimer's (the member's resolver of that slot, on that
+// project), what a claim answers and refuses, why a resolver's change of it matched nothing, and
+// whether a member may start its key from the Builder (D61, D68).
 @Injectable()
 export class TicketOwnershipUtils {
   // Whether the ticket is the claimer's: the member's own resolver of that slot, on that project.

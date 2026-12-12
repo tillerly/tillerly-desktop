@@ -21,6 +21,11 @@ import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { TicketBranchUtils } from '../../src/work/tickets/utils/ticket-branch.utils';
 import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils';
 
+// The events of Delivery on a migrated PostgreSQL database: a new ticket announces its status; a
+// second create of its key is refused and announces nothing; a change with no status announces
+// nothing; a sync's write after a ticket was merged and claimed again changes nothing and announces
+// nothing; the same head commit is announced once; the builds announce only the moves of the folded
+// state, and a green rebuild of a pipeline after its red build is announced `passed`.
 let db: TestDatabase;
 let tickets: PrismaTicketRepository;
 let followedTickets: PrismaFollowedTicketRepository;

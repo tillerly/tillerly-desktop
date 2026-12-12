@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { cn } from '@tillerly/ui/lib/utils';
 
+// Facts as rows (the design's FactList): each label on the left and its value on the right, a
+// hairline between two, a value in mono when `mono`, cut short unless it `wraps`.
 export interface FactRow {
   // Already in the reader's words: the design system has none of its own.
   label: string;

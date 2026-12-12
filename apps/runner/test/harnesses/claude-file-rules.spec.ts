@@ -8,6 +8,10 @@ import type { FileDenialAccess } from '../../src/harnesses/harnesses.types';
 import type { SandboxPlace } from '../../src/sessions/sessions.interface';
 import { RunSandboxUtils } from '../../src/sessions/utils/run-sandbox.utils';
 
+// `ClaudeFileRulesUtils` (D176): every rule of a session's table of files written in each of
+// Claude Code's forms — the sandbox's, the permissions' Edit and Read, the memory's
+// `claudeMdExcludes` — denying the same files, in order; the names never read denied alike, blind
+// to case (D113); no permission naming Write, which Claude Code ignores.
 const fileRules = new ClaudeFileRulesUtils();
 
 // Every rule a resolver's session is given on a machine with a ticket, the machine's own additions

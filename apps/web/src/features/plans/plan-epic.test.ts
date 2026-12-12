@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { epicHintOf, epicLabelOf, epicLockedOf, headerEpicLabelOf } from './plan-epic';
 import { planDetail, planTicket } from '@/mocks/fixtures/plans';
 
+// The epic of a plan, its words and its lock: the header's word with no key, the field locked once
+// a ticket is published and why, and each choice's label.
+
 describe('the epic of a plan', () => {
   test('Given no epic key, when the header names it, then it says whether a new one is created at publish', () => {
     expect([

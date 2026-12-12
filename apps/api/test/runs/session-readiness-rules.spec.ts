@@ -10,6 +10,12 @@ import { SessionReadinessRulesUtils } from '../../src/runs/planning/utils/sessio
 import type { PlannableRun } from '../../src/runs/runs.interface';
 import { OWNER } from '../tenancy/owner-fixtures';
 
+// The readiness table (`SessionReadinessRulesUtils`), the first row that blocks deciding: a run
+// nothing blocks reads each fact in the order of the rows; a member in no team reads nothing after
+// the owner; a target that drops the run reads no Runner nor harness; a Runner away blocks, coded
+// by where it is (D150), before the harness is read; a harness not ready, then one with no model,
+// each waits before the connectors are resolved; the connectors, the prompt's settings and the
+// policy each block with their words. And `OnceUtils`: a fact read once, never when not asked.
 const blocked = new BlockedUtils();
 const rules = new SessionReadinessRulesUtils(blocked, new RunOwnerRulesUtils(blocked));
 

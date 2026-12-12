@@ -15,6 +15,10 @@ import { DEFAULT_PROMPT, versionPrompt } from '../runs/run-prompt-fixtures';
 import type { RunStartedListener } from '../../src/runs/runs.types';
 import type { RunsService } from '../../src/runs/views/runs.service';
 
+// `PlanRunListener` over stand-ins of its edges, through the outbox: a publisher cancelled while it
+// waited ends the publishing and says so once; the same end delivered again adds nothing; another
+// actor's end touches no publishing. And a planner turn's start records its conversation's prompt
+// only when it starts the conversation — not a resumed turn, nor another actor's session.
 const ended = (facts: Partial<RunEndFacts>): RunEndFacts => ({
   runId: 'run-1',
   actorType: 'publisher',

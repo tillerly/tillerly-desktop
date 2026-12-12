@@ -58,6 +58,12 @@ import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { TicketBranchUtils } from '../../src/work/tickets/utils/ticket-branch.utils';
 import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils';
 
+// The reads of a tenant on a migrated PostgreSQL database (D40): another tenant's rows read,
+// listed, changed or deleted by id not found — projects, connectors and credentials, plans, Builder
+// tickets, runs and their logs, tickets and human actions —; the services the workflow MCP tools
+// call read in their run owner's organization; the loops asking one organization at a time, and the
+// indexes they read with no whole-table scan; the order of the done items and the text a rule
+// matches, on PostgreSQL as on SQLite before.
 let db: TestDatabase;
 // A member of another organization, and a teammate in the seed member's.
 let stranger: OwnerRef;

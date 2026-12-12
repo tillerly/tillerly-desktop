@@ -16,8 +16,11 @@ const VERSION_FILE = `${PROTOCOL_PATH}/runs/remote-runner/remote-runner.constant
 const VALIDATORS_FILE = `${PROTOCOL_PATH}/runs/remote-runner/remote-runner.validators.ts`;
 const PROTOCOL_VERSION = /export const RUNNER_PROTOCOL_VERSION = (\d+);/;
 
-// A Runner published by a tag `desktop-v*` — Tillerly Desktop carries it (D181) —, and the version of the channel it speaks: 0 for one older
-// than 8f-1, which names none.
+// The Runners published by a tag `desktop-v*` of this clone, for the compatibility spec (D137): the
+// ones the API still accepts, and the protocol of each taken out of its tag, its validators read.
+//
+// A Runner published by a tag `desktop-v*` — Tillerly Desktop carries it (D181) —, and the version
+// of the channel it speaks: 0 for one older than the versioned wire (D117), which names none.
 export interface PublishedRunner {
   tag: string;
   protocolVersion: number;

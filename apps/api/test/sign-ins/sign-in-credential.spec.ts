@@ -4,6 +4,8 @@ import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { SignInCookieUtils } from '../../src/sign-ins/utils/sign-in-cookie.utils';
 import { SignInCredentialUtils } from '../../src/sign-ins/utils/sign-in-credential.utils';
 
+// The sign-in a request presents (D175): a browser's token from the sign-in's cookie, Tillerly
+// Desktop's from a bearer, and none for both or neither: one identity per request.
 const credentials = new SignInCredentialUtils(
   new BearerUtils(),
   new SignInCookieUtils(new OptionalUtils()),

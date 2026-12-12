@@ -22,6 +22,12 @@ import {
   platformRefusalsOf,
 } from '../../../../scripts/contracts.mjs';
 
+// The contracts' closure and their export (D177): what the dashboard, the end-to-end tests and the
+// control panel import holds contract files of the API only, a service reached through the
+// contracts' alias refused (D178); the package exported holds the closure of the dashboard and the
+// end-to-end tests alone, each contract at its module's path, the protocol imported by its package
+// at the Runner's version, zod its peer; a file naming the platform's routes, path or prefix
+// refused, and a folder that is not empty never written. Its fixture is under `fixtures/`.
 const REPOSITORY = join(__dirname, '..', '..', '..', '..');
 const EXPORT_SCRIPT = join(REPOSITORY, 'scripts', 'export-contracts.mjs');
 const API_SOURCE = 'apps/api/src/';

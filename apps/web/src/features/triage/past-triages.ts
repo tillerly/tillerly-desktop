@@ -11,7 +11,7 @@ import type { ProjectView } from '@tillerly/contracts/projects/projects.types';
 import type { TriageRunView } from '@tillerly/contracts/runs/views/views.types';
 
 // The triages run: their rows in the sidebar, the one the detail pane shows, and what it says.
-
+//
 // Whether Delete applies to a triage now: one queued or running is stopped first, on its session
 // (the API refuses it, TRIAGE_STILL_ACTIVE).
 export type TriageRemoval = 'allowed' | 'whileActive' | 'notYours';

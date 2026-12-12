@@ -37,6 +37,9 @@ const startedFrom = (child: ChildProcess): Promise<RunningFake> =>
     });
   });
 
+// The fake control plane for Tillerly Desktop's specs: started as a process of its own on a free
+// port (`startFake`), its example person read from what it prints, and the minimum version of
+// Tillerly Desktop it supports set through its control (`requireDesktop`).
 export const startFake = (): Promise<RunningFake> =>
   startedFrom(
     spawn('npx', ['tsx', 'src/main.ts', '--port', '0'], {

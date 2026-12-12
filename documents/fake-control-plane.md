@@ -1,7 +1,6 @@
 # Fake control plane
 
-> **Owns** `apps/fake-control-plane` (`@tillerly/fake-control-plane`, D172): the control plane a contributor develops Tillerly Desktop, the dashboard and the Runner against, with no API and no database — TypeScript on `node:http`, its acme world in memory, every row of `ANSWERS` and every route of the Runner's wire answered, the `/mcp` relay answered with examples, a `/_control` for its tests —, and its tests in `npm run verify`.
-> **Depends on** [api-boundary](api-boundary.md) (the contracts and `ANSWERS` it answers by), [runner](runner.md) (the protocol: `RUNNER_ROUTES`, the job, the reports, the pairing), [workflow-mcp](workflow-mcp.md) (the tools' shapes), [tenancy](tenancy.md) (the sign-in, the tenants, the routes under a tenant), [testing](testing.md), [build-and-tooling](build-and-tooling.md) (its boundary, the contracts' export).
+> What it owns, what it depends on and what depends on it, where it lives and its tests are generated from graph.json and the code: [generated/fake-control-plane.md](generated/fake-control-plane.md) (D190).
 
 It is what the public repository's contributors run instead of the closed API (D172): `npm run fake -w @tillerly/fake-control-plane` listens on `127.0.0.1:4180` (`--port`, or `TILLERLY_FAKE_PORT`), prints the example person's email and password, and is reached by the dashboard's Vite with `TILLERLY_PORT=4180`, by a Runner with `--url http://127.0.0.1:4180`, by Tillerly Desktop with its `--url`. `npm run dev` is unchanged.
 
@@ -83,25 +82,6 @@ What the dashboard asks of the Runner now — a scan, a check, a usage read, the
 
 **The `/mcp` relay** ([`mcp.service.ts`](../apps/fake-control-plane/src/mcp/mcp.service.ts)): stateless JSON-RPC as the API's server answers it with `enableJsonResponse` — `initialize`, `ping`, `tools/list` with the tools of the run's actor (`TOOLS_OF`, their input schemas the API's own shapes of `mcp.validators`, as JSON Schema), `tools/call` with the tool's example answer once its arguments parse (an error result otherwise, as the SDK answers one), a notification answered `202`. A run token unknown, or of another person's run, is refused 401; GET and DELETE 405.
 
-## Where it lives
-
-| Path | What |
-| --- | --- |
-| [`apps/fake-control-plane/src/main.ts`](../apps/fake-control-plane/src/main.ts), [`fake-control-plane.ts`](../apps/fake-control-plane/src/fake-control-plane.ts) | `npm run fake`, and the composition root: every collaborator built by hand, each domain's routes joined (`*.composition.ts`), the reset |
-| [`src/http/`](../apps/fake-control-plane/src/http/) | The server, the router (a door by its method and path, the tenant a parameter of it), the route definitions, the reading of a request and the writing of an answer |
-| [`src/identity/`](../apps/fake-control-plane/src/identity/) | The sign-ins (cookie, desktop headers, bearer), who calls a route |
-| [`src/world/`](../apps/fake-control-plane/src/world/) | The acme world: its people, its ids, the stores by tenant |
-| [`src/runs/`](../apps/fake-control-plane/src/runs/), [`src/sessions/`](../apps/fake-control-plane/src/sessions/) | The runs' pages and reports, the sessions started and their jobs |
-| [`src/runner/`](../apps/fake-control-plane/src/runner/), [`src/runner-reports/`](../apps/fake-control-plane/src/runner-reports/) | The pairing, the streams, the hello, the notifications; the Runner's reports of its machine |
-| [`src/mcp/`](../apps/fake-control-plane/src/mcp/) | The `/mcp` relay |
-| [`src/desktop-versions/`](../apps/fake-control-plane/src/desktop-versions/desktop-minimum.service.ts) | the minimum of Tillerly Desktop a test sets, and its `426` |
-| [`src/control/`](../apps/fake-control-plane/src/control/) | `/_control/reset`, `/_control/desktop-minimum`, `/_control/jobs` (whose, which actor, on what, its prompt, and its harness — the example's, or the Runner's script harness its real-Runner test runs); a job names one of the example's projects or none, another refused `400 NOT_AN_EXAMPLE_PROJECT` |
-| `src/people/`, `teams/`, `invitations/`, `registrations/`, `passwords/`, `tenant-settings/`, `actors/`, `alerts/`, `outcomes/` | The people's and the settings' routes (`people.composition.ts`) |
-| `src/projects/`, `connectors/`, `credentials/`, `harnesses/`, `policies/`, `prompts/`, `worktrees/`, `workspace/` | The projects', connectors', harness's, Policy's, prompts' and worktrees' routes (`projects.composition.ts`) |
-| `src/plans/`, `builder/`, `work/`, `permission-requests/`, `reassign/` | The plans', Builder's, work's and Permission requests' routes (`plans.composition.ts`) |
-| [`src/common/utils/`](../apps/fake-control-plane/src/common/utils/) | Headers, tokens, a path parameter parsed, rows found, replaced and removed, a list filtered by its query (`FiltersUtils`: a value named, or one of an item's values), a table of cases read (`CasesUtils`, `CaseTable`) |
-| [`test/`](../apps/fake-control-plane/test/) | The inventory, every route called, the sign-in, the Runner's wire; the examples of every route (`test/examples/`), the client and `ACME_API`, the prefix of Acme's routes of the work the tests call (`test/support/`) |
-
 ## Gotchas
 
 - **The fake resolves modules as a bundler** (`tsconfig.json`: `module: preserve`, `moduleResolution: bundler`): the exported contracts are a package of `"type": "module"` whose imports carry no extension, written for that resolution (their own `tsconfig.json`). Under `nodenext` the fake would typecheck in this repository only because the API's sources are CommonJS, and fail on every contract in the public copy. It runs on `tsx`, which resolves the same way.
@@ -120,14 +100,6 @@ What the dashboard asks of the Runner now — a scan, a check, a usage read, the
 
 ## Tests
 
-In `npm run verify`, by `npm test -w @tillerly/fake-control-plane` (Vitest, `apps/fake-control-plane/test/`; [`vitest.config.mts`](../apps/fake-control-plane/vitest.config.mts): the API's contracts, the Runner's protocol and `@runner/*` read from their sources, on half the machine's cores, [`scripts/vitest-shared.mjs`](../scripts/vitest-shared.mjs)):
+In `npm run verify`, by `npm test -w @tillerly/fake-control-plane` (Vitest, `apps/fake-control-plane/test/`; [`vitest.config.mts`](../apps/fake-control-plane/vitest.config.mts): the API's contracts, the Runner's protocol and `@runner/*` read from their sources, on half the machine's cores, [`scripts/vitest-shared.mjs`](../scripts/vitest-shared.mjs)).
 
-| Spec | What it proves |
-| --- | --- |
-| [`inventory.spec.ts`](../apps/fake-control-plane/test/inventory.spec.ts) | Every row of `ANSWERS` has a handler; every route of `RUNNER_ROUTES` and every report of `RUN_REPORTS` too; every handler is a row, a route listed outside the table, or the control; every handler under `/api` is under its tenant or a route of the person's (`ROUTES_OF_THE_PERSON`); none twice |
-| [`routes.spec.ts`](../apps/fake-control-plane/test/routes.spec.ts) | Every route of the fake called by an example on a fresh world, a person signed in and their Runner listening, its status and its answer parsed again by its schema — `ANSWERS`', the protocol's, the refusal's, JSON-RPC's for the relay —; every route has an example |
-| [`sign-in.spec.ts`](../apps/fake-control-plane/test/sign-in.spec.ts) | The cookie; the desktop's headers, its token and no cookie, the bearer after; a `Tillerly-Client` of another shape or with no device refused; a cookie and a bearer refused; a wrong password; a sign-in ended; a route of the work under a tenant of the person's, under another (`TENANT_NOT_FOUND`), and outside a tenant (no route); `/api/runners/mine` answered, and not under a tenant |
-| [`local-access.spec.ts`](../apps/fake-control-plane/test/local-access.spec.ts) | A job asked cross-site refused `CROSS_SITE_REQUEST`, by a rebound host name `HOST_NOT_ALLOWED`, with no JSON type `JSON_REQUIRED`, none of them queued; the loopback's JSON admitted; a job of the control naming a project the example does not hold refused `NOT_AN_EXAMPLE_PROJECT`, nothing queued, an example's project and none taken — each watched failing with its rule taken out |
-| [`real-runner.spec.ts`](../apps/fake-control-plane/test/real-runner.spec.ts) | **A real Runner**: the Runner's own classes built in the test's process as `RunnerModule` builds them ([`support/real-runner.ts`](../apps/fake-control-plane/test/support/real-runner.ts), as the API's `runner-link.spec.ts` does), over the Runner's script harness, started with the fake's URL; the code it printed approved as the dashboard approves it; a planner's job asked by `/_control/jobs` on the script harness; the run's page `succeeded`, its summary and its log's stderr line |
-| [`runner-wire.spec.ts`](../apps/fake-control-plane/test/runner-wire.spec.ts) | No job unasked; Run triage, Start Workflow and a plan's turn each send one, Acme's; a session asked offline goes at the hello; the reports shown on the run's page, a late one refused; the 409 of another machine and `replace`, in the API's words; the machine's facts the person's across their tenants and a scan recorded in the tenant that asked, and refused in another person's (each watched failing with its rule inverted); what waits and a failed session each naming Acme on the app's stream; the relay's tools and a wrong run token; a reported Permission request naming its run's actor, slot and tickets; a harness's CLI saved asking the Runner a check and a usage read, its default model nothing, no Runner connected no refusal |
-| [`filters.spec.ts`](../apps/fake-control-plane/test/filters.spec.ts) | `FiltersUtils`: a query's value matched, one of an item's values held (a run's tickets), every filter of a list held |
+Every spec, what it proves and its describes: [generated/fake-control-plane.md](generated/fake-control-plane.md#tests).

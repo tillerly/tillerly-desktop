@@ -5,6 +5,8 @@ import {
 } from '../../src/prisma/prisma.constants';
 import { TransactionPauseUtils } from '../../src/prisma/utils/transaction-pause.utils';
 
+// Proves the pause of a transaction after a conflict (D122): its bound doubling from the first and
+// never above the most, and a pause the share of the bound chance draws.
 const pauses = new TransactionPauseUtils();
 
 afterEach(() => {

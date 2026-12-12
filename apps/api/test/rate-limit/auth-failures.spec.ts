@@ -7,6 +7,15 @@ import { RunnerNotPaired } from '../../src/runners/runners.errors';
 import { PlanNotFound } from '../../src/plans/plans.errors';
 import { authFailures } from './rate-limit-fixtures';
 
+// The windows of `AuthFailuresService`. The rejected tokens (D97): the failure that reaches the
+// limit still its own refusal and the next one 429, each address its own, a whole window from the
+// failure that reached it, renewed by each failure past it, old failures forgotten; a right token
+// answered whatever its address's failures, a rejected one counted — thrown at once too —, a
+// database failure or another refusal counting nothing. The wrong passwords (`guarding`, D115):
+// past the limit of the address or of the email every attempt refused, the right password too,
+// until the window ends; attempts sent at once, or in flight, counted against each other, right
+// passwords given back; a super admin's email refused at 5 from many addresses until 30 minutes
+// have passed (D116).
 const AT = Date.parse('2026-10-22T10:00:00Z');
 const LIMITS = { authFailures: 3, authWindowMinutes: 10 };
 

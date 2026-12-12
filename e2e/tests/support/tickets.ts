@@ -2,6 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { onE2eDatabase } from '../../stack/database';
 import type { SeededTicket } from './support.interface';
 
+// The resolvers' tickets as the specs set them up, the stack running no Runner: a ticket claimed on
+// a project of the member's, and the pull request a sync recorded for it.
+//
 // A ticket a resolver of the member claimed an hour ago on a project of theirs, as its claim would
 // have written it (slot 1, the project's member its owner): the dashboard has no form for one, and the
 // stack runs no Runner. A key used again replaces the ticket of the run before.

@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { BearerUtils } from '../../src/common/utils/bearer.utils';
 
+// BearerUtils, the Runner's own copy (D96): the token written in an Authorization header and read
+// back, its scheme in any case; no header, no scheme, another scheme or a token of two words read
+// as none.
+
 const bearer = new BearerUtils();
 
 describe('BearerUtils: the token of an Authorization header, one way for the API and the Runner', () => {

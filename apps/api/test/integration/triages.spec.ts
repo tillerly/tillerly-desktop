@@ -24,6 +24,10 @@ import {
 } from './database';
 import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils';
 
+// The Triage page's sessions on a migrated PostgreSQL database: the triages only, newest first,
+// with the bugs they filed; a triage that ended deleted, leaving the list and its log (D119), its
+// cost kept in the totals; one queued or running, or already gone, not deleted; a colleague's
+// refused `RUN_NOT_YOURS`, the list naming its owner to everyone.
 let db: TestDatabase;
 let service: RunsService;
 let triageId: string;

@@ -7,4 +7,5 @@ class NoPause extends PauseUtils {
   }
 }
 
+// The Runner's PauseUtils for the tests: every wait ends at once.
 export const noPause = (): PauseUtils => new NoPause();

@@ -33,6 +33,13 @@ import { OWNER } from '../tenancy/owner-fixtures';
 import { OwnerUtils } from '../../src/tenancy/utils/owner.utils';
 import { DateFormatUtils } from '../../src/common/utils/date-format.utils';
 
+// `PlanPublishingService` over stand-ins of its edges, with the real `DocumentationUtils`,
+// `PublishRulesUtils` and `TicketTrackersService`: Publish refused `DOCUMENTATION_PAGE_NOT_SET`
+// while an ADR or a term has no page to go to, let through otherwise, the earlier refusals in their
+// order; published without the documentation as the member agreed (D135), what has no page left
+// out and `finish` judging the rest; the repository Publish stores; what the publisher reads of the
+// plan. And `PlanMapper.toSummary`: where a plan publishes, what Publish leaves out, what the list
+// counts (D122).
 const ADRS = 'https://acme.atlassian.net/wiki/spaces/ENG/pages/43/Decisions';
 const DOMAIN = 'https://acme.atlassian.net/wiki/spaces/ENG/pages/44/Domain+model';
 

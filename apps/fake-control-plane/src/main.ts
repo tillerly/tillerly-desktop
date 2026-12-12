@@ -1,3 +1,4 @@
+// `npm run fake`: the fake control plane on 127.0.0.1 (D172), the example person's sign-in printed.
 import { parseArgs } from 'node:util';
 import { startFakeControlPlane } from './fake-control-plane';
 import { FAKE_PORT, FAKE_PORT_VARIABLE } from './fake-control-plane.constants';

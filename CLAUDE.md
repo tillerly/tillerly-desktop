@@ -29,12 +29,12 @@ They do not overlap, deliberately. A fact in two of them goes stale in one.
 
 ## 1. Read the graph before you write code
 
-**Start at [`documents/GRAPH.md`](documents/GRAPH.md)** — one table names every
-node and what it owns, and "Entry points" maps a page, an MCP tool or a
-background loop to its node.
+**Start at [`documents/GRAPH.md`](documents/GRAPH.md)** — its table of every
+node and what it owns ([`documents/generated/graph.md`](documents/generated/graph.md)),
+and "Entry points" maps a page, an MCP tool or a background loop to its node.
 
-1. Find the node that owns what you are changing; read it, then the nodes on
-   its **Depends on** line.
+1. Find the node that owns what you are changing; read it, then the nodes its
+   generated file (`documents/generated/<node>.md`) names under **Depends on**.
 2. A feature node covers **every package**: the page, the endpoints behind it and what the
    Runner does for it.
    For any request, the API's controller and its contract are the authority —
@@ -48,11 +48,13 @@ background loop to its node.
 change.** A stale document is worse than a missing one, because it is believed.
 
 - the prose, wherever it now describes something no longer true;
-- the **Where it lives** table, if a file was added, moved or removed;
+- a file added, moved or removed: the comment above its first export says what
+  the file is for — its row in the node's generated file (D190) —, then `npm run docs:write`;
 - the **Gotchas**, if you hit one worth the next person knowing;
 - **Against the standards**, if you closed a gap or opened one;
 - `documents/graph.json` — a new file needs an owning node's `code`, a new node
-  needs an entry, an edge and a line in `GRAPH.md`;
+  needs an entry and its edges (`GRAPH.md`'s table and diagram are generated);
+- `scripts/commands.json` — a script added to `package.json` needs its sentence;
 - `CONTEXT.md` when a term, an invariant or a decision changed;
 - `README.md` when what the person using the tool sees or does changed;
 - the guide under `guides/` that tells a flow the change altered.
@@ -60,7 +62,8 @@ change.** A stale document is worse than a missing one, because it is believed.
 This is checked, not trusted:
 
 ```bash
-npm run docs          # structure: nodes, edges, the diagram, links, coverage
+npm run docs:write    # writes documents/generated/ from graph.json, the code and the commands
+npm run docs          # structure: nodes, edges, links, coverage, every row, the generated files current
 npm run docs:changed  # the above, plus: did the nodes move with the code?
 ```
 
@@ -185,6 +188,9 @@ they do not settle one question several ways:
   turn of the session on them;
 - **an agent's scratch files carry its own prefix**: the session's scratchpad is shared, and two
   agents writing one name overwrite each other's file;
+- **a brief names every path that is never edited** — the vendored primitives
+  (`packages/ui/src/atoms/`, `apps/runner/window/src/ui/atoms/`) and the committed migrations
+  (`apps/api/prisma/migrations/`): an agent sweeping a folder edits what it was not told is closed;
 - **the lead runs `verify` and `npm run e2e` once the agents are done**, never while they work: the
   capacity tests (`apps/api/test/capacity/`) measure what the service answers on a free machine, and
   one answered `503 BUSY_TRY_AGAIN` of 24 joins while agents loaded it.
@@ -225,18 +231,12 @@ they do not settle one question several ways:
 
 ## Commands
 
+Every root script and what it does is generated from `package.json` and `scripts/commands.json`:
+[`documents/generated/commands.md`](documents/generated/commands.md) (D190). Beside them:
+
 | Command | What it does |
 |---|---|
-| `npm run dev` | The database started (`db:up`), the Runner built, then compiled in watch mode for its protocol, the API compiled in watch mode (it reads `apps/api/.env`, which must hold `TILLERLY_TOKEN_KEY`, `TILLERLY_PLATFORM_TOKEN`, `TILLERLY_DEV_PASSWORD` and `DATABASE_URL`, applies migrations, listens on port 4100 and restarts when its build or the protocol's changes), and the dashboard (Vite, port 5173) and the control panel (Vite, port 5174, which the dashboard's forwards `/admin` to). **No Runner**: the machine's runs on its service (`tillerly-runner service`, the Runner app), or the repository's is started by hand, `npm run dev -w @tillerly/runner` — never both, they share `~/.tillerly` and the API takes one (`409 RUNNER_ALREADY_CONNECTED`) |
-| `npm run format` | Formats the whole repository with Prettier (`verify` checks it) |
-| `npm run lint` · `npm run lint:prune` | ESLint on every package and `e2e/` (D165): complexity, no spread, the typed rules; what predates a rule is in `eslint-suppressions.json`, which only shrinks · drops the suppressions whose violation is fixed |
-| `npm run typecheck` | Typechecks the Runner, the API, the interface's package, the dashboard and the control panel |
-| `npm test` | Tests of the API, the Runner, the interface's package, the dashboard and the control panel (Vitest) |
-| `npm run e2e` | The end-to-end tests (Playwright, `e2e/`): the API, the dashboard and the control panel built and started on their own database and ports (4191, 4192, 4194), the vendors faked; Chromium once, `npx -w @tillerly/e2e playwright install chromium` |
-| `npm run boundaries` | Checks what each package imports of the others: the Runner nothing of another package, its protocol only zod and itself, the API's sources and the dashboard only the Runner's protocol (the dashboard also `@tillerly/ui`), the control panel only `@tillerly/ui`, the contracts and the protocol, `packages/ui` no app, and neither app the other |
-| `npm run docs` · `npm run docs:changed` | Checks `documents/` |
-| `npm run verify` | The gate: the database started (`db:up`), the format check, the lint, the typecheck, `boundaries`, the tests, `docs:changed`, `e2e:changed`, `public-text` |
-| `npm run public-text` | Refuses what the public text may not say (D187): in the documents, the skills, the comments and the tests' titles, an ID of the private plans, the author named by role, a file of `documents/plans/`, a date not written as a value; anywhere, an email address but those admitted (an example's, acme's, a code host's) and, with the plans, a private word. `-- --list [<path>…]` gives every finding |
-| `npm run e2e:changed` | Refuses a change of the API, the dashboard, the control panel or `packages/ui` in the working tree with no spec of `e2e/tests/` changed (D131) |
-| `npm run db:up` · `npm run db:down` | Starts the development database (Postgres in Docker Compose) and waits until it answers, first refusing below 5 GB free on the disk (`scripts/disk-space.mjs`; `TILLERLY_SKIP_DISK_CHECK=1` goes ahead) · stops it, its data kept |
-| `npm run db:migrate -w @tillerly/api -- --name <change>` | Creates a migration after a change to `schema.prisma` |
+| `npm run db:migrate -w @tillerly/api -- --name <change>` | Creates a migration after a change to `schema.prisma` (§5: on a copy of the database) |
+
+`npm run dev` reads `apps/api/.env`, which must hold `TILLERLY_TOKEN_KEY`, `TILLERLY_PLATFORM_TOKEN`,
+`TILLERLY_DEV_PASSWORD` and `DATABASE_URL`; the API listens on port 4100 and applies the migrations.

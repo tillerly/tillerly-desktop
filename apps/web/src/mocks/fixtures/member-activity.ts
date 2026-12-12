@@ -3,6 +3,9 @@ import type { MemberRunnerView } from '@tillerly/contracts/runners/runners.types
 
 // What the members of the tests are doing, typed by the contract. Imported by the tests only.
 
+// What the members of the dashboard's tests are doing, typed by the contract: a member's activity,
+// and Ada's, Bea's and Cleo's — a Runner connected, one seen yesterday, none paired.
+//
 // A member's activity: their Runner, or none paired, and their figures.
 export const memberActivity = (
   memberId: string,

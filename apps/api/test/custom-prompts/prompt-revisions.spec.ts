@@ -13,6 +13,12 @@ import { migratedDatabase, type TestDatabase } from '../integration/database';
 // The revisions of the Default prompts on PostgreSQL: what a start records of the files as they are,
 // a second start nothing, an edited part one more row, every earlier text still readable by its
 // hash — and the database refuses a text under another's hash.
+//
+// Over a copy of `apps/api/prompts`: a start records eight rows, every actor's two parts, a text
+// read back by its hash; a second start adds none and changes nothing; two starts at once both
+// succeed, eight rows; the resolver's instructions edited, one row added and the earlier text still
+// read by its hash; a hash never recorded reads nothing; a row whose hash is not its text's refused
+// by `prompt_revisions_hash_of_text`.
 
 let db: TestDatabase;
 // A copy of apps/api/prompts, so that a test may edit a part as a release would.

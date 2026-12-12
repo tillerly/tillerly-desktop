@@ -6,7 +6,7 @@ import type { ReportedServer } from './support.interface';
 
 // Settings › Connectors, as the member drives it on a wide window: the rows in their groups
 // in the main pane, the connector chosen configured in the detail pane beside them.
-
+//
 // A connector's row, its link by its name.
 export const connectorRowOf = (page: Page, name: string): Locator =>
   page.getByRole('link', { name: new RegExp(`^${name}`) });

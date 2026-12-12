@@ -2,6 +2,8 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { showTenant } from '@/lib/http/tenant';
 import { inTenant } from './tenant-key';
 
+// `inTenant`, the key of a read in a tenant: the tenant shown is its first segment, so the same
+// read keyed in two tenants has two keys.
 describe('the key of a read in a tenant', () => {
   afterEach(() => showTenant(null));
 

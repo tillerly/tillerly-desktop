@@ -3,6 +3,9 @@ import type { TriageNow } from './triage-projects';
 import type { TriageRemoval } from './past-triages';
 import type { GroupKey } from '@/lib/i18n/keys';
 
+// The keys of the Triage page's words, by state: who started a triage, a project's triage now, and
+// Delete or why it waits.
+//
 // Who started a triage, after when it started.
 export const TRIGGER_LABEL: Record<RunTrigger, GroupKey<'triage', 'trigger'>> = {
   manual: 'trigger.manual',

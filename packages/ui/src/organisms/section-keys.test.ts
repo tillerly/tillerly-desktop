@@ -6,6 +6,10 @@ import { moveSectionDown, moveSectionUp, outlineOf } from '@tillerly/ui/organism
 import { applyChanges } from '@tillerly/ui/test/editor-texts';
 import { sectionKeys, sectionMoveOf, sectionStartingAt } from './section-keys';
 
+// ⌥↑ and ⌥↓ on a heading of a Markdown editor: the section a line starts, moved before or after its
+// sibling in one undo step with the cursor kept in its heading; a heading with no sibling that way,
+// or a line that heads no section, moving nothing — only a paragraph's key left to the editor.
+
 const TEXT = 'Lead.\n\n## One\n\nFirst.\n\n## Two\n\nSecond.\n';
 const MOVED_UP = 'Lead.\n\n## Two\n\nSecond.\n## One\n\nFirst.\n\n';
 const ONE = TEXT.indexOf('## One');

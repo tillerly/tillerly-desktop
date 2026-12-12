@@ -3,6 +3,10 @@ import { expect, test } from './support/answers';
 import { forgetDeveloperRunner, seedDeveloperRunner } from './support/runners';
 import { signIn } from './support/stack-api';
 
+// The first start's checklist above the sections of Settings, driven in the browser: its place
+// kept while it loads, how many steps are done, the Runner's row before and after a Runner is
+// paired; and Page not found in the members' frame.
+
 // How long the projects are held back, so that the checklist's place is seen before it arrives.
 const PROJECTS_HELD_MS = 1_500;
 

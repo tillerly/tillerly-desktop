@@ -3,6 +3,10 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { TenantSettingsService } from '../../src/tenant-settings/tenant-settings.service';
 import { developer, migratedDatabase, tenantSettingsOver, type TestDatabase } from './database';
 
+// An organization's settings on a migrated PostgreSQL database (D119): the log retention of the
+// development seed's organization the default, 30 days; a change kept when the settings are made
+// again; a retention past the schema refused by PostgreSQL's `CHECK`; an organization made without
+// its settings refused `TENANT_SETTINGS_NOT_FOUND`; the settings gone with their organization.
 let db: TestDatabase;
 let settings: TenantSettingsService;
 

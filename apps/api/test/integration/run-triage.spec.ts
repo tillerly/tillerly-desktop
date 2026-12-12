@@ -15,6 +15,11 @@ import {
   developerOwns,
 } from './database';
 
+// Run triage on a migrated PostgreSQL database: queued by hand, the teammate's own (D39), one at a
+// time per project — two clicks at once, the schedule after a manual one, a manual one after the
+// schedule's —, another once the last finished; a resolver's slot letting one follow-up per ticket
+// through (D60); Stop and Cancel by the session's owner only (`RUN_NOT_YOURS`); the alerts' waiting
+// reasons a member's own (D70).
 let db: TestDatabase;
 let triageId: string;
 let resolverId: string;

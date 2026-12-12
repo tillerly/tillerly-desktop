@@ -15,6 +15,9 @@ import { runScopeOf } from './run-scope';
 import { runGlyphOf } from './run-status';
 import type { RunView } from '@tillerly/contracts/runs/views/views.types';
 
+// What the run page decides: the sessions beside one (its plan, else its ticket, else its project's
+// triages, else none), the breadcrumb (a subject it has none of left out), the log's filter and its
+// URL, the facts (the cost so far), the owner, a row's line in the sidebar and the glyph.
 type Scoped = Parameters<typeof runScopeOf>[0];
 
 // What a session's scope and breadcrumb read of it: a resolver's on a project, no plan, no ticket,

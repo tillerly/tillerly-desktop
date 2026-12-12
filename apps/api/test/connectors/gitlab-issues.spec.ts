@@ -26,6 +26,7 @@ import { developer } from '../integration/database';
 // GitLab's issues as a ticket tracker (D162), read through its REST API, and its groups' epics
 // through its GraphQL API, with the member's one token: the address of each call, and what
 // is kept of the answer, in the tracker's words.
+
 // GitLab's API with a token, at the URL stored on the member's connector; none is gitlab.com's.
 const apiAt = (url: string | null) =>
   new GitLabApiUtils(

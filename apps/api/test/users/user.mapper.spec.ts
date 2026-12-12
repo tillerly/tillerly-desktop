@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { UserMapper, userCredentialsSelect, userProfileSelect } from '../../src/users/user.mapper';
 
+// The users' mapper (D115): a person who joins written with the invitation's email, their name and
+// their password's hash, and no subject; a credentials row read, its hash null until chosen; only
+// the credentials' select reads the hash, a profile never.
 const mapper = new UserMapper();
 
 describe('UserMapper (D115)', () => {

@@ -5,6 +5,9 @@ import type { GroupKey } from '@/lib/i18n/keys';
 import type { GlyphState } from '@tillerly/ui/molecules/StatusGlyph';
 import type { MemberRoleWord, MemberRunnerState } from './member-rows';
 
+// The words of Settings › Teams a rule chooses, as keys of the teams bundle — a demotion's
+// question, the role a row says, a member's Runner with its glyph — and the grid of the members'
+// rows.
 export type TeamsKey = ParseKeys<'teams'>;
 
 // What a demotion from team admin asks first, by whom it demotes.

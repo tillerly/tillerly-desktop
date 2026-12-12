@@ -4,6 +4,9 @@ import { DASHBOARD_DEV_PORT, TEST_KEYCHAIN_VARIABLE } from './config.constants';
 import type { KeychainFacts } from './config.interface';
 import { DEFAULT_PORT } from './local.constants';
 
+// What the API reads of the shell's environment before its configuration: the data directory, the
+// port it listens on, Vite's port in development, and the facts that choose its keychain.
+//
 // Where the API and the Runner of this machine keep their files: the encryption key and the other
 // files of the one, the runs and the clones of the other. The database is not among them: it is
 // PostgreSQL's, at DATABASE_URL (D113).

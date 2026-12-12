@@ -6,6 +6,10 @@ import { START_TIMEOUT_MS, STACK_DIR } from './stack.constants';
 const LOGS_DIR = resolve(STACK_DIR, 'logs');
 const POLL_MS = 250;
 
+// The processes of the stack: a step of its build run to its end, a process started with exactly
+// the environment given, waited for until its URL answers, and stopped; what each printed is in
+// .stack/logs/<name>.log.
+//
 // A step of the build, to its end; what it printed is in .stack/logs/<name>.log when it fails.
 export const runStep = (
   name: string,

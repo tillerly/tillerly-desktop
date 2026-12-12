@@ -3,6 +3,11 @@ import { JobReadingUtils } from '../../src/connection/utils/job-reading.utils';
 import { RUNNER_UPDATE } from '../../src/protocol/runners/runners.constants';
 import type { RunJob } from '../../src/protocol/runs/runs.interface';
 
+// JobReadingUtils (D137, D176): a job read whole; one written for a later Runner refused by its
+// run, naming the paths it cannot read and the update command and none of its values, its secrets
+// included; a plan whose id climbs out of its folder refused as naming a folder by no id; a job
+// whose run cannot be read, or whose run is a path, throws.
+
 const reading = new JobReadingUtils();
 
 // A planner's job, as an API of this Runner's version writes it: its secrets are what a refusal must

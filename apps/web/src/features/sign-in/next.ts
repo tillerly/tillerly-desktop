@@ -7,6 +7,8 @@ import { ROOT_PATH } from '@/lib/pages/paths';
 // otherwise.
 const nextStateSchema = z.object({ next: z.string().regex(/^\/(?![/\\])/) });
 
+// Where a sign-in leads back to: the state the router carries to the sign-in (`signInStateOf`), and
+// the page read back from it (`nextPathOf`), a path of the dashboard or the home.
 export interface SignInState {
   next: string;
 }

@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { TicketSummaryUtils } from '../../src/plans/publishing/utils/ticket-summary.utils';
 import { RepositoryNameUtils } from '../../src/projects/utils/repository-name.utils';
 
+// `TicketSummaryUtils`: a planned ticket's summary in the ship-design format, with the short name
+// of its repository; an imported ticket's own title; a ticket type as its tracker's issue type.
 const summaries = new TicketSummaryUtils(new RepositoryNameUtils());
 
 describe('TicketSummaryUtils', () => {

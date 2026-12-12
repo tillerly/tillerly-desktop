@@ -7,6 +7,9 @@ import {
   PASSWORD_MIN,
 } from './form';
 
+// What the passwords' forms send, read by the contract first: a password link's form sends the
+// token and the password, a short password the field refused; Change password with no current
+// password, that field refused; a field changed keeps the other.
 describe('changePasswordValuesOf', () => {
   test('Given a field changed, then that field, the other kept', () => {
     const typed = changePasswordValuesOf(EMPTY_CHANGE_PASSWORD, { current: 'old one' });

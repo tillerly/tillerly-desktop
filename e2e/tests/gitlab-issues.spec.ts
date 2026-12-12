@@ -3,6 +3,11 @@ import { START_WORKFLOW, startDetailOf, startRowOf, TICKET_PAGE } from './suppor
 import { chooseProject } from './support/projects';
 import { signIn, StackApi } from './support/stack-api';
 
+// GitLab's issues as a project's Tickets (D162), on the fake GitLab: the open labelled issue listed
+// on Start Workflow in the current sprint, linked to GitLab and started, the closed and the
+// unlabelled ones left out, the list kept to a narrow window, and the epics of its group and of the
+// group above offered to a plan.
+
 // The fake GitLab's project no other spec imports: its issues #12 (open, under its group's epic,
 // in the current iteration), #13 (closed) and #14 (no label).
 const PAYOUTS = 'acme/platform/payouts';

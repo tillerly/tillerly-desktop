@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { CUT_MARKER } from '../common.constants';
 
+// A text cut to a bound, ending with CUT_MARKER, and the first line of a text that says something:
+// generic code of the Runner's own (D96).
 @Injectable()
 export class TextUtils {
   // A text at most max characters long: one longer ends with CUT_MARKER, within the bound.

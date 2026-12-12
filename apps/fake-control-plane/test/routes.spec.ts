@@ -25,6 +25,10 @@ import type { HeardEvent, RouteExample } from './support/support.interface';
 // Every route of the fake called, in an order a fresh world takes, and its answer parsed (D172): a row
 // of ANSWERS by its schema, a refusal by the refusal's — the fake parses its own answers before they
 // leave, and this reads them again as the dashboard would.
+//
+// Every route is called by its example on a fresh world, a person signed in and their Runner
+// listening, its status and its answer parsed again by its schema — `ANSWERS`', the protocol's, the
+// refusal's, JSON-RPC's for the relay —; and every route has an example.
 const STREAMS = new Set(['GET /api/runner/events', 'GET /api/runner/notifications']);
 const REFUSED_FROM = 400;
 // The JSON of the routes outside the table, by their contract's or the protocol's schema; the /mcp

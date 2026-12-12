@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { ApiError } from '@/lib/http/client';
 import { errorSentence } from './error-sentence';
 
+// `errorSentence`, what a refusal says on screen: the errors bundle's sentence for a code it has
+// (`BUSY_TRY_AGAIN`), the API's `message` for any other.
 describe('errorSentence', () => {
   test('Given a refusal whose code the errors bundle has, when it is shown, then the bundle sentence is shown, not the API message', () => {
     // given: a transaction that conflicted every time it ran (D122)

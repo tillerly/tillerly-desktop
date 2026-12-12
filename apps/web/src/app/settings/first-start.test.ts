@@ -4,6 +4,9 @@ import { projectView } from '@/mocks/fixtures/workspace';
 import { checklistOf, doneCountOf } from './first-start';
 import { harnessView as harness } from './settings-fixtures';
 
+// What the agents still need (`checklistOf`, `doneCountOf`): everything done; nothing done, each
+// step to do in the order of the first start — the Runner first — with where it is done; a harness
+// with no model and a disabled project with tickets counting for nothing; the steps done counted.
 const READY = {
   runner: runnerView(),
   harnesses: [harness({})],

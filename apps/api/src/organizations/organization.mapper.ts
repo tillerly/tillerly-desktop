@@ -4,6 +4,8 @@ import type { OrganizationInput } from './organizations.interface';
 import type { OrganizationViewRow } from './prisma/prisma-organization.types';
 import type { OrganizationView } from './organizations.types';
 
+// An organization between its row and its view: what is selected, what is written — of its tenant's
+// id —, and its creation as an ISO string.
 export const organizationViewSelect = {
   id: true,
   name: true,

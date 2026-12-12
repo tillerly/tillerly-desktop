@@ -5,6 +5,11 @@ import { TEST_EDGE_CONFIG } from './test-config';
 import { localAccessPolicy } from '../../src/common/local-access';
 import { localAccessMiddleware } from '../../src/common/local-access.middleware';
 
+// The local access middleware over real HTTP, in a bare server: an allowed request reaches the
+// handler, a refused one never does and answers { code, message }; the query string is no part of
+// the path; a cross-site read of /API/runs never reaches the handler; a Runner's token reaches it
+// and its absence answers 401 RUNNER_TOKEN_REQUIRED; a super admin's call with X-Forwarded-For
+// refused PLATFORM_LOCAL_ONLY, reaching it without.
 const RUNNER_TOKEN = 'k3Jq7xY2pLm9Qa1Zt8Vb4Nc6Wd0Ef5Gh2Ij7Kl3Mn9O';
 
 // The middleware over real HTTP: a bare server whose only handler answers 200 behind it.

@@ -6,7 +6,6 @@ import type { PlanSummaryView } from '@tillerly/contracts/plans/plans.types';
 
 // The plans of the sidebar: grouped by whose turn it is, each with its glyph and one line of
 // state.
-
 export type PlanGroup = 'needsYou' | 'planning' | 'implementing' | 'done';
 
 export const PLAN_GROUPS: readonly PlanGroup[] = ['needsYou', 'planning', 'implementing', 'done'];

@@ -10,6 +10,10 @@ import { server } from '@/mocks/server';
 import { renderPage } from '@/test/render';
 import { OrganizationsPage } from './OrganizationsPage';
 
+// The organizations of the control panel, through the DOM with MSW typed by the contract: each
+// listed with its counts, its date and a link to its registry; none, the empty state naming its
+// action; a caller who is no super admin, the API's refusal; New organization sent trimmed and the
+// list read again, or refused by the form with nothing sent.
 const ORGANIZATIONS = '/platform/organizations';
 
 const openPage = () => renderPage(<OrganizationsPage />, { route: '/', me: superAdminView });

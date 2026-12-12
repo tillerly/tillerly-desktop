@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { HelloRunsUtils } from '../../src/runs/remote-runner/utils/hello-runs.utils';
 
+// HelloRunsUtils.sort: a hello's runs, against those this process follows and those it ended while
+// the Runner was away, sorted into lost, taken up, to stop and unknown; a hello reporting none
+// loses every run followed and asks nothing else.
+
 const TOKEN = 'a'.repeat(32);
 const reportedOf = (...runIds: string[]) => runIds.map((runId) => ({ runId, runToken: TOKEN }));
 

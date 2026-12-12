@@ -1,6 +1,9 @@
 import type { Prisma } from '../../generated/prisma/client';
 import type { OwnerRef } from '../../tenancy/tenancy.interface';
 
+// The where clauses a write of Planning's Prisma repositories finds its plan by: a plan held for
+// its owner, and a plan whose drafts may change.
+//
 // A plan held for a write of its owner: still theirs, in their organization. A write of its old
 // owner landing as a Reassign moved it matches nothing.
 export const heldPlanWhere = ({ tenantId, memberId }: OwnerRef, id: string) =>

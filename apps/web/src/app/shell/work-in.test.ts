@@ -4,6 +4,9 @@ import { TEAMS_PATH } from '@/features/teams';
 import { HOME } from './nav';
 import { tenantNameOf, workInPathOf } from './work-in';
 
+// Work in, at the top of the sidebar's menu (D174): the same page opened in the other tenant when
+// its kind has it, else its home; a tenant not the person's left to the frame's Page not found; an
+// organization named by its name, their own as Personal.
 const ADA = meView();
 const NO_TEAM = meView({ teams: [] });
 

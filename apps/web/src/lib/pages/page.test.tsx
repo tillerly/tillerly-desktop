@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { pageOf, pagesIn, parsedPageOf } from './page';
 import { idRouteSchema } from './route-params';
 
+// A page's descriptor: a page whose path has an id rendered with it, none for a wrong one; the
+// pages of each place in the list's order.
 const Plan = ({ id }: { id: string }) => <h1>{id}</h1>;
 
 const PLANS = pageOf({ path: '/plans', place: 'frame' }, () => <h1>Plans</h1>);

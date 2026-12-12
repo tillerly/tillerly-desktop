@@ -2,6 +2,9 @@ import { z } from 'zod';
 import { describe, expect, test } from 'vitest';
 import { LAST_SEGMENT, oneOf, optionOf, parseWith, soleOptionOf } from './form';
 
+// The form helpers: `soleOptionOf` takes the one option of a list of one; `parseWith` answers the
+// body a schema accepts, or the refused fields named by the first or the last segment of their
+// path; `oneOf` and `optionOf` read a value of a list, else none or the current one, never a throw.
 describe('soleOptionOf', () => {
   test('Given a list of one, when the form asks, then it takes that one; with none or several there is a choice', () => {
     expect([soleOptionOf(['jira']), soleOptionOf([]), soleOptionOf(['jira', 'linear'])]).toEqual([

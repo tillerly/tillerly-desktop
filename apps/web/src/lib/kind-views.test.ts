@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { viewOf, type KindViews } from './kind-views';
 
+// `viewOf`: a value is shown by the view its table holds for its kind.
+
 type Shape = { kind: 'circle'; radius: number } | { kind: 'square'; side: number };
 
 const Circle = ({ node }: { node: { radius: number } }) => `circle ${node.radius}`;

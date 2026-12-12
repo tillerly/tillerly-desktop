@@ -33,6 +33,8 @@ const ASK_TEXT: Record<BuilderStep, Record<AskState, BuilderKey>> = {
   merge: { needs_you: 'ask.merge.needs_you', failed: 'ask.merge.failed' },
 };
 
+// The ask of a Builder ticket, in the black card at the foot of its page (`askOf`): the Step that
+// waits for the member or failed, its title and sentence, and its error.
 export interface TicketAsk {
   step: BuilderStep;
   title: BuilderKey;

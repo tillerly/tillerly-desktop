@@ -14,6 +14,9 @@ import {
 } from './api';
 import { teamsKeys } from './keys';
 
+// The reads and writes of Settings › Teams: the teams and what the members are doing (D147), a team
+// made, renamed or its members changed, and a member's deactivation with what keeps it (D74).
+//
 // The teams change when an admin changes them, from this or another member's dashboard.
 export const useTeams = () =>
   useQuery({ queryKey: teamsKeys.teams, queryFn: listTeams, refetchInterval: SLOW_MS });

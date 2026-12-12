@@ -1,5 +1,8 @@
 import type { RunPrompt } from '../../src/runs/runs.interface';
 
+// What a run records of the prompt it ran, as the tests name it: the revisions of its parts, its
+// actor's Default prompt, a version of its owner's Custom prompt, and none recorded.
+//
 // The revisions (prompt_revisions.hash) a run's prompt was read with, as the tests name them.
 export const CORE_REVISION = 'core-revision-1';
 export const INSTRUCTIONS_REVISION = 'instructions-revision-1';

@@ -13,6 +13,8 @@ const TICKETS_PATH = '/tickets';
 
 const HUMAN_ACTIONS_PATH = '/human-actions';
 
+// Work's calls to the API, one function per endpoint: a ticket read, corrected, resumed or no
+// longer tracked; the human actions open, done one page at a time, answered, done and reopened.
 export const getTicket = (id: string) => http.get<TicketView>(`${TICKETS_PATH}/${id}`);
 
 // The human actions done, newest first, one page before the cursor given.

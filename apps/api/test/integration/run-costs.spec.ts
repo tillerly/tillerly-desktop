@@ -12,6 +12,11 @@ import { runRepositoriesOver } from '../runs/run-repositories';
 import { RunsService } from '../../src/runs/views/runs.service';
 import { migratedDatabase, type TestDatabase, developer, tenancyOver } from './database';
 
+// The cost totals of `GET /api/runs/costs` (`RunsService.costTotals`) on a migrated PostgreSQL
+// database: today, 7 days, 30 days and ever each sum the runs that finished in them; a run without
+// a cost counts in `runsToday` and adds nothing; a queued run counts nowhere; the last 7 days by
+// agent, every agent named, one that ran nothing at 0. Its clock and its runs are local time at
+// noon, so it holds in any time zone.
 let db: TestDatabase;
 let service: RunsService;
 let actorId: string;

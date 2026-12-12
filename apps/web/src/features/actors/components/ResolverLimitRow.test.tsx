@@ -9,6 +9,10 @@ import { renderPage } from '@/test/render';
 import { ResolverLimitRow } from './ResolverLimitRow';
 import { resolverWrites } from './test-resolvers';
 
+// The organization's limit of resolvers, a row of Settings › Organization, through the DOM with MSW
+// typed by the contract: an admin's limit with what it limits, one up and one down offered; raised,
+// sent at once; lowered, asked first, saying the members above it are brought down — Cancel sends
+// nothing —; a refusal said under the stepper; a member sees no row.
 const LOWER = { name: 'Lower the limit' };
 const RAISE = { name: 'Raise the limit' };
 

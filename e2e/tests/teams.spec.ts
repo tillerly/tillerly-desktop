@@ -5,6 +5,11 @@ import { DEVELOPER } from '../stack/stack.constants';
 import { signIn } from './support/stack-api';
 import { staysInTeam } from './support/teams';
 
+// Settings › Teams (D151): a team made and filtered by, the admin put in it, taken out and put
+// back, each step shown at once and both stays kept, their detail saying what they are doing; and
+// an invitation into Development, its link copied and offering to join on the two halves of Sign
+// in, revoked after asking.
+
 // The member's own row: they are the organization's admin, and its team Development's (the seed).
 const ownRow = (page: Page) => page.getByRole('listitem').filter({ hasText: '(you)' });
 

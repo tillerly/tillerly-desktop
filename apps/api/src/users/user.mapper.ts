@@ -12,6 +12,9 @@ import type {
 } from './users.interface';
 import type { UserKind, UserProfile } from './users.types';
 
+// The users between their rows and the service: a profile, the credentials of a sign-in, what each
+// kind of user is written as — the development seed's person, a person who joins, the person of a
+// person's machine, a super admin —, and a user's kind read from their platform role.
 export const userProfileSelect = {
   id: true,
   name: true,

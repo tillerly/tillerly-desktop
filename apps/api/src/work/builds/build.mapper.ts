@@ -8,6 +8,9 @@ import type { FoldedBuildState } from './builds.types';
 import { OwnerUtils } from '../../tenancy/utils/owner.utils';
 import type { TenantRef } from '../../tenancy/tenancy.interface';
 
+// The build sync's shapes: a ticket it follows read from its row, a CI build as it is written, the
+// BuildChanged fact a build's new state appends, and the tenant of a row.
+//
 // The tickets the build sync follows: the where of the repository keeps those with a head commit
 // and a remote, so both are there.
 export const buildFollowedTicketSelect = {

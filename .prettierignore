@@ -1,3 +1,6 @@
+# What Prettier never formats: the builds and what a tool writes, the vendored shadcn/ui primitives,
+# the prose and the graph, the published versions' contracts and the designer's handoff.
+
 **/dist/
 apps/runner/bundle/
 apps/runner/release/

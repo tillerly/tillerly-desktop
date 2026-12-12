@@ -26,6 +26,13 @@ import {
 import { NewPlanPage } from './NewPlanPage';
 import type { Page as ApiPage } from '@tillerly/contracts/common/common.types';
 
+// The form of a new plan at /plans/new (D146), rendered as the app renders it, against the API
+// faked by MSW: its values empty, Cancel back to the plans and none with no plan; a plan started
+// trimmed with its brief, its repositories and no epic, then opened; where it publishes asked only
+// for repositories whose Documentation differs; an open epic's key, New epic, and a site whose
+// epics cannot be read; Enter in the search starting nothing; a title of spaces sending nothing,
+// focused; an unknown repository's refusal said; the repositories in the folder, enabled first.
+
 const REFUNDS = planSummary();
 
 // One page of the plans, the last one.

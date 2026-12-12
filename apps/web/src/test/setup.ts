@@ -1,3 +1,9 @@
+// The setup of every test file of the dashboard: its words, its time zone, jsdom's gaps, its API.
+//
+// The English bundle of i18next, the time zone pinned to `Europe/Rome`, what jsdom lacks stubbed —
+// `matchMedia`, `ResizeObserver`, `scrollIntoView` and a `Range`'s measures —, the MSW server
+// refusing a request no handler answers, `fetch` of a path resolved against the window, and the
+// tenant of the tests shown before each case (D174).
 import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
 import '@/lib/i18n/i18n';

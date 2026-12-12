@@ -101,9 +101,11 @@ proves it is **true**:
 
 - the owning node's prose says what the code does now — no sentence describing
   the old behaviour, no endpoint, refusal or file that no longer exists;
-- **Where it lives** lists the files added, moved or removed;
+- every file added, and every file whose first export changed, has its row read in
+  the node's generated file (`documents/generated/<node>.md`, D190): the comment above
+  its first export says what the file is for, not what one export does;
   `documents/graph.json` gives every new file an owning node's `code`, and a new
-  node its entry, its edges and its line in `GRAPH.md`;
+  node its entry and its edges; `npm run docs:write` was run;
 - **Gotchas** has what the change hit that the next person must know;
   **Against the standards** gains the gaps this change opened or recorded, and
   loses the ones it closed;

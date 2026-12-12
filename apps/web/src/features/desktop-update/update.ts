@@ -6,7 +6,7 @@ import { UpdateRequiredError } from '@/lib/http/client';
 
 // Tillerly Desktop's update, as the dashboard shows it (D173): the 426 found among what
 // failed, and, by the update's phase, what the screen and the banner say and offer.
-
+//
 // The first 426 among the errors of the reads and the writes, or none.
 export const updateRequiredOf = (errors: readonly (Error | null)[]): UpdateRequiredError | null =>
   errors.find((error): error is UpdateRequiredError => error instanceof UpdateRequiredError) ??

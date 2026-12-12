@@ -7,6 +7,9 @@ import { http, HttpResponse } from 'msw';
 import { apiUrl, get } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
 
+// The resolver the actors' rows are tested on, and the API mocked to record what each of its routes
+// is sent: the member's tickets at once and the organization's limit.
+//
 // The organization allows 3; the member works 2 at once.
 export const RESOLVER: ActorView = {
   id: 'actor-resolver',

@@ -2,6 +2,10 @@ import { expect, type APIRequestContext, type APIResponse } from '@playwright/te
 import { API_URL, PLATFORM_TOKEN_VARIABLE } from '../../stack/stack.constants';
 import type { BuiltinPromptBlockRow, CreatedSuperAdminRow } from './support.interface';
 
+// The platform as the specs call it, from the server at the API's own port with the run's platform
+// token (D114, D116): a super admin made, any call of the platform API, and the built-in blocks of
+// a spec deleted.
+//
 // A super admin made as the platform makes one (D116): from the server, at the API's own port,
 // with the platform's token of the run. Answers the link they choose their password by.
 export const createSuperAdmin = async (

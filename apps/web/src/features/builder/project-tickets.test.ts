@@ -3,6 +3,9 @@ import { projectTicket } from '@/mocks/fixtures/builder';
 import { hasNoSource, unconfiguredOf } from './project-tickets';
 import type { ProjectTicketsView } from '@tillerly/contracts/builder/project-tickets/project-tickets.types';
 
+// Proves what Start Workflow says of the projects' sources: no source at all (`hasNoSource`),
+// never when every site failed, and the projects not read named by reason, in a sentence each
+// (`unconfiguredOf`, D134).
 const view = (overrides: Partial<ProjectTicketsView> = {}): ProjectTicketsView => ({
   queries: [
     {

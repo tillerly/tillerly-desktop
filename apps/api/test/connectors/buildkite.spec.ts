@@ -8,6 +8,14 @@ import { ErrorUtils } from '../../src/common/utils/error.utils';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import type { OwnerRef } from '../../src/tenancy/tenancy.interface';
 
+// BuildkiteMapper's build and job, every state of BUILDKITE_STATES (a skipped build none), and
+// BuildkiteLogReader (D163): the links it owns, a build's failed `script` jobs by its pipeline and
+// number, a log's tail marked truncated or whole, counted in bytes and beginning on a character, an
+// empty log (416) answered empty, a refused token naming the scopes it needs.
+//
+// The cut itself is vendor-http.spec.ts's. End to end, e2e/tests/buildkite.spec.ts: a red build of
+// a pipeline declared on `ssh.bitbucket.org` fails the Builder's CI Step and offers Fix the build.
+
 const mapper = new BuildkiteMapper();
 
 const OWNER: OwnerRef = { tenantId: 'org-1', memberId: 'member-1' };

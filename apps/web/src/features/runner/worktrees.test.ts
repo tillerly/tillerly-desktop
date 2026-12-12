@@ -12,6 +12,10 @@ import {
   worktreeStateOf,
 } from './worktrees';
 
+// The worktrees of the member's Runner (D84): a worktree's state and why it was not read, what a
+// deletion loses, one deletion spinning, a deletion's failure and silence, how often the page
+// reads, a last failure not said while a listing is awaited, and the note.
+
 const waiting = { answer: 'waiting' as const, failure: null };
 
 describe("the worktrees of the member's Runner (D84)", () => {

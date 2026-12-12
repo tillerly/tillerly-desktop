@@ -1,6 +1,9 @@
 import { onE2eDatabase } from '../../stack/database';
 import type { Membership, TeamStay } from './support.interface';
 
+// What the specs read of a person's teams and tenants in the database: their stays in a team
+// (D151), and the tenants they are a member of (D174).
+//
 // The stays of a person in a team, by the team's name and the person's email, oldest first (D151): a
 // member taken out keeps a closed row, put back gets an open one.
 export const staysInTeam = (teamName: string, email: string): Promise<TeamStay[]> =>

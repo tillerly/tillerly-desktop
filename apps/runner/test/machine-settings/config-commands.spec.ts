@@ -14,6 +14,11 @@ import { MachineSettingsService } from '../../src/machine-settings/machine-setti
 import { configArgumentsSchema } from '../../src/machine-settings/machine-settings.validators';
 import { MachineSettingsUtils } from '../../src/machine-settings/utils/machine-settings.utils';
 
+// `tillerly-runner config` over a real settings file (D176): none written names nothing; a
+// harness's path, caches, folders never read and variables set once each, the user's only, and
+// shown; values removed or unset, the rest kept; a file written before link-allow read with none
+// allowed; a relative path made absolute; a file not of its shape refused, never read as none.
+
 let dataDir: string;
 let path: string;
 let settings: MachineSettingsService;

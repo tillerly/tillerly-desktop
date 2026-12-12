@@ -1,6 +1,9 @@
 import type { ActorType } from '@tillerly/contracts/actors/actors.types';
 import type { CostByActor } from '@tillerly/contracts/runs/views/views.types';
 
+// What each agent cost in the last 7 days as a bar, in the design's order of the agents: its cost
+// and its share, the agent that cost the most filling its bar.
+//
 // A bar of the cost by agent: the agent, what it cost, and its share of the bar — the agent
 // that cost the most fills it.
 export interface CostBar {

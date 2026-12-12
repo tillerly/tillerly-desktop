@@ -4,7 +4,7 @@ import { apiUrlExampleOf } from './connector-help';
 import type { ConnectorsKey } from './labels';
 
 // What a connector's card offers, by what the connector is.
-
+//
 // The member chooses how an MCP server authenticates. An API connector is called by this
 // service, so it needs a stored credential (the API refuses API_CONNECTOR_NEEDS_CREDENTIAL).
 export const AUTH_MODE_SWITCHABLE: Record<ConnectorKind, boolean> = { mcp: true, api: false };

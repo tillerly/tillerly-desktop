@@ -20,6 +20,10 @@ import { selectedHarnessOf } from './harness-card';
 import { harnessKeys } from './keys';
 import { listAnswerOf } from './runner-answer';
 
+// The harnesses and their plan usage as the dashboard reads them, polled while the API awaits the
+// member's Runner, and each write — a harness chosen, Check, Refresh, the configuration, the API
+// key, a model — with what it makes stale.
+//
 // Edited by the member, not moved by the agents: read on mount and after a write, and polled only
 // while the API awaits the Runner's answer to a check.
 export const useHarnesses = () =>

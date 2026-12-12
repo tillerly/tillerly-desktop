@@ -4,6 +4,10 @@ import { filmedContext } from './support/contexts';
 import { dashboardPathOf, signIn } from './support/stack-api';
 import { membershipsOf } from './support/teams';
 
+// A password link (/password): an admin makes the link of a member who joined, the member sets a
+// new password by it on the two halves of Sign in, is signed in and their other sign-in ends; then
+// they change it from their menu.
+
 // The password the person chooses when they join, then the one a password link sets.
 const FIRST_PASSWORD = 'the first password of the e2e';
 const NEW_PASSWORD = 'the new password of the e2e';

@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { ClaudeVersionUtils } from '../../src/harnesses/claude/utils/claude-version.utils';
 
+// `ClaudeVersionUtils.warningOf` (D176): a Claude Code older than the one tried warns; the same
+// version, a newer one or an unknown one does not.
 const versions = new ClaudeVersionUtils();
 
 describe('ClaudeVersionUtils.warningOf: a Claude Code older than the one tried (D176)', () => {

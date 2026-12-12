@@ -4,6 +4,9 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { ClaudeBinaryUtils } from '../../src/harnesses/claude/utils/claude-binary.utils';
 
+// `ClaudeBinaryUtils.resolve`, the Claude Code this machine runs (D176): with none named, PATH's,
+// never one in an editor's extension, however newer; a path the machine names run when it is
+// executable, none found when it is not.
 const binaries = new ClaudeBinaryUtils();
 const saved = { HOME: process.env.HOME, PATH: process.env.PATH };
 let base: string;

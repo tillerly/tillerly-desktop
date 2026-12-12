@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { fieldsWhen, itemsWhen, listOf } from './optional';
 
+// What only some cases have, named: a value, null or undefined made a list of one item or none, and
+// items and fields that come only when their condition holds.
+
 describe('optional: what only some cases have, named', () => {
   test('Given a value, null or undefined, when it is made a list, then it is one item or none', () => {
     expect(listOf('1.0.3')).toStrictEqual(['1.0.3']);

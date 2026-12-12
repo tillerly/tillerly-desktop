@@ -3,6 +3,10 @@ import { expect, test } from './support/answers';
 import { createSuperAdmin, deleteBuiltinBlocksOf } from './support/platform';
 import { dashboardPathOf, signIn } from './support/stack-api';
 
+// The built-in blocks of the Prompt Studio's library, in the control panel under /admin (D178): a
+// super admin makes one — a wrong id refused by the platform's schema —, moves it up, edits it and
+// deletes it, the table following each change; a member is sent back to the dashboard.
+
 // The password a super admin chooses by the link they are made with.
 const PASSWORD = 'the password of the e2e super admin';
 

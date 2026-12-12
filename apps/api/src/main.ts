@@ -1,3 +1,7 @@
+// The API's start: its HTTP edge set up, and the service listening on 127.0.0.1 (D106).
+//
+// `apps/api/.env` read, the application built with no body parser of Nest's, its configuration read
+// once, `setUpEdge`, the shutdown hooks on, then `listen`: it serves no dashboard.
 import 'reflect-metadata';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';

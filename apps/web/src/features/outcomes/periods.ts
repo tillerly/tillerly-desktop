@@ -4,7 +4,7 @@ import { MAX_DAY_POINTS } from '@tillerly/contracts/outcomes/outcomes.constants'
 
 // The days Outcomes reads: calendar days of the viewer's time zone, written YYYY-MM-DD as the API
 // takes them, and reckoned at UTC midnight so that no zone moves one to the day before.
-
+//
 // A period, its first and last days included.
 export interface DayRange {
   from: string;

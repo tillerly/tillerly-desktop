@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { steps } from '@/mocks/fixtures/builder';
 import { STEP_NODE_WIDTH, stepEdgesOf, stepNodesOf } from './flow-layout';
 
+// Proves the layout of a Builder ticket's flow: the seven Steps as boxes in a row, the current one
+// marked, each arrow to the next, and the pull request's loop back to the resolver, which moves
+// when the resolver works again.
 describe('stepNodesOf', () => {
   test('Given the seven Steps, when laid out, then they are boxes in a row in the order of the flow, fixed, the current one marked', () => {
     // when

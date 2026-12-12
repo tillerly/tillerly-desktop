@@ -9,6 +9,9 @@ import {
 } from './api';
 import { permissionRequestsKeys } from './keys';
 
+// The Permission requests: those waiting for the member on every page, a session's on its page, and
+// an answer — Always also a rule of the member's Policy.
+//
 // What waits for the member, on every page of the frame: read at the pace of the sessions that ask.
 export const usePendingPermissionRequests = () =>
   useQuery({

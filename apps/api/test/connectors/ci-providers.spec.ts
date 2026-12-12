@@ -4,6 +4,10 @@ import { CiProvidersService } from '../../src/connectors/ci/ci-providers.service
 import type { OwnerRef } from '../../src/tenancy/tenancy.interface';
 import { BUILDKITE_CONFIGURED, buildkite } from '../runs/ci-fixtures';
 
+// The CI providers (CiProvidersService) over Buildkite and a provider with a vendor MCP server: the
+// MCP servers a Fix the build session reads its red builds with — none for Buildkite, read over
+// REST (D163) —, the connectors it waits for, and the files a resolver looks for checks in.
+
 // A second CI provider, its MCP server and tools its own.
 const other = {
   connectorKey: 'other-ci',

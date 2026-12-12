@@ -32,6 +32,10 @@ const READER = answersReader({
   folder: PUBLISHED_FOLDER,
 });
 
+// The test and expect every spec takes: each answer of the API its pages read is parsed with its
+// route's schema, today's and each published Tillerly Desktop's (D177), and the test fails as it
+// ends on one the dashboard could not read; and the route of a request, as the table names it.
+//
 // The route of a request the dashboard makes, as the table names it; null for one it does not read.
 export const doorOf = (method: string, pathname: string): string | null =>
   READER.doorOf(method, pathname);

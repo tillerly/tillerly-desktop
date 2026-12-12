@@ -14,6 +14,9 @@ const FOLDER_RULES: readonly Rule<WorkspaceUpdate, DomainError>[] = [
   },
 ];
 
+// What a member may set as their repositories folder: a whole path, or none
+// (`REPOS_ROOT_NOT_ABSOLUTE`). It is judged by `isAbsolute` of the API's machine, while only the
+// Runner's machine reads the folder (D85).
 @Injectable()
 export class WorkspaceRulesUtils {
   folderRefusal(update: WorkspaceUpdate): DomainError | null {

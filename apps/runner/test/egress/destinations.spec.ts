@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { DestinationsUtils } from '../../src/egress/utils/destinations.utils';
 
+// `DestinationsUtils` (D133): the destinations of a confined session counted and reported — the
+// refused first, then by connections, each with its first and last time; a destination refused once
+// staying refused; 500 kept, the refused among them, and the others counted.
+
 const destinations = new DestinationsUtils();
 const at = (second: number) => new Date(Date.UTC(2026, 10, 11, 10, 0, second));
 

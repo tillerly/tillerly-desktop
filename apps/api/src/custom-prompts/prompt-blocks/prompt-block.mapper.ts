@@ -27,6 +27,10 @@ import type {
   PromptBlockRow,
 } from './prisma/prisma-prompt-block.types';
 
+// The library of blocks' mapper: the selects and the order its repositories read with, and the
+// rows of the member's custom blocks and of the built-in ones reshaped into what the library and
+// a super admin read; and a body, a change or a copy into what a write sends.
+//
 // A custom block as the library lists it.
 export const promptBlockSelect = {
   id: true,

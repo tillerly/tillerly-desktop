@@ -17,6 +17,9 @@ import {
 import type { ConnectorSaves } from './connector-form';
 import { connectorKeys } from './keys';
 
+// The reads and writes of the connectors: the list, never polled, and each write — a connector, its
+// credential, its test, its form saved part by part — reading again what it changes elsewhere.
+//
 // Edited by the member: read on mount and after a write, never polled.
 export const useConnectors = () =>
   useQuery({ queryKey: connectorKeys.list, queryFn: listConnectors });

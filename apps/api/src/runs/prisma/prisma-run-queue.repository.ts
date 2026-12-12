@@ -24,6 +24,9 @@ import type { TicketRef } from '../../work/work.interface';
 import { ACTIVE, queuedOf } from './prisma-run.queries';
 import type { QueuedRunView } from '../runs.types';
 
+// The Prisma implementation of `RunQueueRepository`: the queue's reads — the actor for a member, a
+// slot's session, the queued runs with what their preparation reads, the runs a cancel or a hello
+// reaches — and a Reassign's move of the queued runs, each write holding what it moves (D59).
 @Injectable()
 export class PrismaRunQueueRepository extends RunQueueRepository {
   constructor(

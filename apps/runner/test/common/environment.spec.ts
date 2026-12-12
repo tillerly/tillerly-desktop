@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { EnvironmentUtils } from '../../src/common/utils/environment.utils';
 
+// EnvironmentUtils: an environment built without some names and prefixes, or of a few names only,
+// the environment given left untouched.
+
 const environment = new EnvironmentUtils();
 
 describe('EnvironmentUtils.without', () => {

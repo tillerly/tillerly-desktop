@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { LANGUAGES, resources } from './resources';
 
+// The dashboard's bundles: every language has exactly the keys of the English one, plural forms
+// included — today, English against itself.
+
 type Bundle = { readonly [key: string]: string | Bundle };
 
 // Every key of a bundle, nested ones as a.b.c, plural forms included.

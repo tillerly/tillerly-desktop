@@ -4,6 +4,10 @@ import { apiUrlExampleOf, credentialHelpOf, harnessHelpOf } from './connector-he
 import { i18n } from '@/lib/i18n/i18n';
 import { ROLE_CONNECTORS } from '@/mocks/fixtures/workspace';
 
+// Proves the help of a connector: a key its plug-in names gives the bundle's words, a connector a
+// human added none, a key the bundle lacks none rather than a raw key; and every key the
+// fixtures' catalogue names has words in the bundle — the keys the API sends and the bundle's
+// held together by a test, the compiler not typing them.
 describe('the help of a connector, as its plug-in names it', () => {
   test('Given a built-in connector whose plug-in names its help, when it is asked, then it is the words of the bundle under that key', () => {
     const guidance = {

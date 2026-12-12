@@ -3,6 +3,9 @@ import { useChangeOfPerson } from '@/lib/query/use-change-of-person';
 import { changePassword, lookupPasswordLink, memberPasswordLink, usePasswordLink } from './api';
 import { passwordLinksKeys } from './keys';
 
+// The passwords' reads and writes (D115): whose a password link is, a password set from it, Change
+// password, and a link made for a member.
+//
 // Whose a link is: read once, when it opens — it changes only when it is used, and then the page
 // moves on.
 export const usePasswordLinkOffer = (token: string) =>

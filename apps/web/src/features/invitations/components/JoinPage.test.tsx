@@ -8,6 +8,11 @@ import { renderPage } from '@/test/render';
 import { meView } from '@/mocks/fixtures/members';
 import { JoinPage } from './JoinPage';
 
+// JoinPage, the page an invitation's link opens (/join), driven against the API's answers mocked:
+// for a person signed in — what it offers, nothing written until Join, a second link, a refusal —,
+// before signing in — a password chosen, a sign-in asked, a link no longer open or without its
+// token —, and on the hosted dashboard, the link handed to the application (D180).
+
 // The hosted build, outside the application (D180), as a test turns it on: every other test
 // runs in development's build, where the page keeps its forms.
 const hosting = vi.hoisted(() => ({ handsOff: false }));

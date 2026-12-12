@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { sectionMarkOf } from './section-marks';
 import type { Alert } from '@tillerly/contracts/overview/overview.types';
 
+// The mark of a section of Settings (D138): the glyph of the most severe alert that leads to it,
+// none when none does, and nothing while the alerts are not read.
 const CONNECTORS = '/settings/connectors';
 
 const alertOf = (level: Alert['level'], link: string): Alert => ({

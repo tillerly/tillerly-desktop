@@ -5,6 +5,9 @@ import type {
 import { CONNECTOR_GROUPS } from '@tillerly/contracts/connectors/connectors.constants';
 import { blocks } from './connector-state';
 
+// The groups of the Connectors page and its first connector: the connectors in the contract's
+// groups (`groupsOf`), the order the page lists them in, and where the page goes with none in the
+// URL — the first that blocks runs (`firstConnectorOf`).
 export interface ConnectorsOfGroup {
   group: ConnectorGroup;
   connectors: ConnectorView[];

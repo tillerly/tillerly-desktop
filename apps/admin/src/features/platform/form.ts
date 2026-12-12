@@ -12,6 +12,10 @@ import { parseWith, type FormResult } from '@/lib/form/form';
 import type { FieldIssue } from '@tillerly/ui/molecules/field-issues';
 import { isAdminStillThere } from './registry';
 
+// What the control panel's forms send, each accepted by the contract's own request schema first:
+// New organization's name, and an invitation into an organization; and what each field says when
+// the schema refuses it.
+//
 // What New organization sends: its name, accepted by the contract's own request schema first.
 export const parseOrganizationName = (name: string): FormResult<CreateOrganizationBody> =>
   parseWith(createOrganizationBodySchema, { name });

@@ -33,6 +33,17 @@ import { activateChoicesOf, newPromptNameOf, promptsShownOf, recentVersionsOf } 
 import { PROMPT_PAGE, PROMPTS_ACTOR_PAGE } from './pages';
 import { PROMPT_ROUTE, PROMPTS_ACTOR_ROUTE } from './paths';
 
+// The Prompt Library over MSW, as the member drives it: the Resolver with no Custom prompt — the
+// Default prompt runs, both starts offered, its Core instructions folded —; Customize default
+// making a prompt and opening it in the Studio; a version activated and confirmed, then Back to the
+// default; Archive refused on the prompt that runs, and `PROMPT_IS_ACTIVE` said when the page was
+// behind; a prompt archived elsewhere leaving the Default prompt shown; the migrated notice;
+// Rename, an empty name refused before anything is sent; New prompt from a version; the library
+// unreadable, then Try again; an unknown actor; the sidebar's four actors with what each runs; and
+// the Library's rules without a DOM.
+//
+// Seen failing with the newest-first order inverted.
+
 const CAREFUL = promptSummary('prompt-careful', 'Careful resolver', 3);
 const FAST = promptSummary('prompt-fast', 'Fast fixes', null);
 const MIGRATED = promptSummary('prompt-first', 'Resolver prompt (first version)', 1, true);

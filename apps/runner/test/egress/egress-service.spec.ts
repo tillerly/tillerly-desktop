@@ -18,6 +18,19 @@ import { DestinationsUtils } from '../../src/egress/utils/destinations.utils';
 import { EgressRulesUtils } from '../../src/egress/utils/egress-rules.utils';
 import { ProxyTargetUtils } from '../../src/egress/utils/proxy-target.utils';
 
+// `EgressService` (D133, D154), on real sockets: a loopback destination its member allows within
+// the hold tunnelled, one past the hold refused `403` saying to try again and passing at the next
+// attempt once answered, one allowed for the session passing at once, the local API's port, the
+// metadata and a code host refused asking nobody, a session that asks nothing refused at once; a
+// tunnel opened to the address resolved; a plain request sent on in origin form, its `Host` the
+// URL's, its answer back without the connection's headers; a GET with a chunked body sent on
+// chunked; two requests on one connection, the second refused; a request in origin form, an
+// `https:` URL, a CONNECT with no port, bytes that are no HTTP and a head too long answered `400`;
+// a code host's host, the loopback by name, by a name resolving to it and by its address, the
+// cloud's metadata refused `403` with their rule and told once; a SOCKS greeting closed; a host not
+// resolved answered `502`; no proxy for a sandbox that reaches no host nor for a session with none;
+// a closed proxy reached by nothing.
+//
 // The network as the proxy sees it: names resolved by a table, and every connection to a public
 // address reaching the test's own server instead — the proxy refuses the loopback, so the server it
 // reaches stands behind an address it does not.

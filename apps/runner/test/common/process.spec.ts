@@ -5,6 +5,12 @@ import { describe, expect, test } from 'vitest';
 import { ProcessUtils } from '../../src/common/utils/process.utils';
 import { PauseUtils } from '../../src/common/utils/pause.utils';
 
+// `ProcessUtils` over real `node` processes: `execFile` reads its output whole, multibyte included,
+// answers the code and stderr of a failure and the reason of a missing binary, and on an aborted
+// signal or a timeout answers and stops the child the command started too; `exitOf` resolves after
+// the grace when a child left behind holds the pipes; `stopGroup` returns once the process and its
+// child are gone; `launch` runs a command on its own with the environment given, and a command
+// that does not exist fails nothing.
 const processes = new ProcessUtils(new PauseUtils());
 const NODE = process.execPath;
 

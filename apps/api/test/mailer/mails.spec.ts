@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { MAILS } from '../../src/mailer/mailer.constants';
 import { MailsUtils } from '../../src/mailer/utils/mails.utils';
 
+// `MailsUtils`: a registration's code written for its address, the code in its text and no link;
+// the mail to an email that has an account naming no code.
 const mails = new MailsUtils();
 
 describe('MailsUtils', () => {

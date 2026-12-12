@@ -6,6 +6,8 @@ import type { TenantKind } from './tenants.types';
 import { PERSONAL_TENANT_NAME } from '@tillerly/runner/protocol/tenants/tenants.constants';
 import type { WorkTenant } from '@tillerly/runner/protocol/tenants/tenants.types';
 
+// The tenants (D174) between their rows and the code: what is selected of one, its reference, its
+// creation as an ISO string, what a person's Runner names it by, and what is written.
 export const tenantRefSelect = { id: true } satisfies Prisma.TenantSelect;
 
 export const tenantCreatedAtSelect = { createdAt: true } satisfies Prisma.TenantSelect;

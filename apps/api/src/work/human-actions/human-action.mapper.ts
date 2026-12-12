@@ -17,6 +17,10 @@ import type {
 import type { SessionStopView, StopQuestionView } from '../stops/stops.types';
 import type { HumanActionView } from './human-actions.types';
 
+// A human action between its rows and what Work answers: the selects of its reads — with a stopped
+// session's questions and failure (D159) —, and HumanActionMapper, which builds its view, its key,
+// the event of its opening and its answers.
+//
 // A session's questions with their options, in order (D159).
 export const stopQuestionsSelect = {
   select: {

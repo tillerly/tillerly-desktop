@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { ReconnectUtils } from '../../src/connection/utils/reconnect.utils';
 
+// ReconnectUtils.delayAfter: after failures in a row the Runner waits longer each time to connect
+// again, up to 3 s.
+
 describe('ReconnectUtils.delayAfter', () => {
   test('Given failures in a row, when the Runner waits to connect again, then it waits longer each time, up to 3 s', () => {
     const reconnect = new ReconnectUtils();

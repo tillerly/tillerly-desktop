@@ -20,6 +20,15 @@ import { heldPlanWhere } from './prisma-plan.queries';
 import { HeldPlanUtils } from './utils/held-plan.utils';
 import { OptionalUtils } from '../../common/utils/optional.utils';
 
+// The Prisma PlanRepository: the plans and their repositories — a page of the list, a plan by id
+// or while it is a member's, its creation, held change and delete, and its move to another member.
+//
+// `page` reads a page of `PlanSummaryRecord`s by `PaginationUtils` (D122); `findById` goes through
+// `PrismaTransactions.client()`, so it reads inside a transaction; `change` is held, its P2025 read
+// as 0, and ends by leaving `documentationProjectId` to none when its project left the plan;
+// `reassign` is a conditional write on the old owner, moving the repositories, tickets and
+// publishing repository onto the new owner's projects and clearing the conversation's session, in
+// the transaction open in the call.
 @Injectable()
 export class PrismaPlanRepository extends PlanRepository {
   constructor(

@@ -1,8 +1,6 @@
 # Web architecture
 
-> **Owns** the folder shape of `apps/web` (`app/`, `features/<feature>/`, `lib/`, beside the interface's package `@tillerly/ui`), the import direction between them and the barrels that carry it, the `@/`, `@tillerly/contracts/*`, `@tillerly/runner/protocol/*` and `@tillerly/ui/*` aliases, and its compiler and generator settings (`tsconfig.json`, `components.json`).
-> **Depends on** [build-and-tooling](build-and-tooling.md), [api-architecture](api-architecture.md).
-> **Depended on by** [api-boundary](api-boundary.md), [design-system](design-system.md), [teams](teams.md).
+> What it owns, what it depends on and what depends on it, where it lives and its tests are generated from graph.json and the code: [generated/web-architecture.md](generated/web-architecture.md) (D190).
 
 `apps/web` is the dashboard of [CONTEXT.md](../CONTEXT.md#dashboard): one React 19 single-page app that shows each bounded context on its own pages. This node says where its code lives and what may import what. It does not describe what any page does: that is in the feature nodes ([overview](overview.md), [actors](actors.md), [runs](runs.md), [delivery](delivery.md), [builder](builder.md), [plans](plans.md), [reassign](reassign.md), [triage](triage.md), [workspace](workspace.md), [connectors](connectors.md), [runner](runner.md), [harness](harness.md), [teams](teams.md)) and in the four other web nodes ([app-shell](app-shell.md), [api-boundary](api-boundary.md), [server-state](server-state.md), [design-system](design-system.md)).
 
@@ -223,17 +221,6 @@ ESLint ([`eslint.config.mjs`](../eslint.config.mjs), `npm run lint`, in `verify`
 | `no-nested-ternary`, `react/no-danger` | the no-ternary rule; no raw HTML |
 | `ui/atoms/**` excluded from lint (Prettier already leaves it out), and a check that regenerating them changes nothing | vendored primitives stay unedited |
 
-## Where it lives
-
-| File | Role |
-| --- | --- |
-| [`apps/web/tsconfig.json`](../apps/web/tsconfig.json) | compiler options, the `@/`, `@tillerly/contracts/*` and `@tillerly/runner/protocol/*` aliases, what is typechecked |
-| [`apps/web/components.json`](../apps/web/components.json) | where the shadcn CLI writes, and with which style (co-owned with [design-system](design-system.md)) |
-| [`apps/web/vite.config.ts`](../apps/web/vite.config.ts), [`apps/web/vitest.config.ts`](../apps/web/vitest.config.ts) | the bundler's and the tests' copies of the aliases ([build-and-tooling](build-and-tooling.md), [testing](testing.md)) |
-| `apps/web/src/features/*/index.ts` | each feature's barrel, e.g. [`features/runs/index.ts`](../apps/web/src/features/runs/index.ts) |
-| `apps/web/src/features/*/paths.ts` | the paths of each feature's pages, e.g. [`features/runs/paths.ts`](../apps/web/src/features/runs/paths.ts) |
-| `apps/web/src/features/*/pages.tsx` | the descriptors of each feature's pages, e.g. [`features/runs/pages.tsx`](../apps/web/src/features/runs/pages.tsx) ([app-shell](app-shell.md)) |
-
 ## Gotchas
 
 - **The aliases are declared three times**, in `tsconfig.json` `paths`, `vite.config.ts` and `vitest.config.ts`. Changing one without the others typechecks and fails at bundle or test time, or the reverse.
@@ -249,3 +236,5 @@ ESLint ([`eslint.config.mjs`](../eslint.config.mjs), `npm run lint`, in `verify`
 ## Tests
 
 Nothing checks the import direction, the barrels or the aliases beyond `tsc --noEmit`, `npm run boundaries` (no import of the Runner but its protocol) and the suite itself: a broken alias fails every test that imports through it ([testing](testing.md)).
+
+Every spec, what it proves and its describes: [generated/web-architecture.md](generated/web-architecture.md#tests).

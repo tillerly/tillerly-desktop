@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { idSchema } from '../../src/protocol/common/common.validators';
 
+// idSchema, the ids the Runner makes a folder of (D176): one folder's name is accepted; empty, a
+// path, a climb, a dot or a dash first, a capital, a space, a dot inside or over 64 characters is
+// refused.
+//
 // An id the Runner makes a folder of (D176): a run's, a plan's, a project's.
 describe('idSchema: an id that names a folder of the Runner machine', () => {
   test.each(['run-1', 'cmi8u3x2k0000abcd1234efgh', 'p1', 'plan_7', 'a'.repeat(64)])(

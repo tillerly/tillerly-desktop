@@ -8,6 +8,8 @@ interface RunStatusBadgeProps {
   blocked?: boolean;
 }
 
+// A session's status as a badge, its glyph and tone from `runStatusBadge`: Waiting, in the tone of
+// what needs the member, instead of Queued when the session is queued with a blocked reason.
 export const RunStatusBadge = ({ status, blocked = false }: RunStatusBadgeProps) => (
   <LabelledBadge ns="runs" badge={runStatusBadge({ status, blocked })} />
 );

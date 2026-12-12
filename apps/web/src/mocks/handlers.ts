@@ -2,6 +2,10 @@ import type { ErrorAnswer } from '@tillerly/contracts/common/common.types';
 import { http, HttpResponse, type HttpHandler, type JsonBodyType } from 'msw';
 import { pathInTenant } from '@/lib/http/tenant';
 
+// The API as the dashboard's tests answer it (MSW): the tenant every test acts in, the address a
+// request reaches, a GET answered with a body typed by the API's contract, a refusal in the API's
+// words — and no default answer: a test states what the API says.
+//
 // The tenant every test acts in, shown before each test (test/setup.ts): the organization of
 // meView() (mocks/fixtures/members.ts), Acme.
 export const TENANT_OF_THE_TESTS = 'org-acme';

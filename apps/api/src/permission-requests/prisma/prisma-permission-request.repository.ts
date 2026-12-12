@@ -35,6 +35,10 @@ import {
   PENDING_ON_A_RUNNING_RUN,
 } from './prisma-permission-request.queries';
 
+// The Prisma implementation of `PermissionRequestRepository` (D154), over `permission_requests`: a
+// request inserted while its run runs — the run locked FOR SHARE, a refused insert read by what
+// refused it —, the pending ones listed while their run runs, an answer guarded whole in its write,
+// the requests of a run closed at its end, and the answered ones of some runs.
 @Injectable()
 export class PrismaPermissionRequestRepository extends PermissionRequestRepository {
   // What a refused insert means, by what refused it: the first that matches; another failure is

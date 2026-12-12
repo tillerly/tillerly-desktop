@@ -4,6 +4,10 @@ import type {
   ModelView,
 } from '@tillerly/contracts/harnesses/harnesses.types';
 
+// The configuration's rules the Models row and the API key form follow: which model is the default,
+// what each model's row is — the default, enabled or turned off — and whether its switch is locked,
+// and the scheme a harness's API key is stored with.
+//
 // The default model is the model of every agent of the member: it cannot be turned off here. The API
 // does not refuse it: the member's sessions would then run on it all the same.
 export const isDefaultModel = (

@@ -9,6 +9,9 @@ import {
   shownOf,
 } from './requests';
 
+// Proves the rules of the Permission requests on the dashboard (D154): what the dialog shows once
+// Later put one aside, a session's line, the answers offered, the toast after each answer, and a
+// request's state on its session's page.
 const NOW = Date.parse('2026-11-22T10:00:00Z');
 const THREE_MINUTES_AGO = '2026-11-22T09:57:00Z';
 

@@ -27,6 +27,14 @@ import type { BuilderTicketStatus } from '../builder.types';
 import { BuilderFlowUtils } from '../utils/builder-flow.utils';
 import type { MemberFigure, OwnerRef, TenantRef } from '../../tenancy/tenancy.interface';
 
+// The Prisma implementation of `BuilderTicketRepository`: the Builder tickets and their Steps
+// read, created, moved by a reaction (by their owner only for QA Done), deleted, or deleted while
+// cancellable (Cancel); a plan's open tickets and their move with their `OwnerChanged`; a member's
+// active ones; and the organization's merged within a window of days, for Outcomes (D149).
+//
+// `mergedWithin` is one `$queryRaw` over `builder_steps` and `builder_tickets`, each ticket placed
+// in its period and bucket in the viewer's time zone by `PeriodSqlUtils`, read by
+// `mergedTicketRowsSchema` and `BuilderTicketMapper.toMerged`.
 @Injectable()
 export class PrismaBuilderTicketRepository extends BuilderTicketRepository {
   constructor(

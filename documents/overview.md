@@ -1,10 +1,8 @@
 # Alerts
 
-> **Owns** the alerts and the API behind them: every condition, its level, its message and where it sends the member, the plan usage alerts, and the banner's list. There is no Overview page: the banner is where the alerts are shown.
-> **Depends on** [runs](runs.md), [harness](harness.md), [connectors](connectors.md), [server-state](server-state.md), [app-shell](app-shell.md), [delivery](delivery.md), [workspace](workspace.md), [tenancy](tenancy.md).
-> **Depended on by** [app-shell](app-shell.md).
+> What it owns, what it depends on and what depends on it, where it lives and its tests are generated from graph.json and the code: [generated/overview.md](generated/overview.md) (D190).
 
-The alerts read the [Agent Runtime](../CONTEXT.md#agent-runtime) (plan usage, blocked reasons), [Integrations](../CONTEXT.md#integrations) (credentials and connectors), [Workspace](../CONTEXT.md#workspace) and [Delivery](../CONTEXT.md#delivery) (human actions), and turn what needs the member into **alerts**: "Everything the human must do for the agents to keep running, most urgent first: renew the expired or expiring credentials, log in the harness, unblock the waiting runs." The module and the web feature keep the name `overview`, after the page they were part of.
+The alerts read the [Agent Runtime](../CONTEXT.md#agent-runtime) (plan usage, blocked reasons), [Integrations](../CONTEXT.md#integrations) (credentials and connectors), [Workspace](../CONTEXT.md#workspace) and [Delivery](../CONTEXT.md#delivery) (human actions), and turn what needs the member into **alerts**: "Everything the human must do for the agents to keep running, most urgent first: renew the expired or expiring credentials, log in the harness, unblock the waiting runs." There is no Overview page: the banner is where the alerts are shown. The module and the web feature keep the name `overview`, after the page they were part of.
 
 ## On the dashboard
 
@@ -16,13 +14,15 @@ Every word is the API's but **Fix it**, in the `overview` namespace of the bundl
 
 The alerts are of the organization of the member looking: its enabled projects, its open human actions, its waiting runs ([tenancy](tenancy.md#the-reads-of-a-tenant)).
 
-[`overview.controller.ts`](../apps/api/src/overview/overview.controller.ts), under `/api`. The controller only delegates: every fact is asked of the service of the module that owns it, never read from another module's table.
+[`overview.controller.ts`](../apps/api/src/overview/overview.controller.ts), under `/api`. The controller only delegates: every fact is asked of the service of the module that owns it, never read from another module's table. `OverviewModule` imports `HarnessesModule`, `RunsModule`, `RunnersModule`, `CredentialsModule`, `WorkModule` and `ProjectsModule` (`SettingsService` and the connectors, `ConnectorsModule.forPlugins`, are global), and provides `AlertsService` with `AlertRulesUtils`, `UsageAlertsUtils` and `WaitingReasonsUtils`.
 
 | Endpoint | What it does | Answers |
 | --- | --- | --- |
 | `GET /api/alerts` | `AlertsService.list(member)`: the alerts of the member who asks | `Alert[]`: `{ level: 'error' \| 'warning' \| 'info', title, message, link }` |
 
 No refusal of its own (no input); the member guard's apply, the route being one of the work ([tenancy](tenancy.md)): `403 NOT_A_MEMBER`, and `403 NOT_IN_A_TEAM` for a member of no team (D51), whom the shell does not ask (`BANNER_OF`, [app-shell](app-shell.md)). No background loop and no event of its own: the plan usage it reads is the one the members' Runners send ([harness](harness.md#plan-usage)). There is no `GET /api/overview`: the cost totals are read from `GET /api/runs/costs` ([costs](costs.md)).
+
+**Read, not owned**: [`harnesses.service.ts`](../apps/api/src/harnesses/harnesses.service.ts) (`selectedView`), [`harness-usage.service.ts`](../apps/api/src/harnesses/harness-usage.service.ts) (`get`), [`credentials.service.ts`](../apps/api/src/credentials/credentials.service.ts) (`withOwners`), [`credential-expiry.utils.ts`](../apps/api/src/credentials/utils/credential-expiry.utils.ts) (`of`, `formatDay`), [`connectors.service.ts`](../apps/api/src/connectors/connectors.service.ts) (`list`), [`runs.service.ts`](../apps/api/src/runs/views/runs.service.ts) (`waitingReasons`), [`settings.service.ts`](../apps/api/src/settings/settings.service.ts) (`getWorkspace`), [`projects.service.ts`](../apps/api/src/projects/projects.service.ts) (`countEnabled`), [`human-actions.service.ts`](../apps/api/src/work/human-actions/human-actions.service.ts) (`countOpen`).
 
 ## Every alert
 
@@ -90,28 +90,6 @@ From the viewer's repositories folder (D45, `SettingsService.getWorkspace(viewer
 - **A connector problem is not repeated for a refused credential**: the connector warning is skipped when its credential is refused, which the credential alert already says.
 - **Within a level, the order is the groups' and their owners'**: the harness first, then the credentials, the connectors in the order of the Connectors page (built-in first, then by name), the runs, the work.
 
-## Where it lives
-
-| File | Role |
-| --- | --- |
-| [`apps/api/src/overview/overview.controller.ts`](../apps/api/src/overview/overview.controller.ts) | `GET /alerts`; no logic |
-| [`apps/api/src/overview/alerts.service.ts`](../apps/api/src/overview/alerts.service.ts) | `AlertsService.list`: the facts of the five groups from their owners' services, the harness alerts, the sort by level |
-| [`apps/api/src/overview/utils/alert-rules.utils.ts`](../apps/api/src/overview/utils/alert-rules.utils.ts) | `AlertRulesUtils`: the credential, connector, run and work alerts from their facts |
-| [`apps/api/src/overview/utils/usage-alerts.utils.ts`](../apps/api/src/overview/utils/usage-alerts.utils.ts) | `UsageAlertsUtils.alertsOf`: the plan usage alerts |
-| [`apps/api/src/overview/overview.interface.ts`](../apps/api/src/overview/overview.interface.ts), [`apps/api/src/overview/overview.types.ts`](../apps/api/src/overview/overview.types.ts) | `Alert`, `UsageAlert`, `UsageAlertsInput`, `CredentialAlertFacts`, `WorkAlertFacts`; `AlertLevel` |
-| [`apps/api/src/overview/overview.constants.ts`](../apps/api/src/overview/overview.constants.ts) | `LEVEL_ORDER`, `USAGE_WARNING_PERCENT`, `ALERT_LINKS` (also the web's paths of the Settings sections) |
-| [`apps/api/src/overview/overview.module.ts`](../apps/api/src/overview/overview.module.ts) | wiring: imports `HarnessesModule`, `RunsModule`, `CredentialsModule`, `WorkModule`, `ProjectsModule` (`SettingsService` and the connectors, `ConnectorsModule.forPlugins`, are global); provides `AlertsService`, `AlertRulesUtils`, `UsageAlertsUtils` |
-| [`apps/api/test/harnesses/claude-usage.spec.ts`](../apps/api/test/harnesses/claude-usage.spec.ts) | its `UsageAlertsUtils.alertsOf` case (the rest of the file belongs to [harness](harness.md)) |
-| [`apps/api/test/overview/harness-alerts.spec.ts`](../apps/api/test/overview/harness-alerts.spec.ts) | The harness's alerts from the view the Harness page shows and the usage view |
-| [`apps/web/src/features/overview/index.ts`](../apps/web/src/features/overview/index.ts) | The barrel: `overviewKeys`, `ALERT_GLYPH`, `urgentAlertsOf`, `useAlerts`, `AlertList` |
-| [`apps/web/src/features/overview/api.ts`](../apps/web/src/features/overview/api.ts), [`apps/web/src/features/overview/keys.ts`](../apps/web/src/features/overview/keys.ts), [`apps/web/src/features/overview/queries.ts`](../apps/web/src/features/overview/queries.ts) | `getAlerts`, `overviewKeys`, `useAlerts` and its cadence |
-| [`apps/web/src/features/overview/alert-rules.ts`](../apps/web/src/features/overview/alert-rules.ts) | `urgentAlertsOf` (what the banner shows), `alertKeyOf` |
-| [`apps/web/src/features/overview/components/`](../apps/web/src/features/overview/components/) | `AlertList` |
-| [`apps/web/src/lib/i18n/en/overview.ts`](../apps/web/src/lib/i18n/en/overview.ts) | The words of the alert list, in the first language |
-| [`apps/web/src/features/overview/alert-rules.test.ts`](../apps/web/src/features/overview/alert-rules.test.ts) | The tests of the rules (below) |
-
-Read, not owned: [`harnesses.service.ts`](../apps/api/src/harnesses/harnesses.service.ts) (`selectedView`), [`harness-usage.service.ts`](../apps/api/src/harnesses/harness-usage.service.ts) (`get`), [`credentials.service.ts`](../apps/api/src/credentials/credentials.service.ts) (`withOwners`), [`credential-expiry.utils.ts`](../apps/api/src/credentials/utils/credential-expiry.utils.ts) (`of`, `formatDay`), [`connectors.service.ts`](../apps/api/src/connectors/connectors.service.ts) (`list`), [`runs.service.ts`](../apps/api/src/runs/views/runs.service.ts) (`waitingReasons`), [`settings.service.ts`](../apps/api/src/settings/settings.service.ts) (`getWorkspace`), [`projects.service.ts`](../apps/api/src/projects/projects.service.ts) (`countEnabled`), [`human-actions.service.ts`](../apps/api/src/work/human-actions/human-actions.service.ts) (`countOpen`).
-
 ## Gotchas
 
 - **No usage alert right after a start.** The usage view is built from the readings kept in memory, which the members' Runners send after each hello and every 5 minutes. After a restart of the API, the banner says nothing about a member's plan usage until their Runner is back and has read it.
@@ -122,7 +100,7 @@ Read, not owned: [`harnesses.service.ts`](../apps/api/src/harnesses/harnesses.se
 ## Against the standards
 
 **The contract is not complete**
-- `AlertLevel` is a union written in `overview.types.ts`, and `UsageAlert.level` another one inline, instead of a zod enum in an `overview.validators.ts`; the web reads `AlertLevel` through `Alert` (`overview.interface.ts`, type-only) → an `alertLevelSchema` zod enum, `AlertLevel` its `z.infer`.
+- `UsageAlert.level` is a union written inline (`'error' | 'warning'`, `overview.interface.ts`), beside `alertLevelSchema` of `overview.validators.ts`, whose `z.infer` `AlertLevel` is → a schema derived from `alertLevelSchema` (`alertLevelSchema.exclude(['info'])`), its type `z.infer` of it.
 
 **Branching left in the service and the utils**
 - `AlertsService.harnessAlerts` keeps two `if`s (no harness, harness not ready) in the service; `AlertRulesUtils.credentialAlerts` branches on the expiry state, `connectorAlerts` is three `if`s, `workAlerts` a nested ternary, `UsageAlertsUtils.alertsOf` two `if`s on the percent → per group, a table of alert rules (`{ holds(facts), alert(facts) }`), the harness's facts gathered before its rules, each table unit-tested like `alertsOf`.
@@ -138,13 +116,8 @@ Read, not owned: [`harnesses.service.ts`](../apps/api/src/harnesses/harnesses.se
 
 ## Tests
 
-- `UsageAlertsUtils.alertsOf` in [`claude-usage.spec.ts`](../apps/api/test/harnesses/claude-usage.spec.ts), built with `new`: a window at 92 % warns with its reset time, one at 100 % errs with "it resets" and no time, one at 40 % says nothing.
-
-- The harness's alerts in [`harness-alerts.spec.ts`](../apps/api/test/overview/harness-alerts.spec.ts), `AlertsService` with `new` over stand-ins of its sources: a harness the readiness refuses for its API key, though its Runner reported it ready, is not ready with why; a limit near its end is an alert, an API key's usage view raises none; no harness asks to choose one.
+`UsageAlertsUtils.alertsOf` is tested in a spec of the harness, [`claude-usage.spec.ts`](../apps/api/test/harnesses/claude-usage.spec.ts), built with `new`: a window at 92 % warns with its reset time, one at 100 % errs with "it resets" and no time, one at 40 % says nothing (the rest of the file is [harness](harness.md)'s). `AlertsService` is tested with `new` over stand-ins of its sources. The banner is tested by the shell ([`AlertBanner.test.tsx`](../apps/web/src/app/shell/AlertBanner.test.tsx), [app-shell](app-shell.md)).
 
 Not tested: `AlertRulesUtils`, a pure util (each condition, the suppressions between them, the plurals); `AlertsService` beyond the harness's alerts (the group order, the level sort, the other links).
 
-The web:
-
-- [`alert-rules.test.ts`](../apps/web/src/features/overview/alert-rules.test.ts): `urgentAlertsOf` keeps the errors and the warnings in their order; `alertKeyOf` tells apart two alerts with one title.
-- The banner is tested by the shell ([`AlertBanner.test.tsx`](../apps/web/src/app/shell/AlertBanner.test.tsx), [app-shell](app-shell.md)).
+Every spec, what it proves and its describes: [generated/overview.md](generated/overview.md#tests).

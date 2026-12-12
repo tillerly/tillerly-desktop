@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { OneTimeCodeUtils } from '../../src/one-time-codes/utils/one-time-code.utils';
 import { TEST_TOKEN_KEY, testSecretTokens } from '../common/test-config';
 
+// `OneTimeCodeUtils` (D189): every code six digits, leading zeros kept; its HMAC with the key the
+// same each time, never the code, and another with another key.
 const codes = new OneTimeCodeUtils(testSecretTokens());
 
 describe('OneTimeCodeUtils', () => {

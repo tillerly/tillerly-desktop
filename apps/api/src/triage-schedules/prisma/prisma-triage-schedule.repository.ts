@@ -12,6 +12,12 @@ import { TriageScheduleRepository } from '../triage-schedule.repository';
 import type { DueTriage, TriageScheduleRecord } from '../triage-schedules.interface';
 import { dueScheduleWhere } from './prisma-triage-schedule.queries';
 
+// The Prisma TriageScheduleRepository: the organizations with a schedule due (on the schedules'
+// `(enabled, next_run_at)` index), the schedules due in one, a schedule's next run, a member's
+// schedules turned off, and their schedule of a project.
+//
+// `turnOffTriagesOf` writes through the transaction open in the call (a deactivation's); `find`
+// answers `null` when the member has no schedule of the project.
 @Injectable()
 export class PrismaTriageScheduleRepository extends TriageScheduleRepository {
   constructor(

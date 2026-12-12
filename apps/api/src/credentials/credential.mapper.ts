@@ -14,6 +14,9 @@ import type {
 } from './prisma/prisma-credential.types';
 import { CredentialExpiryUtils } from './utils/credential-expiry.utils';
 
+// The credentials' mapper: what a view reads of a credential, never its secret, and apart from it
+// what the code that uses one reads, the secret still encrypted; a row reshaped into each.
+//
 // Everything a view reads of a credential: the secret is not among it.
 export const credentialSelect = {
   id: true,

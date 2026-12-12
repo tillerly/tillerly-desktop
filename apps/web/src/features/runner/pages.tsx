@@ -3,6 +3,9 @@ import { worktreeRouteSchema } from '@/lib/pages/route-params';
 import { RUNNER_PATH, RUNNER_WORKTREE_ROUTE } from './paths';
 import { RunnerPage } from './RunnerPage';
 
+// The pages of Settings › Runner as the router declares them: the Runner's own, and the same page
+// with a worktree chosen in its URL.
+//
 // Settings › Runner: before the harness, which is checked through it. No worktree is chosen: they
 // come from the Runner, late or never.
 export const RUNNER_PAGE = pageOf(

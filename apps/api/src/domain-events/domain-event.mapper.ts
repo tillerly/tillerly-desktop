@@ -11,6 +11,9 @@ import type { RunWaitRecord, TicketMergeRecord } from './domain-events.types';
 import { domainEventSchema } from './domain-events.validators';
 import type { DomainEventData, DomainEventRow } from './prisma/prisma-domain-event.types';
 
+// The outbox's rows mapped: the select of `domain_events`, a row to a pending event — its payload,
+// the event whole, read back by the catalog's schema, `null` once it no longer reads —, an event to
+// its row (`toData`), and the rows of the outcomes' reads (`toTicketMerge`, `toRunWait`).
 export const domainEventSelect = {
   id: true,
   tenantId: true,

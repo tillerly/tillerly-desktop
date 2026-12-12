@@ -3,6 +3,10 @@ import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { AppWordsUtils } from '../../src/runner-app/utils/app-words.utils';
 import { ConfirmationUtils } from '../../src/runner-app/utils/confirmation.utils';
 
+// What the Runner app asks before an action, in the approved words: Stop naming the sessions
+// running and the queued ones that wait, Restart to update saying it stops them, and Pair again…
+// asked even with no session, since it forgets the pairing.
+//
 // What is asked before an action.
 const confirmations = new ConfirmationUtils(
   new AppWordsUtils(new OptionalUtils()),

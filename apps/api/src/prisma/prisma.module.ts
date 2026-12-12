@@ -6,6 +6,8 @@ import { PrismaErrorsUtils } from './utils/prisma-errors.utils';
 import { TransactionPauseUtils } from './utils/transaction-pause.utils';
 import { PeriodSqlUtils } from './utils/period-sql.utils';
 
+// The global module of the database: `PrismaService`, `PrismaErrorsUtils`, `PeriodSqlUtils` and
+// `PrismaTransactions`, also provided as `Transactions`, the token of a unit of work.
 @Global()
 @Module({
   providers: [

@@ -9,6 +9,21 @@ import {
 } from './support/session-stops';
 import { WORK } from './support/work';
 
+// A resolver's session that stopped, end to end (D159), seeded in the stack's database (the stack
+// runs no Runner): answered on Work — the answers kept in order and one follow-up queued —; refused
+// `TICKET_NOT_WAITING` once its ticket was resumed meanwhile, nothing kept nor queued; and a session
+// that failed because an MCP server it was given did not load (D182), whose Fix it leads to
+// Settings › Connectors.
+//
+// The stopped session with two questions on an enabled project (`seedStoppedSession`), Work opened
+// at its item — its row in Needs you, "Resolver 1 stopped: 2 questions", the first recommendation
+// picked, no Mark as done —, another answer picked to the second, Answer and resume: the toast, the
+// row gone, both answers kept in order (`answersOf`) and one follow-up queued on its ticket
+// (`followUpsOf`). A ticket resumed meanwhile: the API's message under the button naming the
+// ticket, the pick kept, the row still in Needs you. The failed session (`seedFailedSession`: its
+// human action with `failure_kind` `servers_missing` and the Runner's words): "Resolver 1 could not
+// go on", the words, Fix it on Settings › Connectors leading there.
+//
 // The tickets and the human actions of these tests are on this repository's project, a ticket each.
 const REPOSITORY = 'acme/service-59';
 const TICKET = 'ACME-459';

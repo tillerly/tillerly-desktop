@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { builderTicket, steps } from '@/mocks/fixtures/builder';
 import { askOf } from './ticket-ask';
 
+// Proves the ask of a Builder ticket: QA waiting named with what it waits for, a red build with its
+// error, and nothing while a session works or once the flow ended.
 describe('askOf', () => {
   test('Given QA waiting for the member, when the page asks, then it names QA and what it waits for', () => {
     const qa = builderTicket({

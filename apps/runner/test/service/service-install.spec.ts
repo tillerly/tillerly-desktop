@@ -10,6 +10,10 @@ import { ServiceProgramUtils } from '../../src/service/utils/service-program.uti
 import { hostOf } from './service-host';
 import { RUNNER_SERVICES } from '../../src/service/service.constants';
 
+// service install: what it is refused on — a Runner not paired, an --env name the terminal does not
+// set, a value its file cannot hold — and the service it writes otherwise, the same Node and Runner
+// with --service, recording a few variables and those --env names, never the whole terminal.
+
 // The terminal of hostOf, one variable more.
 const withVariable = (name: string, value: string): Record<string, string | undefined> =>
   Object.fromEntries(Object.entries(hostOf().environment).concat([[name, value]]));

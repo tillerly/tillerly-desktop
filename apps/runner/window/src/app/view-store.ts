@@ -13,6 +13,7 @@ const receive = (view: AppView): void => {
 window.runnerApp.onView(receive);
 void window.runnerApp.view().then(receive);
 
+// The window's store of the view the main process pushed last, which React subscribes to.
 export const viewStore = {
   subscribe: (listener: () => void): (() => void) => {
     listeners.add(listener);

@@ -39,6 +39,8 @@ import {
 import type { CurrentMember } from '../members/members.interface';
 import type { Page } from '../common/common.types';
 
+// Every `/api/plans` route, each body through `ZodValidationPipe` with its schema (the drafts'
+// bodies from `drafts/drafts.validators.ts`), each delegated to the service of its family.
 @TenantController('plans')
 export class PlansController {
   constructor(

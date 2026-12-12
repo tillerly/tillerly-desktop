@@ -1,7 +1,7 @@
 import type { CreatePlanBody, PlanDetailView } from '@tillerly/contracts/plans/plans.types';
 
 // The epic of a plan (CONTEXT.md, Epic), as the new plan's form and the Plan tab hold it and send it.
-
+//
 // A plan's epic: none, a new one created when it is published, or one of the open epics of its
 // repositories' tracker.
 export type EpicMode = 'none' | 'new' | 'existing';

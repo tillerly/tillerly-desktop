@@ -5,6 +5,10 @@ import { describe, expect, test } from 'vitest';
 import { changeCountOf, type CompareLayout } from './text-compare';
 import { TextCompare } from './TextCompare';
 
+// Two texts compared by TextCompare, read-only and never written: the count of the changes, none
+// for the same text whatever its line breaks; in each layout the second text shown as given, its
+// chunks drawn, and the view handed back ended on unmount.
+
 const WORDS = { first: 'Version 2', second: 'Draft', unchangedLines: '$ unchanged lines' };
 
 const FIRST = 'Intro.\n\n## Testing\n\nRun the tests.\n';

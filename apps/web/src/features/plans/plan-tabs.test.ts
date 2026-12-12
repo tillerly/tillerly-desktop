@@ -3,6 +3,9 @@ import { planAdr, planDetail, planMessage, planTerm, planTicket } from '@/mocks/
 import { planTabOf, TAB_COUNT, turnsOf, withTab } from './plan-tabs';
 import { planMetaOf } from './plan-header';
 
+// The tabs of a plan's detail pane: the tab of the URL, Tickets for none or another word, the rest
+// of the URL kept; their counts; the planner's turns; and what the header says beside the title.
+
 describe('the tabs of a plan’s detail', () => {
   test('Given the URL naming a tab, none, or another word, when the tab is chosen, then that tab, else Tickets', () => {
     expect([planTabOf('docs'), planTabOf(null), planTabOf('plan')]).toEqual([

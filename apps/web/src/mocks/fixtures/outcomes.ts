@@ -7,6 +7,9 @@ import type {
 
 // Outcomes as the API answers them (D149), typed by the contract. Imported by the tests only.
 
+// Outcomes as the API answers them (D149), typed by the contract: the figures of a period or a
+// bucket, and a whole view of the periods given.
+//
 // The figures of a period or a bucket: what is given, nothing else.
 export const figuresOf = ({
   spentUsd = 0,

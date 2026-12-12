@@ -2,6 +2,9 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { humanAction } from '@/mocks/fixtures/delivery';
 import { humanActionFactsOf } from './human-action-facts';
 
+// The facts of a human action on Work's detail: on a ticket with its pull request, each linked
+// where it lives; naming neither, only its project and when it was added.
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-10-01T08:28:00.000Z'));

@@ -3,6 +3,9 @@ import { http } from '@/lib/http/client';
 import type { DeactivationView } from '@tillerly/contracts/deactivation/deactivation.types';
 import type { MemberActivityView } from '@tillerly/contracts/member-activity/member-activity.types';
 
+// One function per endpoint of Settings › Teams, typed by the API's contract: the teams, a new one,
+// its name, a member put in one with a role or taken out, a member's deactivation (D74), and what
+// every member is doing (D147).
 export const listTeams = () => http.get<TeamView[]>('/teams');
 
 export const createTeam = (body: TeamBody) => http.post<TeamView>('/teams', body);

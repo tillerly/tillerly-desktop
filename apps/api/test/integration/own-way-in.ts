@@ -6,6 +6,10 @@ import type { IsolationApp } from '../isolation/isolation-app';
 // A person's own way in over HTTP (D174), on the service started whole: what the registrations,
 // the resets and an organization registered answer, read as the browser would.
 
+// What the specs of a person's own way in share over HTTP (D174): a new email of nobody, a call
+// posted or read with the sign-in's cookie, its body parsed with its schema, who it signed in, and
+// a person registered.
+//
 // A password of these tests, no secret.
 export const PASSWORD = 'a password of the registrations';
 

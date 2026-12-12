@@ -3,6 +3,9 @@ import type { RunnerPresence } from './pairing';
 import type { WorktreeSummary } from './worktree-detail';
 import type { ParseKeys } from 'i18next';
 
+// The words and glyphs of Settings › Runner, by state: a Runner's presence — its word and its glyph
+// (D139) — and a worktree's state in one word.
+//
 // How a Runner's presence reads, first on its status line.
 export const PRESENCE_LABEL: Record<RunnerPresence, ParseKeys<'runner'>> = {
   online: 'presence.online',

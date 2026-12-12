@@ -16,7 +16,7 @@ import { PROMPT_ACTORS } from '../../library';
 
 // New block and Edit (07-PROMPTS.md, The Block Library): a name, a description, the actors it is for
 // and its text, checked by the blocks' contract before anything is sent.
-
+//
 // What the dialog is open on: a new block, or one of the member's.
 export type BlockEditing = { kind: 'new' } | { kind: 'edit'; block: PromptBlockView };
 

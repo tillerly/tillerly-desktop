@@ -21,6 +21,19 @@ import type {
 import { WorktreesStateUtils } from '../../src/worktrees/utils/worktrees-state.utils';
 import { WorktreeUseUtils } from '../../src/worktrees/utils/worktree-use.utils';
 
+// WorktreesService over the real presence and answers (D84, D175): a worktree's project by its
+// clone's remote in another form or by its folder, and what keeps it, each refusal with its code;
+// Delete and Refresh awaited on their rows through listings that are not their answer; one
+// machine's worktrees in every tenant of its person.
+//
+// What keeps a worktree: its slot (the folder's before the ticket's), its ticket, another project,
+// a planner's slot number, an old layout's ticket's slot, the second of two projects of one
+// repository, any session for a worktree of no project. The Builder ticket of a worktree's folder
+// by its id, none for a folder of no Builder ticket. Delete refused (not listed, offline) asking
+// nothing; two deletions awaited through a listing that is not their answer, then one failed on its
+// row and the other gone; a late answer to an older deletion; Refresh, a failed listing keeping the
+// last one and its time; a first listing failed; another Runner's report starting over.
+
 const BEA: OwnerRef = { tenantId: 'organization-1', memberId: 'member-bea' };
 // Bea in her own tenant (D174): the same person, the same machine, its worktrees the same.
 const BEA_ALONE: OwnerRef = { tenantId: 'personal-bea', memberId: 'member-bea-alone' };

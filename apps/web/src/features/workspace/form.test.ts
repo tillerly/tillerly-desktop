@@ -18,6 +18,12 @@ import {
   projectView,
 } from '@/mocks/fixtures/workspace';
 
+// The bodies of the Projects page and the project's form, without a DOM: the folder trimmed,
+// emptied as `null`; enabled alone; the whole configuration, a role left empty as none and the
+// triage off without logs; a base branch, a page not https refused by the contract by name, a
+// missing project key sent as none; the filter in words; the form's values and the member's edits
+// over the project — a field edited wins, the others follow what is read, the default branch
+// followed again an edit of `null`, an edit typed back no change.
 describe('the workspace bodies', () => {
   test('Given a folder with spaces around it, when it is saved, then the trimmed path is sent', () => {
     expect(folderBody(' /Users/you/projects ')).toEqual({ reposRoot: '/Users/you/projects' });

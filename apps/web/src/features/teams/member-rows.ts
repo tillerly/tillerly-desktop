@@ -2,6 +2,9 @@ import type { MemberActivityView } from '@tillerly/contracts/member-activity/mem
 import type { MemberView } from '@tillerly/contracts/members/members.types';
 import type { TeamView } from '@tillerly/contracts/teams/teams.types';
 
+// What a member's row of Settings › Teams says beside their name: their role, where their Runner
+// is, and what they are doing once the activity is read (D147).
+//
 // The role a member's row says: the organization's admin first, then the admin of a team — the
 // team shown, or any when every member is —, else a member.
 export type MemberRoleWord = 'organizationAdmin' | 'teamAdmin' | 'member';

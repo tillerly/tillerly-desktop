@@ -25,6 +25,9 @@ import {
 import { TicketWaitingUtils } from '../utils/ticket-waiting.utils';
 import { TO_REVIEW, TO_SYNC, WAITING_FOR_ANSWERS } from './prisma-ticket.queries';
 
+// The loops' share of the tickets' table: the organizations with work and the tickets each loop
+// follows, the sync's writes on the ticket as it read it, the review cursor, and the open tickets
+// with a branch on a repository of a code host (D136).
 @Injectable()
 export class PrismaFollowedTicketRepository extends FollowedTicketRepository {
   constructor(

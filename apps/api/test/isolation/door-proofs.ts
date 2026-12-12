@@ -34,6 +34,10 @@ const DOOR_PROOF_TIMEOUT_MS = 30_000;
 // gives each of its doors a case, and the shape does the rest. A case is typed by its door — the body
 // it sends is the door's (door-bodies.ts) — and by the names of the ids it is called with.
 
+// The door proofs of the tenant isolation audit (D121), one shape for every door of doors.ts: a
+// family's spec gives each door a case — another's id, the member's own values, a stream, a loop, a
+// route of the platform, a secret — and the shape calls it as each party and compares the rows.
+//
 // What a family's cases are tried in: the service started once for the file, with its three people.
 export interface World {
   app: IsolationApp;
@@ -60,7 +64,7 @@ export const ofEachParty = async <T>(
 const PARTIES: readonly Party[] = ['developer', 'teammate', 'stranger'];
 
 // Who calls a door: a person, from the dashboard; or another caller of the service the case names —
-// a member's Runner, an agent's session through it (15b).
+// a member's Runner, an agent's session through it.
 export type CallerOf = Party | ((world: World) => Promise<Caller>);
 
 // The path, body and headers of one call of a door: its body the door's, and a header beyond the
@@ -153,7 +157,7 @@ export interface StreamValues {
   others: string[];
 }
 
-// A stream (a member's Runner's, 15b): the other parties and the listener act — each of their doors
+// A stream (a member's Runner's): the other parties and the listener act — each of their doors
 // pushing on its member's stream —, and the listener's stream carries what its own acts pushed, and
 // nothing the others' did.
 export interface StreamDoorCase<Name extends DoorName> {

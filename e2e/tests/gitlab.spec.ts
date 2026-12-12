@@ -10,6 +10,11 @@ import { chooseConnector, connectorRowOf } from './support/connectors';
 import { signIn, StackApi, WORKING_TOKEN } from './support/stack-api';
 import type { BranchPageRow, ImportablePageRow } from './support/support.interface';
 
+// GitLab as a code host on the fake GitLab (D162, D166): a fine-grained token connected, its secret
+// never shown, its help saying where it is made; a legacy token its MCP server refuses said refused
+// in GitLab's words; and an import from GitLab beside Bitbucket's and GitHub's, its branches in the
+// order of their commits.
+
 // GitLab's card on the fake GitLab, with no credential: what the member opens to connect a token.
 const openEmptyGitLabCard = async (page: Page) => {
   await signIn(page);

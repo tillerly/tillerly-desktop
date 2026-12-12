@@ -7,7 +7,7 @@ import type { z } from 'zod';
 // it is put, its entry in the header, and what renders there. The feature's barrel exports the
 // descriptors of its pages, and app/pages.ts lists them once: the router and the header both read that
 // list, so a page cannot be routed and not offered, or the reverse.
-
+//
 // Outside the frame (the sign-in page, before anyone is known), or a page of the panel's frame, a
 // super admin's (D116).
 export type PagePlace = 'outside' | 'panel';

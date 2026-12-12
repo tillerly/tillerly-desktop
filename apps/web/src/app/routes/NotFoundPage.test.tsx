@@ -4,6 +4,8 @@ import { renderPage, outsideEveryTenant } from '@/test/render';
 import { NotFoundPage } from './NotFoundPage';
 import { membersHomeOf } from './way-home';
 
+// Page not found: an address no page answers says so, with the address asked under it and the way
+// home it is given.
 outsideEveryTenant();
 
 describe('NotFoundPage', () => {

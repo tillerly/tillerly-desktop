@@ -35,6 +35,10 @@ import type {
 import type { CommandSecretRow, PolicyRuleRow } from './prisma/prisma-policy.types';
 import type { ConnectorView } from '../connectors/connectors.types';
 
+// The Policy's mapper (D153): the selects of `policy_rules` and `command_secrets`, a rule as one
+// row and back, the bodies of the page's writes as rows, the views of `/api/policies` — the
+// Policy, a connector's tools, the refusals —, and what one agent's sessions get of the member's
+// Policy (`toSessionGrants`).
 export const policyRuleSelect = {
   id: true,
   kind: true,

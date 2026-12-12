@@ -27,6 +27,16 @@ import { BitbucketRefusalUtils } from '../../src/providers/atlassian/code-host/u
 import type { VendorConnections } from '../../src/connectors/vendors/vendor-connections.port';
 import { VendorHttpUtils } from '../../src/connectors/vendors/vendor-http.utils';
 import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils';
+// `ReviewListenerService.listen` over stand-ins of its edges, its code host read one repository at
+// a time as Bitbucket reads them (`readingOneByOne`): a repository answering 404 and a pull request
+// whose comments answer 403 are each logged, and the other's comments still read. Over Bitbucket's
+// own adapter, its answers stubbed: the comments start after a bare id the resolver evaluated,
+// newer than the cursor a session started for, and the newest cursor is kept; a bare id kept from
+// before the cursors reviews none twice and stays; a newer comment is reviewed, its cursor
+// replacing it.
+//
+// Seen failing, as the sync's spec, with a repository's failure not thrown out of the read of
+// several. Bitbucket's cursors themselves are bitbucket-cursor.spec.ts's.
 
 const ticket = (facts: Partial<FollowedTicket>): FollowedTicket => ({
   id: 't1',

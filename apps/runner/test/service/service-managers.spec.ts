@@ -17,6 +17,10 @@ import { SystemdUnitUtils } from '../../src/service/utils/systemd-unit.utils';
 import { hostOf } from './service-host';
 import { noPause as aPauseThatDoesNotWait } from '../common/pause-fixtures';
 
+// launchd's and systemd's service managers (D78), against a launchctl and a systemctl that answer
+// as the test scripts: install, uninstall, state, start, stop and restart, the variables they are
+// given, the Runner's former name retired (D124), and the application's API's service its own.
+
 // The terminal of hostOf, one variable more.
 const withVariable = (name: string, value: string): Record<string, string | undefined> =>
   Object.fromEntries(Object.entries(hostOf().environment).concat([[name, value]]));

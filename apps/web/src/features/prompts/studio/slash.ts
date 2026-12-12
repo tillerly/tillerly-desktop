@@ -52,6 +52,9 @@ interface SlashFormatText {
 
 const FENCE = '```';
 
+// The slash menu of the Studio's document (D170): the Markdown formats `/` offers at the start of a
+// line, then the blocks of the prompt's actor — two completion sources, the formats never waiting
+// for the blocks to be read.
 export const SLASH_FORMATS = ['heading', 'bulleted', 'numbered', 'quote', 'code'] as const;
 type SlashFormat = (typeof SLASH_FORMATS)[number];
 

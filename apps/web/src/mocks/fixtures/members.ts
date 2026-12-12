@@ -9,6 +9,10 @@ import type { OwnerView } from '@tillerly/contracts/tenancy/tenancy.types';
 
 // The members of the tests, typed by the contract. Imported by the tests only.
 
+// The members of the dashboard's tests, typed by the contract: Ada and Bea as owners, who is asking
+// — a member of Acme, a person on their own machine (D185), a super admin —, the organization's
+// members and a deactivated one.
+//
 // Ada, as the owner of a piece of work: the member meView() is. Bea, a colleague.
 export const ADA: OwnerView = { id: 'member-ada', name: 'Ada' };
 export const BEA: OwnerView = { id: 'member-bea', name: 'Bea' };

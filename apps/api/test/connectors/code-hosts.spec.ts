@@ -5,6 +5,10 @@ import { OWNER_AND_NAME_PATH } from '../../src/connectors/code-hosts/code-hosts.
 import { CodeHostsService } from '../../src/connectors/code-hosts/code-hosts.service';
 import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils';
 
+// The code hosts (CodeHostsService) over two of them: each found by its connector's key, the one an
+// import reads, the hosts a confined session never reaches (D87), a git remote located on its own
+// code host whatever the plug-ins' order, and the pages and the clone URL each builds (D83).
+
 // A code host that declares the remotes of one host, a repository by its owner and its name, and the
 // files its own CI is configured in: none for a code host with no CI.
 const hostOf = (owner: string, ciConfigFiles: readonly string[] = []): CodeHost =>

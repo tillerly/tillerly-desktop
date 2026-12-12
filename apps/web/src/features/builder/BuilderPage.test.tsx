@@ -20,6 +20,10 @@ import { planPath } from '@/features/plans';
 import { planAssignees } from '@/mocks/fixtures/plans';
 import { BUILDER_PATH, BUILDER_START_PATH, BUILDER_TICKET_ROUTE, builderTicketPath } from './paths';
 
+// The Builder's pages: the Builder tickets in the sidebar by group, /builder replaced by the first
+// ticket that needs the member or the way to start one, and a Builder ticket's page — its header,
+// its rail, its ask card with QA done, its stream, a Step chosen and the flow's dialog.
+
 // Its pull request open, so the Step it is at is Pull request, and QA waits for the member.
 const QA_WAITING = builderTicket({
   currentStep: 'pull_request',

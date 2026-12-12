@@ -9,14 +9,16 @@ import {
   type OutlineSection,
 } from '@tillerly/ui/organisms/section-outline';
 
-// A section moved from the document itself (D170): with the cursor on a heading, ⌥↑ and ⌥↓ move its
-// section — its sub-sections with it — before the sibling above or after the one below, as the
-// outline's rows do, in one transaction and one undo step. A heading with no sibling that way stays
-// where it is: the key is still its section's, never the editor's move of that one line, which would
-// leave the heading's text behind. On any other line the keys stay the editor's own (a line moved).
-
 type SectionMove = (text: string, outline: Outline, section: OutlineSection) => OutlineEdit | null;
 
+// A section moved from the document itself (D170): with the cursor on a heading, ⌥↑ and ⌥↓ move its
+// section — its sub-sections with it — before the sibling above or after the one below, as the
+// outline's rows do, in one transaction and one undo step.
+//
+// A heading with no sibling that way stays where it is: the key is still its section's, never the
+// editor's move of that one line, which would leave the heading's text behind. On any other line
+// the keys stay the editor's own (a line moved).
+//
 // The section whose heading starts at a line's start.
 export const sectionStartingAt = (outline: Outline, lineStart: number): OutlineSection | null =>
   outline.sections.find((section) => section.from === lineStart) ?? null;

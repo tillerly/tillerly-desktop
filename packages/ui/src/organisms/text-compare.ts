@@ -11,7 +11,7 @@ import { CODE_EDITOR_THEME } from './code-editor-theme';
 
 // Two texts compared by @codemirror/merge (design/dashboard/07-PROMPTS.md, Compare):
 // side by side, or in one column, both read-only — neither view ever writes a text it is given.
-
+//
 // Side by side: the first text on the left, the second on the right. Unified: the second text, the
 // first's lines that differ shown removed inside it.
 export const COMPARE_LAYOUTS = ['sideBySide', 'unified'] as const;

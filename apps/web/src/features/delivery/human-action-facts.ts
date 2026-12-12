@@ -5,7 +5,6 @@ import type { HumanActionView } from '@tillerly/contracts/work/human-actions/hum
 
 // The facts of a human action on Work's detail pane: its project, its ticket and its pull
 // request when it names them, each linked where it lives, and when it was added.
-
 export interface HumanActionFact {
   label: ParseKeys<'delivery'>;
   value: string;

@@ -28,4 +28,6 @@ const router = createBrowserRouter(routesIn('outside').concat(panelFrame), {
   basename: PANEL_BASENAME,
 });
 
+// The control panel's router: every page under /admin, the sign-in outside the frame, the others
+// in it once who is asking is a super admin.
 export const Router = () => <RouterProvider router={router} />;

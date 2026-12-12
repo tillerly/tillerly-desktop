@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+import ts from 'typescript';
+
 // What the public repository's text may not say (D187), as text in and findings out: the check of
 // verify (check-public-text.mjs) lists them. The documentation is public with the code, and speaks
 // only of Tillerly: never an ID of the private plans, the author by role, a file of the plans, a
@@ -7,9 +10,7 @@
 // What is read of a file depends on its kind: a document whole; of code, its comments and the titles
 // of its tests; of anything else, only its words, for the private ones. A file's words and its
 // addresses are read whole, whatever its kind.
-import { createHash } from 'node:crypto';
-import ts from 'typescript';
-
+//
 // The rules, in the order the report gives them.
 export const PLAN_ID = 'plan-id';
 export const THE_DEVELOPER = 'the-developer';

@@ -20,6 +20,10 @@ import { ConnectorsPage } from './ConnectorsPage';
 import { CONNECTOR_ROUTE, CONNECTORS_PATH } from './paths';
 import type { ConnectorView } from '@tillerly/contracts/connectors/connectors.types';
 
+// Proves the Connectors page against MSW typed by the contract, at its two routes: where it goes
+// with none chosen, the groups and each row's state, a harness other than Claude Code, no
+// connector, the API failing, a credential refused, every write of the detail and its refusals in
+// the detail, the edits asked before they are left, and Add a connector with its refusals.
 type User = ReturnType<typeof userEvent.setup>;
 
 const REFUSED_MESSAGE = 'Bitbucket refused the credential (401): check it, or create a new one';

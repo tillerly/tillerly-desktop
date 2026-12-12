@@ -11,6 +11,10 @@ import {
 import type { PlanActiveRun } from '@tillerly/contracts/runs/runs.types';
 import type { PlanSummaryView } from '@tillerly/contracts/plans/plans.types';
 
+// The plans of the sidebar: each plan's place, glyph and line — a planner at work or the publisher
+// first, then the questions, then the status —; the groups in their order, an empty one not
+// offered; the plan /plans opens (D146); the first plan's form, with no Cancel.
+
 const turnOf = (actorType: PlanActiveRun['actorType'], blockedReason: string | null) => ({
   id: `run-${actorType}`,
   actorType,

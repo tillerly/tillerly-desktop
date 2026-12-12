@@ -12,6 +12,8 @@ interface ServerDraft {
   updatedAt: string;
 }
 
+// The Studio's autosave of a draft, as the editor drives it: its save state, a change typed, a
+// save now, and the draft loaded again after a conflict.
 export interface DraftAutosave {
   state: SaveStateKind;
   // When the draft was last saved (ISO), for the state's tooltip.

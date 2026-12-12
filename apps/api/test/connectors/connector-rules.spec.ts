@@ -3,6 +3,9 @@ import type { ConnectorRecord } from '../../src/connectors/connectors.interface'
 import { ConnectorRulesUtils } from '../../src/connectors/utils/connector-rules.utils';
 import { OWNER } from '../tenancy/owner-fixtures';
 
+// Proves the delete refusals of `ConnectorRulesUtils`: a connector no project uses is deleted,
+// one projects use is refused `CONNECTOR_IN_USE` naming them, and a built-in one is refused for
+// being built in first.
 const rules = new ConnectorRulesUtils();
 
 const grafana: ConnectorRecord = {

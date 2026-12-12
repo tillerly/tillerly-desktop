@@ -2,6 +2,9 @@ import { expect, test } from './support/answers';
 import { signIn, StackApi } from './support/stack-api';
 import type { PlanRow } from './support/support.interface';
 
+// Publish of a plan whose repositories have no Documentation, in the browser: the question names
+// the ADR left out, and once the member agrees the plan is published without it.
+
 // A repository of the fake Bitbucket with no Documentation: no page for the plan's ADR.
 const REPOSITORY = 'acme/service-60';
 

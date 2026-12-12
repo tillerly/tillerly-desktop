@@ -7,6 +7,10 @@ import type {
   ScanView,
 } from '@tillerly/contracts/projects/projects.types';
 
+// What the Projects page says of a listing of the folder by the member's Runner: its sentence
+// (`scanSummary`), the clones not listed (`skippedCountOf`), the note on a Runner that cannot list
+// it or did not answer (`scanNoteOf`), what of the last listing is said while a new one is awaited
+// (`shownFindingOf`), and whether a listing landed (`listingLanded`).
 export interface ScanSummary {
   key: GroupKey<'workspace', 'scan'>;
   values: { count: number; root: string; added: number; missing: number };

@@ -5,6 +5,13 @@ import { createPlanBodySchema, planEpicsQuerySchema } from '../../src/plans/plan
 import { PlanEpicsUtils } from '../../src/plans/utils/plan-epics.utils';
 import type { TrackerEpic } from '../../src/connectors/trackers/trackers.types';
 
+// The open epics a plan is chosen from: one search per site, each project once and no label, none
+// for a repository without Tickets or a site; the epics in the order of the sites, each key once, a
+// site that cannot be read named; a new plan without an epic has none, an existing and a new one at
+// once refused; the query's ids split and trimmed, none refused.
+//
+// Seen failing with each project named twice and with the epics not deduplicated.
+
 const epics = new PlanEpicsUtils(new ErrorUtils());
 
 const SITE = 'https://acme.atlassian.net';

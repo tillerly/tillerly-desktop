@@ -11,6 +11,8 @@ import {
   type SidePanel,
 } from './side-panel';
 
+// The Studio's side panel as its frame reads it: the panel open, the last one, the resizable
+// panel's handle, and its button's and its drag's ways to open and shut it.
 export interface SidePanelState {
   // The panel open, beside the document or over it; none when it is closed.
   open: SidePanel | null;

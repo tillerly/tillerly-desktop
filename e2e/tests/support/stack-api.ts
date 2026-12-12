@@ -20,6 +20,10 @@ import { doorOf, misreadOf } from './answers';
 import type { ConnectorRow, MeRow, ProjectRow, Refusal, WorkTenantRow } from './support.interface';
 import type { CodeHostKey } from './support.types';
 
+// The stack's API as the specs reach it: the member signed in through the page, a link the API
+// wrote read as a path of the dashboard, StackApi for what a test sets up rather than tests — under
+// the member's organization —, and the fake vendors.
+//
 // The token the fake Bitbucket accepts: no secret, as nothing of the stack is.
 export const WORKING_TOKEN = 'an-e2e-token';
 

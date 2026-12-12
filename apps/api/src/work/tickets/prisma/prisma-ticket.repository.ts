@@ -45,6 +45,10 @@ import { TicketEventsUtils } from '../utils/ticket-events.utils';
 import { TicketWaitingUtils } from '../utils/ticket-waiting.utils';
 import type { OwnerRef, TenantRef } from '../../../tenancy/tenancy.interface';
 
+// The resolvers' tickets on PostgreSQL (`tickets`, `runs_tickets`): the conditional re-claim, the
+// insert that answers `null` on the unique `(tenant_id, key)`, the owner's write with the owner in
+// its `where`, the cancel, a plan's open tickets moved to another member; every write of a status
+// announced `TicketStatusChanged` in its transaction, its `waitingSince` written beside it.
 @Injectable()
 export class PrismaTicketRepository extends TicketRepository {
   constructor(

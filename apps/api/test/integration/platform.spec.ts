@@ -39,6 +39,12 @@ import {
   entitlementsOver,
 } from './database';
 
+// The platform's API (D114, D116) on a migrated PostgreSQL database: the organizations a super
+// admin creates, each with its settings (D119), names not unique, an unknown one
+// `ORGANIZATION_NOT_FOUND`; the first admin the platform invites, two invitations of one email at
+// once; the platform's invitations beside an admin's in one organization; the trail, never carrying
+// a link; the super admins the platform makes and their password links; and a super admin's
+// password link for a person of an organization.
 let db: TestDatabase;
 let platform: PlatformService;
 let invitations: InvitationsService;

@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { CaselessGlobUtils } from '../../src/sessions/utils/caseless-glob.utils';
 
+// CaselessGlobUtils.of: a name made blind to case, each letter outside a class both its cases, a
+// class kept.
+
 const caseless = new CaselessGlobUtils();
 
 describe('CaselessGlobUtils.of: a name blind to case', () => {

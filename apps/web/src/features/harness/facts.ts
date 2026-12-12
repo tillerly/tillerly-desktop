@@ -9,6 +9,9 @@ type FactValues = Record<'version' | 'path' | 'when' | 'machine', string>;
 
 const NO_VALUES: FactValues = { version: '', path: '', when: '', machine: '' };
 
+// The facts line of the last check, from the harness's configuration: the CLI's version, its path
+// (or that it was not found), when it was checked and on which machine — a fact not known left out.
+//
 // A fact of the last check, as the facts line shows it: a whole phrase of the bundle, and whether it
 // is a path, in code type.
 export interface HarnessFact {

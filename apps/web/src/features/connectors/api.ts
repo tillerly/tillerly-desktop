@@ -9,6 +9,9 @@ import type {
 } from '@tillerly/contracts/credentials/credentials.types';
 import { http } from '@/lib/http/client';
 
+// The Connectors page's calls of the API, one function per endpoint, typed by the contract: the
+// connectors listed, added, changed, deleted and tested, and a connector's credential stored, its
+// expiry changed and removed.
 export const listConnectors = () => http.get<ConnectorView[]>('/connectors');
 
 export const createConnector = (body: CreateConnectorBody) =>

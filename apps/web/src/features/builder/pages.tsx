@@ -11,6 +11,9 @@ import {
   BUILDER_TICKET_ROUTE,
 } from './paths';
 
+// The pages of the Builder: /builder, which opens on the first ticket that needs the member, Start
+// Workflow with or without a ticket chosen (D138), and a Builder ticket's page.
+//
 // The Builder, in the sidebar: it opens on the first ticket that needs the member.
 export const BUILDER_PAGE = pageOf(
   {

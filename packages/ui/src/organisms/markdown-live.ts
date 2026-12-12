@@ -15,7 +15,7 @@ import type { SyntaxNodeRef } from '@lezer/common';
 // its text — and the marks of Markdown shown only on the lines being edited. Decorations only:
 // nothing here writes the text, which stays the source byte for byte (D168). The look is the editor's
 // theme's, under `LIVE_CLASS` (code-editor-theme.ts).
-
+//
 // On the editor while the document is drawn: what the theme's live rules hang on.
 export const LIVE_CLASS = 'cm-live';
 

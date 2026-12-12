@@ -7,6 +7,11 @@ import { WorktreeFoldersUtils } from '../../src/projects/utils/worktree-folders.
 import { PathContainmentUtils } from '../../src/common/utils/path-containment.utils';
 import { FolderNotUnderRoot } from '../../src/common/common.errors';
 
+// Where a session works, with no git: `CheckoutLayoutUtils` lays a resolver's worktrees out beside
+// its clone, named after the clone's folder even for a project named otherwise (D86), and a plan in
+// its folder under the plans, one climbing out of them refused before any folder is made (D176);
+// `WorktreeFoldersUtils` names the folders beside a clone, a slot's folder and its number, and a
+// ticket's git data and the folder it is made in.
 const folders = new WorktreeFoldersUtils();
 const layout = new CheckoutLayoutUtils(
   { plansDir: '/home/dev/.tillerly/plans' } as RunnerConfig,

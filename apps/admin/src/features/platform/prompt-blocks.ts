@@ -24,7 +24,7 @@ import type { FieldIssue } from '@tillerly/ui/molecules/field-issues';
 // The built-in blocks of the Prompt Studio's library, as the control panel manages them
 // (07-PROMPTS.md §3): their order and its moves, the line of their actors, what New block and
 // Edit send.
-
+//
 // The actors a block is for, in the API's order: "Every actor" when it is for the four, else their
 // names, "Triage, Planner".
 export const actorsLineOf = (actors: readonly ActorType[]): string =>

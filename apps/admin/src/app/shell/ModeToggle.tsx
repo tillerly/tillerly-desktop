@@ -10,6 +10,8 @@ import {
 } from '@tillerly/ui/atoms/dropdown-menu';
 import { THEMES } from './themes';
 
+// The theme of the header: a menu of the themes next-themes offers, the sun or the moon on its
+// button.
 export const ModeToggle = () => {
   const { setTheme } = useTheme();
   const { t } = useTranslation('shell');

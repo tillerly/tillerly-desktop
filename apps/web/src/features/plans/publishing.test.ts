@@ -17,6 +17,11 @@ import {
   unpublishedCountOf,
 } from './publishing';
 
+// What Publish and Implement offer: what is left to publish and what is changed; `canPublish`; the
+// drafts with no page the documentation leaves out (D135); the button's word; the foot of the
+// detail pane — Publish, then Implement, disabled while a question is open (D146), the drafts the
+// publisher could not write —; the question, each count with its singular; Implement disabled until
+// a ticket is published, then starting the ready tickets once requested.
 const published = planTicket({ id: 'ticket-published', ticketKey: 'PAYX-1501' });
 const changed = planTicket({
   id: 'ticket-changed',

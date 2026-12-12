@@ -11,6 +11,9 @@ import type {
 } from '../error-signatures.interface';
 import { claimKeyOf, takeOverWhere } from './prisma-error-signature.queries';
 
+// The Prisma ErrorSignatureRepository (D107): a claim inserted, taken over on the unique's
+// collision when `takeOverWhere` lets it, then read back as it stands; and its completion by the
+// bug's key, on the run's own claim.
 @Injectable()
 export class PrismaErrorSignatureRepository extends ErrorSignatureRepository {
   constructor(

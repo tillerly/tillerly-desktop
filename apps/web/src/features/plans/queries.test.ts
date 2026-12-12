@@ -18,6 +18,11 @@ import {
   useUpdatePlan,
 } from './queries';
 
+// What each write of Plans makes the dashboard read again, through `invalidatedBy`: a turn, a
+// publication or an implementation reads the plan, the sessions, the resolvers, the Builder's list
+// and the overview again; a delete the same but the deleted plan's own read; a ticket draft also
+// Work; an ADR or a term only the plans; a Reassign everything that moved with the plan.
+
 const TICKET: TicketDraftBody = {
   projectId: 'project-checkout',
   type: 'story',

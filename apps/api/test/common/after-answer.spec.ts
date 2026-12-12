@@ -5,6 +5,9 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { AfterAnswerUtils } from '../../src/common/utils/after-answer.utils';
 import { ErrorUtils } from '../../src/common/utils/error.utils';
 
+// `AfterAnswerUtils`: work for after the answer runs once the response is closed, not before, and
+// once; work that fails is logged in the work's words with the error's kind, never its message,
+// which may name an address or a code.
 const afterAnswer = new AfterAnswerUtils(new ErrorUtils());
 
 // A response that closes when the test says: what Express emits once the answer is sent.

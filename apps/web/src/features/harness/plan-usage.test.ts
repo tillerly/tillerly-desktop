@@ -2,6 +2,9 @@ import { USAGE_WARNING_PERCENT } from '@tillerly/contracts/overview/overview.con
 import { describe, expect, test } from 'vitest';
 import { barValueOf, canRefresh, isNearLimit } from './plan-usage';
 
+// The plan usage's rules: which readings can be read again (`canRefresh`), the warning at the
+// share the Overview warns at (`isNearLimit`), a bar full past its limit and no more
+// (`barValueOf`).
 describe('canRefresh', () => {
   test('Given a reading of the limits or a failed one, when the card is drawn, then it can be read again', () => {
     expect([

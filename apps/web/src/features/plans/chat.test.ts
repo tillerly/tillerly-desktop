@@ -14,6 +14,11 @@ import {
 } from './chat';
 import { planMessage } from '@/mocks/fixtures/plans';
 
+// The rules of the conversation without a DOM: the session a message links to, what the answering
+// bubble says, the composer's word, placeholder, shortcut and hint, the scroll anchor and the
+// brief, a refused message given back before what was typed meanwhile, who signs a human message
+// and "You" in a notice of the viewer's own plan.
+
 describe('sessionOf', () => {
   test("Given a message of each speaker tied to a run, when its session is linked, then the answer's and the dashboard's are, the human's is not", () => {
     expect([

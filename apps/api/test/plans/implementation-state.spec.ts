@@ -7,6 +7,12 @@ import type { TicketRecord } from '../../src/work/work.interface';
 import type { TicketStatus } from '../../src/work/work.types';
 import type { TicketQueriesService } from '../../src/work/tickets/ticket-queries.service';
 
+// A planned ticket's implementation state (`ImplementationStateUtils.stateOf`): a draft without a
+// key; waiting on an unmerged blocker, ready once every blocker is merged; failed after a session
+// that did not claim it; its ticket status winning once a resolver holds it, a session queued or
+// not; cancelled once its Builder ticket was (D80), queued or running when started again; not
+// requested. And the merged tickets counted, of a plan (`mergedCountOf`) and of a page of plans in
+// one read of the resolvers' tickets (`PlanTicketViewsService.mergedCountsOf`).
 const implementation = new ImplementationStateUtils();
 
 const base = {

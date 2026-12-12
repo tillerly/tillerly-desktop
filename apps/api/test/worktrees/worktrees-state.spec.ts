@@ -3,6 +3,10 @@ import { RunnerAnswerUtils } from '../../src/runners/utils/runner-answer.utils';
 import { WorktreesStateUtils } from '../../src/worktrees/utils/worktrees-state.utils';
 import type { RunnerWorktreesBody } from '@tillerly/runner/protocol/worktrees/worktrees.types';
 
+// WorktreesStateUtils.toldTo (D175): a listing a tenant asked is heard whole by that tenant and by
+// another tenant of the person as its worktrees alone, never the ask nor the deletion it answers; a
+// listing nobody asked is heard whole by every tenant.
+
 const states = new WorktreesStateUtils(new RunnerAnswerUtils());
 const ASKED_AT = new Date('2026-12-01T10:00:00.000Z');
 

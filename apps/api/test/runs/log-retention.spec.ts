@@ -3,6 +3,8 @@ import { DAY_MS } from '../../src/common/common.constants';
 import { LOG_RETENTION_BATCH } from '../../src/runs/retention/retention.constants';
 import { LogRetentionUtils } from '../../src/runs/retention/utils/log-retention.utils';
 
+// `LogRetentionUtils` (D119): the date before which a run's log has expired, a batch at a time,
+// marked now; a run finished a minute less than the retention ago not expired.
 const utils = new LogRetentionUtils();
 const now = new Date('2026-11-30T10:00:00.000Z');
 

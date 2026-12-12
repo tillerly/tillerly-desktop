@@ -10,7 +10,6 @@ import type { TeamView } from '@tillerly/contracts/teams/teams.types';
 // Whose figures the scope menu offers (the brief): the viewer's own; the organization and every
 // team to an organization admin; to a team's admin, the teams they administer. A member is opened from
 // a breakdown's row, and then named in the menu as the scope shown.
-
 export interface ScopeOption {
   // The menu's value: the scope and its id.
   value: string;

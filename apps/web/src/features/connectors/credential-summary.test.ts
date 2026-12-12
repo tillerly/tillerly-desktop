@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { credentialDetails, replaceActionOf } from './credential-summary';
 import type { CredentialSummary } from '@tillerly/contracts/credentials/credentials.types';
 
+// Proves the summary of a stored credential: a filled Renew when it expires, a filled Replace
+// when refused, an outline one when it works, and its details line, tested or not.
 const NOW = Date.parse('2026-10-01T10:00:00Z');
 
 const credential: CredentialSummary = {

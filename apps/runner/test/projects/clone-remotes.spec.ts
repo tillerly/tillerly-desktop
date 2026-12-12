@@ -7,6 +7,10 @@ import { CloneRemotesUtils } from '../../src/projects/utils/clone-remotes.utils'
 import { GitRemoteUtils } from '../../src/projects/utils/git-remote.utils';
 import { gitUtils } from '../common/runner-utils';
 
+// `CloneRemotesUtils.hostsOf`, the hosts of the clones a session works from (D176), read off real
+// clones: each host of every form of remote said once, in lower case, without its user, its
+// password nor its port; a clone whose remote is a folder, and a folder that is no clone, have
+// none.
 const remotes = new CloneRemotesUtils(gitUtils(), new GitRemoteUtils());
 let base: string;
 

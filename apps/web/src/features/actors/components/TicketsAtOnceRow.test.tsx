@@ -8,6 +8,10 @@ import { renderPage } from '@/test/render';
 import { resolverWrites } from './test-resolvers';
 import { TicketsAtOnceRow } from './TicketsAtOnceRow';
 
+// A member's own resolvers, a row of Settings › Harness, through the DOM with MSW typed by the
+// contract: their number with the limit said, one up and one down offered; one more sent at once;
+// one fewer asked first, naming the resolver whose tickets wait, nothing sent on Cancel;
+// `RESOLVERS_BUSY` said under the stepper.
 const FEWER = { name: 'Work fewer tickets at once' };
 const MORE = { name: 'Work more tickets at once' };
 

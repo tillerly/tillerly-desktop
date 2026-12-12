@@ -44,6 +44,15 @@ import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { ApiVerdictsUtils } from '../../src/connectors/probes/utils/api-verdicts.utils';
 import type { ConnectorKind } from '../../src/connectors/connectors.types';
 
+// Proves what a connection test records on a stored credential, `ConnectorProbesService` built
+// with `new` over stand-ins of its edges: an unreachable service, a 5xx or a Jira 403 record
+// nothing, a 401 records it refused and a success ok, each for the secret tested; GitHub's card
+// checked by its code host, tracker and CI; GitLab's agents' MCP server (D166); an MCP server
+// with fewer tools than the catalogue's minimum; and a server authorized in the harness, read
+// from the Runner's report, no CLI run.
+//
+// Seen failing with every failure recorded, and with the test's rule of the agents' MCP server
+// turned off (`TESTED_AGENT_MCP`).
 const credential = { id: 'cred-1', encryptedSecret: 'v1:tested' } as StoredCredential;
 
 // A built-in connector with a stored credential, of its kind. The built-in Jira and GitHub connectors

@@ -5,6 +5,12 @@ import { describe, expect, test } from 'vitest';
 import { loadApiPaths } from '../../src/config/api-paths';
 import { IntegrationsUtils } from '../../src/connectors/integrations/utils/integrations.utils';
 
+// Proves `IntegrationsUtils`: the roles each connector fills (the built-in Jira and a Jira site
+// Tickets, Atlassian Documentation, Datadog Logs, a custom server none), its tools by access —
+// write reads too and never gets `executeWrite` —, no tool both read and write, every guide a
+// file, and the tools the integrations give on one server (`toolsOnServer`, D155).
+//
+// Seen failing before the util existed.
 const integrations = new IntegrationsUtils(INTEGRATIONS);
 
 const JIRA_SITE = { key: 'jira-acme', tracker: 'jira' as const };

@@ -3,6 +3,8 @@ import { isHttpUrl } from '@/lib/http-url';
 // Agents write URLs in their messages (the "create PR" link, for one): those parts become links.
 const URL_SPLIT = /(https?:\/\/\S+)/g;
 
+// A message of a human action as its text and its http(s) URLs, in their order: what Work shows as
+// links (a part is a URL by `isHttpUrl`).
 export interface MessagePart {
   kind: 'text' | 'url';
   text: string;

@@ -6,6 +6,11 @@ import { ProjectTargetRulesUtils } from '../../src/runs/planning/utils/project-t
 import type { TicketStatus } from '../../src/work/work.types';
 import { OWNER } from '../tenancy/owner-fixtures';
 
+// The rule table of a project session (`ProjectTargetRulesUtils`): a follow-up of a ticket merged
+// or declined dropped; the connectors a triage and a resolver wait for, named as on Settings; a
+// resolver waiting for a base branch; a run on another member's project or on no code host dropped
+// (D48); a session on a resolver its member's number turned off waiting, not cancelled (D58, D72),
+// unless its ticket was merged meanwhile.
 const rules = new ProjectTargetRulesUtils(new BlockedUtils());
 
 const sessionOn = (followUpTicket: Partial<PlannableFollowUpTicket> | null) => ({

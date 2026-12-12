@@ -107,7 +107,7 @@ const run = async (
 };
 
 describe("LocalRunner: a member's Policy (D153)", () => {
-  test('Given a command secret and a job granted ask_permission, when its harness starts, then its session’s Permission requests write the value as its variable: what a request carries to the API is redacted by the session’s own secrets (D154, the standards review of PO-b1)', async () => {
+  test('Given a command secret and a job granted ask_permission, when its harness starts, then its session’s Permission requests write the value as its variable: what a request carries to the API is redacted by the session’s own secrets (D154)', async () => {
     const confirmations = machineConfirmationsOver(join(base, 'data'));
     await confirmations.confirm(TOKEN_SECRET);
     const permissions = permissionsOver(confirmations).requests;

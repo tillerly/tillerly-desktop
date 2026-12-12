@@ -10,6 +10,10 @@ import {
   toggledSideOf,
 } from './side-panel';
 
+// The Studio's side panel (D170): nothing kept is no panel, a panel kept is read; the panel open on
+// a wide and on a narrow window and once the window crosses `WIDE_PANES`; a button opens, closes
+// and replaces; and only a drag from open to nothing is dragged shut.
+
 const sized = (inPixels: number) => ({ asPercentage: inPixels / 10, inPixels });
 
 describe('the Studio’s side panel', () => {

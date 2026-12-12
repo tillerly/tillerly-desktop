@@ -16,6 +16,12 @@ import type {
 import { BuildStateUtils } from '../work/builds/utils/build-state.utils';
 import { TicketSessionsUtils } from '../work/tickets/utils/ticket-sessions.utils';
 
+// A queued or running run as the queue, its preparation and its dispatch read it: its selects
+// (`plannableRunSelect`, `runningRunSelect`, `runActorSelectOf`) and `PlannableRunMapper`, which
+// maps their rows to a `PlannableRun`, a `RunningRun` and the `RunActor` of a member.
+//
+// A follow-up ticket's stored branch is read through `storedBranchSchema`: a branch that is not a
+// resolver's reads as null, so no session runs git with it nor reads it in its instructions.
 export const runActorSelect = { id: true, type: true, name: true } satisfies Prisma.ActorSelect;
 
 // What an organization set of an actor (D45): its instances.

@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { JsonUtils } from '../../src/common/utils/json.utils';
 
+// JsonUtils.parseText: JSON of the schema's shape parsed; a text that is not JSON, JSON of another
+// shape, or no text answered null, never throwing what it read.
+
 const json = new JsonUtils();
 const schema = z.object({ token: z.string() });
 

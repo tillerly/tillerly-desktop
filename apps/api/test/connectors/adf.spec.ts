@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { AdfUtils } from '../../src/providers/atlassian/tracker/utils/adf.utils';
 
+// AdfUtils.toMarkdown: a description with a heading, marks, a list and code the same in markdown; a
+// nested list indented; no description empty; an unknown node's text kept.
+
 const adf = new AdfUtils();
 
 const text = (value: string, marks: { type: string; attrs?: { href?: string } }[] = []) => ({

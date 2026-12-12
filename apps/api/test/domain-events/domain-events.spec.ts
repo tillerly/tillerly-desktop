@@ -22,6 +22,12 @@ import type { JsonValue } from '../../src/common/common.types';
 import { OWNER } from '../tenancy/owner-fixtures';
 import type { TenantRef } from '../../src/tenancy/tenancy.interface';
 
+// The outbox's mechanism, the service built with `new`, a real `EventEmitter2` and an in-memory
+// outbox: the names a timeline reads, each event once in order (D177); the mapper's round trip, and
+// a payload of another shape read as none; `split` and `cursorAfter`; each listener receiving its
+// own events in order, a failing one leaving its event pending and the next handled, a failed event
+// delivered again, an unreadable one dropped, more than a batch delivered, two drains never at
+// once; a ticket's timeline, its readable events newest first.
 const mapper = new DomainEventMapper(new JsonUtils());
 const utils = new DomainEventsUtils();
 

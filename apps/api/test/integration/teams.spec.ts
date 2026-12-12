@@ -12,6 +12,11 @@ import {
   type TestTenancy,
 } from './database';
 
+// The teams and members of an organization on a migrated PostgreSQL database (D36, D38, D50): teams
+// made and renamed (`TEAM_NAME_TAKEN`), a team's admin putting members in and out
+// (`NOT_A_TEAM_ADMIN`), a member taken out and put back with both stays kept and two admins putting
+// one in at once leaving one open row (D151), another organization's not found (D40); the members'
+// roles, `LAST_ORGANIZATION_ADMIN`, who asks (D52) and who is in a team for the run planner (D51).
 let db: TestDatabase;
 let tenancy: TestTenancy;
 // The development organization's admin, a member of no team, and an admin of another organization.

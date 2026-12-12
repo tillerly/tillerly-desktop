@@ -9,6 +9,11 @@ import type { RunnerConfig } from '../../src/config/config.interface';
 import { RunnerJournalService } from '../../src/control-plane/outbox/runner-journal.service';
 import type { RunnerJournal } from '../../src/control-plane/control-plane.interface';
 
+// RunnerJournalService, what a Runner process keeps across its restarts in a real file: only a run
+// with its result restored, with its reports; no journal, or one not of its shape, restoring
+// nothing; a closed journal writing nothing more; reports written once within the interval, the
+// last of them; a Permission request of a finished run restored as it was, to be posted (D154).
+
 const TOKEN = 'a'.repeat(43);
 
 let base: string;

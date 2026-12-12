@@ -15,6 +15,10 @@ import { runKeys } from '@/features/runs';
 import { workspaceKeys } from '@/features/workspace';
 import { server } from '@/mocks/server';
 
+// What a write makes the dashboard read again, as a test watches it: a cached read under each part
+// of the dashboard a write can change, and the ones the write's answer, or its refusal,
+// invalidated.
+//
 // The plan whose own read a test can watch.
 export const PROBED_PLAN = 'plan-probed';
 

@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
+// One run of a task at a time, and one more for what was asked meanwhile: the reports of the
+// harnesses, the folder and the worktrees each run with it.
 @Injectable()
 export class CoalesceUtils {
   // One run of a task at a time. Asked while one runs, it runs once more after it — for what changed

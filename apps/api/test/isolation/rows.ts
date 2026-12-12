@@ -18,6 +18,11 @@ const memberOf = (person: Person) => ({
   memberId: person.memberId,
 });
 
+// The rows a door of the isolation audit is tried on, written directly for one person — a project,
+// a plan, a session, a ticket, a human action, a Builder ticket, a Policy's rule, a Permission
+// request —, a new row at each call, so that a door changing or deleting one leaves the next case
+// its own.
+//
 // A project of the person's, a repository of the code host.
 export const projectOf = async (prisma: PrismaService, person: Person): Promise<string> => {
   const name = unique('repo');

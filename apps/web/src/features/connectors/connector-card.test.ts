@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { NO_GUIDANCE } from '@tillerly/contracts/connectors/connectors.constants';
 import { needsSite, urlFieldOf } from './connector-card';
 
+// Proves what a connector's detail offers for its URL: the field by kind, key and tracker —
+// every site's Site URL, the Jira connector's included, none for the code host, the CI's with
+// its example — and `needsSite`.
 describe('urlFieldOf', () => {
   test('Given an MCP server, when its URL field is asked, then it is the MCP server URL, with no placeholder', () => {
     expect(urlFieldOf({ kind: 'mcp', tracker: null, guidance: NO_GUIDANCE })).toEqual({

@@ -3,6 +3,9 @@ import { useWrite } from '@/lib/query/use-write';
 import { getOrganizationSettings, updateOrganizationSettings } from './api';
 import { organizationSettingsKeys } from './keys';
 
+// The settings of the tenant shown (D119): read when Settings › Organization opens, and a new log
+// retention written.
+//
 // Read when the page opens, never polled: only an admin changes them, and rarely.
 export const useOrganizationSettings = () =>
   useQuery({ queryKey: organizationSettingsKeys.all, queryFn: getOrganizationSettings });

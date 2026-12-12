@@ -1,3 +1,6 @@
+/* The whole theme of @tillerly/ui (D178), which each application imports — no tailwind.config
+   (Tailwind v4): the tokens of design/dashboard in light and dark, the other theme of `.inverse`,
+   the fonts, the type and radius scales, and the Builder canvas's variables. */
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';

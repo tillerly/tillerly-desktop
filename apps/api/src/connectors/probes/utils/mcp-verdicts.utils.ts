@@ -39,6 +39,9 @@ const CONNECTED: Pick<McpVerdictRule, 'verdict'> = {
   }),
 };
 
+// `McpVerdictsUtils`: the outcome of an MCP server's test, from a table — the credential refused,
+// the server not reached, fewer tools than the catalogue's minimum, or connected — and what it
+// records on the credential.
 @Injectable()
 export class McpVerdictsUtils {
   of(facts: McpVerdictFacts): McpVerdict {

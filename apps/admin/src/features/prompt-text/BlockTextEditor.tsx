@@ -16,6 +16,10 @@ interface BlockTextEditorProps {
   onText: (text: string) => void;
 }
 
+// A built-in block's text in the control panel's form, in the editor of the interface's package
+// (D178): Markdown, its placeholders marked and offered after `{{` for the actors checked, as the
+// dashboard's Prompt Studio does for a member's block.
+//
 // A block's text in the Studio's editor (07-PROMPTS.md, New block; §3): Markdown, about 12 lines, its
 // placeholders marked and offered after `{{` for the actors checked. Only the marks and the completion
 // change with the actors, never the text.

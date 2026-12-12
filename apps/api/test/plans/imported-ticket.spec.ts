@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import { ImportedTicketUtils } from '../../src/plans/utils/imported-ticket.utils';
 
+// ImportedTicketUtils: a ticket of the tracker as T1 of its plan — its key, summary, description,
+// priority and the branch chosen at Start (D136) kept; a type or a priority a plan does not have
+// read as a task and the default; story points made the nearest of the scale, the smallest when
+// the tracker has none.
+
 const imports = new ImportedTicketUtils();
 
 const detail = (

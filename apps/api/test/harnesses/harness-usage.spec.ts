@@ -20,6 +20,12 @@ import {
 import type { RunnerAsk } from '../../src/runners/runners.interface';
 import type { OwnerRef } from '../../src/tenancy/tenancy.interface';
 
+// `HarnessUsageService` over a stand-in of the repository, with the real `RunnerPresenceService`:
+// no reading, an API key and a harness that cannot tell, each said with nothing awaited; a reading
+// of one member's Runner theirs only, a failed one keeping the limits read before; an account
+// switched to an API key; Refresh asked with the API's time and awaited until a reading answers
+// that ask, silent after `RUNNER_ANSWER_WAIT_MS`, refused `RUNNER_OFFLINE`; and one reading of the
+// person's Runner read the same by each tenant of theirs (D179).
 const DORA: OwnerRef = { tenantId: 'org-1', memberId: 'member-dora' };
 const BEA: OwnerRef = { tenantId: 'org-1', memberId: 'member-bea' };
 // Dora's own tenant (D174): the same person, the same machine, the same plan usage (D179).

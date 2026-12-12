@@ -1,6 +1,11 @@
 import { expect, test } from './support/answers';
 import { seedConfinedSession } from './support/runs';
 import { signIn } from './support/stack-api';
+// The sandbox of a session in its page's details pane (D133), on a confined session seeded in the
+// database with its destinations (the stack runs no Runner): Confined, the harness's version, hosts
+// logged and content never, the refused destination first with its rule, the table open and its
+// rule read whole inside the pane; one refused nothing, its destinations behind a button that opens
+// them.
 
 const SESSION_ID = 'e2e-sandbox-session';
 

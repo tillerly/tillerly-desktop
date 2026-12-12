@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { myRunnerView, runnerView } from '@/mocks/fixtures/runner';
 import { runnerLineOf } from './runner-line';
 
+// The Runner's line of the sidebar (D138): online with its sessions and no glyph on its bot;
+// connecting, offline and not paired, each with its glyph; nothing before it is first read, and
+// unknown once that read failed.
 describe('runnerLineOf', () => {
   test('Given a Runner online running two sessions, when the sidebar draws its line, then its icon has no glyph, and it says it is online and counts them', () => {
     expect(runnerLineOf(myRunnerView(runnerView({ runningSessions: 2 })), false)).toEqual({

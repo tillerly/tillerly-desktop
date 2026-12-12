@@ -16,6 +16,8 @@ const MOVE_LABEL: Record<keyof ReassignMovesView, GroupKey<'plans', 'reassign.mo
   queuedSessions: 'reassign.moves.queuedSessions',
 };
 
+// What the dialog of Reassign says and who can be chosen in it (D59): what moves, the line under a
+// member, whether they can take it, the member chosen, and why nobody can.
 export interface MovePart {
   label: GroupKey<'plans', 'reassign.moves'>;
   count: number;

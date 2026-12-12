@@ -27,6 +27,11 @@ const RUNNER_MAIN = resolve(ROOT, 'apps', 'runner', 'bundle', 'main.js');
 // The feed of Tillerly Desktop's updates the app reads (--update-feed): the fake vendors'.
 const UPDATE_FEED = `${VENDORS_URL}${UPDATES_PATH}`;
 const COMMAND_MS = 30_000;
+// The Runner app and Tillerly Desktop as the specs drive them through Electron (D157, D180):
+// started on a home of the test's own over the fake Runner, their windows and the sizes of their
+// videos, a paired Runner seeded, the app's command typed, and what the application asked, opened
+// and notified, read from its stubs.
+//
 // This machine's own size (WINDOW_SIZE of the app): its video is the window as the member sees it.
 export const APP_VIDEO_SIZE = { width: 680, height: 780 } as const;
 // The dashboard's window (DASHBOARD_WINDOW_SIZE of the app, D180).

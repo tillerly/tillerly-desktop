@@ -9,6 +9,9 @@ import type { RunView } from '@tillerly/contracts/runs/views/views.types';
 // What the detail pane of Start Workflow says of the ticket chosen: its line of facts, what
 // happens once it starts, and why one that cannot start does not.
 
+// What the detail pane of Start Workflow says of the ticket chosen: its line of facts, what happens
+// once it starts, the member's free resolver slots, and why one that cannot start does not.
+//
 // KEY · type · sprint, the key first and apart: it links to the ticket on its tracker.
 export const ticketFactsOf = (ticket: ProjectTicketView, withSprints: boolean): string =>
   [ticket.issueType, sprintNameOf(ticket, withSprints)]

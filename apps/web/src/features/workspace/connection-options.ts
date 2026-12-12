@@ -2,6 +2,10 @@ import type { ConnectorRole } from '@tillerly/contracts/connectors/integrations/
 import type { GroupKey } from '@/lib/i18n/keys';
 import type { ConnectorView } from '@tillerly/contracts/connectors/connectors.types';
 
+// The connectors a project's select lists for a role: the ones the code integrates for it, each
+// with its label and whether it still lacks a credential, and the hint of a role with none to
+// choose.
+//
 // One connector a project can choose for a role, as its select lists it.
 export interface ConnectionOption {
   id: string;

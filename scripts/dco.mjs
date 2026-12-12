@@ -1,11 +1,9 @@
-/**
- * The Developer Certificate of Origin's check (CONTRIBUTING.md, .github/workflows/dco.yml), its pure
- * parts: text in, text out. Every commit of a pull request carries a `Signed-off-by:` trailer naming
- * its author — the same name, the same address, the address's case aside —, which `git commit -s`
- * writes. A commit that does not is named, with why, and the report ends on how to sign them all.
- * Merge commits are not read: git log is asked for none (check-dco.mjs).
- */
-
+// The Developer Certificate of Origin's check (CONTRIBUTING.md, .github/workflows/dco.yml), its pure
+// parts: text in, text out. Every commit of a pull request carries a `Signed-off-by:` trailer naming
+// its author — the same name, the same address, the address's case aside —, which `git commit -s`
+// writes. A commit that does not is named, with why, and the report ends on how to sign them all.
+// Merge commits are not read: git log is asked for none (check-dco.mjs).
+//
 // The separators git log writes between the fields of a commit (%x1f) and between commits (%x1e).
 export const FIELD = '\u001f';
 export const RECORD = '\u001e';

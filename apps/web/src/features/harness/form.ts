@@ -18,6 +18,10 @@ const defaultModelSchema = updateHarnessConfigurationBodySchema
   .pick({ defaultModelId: true })
   .required();
 
+// The Harness page's controls parsed by the contract's request schemas before they are sent — the
+// default model, the login, the CLI's path, a model's switch —: what the API would refuse with
+// 400 REQUEST_REJECTED is said beside the field.
+//
 // "Choose a model" is the empty option: no default model.
 export const parseDefaultModelChange = (
   value: string,

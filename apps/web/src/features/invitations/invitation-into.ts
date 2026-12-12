@@ -5,6 +5,9 @@ import type {
   InvitationView,
 } from '@tillerly/contracts/invitations/invitations.types';
 
+// What an invitation lets its person into, in words: its row's line, and the title and the sentence
+// of the page its link opens, on the dashboard or handed to Tillerly Desktop (D115, D180).
+//
 // What an invitation lets its person into, as its row says it: a team with the role in it, or the
 // organization only, with the role there.
 export const intoOf = ({ team, organizationRole }: InvitationView): string => {

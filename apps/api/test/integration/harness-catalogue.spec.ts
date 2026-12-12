@@ -26,6 +26,9 @@ import { DateFormatUtils } from '../../src/common/utils/date-format.utils';
 import { DEVELOPMENT_SEED } from '../../src/tenancy/tenancy.constants';
 import { currentMember, migratedDatabase, type TestDatabase, tenancyOver } from './database';
 
+// The catalogue of harnesses and models the bootstrap ensures, on a migrated PostgreSQL database:
+// ensured twice, Claude Code and OpenAI Codex are there once with the four Claude models, and
+// Claude Opus 5.5 is the default model of a member who chose none.
 let db: TestDatabase;
 let harnesses: HarnessesService;
 

@@ -32,6 +32,13 @@ import { HarnessPage } from './HarnessPage';
 import type { ActorView } from '@tillerly/contracts/actors/actors.types';
 import type { CostTotals } from '@tillerly/contracts/runs/views/views.types';
 
+// The Harness page, MSW typed by the contract and the real English bundle, a Runner's state given
+// as the API says it: the rows with Claude Code in use, none selected, the list refused; Check now
+// spinning while the API awaits the Runner's answer, a Runner that never answers, offline,
+// connecting or none; a refusal by its code for every write, each said where its control is;
+// another harness said in its own names. In the detail pane: the plan usage — its bars, near its
+// limit, a failed poll or reading, an API key's, one not read yet, Refresh refused or awaited — and
+// the cost.
 type User = ReturnType<typeof userEvent.setup>;
 
 const STALE = 'Could not refresh: what is shown may not be current.';

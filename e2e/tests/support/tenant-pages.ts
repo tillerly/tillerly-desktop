@@ -5,6 +5,8 @@ const SPECIAL = /[.*+?^${}()|[\]\\]/g;
 
 const escaped = (page: string): string => page.replace(SPECIAL, '\\$&');
 
+// A page of the frame as a spec asserts it, under any tenant of the person's: its path
+// (`inATenant`) and its whole URL (`inATenantUrl`).
 export const inATenant = (page: string): RegExp => new RegExp(`^/t/[^/]+${escaped(page)}$`);
 
 // The same page as a whole URL, as the page's address reads it.

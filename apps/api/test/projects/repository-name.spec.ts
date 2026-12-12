@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { RepositoryNameUtils } from '../../src/projects/utils/repository-name.utils';
 
+// `RepositoryNameUtils.shortNameOf`, a repository's name in a ticket summary: a repository named
+// after its owner loses `<owner>-`, a folder of it too, ignoring case; a name not starting with its
+// owner, a repository with no code host repository, and a name that is only `<owner>-` are kept.
 const names = new RepositoryNameUtils();
 
 describe('RepositoryNameUtils.shortNameOf', () => {

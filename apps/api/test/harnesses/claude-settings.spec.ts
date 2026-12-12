@@ -6,6 +6,12 @@ import { ClaudeSettingsUtils } from '@runner/src/harnesses/claude/utils/claude-s
 import { ClaudeFileRulesUtils } from '@runner/src/harnesses/claude/utils/claude-file-rules.utils';
 import type { FileDenial } from '@runner/src/harnesses/harnesses.interface';
 
+// `ClaudeSettingsUtils` of the Runner, through `@runner/*`: a session's `settings.json`. Not
+// confined, its permissions and the repository's servers turned off, each by name, nothing else;
+// confined, Claude Code's sandbox on, never skipped, its network through the Runner's proxy (D133),
+// no Unix socket (D160), a command retried outside it asked through the Runner's permission prompt
+// tool (D154); a sandbox of git's history approving no command and reaching no host; a command the
+// member's Policy runs outside the sandbox excluded from it, exactly as written (D153).
 const fileRules = new ClaudeFileRulesUtils();
 const settings = new ClaudeSettingsUtils(
   new ClaudePermissionsUtils(new ClaudeServerNameUtils(), fileRules),

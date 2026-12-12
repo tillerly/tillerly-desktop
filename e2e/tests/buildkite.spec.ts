@@ -5,6 +5,11 @@ import { queuedFollowUpOf } from './support/runs';
 import { fakeVendors, signIn, StackApi } from './support/stack-api';
 import { seedTicket } from './support/tickets';
 
+// Buildkite as a CI provider (D163): a red build of a pipeline that names its repository by its
+// host's SSH endpoint is the ticket's — its CI failed, Fix the build offered, the session it queues
+// prepared with no Buildkite MCP server —; and one connector reads the builds and the logs, its
+// help asking for both scopes.
+
 // A repository of the fake Bitbucket no other spec imports: its project's remote is the code host's
 // own, https://bitbucket.org/acme/service-12.git.
 const REPOSITORY = 'acme/service-12';

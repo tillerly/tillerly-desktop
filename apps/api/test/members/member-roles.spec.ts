@@ -2,6 +2,10 @@ import { describe, expect, test } from 'vitest';
 import type { CurrentMember } from '../../src/members/members.interface';
 import { MemberRolesUtils } from '../../src/members/utils/member-roles.utils';
 
+// Who may reassign a member's work (D59) and who is a team's admin: the owner, an organization
+// admin and an admin of a team the owner is in may reassign it, a colleague of the owner's team and
+// an admin of another team may not, and in a person's own tenant nobody is reassigned it; an admin
+// of the team named is its admin, of none when none is named.
 const roles = new MemberRolesUtils();
 
 const member = (overrides: Partial<CurrentMember> = {}): CurrentMember => ({

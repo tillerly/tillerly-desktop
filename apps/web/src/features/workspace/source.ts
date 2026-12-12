@@ -2,6 +2,9 @@ import type { ProjectsSourceBody } from '@tillerly/contracts/projects/projects.t
 import { projectsSourceBodySchema } from '@tillerly/contracts/projects/projects.validators';
 import type { WorkspaceSettings } from '@tillerly/contracts/settings/settings.types';
 
+// Where the member's projects come from, as the page writes it: the body of a choice of the toggle,
+// and whether the folder is listed at once after it.
+//
 // After the member chooses their folder, their projects are not present until the folder is listed:
 // the page asks their Runner to list it at once when a folder is set and the Runner can be
 // asked, as Save and list repositories does.

@@ -10,6 +10,10 @@ import { PlanPublishingRepository } from '../plan-publishing.repository';
 import { PUBLISHING_OUTCOME_EVENTS } from '../publishing.constants';
 import type { PublishingOutcome, PublishingStart } from '../publishing.interface';
 
+// The Prisma implementation of `PlanPublishingRepository`: a plan's status around its publishing —
+// reopened when a draft is written (`reopenIfPublished`), started on the condition that the plan
+// is editable and with the repository it publishes on (`startPublishing`), stopped, finished with
+// its outcome's event in the outbox's transaction (`finishPublishing`) — and its epic's key.
 @Injectable()
 export class PrismaPlanPublishingRepository extends PlanPublishingRepository {
   constructor(

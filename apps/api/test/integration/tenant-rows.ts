@@ -2,6 +2,9 @@ import type { Prisma, PrismaClient } from '../../src/generated/prisma/client';
 import { TENANT_KIND } from '../../src/tenants/tenants.constants';
 import { ENTITLEMENT, ENTITLEMENT_GIVER } from '../../src/entitlements/entitlements.constants';
 
+// The people and organizations a test puts in its database, as PostgreSQL wants them: a person with
+// their own tenant, an organization made and deleted, and a person's own tenant read.
+//
 // An organization a test makes: its name, and its id when the test names it.
 export interface OrganizationFixture {
   id?: string;

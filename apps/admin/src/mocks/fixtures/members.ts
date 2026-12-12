@@ -1,7 +1,7 @@
 import type { MeView } from '@tillerly/contracts/members/members.types';
 
 // Who is asking, in the control panel's tests, typed by the contract. Imported by the tests only.
-
+//
 // Ada, a member of Acme: the panel is not hers, and sends her to the dashboard.
 export const meView: MeView = {
   user: { id: 'user-ada', name: 'Ada', email: 'ada@acme.com' },

@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, test } from 'vitest';
 import { isOfThePerson, pathInTenant, requestPathOf, showTenant } from './tenant';
 
+// The path a request is sent at (D174): in a tenant, a route of the work under its mount at its own
+// path, its query kept, the tenant's id encoded; a route of the person's own as it is, and a path
+// that only starts like one is not one; with no tenant shown, a path as it is.
 const ACME = 'tenant-acme';
 
 describe('the tenant a request acts in', () => {

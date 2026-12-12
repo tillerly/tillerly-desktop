@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { CredentialExpiryUtils } from '../../src/credentials/utils/credential-expiry.utils';
 import { DateFormatUtils } from '../../src/common/utils/date-format.utils';
 
+// Proves the expiry states of `CredentialExpiryUtils.of`: `none` with no date, `expired`,
+// `expiring` with its days left, and `ok`.
 const expiry = new CredentialExpiryUtils(new DateFormatUtils());
 
 const NOW = new Date('2026-09-30T12:00:00Z');

@@ -24,6 +24,8 @@ import { useSignIn } from '../queries';
 // does not register alone.
 const LINK = 'text-primary underline-offset-4 hover:underline';
 
+// The sign-in page, `/sign-in` (D115): an email and a password, refused by the form or the API
+// beside them, then the page the person was sent away from.
 export const SignInPage = () => {
   const { t } = useTranslation('signIn');
   const { state } = useLocation();

@@ -5,6 +5,11 @@ import { reassignBodySchema } from '../../src/reassign/reassign.validators';
 import { AssigneeRulesUtils } from '../../src/reassign/utils/assignee-rules.utils';
 import type { MemberView } from '../../src/members/members.types';
 
+// AssigneeRulesUtils (D59): who can take the work — a member of a team both the asker and its owner
+// are in, any member of a team of its owner for an organization admin, never the owner —; the
+// refusals in their order, before the transaction (`allowedRefusalOf` alone when the dialog opens)
+// and on the work read again in it; a member id of no member never said back.
+
 const rules = new AssigneeRulesUtils();
 
 const member = (id: string, teams: MemberView['teams']): MemberView => ({

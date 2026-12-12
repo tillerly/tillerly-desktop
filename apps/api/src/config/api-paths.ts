@@ -1,6 +1,8 @@
 import { join, resolve } from 'node:path';
 import type { ApiPaths } from './api-paths.interface';
 
+// Where the API's own files are, beside its code (`API_PATHS`, `loadApiPaths`): the actors' prompts
+// and the providers' guides.
 export const API_PATHS = Symbol('API_PATHS');
 
 // Where the API's own files are, beside its code: the actors' prompts (apps/api/prompts) and the

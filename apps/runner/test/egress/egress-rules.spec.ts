@@ -2,6 +2,12 @@ import { describe, expect, test } from 'vitest';
 import type { DestinationAllowance } from '../../src/egress/egress.interface';
 import { EgressRulesUtils } from '../../src/egress/utils/egress-rules.utils';
 
+// `EgressRulesUtils` (D133): what the Runner's proxy refuses — a code host's names and subdomains
+// and the control plane by name, every host for a sandbox that reaches none; by address the
+// loopback, the unspecified, an IPv4 mapped in IPv6 and the link-local, a private and a public
+// address not —; and a Policy that lets its tests' database through (D153) lifting the loopback for
+// that host and port only, never on the local API's port, never a link-local address.
+
 const rules = new EgressRulesUtils();
 const UNREACHABLE = ['bitbucket.org', '*.bitbucket.org', 'tillerly.acme.test'];
 

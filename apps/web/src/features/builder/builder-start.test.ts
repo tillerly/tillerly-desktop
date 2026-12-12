@@ -2,6 +2,10 @@ import { describe, expect, test } from 'vitest';
 import { CHECKOUT, INSTALMENTS, ME, MY_ACCOUNTS, projectTicket } from '@/mocks/fixtures/builder';
 import { builderStartOf, startableFirst, startBodyOf } from './builder-start';
 
+// Proves whether a row of Start Workflow can start and how (`builderStartOf`): where one
+// repository rule names it, in the Builder, or blocked with its reason — a ticket in progress
+// starting only when assigned to the credential's account or cancelled in the Builder —; the
+// startable rows first; and the body of Start, with or without a plan, on a branch chosen.
 describe('builderStartOf', () => {
   test('Given a ticket one repository rule names, when its start is asked, then it can start there', () => {
     expect(builderStartOf(projectTicket(), [])).toEqual({

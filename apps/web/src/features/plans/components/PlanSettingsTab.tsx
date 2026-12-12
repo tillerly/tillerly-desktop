@@ -11,6 +11,8 @@ const PLAN_TAB_OF: Record<`${boolean}`, ComponentType<{ plan: PlanDetailView }>>
   false: PlanFacts,
 };
 
+// The plan on the Details tab, by whose it is: the form of the viewer's own plan, what a
+// colleague's plan says (PlanFacts), read from the plan's own view.
 export const PlanSettingsTab = ({ plan }: { plan: PlanDetailView }) => {
   const Content = PLAN_TAB_OF[`${useIsMine()(plan.owner)}`];
   return <Content plan={plan} />;

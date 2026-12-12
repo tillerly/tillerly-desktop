@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { PeriodicJob } from '../../src/common/periodic-job';
 
+// A background loop of the API (PeriodicJob): a tick still running skips the next, never runs its
+// step twice at once; one that ended lets the next run; a step that fails is logged by its job,
+// never thrown out of the tick, and the next tick tries again.
+
 // A job whose step waits until the test lets it end, or fails when told to: what each tick ran and
 // what each failure logged are kept.
 class HeldJob extends PeriodicJob {

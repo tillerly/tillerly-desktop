@@ -2,6 +2,11 @@ import { describe, expect, test } from 'vitest';
 import type { OnlineFacts, PhaseTwoFacts } from '../../src/entitlements/entitlements.interface';
 import { OnlineAccessUtils } from '../../src/entitlements/utils/online-access.utils';
 
+// Which requests are of the phase 2 (D185) — a route of it, a tenant's route in an organization;
+// not a person's own tenant, not a user's own route — and who they answer: a user online on any
+// API, a user without it refused ONLINE_ENTITLEMENT_REQUIRED, nobody signed in refused
+// ONLINE_INSTANCE_REQUIRED on an API with a local secret, a super admin answered on any API; the
+// user's kind read only of a user without online.
 const access = new OnlineAccessUtils();
 
 const codeOf = (facts: OnlineFacts): string | null => access.refusalOf(facts)?.code ?? null;

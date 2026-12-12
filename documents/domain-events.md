@@ -1,8 +1,6 @@
 # Domain events
 
-> **Owns** the outbox: the `domain_events` table, the catalog of domain events and their payloads, how a producer appends an event in the transaction of its fact (`PrismaDomainEventWriter`), and how `DomainEventsService` delivers the events to their listeners — after a commit, at start and every minute — until each is handled.
-> **Depends on** [persistence](persistence.md), [tenancy](tenancy.md).
-> **Depended on by** [background-work](background-work.md), [delivery](delivery.md), [runs](runs.md), [plan-publishing-and-implementation](plan-publishing-and-implementation.md), [pull-request-follow-up](pull-request-follow-up.md), [builder](builder.md), [reassign](reassign.md), [runner-app](runner-app.md).
+> What it owns, what it depends on and what depends on it, where it lives and its tests are generated from graph.json and the code: [generated/domain-events.md](generated/domain-events.md) (D190).
 
 [CONTEXT.md](../CONTEXT.md#domain-events) lists the domain events and who handles them, and its decisions say why there is an outbox: the Builder writes its Steps from facts of Planning, the Agent Runtime and Delivery, no context may call the Builder, and an event must not be lost when the service restarts in the middle of one. This node describes the mechanism. Each producer's node says which events it appends, and each listener's node says what it does with them.
 
@@ -72,19 +70,8 @@ return this.outbox.transaction(async (tx) => {
 - **A pass.** The pending events (`handled_at` null) are read oldest first, `DOMAIN_EVENTS_BATCH` = 100 at a time, after a cursor (`DomainEventsUtils.cursorAfter`). Each one goes through `emitAsync(name, stored)`. When every listener of its name resolved, it is marked handled (`markHandled`, conditional on `handled_at` null).
 - **A failure.** A listener that rejects leaves its event pending. The failure is logged (`domain-events: <name> <id> was not handled: <cause>`), and the events after it are still delivered. A drain never throws.
 - **An unreadable event.** A row whose payload its schema no longer reads (`DomainEventMapper.toPending` gives `event: null`) is marked handled and logged, so that it never blocks the outbox.
-
-## Where it lives
-
-| File | Role |
-| --- | --- |
-| [`apps/api/src/domain-events/domain-events.module.ts`](../apps/api/src/domain-events/domain-events.module.ts) | Global module: imports `EventEmitterModule.forRoot()`, and exports the service and the writer |
-| [`apps/api/src/domain-events/domain-events.service.ts`](../apps/api/src/domain-events/domain-events.service.ts) | `on`, `timelineOf` (the events of the names a timeline shows), `ticketMergesWithin`, `waitsWithin` and `firstNamed` (the tickets merged and the runs' waits of a code in a window of days, and the first event's time of a name, for [outcomes](outcomes.md)), `dispatch`, `drain`, the replay loop and the start dispatch |
-| [`apps/api/src/domain-events/domain-event.repository.ts`](../apps/api/src/domain-events/domain-event.repository.ts), [`prisma/prisma-domain-event.repository.ts`](../apps/api/src/domain-events/prisma/prisma-domain-event.repository.ts) | `pending(after, limit)`, `bySubject(tenant, subjectKey, limit)` (every event of a key in its organization, which the tests read), `timeline(tenant, subjectKey, names, limit)` (a ticket's timeline: only the names asked, filtered in the query so that the others take none of its limit), `ticketMergesWithin(tenant, window)`, `waitsWithin(tenant, window, code)` and `firstNamed(tenant, name)` (for [outcomes](outcomes.md), held by the index `(tenant_id, name, created_at)`: the `TicketStatusChanged` to `merged` of a window of days, and the waits of a `RunBlocked` code that began in it — the `RunBlocked` alone, each run's read once in its order by a window function, its next block of another code beside each wait —, each placed in its period and bucket in the viewer's time zone by `PeriodSqlUtils`; a row's payload is the event whole, its fields under `payload->'payload'`; and when the first event of a name was written), `markHandled(ids, at)` |
-| [`apps/api/src/domain-events/prisma/prisma-domain-event.writer.ts`](../apps/api/src/domain-events/prisma/prisma-domain-event.writer.ts) | `transaction(write)`, for the producers' Prisma repositories: the write, its events, the dispatch once the outermost transaction committed (`PrismaTransactions.afterCommit`) |
-| [`apps/api/src/domain-events/domain-event.mapper.ts`](../apps/api/src/domain-events/domain-event.mapper.ts), [`prisma/prisma-domain-event.types.ts`](../apps/api/src/domain-events/prisma/prisma-domain-event.types.ts) | The select, a row to a pending event and an event to a row, the row and transaction types |
-| [`apps/api/src/domain-events/domain-events.validators.ts`](../apps/api/src/domain-events/domain-events.validators.ts), [`.types.ts`](../apps/api/src/domain-events/domain-events.types.ts), [`.interface.ts`](../apps/api/src/domain-events/domain-events.interface.ts), [`.constants.ts`](../apps/api/src/domain-events/domain-events.constants.ts) | The catalog, `DomainEvent`, `DomainEventOf<N>`, `DomainEventListener<N>`, the stored and pending shapes, the cadence and the batch |
-| [`apps/api/src/domain-events/utils/domain-events.utils.ts`](../apps/api/src/domain-events/utils/domain-events.utils.ts) | `split` (readable and unreadable) and `cursorAfter` |
-| [`apps/api/test/domain-events/domain-events.spec.ts`](../apps/api/test/domain-events/domain-events.spec.ts) | The tests below |
+- **The outcomes' reads.** For [outcomes](outcomes.md), the service also answers the tickets merged in a window of days (`ticketMergesWithin`: the `TicketStatusChanged` to `merged`), the runs' waits of a `RunBlocked` code that began in it (`waitsWithin`), and when the first event of a name was written (`firstNamed`); the repository places each fact in its period and bucket in the viewer's time zone (`PeriodSqlUtils`).
+- **One emitter.** The module is global and imports `EventEmitterModule.forRoot()`; it exports the service and the writer.
 
 ## Gotchas
 
@@ -102,15 +89,6 @@ return this.outbox.transaction(async (tx) => {
 
 ## Tests
 
-[`domain-events.spec.ts`](../apps/api/test/domain-events/domain-events.spec.ts) builds the service with `new`, a real `EventEmitter2` and an in-memory outbox:
-- the mapper's round trip, and an unreadable payload;
-- `split` and `cursorAfter`;
-- each listener receives its own events, in order, and they are handled;
-- a failing listener leaves its event pending and the next ones handled;
-- a failed event is delivered again;
-- an unreadable event is dropped;
-- more than a batch is fully delivered;
-- two drains never run at once;
-- a ticket's timeline has only its readable events, newest first.
+In the integration suite ([testing](testing.md)), [`outbox.spec.ts`](../apps/api/test/integration/outbox.spec.ts), on a migrated PostgreSQL database: a write and its event commit together, and roll back together; an event handled keeps its first time; a timeline reads its own events, and only the names asked, the others taking none of its limit; a write joining a transaction another module opened dispatches after that transaction committed, outside it, and its dispatch reads the event — which fails when the dispatch starts before that commit; a write in a transaction that then fails dispatches nothing.
 
-[`outbox.spec.ts`](../apps/api/test/integration/outbox.spec.ts), on a migrated PostgreSQL database: a write and its event commit together, and roll back together; an event handled keeps its first time; a timeline reads its own events, and only the names asked, the others taking none of its limit; a write joining a transaction another module opened dispatches after that transaction committed, outside it, and its dispatch reads the event — which fails when the dispatch starts before that commit; a write in a transaction that then fails dispatches nothing.
+Every spec, what it proves and its describes: [generated/domain-events.md](generated/domain-events.md#tests).

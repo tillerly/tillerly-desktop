@@ -2,7 +2,6 @@ import type { Better } from './metrics';
 
 // A figure beside the previous period's: which way it moved, by how much, and whether that is
 // better or worse for it.
-
 export type ChangeDirection = 'up' | 'down' | 'flat';
 
 export type ChangeTone = 'better' | 'worse' | 'neutral';

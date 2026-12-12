@@ -11,7 +11,6 @@ import type { RunDetailView } from '@tillerly/contracts/runs/views/views.types';
 
 // The facts the page of a Builder ticket lists, each a label and its value, the value written once
 // here: the detail pane and a Step no session worked on read them as rows.
-
 export interface Fact {
   label: BuilderKey;
   value: string;

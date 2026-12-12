@@ -10,6 +10,9 @@ import type {
 } from '@tillerly/contracts/policies/policies.types';
 import { http, searchParams } from '@/lib/http/client';
 
+// The Policies page's calls of the API, one function per endpoint, typed by the contract: the
+// Policy, a rule and a command secret added and removed, a connector's tools (D155), and an
+// agent's refusals.
 export const getPolicy = () => http.get<PolicyView>('/policies');
 
 export const addPolicyRule = (body: AddPolicyRuleBody) =>

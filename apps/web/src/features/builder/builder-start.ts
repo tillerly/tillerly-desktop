@@ -10,6 +10,9 @@ import type {
   SiteAccount,
 } from '@tillerly/contracts/builder/project-tickets/project-tickets.types';
 
+// Whether a ticket of the projects can start, and why not — done or in progress on its tracker,
+// held by a resolver, of a plan, an epic —, and the project a Start goes to by default (D132).
+//
 // A finished ticket is not started.
 export const isDoneCategory = (category: TrackerStatusCategory): boolean => category === 'done';
 

@@ -11,6 +11,13 @@ import type { RunBlockedCode } from '../../runs/runs.types';
 import type { TenantRef } from '../../tenancy/tenancy.interface';
 import type { DomainEventName } from '../domain-events.types';
 
+// The outbox in PostgreSQL, `domain_events`: the pending events after a cursor, oldest first; every
+// event of a subject in its organization; a ticket's timeline, only the names asked, filtered in
+// the query so that the others take none of its limit; the merges, the runs' waits and the first
+// event of a name for the outcomes; and the events marked handled.
+//
+// The outcomes' reads are held by the index `(tenant_id, name, created_at)`, each fact placed in
+// its period and bucket in the viewer's time zone by `PeriodSqlUtils`.
 @Injectable()
 export class PrismaDomainEventRepository extends DomainEventRepository {
   constructor(

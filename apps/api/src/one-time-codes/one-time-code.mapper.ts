@@ -7,6 +7,9 @@ import type {
   RegistrationDetails,
 } from './one-time-codes.interface';
 
+// A one-time code's row and what the module reads of it (D189): the select of an open code and
+// `OneTimeCodeMapper` — the open code (`toOpen`), the data of a code made or replaced, no try yet
+// (`toSaveData`), a registration's details, both columns or neither.
 export const openOneTimeCodeSelect = {
   id: true,
   purpose: true,

@@ -4,6 +4,12 @@ import { TransactionPauseUtils } from '../../src/prisma/utils/transaction-pause.
 import { PrismaErrorsUtils } from '../../src/prisma/utils/prisma-errors.utils';
 import { migratedDatabase, type TestDatabase, developer } from './database';
 
+// The pool of connections on a migrated PostgreSQL database (D109, D111): a write by another caller
+// during an interactive transaction survives its rollback and does not see its rows; a read
+// meanwhile does not wait, and sees nothing until the commit; two units of work that each read what
+// the other writes both commit, PostgreSQL refusing one and `PrismaTransactions` running it again,
+// in three attempts; what a unit of work runs after its commit, failing as a conflict would, goes
+// to the caller and is not run again.
 let db: TestDatabase;
 
 beforeAll(async () => {

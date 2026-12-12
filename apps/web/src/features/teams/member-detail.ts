@@ -3,6 +3,9 @@ import { listedOf } from '@/lib/pages/selection';
 import type { MeView, MemberView } from '@tillerly/contracts/members/members.types';
 import type { TeamView } from '@tillerly/contracts/teams/teams.types';
 
+// The detail pane of Settings › Teams: the member it shows, whether the viewer changes their place
+// in a team, the teams the viewer may put them in, and how many members are still there.
+//
 // The member the detail pane shows: the URL's, among every member — a filter does not hide
 // the one chosen —, else the first the list shows.
 export const chosenMemberOf = (

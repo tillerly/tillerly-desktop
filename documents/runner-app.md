@@ -1,32 +1,6 @@
 # Runner app
 
-> **Owns** the Runner app (D157, D158), Tillerly Desktop's shell (D180): the Electron app of the
-> Runner's package, `tillerly-runner app`, in the Dock, the macOS menu bar and the Linux tray — its two
-> windows: the dashboard's, on the application's scheme `tillerly-app://dashboard/` with `/api`
-> forwarded by the main process and the desktop sign-in's token it keeps in `safeStorage`, the bridge
-> `window.tillerlyDesktop` and the dashboard's `lib/desktop`, the links of `tillerly://`; this
-> machine's API — its service installed, followed and its start shown, the start gate and the failed
-> start's screen of the dashboard, the local sign-in with the local secret, the local end-to-end stack —; and This
-> machine (Settings of this machine, the pairing it approves by itself, the notifications muted,
-> Confirm on this machine and Confirmed on this machine: the Machine confirmations as the member
-> answers them, D160) —, its menu, what it runs of the Runner's command to start, stop, restart, pair, update and change the
-> Runner's service, the Runner's state it reads on the control socket, its login agent and launchers,
-> the system's notifications of what waits for its member —, the commands of the Runner it added for it: `service status --json`, `service env`,
-> `app [--url]`, `app uninstall`, and the API's side of its notifications: `GET /api/runner/notifications`,
-> the `NotificationsListener` that tells them (`apps/api/src/notifications/`, which writes no table), the member's
-> mutes it applies and `GET`/`PUT /api/runner/notification-mutes` (D161), the summary of a stream opened, the protocol's
-> `notifications/`.
-> **Depends on** [runner](runner.md) (the control socket, the service and its commands, the
-> pairing, the Runner's token and its guard), [build-and-tooling](build-and-tooling.md) (the bundle it ships in, Electron's
-> download), [security](security.md) (a window hardened, a value never shown), [design-system](design-system.md) (the palette its window copies), [testing](testing.md),
-> [domain-events](domain-events.md) (HumanActionOpened, BuildChanged, TicketStatusChanged, told from the outbox),
-> [delivery](delivery.md) (the human action announced in its insert's transaction, `viewOf`, a ticket by its key),
-> [runs](runs.md) (the dispatch's run end, `RunEventsService.onFinished`), [workspace](workspace.md) (the person's
-> notification mutes, a column of `user_settings` written by Settings, D161, D179).
-> **Depended on by** [runner](runner.md) (Settings › Runner's command opens it; in the application,
-> its button opens This machine), [policies](policies.md) (a Machine confirmation is asked in its
-> window), [teams](teams.md) (an invitation's and a password link's pages hand off to `tillerly://` on
-> the hosted dashboard).
+> What it owns, what it depends on and what depends on it, where it lives and its tests are generated from graph.json and the code: [generated/runner-app.md](generated/runner-app.md) (D190).
 
 The service's start, stop and restart and the control socket are the
 [runner](runner.md#the-control-socket-d157) node's; this one holds the app, its notifications
@@ -178,7 +152,8 @@ sequenceDiagram
   macOS's `open-url` (kept by `main.ts` before Electron is ready), a later start's argument (Linux's
   desktop entry, told through the single-instance lock as `link`), or the start's own. A link of another
   page — `tillerly://settings/runner?code=…` — opens nothing, so that no link can set up a pairing. The
-  hosted dashboard hands `https://<public origin>/join#…` and `/password#…` to it ([teams](teams.md)).
+  hosted dashboard hands `https://<public origin>/join#…` and `/password#…` to it ([teams](teams.md)):
+  `handsOff` of the dashboard's `lib/desktop`, in its hosted build only (`VITE_TILLERLY_HOSTED`).
   Registering the scheme with the system is the installer's ([below](#the-installer-d181)): macOS takes
   a scheme only from an application's `Info.plist`, which npm's Electron and the launcher written by the
   app cannot carry.
@@ -580,7 +555,9 @@ left out, the stream kept.
 **Live only** ([`ToldEventsUtils`](../apps/api/src/notifications/utils/told-events.utils.ts)): an
 event of the outbox older than `NOTIFICATION_FRESH_MS` (10 minutes) is not told, and one delivered
 again — another listener of its name failed, the API started again — is told once per process: the
-ids of the last 1,000 told (`NOTIFIED_EVENTS_KEPT`) are remembered. The module writes no table.
+ids of the last 1,000 told (`NOTIFIED_EVENTS_KEPT`) are remembered. The module writes no table:
+`NotificationsModule` imports `PermissionRequestsModule`, `RunnersModule`, `RunsModule` and
+`WorkModule`, and reads the global `SettingsService`.
 
 **The app** ([`notifications/`](../apps/runner/src/runner-app/notifications/notifications-stream.port.ts),
 [`app-notifications.service.ts`](../apps/runner/src/runner-app/app-notifications.service.ts)):
@@ -696,7 +673,8 @@ update in the dashboard, read through the bridge (`lib/desktop`: `followUpdate`,
 The words are `desktopUpdate`'s. The 426 is proven through Electron against the fake control plane,
 and the banner against a feed the test serves, by the application's own specs
 (`apps/runner/e2e/tillerly-desktop.spec.ts`); the banner's every state in a browser with the
-bridge played by the test (`desktop-update.spec.ts`).
+bridge played by the test (`desktop-update.spec.ts`). The application's own specs run with
+`npm run e2e:desktop`, their results in `apps/runner/e2e/.results/`, which git ignores.
 
 ## At login, and after Quit
 
@@ -782,41 +760,6 @@ that an application moved runs from where it is now; a running one keeps its ses
 
 `LoginItemsRegistry.of(platform, packaged)` picks them; `app uninstall` knows only launchd's and XDG's,
 the login items of an application not installed.
-
-## Where it lives
-
-| Path | What |
-| --- | --- |
-| [`apps/runner/src/runner-app/`](../apps/runner/src/runner-app/runner-app.module.ts) | `RunnerAppModule`, the main process: `main.ts` (Electron's entry: the scheme registered, the app's name, one instance, the links before ready, the Nest context, its close on quit), `preload.ts` (This machine's), `dashboard-preload.ts` (the bridge, D180), `AppAutoPairingService` (the pairing started by itself, D180); `RunnerAppService` (its start: the IPC, the tray drawn from each view, the window, the login items), `AppViewService`, `ServiceReportService`, `RunnerCommandsService` (a command's phase and failure), `ConfirmationsService`, `AppActionsService`, `AppPairingService`, `AppEnvironmentService`, `AppUpdatesService` (Tillerly Desktop's update, D181), `AppServiceFollowService` (the service written again after a move, restarted after an update), `AppSettingsService` (the control plane, `app.json`), `AppMutesService` (the member's mutes, the API's, D161), `AppLoginService`, `AppIpcService`, `AppNotificationsService` (D158), `AppConfirmationsService` (D160: the window opened for a job waiting, its answer and a removal on the socket); its contract (`runner-app.validators.ts`, `.types.ts`, `.interface.ts`, `.constants.ts`, `.errors.ts`) |
-| `apps/runner/src/runner-app/dashboard/` | the dashboard's scheme (D180): `DashboardProtocolService`, `ControlPlaneForwarder`, the ports `AppNetwork` (`ElectronNetwork`) and `DashboardSource` (`BundleDashboardSource`, `ViteDashboardSource`), its contract (`dashboard.constants.ts`: the scheme, the headers, the five sign-in routes, the policy; `.interface.ts`, `.types.ts`, `.validators.ts`: the release's file) and `utils/` (`ForwardedHeadersUtils`, `SignInEventsUtils`, `DashboardFilesUtils`, `ContentPolicyUtils`) |
-| `apps/runner/src/runner-app/sign-in/` | the desktop sign-in's token: `SignInTokenService`, the port `Keychain` and `ElectronKeychain`, its contract |
-| [`apps/runner/src/runner-app/local-api/`](../apps/runner/src/runner-app/local-api/local-api.service.ts) | this machine's API: `LocalApiService` (its start, a state machine), `LocalSignInService` (the local sign-in, the start shown), the port `LocalSecretStore` (`KeyringLocalSecret`, `FileLocalSecret`), `utils/` (`LocalApiRulesUtils`, `LocalSecretChoiceUtils`), its contract (`local-api.constants.ts`: the commands, the readings' waits, `LOCAL_API_MOVES`, `SIGN_IN_MOVES`, `READY_SHOWN_AS`, the keychain's item; `.validators.ts`: the loopback URL, the test keychain's file; `.interface.ts`, `.types.ts`, `.errors.ts`) |
-| [`apps/web/src/features/desktop-start/`](../apps/web/src/features/desktop-start/index.ts), `lib/i18n/en/desktopStart.ts` | the start gate: `StartGate`, `StartingScreen`, `StartFailedScreen`, `SignInRefusedScreen`, the parts both screens share (`WhatFailed`, `StartActions`), the tables of `start.ts` (`START_SCREEN`, `FAILED_TITLE`, `FIRST_START`, `detailsOf`, `signInDetailsOf`), `use-start.ts` |
-| `apps/runner/e2e/support/local-api-bench.mts`, `e2e/tests/support/local-stack.ts`, `e2e/tests/local-edition.spec.ts` | the local stack: the bench (the API service's supervisor from the Runner's build, a home of the test's own, the staged API given as a folder), its start — the staged API copied into the home —, its roles' clients and a failed machine's files; the spec |
-| `apps/runner/src/runner-app/approval/` | the pairing approved by the application: `AppApprovalService`, `ApprovalRulesUtils`, its contract (the route, the 409's schema, the phases' state machine) |
-| `apps/runner/src/runner-app/utils/dashboard-links.utils.ts` | a link's page in the dashboard's window: `tillerly://join` and `password`, a notification's path |
-| [`apps/web/src/lib/desktop/`](../apps/web/src/lib/desktop/desktop.ts) | the dashboard's side of the bridge: `clientOf`, `openThisMachine`, `outsideLinkOf`, `handsOff` (the hosted build, `VITE_TILLERLY_HOSTED`), `followUpdate`, `downloadUpdate`, `restartToUpdate` |
-| [`apps/web/src/features/desktop-update/`](../apps/web/src/features/desktop-update/index.ts), `lib/i18n/en/desktopUpdate.ts` | the update on the dashboard: `UpdateGate`, `UpdateRequiredScreen`, `UpdateBanner`, the rules of `update.ts`, the hooks of `use-update.ts` |
-| `e2e/tests/desktop-update.spec.ts` | the banner with the bridge played by the test |
-| [`apps/runner/e2e/`](../apps/runner/e2e/tillerly-desktop.spec.ts) | the application's own end-to-end specs, copied with the Runner: `playwright.config.ts` and `global-setup.ts` (the bundle built), `e2e.constants.ts`, `support/` — `app.ts` (the launch, the windows, the sign-in), `fake-control-plane.ts` (the fake started as a process, given a minimum), `update-feed.ts` (a feed of one newer version), `fake-runner.mts` (the fake Runner both suites start) —; `tillerly-desktop.spec.ts` on the fake: the sign-in and the pairing by itself, the banner and Later, the 426's screen. `npm run e2e:desktop`; results in `e2e/.results/`, ignored |
-| `apps/runner/scripts/write-release.mjs` | the release's control plane written into the bundle |
-| `apps/runner/scripts/package.mjs`, `package-config.mjs` (and its `.d.mts`), `apps/runner/test/packaging/` | the installer (D181): electron-builder's configuration and its build; `release/` is ignored by git, Prettier and ESLint |
-| `apps/runner/scripts/api-staging.mjs` (and its `.d.mts`), `stage-api.mjs`, `api-prisma.config.mjs`, `apps/runner/test/packaging/api-staging.spec.ts` | the local edition's runtime in the installer (D184): the API's bundle staged with its prompts, schema, migrations, Prisma's configuration and node_modules; PostgreSQL's binaries pruned and the schema engine staged by architecture into `stage/` (ignored by git, Prettier and ESLint), which electron-builder copies into Resources |
-| `apps/runner/src/runner-app/utils/app-runtime.utils.ts`, `app-service-follow.service.ts`, `utils/service-follow.utils.ts`, `login/electron-login-items.adapter.ts`, `login/appimage-login-items.adapter.ts` | Tillerly Desktop installed: its Runner, the service written again after a move, its login items |
-| `apps/runner/src/runner-app/{desktop,runner-cli,control-socket,updater,login,notifications}/` | the ports and their one adapter each: `Desktop` (`ElectronDesktop`, its `notify`, D158), `RunnerCli` (`NodeRunnerCli`), `RunnerSocket` (`HttpRunnerSocket`; `answer` and `forget`, its two writes, D160), `AppUpdater` (`ElectronAppUpdater`, electron-updater, D181), `LoginItems` (`LaunchdLoginItems`, `XdgLoginItems`, and installed `ElectronLoginItems`, `AppImageLoginItems`), `NotificationsStream` (`HttpNotificationsStream`, the API's stream of notifications), `NotificationMutesStore` (`HttpNotificationMutes`, the member's mutes on the API, D161) |
-| `apps/runner/src/runner-app/utils/` | `AppViewUtils`, `TrayMenuUtils`, `ConfirmationUtils`, `AppWordsUtils`, `NotificationMutesUtils` (a box's change, why a read failed), `UpdateStateUtils` (an update's next state), `AppRuntimeUtils`, `ServiceFollowUtils`, `SseUtils`, `LoginFilesUtils`, `AppBundleUtils`, `RunnerCommandUtils` (a command said as a member types it) |
-| `apps/runner/src/runner-app/i18n/` | the app's bundle, English first, typed for i18next in the main process and the window |
-| `apps/runner/src/runner-app/commands/` | `tillerly-runner app` and `app uninstall` (`AppCommandsModule`, `AppCommandsService`, `AppLauncher` / `ElectronAppLauncher`) |
-| [`apps/runner/window/`](../apps/runner/window/src/main.tsx) | This machine's window: `app/` (the view from the main process, the screen by phase; `confirm`, D160), `pairing/` (`PairingNoticeLine.tsx` and its table in `pairing.ts`, D180), `settings/KeepingNotice.tsx` (D180), `confirmations/` (`ConfirmScreen.tsx`, `LineText.tsx`, `lines.ts`, D160), `settings/` (`NotificationsSection.tsx` and `notifications.ts`, D158; `ConfirmedSection.tsx`, D160), `ui/atoms/` (shadcn's copy; `checkbox.tsx`, see the gotchas), `ui/global.css`, `lib/`; its `vite.config.mts`, `tsconfig.json`, `components.json`, `index.html` |
-| [`apps/runner/src/protocol/notifications/`](../apps/runner/src/protocol/notifications/notifications.validators.ts) | the protocol's notification (D158): `notificationKindSchema`, `notificationSchema`, `mutableNotificationKindSchema` and `notificationMutesSchema` (D161), their types, `NOTIFICATION_EVENT`, `NOTIFICATION_TITLE_MAX`; the routes are `RUNNER_ROUTES.notifications` and `notificationMutes` of `runs/remote-runner/` ([runner](runner.md#the-protocol)) |
-| [`apps/api/src/notifications/`](../apps/api/src/notifications/notifications.module.ts) | the API's side (D158), `NotificationsModule` (imports `PermissionRequestsModule`, `RunnersModule`, `RunsModule`, `WorkModule`, and reads the global `SettingsService`; writes no table): `NotificationsController` (the stream), `NotificationMutesController` (`GET` and `PUT /api/runner/notification-mutes`, D161), `NotificationsListener` (what is told, to whom), `NotificationsService` (the mutes applied, the summary of a stream opened, D161), `NotificationStreamsService` (the open streams by member, their keepalive, closed on a revocation), `NotificationMapper` (the protocol's notification of each fact, the summary's), `notifications.constants.ts` (the pages, the keepalive, the freshness, `BUILD_STATES_TOLD`, `TICKET_STATUSES_TOLD`, `FAILED_SESSIONS_TOLD`), `notifications.interface.ts`, `utils/notification-title.utils.ts`, `utils/told-events.utils.ts`, `utils/notification-mutes.utils.ts` (a kind shown, the summary's count) |
-| `apps/runner/assets/`, [`apps/runner/scripts/draw-icons.mjs`](../apps/runner/scripts/draw-icons.mjs) | the tray's icons by state (template images for macOS, light ones for Linux) and the launchers' icon, drawn by the script from the brand's mark as the site draws it (`tillerly-mark-black.svg`: eight spokes, the hub's two eyes) |
-| `apps/runner/src/service/utils/service-environment.utils.ts`, `service-report.utils.ts` | `service env` and `status --json`, in the Runner's [`service/`](runner.md#the-service-of-the-user-d78) |
-| `apps/runner/test/runner-app/` | the shell (D180): the scheme and the forwarding (`dashboard-protocol.spec.ts`), the token (`sign-in-token.spec.ts`), the approval (`app-approval.spec.ts`), the links (`dashboard-links.spec.ts`), the windows, the bridge and the pairing started by itself (`app-flows.spec.ts`), the pairing's line (`app-view.spec.ts`); the view, the menu, the questions, the login files, the SSE reader, the `app` command and its launcher (Electron's folder a folder of the test's: no binary, then a script in its place), and the flows — stop, start, save, pair, update — over the ports kept in memory; the notifications shown, the summary's words, the mutes read, changed, refused and not read, `app.json` of 0.5.0 (`app-notifications.spec.ts`) and the stream over a local HTTP server (`http-notifications-stream.spec.ts`); the Machine confirmations' window and writes (`app-confirmations.spec.ts`, and `http-runner-socket.spec.ts` over a real socket) |
-| `apps/api/test/notifications/`, `apps/api/test/integration/notifications.spec.ts` | the freshness, the dedupe, the titles and the mutes' rule (`notification-rules.spec.ts`); the notifications on the service started whole — a kind muted not sent, `session_failed` muted by default, the summary of a stream opened, the mutes read and written with the Runner's token |
-| `e2e/tests/tillerly-desktop.spec.ts` | Tillerly Desktop through Electron (D180): the dashboard on its scheme, links, the bridge; the sign-in, the pairing by itself and the `409`, run against the API ([below](#tests)); the 426 is proven in `apps/runner/e2e/` |
-| `e2e/tests/runner-app.spec.ts`, `e2e/tests/support/runner-app.ts`, `apps/runner/e2e/support/fake-runner.mts` | the app in Electron, driven by Playwright, against a fake Runner that pairs with the stack's API: the pairing and the service, a kind muted and a human action shown, a command secret confirmed in Confirm on this machine then removed from Settings (D160; the fake answers `POST` and `DELETE /confirmations` from `fake-runner-confirmations.json`), the app's command typed again with another control plane, and Update with the app started again ([testing](testing.md)) |
-| `e2e/tests/notifications.spec.ts`, `e2e/tests/support/notifications.ts` | the stream as the app opens it, from a `FakeRunner` paired on Settings › Runner: a human action written as the API writes it (`seedOpenedAction`), told at the outbox's next pass, its link opening the item on Work; one open before the stream opens, summed up as `waiting`, its link opening Work, and nothing summed up once the member muted `human_action` on the API (`FakeRunner.mute`, `developerMuted`, `resetDeveloperMutes`) |
 
 ## Gotchas
 
@@ -1017,127 +960,8 @@ the login items of an application not installed.
 
 ## Tests
 
-- **This machine's API**: [`local-api.spec.ts`](../apps/runner/test/runner-app/local-api.spec.ts) —
-  every row of what a read leads to (nothing read, a failed start before an answering API, install once,
-  restart once on another or no version, never when not installed, a URL off the loopback never used),
-  the moves out of a failed start, the start shown while signing in; the control plane's sources (`--url`,
-  installed: this machine and the release's kept aside, not installed: this machine only with an
-  `endpoint.json`, a later `--url` never taken back); the start through the fakes — ready at once on
-  `--url`, installing then ready on the URL with `Tillerly-Client`, restarted after an update, a failed
-  start that sends nothing, Show the copy under the backups and refused outside them, Try again starting
-  the service; Try again and Show the copy refused when nothing failed —; the local sign-in, a state machine
-  — the secret in the body only, the token kept, the window loaded again and told ready only then;
-  a refusal told `sign_in_refused` with its status and code, never the secret, not asked again by itself,
-  Try again signing in; a token kept by an earlier start signed in already, a token forgotten signing in
-  again; no local secret refused naming the keychain; Try again of a failed start the service's; the
-  moves the machine has not refused —; the local secret's two stores.
-  [`dashboard-protocol.spec.ts`](../apps/runner/test/runner-app/dashboard-protocol.spec.ts): the page's
-  local sign-in `404`, never forwarded. [`tray-menu.spec.ts`](../apps/runner/test/runner-app/tray-menu.spec.ts):
-  Tillerly could not start, Open Tillerly enabled. [`app-flows.spec.ts`](../apps/runner/test/runner-app/app-flows.spec.ts):
-  the three channels the dashboard's window's. [`package-config.spec.ts`](../apps/runner/test/packaging/package-config.spec.ts):
-  the keychain's module unpacked for the main process.
-  [`StartGate.test.tsx`](../apps/web/src/features/desktop-start/components/StartGate.test.tsx): ready at
-  once in a browser; starting before the first word in the application; the failed start's screen for a
-  migration (the data safe, the copy, Show the copy, Try again, How) and for PostgreSQL and the API (no
-  copy, no going back); Copy the details' four lines; a refused sign-in's screen — its title, the
-  refusal's line, Try again and Copy the details and no other button, its three lines copied.
-  [`e2e/tests/local-edition.spec.ts`](../e2e/tests/local-edition.spec.ts), on the local stack: the API
-  connected as `tillerly_api`, the tables `tillerly`'s, as `tillerly_api` a row read and `DROP`, `ALTER`
-  and `COPY … TO PROGRAM` refused `42501`; `LOCAL_SECRET_REFUSED`, `ONLINE_INSTANCE_REQUIRED` (a
-  sign-in with a password, a registration), the person — `<user>@localhost`, `local` alone, their own
-  tenant — refused an invitation `ONLINE_ENTITLEMENT_REQUIRED`; Tillerly Desktop started on it signed in
-  by itself on their Work — no sign-in page, no cookie, its token's file 0600 —, paired by itself
-  (`service install`), its menu with none of the phase 2's entries, Settings › Runner naming This machine
-  and offering no other, the page's local sign-in `404`; a local secret not this machine's said by its screen with
-  `401 LOCAL_SECRET_REFUSED`, never the sign-in page, and Try again, the right secret back, signing the
-  person in on their Work; and the person refused a change of password. And the failed start's screen on a machine of
-  the test's (a `start-failure.json` written): its words, Show the copy given the copy, How, Try again
-  running `api start` and saying Tillerly starts.
+The Runner app's own specs run with the Runner's (`apps/runner/test/runner-app/`, Vitest, `npm test -w @tillerly/runner`), over its ports kept in memory, a real Unix socket or a local HTTP server; the application whole runs through Electron in the end-to-end tests against the stack's API (`runner-app.spec.ts`, `tillerly-desktop.spec.ts`, `local-edition.spec.ts`, `npm run e2e`), and in its own specs against the fake control plane (`apps/runner/e2e/`, `npm run e2e:desktop`), which prove the 426's screen with no API. `runner-app.spec.ts` opens This machine through the bridge (`thisMachineOf`), and pairs as a Runner in a terminal is, its code typed on Settings › Runner in the browser.
 
-- **The local edition's runtime staged**: [`packaging/api-staging.spec.ts`](../apps/runner/test/packaging/api-staging.spec.ts) — `stageModules` keeps what runs and none of the build machine's engine, of other databases' runtimes, of types or of Prisma's embedded database; PostgreSQL pruned by `stagePostgres` (smaller than the package) and the schema engine staged run the API's service whole with the staged CLI: the cluster made, migrated, the API ready.
-[`e2e/tests/tillerly-desktop.spec.ts`](../e2e/tests/tillerly-desktop.spec.ts) (D180), the
-application through Electron on the end-to-end stack, its keychain Electron's mock, filmed at the
-dashboard's window's size (1280 × 800): its window is the dashboard on `tillerly-app://dashboard`,
-signed in as nobody — the sign-in, a secure context, the bridge, no cookie —; `window.open` of a vendor's
-page and a navigation elsewhere go to the browser, the window staying; `tillerly://join#…` opens `/join`
-with its token, `tillerly://settings/runner?code=…` nothing; the bridge opens This machine, which says
-"Sign in to Tillerly to pair this machine". Against the API (the `Tillerly-Client` exemption,
-`Tillerly-Sign-In-Token`, the bearer, `PUT /api/runners/mine` and its `409`): the
-member's Runner on another machine, the dialog naming it, **Keep them there** then **Try again** and
-**Move them here**; the sign-in in the window — no cookie, `sign-in.json` `0600` —, the machine paired
-by itself, Settings › Runner naming This machine and its "Pair another machine" saying to sign in to
-Tillerly Desktop on the other machine, the sign-out forgetting the token.
-`runner-app.spec.ts` opens This machine through the bridge (`thisMachineOf`), and pairs as a Runner in
-a terminal is, its code typed on Settings › Runner in the browser.
+Beside them, of other nodes: the protocol's notification mutes in [`notification-mutes.spec.ts`](../apps/runner/test/protocol/notification-mutes.spec.ts) — a Permission request, the summary or an unknown kind among the mutes refused, a kind twice kept once, a notification with no count read as null, a count of 0 refused —; and the isolation audit tries the three doors of the notifications too, the mutes each party's own ([tenancy](tenancy.md#the-doors)).
 
-`apps/runner/test/runner-app/` (Vitest, `npm test -w @tillerly/runner`) and
-[`e2e/tests/runner-app.spec.ts`](../e2e/tests/runner-app.spec.ts) (`npm run e2e`): the member pairs
-the machine from the app — the browser it opens is the test's page, signed in, approving the code on
-Settings › Runner —, the app installs the service, stops it while a session runs (asked first, naming
-it), starts it again, and saves a variable added, its value given to the Runner's command only and
-never on screen; then its Notifications, read from the API, show Build failed on, Session failed off
-and Permission requests checked and locked ("A session waits for your answer"); it mutes Build failed
-from the window — the API holds `['session_failed', 'build_failed']` for the member
-(`developerMuted`), `app.json` no mute, no command run — and, once the member says from Work's menu
-that the pull request of a ticket of theirs opened (**PR open**: the API's write announces
-`TicketStatusChanged`, dispatched at once), shows "ACME-457: pull request opened" / "Review it from
-Work.", through Electron's `Notification` stubbed by `stubDesktop` (`notifiedButSummaryBy`: the summary
-of what waits, told when its stream opens from what the other specs left open, left out); the menu bar's real tray is drawn, the dialogs and the browser are replaced in the
-main process. Filmed at the window's size (680 × 780). And the Machine confirmations (D160): on a
-machine seeded paired, a job of the fake Runner asks (`askConfirmation`) for a command secret this
-machine has not confirmed — the window opens on **Confirm on this machine**, "ACME-143 · waiting to
-start", "$GCP_TOKEN ← gcloud auth print-access-token" and the warning —; Confirm, and the fake Runner
-holds no job waiting and the line kept (`confirmationsOf`), listed under **Confirmed on this machine**;
-Remove, and it lists none ("No command confirmed: …").
-
-The Machine confirmations (D160):
-- [`app-confirmations.spec.ts`](../apps/runner/test/runner-app/app-confirmations.spec.ts): the window
-  opened by itself once per job asking, and again for the next; the answer written on the socket, and
-  refused when the session ended meanwhile; a line removed asked of the Runner; the view showing a job
-  waiting over Settings of this machine with the lines confirmed, and its screen as before with none —
-  nothing listed with no Runner on the socket.
-- [`http-runner-socket.spec.ts`](../apps/runner/test/runner-app/http-runner-socket.spec.ts), over a real
-  socket: an answer and a line removed each one request, true when taken, false when refused; nothing
-  taken with no Runner listening.
-
-The notifications (D158, D161):
-- [`app-notifications.spec.ts`](../apps/runner/test/runner-app/app-notifications.spec.ts): a human
-  action shown as "<key> needs you" with its words, its click its page; a build failed with no title
-  shows its kind's body; a failed session sent shows — the app filters nothing; the summary in one or
-  many ("3 things wait for you", "1 thing waits for you"); a Permission request shown with what it
-  asks, else "Open Tillerly to answer it." (D154). `AppMutesService`: the mutes read at the start and
-  at each opening of the stream; not paired, `not_paired`; the control plane out of reach,
-  `unreachable`; a box changed writes the whole list; refused, the mutes kept with `not_saved`; a box
-  changed before a read refused; a mute of a Permission request or of the summary refused by the
-  window's message. An `app.json` of 0.5.0 with its mutes: the control plane kept, the mutes dropped
-  at the next write.
-- [`notification-mutes.spec.ts`](../apps/runner/test/protocol/notification-mutes.spec.ts), the
-  protocol: a Permission request, the summary or an unknown kind among the mutes refused, a kind twice
-  kept once, a notification with no count read as null, a count of 0 refused.
-- [`http-notifications-stream.spec.ts`](../apps/runner/test/runner-app/http-notifications-stream.spec.ts),
-  over a local HTTP server: the stream opened with the Runner's token (Bearer), each notification
-  heard, a kind it does not know dropped, the keepalive ignored.
-- [`notification-rules.spec.ts`](../apps/api/test/notifications/notification-rules.spec.ts):
-  `ToldEventsUtils` (a recent event told once, an old one not), `NotificationTitleUtils` (the first
-  line, a stop's first question, cut to the bound with the marker, none for an empty first line) and
-  `NotificationMutesUtils` (a kind muted not shown, a Permission request and the summary always; the
-  summary counting the human actions only while not muted, the requests always).
-- [`notifications.spec.ts`](../apps/api/test/integration/notifications.spec.ts), on the service started
-  whole (`startIsolationApp`), the member's and the teammate's apps listening: a human action told
-  once with its words and link, and to nobody else; the same item added again tells nothing; a stopped
-  session's first question as the title; a build failed told, a passed one not; the teammate's pull
-  request opened told to the teammate only; a planner's failed session told once turned on — muted by
-  default —, a resolver's not; a build failed muted on the API not sent; a stream opened again
-  beginning with `waiting` and the count of open human actions; with `human_action` muted, the count of
-  the Permission requests alone, and nothing with nothing waiting; the mutes read (default
-  `session_failed`) and written whole, a kind twice kept once; no token `401`; the Runner revoked
-  closes the stream. The isolation audit tries the three doors too, the mutes each party's own
-  ([tenancy](tenancy.md#the-doors)).
-- [`e2e/tests/notifications.spec.ts`](../e2e/tests/notifications.spec.ts): the member pairs a
-  `FakeRunner` on Settings › Runner, it listens (`FakeRunner.listen()`, `heard`), a human action is
-  written with its `HumanActionOpened` as the API writes them, the outbox's next pass tells it —
-  exactly `{ human_action, ACME-458, its first line, http://127.0.0.1:4192/work/<id>, count null }` —,
-  and its path opens the item on Work (the summary its stream may begin with left out). Then (D161): a
-  human action open before the stream opens, and the stream begins with `waiting` — a count, Work as
-  the link, which opens Work and the item on it —; `human_action` muted through
-  `PUT /api/runner/notification-mutes` (`FakeRunner.mute`), a stream opened again says nothing.
+Every spec, what it proves and its describes: [generated/runner-app.md](generated/runner-app.md#tests).

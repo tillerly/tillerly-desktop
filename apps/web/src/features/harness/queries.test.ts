@@ -10,6 +10,10 @@ import {
   useUpdateModel,
 } from './queries';
 
+// What each write of the Harness page makes the dashboard read again, through `invalidatedBy`: a
+// harness selected the agents and the connectors; a configuration the agents and the overview; a
+// check or a refresh the harness only; the API key the harness and the overview; a model the
+// agents.
 describe('the writes of the harness', () => {
   test('Given a harness selected, when the API took it, then the agents and the connectors checked through it are read again', async () => {
     expect(await invalidatedBy(useSelectHarness, 'claude')).toEqual([

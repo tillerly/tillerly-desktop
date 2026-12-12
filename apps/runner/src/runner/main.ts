@@ -1,4 +1,11 @@
 #!/usr/bin/env node
+// The entry of the Runner process, the package's `tillerly-runner` bin, bundled: its first
+// argument runs a command — `service`, `api`, `app`, `policy confirm`, `config`, `--version` —,
+// else the Runner itself starts with its options (`--url`, `--name`, `--no-browser`, `--service`).
+//
+// Its console is coloured on a terminal only, its shutdown hooks stop the sessions it runs, and a
+// refused start ends it. The Runner's modules are wired by RunnerModule; what each command does is
+// said where it is read, below.
 import 'reflect-metadata';
 import { type INestApplicationContext, Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';

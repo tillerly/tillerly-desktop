@@ -10,6 +10,9 @@ import type { OwnerRef, TenantRef } from '../../tenancy/tenancy.interface';
 import type { OrganizationCount } from '../../organizations/organizations.interface';
 import type { TeamView } from '../teams.types';
 
+// The teams in PostgreSQL (D50, D151), each read in its organization: made, renamed, listed with
+// their members of today, counted by organization; a member's stays — an open row put in, its role
+// set, closed when they are taken out, never deleted —, and every stay of the organization's teams.
 @Injectable()
 export class PrismaTeamRepository extends TeamRepository {
   constructor(

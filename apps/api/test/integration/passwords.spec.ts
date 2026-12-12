@@ -16,6 +16,11 @@ import {
   cookieRequest,
 } from './database';
 
+// The password links (D115) on a migrated PostgreSQL database: made by an organization admin, kept
+// as an HMAC, one per person, used once — two uses at once set one password —, ending every earlier
+// sign-in, open 24 hours, refused for oneself, a deactivated member or a member of another
+// organization; and Change password, which keeps the browser that changed it signed in, ends the
+// others, and refuses a wrong current password (`CURRENT_PASSWORD_WRONG`) or the email.
 let db: TestDatabase;
 let links: PasswordLinksService;
 let signIns: SignInsService;

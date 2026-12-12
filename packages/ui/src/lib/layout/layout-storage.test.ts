@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { layoutStorage } from './layout-storage';
 
+// Where the sizes of resizable panes are kept (D143): a layout saved is read back, and a browser
+// that refuses its storage throws nothing and reads nothing.
+
 afterEach(() => {
   vi.restoreAllMocks();
   window.localStorage.clear();

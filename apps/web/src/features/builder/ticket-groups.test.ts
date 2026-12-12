@@ -15,6 +15,10 @@ import {
   visibleRowsOf,
 } from './ticket-groups';
 
+// Proves the groups of the Builder tickets: Needs you, Working and Waiting on others in that
+// order, no empty one, the done ones together; what is announced when a ticket comes to need the
+// member; the first ticket `/builder` opens on; a row's glyph and Step; the rows a closed group
+// shows; and Work's row, where a ticket is (`progressOf`) and the groups' order.
 const RUNNING = builderTicket({ id: 'bt-1', key: 'PAYX-1' });
 const QA = builderTicket({
   id: 'bt-2',

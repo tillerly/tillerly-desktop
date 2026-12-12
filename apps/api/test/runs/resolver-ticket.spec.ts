@@ -3,6 +3,9 @@ import type { PlanTicketType } from '../../src/plans/plans.types';
 import { ResolverTicketUtils } from '../../src/runs/planning/utils/resolver-ticket.utils';
 import type { PlannableFollowUpTicket, PlannableRun } from '../../src/runs/runs.interface';
 
+// `ResolverTicketUtils`, what a resolver session is for, the first source that applies: a planned
+// ticket wins, whatever the session follows up; a follow-up is a review, a fix of the build or a
+// resumption of the kind it was planned as; neither is none, and asks no kind.
 const utils = new ResolverTicketUtils();
 
 const FOLLOW_UP: PlannableFollowUpTicket = {

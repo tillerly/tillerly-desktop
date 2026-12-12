@@ -8,6 +8,11 @@ import {
 } from './documentation-choice';
 import { project } from '@/mocks/fixtures/plans';
 
+// Where a plan publishes its ADRs and terms, on the page: no question for repositories sharing one
+// Documentation or without one; the documented ones in the plan's order when they differ; the
+// choice shown only while it is a documented repository of the plan, and sent only while the plan
+// has it.
+
 const withDocs = (id: string, change: Partial<typeof ATLASSIAN_DOCS> = {}) =>
   project({
     id,

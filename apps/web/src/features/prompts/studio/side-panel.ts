@@ -8,6 +8,8 @@ import type { PromptsKey } from '../library';
 // at a time, so that the document keeps its reading width. Which one is open is the member's
 // preference of the view, kept in the browser as the panes' sizes are (D143).
 const SIDE_PANELS = ['blocks', 'history'] as const;
+// The Studio's side panel (D170): the panel kept in the browser, the one open as the Studio opens
+// and once its frame changes, a panel's title, its button's toggle, and a drag shut.
 export type SidePanel = (typeof SIDE_PANELS)[number];
 
 export const SIDE_PANEL_KEY = 'prompt-studio-side';

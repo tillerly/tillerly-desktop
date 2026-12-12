@@ -18,6 +18,10 @@ import {
 import { parseWith, type FormResult } from '@/lib/form/form';
 import type { FieldIssue } from '@tillerly/ui/molecules/field-issues';
 
+// The forms of Policies (D153, D155): a rule's dialog — a command or a host —, a command
+// secret's and the tool picker's, what each holds while it is filled, and its values read by the
+// contract's own request schemas, a refusal named on the field it is about.
+//
 // A command's rule or a host's: what the typed dialog writes. A tool's is the picker's.
 export type TypedRuleKind = Exclude<PolicyRuleKind, 'tool'>;
 

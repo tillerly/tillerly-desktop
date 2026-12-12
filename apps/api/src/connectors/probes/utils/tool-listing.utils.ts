@@ -63,6 +63,9 @@ const MESSAGES: Record<ConnectorToolsMiss, (probe: McpProbeResult | null) => str
   unreachable: (probe) => probe?.message ?? null,
 };
 
+// `ToolListingUtils`: a connector's tools read live for the Policies page, writing nothing (D155)
+// — why its server is not asked (`missBeforeProbe`), why it gave no tools (`missOfProbe`), and
+// the tools answered, the server's list before the integrations' (`answerOf`).
 @Injectable()
 export class ToolListingUtils {
   constructor(private readonly optional: OptionalUtils) {}

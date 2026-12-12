@@ -45,6 +45,9 @@ const SERVERS: Record<
   api: (_connector, agentServer) => agentServer,
 };
 
+// `RunConnectorPartsUtils`: what each connector brings to a run's connectors — the part of a
+// stored credential, from a table, and of a server the harness authorizes (`harnessPartOf`) —, the
+// headers its server is sent, and what each part adds under its key (`addTo`).
 @Injectable()
 export class RunConnectorPartsUtils {
   constructor(private readonly optional: OptionalUtils) {}

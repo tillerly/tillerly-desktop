@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { TRACKER_FIELDS } from '../drafts.constants';
 import type { DependencyFacts, PublishedChange } from '../drafts.interface';
 
+// The rules of a ticket draft: whether its blockers break the blocking chain
+// (`dependencyProblem`) and whether a save changed a published ticket (`publishedTicketChanged`).
 @Injectable()
 export class PlanDraftsUtils {
   // A ticket can only wait for tickets worked before it, so the T<N> order is the blocking chain.

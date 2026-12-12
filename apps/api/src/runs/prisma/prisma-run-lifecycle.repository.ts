@@ -22,6 +22,13 @@ import type { RunEventName, RunFinishWrite, RunStartWrite, QueuedRunView } from 
 import type { OwnerRef, TenantRef } from '../../tenancy/tenancy.interface';
 import { ACTIVE } from './prisma-run.queries';
 
+// The Prisma implementation of `RunLifecycleRepository`: every status write of a run — create,
+// queue a follow-up, start, finish, cancel, interrupt, the blocked reason, the conversation id —,
+// each announced in the outbox, in the write's own transaction.
+//
+// Two partial unique indexes answer the collisions: `createOnFreeSlot` answers null on a slot's
+// own session (`runs_one_active_per_slot_key`), `queueFollowUp` the ticket's queued follow-up
+// (`runs_one_queued_follow_up_per_ticket`, D60).
 @Injectable()
 export class PrismaRunLifecycleRepository extends RunLifecycleRepository {
   constructor(

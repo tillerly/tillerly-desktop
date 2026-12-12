@@ -2,7 +2,7 @@ import { ROOT_PATH } from '@/lib/pages/paths';
 
 // The control panel's pages (D116), under the panel's base (/admin): their routes for the router
 // (app/), and their paths, built once here for every link to them.
-
+//
 // The organizations: the panel's home.
 export const PLATFORM_PATH = ROOT_PATH;
 

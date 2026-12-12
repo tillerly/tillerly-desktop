@@ -16,6 +16,11 @@ import {
 } from './drafts';
 import { planAdr, planDetail, planTerm, planTicket } from '@/mocks/fixtures/plans';
 
+// What each draft offers and says, without a DOM: a ticket's blockers and the drafts it can wait
+// for, the last T<N>, its facts line and its plural; Delete, Edit and the term's badge, none while
+// publishing; no Add a ticket on the plan of an imported ticket; the published note, and none of a
+// resolver once its Builder ticket was cancelled; nothing editable on a colleague's plan.
+
 const t1 = planTicket({ id: 'ticket-1', position: 1 });
 const t2 = planTicket({ id: 'ticket-2', position: 2, ticketKey: 'PAYX-1502' });
 const t3 = planTicket({

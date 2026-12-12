@@ -5,6 +5,9 @@ import { BROWSER_SIGN_IN } from '../../src/sign-ins/sign-ins.constants';
 import { SignInAnswerUtils } from '../../src/sign-ins/utils/sign-in-answer.utils';
 import { SignInCookieUtils } from '../../src/sign-ins/utils/sign-in-cookie.utils';
 
+// Where an answer carries a sign-in (D115, D175): a browser's in its cookie, no header carrying its
+// token; a desktop's in Tillerly-Sign-In-Token, kept by no cache, no cookie set; a sign-out
+// clearing a browser's cookie and setting nothing for a desktop.
 const answers = new SignInAnswerUtils(new SignInCookieUtils(new OptionalUtils()));
 const COOKIE = { name: 'tillerly_sign_in', secure: false };
 

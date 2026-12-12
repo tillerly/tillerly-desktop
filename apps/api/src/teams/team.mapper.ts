@@ -12,6 +12,8 @@ import { IN_THE_TEAM } from './prisma/prisma-team.queries';
 import type { MemberTeamView } from '../members/members.types';
 import type { TeamView } from './teams.types';
 
+// The teams between their rows and their views: a team with its members of today, the members'
+// teams by name, every stay open or closed (D151), the counts by organization, and what is written.
 export const teamViewSelect = {
   id: true,
   name: true,

@@ -10,6 +10,12 @@ import {
 } from '../../src/sessions/sessions.constants';
 import { BoundedWalkUtils } from '../../src/sessions/utils/bounded-walk.utils';
 
+// `BoundedWalkUtils` (D113), on real folders: eight folders down and no deeper, the home's skipped
+// folders and the working folders' (`node_modules` and `.git` only), never through a link to a
+// folder, a link kept as an entry when the caller keeps links; a folder it may enter but not list
+// reported, never passed over in silence, and a root that does not exist neither reported nor
+// failing.
+
 const walk = new BoundedWalkUtils(new OptionalUtils());
 let root: string;
 

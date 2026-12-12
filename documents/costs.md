@@ -1,8 +1,6 @@
 # Costs
 
-> **Owns** what a session costs: where the amount comes from — the harness's estimate, in dollars (D112) —, how a run stores its cost, and every place costs are summed and shown.
-> **Depends on** [runs](runs.md), [harness](harness.md), [persistence](persistence.md).
-> **Depended on by** [runs](runs.md).
+> What it owns, what it depends on and what depends on it, where it lives and its tests are generated from graph.json and the code: [generated/costs.md](generated/costs.md) (D190).
 
 A [Cost](../CONTEXT.md#agent-runtime) is "what a run cost, as the harness estimates it at API prices",
 in dollars (D112): nothing is converted to another currency, and no exchange rate is read or
@@ -50,6 +48,8 @@ In `RunDispatchService.finish`, once per run:
 
 The Runner's `RunOutcomeUtils` (generic code is each package's own, D96) tells only why a run failed
 (D159): the summary line and the cost in it are the API's alone, and the Runner has no `MoneyUtils`.
+The API's `RunOutcomeUtils`, co-owned with [runs](runs.md), also gives a finished run its status and
+its failure kind (`failureKindOf`, D159); the failure texts are the Runner's alone.
 
 ## Storage
 
@@ -104,24 +104,6 @@ the ticket tools of the workflow server ([delivery](delivery.md)).
   the past triages and the plans list every 5 seconds (`LIVE_MS`), and a plan every 1.5 seconds while it
   has an active session (`WATCHED_MS`), 5 seconds otherwise ([server-state](server-state.md)).
 
-## Where it lives
-
-| File | Role |
-| --- | --- |
-| [`apps/api/src/common/utils/money.utils.ts`](../apps/api/src/common/utils/money.utils.ts) | `MoneyUtils.dollars`: the run log's form of an amount (the API's alone) |
-| [`apps/api/src/runs/utils/run-outcome.utils.ts`](../apps/api/src/runs/utils/run-outcome.utils.ts) | `RunOutcomeUtils`: the cost part of the result line; the status and the failure kind (`failureKindOf`, D159) of a finished run (co-owned with [runs](runs.md)); the failure texts are the Runner's (D182 removed the copy here nothing read) |
-| [`apps/api/test/common/money.spec.ts`](../apps/api/test/common/money.spec.ts) | The test of `MoneyUtils.dollars` |
-| [`apps/api/test/integration/run-costs.spec.ts`](../apps/api/test/integration/run-costs.spec.ts) | The cost totals of `GET /api/runs/costs`, on a migrated PostgreSQL database |
-| [`apps/runner/src/harnesses/claude/utils/claude-event-parser.utils.ts`](../apps/runner/src/harnesses/claude/utils/claude-event-parser.utils.ts), [`claude.validators.ts`](../apps/runner/src/harnesses/claude/claude.validators.ts) | `total_cost_usd` → `costUsd` ([harness](harness.md)) |
-| [`apps/api/src/runs/dispatch/run-dispatch.service.ts`](../apps/api/src/runs/dispatch/run-dispatch.service.ts) | `finish`: stores the cost, writes the cost line ([runs](runs.md)) |
-| [`apps/api/src/runs/prisma/prisma-run-views.repository.ts`](../apps/api/src/runs/prisma/prisma-run-views.repository.ts), [`prisma-run-plan-work.repository.ts`](../apps/api/src/runs/prisma/prisma-run-plan-work.repository.ts) | The sums: `costTotals`, `planRunFacts` ([runs](runs.md)) |
-| [`apps/api/src/runs/views/runs.service.ts`](../apps/api/src/runs/views/runs.service.ts), [`runs.controller.ts`](../apps/api/src/runs/views/runs.controller.ts) | The windows of the totals, answered by `GET /api/runs/costs`; what the other modules ask |
-| [`apps/api/src/runs/views/run-view.mapper.ts`](../apps/api/src/runs/views/run-view.mapper.ts) | A run's view and detail; the cost totals, by agent too (`toCostTotals`) |
-| [`apps/api/prisma/schema.prisma`](../apps/api/prisma/schema.prisma) | `Run.costUsd` ([persistence](persistence.md)) |
-| [`apps/api/src/work/tickets/ticket.mapper.ts`](../apps/api/src/work/tickets/ticket.mapper.ts), [`tickets.service.ts`](../apps/api/src/work/tickets/tickets.service.ts) | A ticket's cost; the calls to `linkRun` ([delivery](delivery.md)) |
-| [`apps/api/src/plans/plans.service.ts`](../apps/api/src/plans/plans.service.ts) | A plan's planning and implementation costs ([plans](plans.md)) |
-| [`packages/ui/src/lib/format/format.ts`](../packages/ui/src/lib/format/format.ts) | `dollar`, in the locale of the current language |
-
 ## Gotchas
 
 - **Unknown is not zero.** A run with no result event has `costUsd` `null` and shows `—`, although its
@@ -158,20 +140,17 @@ the ticket tools of the workflow server ([delivery](delivery.md)).
 
 ## Tests
 
-[`money.spec.ts`](../apps/api/test/common/money.spec.ts) (on `new MoneyUtils()`): `dollars` writes
-`$1.23` and `$0.40`; the Runner's copy has the same test.
-[`run-costs.spec.ts`](../apps/api/test/integration/run-costs.spec.ts), `RunsService` over `PrismaRunViewsRepository`
-on a migrated PostgreSQL database: at noon, runs finished two hours ago, three days, 20 days and 60 days ago, one
-without a cost and one still queued — today, 7 days, 30 days and ever each sum the dollars of the runs
-that finished in them, and the run without a cost counts in `runsToday` and adds nothing; the last 7 days by agent — the resolver's three runs and the triage's one, a run of ten days ago left out, every other agent at 0. It builds `RunsService` with a stand-in `HumanActionsService` it never reaches: no case reads a session's page.
 [`run-dispatch.spec.ts`](../apps/api/test/runs/run-dispatch.spec.ts) and
 [`runner-restart.spec.ts`](../apps/api/test/integration/runner-restart.spec.ts) assert the result line
-with its dollars (`· $0.50`) and the cost stored.
-
-Not tested: the sums of a ticket and of a plan (ticket overlap, plan costs), and today's boundary in
-another time zone ([testing](testing.md)). The costs of the plans list are asserted in
+with its dollars (`· $0.50`) and the cost stored. The costs of the plans list are asserted in
 [`PlansPage.test.tsx`](../apps/web/src/features/plans/PlansPage.test.tsx); the run page's cost in
 [`RunPage.test.tsx`](../apps/web/src/features/runs/RunPage.test.tsx); a triage's in
 [`TriagePage.test.tsx`](../apps/web/src/features/triage/TriagePage.test.tsx).
 [`WorkPage.test.tsx`](../apps/web/src/features/delivery/WorkPage.test.tsx) asserts that a ticket's row
-shows no cost.
+shows no cost. `run-costs.spec.ts` builds `RunsService` with a stand-in `HumanActionsService` it never
+reaches: no case reads a session's page.
+
+Not tested: the sums of a ticket and of a plan (ticket overlap, plan costs), and today's boundary in
+another time zone ([testing](testing.md)).
+
+Every spec, what it proves and its describes: [generated/costs.md](generated/costs.md#tests).

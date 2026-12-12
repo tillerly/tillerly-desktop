@@ -5,6 +5,8 @@ import type {
 } from '@tillerly/contracts/actors/actors.types';
 import { http } from '@/lib/http/client';
 
+// The three endpoints of the actors, typed by the API's contract: the actors, the organization's
+// limit of resolvers, and the member's own resolvers.
 export const listActors = () => http.get<ActorView[]>('/actors');
 
 // The organization's limit (an admin's, D72).

@@ -40,6 +40,11 @@ import {
 } from '@tillerly/runner/protocol/runs/remote-runner/remote-runner.constants';
 import { testRunTokens } from '../common/test-config';
 
+// The runs a Runner holds when the API restarts or its stream closes, over a migrated PostgreSQL
+// database: the ones its hello reports followed again, their lines stored once, the others ended
+// interrupted — at once, or when the tolerance period ends — and each member's runs left to their
+// own Runner (D55).
+
 // What a Runner of this version says of its wire in its hello (D117).
 const WIRE = {
   protocolVersion: RUNNER_PROTOCOL_VERSION,

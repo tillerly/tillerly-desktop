@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 
+// A search typed asks once the typing stops for a moment: the value that waits, and how long.
+//
 // How long a search waits for the typing to stop before it asks: a tracker or a code host is asked
 // once per search, not at every key.
 export const SEARCH_DEBOUNCE_MS = 300;

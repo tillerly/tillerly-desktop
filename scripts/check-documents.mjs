@@ -6,14 +6,18 @@
  * stale in one commit — at which point it is worse than no document, because it is believed. So the
  * same gate that runs the types and the tests checks this.
  *
- *   node scripts/check-documents.mjs            structure: nodes, edges, the diagram, links (the
- *                                               guides' too), every guide in their index, and
- *                                               whether every source file has an owning node
+ *   node scripts/check-documents.mjs            structure: nodes, edges, links (the guides' too),
+ *                                               every guide in their index, whether every source
+ *                                               file has an owning node, and what the code and the
+ *                                               graph declare (D190): no generated file behind what
+ *                                               it is made from, no file of a node with no row, no
+ *                                               script with no sentence
  *
  *   node scripts/check-documents.mjs --changed  alignment, too: every source file changed in the
  *                                               working tree — and in a pull request's CI, since
  *                                               TILLERLY_CHANGES_BASE (changed-paths.mjs) — has at
- *                                               least one owning node changed with it
+ *                                               least one owning node, or its generated file,
+ *                                               changed with it
  *
  * It runs from any directory: paths are resolved from the repository root.
  */
@@ -21,7 +25,9 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, normalize, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { changedPathsFrom } from './changed-paths.mjs';
-import { NOT_PUBLIC } from './public-text.mjs';
+import { GENERATED, GRAPH_FILE, generatedDocuments, generatedOf } from './documents/generated.mjs';
+import { matchersOf, ownersIn } from './documents/globs.mjs';
+import { generatorInput, isIgnored, isNotPublic } from './documents/repository.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 process.chdir(root);
@@ -29,6 +35,8 @@ process.chdir(root);
 const DOCS = 'documents';
 const GRAPH_JSON = join(DOCS, 'graph.json');
 const GRAPH_MD = join(DOCS, 'GRAPH.md');
+/** The most files with no row a failure lists; `npm run docs:write -- --list` gives them all. */
+const MISSING_SHOWN = 20;
 /** The guides: how the tool works, flow by flow, for the people who decide the product. */
 const GUIDES = 'guides';
 const GUIDES_INDEX = join(GUIDES, 'README.md');
@@ -49,57 +57,15 @@ const COVERED = [
   'apps/fake-control-plane/src',
   'apps/fake-control-plane/test',
 ];
-/** Generated or machine noise: nobody writes these, so no node owns them. */
-const IGNORED = [
-  /^apps\/api\/src\/generated\//,
-  /(^|\/)\.DS_Store$/,
-  // What the end-to-end tests' stack builds and writes at each run (D131).
-  /^e2e\/\.stack\//,
-  /^e2e\/node_modules\//,
-];
-
 const problems = [];
 const fail = (message) => problems.push(message);
 
 const graph = JSON.parse(readFileSync(GRAPH_JSON, 'utf8'));
 const nodesById = new Map(graph.nodes.map((node) => [node.id, node]));
-
-/* ------------------------------------------------------------------ globs */
-
-// `*` is escaped too, so the wildcards below match a known shape rather than whatever the pattern
-// happened to contain.
-const escape = (value) => value.replace(/[.+^${}()|[\]\\*]/g, '\\$&');
-
-// Turns a `code` entry into a matcher. A trailing slash is a directory prefix, `*` matches within
-// one segment, `**` crosses them. Anything else is a literal path.
-const toRegExp = (pattern) => {
-  if (pattern.endsWith('/')) {
-    return new RegExp(`^${escape(pattern)}`);
-  }
-  const body = escape(pattern)
-    .replaceAll('\\*\\*/', '(?:.*/)?')
-    .replaceAll('\\*\\*', '.*')
-    .replaceAll('\\*', '[^/]*');
-  return new RegExp(`^${body}$`);
-};
-
-const matchers = graph.nodes.map((node) => ({
-  id: node.id,
-  patterns: (node.code ?? []).map((code) => toRegExp(code)),
-}));
+const matchers = matchersOf(graph);
 
 /** Every node whose `code` claims this path. A file may have more than one. */
-const ownersOf = (path) =>
-  matchers.filter((node) => node.patterns.some((test) => test.test(path))).map((node) => node.id);
-
-const isIgnored = (path) => IGNORED.some((test) => test.test(path));
-
-// Whether a path names what never goes public (NOT_PUBLIC, D187): the public repository does not
-// have it, so a node may list it in its code, and a document names it as text, never by a link.
-const isNotPublic = (path) => {
-  const bare = path.replace(/\/+$/, '');
-  return NOT_PUBLIC.some((kept) => bare === kept || bare.startsWith(`${kept}/`));
-};
+const ownersOf = (path) => ownersIn(matchers, path);
 
 /* ------------------------------------------------------- structure checks */
 
@@ -131,32 +97,54 @@ const checkEdges = () => {
   }
 };
 
-/** The diagram and the data must say the same thing, or one of them is a lie. */
-const checkDiagram = () => {
-  const md = readFileSync(GRAPH_MD, 'utf8');
-  const start = md.indexOf('```mermaid');
-  const block = md.slice(start, md.indexOf('```', start + 3));
-
-  const alias = new Map();
-  for (const [, id, file] of md.matchAll(/click (\w+) "([\w-]+)\.md"/g)) alias.set(id, file);
-
-  const drawn = new Set();
-  for (const [, from, to] of block.matchAll(/^\s*(\w+) --> (\w+)\s*$/gm)) {
-    drawn.add(`${alias.get(from) ?? from} -> ${alias.get(to) ?? to}`);
-  }
-  const declared = new Set(graph.edges.map(({ from, to }) => `${from} -> ${to}`));
-
-  for (const edge of declared) if (!drawn.has(edge)) fail(`GRAPH.md: diagram is missing "${edge}"`);
-  for (const edge of drawn) {
-    if (!declared.has(edge))
-      fail(`GRAPH.md: diagram draws "${edge}", which graph.json does not declare`);
-  }
-
-  for (const node of graph.nodes) {
-    if (!md.includes(`](${node.path.replace(`${DOCS}/`, '')})`)) {
-      fail(`GRAPH.md: node "${node.id}" is never linked — it is unreachable from the map`);
+/** Every node links what is generated of it (D190): its header, its files and its tests. */
+const checkGeneratedLinks = () => {
+  for (const node of graph.nodes.filter((each) => existsSync(each.path))) {
+    if (!readFileSync(node.path, 'utf8').includes(`](generated/${node.id}.md)`)) {
+      fail(`${node.path} never links ${generatedOf(node.id)}: what it owns, its files and tests`);
     }
   }
+};
+
+/** GRAPH.md keeps the prose; the counts, the diagram and the table of the nodes are generated. */
+const checkGraphFile = () => {
+  if (!readFileSync(GRAPH_MD, 'utf8').includes('](generated/graph.md)')) {
+    fail(`${GRAPH_MD} never links ${GRAPH_FILE}: the nodes are unreachable from the map`);
+  }
+};
+
+/** What the code and the graph declare (D190): written by docs:write, never behind, never partial. */
+const checkGenerated = () => {
+  const generated = generatedDocuments(generatorInput(root));
+  const behind = Array.from(generated.documents)
+    .filter(([path, text]) => !existsSync(path) || readFileSync(path, 'utf8') !== text)
+    .map(([path]) => path);
+  const stale = existsSync(GENERATED)
+    ? readdirSync(GENERATED)
+        .map((file) => join(GENERATED, file))
+        .filter((path) => !generated.documents.has(path))
+    : [];
+  if (behind.length + stale.length > 0) {
+    fail(
+      [`${GENERATED}/ is behind the code and the graph — run \`npm run docs:write\`:`]
+        .concat(behind.concat(stale).map((path) => `    ${path}`))
+        .join('\n'),
+    );
+  }
+  if (generated.missing.length > 0) {
+    const shown = generated.missing
+      .slice(0, MISSING_SHOWN)
+      .map((each) => `    ${each.path}: ${each.reason}`);
+    const more = generated.missing.length - shown.length;
+    fail(
+      [
+        `${generated.missing.length} files of a node have no row (D190): write the comment it is read from.`,
+      ]
+        .concat(shown, more > 0 ? [`    … and ${more} more: npm run docs:write -- --list`] : [])
+        .join('\n'),
+    );
+  }
+  generated.commandProblems.forEach((problem) => fail(problem));
 };
 
 /** A broken link in a document is how a reader stops trusting all of them. */
@@ -177,7 +165,7 @@ const checkLinks = () => {
         .map(headingSlug),
     );
 
-  const sources = [DOCS, GUIDES]
+  const sources = [DOCS, GENERATED, GUIDES]
     .filter((dir) => existsSync(dir))
     .flatMap((dir) => readdirSync(dir).map((file) => join(dir, file)))
     .filter((file) => file.endsWith('.md'));
@@ -266,10 +254,14 @@ const changedPaths = () =>
 
 const checkAlignment = () => {
   const changed = changedPaths();
+  // A node moved with its code when its prose did, or what is generated of it (D190).
   const touchedDocs = new Set(
     changed
       .filter((path) => path.startsWith(`${DOCS}/`))
-      .map((path) => graph.nodes.find((node) => node.path === path)?.id)
+      .map(
+        (path) =>
+          graph.nodes.find((node) => node.path === path || generatedOf(node.id) === path)?.id,
+      )
       .filter(Boolean),
   );
 
@@ -306,10 +298,12 @@ const wantsAlignment = process.argv.includes('--changed');
 
 checkNodes();
 checkEdges();
-checkDiagram();
+checkGeneratedLinks();
+checkGraphFile();
 checkLinks();
 checkGuides();
 checkCoverage();
+checkGenerated();
 if (wantsAlignment) checkAlignment();
 
 if (problems.length > 0) {

@@ -16,7 +16,6 @@ import type { WorkspaceSettings } from '@tillerly/contracts/settings/settings.ty
 
 // The fixtures of the plans feature's tests, typed by the contract: a fixture that drifts from a
 // view fails the type-check before it fails a test. Imported by the tests only.
-
 export const JIRA_SITE = 'https://acme.atlassian.net';
 
 export const CHECKOUT: PlanRepositoryView = {

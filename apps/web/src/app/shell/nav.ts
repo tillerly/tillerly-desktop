@@ -7,6 +7,9 @@ import { pagesIn, type NavBadge, type PageDescriptor } from '@/lib/pages/page';
 import { ROOT_PATH, SETTINGS_PATH } from '@/lib/pages/paths';
 import { PAGES } from '../pages';
 
+// The sidebar's navigation (D51, D138): its entries — the pages of the frame that have one, in the
+// order of PAGES, then Settings —, what each access is offered and reaches, where the root opens, and
+// when an entry is lit.
 export interface NavItem {
   to: string;
   label: ParseKeys<'shell'>;

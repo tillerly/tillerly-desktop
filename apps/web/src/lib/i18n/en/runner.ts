@@ -46,7 +46,7 @@ export const runner = {
     busyValue: '{{busy}} / {{resolvers}}',
     queued: 'Queued',
     version: 'Version',
-    // Before its first hello since 8f-1, or a Runner older than it, which says none.
+    // Before its first hello, or a Runner older than the versioned wire (D117), which says none.
     noVersion: 'Not said yet',
     revoke: 'Revoke',
   },

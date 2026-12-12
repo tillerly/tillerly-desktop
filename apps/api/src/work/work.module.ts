@@ -75,6 +75,8 @@ const PULL_REQUEST_SYNC: Provider[] = [
   CodeHostFailureUtils,
 ];
 
+// The module of the Delivery context, by family: the tickets, the human actions, the stops (D159),
+// the builds and the pull request sync — the last two pull-request-follow-up's.
 @Module({
   controllers: [WorkController],
   providers: [TICKETS, HUMAN_ACTIONS, STOPS, BUILDS, PULL_REQUEST_SYNC].flat(),

@@ -9,7 +9,7 @@ import { presetOf, type DayRange } from './periods';
 import type { ScopeOption } from './scopes';
 
 // The words of Outcomes' controls and figures, chosen by its rules and written by i18next.
-
+//
 // The period menu names one day by its date, a preset by its name, else the days: "19 Nov 2026",
 // "Last 30 days", "3 Mar 2026 – 19 Mar 2026". One day is never a preset, even All time on the
 // organization's first.

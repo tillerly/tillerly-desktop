@@ -7,6 +7,10 @@ import type { ActorRecord, InstancesChange, SlotsChange } from '../actors.interf
 import type { SlotsChangeKind } from '../actors.types';
 import { ResolverSlotsUtils } from './resolver-slots.utils';
 
+// The rules of the actors' numbers: only the resolver runs as several (`instancesRefusal`,
+// `instancesOf`); a member's own resolvers at most the organization's limit, the resolver alone
+// (`slotsRefusal`, the table `slotRules`); what runs for a member (`slotsOf`); and whether a change
+// lowers them (`changeOf`).
 @Injectable()
 export class ActorRulesUtils {
   constructor(private readonly resolverSlots: ResolverSlotsUtils) {}

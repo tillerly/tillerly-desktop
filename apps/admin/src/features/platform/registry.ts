@@ -1,6 +1,10 @@
 import type { InvitationView } from '@tillerly/contracts/invitations/invitations.types';
 import type { PlatformPersonView } from '@tillerly/contracts/platform/platform.types';
 
+// What the control panel may do in an organization's registry, from what it read of it: whether an
+// admin is still there, whom a super admin makes a password link for, and who made an open
+// invitation.
+//
 // An organization's admin still there (not deactivated): with none, Invite asks for one first.
 export const isAdminStillThere = ({ role, deactivated }: PlatformPersonView): boolean =>
   role === 'admin' && !deactivated;

@@ -9,7 +9,6 @@ import { epicBodyOf, epicChoiceOf, type EpicChoice } from './epic';
 // The plan's form on the Details tab (PATCH /plans/:id). The form holds only what the member
 // changed: a field nobody touched follows the plan as it is read again. Its repositories are not the
 // form's: each is added or taken out at once (below).
-
 export interface PlanFormValues {
   title: string;
   summary: string;

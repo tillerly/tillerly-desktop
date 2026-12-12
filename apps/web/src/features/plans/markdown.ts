@@ -4,7 +4,6 @@ import { isHttpUrl } from '@/lib/http-url';
 // lists, paragraphs; inside them code spans, bold, italic, links and bare URLs. It answers a tree
 // the Markdown component renders as React elements, never raw HTML, styled as the Typography page
 // of shadcn/ui. A link is made only of an http or https URL: anything else stays text.
-
 export type InlineNode =
   | { kind: 'text'; id: string; text: string }
   | { kind: 'code'; id: string; text: string }

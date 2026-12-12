@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { startOf } from './human-action-start';
 import type { HumanActionView } from '@tillerly/contracts/work/human-actions/human-actions.types';
 
+// `startOf`, which items start their ticket from Work: an open item of the triage on a bug it
+// filed, in the project the triage read; none for an item done, a resolver's, or one on no ticket.
+
 const action = (change: Partial<HumanActionView> = {}): HumanActionView => ({
   id: 'action-1',
   projectId: 'project-1',

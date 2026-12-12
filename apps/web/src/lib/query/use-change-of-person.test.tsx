@@ -5,6 +5,8 @@ import { describe, expect, test } from 'vitest';
 import { createQueryClient } from '@/app/query-client';
 import { useChangeOfPerson } from './use-change-of-person';
 
+// `useChangeOfPerson` (D115), with the app's query client: a change of person that succeeds keeps
+// none of the reads of the person before; a refused one keeps them, the person still who they were.
 describe('useChangeOfPerson (D115)', () => {
   test('Given reads of the person before, when a change of person succeeds, then none is kept', async () => {
     const client = createQueryClient();

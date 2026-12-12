@@ -10,6 +10,9 @@ import type { FoldedBuildState } from '../builds.types';
 import type { TenantRef } from '../../../tenancy/tenancy.interface';
 import { FOLLOWED } from './prisma-build.queries';
 
+// The build sync's share of PostgreSQL: the organizations and the tickets it follows, and a read of
+// the builds recorded with the move of the head commit's folded state, BuildChanged, in one
+// transaction.
 @Injectable()
 export class PrismaBuildRepository extends BuildRepository {
   constructor(

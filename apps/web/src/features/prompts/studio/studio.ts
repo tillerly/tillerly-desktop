@@ -24,7 +24,7 @@ import { libraryPromptPath, PROMPTS_PATH } from '../paths';
 
 // The Prompt Studio (07-PROMPTS.md §2, D170): one Markdown text, five views of it, its draft saved
 // by itself, its versions saved and activated from its header.
-
+//
 // The draft is saved this long after the last change (PUT /draft).
 export const DRAFT_AUTOSAVE_MS = 2000;
 

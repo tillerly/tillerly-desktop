@@ -2,6 +2,9 @@ import { onE2eDatabase } from '../../stack/database';
 import { DEVELOPER } from '../../stack/stack.constants';
 import type { SeededPermissionRequest } from './support.interface';
 
+// The Permission requests the specs need while the stack runs no Runner (D154): a running
+// resolver's session with a pending request, another request of it, and the session ended.
+//
 // A resolver's session of the member running on Claude Code, and a Permission request it asked a
 // minute ago, pending, as the Runner's post leaves it (D154): the stack runs no Runner. Ids used again
 // replace the session of the run before, its request with it.

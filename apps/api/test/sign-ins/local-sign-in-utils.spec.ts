@@ -4,6 +4,10 @@ import { LocalPersonUtils } from '../../src/sign-ins/local/utils/local-person.ut
 import { LocalSecretUtils } from '../../src/sign-ins/local/utils/local-secret.utils';
 import { TEST_TOKEN_KEY } from '../common/test-config';
 
+// The sign-in with no password on a person's machine (D185), its two utils: the machine's local
+// secret admitted, another, its prefix, an empty one and one longer refused LOCAL_SECRET_REFUSED,
+// never repeating either; the system's user as a person — named by their username, their email
+// <username>@localhost, their subject local:<username> —, what an email cannot hold made a - in it.
 const SECRET = 'the local secret of this machine';
 
 describe('LocalSecretUtils', () => {

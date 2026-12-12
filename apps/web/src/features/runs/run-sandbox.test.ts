@@ -7,6 +7,8 @@ import {
 } from './run-sandbox';
 import type { RunSandboxView } from '@tillerly/contracts/runs/views/views.types';
 
+// The Sandbox card's rules (D133): what stands for a summary not sent, active or ended; what stands
+// in place of the destinations of each sandbox; the refused counted; an IPv6 address in brackets.
 const confinedWith = (refused: ('loopback' | null)[]): RunSandboxView => ({
   mode: 'confined',
   destinations: refused.map((refusal, index) => ({

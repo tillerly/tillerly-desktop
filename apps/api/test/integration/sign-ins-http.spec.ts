@@ -26,6 +26,11 @@ import {
   type TestDatabase,
 } from './database';
 
+// `POST` and `DELETE /api/sign-in` over HTTP, in a Nest app with the exception filter alone (D115):
+// the `Set-Cookie` and its attributes (`HttpOnly`, `SameSite=Strict`), a `401` with no cookie, a
+// `400` never echoing the password, a sign-out clearing it; and from Tillerly Desktop (D175): the
+// token in `Tillerly-Sign-In-Token` and no cookie, a browser's token refused as a bearer, 90 days
+// at most, a super admin refused `DESKTOP_SIGN_IN_REFUSED`, the sign-out ending the bearer.
 let db: TestDatabase;
 let signIns: SignInsService;
 let app: INestApplication;

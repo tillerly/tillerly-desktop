@@ -36,6 +36,10 @@ import type {
   PromptView,
 } from './custom-prompts.types';
 
+// The Custom prompts' mapper: the selects their repository reads with, and the rows of
+// custom_prompts, prompt_drafts, prompt_versions and active_prompt_versions reshaped into what the
+// member reads of their prompts, drafts, versions and active ones; and what a write sends.
+//
 // A version as a prompt lists it.
 export const promptVersionSummarySelect = {
   id: true,

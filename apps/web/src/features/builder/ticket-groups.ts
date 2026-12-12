@@ -19,7 +19,6 @@ import {
 // with a Step that waits for them or failed first, then those a session works on, then those that
 // wait on a review, a build or another ticket. Within a group they keep the API's order, the newest
 // first, so a poll moves a row only when its state moves it to another group.
-
 export type TicketGroup = 'needsYou' | 'working' | 'waitingOnOthers' | 'all';
 
 // The states of a Step that wait on the member: what needs them, and what failed.

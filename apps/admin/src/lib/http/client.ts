@@ -1,5 +1,8 @@
 import type { ErrorAnswer } from '@tillerly/contracts/common/common.types';
 
+// The control panel's HTTP module: the one place it calls fetch (D178), at the dashboard's origin,
+// and every failure of a request as an ApiError — the API's refusal, or one met before it answers.
+//
 // The codes of the failures the control panel meets before the API answers: they have no API body.
 export const CLIENT_ERROR_CODES = {
   network: 'NETWORK',

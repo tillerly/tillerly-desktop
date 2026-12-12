@@ -10,6 +10,9 @@ import type {
 } from '../../src/connectors/ci/ci.interface';
 import type { OwnerRef } from '../../src/tenancy/tenancy.interface';
 
+// CiLogReadersService (D163): the reader that owns a build's link answers its failed jobs and a
+// job's log; a build no reader owns refused CI_LOG_READER_NOT_FOUND.
+
 const OWNER: OwnerRef = { tenantId: 'org-1', memberId: 'member-1' };
 
 // A reader that owns the links of one host, answering fixed jobs and a fixed log for the test.

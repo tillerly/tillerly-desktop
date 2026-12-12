@@ -24,6 +24,12 @@ import {
 } from './history';
 import type { PromptView } from '@tillerly/contracts/custom-prompts/custom-prompts.types';
 
+// The Version History's rules: the sides offered (no origin for a blank prompt, no active one with
+// none); what `?version=` and `?compare=` open and refuse, the URL holding a text read or a
+// comparison, never both; the draft's and the current Default instructions' lines; Restore's words,
+// the later versions kept; the header's one primary action; the history's points; and a
+// comparison's first layout by the window's width.
+
 const CAREFUL = promptSummary('prompt-careful', 'Careful resolver', 3);
 const OTHER_REVISION = 'a1b2c3d'.padEnd(64, '0');
 

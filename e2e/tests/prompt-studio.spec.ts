@@ -9,6 +9,22 @@ import type {
   PromptVersionRow,
 } from './support/support.interface';
 
+// The Prompt Studio in the browser on the real API: a Resolver prompt made from the default and
+// opened, a section typed and saved two seconds later byte for byte, Outline listing it, Split and
+// Markdown changing nothing, the Effective prompt's three layers, Save version 1 and Activate v1,
+// the trail back to the Library marking it; the draft saved from another tab first, the next change
+// Changed elsewhere with nothing overwritten; the Version History — rows, a version read, compared
+// with the draft side by side and unified, restored and asked first, activated —; the Block Library
+// — the built-in Testing duplicated, searched and inserted, a block made, inserted, changed and
+// deleted, the draft keeping the text it took —; each panel opened by its button, the header's
+// action on a version, a quote written from the slash menu.
+//
+// Versions 1 to 3 saved: v1 restored, version 4 and the draft hold v1's text, v2 and v3 unchanged
+// in the API; v2 activated from the history: "Active · v2" and the Library's active version. The
+// built-in Testing duplicated as yours (opened in Edit), inserted at the end of the text, the draft
+// exactly the opened text and the block's, a row of its own in Blocks, saved as version 1 holding
+// it.
+//
 // The draft is saved two seconds after the last change (DRAFT_AUTOSAVE_MS): a save waited for has
 // had that and the API's answer.
 const AFTER_AUTOSAVE = { timeout: 8_000 };

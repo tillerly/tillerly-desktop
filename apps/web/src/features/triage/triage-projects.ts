@@ -3,7 +3,6 @@ import type { GlyphState } from '@tillerly/ui/molecules/StatusGlyph';
 
 // What the projects of the Triage page show of each: every enabled project, those a triage can
 // read — with a Logs connector — and the others, whose schedule is disabled and which say why.
-
 export const triageProjectsOf = (projects: readonly ProjectView[]): ProjectView[] =>
   projects.filter((project) => project.enabled);
 

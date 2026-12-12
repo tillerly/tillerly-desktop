@@ -2,6 +2,10 @@ import { describe, expect, test } from 'vitest';
 import { assigneeNoteOf, canTake, chosenOf, movePartsOf, noAssigneeReasonOf } from './reassign';
 import type { AssigneeView } from '@tillerly/contracts/reassign/reassign.types';
 
+// What the dialog of Reassign says (D59): what moves, each kind with some in the dialog's order; a
+// lacking repository said and keeping a member from taking it, before an offline Runner, which does
+// not; the member chosen kept while they can take it; why nobody can, by who asks.
+
 const assignee = (change: Partial<AssigneeView> = {}): AssigneeView => ({
   id: 'member-lucia',
   name: 'Lucia Bianchi',

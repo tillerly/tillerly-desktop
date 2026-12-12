@@ -21,6 +21,9 @@ import { nextVersionNumberOf, versionBandOf } from '../studio';
 // started from, the current ones — and a version of this prompt, by its number.
 const NAMED_SIDES = ['draft', 'active', 'origin', 'default'] as const;
 type NamedSide = (typeof NAMED_SIDES)[number];
+// The Version History's rules: the sides it offers and how the URL names them — a text read or a
+// comparison, never both —, where a side's text comes from, the rows' lines, Restore's words,
+// Compare's words and layouts. A side is one the history names, or a version by its number.
 export type HistorySide = NamedSide | number;
 
 const isNamed = (side: HistorySide): side is NamedSide => typeof side === 'string';

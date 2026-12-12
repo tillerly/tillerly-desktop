@@ -1,3 +1,7 @@
+// The setup of the package's own tests, run alone: its own words only, the zone pinned.
+//
+// Its words in English under its namespace; the editor's range measures that jsdom lacks; the DOM
+// cleaned after each test.
 import { cleanup } from '@testing-library/react';
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';

@@ -4,6 +4,9 @@ import type { CommitBuild } from '../builds.interface';
 import type { FoldedBuildState } from '../builds.types';
 import { FAILED_BUILD_STATES, SILENT_BUILD_STATES } from '../builds.constants';
 
+// The CI state of a ticket's head commit: its builds folded by a table of rules (`fold`), the
+// newest of each pipeline (`latestOf`), the head's folded state and failed builds, and what a read
+// announces.
 @Injectable()
 export class BuildStateUtils {
   // The builds of one commit, folded: the first rule that holds wins, and the last always holds.

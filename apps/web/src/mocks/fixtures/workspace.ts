@@ -10,6 +10,9 @@ import type {
 // The fixtures of the projects and the connectors they choose, typed by the contract: a field added
 // to the API fails the type-check here before it fails a test. Imported by the tests only.
 
+// The projects of the dashboard's tests and the connectors they choose, typed by the contract:
+// their tickets, documentation and logs, a project, a connector, and the connectors of each role.
+//
 // The tickets of the Payments team, on the built-in Jira connector.
 export const JIRA_TICKETS: TicketsConnectionView = {
   connectorId: 'connector-jira',

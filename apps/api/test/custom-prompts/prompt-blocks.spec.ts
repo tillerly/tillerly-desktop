@@ -31,6 +31,14 @@ import { addMember, migratedDatabase, type TestDatabase } from '../integration/d
 // their order and never changed here, and the member's own, theirs alone, made, copied, changed and
 // deleted; each refused for a placeholder none of its actors fills or a workflow tool its actors are
 // given; one name by member, whoever writes it at once. Every case has a member of its own.
+//
+// The Resolver's library — the general and Resolver built-ins in order, then the member's by name,
+// never a triage one nor a teammate's —, `q` on the name and the description whatever the case;
+// created with actors once; `claim_ticket` refused on create and change; a change of the actors
+// alone checked against the text; fields changed one by one; a name taken refused, another member's
+// free; five creations of one name at once, one made; a built-in block read-only; a teammate's not
+// found, unchanged; a built-in duplicated, the second refused until renamed; a copy of one's own
+// independent; a deletion leaving a draft's copied text.
 
 let db: TestDatabase;
 

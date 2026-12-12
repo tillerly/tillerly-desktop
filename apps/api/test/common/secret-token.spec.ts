@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { TEST_TOKEN_KEY, testSecretTokens } from './test-config';
 
+// The secrets the API issues and the hash each is kept by (D95): 32 random bytes in base64url, two
+// never alike; the hash the HMAC-SHA256 with the key in both encodings its rows hold, another key
+// another hash, and a plain SHA-256 of the token matching nothing.
 const secrets = testSecretTokens();
 
 // A secret and its hashes with TEST_TOKEN_KEY, computed once with Node's crypto; and its plain SHA-256,

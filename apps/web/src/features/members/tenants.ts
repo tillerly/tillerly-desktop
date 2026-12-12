@@ -2,8 +2,9 @@ import type { MeTenantView, MeView } from '@tillerly/contracts/members/members.t
 import type { TenantKind } from '@tillerly/contracts/tenants/tenants.types';
 import { accessOf, type Access } from './access';
 
-// A person's tenants (D174): their own, and at most one organization's.
-
+// A person's tenants (D174) — their own, and at most one organization's —: the one the URL names,
+// the one shown by default, and what the person may reach in each.
+//
 // A tenant the URL names, of the person's; none when it is not theirs, which the frame answers with
 // Page not found, as the API answers TENANT_NOT_FOUND.
 export const tenantOf = (me: MeView, tenantId: string): MeTenantView | null =>

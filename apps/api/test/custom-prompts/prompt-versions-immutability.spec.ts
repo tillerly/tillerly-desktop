@@ -6,6 +6,10 @@ import { developer, migratedDatabase, type TestDatabase } from '../integration/d
 
 // prompt_versions_immutable: a version is never updated nor deleted, whoever writes — a run that
 // used it reads it as it ran —; it goes only with its organization.
+//
+// A version's text, description and number updated, by Prisma and by raw SQL, refused
+// `PROMPT_VERSION_IMMUTABLE`; its delete refused; its prompt's delete refused by the foreign key;
+// an organization deleted taking its versions and its active row.
 
 let db: TestDatabase;
 

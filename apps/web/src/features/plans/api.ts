@@ -24,6 +24,9 @@ const PLANS_PATH = '/plans';
 
 const planPath = (id: string) => `${PLANS_PATH}/${id}`;
 
+// The requests of Planning: the plans and the open epics, a plan and its messages, its ticket and
+// ADR drafts and domain terms, publish, implement, and Reassign.
+//
 // The plans, the last updated first, one page before the cursor given (usePagedQuery reads them).
 export const listPlans = (before: string | undefined) =>
   http.get<Page<PlanSummaryView>>(`${PLANS_PATH}${searchParams({ before })}`);

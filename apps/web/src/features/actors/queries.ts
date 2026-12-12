@@ -6,6 +6,9 @@ import { useWrite } from '@/lib/query/use-write';
 import { listActors, updateActorConfiguration, updateResolverSlots } from './api';
 import { actorKeys } from './keys';
 
+// The actors' server state: their list, and the writes of the member's tickets at once and of the
+// organization's limit, after which the sessions, the tickets and the alerts are read again.
+//
 // Changed only on Settings: read on mount and after a write.
 export const useActors = () => useQuery({ queryKey: actorKeys.list, queryFn: listActors });
 

@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 
+// `OptionalUtils`, what only some cases have, named instead of a ternary: a value made a list of
+// one item or none; items only when a condition holds, as a copy; the present fields, a false, a
+// zero or an empty text kept; fields only when a condition holds.
+
 const optional = new OptionalUtils();
 
 describe('OptionalUtils: what only some cases have, named', () => {

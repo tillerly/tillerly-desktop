@@ -11,6 +11,10 @@ import { AlertRulesUtils } from './utils/alert-rules.utils';
 import { UsageAlertsUtils } from './utils/usage-alerts.utils';
 import { WaitingReasonsUtils } from './utils/waiting-reasons.utils';
 
+// The alerts' module: the modules whose services it asks the facts of, its controller,
+// AlertsService and the utils that turn the facts into alerts.
+//
+// `SettingsService` and the connectors (`ConnectorsModule.forPlugins`) are global, so not imported.
 @Module({
   imports: [
     HarnessesModule,

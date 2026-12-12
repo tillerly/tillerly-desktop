@@ -9,6 +9,9 @@ import type { RunsKey } from './labels';
 import { isActive } from './run-status';
 import type { RunDetailView, RunSandboxView } from '@tillerly/contracts/runs/views/views.types';
 
+// What a session's Sandbox card says (D133): its mode, its destinations — their columns, how many
+// were refused and why — and what stands in their place when there is no summary or no destination.
+//
 // What the Sandbox card says of a session with no summary of its sandbox (D133): it is sent with its
 // result, so an active session has none yet, and an ended one may have none — its harness never ran,
 // or its Runner is older than the summary.

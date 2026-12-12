@@ -1,7 +1,8 @@
 import { inTenant } from '@/lib/query/tenant-key';
 import type { OpenHumanActionsFilter } from './delivery-filters';
 
-// In the tenant shown.
+// The keys of Work's reads, in the tenant shown: a resolvers' ticket, and the open and the done
+// human actions.
 export const deliveryKeys = {
   get all() {
     return inTenant(['delivery']);

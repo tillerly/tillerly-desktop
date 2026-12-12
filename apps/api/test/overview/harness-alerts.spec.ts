@@ -19,6 +19,10 @@ import { DateFormatUtils } from '../../src/common/utils/date-format.utils';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import type { HarnessUsageView, HarnessView } from '../../src/harnesses/harnesses.types';
 
+// AlertsService's alerts of the harness, as the Harness page shows it: one the readiness refuses
+// for what the API judges though its Runner reported it ready, a usage limit near its end — none
+// with an API key —, and no harness chosen.
+
 // The alerts of a member with nothing else to do, whose harness the Harness page shows as given, and
 // whose usage view is the one given.
 const harnessAlertsOf = async (

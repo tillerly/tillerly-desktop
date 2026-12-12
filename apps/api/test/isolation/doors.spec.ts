@@ -15,6 +15,12 @@ import {
 import { startIsolationApp, type IsolationApp } from './isolation-app';
 import { Caller, type JsonValue } from './tenants';
 
+// The inventory of the isolation audit (D121), on the service started whole: every route, tool and
+// loop has a row of doors.ts and every row a door, none twice; every route under /api is under its
+// tenant or one of the routes outside a tenant, each with its door, and a route of the work called
+// without its tenant answers 404 ROUTE_NOT_FOUND (D174); every family has its spec; a door with a
+// secret is exempt with a reason and a spec that exists, and the doors a code sent by email opens
+// are secrets.
 let app: IsolationApp;
 
 beforeAll(async () => {

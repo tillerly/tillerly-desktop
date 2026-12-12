@@ -13,6 +13,9 @@ import { createProject, migratedDatabase, type TestDatabase, developer } from '.
 import { OwnerUtils } from '../../src/tenancy/utils/owner.utils';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 
+// The Builder tickets' repository on a migrated PostgreSQL database: ten Starts of one key at once
+// write exactly one row, the others told it is taken; a new ticket has its seven Steps, the plan
+// running; a reaction moves its Steps and the ticket together; a Step's detail is merged.
 let db: TestDatabase;
 let repository: PrismaBuilderTicketRepository;
 let projectId: string;

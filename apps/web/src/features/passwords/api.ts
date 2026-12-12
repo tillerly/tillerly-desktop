@@ -6,6 +6,9 @@ import type {
 import type { ChangePasswordBody } from '@tillerly/contracts/sign-ins/sign-ins.types';
 import { http } from '@/lib/http/client';
 
+// The passwords, through the API: a password link read and used, the signed-in person's change of
+// their own, and a password link made for a member.
+//
 // Read by its token before the person signs in: a POST, so the token is in a body, never a URL.
 export const lookupPasswordLink = (token: string) =>
   http.post<PasswordLinkOfferView>('/password-links/lookup', { token });

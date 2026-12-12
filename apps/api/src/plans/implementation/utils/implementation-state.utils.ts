@@ -34,6 +34,9 @@ const RULES: readonly (readonly [
   [() => true, () => 'ready'],
 ];
 
+// Where a planned ticket's implementation is: the input of its state (`inputOf`, its resolvers'
+// ticket by key, `trackedOf`), the rule table of its state and what it waits for (`stateOf`), and
+// how many of a plan's tickets are merged (`mergedCountOf`).
 @Injectable()
 export class ImplementationStateUtils {
   // What the state of a planned ticket is derived from: its key, the plan's request, its withdraw,

@@ -6,6 +6,8 @@ import { OrganizationRepository } from '../organization.repository';
 import type { OrganizationInput } from '../organizations.interface';
 import type { OrganizationView } from '../organizations.types';
 
+// The organizations in PostgreSQL, each written once its tenant is: the seed's ensured, the
+// platform's created, every one listed, one found by its id.
 @Injectable()
 export class PrismaOrganizationRepository extends OrganizationRepository {
   constructor(

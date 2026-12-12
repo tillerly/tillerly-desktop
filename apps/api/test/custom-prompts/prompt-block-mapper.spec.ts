@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'vitest';
 import { PromptBlockMapper } from '../../src/custom-prompts/prompt-blocks/prompt-block.mapper';
 
+// `PromptBlockMapper`, every field: each view of a custom and of a built-in block; a change merged
+// keeping the rest, a description cleared or kept; a copy, all its source's but its name; a
+// built-in body with no position (last in the library); the library's `where`, with the actor's
+// condition only when one is asked — Prisma refuses it empty —; and a block's row with every column
+// named.
+
 const mapper = new PromptBlockMapper();
 
 const FIELDS = {

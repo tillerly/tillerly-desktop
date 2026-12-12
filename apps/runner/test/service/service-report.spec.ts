@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest';
 import type { ServiceState } from '../../src/service/service.interface';
 import { ServiceReportUtils } from '../../src/service/utils/service-report.utils';
 
+// What service status prints: whether lingering keeps the service running with nobody logged in,
+// and a service of the Runner's former name still installed (D124), with what removes it.
+//
 // What service status prints on Linux: whether the service runs with nobody logged in.
 
 const reports = new ServiceReportUtils();

@@ -46,6 +46,8 @@ const PRESENCES: Record<RunnerState, RunnerPresence> = {
   offline: 'offline',
 };
 
+// Where a member's Runner is (not paired, connecting, offline, connected), why their sessions wait
+// for it, and its presence on Settings › Runner: each a table above.
 @Injectable()
 export class RunnerWaitUtils {
   stateOf({ runner, connected, now }: RunnerPresenceFacts): RunnerState {

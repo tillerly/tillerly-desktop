@@ -12,6 +12,11 @@ import type { MetAnswer } from './support/support.interface';
 // The fake's local access policy, as the API's: a real Runner
 // may be paired to it, and no page of the person's browser may make it start a session — neither a
 // request another site made the browser send, nor one of a host name rebound to 127.0.0.1.
+//
+// A job asked cross-site refused `CROSS_SITE_REQUEST`, by a rebound host name `HOST_NOT_ALLOWED`,
+// with no JSON type `JSON_REQUIRED`, none of them queued; the loopback's JSON admitted; a job of
+// the control naming a project the example does not hold refused `NOT_AN_EXAMPLE_PROJECT`, nothing
+// queued, an example's project and none taken — each watched failing with its rule taken out.
 let fake: FakeControlPlane;
 let client: FakeClient;
 

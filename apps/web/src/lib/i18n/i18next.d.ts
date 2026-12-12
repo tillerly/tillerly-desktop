@@ -1,3 +1,4 @@
+// The dashboard's i18next typed by its English bundle: a key that is not in it does not compile.
 import 'i18next';
 import type { DEFAULT_NAMESPACE, en } from './resources';
 

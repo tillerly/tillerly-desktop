@@ -1,7 +1,6 @@
 // The pages of the builder feature: their routes for the router (app/), and their paths, built once
 // here for every link to them. The Builder ticket shown is in the URL; Start Workflow has a path of
 // its own, which the router ranks before a ticket's, and the ticket chosen on it is in its URL too.
-
 export const BUILDER_PATH = '/builder';
 
 export const BUILDER_START_PATH = `${BUILDER_PATH}/start`;

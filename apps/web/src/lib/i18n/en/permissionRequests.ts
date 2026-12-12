@@ -1,4 +1,4 @@
-// The words of the Permission requests (D154, PO-b2), in the first language: what a session of the
+// The words of the Permission requests (D154), in the first language: what a session of the
 // member's asks beyond their Policy, and their answer — once, for this session, always, deny.
 export const permissionRequests = {
   dialog: {

@@ -8,6 +8,10 @@ import { SecretTokenUtils } from '../../src/common/utils/secret-token.utils';
 import { RunTokensService } from '../../src/runs/dispatch/run-tokens.service';
 import { RunFollowersService } from '../../src/runs/remote-runner/run-followers.service';
 
+// The configuration the API's tests run with: the keys, the platform's token, the development
+// password and the SMTP server vitest.config.mts sets in the environment, a test's configuration
+// beside its paths, and the token services built over the test key.
+//
 // The key of the hashes in the tests (D95): vitest.config.mts sets TILLERLY_TOKEN_KEY to the same bytes,
 // which app-config.spec.ts checks.
 export const TEST_TOKEN_KEY = Buffer.alloc(32, 7);

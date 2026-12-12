@@ -5,6 +5,9 @@ import type { HumanActionAuthor } from './human-action-author';
 
 type DeliveryLabel = ToneLabel<'delivery'>;
 
+// The labels of the delivery feature: the tone and the word of each ticket status, everywhere, and
+// who added a human action.
+//
 // One tone per ticket status, everywhere (CONTEXT.md, Dashboard). The Plans build their own state
 // table on top of this one; Work's row menu names the statuses with it.
 export const TICKET_STATUS: Record<TicketStatus, DeliveryLabel> = {

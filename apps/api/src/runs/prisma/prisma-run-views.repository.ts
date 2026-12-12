@@ -48,6 +48,10 @@ import type {
   TriageRunView,
 } from '../views/views.types';
 
+// The Prisma implementation of `RunViewsRepository`: the pages of sessions and of triages, one run
+// with its stop and its prompt, its log, the cost totals, the waiting reasons, a project's last
+// successful triage, Outcomes' reads (`spendWithin`, `ofBuilderTickets`, `spansOf`) and the removal
+// of a triage, its log deleted through `RunLogRepository` in the same transaction.
 @Injectable()
 export class PrismaRunViewsRepository extends RunViewsRepository {
   constructor(

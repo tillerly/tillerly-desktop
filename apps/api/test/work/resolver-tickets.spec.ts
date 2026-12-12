@@ -4,6 +4,10 @@ import { ResolverTicketsUtils } from '../../src/work/tickets/utils/resolver-tick
 import type { TicketRecord } from '../../src/work/work.interface';
 import { OWNER } from '../tenancy/owner-fixtures';
 
+// `ResolverTicketsUtils`, what a resolver's slot sees and may do: its own open tickets apart from
+// those other resolvers hold, and of a repository's open pull requests only those of an open
+// ticket's branch, whatever its name, each with that ticket (D136).
+
 const resolverTickets = new ResolverTicketsUtils();
 
 const AT = new Date('2026-10-05T08:00:00Z');

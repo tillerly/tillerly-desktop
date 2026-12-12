@@ -17,6 +17,10 @@ import { TriagePage } from './TriagePage';
 import type { Page as ApiPage } from '@tillerly/contracts/common/common.types';
 import type { TriageRunView } from '@tillerly/contracts/runs/views/views.types';
 
+// The Triage page over the API's answers mocked: the enabled projects with the member's schedule of
+// each — set, refused and toasted — and how far back a triage reads (D60); the triages run in the
+// sidebar, the one chosen and Delete (D69); New triage queued or refused; the API failing.
+
 // A project's triage, as the API answers it with the project.
 type TriageView = ProjectView['triage'];
 

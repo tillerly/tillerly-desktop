@@ -3,6 +3,19 @@ import { seedBuilderTicket } from './support/builder';
 import { queuedFollowUpOf } from './support/runs';
 import { fakeVendors, signIn, StackApi } from './support/stack-api';
 import { pullRequestOf, seedTicket } from './support/tickets';
+// One tick of the pull request sync and the review listener (two minutes from the API's start,
+// D108), each ticket with its Builder ticket, the project's Tickets on the jira connector: on
+// Bitbucket a merged pull request closes its ticket, a pushed branch's opened one moves it to PR
+// open, and so does an open one created before its ticket's claim (D136), a reviewer's comment
+// queues its review session — prepared until it waits for a Runner, the tracker's guide read from
+// its provider's `prompts/` —, and a comment already handled under a bare id is not reviewed again;
+// on GitHub a merged pull request and a reviewer's comment; on GitLab a merge request merged by
+// fast-forward and a reviewer's note, GitLab's own note starting none — each loop reading the
+// member's three code hosts once each. Read on Work's Your tickets, the row's menu, the Builder's
+// Done list and in the database (the pull request adopted, the review sessions queued).
+//
+// The fakes answer in their vendors' words (`MERGED`, `OPEN`; GitLab's `merged`, `opened`); the
+// page shows the domain's.
 
 const REPOSITORY = 'acme/service-07';
 // A repository of the fake GitHub, read in the same tick as Bitbucket's.

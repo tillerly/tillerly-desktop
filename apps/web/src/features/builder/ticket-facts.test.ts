@@ -3,6 +3,8 @@ import { builderTicket } from '@/mocks/fixtures/builder';
 import { runDetail } from '@/mocks/fixtures/runs';
 import { checksOf, runFactsOf, shortCommit, stepFactsOf, ticketMetaOf } from './ticket-facts';
 
+// Proves the facts of a Builder ticket's page: the header's line, a Step's facts, a session's on
+// the Run tab, and the checks of its head commit with a short commit.
 describe('ticketMetaOf', () => {
   test('Given an active ticket, when its header names it, then its key and its repository', () => {
     expect(ticketMetaOf(builderTicket())).toBe('PAYX-1423 · acme-loan-checkout-web');

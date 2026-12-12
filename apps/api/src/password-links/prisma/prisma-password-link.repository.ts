@@ -5,6 +5,8 @@ import { PasswordLinkMapper, openPasswordLinkSelect } from '../password-link.map
 import { PasswordLinkRepository } from '../password-link.repository';
 import type { NewPasswordLink, OpenPasswordLink } from '../password-links.interface';
 
+// The password links in PostgreSQL (D115), one row per person: a new link replacing the open one, an
+// open link found by its token's hash, used — deleted while still open —, and a person's deleted.
 @Injectable()
 export class PrismaPasswordLinkRepository extends PasswordLinkRepository {
   constructor(

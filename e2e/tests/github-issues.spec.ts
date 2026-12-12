@@ -8,6 +8,12 @@ import {
 } from './support/builder';
 import { chooseProject } from './support/projects';
 import { signIn, StackApi } from './support/stack-api';
+// GitHub Issues as a project's Tickets: Configure names the field Issues repository; Start Workflow
+// lists the fake's issue, not the epic with sub-issues, its key linked to its page on GitHub, and
+// Start puts it in the Builder, the toast's Open going to its page; a Jira key refused as the
+// Issues repository, an empty one read as the project's own repository, and a repository GitHub
+// does not show named not read, failing no other (D134); a GitHub project and a Bitbucket one on
+// Jira both listed, the Code host chosen in the sidebar listing only its tickets, in the URL.
 
 const SHOP = 'acme/storefront';
 const EPIC = 'acme/storefront#10';

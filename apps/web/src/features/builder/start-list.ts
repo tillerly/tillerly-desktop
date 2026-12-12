@@ -14,6 +14,10 @@ import type {
 // and the epics left out (04-SCREENS.md), those that can start first; then the filters of the URL,
 // applied in the browser.
 
+// The list of Start Workflow: the tickets read from the trackers, those already in the Builder and
+// the epics left out (04-SCREENS.md), those that can start first, then the filters of the URL
+// applied in the browser.
+//
 // The rows shown at first, and added by each Load more.
 export const START_PAGE_SIZE = 25;
 

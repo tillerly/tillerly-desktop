@@ -3,6 +3,8 @@ import { SPRINT_41, SPRINT_42, SPRINT_43 } from '@/mocks/fixtures/builder';
 import { bySprintOrder, isInBacklog } from './sprints';
 import type { TrackerSprint } from '@tillerly/contracts/connectors/trackers/trackers.types';
 
+// Proves the order of the sprints — the active first, then the future ones from the next, then the
+// closed ones from the latest — and the backlog: a ticket in no sprint or only in closed ones.
 const SPRINT_39: TrackerSprint = { id: 139, name: 'PAYX Sprint 39', state: 'closed' };
 const SPRINT_44: TrackerSprint = { id: 144, name: 'PAYX Sprint 44', state: 'future' };
 

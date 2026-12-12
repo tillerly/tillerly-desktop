@@ -9,6 +9,10 @@ import type {
   SessionBlock,
 } from './support.interface';
 
+// The member's sessions as the specs need them, the stack running no Runner: the queued ones
+// cancelled, sessions seeded as their ending would have written them — confined, prompted, refused,
+// with a log, finished —, and a ticket's queued follow-up and a session's blocks read.
+//
 // The member's sessions still queued, which other specs leave waiting for a Runner, cancelled as
 // the dashboard's Cancel would end them: a spec reading why the member's sessions wait reads its own.
 export const cancelDevelopersQueuedSessions = (): Promise<void> =>

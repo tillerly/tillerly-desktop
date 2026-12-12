@@ -65,6 +65,7 @@ const START_RULES: readonly Rule<PublishStartFacts, DomainError>[] = [
   },
 ];
 
+// The refusals of Publish (`startRefusal`): the first rule of the table that does not hold.
 @Injectable()
 export class PublishRulesUtils {
   startRefusal(facts: PublishStartFacts): DomainError | null {

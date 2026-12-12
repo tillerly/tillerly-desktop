@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { pageOf, pagesIn, parsedPageOf } from './page';
 import { platformOrganizationRouteSchema } from './route-params';
 
+// A page of the control panel: a registry rendered with the organization its URL names, no page for
+// a wrong one; the pages of one place of the frame, in order.
+
 const Registry = ({ organizationId }: { organizationId: string }) => <h1>{organizationId}</h1>;
 
 const ORGANIZATIONS = pageOf({ path: '/', place: 'panel' }, () => <h1>Organizations</h1>);

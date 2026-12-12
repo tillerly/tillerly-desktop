@@ -8,7 +8,6 @@ import type { FieldIssues } from '@tillerly/ui/molecules/field-issues';
 
 // An ADR draft (POST /plans/:id/adrs, PATCH …/adrs/:adrId). The form holds only what the member
 // changed.
-
 export interface AdrFormValues {
   title: string;
   // The tags as typed: separated by commas.

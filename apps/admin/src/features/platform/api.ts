@@ -28,6 +28,9 @@ const organizationOf = (organizationId: string): string => `${ORGANIZATIONS}/${o
 const invitationOf = (organizationId: string, invitationId: string): string =>
   `${organizationOf(organizationId)}/invitations/${invitationId}`;
 
+// One function per route of the control panel, typed by the API's contract: the organizations and a
+// new one, an organization's registry, an invitation into it — its link, its revocation —, a
+// password link for a person of it, and the built-in blocks of the Prompt Studio's library.
 export const listOrganizations = () => http.get<PlatformOrganizationSummary[]>(ORGANIZATIONS);
 
 export const createOrganization = (body: CreateOrganizationBody) =>

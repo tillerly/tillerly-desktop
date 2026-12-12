@@ -3,6 +3,9 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 
+// The package's manifest pins Radix's dialog at the version radix-ui itself takes: one copy of the
+// dismissable layers, so a dialog closed never leaves the page unclickable.
+
 // What the test reads of a package's manifest: its dependencies, by name.
 interface Manifest {
   dependencies: Record<string, string>;

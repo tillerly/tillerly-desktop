@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { MoneyUtils } from '../../src/common/utils/money.utils';
 
+// MoneyUtils.dollars (D112): a cost in dollars written as the last line of a run writes it, the
+// dollar sign and two decimals.
+
 const money = new MoneyUtils();
 
 describe('MoneyUtils.dollars: an amount as the last line of a run writes it (D112)', () => {

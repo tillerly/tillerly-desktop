@@ -34,6 +34,7 @@
     "db:down": "node scripts/database.mjs down",
     "docs": "node scripts/check-documents.mjs",
     "docs:changed": "node scripts/check-documents.mjs --changed",
+    "docs:write": "node scripts/write-documents.mjs",
     "lint": "eslint .",
     "lint:prune": "eslint . --prune-suppressions",
     "verify": "npm run db:up && npm run format:check && npm run lint && npm run typecheck && npm run boundaries && npm test && npm run docs:changed && npm run e2e:changed && npm run public-text",

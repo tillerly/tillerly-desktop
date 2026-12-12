@@ -21,7 +21,8 @@
     ],
     "domainLivesElsewhere": "CONTEXT.md",
     "gapsAgainstTheStandards": "Every node has an 'Against the standards' section: the alignment backlog of its area.",
-    "language": "English, in the code, the documents and on screen; the words are those of CONTEXT.md."
+    "language": "English, in the code, the documents and on screen; the words are those of CONTEXT.md.",
+    "generated": "Each node's header (what it owns, its edges both ways), its Where it lives (a row per file, read off the file's own comment, kind or name) and the list of its Tests are generated into documents/generated/<node>.md by npm run docs:write (D190); the node keeps its prose."
   },
   "readFirst": [
     "api-architecture",
@@ -34,7 +35,7 @@
       "id": "overview",
       "title": "Alerts",
       "kind": "feature",
-      "owns": "the alerts and the API behind them: every condition, its level, its message and where it sends the member, the plan usage alerts, and the banner's list.",
+      "owns": "the alerts and the API behind them (`GET /api/alerts`): every condition, its level, its message and where it sends the member — the harness and its plan usage, the credentials, the connectors, the waiting sessions (a wait for the member's Runner said live), the work — and the banner's list. There is no Overview page.",
       "path": "documents/overview.md",
       "code": [
         "apps/api/src/overview/",
@@ -47,7 +48,7 @@
       "id": "actors",
       "title": "Actors",
       "kind": "feature",
-      "owns": "the four agents as the code states them (one definition per actor in the explicit list `ACTOR_DEFINITIONS`, every per-actor table derived from it: `ACTOR_PROFILES` — name, description, timeout, policy —, the workflow tools, each role's access, the keys runs, the Builder and the prompts read), the actor rows seeded from them, the organization's maximum of resolvers an organization admin sets, each member's own resolvers (the tickets worked at once), and their field on Settings › Harness.",
+      "owns": "the four agents as the code states them — one definition per actor in the explicit list `ACTOR_DEFINITIONS`, every per-actor table derived from it: `ACTOR_PROFILES` (name, description, timeout, policy), the workflow tools, each role's access (`ROLE_ACCESS`), the keys the runs, the Builder and the prompts read —, the actor rows seeded from them, the organization's limit of resolvers an organization admin sets (D41, D72) and its row on Settings › Organization, each member's own resolvers, the tickets they work at once (D58), and its row on Settings › Harness, and the one rule of a slot (`slotSchema`). There is no Agents page and no slot page.",
       "path": "documents/actors.md",
       "code": [
         "apps/api/src/actors/",
@@ -63,7 +64,7 @@
       "id": "runs",
       "title": "Runs",
       "kind": "feature",
-      "owns": "the life of a session: how it is queued, whether and with what it can start, how its job is handed to its owner's Runner and its log stored and, past its organization's log retention, deleted, how its outcome is recorded, its run token, the `RunFinished` event, the triages' routes, and the run page with its log.",
+      "owns": "the life of a session: how it is queued, whether and with what it can start, how its job is handed to its owner's Runner and its log stored and, past its organization's log retention, deleted (D119), how its outcome is recorded, its run token, the `RunFinished` event, the triages' routes, what the other modules read of the runs, what a member's sessions were refused (D155), and the run page with its log and the sessions beside it.",
       "path": "documents/runs.md",
       "code": [
         "apps/api/src/runs/dispatch/run-events.service.ts",
@@ -186,7 +187,7 @@
       "id": "prompts-and-permissions",
       "title": "Prompts and permissions",
       "kind": "feature",
-      "owns": "what an agent is told and what it may do: the four default prompts and the guides of the integrations, the members' Custom prompts (`/api/prompts`, and their page, Prompts), the Prompt Studio's library of blocks, built in and each member's (`/api/prompt-blocks`), which prompt a session gets, how its `{{placeholders}}` are filled, the session's policy and the MCP tools each role is granted (`SessionToolsUtils`, `SessionPolicyUtils`), the egress of a confined session through its Runner's proxy (`EgressService`, D133), and the labels and titles the agents put on the Jira tickets they create.",
+      "owns": "what an agent is told and what it may do: the four Default prompts — each its Core instructions and its Default instructions, composed into the Effective prompt, every revision of each part kept by its hash (`prompt_revisions`, `/api/prompt-revisions`) — and the integrations' guides; the members' Custom prompts — their drafts, versions and active ones (`custom_prompts`, `prompt_drafts`, `prompt_versions`, `active_prompt_versions`), `/api/prompts` and their page, Prompts, with the Prompt Studio —; the Studio's library of blocks, built in and each member's (`builtin_prompt_blocks`, `prompt_blocks`, `/api/prompt-blocks`); which prompt a session gets and what its run records of it; how its `{{placeholders}}` are filled; a session's policy and the MCP tools each role is granted (`SessionPolicyUtils`, `SessionToolsUtils`); the confinement of a session on its Runner's machine (`RunSandboxUtils`) and its egress through the Runner's proxy (`EgressService`, D133); and the labels and title the agents put on the tickets they create.",
       "path": "documents/prompts-and-permissions.md",
       "code": [
         "apps/api/prompts/",
@@ -232,7 +233,7 @@
       "id": "harness",
       "title": "Harness",
       "kind": "feature",
-      "owns": "the agent CLI the sessions run on: each harness told twice — what the API knows of it without running it, its `HarnessDescriptor` (the API's `harnesses/descriptors/`), and how the Runner runs it, its `HarnessAdapter` (`apps/runner`), Claude Code today, what the two agree on in the Runner's protocol —, whether sessions can start on it from what the member's Runner reports of the CLI, its login and its servers, the harness API key, the models and the default model, turning the CLI's `stream-json` output into log events, the plan usage of its account as the Runner reads it, the Runner's `ProcessUtils`, and the Harness page.",
+      "owns": "the agent CLI the sessions run on: each harness told twice — what the API knows of it without running it, its `HarnessDescriptor` (the API's `harnesses/descriptors/`), and how the Runner runs it, its `HarnessAdapter` (`apps/runner`), Claude Code today, what the two agree on in the Runner's protocol —, the catalogue of harnesses and models read from their plug-ins (D105), whether sessions can start on it from what the member's Runner reports of the CLI, its login and its servers, the harness API key, the models and the default model, turning the CLI's `stream-json` output into log events, the plan usage of its account as the Runner reads it, the Runner's `ProcessUtils`, and the Harness page.",
       "path": "documents/harness.md",
       "code": [
         "apps/api/src/harnesses/",
@@ -252,7 +253,7 @@
       "id": "connectors",
       "title": "Connectors",
       "kind": "feature",
-      "owns": "the Connectors page and the API behind it: the connectors, how each one authenticates, the stored credentials (schemes, hint, expiry, health), the connection tests, and how a connector reaches the MCP configuration of an agent's run.",
+      "owns": "the Connectors page and the API behind it: the connectors and how each one authenticates, the plug-ins' catalogue of built-in connectors, the stored credentials (schemes, hint, expiry, health), the connection tests, a connector's tools read live for Policies (D155), the integrations (the roles each connector fills for a project and its tools by access), and how a connector reaches the MCP configuration of an agent's run.",
       "path": "documents/connectors.md",
       "code": [
         "apps/api/src/connectors/connectors.controller.ts",
@@ -302,7 +303,7 @@
       "id": "workspace",
       "title": "Workspace",
       "kind": "feature",
-      "owns": "the Projects page and the API behind it: each member's projects (D48: the repositories of their folder, or imported from their code host, one per repository), their scanning and git remote, the repository rule of a ticket, where a run works on them (the checkout), their enabled flag, the member's triage schedule as a project shows and sets it, their connectors by role, and the member's settings (`members_settings`).",
+      "owns": "the Projects page and the API behind it: each member's projects (D48) — the repositories of their folder, or imported from their code host (D66), one per repository —, their scanning by the member's Runner, their git remote and base branch (detected, or chosen by its member, D120), the repository rule of a ticket (D132), where a run works on them (the checkout and the tickets' repositories, on the Runner), their enabled flag, their connectors by role (Tickets with its filter, Documentation with its two pages, Logs), the member's triage schedule as a project shows and sets it, Follow comments, and each member's settings and their person's (`members_settings`, `user_settings`).",
       "path": "documents/workspace.md",
       "code": [
         "apps/api/src/projects/",
@@ -341,7 +342,7 @@
       "id": "delivery",
       "title": "Delivery",
       "kind": "feature",
-      "owns": "the Delivery ticket and human action rows (their statuses, claims, corrections by the human, their move with a Reassign, and what a resolver's session that stopped or failed asks its member, D159) and the Work page that shows them.",
+      "owns": "the Delivery tickets and human actions — their statuses, claims, corrections by the member, their move with a Reassign, and what a resolver's session that stopped or failed asks its member (D159) —, the module `apps/api/src/work/` that holds them and their routes (its builds and pull request sync aside), and the Work page that shows them.",
       "path": "documents/delivery.md",
       "code": [
         "apps/api/src/work/tickets/",
@@ -401,7 +402,7 @@
       "id": "plans",
       "title": "Plans",
       "kind": "feature",
-      "owns": "the Plan aggregate on both apps: plans and their repositories, the conversation with the planner and its questions, the plan's optional epic and the open epics it is chosen from, the drafts (ticket drafts with their blocking chain, ADR drafts, domain terms), what can be edited when, and the repository whose Documentation a plan publishes its ADRs and terms on.",
+      "owns": "the Plan aggregate on both apps: its three pages (/plans, /plans/new, /plans/:id) and the sidebar's list of plans; plans and their repositories, and a plan made from a ticket of the tracker; the conversation with the planner and its questions; the plan's optional epic and the open epics it is chosen from; the drafts (ticket drafts with their blocking chain, ADR drafts, domain terms); what can be edited when, and by whom; and the repository whose Documentation a plan publishes its ADRs and terms on.",
       "path": "documents/plans.md",
       "code": [
         "apps/api/src/plans/plans.controller.ts",
@@ -449,7 +450,7 @@
       "id": "plan-publishing-and-implementation",
       "title": "Plan publishing and implementation",
       "kind": "feature",
-      "owns": "what happens to a plan after the human decides: the publisher session that writes the drafts to Jira and Confluence item by item, re-publishing the changed tickets, the plan status it leaves, and implementation — how published tickets become resolver sessions once their blockers are merged, and the implementation state of each planned ticket.",
+      "owns": "what happens to a plan once its member decides: Publish — the publisher session that writes the drafts to the ticket trackers of its repositories and to the Documentation of the one repository it publishes on, item by item, re-publishing the changed tickets, and the plan status it leaves — and Implement: how published tickets become resolver sessions once their blockers are merged, and the implementation state of each planned ticket.",
       "path": "documents/plan-publishing-and-implementation.md",
       "code": [
         "apps/api/test/plans/implementation-state.spec.ts",
@@ -477,7 +478,7 @@
       "id": "builder",
       "title": "Builder",
       "kind": "feature",
-      "owns": "the Builder on both apps: the list of the tickets of the member's projects and the repository rule, the Builder tickets and their Steps, the fixed flow from plan to merge, the listener that moves the Steps from the domain events, Start and its checks, QA Done, Cancel until the merge, and the Builder page with the page of each Builder ticket.",
+      "owns": "the Builder on both apps: the list of the tickets of the member's projects, each read with its Tickets filter, and in which projects a ticket can start (D132); the Builder tickets and their Steps, the fixed flow from plan to merge, and the listener that moves the Steps from the domain events; Start (a ticket put in the flow with its plan, after its checks, on a new or an existing branch, D136) and Start without a plan (a resolver at once); the tickets of a plan of Plans put in the flow by its implementation (D80); QA Done; Cancel until the merge (the ticket's sessions, its plan or, for a ticket of a plan, its withdrawal, and its resolvers' ticket); and the Builder page with Start Workflow and the page of each Builder ticket.",
       "path": "documents/builder.md",
       "code": [
         "apps/api/src/builder/",
@@ -491,7 +492,7 @@
       "id": "reassign",
       "title": "Reassign",
       "kind": "feature",
-      "owns": "Reassign (D59): a plan moving to another member with everything open of it — its Builder tickets not yet merged or cancelled with their resolvers' tickets, its open human actions, its queued sessions — in one transaction onto the new owner's projects; who may ask it and who may take it; its two routes; and its dialog, opened from the plan's header, the Builder ticket's header and the Builder's row menu.",
+      "owns": "Reassign (D59): a plan moving to another member with everything open of it — its Builder tickets not yet merged or cancelled with their resolvers' tickets, its open human actions, its queued sessions — in one transaction onto the new owner's projects and least busy resolvers; who may ask it and who may take it; its two routes; and its dialog on the dashboard, opened from the menus of the plan's header and of the Builder ticket's header.",
       "path": "documents/reassign.md",
       "code": [
         "apps/api/src/reassign/",
@@ -510,7 +511,7 @@
       "id": "workflow-mcp",
       "title": "Workflow MCP server",
       "kind": "feature",
-      "owns": "the workflow MCP server at `/mcp`: its transport, the run token check, and every tool each actor role may call, with its arguments, answers and refusals.",
+      "owns": "the workflow MCP server at `/mcp`: its transport, the check of the run token and of the Runner that relays it (D94), every tool each actor role may call with its arguments, answers and refusals, and the shape of a tool's answer (the Runner's own copy included).",
       "path": "documents/workflow-mcp.md",
       "code": [
         "apps/api/src/mcp/",
@@ -525,7 +526,7 @@
       "id": "api-architecture",
       "title": "API architecture",
       "kind": "cross-cutting",
-      "owns": "the module graph of `apps/api`: which Nest modules exist, the bounded context each one serves, what each imports and which tables it writes, `AppModule` and `CommonModule`, and every place where the code's dependency direction departs from the context map of `CONTEXT.md`.",
+      "owns": "the module graph of `apps/api`: which Nest modules exist, the bounded context each one serves, what each imports and which tables it writes, `AppModule` and `CommonModule` with the common primitives every module uses (the domain error, the assertions, the concurrency gate, the common contract and utils, and the Runner's copies of them), and every place where the code's dependency direction departs from the context map of `CONTEXT.md`.",
       "path": "documents/api-architecture.md",
       "code": [
         "apps/api/src/app.module.ts",
@@ -561,7 +562,7 @@
       "id": "http-edge",
       "title": "HTTP edge",
       "kind": "cross-cutting",
-      "owns": "how a request reaches the API and how it is answered: `main.ts` and `setUpEdge` (`edge.ts`: host, port, the proxy it trusts, the `/api` prefix with `/mcp` outside it, the shutdown hooks; no dashboard, D106), the rate limits (`rate-limit/`, D97), `ZodValidationPipe`, the exception filter and the `{ code, message }` bodies on the wire, the cursor pages of `PaginationUtils`, `GET /api/health` (`health/`, D125), and the `426 UPDATE_REQUIRED` of a Tillerly Desktop under the minimum (`desktop-versions/`, D173).",
+      "owns": "how a request reaches the API and how it is answered: `main.ts` and `setUpEdge` (`edge.ts`: host, port, the proxy it trusts, the `/api` prefix with `/mcp` outside it, the shutdown hooks; no dashboard, D106), the rate limits — by route, the tokenless routes, the rejected tokens, the wrong passwords and the codes sent to an email (`rate-limit/`, D97) —, `ZodValidationPipe`, the exception filter and the `{ code, message }` bodies on the wire, the cursor pages of `PaginationUtils`, `GET /api/health` (`health/`, D125), and the `426 UPDATE_REQUIRED` of a Tillerly Desktop under the minimum (`desktop-versions/`, D173).",
       "path": "documents/http-edge.md",
       "code": [
         "apps/api/src/main.ts",
@@ -583,7 +584,7 @@
       "id": "persistence",
       "title": "Persistence",
       "kind": "infrastructure",
-      "owns": "the PostgreSQL database and the way the code reaches it: `schema.prisma` (every table, its keys, indexes and `onDelete`), the migration and its hand-written rules, `compose.yaml` (the development database), `prisma.config.ts`, `PrismaService` (the `pg` pool), `PrismaTransactions` (`Serializable`, the retry, the parts of a transaction), the reader of Prisma's errors (`PrismaErrorsUtils`), and the JSON readers `JsonUtils.parseValue` (a `jsonb` column) and `parseText` (a text that must parse).",
+      "owns": "the PostgreSQL database and the way the code reaches it: `schema.prisma` (every table, its keys, indexes and `onDelete`), the migrations and their hand-written rules, `compose.yaml` (the development database) with its start and stop (`scripts/database.mjs`, the free space `db:up` asks, one variable of `apps/api/.env` for the gate's readers), `prisma.config.ts`, `PrismaService` (the `pg` pool), `PrismaTransactions` (`Serializable`, the retry and its pause, the parts of a transaction), `PrismaErrorsUtils`, `PeriodSqlUtils` (the SQL of a window of days) and the JSON readers of `JsonUtils`: `parseValue` for a `jsonb` column, `parseText` for a text that must hold JSON.",
       "path": "documents/persistence.md",
       "code": [
         "apps/api/prisma/",
@@ -610,7 +611,7 @@
       "id": "configuration-and-bootstrap",
       "title": "Configuration and bootstrap",
       "kind": "infrastructure",
-      "owns": "how the API and the Runner are configured — the API's `AppConfig` (`APP_CONFIG`), the Runner's `RunnerConfig` (`RUNNER_CONFIG`), the data directory and port both resolve the same way (`resolveDataDir`, `resolvePort`, each package's own copy), the API's environment file (`apps/api/.env`) and the twelve environment variables, the data directory and its layout — and what `BootstrapService` creates or updates at every start, with every default that is stated in more than one place.",
+      "owns": "how the API and the Runner are configured — the API's `AppConfig` (`APP_CONFIG`) and `ApiPaths` (`API_PATHS`), its secrets read from the system's keychain on a person's machine (D184), the Runner's `RunnerConfig` (`RUNNER_CONFIG`) and its edition, the data directory and the port both resolve the same way (`resolveDataDir`, `resolvePort`, each package's own copy), the API's environment file (`apps/api/.env`) and the thirteen environment variables, the data directory and its layout — and what `BootstrapService` creates or updates at every start, with every default stated in more than one place.",
       "path": "documents/configuration-and-bootstrap.md",
       "code": [
         "apps/api/src/config/",
@@ -630,7 +631,7 @@
       "id": "security",
       "title": "Security",
       "kind": "cross-cutting",
-      "owns": "the security posture of the local service as it is today — who can reach it (the `127.0.0.1` binding, the proxy in front of it online (D93), the local access policy: `Host`, fetch metadata, `Origin`, a Runner's Bearer, JSON bodies only, and the rate limits by address, D97), how the secrets it checks are kept (HMAC-SHA256 with `TILLERLY_TOKEN_KEY`, D95), how credentials are encrypted at rest (`SecretBoxUtils`, `CryptoService`, `secret.key`) and where they are read and decrypted, what reaches child processes and agents (their environment, the run's files, the run token), what is logged — and, under \"Against the standards\", the security backlog.",
+      "owns": "the security posture of the service as it is today — who can reach it (the `127.0.0.1` binding, the proxy in front of it online (D93), the local access policy: the target, `Host`, fetch metadata, one identity per request, `Origin`, a Runner's Bearer, the platform's token from the server only, JSON bodies only, and the rate limits by address, D97), who is asking (a sign-in with an email and a password, its cookie or Tillerly Desktop's token, the count of wrong passwords, the password links, D115, D175; a super admin's shorter sign-in and stricter count, and the platform's two callers, D116), how the secrets it checks are kept (HMAC-SHA256 with `TILLERLY_TOKEN_KEY`, D95), how credentials are encrypted at rest (`SecretBoxUtils`, `CryptoService`, `secret.key`) and where they are read and decrypted, what reaches child processes and agents (their environment, the run's files, the sandbox, the run token), what is logged, Tillerly Desktop's shell (D180) — and, under \"Against the standards\", the security backlog.",
       "path": "documents/security.md",
       "code": [
         "apps/api/src/common/crypto.service.ts",
@@ -656,7 +657,7 @@
       "id": "runner",
       "title": "Runner",
       "kind": "cross-cutting",
-      "owns": "the members' Runners and their link to the API: the Runner process that runs a member's sessions on their machine (`apps/runner`) with its pairing and credentials, its connection (the stream of events, the hello, the reports and their outbox, the reconnection, its revocation), the protocol under `/api/runner` (endpoints, SSE events, bodies — their schemas in the Runner's protocol, `apps/runner/src/protocol/`, which the API imports —, the pairing, the token guard), the Runners' rows (the API's `src/runners/`: the pairings Runners ask for, tokens, revocation, presence, why a member's sessions wait), Settings › Runner, the worktrees of each member's Runner (`src/worktrees/` of the API and of the Runner: listed by the Runner, kept in memory, deleted by their owner), and the API's side of the link, `RemoteRunner`, bound to the Runner port: one stream per member, jobs pushed to their owner's Runner, outcomes followed, runs followed again after a restart of the API.",
+      "owns": "the people's Runners and their link to the API — a Runner is a person's (D175), serving every tenant of theirs —: the Runner process that runs a person's sessions on their machine (`apps/runner`) with its pairing and credentials, its service of the user and the application's API's service (D78, D184), its control socket (D157), its connection (the stream of events, the hello, the reports and their outbox, the reconnection, its revocation), what it reports of the harnesses on its machine and of the plan usage, the tools it serves its sessions, their Permission requests and its relay of the workflow MCP server (D86, D154, D94); the protocol under `/api/runner` (endpoints, SSE events, bodies — their schemas in the Runner's protocol, `apps/runner/src/protocol/`, which the API and the dashboard import —, the pairing, the token guard); the Runners' rows (the API's `src/runners/`: the pairings Runners ask for, tokens, revocation, presence, why a member's sessions wait); Settings › Runner; the worktrees of each person's Runner (`src/worktrees/` of the API and of the Runner: listed by the Runner, kept in memory, deleted by their owner, D84); and the API's side of the link, `RemoteRunner`, bound to the `Runner` port: one stream per person, jobs pushed to their owner's Runner, outcomes followed, runs waiting for a Runner whose stream closed, runs followed again after a restart of the API.",
       "path": "documents/runner.md",
       "code": [
         "apps/runner/src/runner/",
@@ -746,7 +747,7 @@
       "id": "tenancy",
       "title": "Tenancy",
       "kind": "cross-cutting",
-      "owns": "who is asking: the tenants every row belongs to — a person's own or an organization (D174) —, the organizations, their members and teams with their routes, the invitations into an organization and its teams with their API, the platform API a super admin calls with the platform's token from the server or signed in from the control panel (D114, D116) and the super admins it makes, the identity port and its adapter, the sign-in with an email and a password (the passwords, the sign-ins, their cookie, their life by the kind of user, the count of wrong passwords, D115), joining from an invitation's link, the password links and a change of password, the member guard every dashboard route passes with its access levels, GET /api/me, a member's deactivation, a user's entitlements and the guard of the phase 2's routes (D185), the sign-in with no password of a person's machine (POST /api/sign-ins/local), and the development seed, and the organization's settings — its log retention, read by every member and changed by an organization admin (D119).",
+      "owns": "who is asking: the tenants every row belongs to — a person's own or an organization (D174) —, the organizations, their members and teams with their routes (D50), the invitations into an organization and its teams with their API, the platform API a super admin calls with the platform's token from the server or signed in from the control panel (D114, D116) and the super admins it makes, the identity port and its adapter, the sign-in with an email and a password — the passwords, the sign-ins, their cookie or Tillerly Desktop's token, their life by the kind of user, the count of wrong passwords (D115, D175) —, joining from an invitation's link with a password, the password links and a change of password, the member guard every dashboard route passes with its access levels (D51) and the organization admin's guard (D41), who is asking for the dashboard (`GET /api/me`, D52), what the members are doing (D147), a member's deactivation (D74), the tenant's settings — its log retention, read by every member and changed by an organization admin or a personal tenant's owner (D119) —, a user's entitlements (`user_entitlements`) and the guard of the phase 2's routes (`OnlineGuard`, D185), the sign-in with no password of a person's machine (`POST /api/sign-ins/local`), the owner of a row and the isolation audit of every door (D121), and the development seed.",
       "path": "documents/tenancy.md",
       "code": [
         "apps/api/src/tenancy/",
@@ -799,7 +800,7 @@
       "id": "background-work",
       "title": "Background work",
       "kind": "cross-cutting",
-      "owns": "the inventory of what the service does on its own: the eight `@Interval` loops of the API and the two of the Runner, the queue's dispatcher and the reconciliation at start — for each one its owner, cadence, what one tick does, overlap protection, idempotency, restart behaviour and failure handling.",
+      "owns": "the inventory of what the service does on its own: the eight `@Interval` loops of the API and the two of the Runner process, the queue's dispatcher, the reconciliation at start, the Runner's connection and the tolerance period of a closed one — for each one its owner, cadence, what one tick does, overlap protection, idempotency, restart behaviour and failure handling — and `PeriodicJob`, the guard every loop of the API extends (D101).",
       "path": "documents/background-work.md",
       "code": [
         "apps/api/src/runs/queue/scheduler.service.ts",
@@ -819,7 +820,7 @@
       "id": "domain-events",
       "title": "Domain events",
       "kind": "cross-cutting",
-      "owns": "the outbox: the `domain_events` table, the catalog of domain events and their payloads, how a producer appends an event in the transaction of its fact (`PrismaDomainEventWriter`), and how `DomainEventsService` delivers the events to their listeners — after a commit, at start and every minute — until each is handled.",
+      "owns": "the outbox: the `domain_events` table, the catalog of domain events and their payloads, how a producer appends an event in the transaction of its fact (`PrismaDomainEventWriter`), how `DomainEventsService` delivers the events to their listeners — after a commit, at start and every minute — until each is handled, and the reads of the events a ticket's timeline and the outcomes make.",
       "path": "documents/domain-events.md",
       "code": [
         "apps/api/src/domain-events/",
@@ -830,7 +831,7 @@
       "id": "costs",
       "title": "Costs",
       "kind": "cross-cutting",
-      "owns": "what a session costs: where the amount comes from — the harness's estimate, in dollars (D112) —, how a run stores its cost, and every place costs are summed and shown.",
+      "owns": "what a session costs: where the amount comes from — the harness's estimate, in dollars (D112) —, how a run stores its cost and writes it in its last log line (`MoneyUtils`, `RunOutcomeUtils`), and every place costs are summed and shown.",
       "path": "documents/costs.md",
       "code": [
         "apps/api/src/common/utils/money.utils.ts",
@@ -843,7 +844,7 @@
       "id": "providers",
       "title": "Providers",
       "kind": "infrastructure",
-      "owns": "the hexagon's shell (D130): every vendor's adapters in `apps/api/src/providers/<vendor>/`, one plug-in per provider listed by `providers/providers.ts` — Atlassian's `JiraClient` behind the `TicketTracker` port, `BitbucketClient` behind the `CodeHost` port and its MCP server, GitHub's `GitHubClient` behind the `CodeHost` port too, GitLab's `GitLabClient` behind it too (D162), Buildkite's `BuildkiteClient` behind the `CiProvider` port and its MCP server, Datadog's and Slack's MCP servers —; the ports and their families (`connectors/code-hosts/`, `trackers/`, `ci/`); what the domain offers the providers (`connectors/vendors/`: `VendorConnections`, the member's connection and its headers, and `VendorHttpUtils`); which connector's credential a request of a tracker's site uses, the auth headers of every stored credential, how payloads and refusals are read, and the read-only rule the clients keep.",
+      "owns": "the hexagon's shell (D130): every vendor's adapters in `apps/api/src/providers/<vendor>/`, one plug-in per provider listed by `providers/providers.ts` — Atlassian's `JiraClient` behind the `TicketTracker` port and `BitbucketClient` behind the `CodeHost` port, with its MCP server; GitHub's `GitHubClient`, `GitHubIssuesClient` and `GitHubActionsClient` behind the `CodeHost`, `TicketTracker` and `CiProvider` ports (D129), its agents' MCP server reached with the same token; GitLab's `GitLabClient`, `GitLabIssuesClient` and `GitLabPipelinesClient` behind the same three (D162); Buildkite's `BuildkiteClient` behind the `CiProvider` port and its `BuildkiteLogReader` behind `CiLogReader` (D163), with its MCP server; Datadog's and Slack's MCP servers —; the ports and their families (`connectors/code-hosts/`, `trackers/`, `ci/`); what the domain offers the providers (`connectors/vendors/`: `VendorConnections`, the member's connection and its headers, and `VendorHttpUtils`); which connector's credential a request of a tracker's site uses, the auth headers of every stored credential, how payloads and refusals are read, and the read-only rule the clients keep.",
       "path": "documents/providers.md",
       "code": [
         "apps/api/src/providers/",
@@ -885,7 +886,7 @@
       "id": "web-architecture",
       "title": "Web architecture",
       "kind": "cross-cutting",
-      "owns": "the folder shape of `apps/web` (`app/`, `features/<feature>/`, `ui/`, `lib/`), the import direction between them and the barrels that carry it, the `@/`, `@tillerly/contracts/*` and `@tillerly/runner/protocol/*` aliases, and its compiler and generator settings (`tsconfig.json`, `components.json`).",
+      "owns": "the folder shape of `apps/web` — `app/`, `features/<feature>/` and `lib/`, beside the interface's package `@tillerly/ui` —, the import direction between them and the barrels that carry it, the `@/`, `@tillerly/contracts/*`, `@tillerly/runner/protocol/*` and `@tillerly/ui/*` aliases, and its compiler and generator settings (`tsconfig.json`, `components.json`).",
       "path": "documents/web-architecture.md",
       "code": [
         "apps/web/tsconfig.json",
@@ -898,7 +899,7 @@
       "id": "api-boundary",
       "title": "API boundary",
       "kind": "cross-cutting",
-      "owns": "the one HTTP client of the dashboard (`lib/http/client.ts`: `fetch`, `ApiError`, `searchParams`), the features' `api.ts` (one function per endpoint, typed by the API's contract files), how a refusal becomes a sentence on screen, and the form helpers that validate a body with the contract's own schema before it is sent.",
+      "owns": "the one HTTP client of the dashboard (`lib/http/client.ts`: `fetch`, `ApiError`, `searchParams`) and the tenant a request is sent in (`lib/http/tenant.ts`), the features' `api.ts` (one function per endpoint, typed by the API's contract files), how a refusal becomes a sentence on screen, the form helpers of `lib/form` that validate a body with the contract's own schema before it is sent, and the one way text reaches the clipboard (`lib/clipboard`).",
       "path": "documents/api-boundary.md",
       "code": [
         "apps/web/src/lib/http/",
@@ -915,7 +916,7 @@
       "id": "server-state",
       "title": "Server state",
       "kind": "cross-cutting",
-      "owns": "how the dashboard holds server data: the QueryClient and its policy (`app/query-client.ts`), the named polling cadences, the paged lists, the writes and what each refreshes (`lib/query/`), and the convention of a key object and a queries module per feature.",
+      "owns": "how the dashboard holds server data: the QueryClient and its policy (`app/query-client.ts`), the named polling cadences, the paged lists, the writes and what each refreshes, the keys in the tenant shown and the change of person (`lib/query/`), and the convention of a key object and a queries module per feature (each feature's `keys.ts` and `queries.ts`).",
       "path": "documents/server-state.md",
       "code": [
         "apps/web/src/lib/query/",
@@ -928,7 +929,7 @@
       "id": "design-system",
       "title": "Design system",
       "kind": "cross-cutting",
-      "owns": "the look, the words and the shared building blocks of the dashboard and the control panel: `@tillerly/ui` (`packages/ui`, D178) — the theme (`global.css`), the vendored shadcn/ui primitives (`atoms/`), the domain-free molecules, organisms and page templates, the badge tones, the package's own words and how a failure reads (`ErrorSentenceContext`), the prompt editor's engine, the formatters and the layout's storage —, and the dashboard's i18next with its typed English bundles, and its link and kind-view helpers.",
+      "owns": "the look, the words and the shared building blocks of the dashboard and the control panel: `@tillerly/ui` (`packages/ui`, D178) — the theme (`global.css`), the vendored shadcn/ui primitives (`atoms/`) and the sidebar's hook, the domain-free molecules, organisms and page templates, the badge tones, the package's own words and how a failure reads (`ErrorSentenceContext`), the prompt editor's engine, the formatters, `cn` and the layout's storage —; and of the dashboard, its i18next with its typed English bundles, its link, kind-view and optional helpers, and what a layout reads of the browser.",
       "path": "documents/design-system.md",
       "code": [
         "packages/ui/src/",
@@ -959,7 +960,7 @@
       "id": "app-shell",
       "title": "App shell",
       "kind": "cross-cutting",
-      "owns": "the frame every page of the dashboard renders in, the members' (the control panel is an application of its own, D178): the HTML entry and the site icons, the providers and their order, the router, the parsing of route parameters and the Page not found, who is asking before any frame is drawn, the sidebar with its navigation, its alerts banner and its Work badge, and where a person signed in as nobody is sent (/sign-in, D115) and a super admin (the control panel, /admin/, D178).",
+      "owns": "the frame every page of the dashboard renders in — the members'; the control panel is an application of its own (D178) —: the HTML entry and the site icons, the providers and their order, the router, the parsing of route parameters and Page not found, the tenant in the URL and a page opened in the person's default tenant (D174), who is asking before any frame is drawn (`WhoIsAsking`), the sidebar — the tenant and the person's menu with Work in and the theme, Search or jump (⌘K), its navigation and its Work badge, the Runner's line and the Permission requests' under it, the sections of Settings —, the alerts banner, where the Permission requests' dialog is mounted, the header of a page, Settings and its first start's checklist, and where a person signed in as nobody is sent (`/sign-in`, D115) and a super admin (the control panel, `/admin/`, D178).",
       "path": "documents/app-shell.md",
       "code": [
         "apps/web/src/app/main.tsx",
@@ -1005,7 +1006,7 @@
       "id": "build-and-tooling",
       "title": "Build and tooling",
       "kind": "operations",
-      "owns": "the npm workspaces and their scripts, the Node version, the TypeScript, Nest CLI and Vite configuration of the apps, the Runner's protocol export, the releases by tag (D126), the formatting configuration, the package boundaries check, the documents check and the public text's check, the community's files (the licence, the notice, how to contribute and report) and the checks of a pull request (the gate, the end-to-end tests, the sign-offs).",
+      "owns": "the npm workspaces and their scripts, the Node version, the TypeScript, Nest CLI and Vite configuration of the apps, the Runner's protocol export, the releases by tag (D126), the formatting and the lint's configuration, the package boundaries check, the documents check and what is generated of the documents (`npm run docs:write`, D190), the public text's check, the community's files (the licence, the notice, how to contribute and report) and the checks of a pull request (the gate, the end-to-end tests, the sign-offs).",
       "path": "documents/build-and-tooling.md",
       "code": [
         "package.json",
@@ -1047,6 +1048,10 @@
         "scripts/public-text.mjs",
         "scripts/public-text.d.mts",
         "apps/api/test/tooling/public-text.spec.ts",
+        "scripts/write-documents.mjs",
+        "scripts/documents/",
+        "scripts/commands.json",
+        "apps/api/test/tooling/generated-documents.spec.ts",
         "scripts/check-retro.mjs",
         "apps/runner/package.json",
         "apps/runner/tsconfig.json",
@@ -1066,7 +1071,7 @@
       "id": "testing",
       "title": "Testing",
       "kind": "operations",
-      "owns": "how the code is tested: the Vitest configuration of the API, the Runner and the dashboard, the layout and style of `apps/api/test` and `apps/runner/test`, the dashboard's tests beside its code with jsdom, Testing Library and MSW, what each suite covers, and what has no test, and the end-to-end tests of `e2e/` (D131): Playwright on a stack of their own, the vendors faked.",
+      "owns": "how the code is tested: the Vitest configuration of the API, the Runner and the dashboard, the layout and style of `apps/api/test` and `apps/runner/test`, the integration tests on a PostgreSQL database of their own, the dashboard's tests beside its code with jsdom, Testing Library and MSW, the end-to-end tests of `e2e/` (D131) — Playwright on a stack of their own, the vendors faked —, the answers both kinds of test parse (D177), what each suite covers and what has no test.",
       "path": "documents/testing.md",
       "code": [
         "apps/api/vitest.config.mts",
@@ -1095,7 +1100,7 @@
       "id": "triage",
       "title": "Triage",
       "kind": "feature",
-      "owns": "the Triage page: the triages run in the sidebar with New triage at its foot, the enabled projects with the member's schedule of each — saved as it is chosen — and the triage running on each, and the triage chosen beside them with its bugs, each with Start Workflow, and Delete; and the members' triage schedules (`triage-schedules/`): the schedules due that the scheduler queues, a member's turned off by a deactivation, how far back a triage reads; and the claims of the errors' signatures (`error-signatures/`, D107): one per organization and repository, taken by a triage before it files a bug.",
+      "owns": "the Triage page: the triages run in the sidebar with New triage at its foot; the enabled projects with the member's schedule of each — saved as it is chosen — and the triage running on each; and the triage chosen beside them with its bugs, each with Start Workflow, and Delete. Also the members' triage schedules (`apps/api/src/triage-schedules/`): the schedules due that the scheduler queues, a member's turned off by a deactivation, how far back a triage reads. And the claims of the errors' signatures (`apps/api/src/error-signatures/`, D107): one per organization and repository, taken by a triage before it files a bug.",
       "path": "documents/triage.md",
       "code": [
         "apps/web/src/features/triage/",
@@ -1112,7 +1117,7 @@
       "id": "teams",
       "title": "Teams",
       "kind": "feature",
-      "owns": "the organization's people on the dashboard, and the platform above them: Settings › Teams (the teams and their members, the members and their roles, a member's password link, the open invitations with their links), the page an invitation's link opens (/join) and its three ways in, the sign-in page (/sign-in), the page a password link opens (/password), the person's menu with Change password and Sign out (D115), the super admin's control panel's pages (/admin, an organization's registry and the built-in prompt blocks, D116), in the control panel's own application (D178), Settings › Organization and its log retention (D119), and what a person signed in as nobody, of no organization, or a member of no team, reaches (D51).",
+      "owns": "the organization's people on the dashboard, its settings, and the platform above them, in seven features that follow the API's modules: Settings › Teams (the teams and their members, the members and their roles, what each is doing, a member's password link and deactivation, the open invitations with their links), the page an invitation's link opens (/join) and its three ways in, the sign-in page (/sign-in), the page a password link opens (/password), the person's menu with Change password and Sign out (D115), the super admin's control panel (/admin, an organization's registry and the built-in prompt blocks, D116) in its own application (D178), Settings › Organization and its log retention (D119), and what a person signed in as nobody, of no organization, or a member of no team, reaches (D51).",
       "path": "documents/teams.md",
       "code": [
         "apps/web/src/features/teams/",
@@ -1143,7 +1148,7 @@
       "id": "outcomes",
       "title": "Outcomes",
       "kind": "feature",
-      "owns": "what the agents delivered over any range of days, for the organization, a team or a member (D149): GET /api/outcomes, the North Star — tickets merged through the Builder — with the volume and the guardrails, the period asked beside the previous one, bucketed by day, week or month in the viewer's time zone, how each figure is defined and computed when read, and who reads whose; and the page /outcomes that shows them — tiles, the chart of the one chosen, the breakdown — over any days chosen, everything in its URL.",
+      "owns": "what the agents delivered over any range of days, for the organization, a team or a member (D149): `GET /api/outcomes`, the North Star — tickets merged through the Builder — with the volume and the guardrails, the period asked beside the previous one, bucketed by day, week or month in the viewer's time zone, how each figure is defined and computed when read, and who reads whose; and the page `/outcomes` that shows them — tiles, the chart of the one chosen, the breakdown — over any days chosen, everything in its URL.",
       "path": "documents/outcomes.md",
       "code": [
         "apps/api/src/outcomes/",
@@ -1159,7 +1164,7 @@
       "id": "policies",
       "title": "Policies",
       "kind": "feature",
-      "owns": "a member's Policy (D153): what their sessions may do beyond the code's permissions — their rules (a command run outside the sandbox, a tool of one of their connectors, a destination their Runner's proxy lets through) and their command secrets, each for the agents it names —, the code's fixed limits no rule opens, /api/policies, what a session's job carries of it and how the Runner applies it, the Machine confirmations (D160: what the member's machine lets out of the sandbox, `tillerly-runner policy confirm`), the Permission requests (D154: what a session asks its member, the dialog that answers it), and Policies.",
+      "owns": "a member's Policy (D153): what their sessions may do beyond the code's permissions — their rules (a command run outside the sandbox, a tool of one of their connectors, a destination their Runner's proxy lets through) and their command secrets, each for the agents it names —, the code's fixed limits no rule opens, `/api/policies`, what a session's job carries of it and how the Runner applies it, the Machine confirmations (D160: what the member's machine lets out of the sandbox, `apps/runner/src/confirmations/` and `tillerly-runner policy confirm`), the Permission requests (D154: what a session asks its member and the dialog that answers it, on the API, the Runner and the dashboard), and Policies, by agent (D155), in the sidebar after Outcomes (D156).",
       "path": "documents/policies.md",
       "code": [
         "apps/api/src/policies/",
@@ -1195,7 +1200,7 @@
       "id": "runner-app",
       "title": "Runner app",
       "kind": "feature",
-      "owns": "the Runner app (D157, D158), Tillerly Desktop's shell (D180): the Electron app of the Runner's package, `tillerly-runner app`, in the Dock, the macOS menu bar and the Linux tray — its two windows: the dashboard's on the application's scheme `tillerly-app://dashboard/`, its `/api` forwarded by the main process with the desktop sign-in's token kept in `safeStorage`, the bridge `window.tillerlyDesktop` and the dashboard's `lib/desktop`, the links of `tillerly://`; and This machine (Settings of this machine, the pairing it approves by itself, the notifications muted, Confirm on this machine and Confirmed on this machine, D160) —, its menu, what it runs of the Runner's command to start, stop, restart, pair, update and change the Runner's service, the Runner's state it reads on the control socket, its login agent and launchers, the system's notifications of what waits for its member —, the commands of the Runner it added for it: `service status --json`, `service env`, `app [--url]`, `app uninstall`, and the API's side of its notifications: `GET /api/runner/notifications`, the listener that tells them, the member's mutes it applies and `GET`/`PUT /api/runner/notification-mutes` (D161), the summary of a stream opened, the protocol's `notifications/`.",
+      "owns": "the Runner app (D157, D158), Tillerly Desktop's shell (D180): the Electron app of the Runner's package, `tillerly-runner app`, in the Dock, the macOS menu bar and the Linux tray — its two windows: the dashboard's, on the application's scheme `tillerly-app://dashboard/` with `/api` forwarded by the main process and the desktop sign-in's token it keeps in `safeStorage`, the bridge `window.tillerlyDesktop` and the dashboard's `lib/desktop`, the links of `tillerly://`; this machine's API — its service installed, followed and its start shown, the start gate and the failed start's screen of the dashboard, the local sign-in with the local secret, the local end-to-end stack —; and This machine (Settings of this machine, the pairing it approves by itself, the notifications muted, Confirm on this machine and Confirmed on this machine, D160) —, its menu, what it runs of the Runner's command to start, stop, restart, pair, update and change the Runner's service, the Runner's state it reads on the control socket, its login agent and launchers, the system's notifications of what waits for its member, the installer (D181) and the local edition's runtime it carries (D184); the commands of the Runner it added for it: `service status --json`, `service env`, `app [--url]`, `app uninstall`; and the API's side of its notifications: `GET /api/runner/notifications`, the listener that tells them (`apps/api/src/notifications/`, which writes no table), the member's mutes it applies and `GET`/`PUT /api/runner/notification-mutes` (D161), the summary of a stream opened, the protocol's `notifications/`.",
       "path": "documents/runner-app.md",
       "code": [
         "apps/runner/src/runner-app/",
@@ -1237,7 +1242,7 @@
       "id": "registrations",
       "title": "Registrations",
       "kind": "feature",
-      "owns": "a person's own way in (D174) and its two pages, /register and /password-reset: a registration made a user, their own tenant and a sign-in by the six-digit code sent to its email; a password reset by a code; the one-time codes (D189: one table and one module, their HMAC, 15 minutes, five tries, three sends per email in 15 minutes); the mailer — the port Mailer, its SMTP adapter over nodemailer, the English mails, Mailpit in development and in the end-to-end tests —; and the work a route does after its answer, so that the answer and its timing are the same for every email (AfterAnswerUtils).",
+      "owns": "a person's own way in (D174) and its two pages, /register and /password-reset: a registration made a user, their own tenant and a sign-in by the six-digit code sent to its email; a password forgotten and set again by a code (a password reset); the one-time codes (D189: one table and one module, their HMAC, 15 minutes, five tries, three sends per email in 15 minutes); the mailer — the port Mailer, its SMTP adapter over nodemailer and none on a person's machine, the English mails, Mailpit in development and in the end-to-end tests —; and the work a route does after its answer, so that the answer and its timing are the same for every email (AfterAnswerUtils).",
       "path": "documents/registrations.md",
       "code": [
         "apps/api/src/registrations/",
@@ -1268,7 +1273,7 @@
       "id": "fake-control-plane",
       "title": "Fake control plane",
       "kind": "operations",
-      "owns": "apps/fake-control-plane (D172): the control plane a contributor develops against — TypeScript on node:http, an acme world in memory, every row of ANSWERS and the Runner's whole wire answered, every request parsed by its contract and every answer by its schema, the /mcp relay answered with examples, a /_control for its tests — and its tests in npm run verify.",
+      "owns": "`apps/fake-control-plane` (`@tillerly/fake-control-plane`, D172): the control plane a contributor develops Tillerly Desktop, the dashboard and the Runner against, with no API and no database — TypeScript on `node:http`, its acme world in memory, every row of `ANSWERS` and the Runner's whole wire answered, every request parsed by its contract and every answer by its schema, the `/mcp` relay answered with examples, a `/_control` for its tests — and its tests in `npm run verify`.",
       "path": "documents/fake-control-plane.md",
       "code": [
         "apps/fake-control-plane/"

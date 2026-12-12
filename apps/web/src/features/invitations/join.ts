@@ -10,6 +10,10 @@ import { parseWith, type FormResult } from '@/lib/form/form';
 import type { FieldIssue } from '@tillerly/ui/molecules/field-issues';
 import { JOIN_PATH } from './paths';
 
+// What an invitation's link asks and sends (D115): the way the page offers — choose a password,
+// accept, sign in first —, the path a sign-in brings the person back to, the join parsed by the
+// contract's schema first, and the state that says the person joined.
+//
 // Once joined, the token leaves the address bar and the history: the page is replaced by one with no
 // hash, which carries that the person joined.
 export const JOINED_STATE = { joined: true } as const;

@@ -6,6 +6,11 @@ import { seedFinishedSessions } from './support/runs';
 import { dashboardPathOf, signIn, StackApi } from './support/stack-api';
 import type { OutcomesRow, SeededStep, TeamRow } from './support/support.interface';
 
+// Outcomes (D149, D152): over the API, a merged ticket counted in the member's, their team's and
+// the organization's last 7 days, a team of nobody's not found and a range refused; on the page,
+// the figures over the days chosen, a tile's chart, the breakdown and the previous period, and a
+// member who is no admin offered only themselves.
+
 // A repository no other spec imports, and a key no other spec seeds.
 const REPOSITORY = 'acme/service-58';
 const KEY = 'ACME-701';

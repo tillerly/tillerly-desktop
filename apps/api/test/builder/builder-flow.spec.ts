@@ -10,6 +10,11 @@ import { BuilderFlowUtils } from '../../src/builder/utils/builder-flow.utils';
 import { OWNER } from '../tenancy/owner-fixtures';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 
+// Proves how `BuilderFlowUtils` moves the Steps on every fact and action: the current Step; the
+// revision (the planner's answer and failure, Implement, the publish before it); the resolver
+// (new attempts, `pr_open`, `needs_human`, a decline, a merge before QA); CI and QA on a head
+// commit, QA Done and its readiness; and a ticket started without a plan, `plan` and `publish`
+// skipped and `resolve` current.
 const flow = new BuilderFlowUtils(new OptionalUtils());
 
 type StepOverrides = Partial<

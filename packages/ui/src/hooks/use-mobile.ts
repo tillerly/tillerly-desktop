@@ -2,6 +2,8 @@ import * as React from 'react';
 
 const MOBILE_BREAKPOINT = 768;
 
+// Whether the window is under the sidebar's 768 px breakpoint: the hook the vendored sidebar reads,
+// written by the shadcn CLI beside the atoms.
 export function useIsMobile() {
   const [isMobile, setIsMobile] = React.useState<boolean | undefined>(undefined);
 

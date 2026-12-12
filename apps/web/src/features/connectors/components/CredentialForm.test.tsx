@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, test } from 'vitest';
 import { CredentialForm } from './CredentialForm';
 
+// Proves `CredentialForm` as the Harness page uses it: the API key sent as a token under the
+// caller's words, with its expiry, and the button pending while a save is in flight.
 describe('CredentialForm', () => {
   test("Given the harness's API key form, when the key is saved, then it is sent as a token under the caller's words, with its expiry", async () => {
     // given

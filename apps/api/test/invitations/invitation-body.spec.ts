@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { createInvitationBodySchema } from '../../src/invitations/invitations.validators';
 
+// The body of an invitation, as its schema reads it: the email trimmed and lower-cased, one with a
+// domain without a dot taken; a team without its role, a role without its team, no email and a role
+// that does not exist refused.
 describe('The body of an invitation', () => {
   test('Given an email with spaces and capitals, or with a domain without a dot, when it is read, then it is trimmed and in lower case, and accepted', () => {
     expect(

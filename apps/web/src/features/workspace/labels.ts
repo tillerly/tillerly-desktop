@@ -10,6 +10,10 @@ interface CellLabel<P extends 'row.tickets' | 'row.documentation' | 'row.logs'> 
   mark: CellMark;
 }
 
+// The words of Settings › Projects, by state: each cell of a project's row and how it reads, the
+// source of the projects and the hint when there is none, the roles and their fields, the base
+// branch's line, and the detail's state and place.
+//
 // What a project's Tickets cell says, and whether it needs the member — marked by the glyph that
 // says so: an enabled project read by nobody — no Tickets connector, or Tickets naming no
 // project — is what does, and one reading the tickets of others.

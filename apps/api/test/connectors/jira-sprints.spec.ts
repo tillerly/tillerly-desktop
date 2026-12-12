@@ -6,6 +6,11 @@ import type {
 import { JiraSprintsUtils } from '../../src/providers/atlassian/tracker/utils/jira-sprints.utils';
 import { TrackerSprintsUtils } from '../../src/connectors/trackers/utils/tracker-sprints.utils';
 
+// JiraSprintsUtils and TrackerSprintsUtils: the sprint field by its custom type, none without Jira
+// Software; sprints keep id, name and state, a state Jira does not have today counted closed, none
+// for a ticket in no sprint; the current sprint the active one, else the next future one, else the
+// last closed one, else none.
+
 const sprints = new JiraSprintsUtils();
 const current = new TrackerSprintsUtils();
 

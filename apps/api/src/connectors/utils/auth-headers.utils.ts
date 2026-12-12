@@ -15,6 +15,8 @@ const HEADERS: Record<AuthScheme, (input: AuthHeadersInput) => Record<string, st
   }),
 };
 
+// The headers that authenticate a request with a stored credential, by its scheme (the table
+// above): what every client and the MCP probe send.
 @Injectable()
 export class AuthHeadersUtils {
   build(input: AuthHeadersInput): Record<string, string> {

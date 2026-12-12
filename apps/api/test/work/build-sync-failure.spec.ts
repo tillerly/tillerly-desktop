@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { ErrorUtils } from '../../src/common/utils/error.utils';
 import { CiError } from '../../src/connectors/ci/ci.errors';
 import { BuildSyncFailureUtils } from '../../src/work/builds/utils/build-sync-failure.utils';
+// `BuildSyncFailureUtils`: a repository the token does not read, a 5xx or a CI not reachable is one
+// ticket's failure, skipped; a credential refused or a rate limit ends its owner's tick.
 
 const failures = new BuildSyncFailureUtils(new ErrorUtils());
 const REFUSED = [401];

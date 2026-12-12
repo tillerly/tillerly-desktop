@@ -38,6 +38,7 @@ const COMMON = [
   TtlCacheUtils,
 ];
 
+// The Runner's own copies of the generic code (D96), global: every helper above, provided once.
 @Global()
 @Module({ providers: COMMON, exports: COMMON })
 export class RunnerCommonModule {}

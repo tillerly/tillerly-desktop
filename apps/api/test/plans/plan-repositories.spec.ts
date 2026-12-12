@@ -5,6 +5,11 @@ import type { ProjectRecord } from '../../src/projects/projects.interface';
 import { projectRecord } from '../projects/project-fixtures';
 import { planOf } from './plan-fixtures';
 
+// PlanRepositoriesUtils alone: the conversation's notice of a change of a plan's repositories — who
+// made it and "it" for one added, "The planner" and "them" for two, the added sentence before the
+// removed one, nothing for no change — and the names of one, two and three repositories in a
+// sentence.
+
 const repositories = new PlanRepositoriesUtils();
 
 const API = projectRecord('api');

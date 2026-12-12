@@ -4,6 +4,12 @@ import type { EnvironmentInput } from '../../src/sessions/sessions.interface';
 import { NodePathUtils } from '../../src/sessions/utils/node-path.utils';
 import { RunEnvironmentUtils } from '../../src/sessions/utils/run-environment.utils';
 
+// `RunEnvironmentUtils.environmentFor`, an allowlist (D113, D176): the service's secrets and tokens
+// exported in the Runner's shell, and what its harness removes, never reach a session — a service's
+// secret the machine's settings name neither —, while the variables a toolchain needs, its
+// harness's prefixes and the names the machine adds pass, with the run's own `TMPDIR`, its
+// harness's variables and its command secrets.
+
 const environment = new RunEnvironmentUtils(new NodePathUtils(), new EnvironmentUtils());
 const adapter: EnvironmentInput['adapter'] = {
   envToRemove: ['HARNESS_SESSION'],

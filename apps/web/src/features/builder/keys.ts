@@ -1,6 +1,9 @@
 import type { BuilderTicketStatus } from '@tillerly/contracts/builder/builder.types';
 import { inTenant } from '@/lib/query/tenant-key';
 
+// The query keys of the Builder: all of it, its lists by status, a Builder ticket, and the tickets
+// of the projects.
+//
 // Every key written whole, under 'builder' (the no-spread rule), in the tenant shown.
 export const builderKeys = {
   get all() {

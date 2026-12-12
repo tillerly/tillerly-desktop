@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import type { HelloRuns, HelloRunsFacts } from '../remote-runner.interface';
 
+// A Runner's hello's runs sorted into lost, taken up, to stop and unknown, for the API's side of
+// the link (RemoteRunner).
 @Injectable()
 export class HelloRunsUtils {
   // What a Runner's hello means for each run, by what this process knows of it: a run followed here

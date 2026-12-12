@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { TriageWindowUtils } from '../../src/runs/planning/utils/triage-window.utils';
 import { DateFormatUtils } from '../../src/common/utils/date-format.utils';
 
+// `TriageWindowUtils.of`, the errors a triage reads: 24 hours the first time, from the last
+// successful start, capped at 24 hours — or at its member's 4 or 48 —, one hour at least.
 const windows = new TriageWindowUtils(new DateFormatUtils());
 const now = new Date('2026-10-05T12:00:00Z');
 

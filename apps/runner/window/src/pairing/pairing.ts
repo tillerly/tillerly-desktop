@@ -1,5 +1,8 @@
 import type { AppPhase, PairingNotice } from '@runner/runner-app/runner-app.types';
 
+// What Pair this machine shows and offers (D180): the form, or the code while the app pairs, and
+// the action each line of the pairing offers — Open Tillerly to sign in, Try again —, and its call.
+//
 // The part of the pairing the window shows: the form, or the code while the app pairs.
 export type PairingPart = 'form' | 'waiting';
 

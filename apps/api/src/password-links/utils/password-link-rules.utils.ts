@@ -30,6 +30,8 @@ const PLATFORM_LINK_RULES: readonly Rule<PlatformPasswordLinkFacts, DomainError>
   },
 ];
 
+// For whom a password link is made (D115, D116), as tables of rules: an organization admin's and a
+// super admin's. The first rule that does not hold is the refusal.
 @Injectable()
 export class PasswordLinkRulesUtils {
   platformRefusalOf(facts: PlatformPasswordLinkFacts): DomainError | null {

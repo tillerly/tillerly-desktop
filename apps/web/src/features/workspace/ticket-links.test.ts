@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { ticketUrlIn } from './ticket-links';
 import { projectView } from '@/mocks/fixtures/workspace';
 
+// `ticketUrlIn`, where a ticket of a project links: on Jira, the page of a ticket the API answered
+// for the site of its Tickets connector; no link for a project without its Tickets, or before the
+// projects are read.
 describe('ticketUrlIn', () => {
   test('Given a ticket of a project on Jira, when it is linked, then it is at the page of a ticket the API answered for the site of its Tickets connector', () => {
     expect(ticketUrlIn([projectView()], { projectId: 'project-checkout', key: 'PAYX-12' })).toBe(

@@ -10,6 +10,10 @@ import { invalidatedBy } from '@/test/invalidation';
 import { workspaceKeys } from './keys';
 import { useScanProjects, useUpdateProject, useUpdateSettings } from './queries';
 
+// What each write of the Projects page makes the dashboard read again (`invalidatedBy`): the folder
+// saved, only the page and the alerts; a listing asked of the Runner, only the listing, polled
+// until its answer lands; a project configured, what the Builder lists, the connectors in use and
+// what the agents may work on.
 describe('the writes of the workspace', () => {
   test('Given the folder saved, when the API took it, then the page and the alerts read it again, and nothing else', async () => {
     expect(await invalidatedBy(useUpdateSettings, { reposRoot: '/Users/you/projects' })).toEqual([

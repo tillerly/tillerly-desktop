@@ -1,3 +1,7 @@
+// The schema of the one PostgreSQL database (D109): the generator, the datasource, the enums and
+// every table with its keys, indexes and `onDelete`; the rules Prisma cannot write (`CHECK`s,
+// triggers, partial unique indexes) are the migrations' own, by hand.
+
 generator client {
   provider        = "prisma-client"
   output          = "../src/generated/prisma"

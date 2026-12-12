@@ -4,6 +4,11 @@ import { queuedFollowUpOf } from './support/runs';
 import { fakeVendors, signIn, StackApi } from './support/stack-api';
 import { seedTicket } from './support/tickets';
 
+// GitHub Actions as a CI provider (D129): a failed workflow run on a pull request's head commit,
+// read with the GitHub card's token, is the ticket's red build; the member is offered Fix the
+// build, and the session it queues is prepared with GitHub's MCP server until it waits for a
+// Runner.
+
 // A repository of the fake GitHub no other spec imports.
 const REPOSITORY = 'acme/checkout';
 const KEY = 'E2E-GH-RED';

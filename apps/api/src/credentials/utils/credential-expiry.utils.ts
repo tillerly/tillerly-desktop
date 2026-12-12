@@ -5,6 +5,8 @@ import type { ExpiryInput } from '../credentials.interface';
 import { DateFormatUtils } from '../../common/utils/date-format.utils';
 import type { CredentialExpiry } from '../credentials.types';
 
+// `CredentialExpiryUtils`: a credential's expiry state and days left (`of`), the day it expired
+// (`expiredOn`), a day formatted, and the end of the last valid day the member picks (`endOfDay`).
 @Injectable()
 export class CredentialExpiryUtils {
   constructor(private readonly dates: DateFormatUtils) {}

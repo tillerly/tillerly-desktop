@@ -3,6 +3,9 @@ import { NO_MINIMUM_TOOLS } from '../../src/connectors/connectors.constants';
 import type { McpProbeResult } from '../../src/connectors/probes/probes.interface';
 import { McpVerdictsUtils } from '../../src/connectors/probes/utils/mcp-verdicts.utils';
 
+// Proves `McpVerdictsUtils.of`: a server that refused the credential records it refused, one not
+// reached records nothing, one with fewer tools than the minimum records it refused naming what
+// it misses, and one connected, or with no minimum, records it ok.
 const verdicts = new McpVerdictsUtils();
 
 // What a probe read: the server answered with two tools, or it failed, refusing the credential or not.

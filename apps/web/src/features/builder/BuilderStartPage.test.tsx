@@ -43,6 +43,10 @@ import type { TrackerSiteFailure } from '@tillerly/contracts/connectors/trackers
 import type { BranchesView } from '@tillerly/contracts/projects/projects.types';
 import type { RunView } from '@tillerly/contracts/runs/views/views.types';
 
+// Proves Start Workflow against MSW, with its sidebar and toasts, the detail a sheet in jsdom's
+// narrow window: the tickets listed and Load more, a search and Clear filters, the projects not
+// read named, the sidebar's filters in the URL, and a ticket chosen and started with or without a
+// plan, on a new or an existing branch (D136), the API's refusal under the button.
 const STARTABLE = projectTicket({ key: 'PAYX-1501', summary: 'Show the fee on the summary' });
 const PLANNED = projectTicket({
   key: 'PAYX-1502',

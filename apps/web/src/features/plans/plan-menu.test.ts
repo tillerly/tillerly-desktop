@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { planSummary } from '@/mocks/fixtures/plans';
 import { isMenuEmpty, planMenuOf } from './plan-menu';
 
+// What the menu of a plan's header offers, by whose the plan is and whether it is a Builder
+// ticket's: Delete, the way to the Builder, Reassign alone, or no menu.
+
 const ofBuilder = planSummary({ builderTicket: { id: 'bt-1', key: 'PAYX-1201' } });
 
 describe('the menu of a plan’s header', () => {

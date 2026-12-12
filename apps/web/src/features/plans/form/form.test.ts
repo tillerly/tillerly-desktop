@@ -15,6 +15,10 @@ import {
 } from './ticket-draft';
 import { CHECKOUT, INSTALMENTS, planAdr, planDetail, planTicket } from '@/mocks/fixtures/plans';
 
+// The forms of Planning, from what the member typed to the body sent: a new plan, its epic, the
+// Details tab's form, a message to the planner, a ticket draft, an ADR draft and a domain term —
+// what each sends, and what the contract's schema refuses before anything is sent.
+
 // A repository of the member's that no plan of the fixtures has.
 const PAYMENTS_ID = 'project-payments';
 

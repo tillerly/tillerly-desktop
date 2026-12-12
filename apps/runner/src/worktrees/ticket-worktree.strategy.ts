@@ -13,7 +13,7 @@ import { WorktreeGitUtils } from './utils/worktree-git.utils';
 import { WorktreePlacesUtils } from './utils/worktree-places.utils';
 
 // The tickets' repositories beside a clone (D86): in each slot's folder, <repository>.tickets/slot-<n>/
-// <ticket> (`slot`), and directly in <repository>.tickets, the layout of the morning before the slots'
+// <ticket> (`slot`), and directly in <repository>.tickets, the earlier layout before the slots'
 // folders (`tickets`). Each is a repository of its own, whose configuration a session of its slot
 // writes: git runs in one only after its configuration and hooks are the Runner's again.
 @Injectable()
@@ -27,7 +27,7 @@ export class TicketWorktreeStrategy implements WorktreeLayoutStrategy {
   ) {}
 
   // The tickets' repositories of <repository>.tickets: in each slot's folder, and directly in it
-  // (the morning's layout). A folder starting with a dot holds git data, or one being made.
+  // (the earlier layout). A folder starting with a dot holds git data, or one being made.
   async placesOf(clone: ScannedRepository): Promise<WorktreePlace[]> {
     const layoutDir = this.folders.ticketsDirOf(clone.path);
     const places: WorktreePlace[] = [];
@@ -38,7 +38,7 @@ export class TicketWorktreeStrategy implements WorktreeLayoutStrategy {
   }
 
   // The tickets' repositories of one folder of the layout: each in it when it is a slot's, itself
-  // when it is a ticket's of the morning's layout.
+  // when it is a ticket's of the earlier layout.
   private async placesIn(
     clone: ScannedRepository,
     layoutDir: string,

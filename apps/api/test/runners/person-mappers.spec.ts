@@ -7,6 +7,10 @@ import { RunnerMapper } from '../../src/runners/runner.mapper';
 import type { AppConfig } from '../../src/config/config.interface';
 import { TEST_EDGE_CONFIG } from '../common/test-config';
 
+// What a person's Runner and its member read, shaped by their mappers (D175): Settings › Teams
+// saying a member's Runner, a member's person, a notification of a tenant's work with its tenant
+// and its link, and the Authorization and the Cookie a request presents to the identity.
+
 const PAIRED_AT = new Date('2026-12-01T09:00:00.000Z');
 const ACME = { id: 'tenant-acme', name: 'Acme' };
 

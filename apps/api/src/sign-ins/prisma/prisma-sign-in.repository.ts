@@ -6,6 +6,9 @@ import { SignInRepository } from '../sign-in.repository';
 import type { LiveSignIn, NewSignIn } from '../sign-ins.interface';
 import type { SignInKind } from '../sign-ins.types';
 
+// The sign-ins in PostgreSQL (D115, D175), each by its token's HMAC: one begun, a live one of its
+// kind found, its use written once a minute (D122), one ended at its sign-out, a person's ended ones
+// deleted, and every one of a person, or all but one, ended in the transaction open.
 @Injectable()
 export class PrismaSignInRepository extends SignInRepository {
   constructor(

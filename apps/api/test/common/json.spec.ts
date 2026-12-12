@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { JsonUtils } from '../../src/common/utils/json.utils';
 
+// Proves the JSON readers of `JsonUtils`: `parseText` gives the value of a text of the shape, and
+// null — never throwing what it read — for a text that is not JSON, of another shape or none;
+// `parseValue` gives a `jsonb` value of the shape, else the fallback.
 const json = new JsonUtils();
 const schema = z.object({ token: z.string() });
 

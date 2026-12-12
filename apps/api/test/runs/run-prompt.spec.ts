@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest';
 import type { RunPromptFacts } from '../../src/runs/views/views.interface';
 import { RunPromptUtils } from '../../src/runs/views/utils/run-prompt.utils';
 
+// `RunPromptUtils.viewOf`, the prompt a run ran as its page reads it: a version of a Custom prompt
+// named with its prompt, number and core's revision; the first version; the Default prompt with
+// both revisions; and with none for a run not started or started before the runs recorded it.
 const prompts = new RunPromptUtils();
 
 // A run's facts, as its row holds them: the Default prompt with its revisions unless a test says.

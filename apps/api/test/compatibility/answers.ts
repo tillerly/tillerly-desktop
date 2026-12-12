@@ -20,6 +20,10 @@ const READER = answersReader({
   folder: PUBLISHED_FOLDER,
 });
 
+// The answers the dashboard reads, for the API's integration tests: every published Tillerly
+// Desktop's table, and an answer parsed as today's dashboard and each supported version read it
+// (D177) — the reader the end-to-end tests share (scripts/answers.mjs).
+//
 // Every published Tillerly Desktop (desktop-v*), each with its table: none where git has no such tag.
 export const publishedAnswers = (): Promise<VersionAnswers[]> => READER.published();
 

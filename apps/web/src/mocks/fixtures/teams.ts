@@ -1,7 +1,6 @@
 import type { TeamView } from '@tillerly/contracts/teams/teams.types';
 
 // The teams of the tests, typed by the contract. Imported by the tests only.
-
 export const developmentTeam: TeamView = {
   id: 'team-dev',
   name: 'Development',

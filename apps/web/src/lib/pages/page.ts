@@ -7,7 +7,7 @@ import type { z } from 'zod';
 // sidebar or among the sections of Settings, and what renders there. Each feature's barrel exports
 // the descriptors of its pages, and app/pages.ts lists them once: the router, the sidebar and
 // Settings all read that list, so a page cannot be routed and not offered, or the reverse.
-
+//
 // Outside the frame (a link an invitation opens, before any organization), a page of the frame, or a
 // section of Settings. The control panel is an application of its own (D178).
 export type PagePlace = 'outside' | 'frame' | 'settings';

@@ -7,6 +7,11 @@ import { fakeVendors, signIn, StackApi } from './support/stack-api';
 import type { PlanRow, ProjectRow, SeededStep } from './support/support.interface';
 import { inATenant } from './support/tenant-pages';
 
+// The page of a Builder ticket in the states a Runner and a code host would bring it to, put in the
+// database: its rail, its stream, its ask card, its Checks and Run tabs and QA done; Read the
+// comments on a ticket waiting on its reviewers; Reassign and Cancel in its menu; the groups of the
+// sidebar's list; and its detail pane's width kept (D143), a sheet on a narrow window.
+
 // A repository no other spec imports: the Builder tickets of these tests are put on its project.
 const REPOSITORY = 'acme/service-46';
 

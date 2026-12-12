@@ -55,6 +55,10 @@ const SOURCE_REFUSALS: Record<ProjectsSource, SourceRefusals> = {
 const fillsItsRole = ({ connector, role }: ChosenConnection): boolean =>
   Boolean(connector?.roles.includes(role));
 
+// The rules of a project's change and of its source: the facts of a change once made (`factsOf`),
+// its first refusal (`changeRefusal`, the table `CHANGE_RULES`), what each source of the member's
+// projects refuses (`sourceRefusal`, the table `SOURCE_REFUSALS`), and the connectors an import can
+// read with (`usableConnectorKeys`).
 @Injectable()
 export class ProjectRulesUtils {
   // The keys of the member's connectors whose credential an import can read with: stored,

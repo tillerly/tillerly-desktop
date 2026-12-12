@@ -9,6 +9,11 @@ import { isJoined, JOINED_STATE, joinPathOf, joinWayOf } from './join';
 import { invitableRolesOf, invitableTeamsOf } from './roles';
 import type { InvitationOfferView } from '@tillerly/contracts/invitations/invitations.types';
 
+// The rules of the invitations, without a DOM: whom an invitation may bring in, by role (D42); its
+// body with a team or none, a wrong email refused; the page that replaces a link once joined; who
+// made one, a member or the platform (D114); what a link asks of the person (D115) — a password for
+// an email with no account, a sign-in first for one with an account — and the sign-in told to come
+// back to the link; the page's title and sentence.
 const organizationAdmin = meView({ role: 'admin', teams: [] });
 const teamAdmin = meView({
   role: 'member',

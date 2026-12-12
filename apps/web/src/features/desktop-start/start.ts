@@ -9,7 +9,7 @@ import { READY_START, type DashboardClient } from '@/lib/desktop/desktop';
 
 // This machine's API's start as the dashboard shows it: the screen by
 // phase, the failed start's title by kind, and the details Copy the details writes.
-
+//
 // What stands in place of the dashboard, by the phase of the start: nothing once it is ready.
 export type StartScreen = 'starting' | 'waitingKeychain' | 'failed' | 'signInRefused' | null;
 

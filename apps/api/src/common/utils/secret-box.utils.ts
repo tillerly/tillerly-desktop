@@ -3,6 +3,9 @@ import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 import { SECRET_BOX_ALGORITHM, SECRET_BOX_VERSION } from '../common.constants';
 import type { OpenInput, SealInput } from '../common-internal.interface';
 
+// Seals and opens a secret with AES-256-GCM under the key it is given: how CryptoService encrypts
+// the stored credentials.
+//
 // AES-256-GCM: "v1:<iv>:<auth tag>:<ciphertext>", each part in base64.
 @Injectable()
 export class SecretBoxUtils {

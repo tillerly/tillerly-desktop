@@ -2,7 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 // Settings › Projects, as the member drives it on a wide window: the rows in the main pane,
 // the project chosen configured in the detail pane beside them.
-
+//
 // A project's row, by its repository's name.
 export const projectRowOf = (page: Page, name: string): Locator =>
   page.getByRole('listitem', { name });

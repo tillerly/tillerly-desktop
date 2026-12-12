@@ -8,6 +8,10 @@ import type { WorkspaceData } from './settings.interface';
 import type { WorkspaceUpdate, WorkspaceSettings } from './settings.types';
 import { projectsSourceSchema } from '@tillerly/runner/protocol/settings/settings.validators';
 
+// A member's settings between their rows and what the settings module answers: the selects of their
+// workspace and of their person's notification mutes, and SettingMapper, which reads them with
+// their defaults and writes the folder.
+//
 // A member's workspace (D45, D179): their tenant's choice of where their projects come from, and their
 // person's folder, the machine's — one statement.
 export const workspaceSelect = {

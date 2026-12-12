@@ -1,6 +1,9 @@
 import type { ActorType } from '@tillerly/contracts/actors/actors.types';
 import { inTenant } from '@/lib/query/tenant-key';
 
+// The query keys of Prompts, in the tenant shown: the library and the prompts under one root, the
+// library of blocks under its own, so that a write of one never reads the other again.
+//
 // Every key of Prompts under one root in the tenant shown: a write reads the library and the
 // prompts again.
 export const promptsKeys = {

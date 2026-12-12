@@ -24,6 +24,12 @@ import {
   REPORT_TEXT_MAX_CHARS,
 } from '../../src/protocol/harnesses/harnesses.constants';
 
+// `RunnerHarnessesService`, what a Runner reports of the harnesses on its machine: the first hello
+// checks with the login the member set, a reconnection sends that report again, a revoked Runner
+// checks again; each harness says what it found, only its member's harnesses this Runner can run
+// reported; the machine's path run, never the control plane's (D176); a check asked again while one
+// runs runs once more after it; the readable usage sent with the last ask heard, a refused harness
+// not stopping the others; every text cut to the API's bounds.
 const ASKED_AT = new Date('2026-10-10T12:00:00.000Z');
 
 // A harness found where its member set it (else at /opt/<key>), logged in, with one server; `missing`

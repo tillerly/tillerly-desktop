@@ -18,6 +18,8 @@ import { PromptBlockNameTaken } from '../prompt-blocks.errors';
 import type { PromptBlockFields } from '../prompt-blocks.interface';
 import type { PromptBlockOrigin, PromptBlocksQuery, PromptBlockView } from '../prompt-blocks.types';
 
+// A member's own prompt blocks on PostgreSQL (`prompt_blocks`), and the built-in rows their library
+// reads beside them; every statement of a member's block names the member.
 @Injectable()
 export class PrismaPromptBlockRepository extends PromptBlockRepository {
   // Where a block to copy is read, by its origin: the member's own named in its `where`.

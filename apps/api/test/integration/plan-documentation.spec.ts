@@ -3,6 +3,15 @@ import { PrismaPlanRepository } from '../../src/plans/prisma/prisma-plan.reposit
 import { planningOver } from './planning-over';
 import { createProject, migratedDatabase, type TestDatabase, developer } from './database';
 
+// The repository a plan publishes its ADRs and terms on, kept one of its repositories by every
+// write, through PrismaPlanRepository on a migrated PostgreSQL database: the one chosen is stored;
+// a change taking it out, or a write naming one the plan no longer has, leaves the plan to none in
+// the same write; a change choosing it and one taking it out at once never leave it on a repository
+// it does not have; a change keeping it keeps it; the project deleted leaves none (ON DELETE SET
+// NULL).
+//
+// Seen failing (three) with the last statement of `change` removed.
+
 let db: TestDatabase;
 let plans: PrismaPlanRepository;
 let checkout: string;

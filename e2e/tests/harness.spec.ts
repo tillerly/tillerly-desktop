@@ -2,6 +2,11 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './support/answers';
 import { signIn } from './support/stack-api';
 
+// Settings › Harness in the browser, on a stack with no Runner: Claude Code in use and never
+// checked, another model made the default and back with the default's switch locked, the plan usage
+// and the cost by agent in the detail pane; and the organization's limit of tickets at once, moved
+// to Settings › Organization, which the member's resolvers follow — lowering asks first.
+
 // The row of Settings › Harness titled so.
 const rowOf = (page: Page, title: string) => page.getByRole('region', { name: title });
 

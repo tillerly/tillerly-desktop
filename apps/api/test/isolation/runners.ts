@@ -9,7 +9,7 @@ import { ofEachParty, type Party, type World } from './door-proofs';
 import { projectOf, runOf, type RunRow } from './rows';
 import { Caller, type Answer, type Person } from './tenants';
 
-// The members' Runners of the audit (15b): each party's paired directly, as a pairing leaves it, with
+// The members' Runners of the audit: each party's paired directly, as a pairing leaves it, with
 // a token the test holds — the Runner's process stood in by a client of its side of the API, which
 // opens its stream, reads what the stream pushes, says hello with the runs it holds and reports.
 // Paired once per file: a member has one paired Runner (runners_one_paired_per_member).
@@ -18,6 +18,10 @@ const unique = (prefix: string): string => `${prefix}-${randomUUID().slice(0, 8)
 
 const pause = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
+// The members' Runners of the isolation audit (D121): each party's paired directly with a token the
+// test holds, its process stood in by a client of the Runner's side of the API — its stream opened
+// and read, its hello with the runs it holds, its reports.
+//
 // One event the API pushed on a Runner's stream: its name and its data, as the JSON text it came in.
 export interface PushedEvent {
   type: string;

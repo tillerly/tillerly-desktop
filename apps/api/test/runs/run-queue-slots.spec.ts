@@ -11,6 +11,10 @@ import type { RunnerChangeListener, RunnerConnectListener } from '../../src/runs
 import type { OwnerRef } from '../../src/tenancy/tenancy.interface';
 import { runQueueOver } from './run-queue-fixtures';
 
+// The queue's slots: one session per slot, each member's own in every organization (D45, D58); why
+// a session behind a busy slot waits once its member's Runner changed (D150); and a follow-up
+// queued on the resolver that holds its ticket, even one turned off (D58).
+
 // A queued resolver session of a member of an organization on its slot, as the repository answers it.
 const resolverRun = (
   id: string,

@@ -4,6 +4,9 @@ import { showTenant } from '@/lib/http/tenant';
 import { isOrganizationAdmin, managesTenant } from './roles';
 import { accessIn, defaultTenantOf, tenantOf } from './tenants';
 
+// The tenants of a person (D174): which opens when none is named — their organization, else their
+// own, none for a super admin —, whether an id is theirs, what they reach in each (their own work
+// in their own tenant, D51's by their teams in an organization's) and whether they manage it.
 const ACME_ADMIN = meView({ role: 'admin', teams: [] });
 const ALONE = meView({ member: false });
 

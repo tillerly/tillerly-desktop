@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import { PromptRendererUtils } from '../../src/runs/utils/prompt-renderer.utils';
 
+// `PromptRendererUtils`: `render` replaces every placeholder, spaced or not, reports an empty or
+// unknown one missing once, and leaves `${…}` untouched; `placeholdersOf` reads each name once, in
+// the order it first appears, none of `${shell}`, `{single}` or `{{1digit}}`, the same names the
+// rendering reports missing with no variable.
+
 const renderer = new PromptRendererUtils();
 
 describe('PromptRendererUtils.render', () => {

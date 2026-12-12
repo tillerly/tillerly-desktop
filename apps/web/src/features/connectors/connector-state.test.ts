@@ -3,6 +3,10 @@ import { connectorView } from '@/mocks/fixtures/workspace';
 import { blockOf, connectorStateOf, stateValuesOf } from './connector-state';
 import type { CredentialSummary } from '@tillerly/contracts/credentials/credentials.types';
 
+// What a connector's row says of it: authorized in the harness, or a stored credential's first
+// state that holds — none, expired, refused, expiring, accepted, not tested —, its words' values,
+// and what a refused or expired credential blocks.
+
 // A credential stored here, accepted unless told, its expiry as given.
 const credentialOf = ({
   status = 'ok' as CredentialSummary['status'],

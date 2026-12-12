@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 const here = fileURLToPath(new URL('.', import.meta.url));
 const socket = process.env.TILLERLY_DATABASE_SOCKET ?? '';
 
+// The configuration `prisma migrate deploy` reads for the installed API (D184): the staged schema
+// and migrations, the database `tillerly` as the role `tillerly` on PostgreSQL's socket.
 export default {
   schema: join(here, 'schema.prisma'),
   migrations: { path: join(here, 'migrations') },

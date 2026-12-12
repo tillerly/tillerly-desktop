@@ -4,6 +4,9 @@ import type { DomainEventName } from '../../domain-events/domain-events.types';
 import { TIMELINE_EVENTS } from '../builder.constants';
 import type { TimelineEvent } from '../builder.types';
 
+// `BuilderTimelineUtils`: whether a Builder ticket's timeline shows an event (`shown`, which types
+// it a `TimelineEvent`), and the state it names — the member it was reassigned to for
+// `OwnerChanged`.
 @Injectable()
 export class BuilderTimelineUtils {
   // Whether the timeline shows an event: its name is one TIMELINE_EVENTS lists, which the outbox's

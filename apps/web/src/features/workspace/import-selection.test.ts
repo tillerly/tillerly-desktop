@@ -13,6 +13,10 @@ import {
   toggled,
 } from './import-selection';
 
+// What the import dialog lets be checked and sends: a repository already the member's checked and
+// locked, no more than one import takes, a toggle; the body with the code host shown, none before
+// it is known, and the button's words; the code host shown and whether one is to be chosen; the
+// empty list's words; a repository's facts, only those the code host names.
 const ledger = { slug: 'acme/ledger', projectId: null };
 const mine = { slug: 'acme/worker', projectId: 'project-worker' };
 const full = new Set(Array.from({ length: MAX_IMPORT }, (_, index) => `acme/r${index}`));

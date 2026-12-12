@@ -43,6 +43,19 @@ import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils';
 import type { ScanResult } from '../../src/projects/projects.types';
 
+// The listing of real git folders of two members, as their Runner lists it
+// (`RepositoryScannerUtils.listed`, through `@runner/*`), saved by `ProjectsService.recordScan` on
+// a migrated PostgreSQL database: each member gets their own projects; a second clone of a
+// repository and one on no code host skipped, and staying so; a repository gone from the folder, or
+// stored by another spelling of it (a symbolic link), marked missing; a clone renamed, or found in
+// another folder, followed by its project; a listing of a folder the member left refused. And
+// `ProjectScansService` over the real presence: a Runner not connected refused `RUNNER_OFFLINE`,
+// one connected asked and its listing or its failure said, the asks answered in order, the tenant a
+// listing is saved in.
+//
+// Also: a clone whose remote now names a repository the member's other project has is skipped, and
+// the rest of the scan is written — its one transaction survives the refused move; the folder
+// stored through a symbolic link seen kept present without `realpath`.
 let db: TestDatabase;
 // One for the whole service, as Nest provides it: a repository joins the transaction it holds.
 let transactions: PrismaTransactions;

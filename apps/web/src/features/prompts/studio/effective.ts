@@ -8,7 +8,7 @@ import {
 import type { ActorPromptsView } from '@tillerly/contracts/custom-prompts/custom-prompts.types';
 
 // Preview › Effective prompt (07-PROMPTS.md): its three layers, from the parts the API answers.
-
+//
 // A placeholder the Effective prompt names: its meaning, or that its actor never fills it.
 export interface PlaceholderLine {
   name: string;

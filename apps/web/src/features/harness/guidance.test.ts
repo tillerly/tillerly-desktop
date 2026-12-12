@@ -4,6 +4,8 @@ import { CLAUDE_GUIDANCE as CLAUDE, CODEX_GUIDANCE as CODEX } from '@/mocks/fixt
 import { wordsOf } from './guidance';
 import { ACCOUNT_LOGIN, CLI_LOOKUP, HARNESS_AUTH_MODE } from './labels';
 
+// The words of the Harness page from the names of the harness in use (D105), with the real bundle:
+// Claude Code's read as they always did; another harness's leave no word of Claude.
 const t = i18n.getFixedT('en', 'harness');
 
 describe('The words of the Harness page, from the names of the harness in use (D105)', () => {

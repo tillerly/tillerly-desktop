@@ -27,6 +27,8 @@ const HINT: Record<OutcomeMetric, (view: OutcomesView) => string | null> = {
   sessions: () => null,
 };
 
+// What a tile of Outcomes says beyond its figure (its HINT, above), and whether the period shown
+// is a quiet one, where nothing happened.
 export const tileHintOf = (metric: OutcomeMetric, view: OutcomesView): string | null =>
   HINT[metric](view);
 

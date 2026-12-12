@@ -19,6 +19,9 @@ import type {
 } from '@tillerly/contracts/custom-prompts/prompt-blocks/prompt-blocks.types';
 import { http, searchParams } from '@/lib/http/client';
 
+// The requests of Prompts, through the dashboard's HTTP module: the library, a Custom prompt, its
+// draft, versions and active one, a revision of a Default prompt, and the library of blocks.
+//
 // A prompt renamed: which, and its new name.
 export interface RenamePromptInput {
   id: string;

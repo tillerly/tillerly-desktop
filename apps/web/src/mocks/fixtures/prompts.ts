@@ -13,7 +13,6 @@ import type {
 } from '@tillerly/contracts/custom-prompts/custom-prompts.types';
 
 // The library a test reads: the four actors in the API's order, short texts.
-
 export const CORE_REVISION = 'c0ffee'.padEnd(64, '0');
 export const INSTRUCTIONS_REVISION = '3f9a2c1'.padEnd(64, '0');
 export const DRAFT_CHANGED_AT = '2026-11-25T10:00:00.000Z';

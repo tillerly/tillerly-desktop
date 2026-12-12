@@ -5,6 +5,11 @@ import { ProcessUtils } from '../../src/common/utils/process.utils';
 import { MANAGED_GIT_CONFIG } from '../../src/projects/projects.constants';
 import { gitUtils } from '../common/runner-utils';
 
+// GitUtils, the one door of every git the Runner runs, driven with the machine's processes
+// recorded: MANAGED_GIT_CONFIG before the arguments, a timeout and none of the Runner's GIT_*
+// variables, the whole environment for a command that needs the git login, a branch's remote ref,
+// and a failure's reason.
+
 // The machine's processes, recorded: what git was asked, with what environment.
 class RecordedProcesses extends ProcessUtils {
   readonly calls: ExecOptions[] = [];

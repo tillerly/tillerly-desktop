@@ -2,6 +2,9 @@ import { LOG_RETENTION_CHOICES } from '@tillerly/contracts/tenant-settings/tenan
 import type { UpdateTenantSettingsBody } from '@tillerly/contracts/tenant-settings/tenant-settings.types';
 import { updateTenantSettingsBodySchema } from '@tillerly/contracts/tenant-settings/tenant-settings.validators';
 
+// The log retention of Settings › Organization (D119): the choices its select offers, the body a
+// choice sends, and the days a shorter one keeps, which it asks about first.
+//
 // The log retentions the select offers: the contract's choices, and the organization's own when
 // it is none of them — set through the API, which takes any number within the bounds.
 export const retentionChoicesOf = (current: number): readonly number[] =>

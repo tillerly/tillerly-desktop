@@ -11,6 +11,10 @@ import type {
   SeededRunner,
 } from './support.interface';
 
+// The member's Runner as the specs set it up, the stack running no Runner process: one seeded or
+// forgotten in the database, and FakeRunner, which pairs, claims its token and reports over the
+// API's routes as a Runner does (D175).
+//
 // The member's Runner — a person's (D175) —, paired an hour ago, its last hello the one given
 // (D117, D137); the Runner they had before is gone.
 export const seedDeveloperRunner = (runner: SeededRunner): Promise<void> =>

@@ -10,7 +10,7 @@ import { LAST_SEGMENT, parseWith, type FormResult } from '@/lib/form/form';
 // What a project's row sends of the member's schedule of it: off or every N hours, saved as it is
 // chosen; and how far back its triage reads (D60), from its menu. Each sends the triage
 // alone, with the other half as it is.
-
+//
 // The value of Off among the choices of the row.
 export const SCHEDULE_OFF = 'off';
 

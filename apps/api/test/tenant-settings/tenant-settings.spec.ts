@@ -7,6 +7,9 @@ import {
 import { TenantSettingsMapper } from '../../src/tenant-settings/tenant-settings.mapper';
 import { updateTenantSettingsBodySchema } from '../../src/tenant-settings/tenant-settings.validators';
 
+// A tenant's settings, their contract and their mapper (D119): a log retention of 1, 30 and 365
+// days taken, 0, 366, 1.5 and a string refused; the choices Settings › Organization offers within
+// the bounds and in order; the mapper's view, log retention and update.
 const mapper = new TenantSettingsMapper();
 
 describe("The organization's settings, their contract and their mapper (D119)", () => {

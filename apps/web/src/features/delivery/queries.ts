@@ -21,6 +21,9 @@ import {
 import type { OpenHumanActionsFilter } from './delivery-filters';
 import { deliveryKeys } from './keys';
 
+// The reads and writes of Work: the open and the done human actions, one answered or marked done,
+// and a resolvers' ticket read while its menu is open, corrected, resumed or no longer tracked.
+//
 // A resolvers' ticket, read while its menu is open: the status it offers to correct is its own now.
 export const useTicket = (id: string, enabled: boolean) =>
   useQuery({ queryKey: deliveryKeys.ticket(id), queryFn: () => getTicket(id), enabled });

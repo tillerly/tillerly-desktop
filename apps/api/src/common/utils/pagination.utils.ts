@@ -3,6 +3,9 @@ import { PAGE_SIZE } from '../common.constants';
 import type { PageArgs, PageSlice } from '../common.interface';
 import type { PageQuery } from '../common.types';
 
+// The cursor pages of the Pages policy: a page names its last item, and the next one starts after it
+// — in SQL, by the Prisma arguments of a page and the page cut from its rows, or over a list already
+// in memory.
 @Injectable()
 export class PaginationUtils {
   // The Prisma arguments of a page: one row more than the page, to know whether another one follows.

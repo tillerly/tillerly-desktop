@@ -24,6 +24,16 @@ import type { MemberFigure, OwnerRef, TenantRef } from '../../tenancy/tenancy.in
 import { SHOWN_PROJECT } from './prisma-project.queries';
 import type { ProjectChange } from '../projects-internal.interface';
 
+// The member's projects in PostgreSQL: `projects`, their `project_connectors` and
+// `projects_configurations`, and the member's `triage_schedules` row a change of a project sets
+// (the rest of that table is the triage schedules' own). A listing reads the member's schedule and
+// the project's last triage with it; every read is of one member's projects (D48).
+//
+// A scan's project follows its repository (`saveScanned`: by `(member_id, code_host,
+// code_host_repo)`, else by `(member_id, path)`); an import upserts by the repository. `change` is
+// one transaction — the project, its connectors, the member's schedule, Follow comments — that
+// counts the triages on without logs before it commits. `all`, `shown`, `markMissing`,
+// `saveScanned`, `saveImported` and the moves join the transaction open in the call.
 @Injectable()
 export class PrismaProjectRepository extends ProjectRepository {
   constructor(

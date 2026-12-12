@@ -4,6 +4,11 @@ import { planOf, planTicket } from '../plans/plan-fixtures';
 import { projectRecord } from '../projects/project-fixtures';
 import { builderTicket, deliveryTicket, humanAction, openWork, workRun } from './reassign-fixtures';
 
+// ProjectMovesUtils (D48, D59): the projects that move are the plan's repositories and every
+// project its work is on; each goes to the new owner's project of its repository — its code host
+// and its slug —, one they lack missing by its slug, one on no code host by its name, one of its
+// slug on another code host missing too.
+
 const moves = new ProjectMovesUtils();
 
 const ofRepository = (name: string, owner: string, codeHost = 'bitbucket') =>

@@ -3,6 +3,10 @@ import { onE2eDatabase } from '../../stack/database';
 import type { SeededFailedSession, SeededStoppedSession } from './support.interface';
 import { seedTicket } from './tickets';
 
+// The stopped sessions of the end-to-end tests (D159), written in the stack's database: a
+// resolver's session that stopped with its questions or failed, the ticket resumed meanwhile, and
+// the answers and the follow-ups a stop left.
+//
 // A resolver's session that stopped on its ticket (D159): the ticket waits for the member on an
 // enabled project of theirs, and resolver 1's human action holds its questions. Its id, for its URL.
 export const seedStoppedSession = async (stopped: SeededStoppedSession): Promise<string> => {

@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { idRouteSchema, worktreeRouteSchema } from './route-params';
 
+// The parameters of the routes, parsed once: a non-empty id taken, an empty one refused; a
+// worktree's id taken as the sixteen hex characters a Runner lists it by, anything else refused.
 describe('the parameters of the routes', () => {
   test('Given an id, when it is parsed, then a non-empty one is taken and an empty one refused', () => {
     expect(idRouteSchema.safeParse({ id: 'run-1' }).data).toEqual({ id: 'run-1' });

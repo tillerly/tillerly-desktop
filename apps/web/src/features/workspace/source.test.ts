@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { listsFolderAfter, sourceBodyOf } from './source';
 
+// The body of a choice of where the member's projects come from, nothing for the toggle unchosen,
+// and whether the folder is listed at once after it: only for the folder, with a folder set and a
+// Runner that can be asked.
 describe("Where the member's projects come from", () => {
   test('Given the folder chosen with a folder set, then its Runner lists it at once when it can be asked; with none, for the code host, or with the Runner not to be asked, it is not', () => {
     const folder = { projectsSource: 'folder', reposRoot: '/Users/you/projects' } as const;

@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { parseInline, parseMarkdown, type InlineNode, type MarkdownBlock } from './markdown';
 
+// The Markdown of the planner's answers and the drafts, read into a tree: code, emphasis and links
+// within a line (a javascript: link stays text), then headings, fenced code, tables, lists and
+// paragraphs, each with an id that stays while the text grows.
+
 // What a tree says, without its ids: the ids are where a node sits, not what it is.
 const withoutIds = (value: unknown): unknown => {
   if (Array.isArray(value)) {

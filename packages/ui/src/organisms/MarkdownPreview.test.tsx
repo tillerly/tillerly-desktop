@@ -2,6 +2,10 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
 import { MarkdownPreview } from './MarkdownPreview';
 
+// A Markdown text rendered for reading (D168): HTML reads as text and makes no element, an image is
+// its words and its address and is never loaded, GitHub's tables and headings are made, and a
+// javascript: link loses its address.
+
 const imageLabel = (alt: string, url: string) => `image ${alt} at ${url}`;
 
 describe('MarkdownPreview', () => {

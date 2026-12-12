@@ -7,6 +7,10 @@ import { EmptyState } from '@tillerly/ui/molecules/EmptyState';
 import { AuthSplit } from '@tillerly/ui/templates/AuthSplit';
 import { inShownTenant } from '@/lib/pages/tenant-paths';
 
+// What stands for the dashboard when a person may not reach it (D51): a page for a person of no
+// organization yet, one when who is asking could not be read, and a notice for a member of no team
+// on a page of the work.
+//
 // A person of no organization yet (D51): the dashboard has nothing for them but their invitation's
 // link, so no sidebar either — only the way out the shell gives (signing out, D115), on the two halves
 // of Sign in.

@@ -2,6 +2,9 @@ import { useInfiniteQuery, type QueryKey } from '@tanstack/react-query';
 import { LIVE_MS } from './cadences';
 import type { Page } from '@tillerly/contracts/common/common.types';
 
+// A list the API sends by pages, read with TanStack Query: the function that reads one page before
+// a cursor, and the hook that loads the next one and reads the loaded ones again while live.
+//
 // One page of a list, before the cursor given (none for the first): a function of the feature's
 // api.ts, the only place its path is written, typed by the contract.
 export type ReadPage<T> = (before: string | undefined) => Promise<Page<T>>;

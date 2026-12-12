@@ -6,6 +6,12 @@ import { blockGroupsOf, insertableOf, insertPlaceOf } from './blocks';
 
 // The Block Library's rules: where a block goes in the draft and what it adds there, which
 // groups the panel shows, and when a block can go in at all.
+//
+// A block at the cursor mid-line, in place of a selection, where it is dropped, after the section
+// chosen in Outline (its sub-sections included), at the end with none chosen or one renamed, each
+// with a blank line around it and the cursor after it; a CRLF text's line breaks; one undo step,
+// made as a paste; the groups for All, Built-in and Yours, for an actor and for every one; when a
+// block can go in.
 
 const TESTING = '### Checking your changes\n\n- Run the checks.';
 

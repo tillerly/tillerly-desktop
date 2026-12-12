@@ -6,6 +6,10 @@ import type { WorkingArea } from '../../src/projects/projects.interface';
 import type { CheckoutRequest } from '../../src/protocol/projects/projects.types';
 import { SourceCheckout } from '../../src/projects/source-checkout/source-checkout.adapter';
 
+// SourceCheckout, driven with two checkouts that record what they are asked: by where the member's
+// projects come from (D48, D83), only their folder's checkout or only the Runner's clones finds the
+// session's area, and both are told it ended.
+
 // A checkout that says it was asked, and what it let go of.
 class Told extends Checkout {
   readonly resolved: CheckoutRequest[] = [];

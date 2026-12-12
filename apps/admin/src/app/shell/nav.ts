@@ -4,6 +4,9 @@ import { pagesIn, type PageDescriptor } from '@/lib/pages/page';
 import { ROOT_PATH } from '@/lib/pages/paths';
 import { PAGES } from '../pages';
 
+// The entries of the panel's header (D116), read off its pages, and the one the address is under,
+// which the header marks.
+//
 // An entry of the panel's header: where it leads, its words and its icon.
 export interface NavItem {
   to: string;

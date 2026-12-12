@@ -39,6 +39,10 @@ import type {
 } from './prisma/prisma-builder-ticket.types';
 import { BuilderTimelineUtils } from './utils/builder-timeline.utils';
 
+// The rows of the Builder tickets: a ticket, its Steps in the flow's order and its timeline as the
+// Builder's views read them, its Delivery ticket and what Resume starts, what a reaction and a
+// moved Step write, and the selects its repository reads them by.
+//
 // A Builder ticket by its key: whether a ticket of the list is in the Builder.
 export const builderTicketRefSelect = { id: true, key: true } satisfies Prisma.BuilderTicketSelect;
 

@@ -6,6 +6,9 @@ import {
   parseEnabledChange,
 } from './form';
 
+// Every body the Harness page sends: the default model, or none for Choose a model; only the auth
+// mode, nothing for the pressed one pressed again; the CLI path trimmed, null when emptied; only
+// `enabled` for a model.
 describe('the configuration controls', () => {
   test('Given Choose a model, when the default model changes, then no default model is sent', () => {
     expect(parseDefaultModelChange('')).toEqual({ ok: true, body: { defaultModelId: null } });

@@ -6,6 +6,9 @@ import type {
 import { http } from '@/lib/http/client';
 import type { WorktreesView } from '@tillerly/contracts/worktrees/worktrees.types';
 
+// The requests of Settings › Runner: the person's Runner read, the Runner asking with a code, its
+// pairing and its revocation; the worktrees of the member's Runner read, listed again, one deleted.
+//
 // A person's Runner, the same in every tenant of theirs (D175): out of the tenant's routes.
 export const getMyRunner = () => http.get<MyRunnerView>('/runners/mine');
 

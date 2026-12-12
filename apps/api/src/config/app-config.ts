@@ -29,6 +29,8 @@ import { LOCAL_HOST, LOOPBACK_NAMES } from './local.constants';
 import { resolveDashboardDevPort, resolveDataDir, resolvePort } from './environment';
 import { userEmailSchema } from '../users/users.validators';
 
+// The API's configuration, `APP_CONFIG`, and `loadAppConfig`, which reads it once at start from the
+// environment and its secrets' source.
 export const APP_CONFIG = Symbol('APP_CONFIG');
 
 // The API's configuration (the Runner has its own, apps/runner/src/config): it listens on this

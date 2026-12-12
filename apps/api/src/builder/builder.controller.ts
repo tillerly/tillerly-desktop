@@ -12,6 +12,8 @@ import type {
 import { builderTicketsQuerySchema, startBuilderTicketBodySchema } from './builder.validators';
 import type { CurrentMember } from '../members/members.interface';
 
+// The HTTP edge of the Builder tickets: the list, one ticket's page, Start, QA Done and Cancel,
+// each for the signed-in member.
 @TenantController('builder-tickets')
 export class BuilderController {
   constructor(private readonly builder: BuilderService) {}

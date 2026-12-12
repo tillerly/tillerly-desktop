@@ -5,7 +5,7 @@ import type { TextChange } from '../organisms/section-outline';
 
 // What the tests of the editor read a text by, which no page calls: the editor's changes applied to a
 // string, and the text an editor opened on a text gives back.
-
+//
 // The changes applied to a string, as the editor applies them: each in the positions of the text
 // before them.
 export const applyChanges = (text: string, changes: readonly TextChange[]): string =>

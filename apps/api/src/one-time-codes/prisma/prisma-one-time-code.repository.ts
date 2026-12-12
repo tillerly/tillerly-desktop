@@ -7,6 +7,10 @@ import { ONE_TIME_CODE_TRIES } from '../one-time-codes.constants';
 import type { NewOneTimeCode, OpenOneTimeCode } from '../one-time-codes.interface';
 import type { OneTimeCodePurpose } from '../one-time-codes.types';
 
+// The Prisma implementation of `OneTimeCodeRepository` (D189): the expired and spent rows deleted,
+// a code saved over the one of its purpose and email, a try counted in one `UPDATE` that holds the
+// row (`attempt`, at most `ONE_TIME_CODE_TRIES`), and a code checked and consumed once, by its id
+// and its HMAC.
 @Injectable()
 export class PrismaOneTimeCodeRepository extends OneTimeCodeRepository {
   constructor(

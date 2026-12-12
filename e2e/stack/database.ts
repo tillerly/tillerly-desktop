@@ -2,6 +2,10 @@ import { Client } from 'pg';
 import { apiEnvValueOf } from '../../scripts/api-env.mjs';
 import { E2E_DATABASE, ROOT } from './stack.constants';
 
+// The stack's own database on the server of compose.yaml: made again empty at each run, dropped,
+// its URL, and a statement a test runs on it — never the development database, and the server's URL
+// never printed.
+//
 // The database server of compose.yaml, from DATABASE_URL in the shell or apps/api/.env — in a worktree,
 // the main checkout's (scripts/api-env.mjs) —, that variable alone, never printed: the stack runs with
 // its own keys and password, never the service's.

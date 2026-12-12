@@ -13,6 +13,10 @@ import type {
 } from '../../src/protocol/worktrees/worktrees.types';
 import { TextUtils } from '../../src/common/utils/text.utils';
 
+// RunnerWorktreesService's queue (D84): a deletion sent with its own ask apart from the listing's;
+// its refusal and a failed listing after it both said; a session's listing sent after the deletion
+// running; a deletion waiting dropped by a revocation.
+
 const LISTED_ASK = new Date('2026-10-21T10:00:00.000Z');
 const REMOVAL_ASK = new Date('2026-10-21T10:00:05.000Z');
 // The tenant whose page asked (D175): carried back with the listing and the deletion.

@@ -3,6 +3,11 @@ import { PlanDraftsUtils } from '../../src/plans/drafts/utils/plan-drafts.utils'
 import type { PublishedFields } from '../../src/plans/drafts/drafts.interface';
 import { ticketDraftBodySchema } from '../../src/plans/drafts/drafts.validators';
 
+// The rules of a ticket draft: earlier blockers pass, a later blocker and the ticket itself are
+// refused (`dependencyProblem`); story points off the scale refused and the `priority` and
+// `blockedBy` defaults (`ticketDraftBodySchema`); a published ticket changed by a new description,
+// points, position or blocker, its blockers compared as a set (`publishedTicketChanged`).
+
 const drafts = new PlanDraftsUtils();
 
 describe('dependencyProblem', () => {

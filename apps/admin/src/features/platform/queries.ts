@@ -17,6 +17,10 @@ import {
 import { platformKeys, PLATFORM_WRITES, PROMPT_BLOCK_WRITES } from './keys';
 import type { BlockMove } from './prompt-blocks';
 
+// The control panel's reads and writes: the organizations and one's registry, an invitation made,
+// revoked or its link copied, a password link made, and the built-in prompt blocks made, changed,
+// deleted and moved.
+//
 // Read when a page of the panel opens and after each of its writes, never polled: only a super
 // admin changes them from here, and an organization's own changes are not the panel's to follow.
 export const useOrganizations = () =>

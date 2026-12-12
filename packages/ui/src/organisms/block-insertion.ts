@@ -9,7 +9,7 @@ import {
 // A text put into a Markdown editor as paragraphs of its own — a block of text, at the selection,
 // where it is dropped, or after a section of the outline — and what a drag of one carries.
 // Domain-free: the text is whatever the application gives (D178).
-
+//
 // The section chosen in an outline — the row last focused —, by its place and its title: a later
 // edit that moves it, or changes its title, leaves none chosen.
 export interface ChosenSection {

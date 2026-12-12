@@ -19,7 +19,6 @@ import { fieldsWhen } from '@/lib/optional';
 
 // A ticket draft (POST /plans/:id/tickets, PATCH …/tickets/:ticketId). The form holds only what the
 // member changed; a published ticket keeps its repository and type.
-
 export interface TicketFormValues {
   projectId: string;
   type: PlanTicketType;

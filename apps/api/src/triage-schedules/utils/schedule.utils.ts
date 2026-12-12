@@ -13,6 +13,9 @@ import type {
 } from '../triage-schedules.interface';
 import type { TriageWindowHours } from '../triage-schedules.types';
 
+// The rules of a member's triage schedule: every N hours or off (`everyHoursOf`), how far back it
+// reads (`windowOf`), the schedule a project's change gives (`triageChange`, `triageChangeOf`) and
+// its next run (`nextRunAt`).
 @Injectable()
 export class ScheduleUtils {
   // A member's triage is on every N hours, or off (no schedule yet is off).

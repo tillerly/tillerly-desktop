@@ -8,6 +8,11 @@ import type {
 import { HarnessReadinessUtils } from '../../src/harnesses/utils/harness-readiness.utils';
 import { DateFormatUtils } from '../../src/common/utils/date-format.utils';
 
+// `HarnessReadinessUtils.healthOf`, whether a member's sessions can start, from their Runner's
+// report: never checked is `unknown`; each thing to fix said in order — the CLI not found at the
+// path set, the API key, what the Runner found, the default model —; a stored key ready; a tenant
+// on the API key ready once the CLI starts though the person's account is not logged in; a CLI
+// that does not start not ready.
 const rules = new HarnessReadinessUtils(new CredentialExpiryUtils(new DateFormatUtils()));
 const NOW = new Date('2026-10-10T12:00:00Z');
 

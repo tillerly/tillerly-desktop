@@ -13,6 +13,8 @@ const SENTENCES: Record<DocumentationPagesKey, (pages: DocumentationPages) => st
   'false:false': () => 'This repository names no ADRs nor domain model.',
 };
 
+// The `{{documentationPages}}` sentence of a project session: where its repository's ADRs and
+// domain model are, by the pages its Documentation names.
 @Injectable()
 export class DocumentationPagesUtils {
   // The {{documentationPages}} sentence of a repository: null is a repository with no Documentation.

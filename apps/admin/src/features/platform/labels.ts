@@ -1,6 +1,9 @@
 import type { GroupKey } from '@/lib/i18n/keys';
 import type { Column } from '@tillerly/ui/organisms/columns';
 
+// The columns of the control panel's tables, each in order: the organizations, an organization's
+// people and teams, and the built-in prompt blocks.
+//
 // The columns of the organizations, in order; OrganizationRow renders its cells in the same. The
 // counts are numeric columns.
 export const ORGANIZATION_COLUMNS: readonly Column<

@@ -24,7 +24,7 @@ import type { FieldIssue } from '@tillerly/ui/molecules/field-issues';
 // What the forms of the feature send, built from what the member typed and accepted by the
 // contract's own request schema before it is sent: the form refuses what the API would refuse
 // with 400 REQUEST_REJECTED, and says so beside the field.
-
+//
 // The value of a date input for a stored expiry: its calendar day, never the instant.
 export const dayInputOf = (iso: string | null): string => (iso === null ? '' : day(iso));
 

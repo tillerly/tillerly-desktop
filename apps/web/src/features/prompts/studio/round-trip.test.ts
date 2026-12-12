@@ -13,6 +13,15 @@ import { placeholderSpecOf, type KnownPlaceholders } from './placeholders';
 // the constructs of the Default prompts they replaced (D178), synthetic.md — what editors rewrite —
 // and large.md, exactly the API's bound. fixture-constructs.test.ts holds every construct the set ever
 // exercised. Read as bytes: a fixture "fixed" by an editor or a formatter breaks the set.
+//
+// Each fixture: the editor gives it back byte for byte, and with Windows line breaks too; its
+// outline covers it end to end; each section moved down and back up gives it back. Seen failing
+// with the editor's line separator removed (the six Windows cases). The fixtures are four invented
+// prompts of a fictional bakery — `headings-and-lists.md`, `nested-lists.md`,
+// `fences-and-tables.md`, `emoji-and-placeholders.md` — holding at least the constructs of the four
+// Default prompts (D178: no real prompt in the dashboard's tree), `synthetic.md` (bare tags,
+// escapes, placeholders, lists, a table, trailing whitespace, no final newline) and `large.md`
+// (exactly `CUSTOM_PROMPT_MAX_LENGTH` characters), read as bytes (`import.meta.glob`, `?raw`).
 const FIXTURES = import.meta.glob<string>('../spike-fixtures/*.md', {
   query: '?raw',
   import: 'default',

@@ -2,6 +2,8 @@ import { randomBytes } from 'node:crypto';
 import { describe, expect, test } from 'vitest';
 import { SecretBoxUtils } from '../../src/common/utils/secret-box.utils';
 
+// The credentials' encryption (`SecretBoxUtils`): a value encrypted starts with v1:, holds no
+// plaintext and decrypts back with its key; with another key, decrypting throws.
 const box = new SecretBoxUtils();
 
 describe('SecretBoxUtils', () => {

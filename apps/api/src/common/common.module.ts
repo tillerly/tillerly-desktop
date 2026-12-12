@@ -34,6 +34,9 @@ const UTILS = [
   TtlCacheUtils,
 ];
 
+// The global module of what every module uses: `CryptoService`, the utils of `common/utils/` —
+// exported, injected like any collaborator, built with `new` in the tests —, and the one exception
+// filter, `DomainExceptionFilter`, as `APP_FILTER`.
 @Global()
 @Module({
   providers: [CryptoService, ...UTILS, { provide: APP_FILTER, useClass: DomainExceptionFilter }],

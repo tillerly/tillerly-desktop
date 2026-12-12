@@ -4,7 +4,6 @@ import type { DomainError } from './domain-error';
 // functions rather than an injected util, because each one is a keyword, not a collaborator. A
 // refusal is given as a function, built only when it is thrown (D122): an error and its stack built on
 // every call that passes cost the API 2 to 3 % of its CPU.
-
 export function raise(error: Error): never {
   throw error;
 }

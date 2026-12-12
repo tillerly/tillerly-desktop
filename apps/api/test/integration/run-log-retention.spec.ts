@@ -15,6 +15,11 @@ import type { OwnerRef } from '../../src/tenancy/tenancy.interface';
 import { TenantLoopUtils } from '../../src/tenancy/utils/tenant-loop.utils';
 import { developer, migratedDatabase, tenantSettingsOver, type TestDatabase } from './database';
 
+// The log retention (D119): `RunLogRetentionService` over the real repositories on a migrated
+// PostgreSQL database, two organizations. A log past the retention deleted and its run marked, a
+// younger one kept, both rows kept; a queued or running run never expired; each organization held
+// to its own retention; a retention shortened applied at the next tick; batch after batch until
+// none is left; a tick run again changing nothing, the date of the deletion kept.
 let db: TestDatabase;
 let actorId: string;
 let other: OwnerRef;

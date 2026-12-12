@@ -16,6 +16,10 @@ import type {
 } from '../credentials.interface';
 import type { OwnerRef } from '../../tenancy/tenancy.interface';
 
+// The Prisma implementation of `CredentialRepository`: a connector's or a harness's credential
+// saved (its health reset), updated and deleted; every credential of a member deactivated, in the
+// transaction open in the call (`deleteAllOf`); a test's outcome recorded only while the
+// credential holds the secret tested (`recordValidation`).
 @Injectable()
 export class PrismaCredentialRepository extends CredentialRepository {
   constructor(

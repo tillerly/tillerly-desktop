@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'vitest';
 import { NewTicketFieldsUtils } from '../../src/runs/utils/new-ticket-fields.utils';
 
+// `NewTicketFieldsUtils`: the labels a new bug gets — two, each once when empty or repeated, none
+// —, the triage's title of a repository, and the planned ticket's summary format, which starts with
+// the repository.
+//
+// Seen failing before the util shrank.
+
 const fields = new NewTicketFieldsUtils();
 
 describe('NewTicketFieldsUtils.fieldsFor', () => {

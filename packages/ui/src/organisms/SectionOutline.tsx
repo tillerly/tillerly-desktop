@@ -25,6 +25,9 @@ import {
   type OutlineSection,
 } from './section-outline';
 
+// The outline of a Markdown text (design/dashboard/07-PROMPTS.md, Blocks): its sections moved,
+// folded or inserted as ranges of text, each move one undo step, never a rewrite.
+//
 // The words of the outline, the feature's.
 export interface OutlineWords {
   // The list, for a screen reader.

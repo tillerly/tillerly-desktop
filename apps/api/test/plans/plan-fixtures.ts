@@ -2,6 +2,9 @@ import type { PlanAdrRecord, PlanRecord, PlanTicketRecord } from '../../src/plan
 import { projectRecord, ticketsOf } from '../projects/project-fixtures';
 import { OWNER } from '../tenancy/owner-fixtures';
 
+// The records of Planning the unit tests build: a ticket draft, an ADR, a domain term and a plan,
+// each as the test changes it.
+//
 // A ticket draft of checkout, not published.
 export const planTicket = (change: Partial<PlanTicketRecord> = {}): PlanTicketRecord => ({
   id: 'ticket-1',

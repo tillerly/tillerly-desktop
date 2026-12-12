@@ -2,6 +2,10 @@ import { describe, expect, test } from 'vitest';
 import { RUNNER_ANSWER_WAIT_MS } from '../../src/runners/runners.constants';
 import { RunnerAnswerUtils } from '../../src/runners/utils/runner-answer.utils';
 
+// RunnerAnswerUtils.answerOf, every rule by the API's clock: nothing asked, an answer that follows
+// the ask, none yet within RUNNER_ANSWER_WAIT_MS, an answer to an earlier ask, silence past the
+// wait, and an answer since to an ask the Runner never heard.
+
 const ASKED = new Date('2026-10-10T12:00:00Z');
 const at = (ms: number) => new Date(ASKED.getTime() + ms);
 

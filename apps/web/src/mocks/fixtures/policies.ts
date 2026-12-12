@@ -44,6 +44,10 @@ const atlassian = (tools: string[], access: ToolAccess): CodeServerView => ({
   ],
 });
 
+// Policies as the API answers them (D153, D155), typed by the contract: what the code gives each
+// agent, a member's Policy and its rules — commands, tools, command secrets —, what their sessions
+// were refused, and a connector's tools.
+//
 // What the code gives each agent, as the API answers it: only the Resolver runs commands.
 export const CODE_AGENTS: AgentGrantsView[] = [
   {

@@ -5,6 +5,11 @@ import { EditorView } from '@codemirror/view';
 import { afterEach, describe, expect, it } from 'vitest';
 import { LIVE_CLASS, liveDecorationsOf, markdownLive } from './markdown-live';
 
+// A Markdown text drawn as a document while it is edited (D170), in a real CodeMirror view: the
+// marks hidden off the cursor's line and shown on it; headings at their level's class, a fenced
+// block's lines as code; bullets, quotes and links drawn, each reading as its source under the
+// cursor; the document the text byte for byte, and the editor carrying the class its look hangs on.
+
 const TEXT = [
   '# Title',
   '',

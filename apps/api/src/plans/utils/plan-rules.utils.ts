@@ -142,6 +142,10 @@ const NAMES_RULES: readonly Rule<NamedRepositories, DomainError>[] = [
 // What a new plan must respect: the repository it publishes on is one of those it names.
 const CREATE_RULES: readonly Rule<DocumentationChoice, DomainError>[] = [DOCUMENTATION_RULE];
 
+// The refusals of a plan, rule tables in order: of a new plan, of a change, of the names the
+// planner adds, of a delete, and of a held write that matched nothing.
+//
+// `heldRefusal` says why: gone, another member's, being published, else `PlanChangedMeanwhile`.
 @Injectable()
 export class PlanRulesUtils {
   // A new plan publishes on one of the repositories it names, or on none chosen.

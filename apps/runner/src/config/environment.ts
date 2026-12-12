@@ -17,6 +17,10 @@ const EDITIONS: Readonly<Record<`${boolean}`, RunnerEdition>> = {
   false: 'development',
 };
 
+// Where the Runner runs and keeps its files, read from the environment as the API reads it — each
+// package's own copy (D96) —: its edition, its data directory and the API's port.
+//
+// The edition of a file of the Runner, by the archive it is in.
 export const editionOf = (dir: string): RunnerEdition =>
   EDITIONS[`${dir.split(sep).includes(APPLICATION_ARCHIVE)}`];
 

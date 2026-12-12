@@ -4,6 +4,9 @@ import { ErrorUtils } from '../../src/common/utils/error.utils';
 import { ToolResultUtils } from '../../src/common/utils/tool-result.utils';
 import { TicketNotOfSession } from '../../src/ticket-tools/ticket-tools.errors';
 
+// Proves the Runner's own `ToolResultUtils.guarded`, the shape of its ticket tools' answers: the
+// value as JSON, a refusal with its message and `_meta.code`, and a failure that is not a refusal
+// answered `Internal error` without its text or cause, which the log keeps.
 const results = new ToolResultUtils(new ErrorUtils());
 
 describe('ToolResultUtils.guarded', () => {

@@ -7,7 +7,6 @@ import type { ProjectTicketView } from '@tillerly/contracts/builder/project-tick
 
 // What the filters of Start Workflow offer in the sidebar, from the tickets listed: the code
 // hosts, the repositories with how many tickets each reads, the sprints.
-
 export interface FilterChoice {
   value: string;
   label: string;

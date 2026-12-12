@@ -47,7 +47,7 @@ describe("The Runner's terminal", () => {
   });
 });
 
-describe('tillerly-runner service … (8e; start, stop, restart and env since D157)', () => {
+describe('tillerly-runner service … (D78; start, stop, restart and env since D157)', () => {
   test.each(['install', 'uninstall', 'status', 'start', 'stop', 'restart', 'env'])(
     'Given service %s, when the Runner reads it, then it is taken',
     (command) => {

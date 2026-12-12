@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { PromptRendererUtils } from '../../src/sessions/utils/prompt-renderer.utils';
 
+// PromptRendererUtils.render, the Runner's own copy (D96): every placeholder replaced, an empty or
+// unknown variable reported as missing, shell-like ${placeholders} left untouched.
+
 const renderer = new PromptRendererUtils();
 
 describe('PromptRendererUtils.render', () => {

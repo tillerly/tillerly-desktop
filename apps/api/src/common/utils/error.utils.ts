@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { errorKindSchema } from '../common.validators';
 
+// What a caught failure says, for a log line; used across the modules. The Runner has its own copy
+// (D96).
 @Injectable()
 export class ErrorUtils {
   // What a caught failure says, for a log line.

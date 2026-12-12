@@ -20,6 +20,8 @@ const FEED_YAML = [
 const LOOPBACK = '127.0.0.1';
 const OK = 200;
 
+// A feed of Tillerly Desktop's updates naming one newer version, served on a free port of 127.0.0.1
+// for a spec that stops at the offer (D181).
 export const startFeed = (): Promise<RunningFeed> =>
   new Promise((resolveStarted) => {
     const server = createServer((_request, response) => {

@@ -8,6 +8,11 @@ import { renderRoutes } from '@/test/render';
 import { SIGN_IN_PATH } from '../paths';
 import { SignInPage } from './SignInPage';
 
+// The control panel's sign-in page (D115, D116): signed in, back to the page the person was sent
+// away from; a wrong password is the API's refusal, said on the page; a field that needs more is
+// said before anything is sent; the product beside the form; a forgotten password asks another
+// super admin, no email sent.
+
 // The sign-in page, and the pages it leads back to: each a heading that says which it is.
 const openSignIn = (state?: unknown) => {
   const rendered = renderRoutes(

@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest';
 import type { TtlEntry } from '../../src/common/common.interface';
 import { TtlCacheUtils } from '../../src/common/utils/ttl-cache.utils';
 
+// TtlCacheUtils, a cache in memory whose entries are the caller's: a value kept until it expires
+// then made again, a promise shared by the callers meanwhile, a value kept for no time made again.
+
 const caches = new TtlCacheUtils();
 
 describe('TtlCacheUtils: a cache in memory, the entries the caller’s', () => {

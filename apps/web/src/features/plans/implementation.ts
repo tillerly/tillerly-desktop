@@ -7,6 +7,9 @@ import { i18n } from '@/lib/i18n/i18n';
 import { IMPLEMENTATION_STATE, type ImplementationLabel } from './labels';
 import type { GroupKey } from '@/lib/i18n/keys';
 
+// A planned ticket once published: the start it offers its plan's owner, whether a resolver started
+// on it, and the badge of where its implementation is.
+//
 // What a planned ticket offers once published: Start now, whatever its blockers; Start again for
 // one whose session ended without claiming it, or whose Builder ticket was cancelled (D80), which
 // puts it back in the Builder. In a session, or claimed by a resolver, there is nothing to start.

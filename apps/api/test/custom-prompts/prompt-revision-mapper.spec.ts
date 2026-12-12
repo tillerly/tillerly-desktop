@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { PromptRevisionMapper } from '../../src/custom-prompts/prompt-revision.mapper';
 
+// `PromptRevisionMapper`: revisions written as the columns of `prompt_revisions`, in their order,
+// when each was first seen left to the database; and a row read for `GET
+// /api/prompt-revisions/:hash`, every field, its instant in ISO.
+
 describe('PromptRevisionMapper', () => {
   test('Given two revisions, when they are mapped to the columns of prompt_revisions, then each column lists them in their order and when they were first seen is left to the database', () => {
     expect(

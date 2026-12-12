@@ -3,6 +3,9 @@ import { AgentMcpCheckFailed } from '../../src/connectors/probes/probes.errors';
 import type { McpProbeResult } from '../../src/connectors/probes/probes.interface';
 import { AgentMcpCheckUtils } from '../../src/connectors/probes/utils/agent-mcp-check.utils';
 
+// Proves what the check of an API's agents' MCP server says in a connection test (D166): its
+// tools counted when it answers, a refusal with its status in the server's words, and a failure
+// with no status when it does not answer.
 const checks = new AgentMcpCheckUtils();
 
 // What a probe of the agents' MCP server read: its tools, or its failure with its status and words.

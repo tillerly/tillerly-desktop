@@ -1,5 +1,10 @@
 #!/usr/bin/env node
 /**
+ * This machine's API for the end-to-end tests' local stack (D184), started on a home of the
+ * test's own: its service as Tillerly Desktop runs it, a real PostgreSQL and the API the installer
+ * carries, its secrets in the tests' keychain — nothing of the machine's own touched. It ends with
+ * SIGTERM.
+ *
  * This machine's API for the end-to-end tests' local stack (D184): the API's service, as Tillerly
  * Desktop runs it — the real supervisor of the Runner's build (apps/runner/dist), a real PostgreSQL
  * 18.6 of @embedded-postgres made by initdb with the API's own role of fewer privileges

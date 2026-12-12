@@ -4,6 +4,8 @@ import type { SeededHumanAction } from './support.interface';
 
 // What waits for the member on Work.
 
+// Work as the end-to-end tests seed it: its path, and a human action of the member put in the
+// database as an agent would have asked it.
 export const WORK = '/work';
 
 // A human action of the member on a project of theirs, added a minute ago: its id, for its URL.

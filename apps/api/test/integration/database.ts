@@ -90,6 +90,11 @@ class HeldDomainEvents extends DomainEventsService {
   override dispatch(): void {}
 }
 
+// A database of a suite's own and what the integration specs build on it (D113):
+// `migratedDatabase()`, a copy of the run's template with a temporary data directory for its secret
+// key, its outbox held and its one unit of work; the development seed's person and the other
+// members a test acts as; the real services of the tenancy, the users, the sign-ins, the password
+// links and the Runners on it. Never the development database nor its data directory.
 export interface TestDatabase {
   prisma: PrismaService;
   // The configuration the service would run with on this file: its data directory and secret key.

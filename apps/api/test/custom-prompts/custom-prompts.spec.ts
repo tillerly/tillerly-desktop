@@ -38,6 +38,30 @@ import { addMember, migratedDatabase, type TestDatabase } from '../integration/d
 // version per member and actor — set in one write whoever sets it at once —, an archive refused while
 // the prompt is active; each member's alone. Every case has a member of its own: a version is never
 // deleted, so a case leaves what it wrote.
+//
+// The library of a member with none — the four actors in order, each its parts, their revisions, no
+// prompt, nothing active, its placeholders —; open prompts by actor, oldest first, with their
+// latest version, an archived one left out; a prompt from the default (its draft the Default
+// instructions, their revision remembered and recorded), blank (the Publisher's), from a version
+// (its text; another actor's or another member's version not found); a rename, refused once
+// archived; a draft saved from its read and refused `DRAFT_CHANGED` from the same read, two such
+// saves at once one saved and one refused, a draft naming an unknown placeholder kept, an unknown
+// id not found; versions 1 and 2, then 1 restored as 3 with 2 untouched and the draft 1's; a
+// version naming unknown placeholders refused with none written; three versions saved at once
+// numbered 1 to 3; a number no version has not found, read or restored; a Resolver version 2 and a
+// Planner version active at once, read by the library and `activeVersionOf`; a Planner version
+// under the Resolver not found, and refused by
+// `active_prompt_versions_version_id_member_id_actor_type_fkey` written directly; another member's
+// version not found; two activations at once leave one row; back to the default twice deletes
+// nothing; an archive refused `PROMPT_IS_ACTIVE`, then archived after back to the default, out of
+// the library and still read with its versions, a second archive not found; an archived prompt's
+// version not activated, its draft, a version and a restore refused; an archive and an activation
+// at once never leave the prompt both archived and active; another member reads and changes none of
+// a member's prompt; the database refuses a draft and a version over the most, and a version whose
+// actor is not its prompt's; the bodies' and the paths' schemas.
+//
+// The library's `policyNote`: a member with no Policy has none; a command secret of the Resolver's
+// is in its note exactly as `PolicyPromptUtils.noteOf` writes it, the three others none.
 
 let db: TestDatabase;
 

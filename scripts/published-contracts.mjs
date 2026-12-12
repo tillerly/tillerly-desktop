@@ -1,17 +1,3 @@
-/**
- * The contracts of each published version of Tillerly Desktop (D173, D177): what a dashboard
- * installed reads of the API, as its tag `desktop-v*` holds them. The API's integration tests
- * (apps/api/test/compatibility/answers.ts) and the end-to-end tests (e2e/tests/support/answers.ts)
- * parse what the API answers with today's schemas and with each version's: a field removed or
- * changed while a version reads it fails them (addition only, D173).
- *
- * A version's contracts are taken out of its tag whole — the API's sources and the Runner's protocol,
- * the contracts' imports of the protocol read beside them — and its table of answers
- * (apps/api/src/answers.constants.ts) is what that version reads. Shaped as the published Runners'
- * check is (apps/api/test/compatibility/published-runners.ts). Every tag `desktop-v*` is a version
- * the API supports until the minimum version is built. A clone with no such tag checks today's
- * schemas only, and says so by its count.
- */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -38,6 +24,19 @@ const sourcesUnder = (dir) =>
     return entry.name.endsWith('.ts') ? [path] : [];
   });
 
+// The contracts of each published version of Tillerly Desktop (D173, D177): what a dashboard
+// installed reads of the API, as its tag `desktop-v*` holds them. The API's integration tests
+// (apps/api/test/compatibility/answers.ts) and the end-to-end tests (e2e/tests/support/answers.ts)
+// parse what the API answers with today's schemas and with each version's: a field removed or
+// changed while a version reads it fails them (addition only, D173).
+//
+// A version's contracts are taken out of its tag whole — the API's sources and the Runner's protocol,
+// the contracts' imports of the protocol read beside them — and its table of answers
+// (apps/api/src/answers.constants.ts) is what that version reads. Shaped as the published Runners'
+// check is (apps/api/test/compatibility/published-runners.ts). Every tag `desktop-v*` is a version
+// the API supports until the minimum version is built. A clone with no such tag checks today's
+// schemas only, and says so by its count.
+//
 // Every published version of Tillerly Desktop, by its tag: none where git has none.
 export const publishedDesktops = () =>
   git(['tag', '--list', DESKTOP_TAGS])

@@ -1,6 +1,9 @@
 import type { Prisma } from '../../generated/prisma/client';
 import type { PermissionRequestStatus } from '../permission-requests.types';
 
+// The Permission requests' Prisma filters (D154), stated once for the repository's reads: a request
+// still waiting for its member, and which runs' requests a list of each status reads.
+//
 // A request still waiting for its member: pending, its run running. Its run's end closes it
 // (RunFinished); until that close lands, the run's status already says it is answered by no one.
 export const PENDING_ON_A_RUNNING_RUN: Prisma.PermissionRequestWhereInput = {

@@ -1,3 +1,6 @@
+// The control panel's own addresses: its root, the base it is served under at the dashboard's
+// origin, and the dashboard's root, where a person who is no super admin is sent.
+//
 // The panel's root, under its base (/admin, vite.config.ts): the organizations, its home (D116).
 export const ROOT_PATH = '/';
 

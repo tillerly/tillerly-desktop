@@ -5,6 +5,8 @@ import type { TriageRunView } from '@tillerly/contracts/runs/views/views.types';
 
 const TRIAGES_PATH = '/triages';
 
+// The triages, through the API: listed by pages, one queued by hand on a project, one removed.
+//
 // The triages, newest first, one page before the cursor given (usePagedQuery reads them).
 export const listTriages = (before: string | undefined) =>
   http.get<Page<TriageRunView>>(`${TRIAGES_PATH}${searchParams({ before })}`);

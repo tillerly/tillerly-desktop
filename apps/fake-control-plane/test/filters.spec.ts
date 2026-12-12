@@ -3,6 +3,9 @@ import { FiltersUtils } from '../src/common/utils/filters.utils';
 import type { ListFilter } from '../src/common/utils/filters.types';
 
 // The filters of the fake's lists, as the API's queries name them.
+//
+// `FiltersUtils`: a query's value matched, one of an item's values held (a run's tickets), every
+// filter of a list held.
 const filters = new FiltersUtils();
 
 // A run of the example, as far as a filter reads it.

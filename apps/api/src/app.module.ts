@@ -39,6 +39,9 @@ import { WorkModule } from './work/work.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { WorktreesModule } from './worktrees/worktrees.module';
 
+// The API's root module: the service's modules and the schedule module, in an order that matters —
+// Nest runs the global guards in the order it meets their modules. No static module: the API serves
+// no dashboard (D106).
 @Module({
   imports: [
     ConfigModule,

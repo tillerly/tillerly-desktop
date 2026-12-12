@@ -20,6 +20,12 @@ import { PromptRendererUtils } from '../../src/runs/utils/prompt-renderer.utils'
 
 // The rules of a block of the library: placeholders within what its actors' sessions fill
 // between them, no tool of the workflow MCP server its actors are given, and a copy's name.
+//
+// `PromptBlockRulesUtils`: placeholders within the union of the actors, a pattern's too, refused
+// naming them and the actors; every workflow tool of every actor refused, a word of its own —
+// `get_plan` is not named by `get_plan_for_publish` —, another actor's tool passing; the
+// placeholders refused first; read-only or not found; a copy's name cut to fit; the contract's
+// bounds: actors once, 80 characters, 100,000, blanks, the id's shape, the query's defaults.
 
 const rules = new PromptBlockRulesUtils(new CustomPromptRulesUtils(new PromptRendererUtils()));
 

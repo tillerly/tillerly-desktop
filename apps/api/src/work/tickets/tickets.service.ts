@@ -32,6 +32,10 @@ import type { OwnerRef, TenantRef } from '../../tenancy/tenancy.interface';
 import type { ClaimInput } from '../work-internal.interface';
 import type { Page } from '../../common/common.types';
 
+// The resolvers' tickets, what Delivery decides of them: the member's list and one ticket, the
+// claim (D61), the owner's change — a closed status only as the code host has the pull request —,
+// the member's correction and stop tracking, the Builder's cancel and the refusal of its start, and
+// what a resolver's session reads of its tickets and its repository's pull requests.
 @Injectable()
 export class TicketsService {
   // What a resolver's status asks of the code host before it is written: a closed status must be

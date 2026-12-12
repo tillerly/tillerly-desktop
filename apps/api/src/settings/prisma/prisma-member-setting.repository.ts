@@ -10,6 +10,14 @@ import type { ProjectsSource } from '@tillerly/runner/protocol/settings/settings
 import type { WorkspaceUpdate, WorkspaceSettings } from '../settings.types';
 import type { OwnerRef, TenantRef } from '../../tenancy/tenancy.interface';
 
+// A member's settings and their person's in PostgreSQL: `members_settings`, one row per member —
+// where their projects come from, their resolvers — and `user_settings`, one row per person (D179)
+// — the repositories folder, the notification mutes. A member's workspace is read in one statement
+// (`workspaceSelect`): their own source and their person's folder.
+//
+// `find`, `saveSource` and `capResolverSlots` join the transaction open in the call;
+// `lowerResolverSlots` is one `updateMany` matching nothing while a session of the member is queued
+// or running on a resolver it turns off: it reads `runs`.
 @Injectable()
 export class PrismaMemberSettingRepository extends MemberSettingRepository {
   constructor(

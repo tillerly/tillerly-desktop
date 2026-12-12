@@ -32,8 +32,9 @@ repository have other jobs, and they do not overlap:
    [server-state](server-state.md).
 3. **Read its "Against the standards" before copying a pattern** from the code
    around it. The code predates the skills; the node says where it departs.
-4. **Follow the "Where it lives" tables to the code.** Every claim here points
-   at a file, and the file is the authority. Where the two disagree, the code is
+4. **Follow the node's generated file to the code** (`generated/<node>.md`, linked at its
+   top, D190): every file of the node, each told by its own comment, and every spec, with
+   what it proves. Every claim here points at a file, and the file is the authority. Where the two disagree, the code is
    right and this folder has a bug — fix it in the same change.
 5. **If a node tells you *what* and you need *why not the other way*,** read the
    Decisions table of [`CONTEXT.md`](../CONTEXT.md#decisions).
@@ -49,14 +50,21 @@ repository have other jobs, and they do not overlap:
 
 ```text
 # Title
-> Owns … / Depends on … / Depended on by …
+> the link to generated/<node>.md: what it owns, depends on and is depended on by,
+  where it lives (a row per file) and its tests (a spec's comment and describes)
 What it is for, in CONTEXT.md's words.
 ## <behaviour>        the page, the API table, the rules, the state machines
-## Where it lives     every file, in every package, with its role
 ## Gotchas            the traps found in the code
 ## Against the standards   the alignment backlog of this area
-## Tests              what is tested, and what is not
+## Tests              what is not tested and why, how a suite runs; the list is generated
 ```
+
+What the code and the graph declare is never written here by hand (D190): `npm run docs:write`
+writes it into `generated/` — a node's header from [`graph.json`](graph.json), a file's row from
+the comment right above its first export (a contract file, from its kind and the names it
+exports; a file with no export, from the comment that opens it), a spec's from its opening
+comment and its `describe`s. A file that moves takes its row with it; a row that is wrong is
+fixed in the file's comment.
 
 ## Known gaps
 
@@ -140,7 +148,8 @@ document is worse than a missing one, because it is believed.
 That is checked, not trusted:
 
 ```bash
-npm run docs          # structure
+npm run docs:write    # writes generated/ from graph.json, package.json and the code (D190)
+npm run docs          # structure, and generated/ neither behind nor partial
 npm run docs:changed  # structure, plus alignment with the working tree
 ```
 
@@ -151,18 +160,19 @@ npm run docs:changed  # structure, plus alignment with the working tree
 | every node's `path` and literal `code` entry exists | a file moved and the graph did not |
 | every `.md` here is a node | a document written outside the graph |
 | every edge names a real node | a node renamed or deleted |
-| the mermaid diagram equals `graph.json`, edge for edge | a diagram that has become decorative |
-| every node is linked from `GRAPH.md` | a node nobody can reach from the map |
+| every file of `generated/` is what `docs:write` would write now, and no other is there | a header, a file's row, a spec, the graph or a command left behind |
+| every file a node's `code` claims has a row: a comment right above its first export, a comment opening it, a contract's names, its kind; every spec an opening comment; every script of `package.json` a sentence in `scripts/commands.json`, and no other | a file nobody said the purpose of |
+| every node links its generated file, `GRAPH.md` links `generated/graph.md` | a node nobody can reach from the map |
 | every relative link resolves and stays inside the repository, and its heading anchor exists in the document it points at (an anchor alone, `#…`, within the same document, is not checked) | the broken link that stops a reader trusting all of them |
 | **every file under `apps/api/src` (but `generated/`), `apps/api/test`, `apps/api/prisma`, `apps/api/prompts`, `apps/runner/src` (its protocol included), `apps/runner/test` and `apps/web/src` (but `.DS_Store`) is claimed by some node** | a part of the app nobody wrote down |
-| **`--changed`: a file changed or added in the working tree (against `HEAD`, untracked ones included) none of whose owning nodes changed with it** | the drift this whole folder exists to prevent |
+| **`--changed`: a file changed or added in the working tree (against `HEAD`, untracked ones included) none of whose owning nodes — its prose, or its generated file — changed with it** | the drift this whole folder exists to prevent |
 
 The same alignment check runs when every agent session ends, whatever it wrote,
 and refuses to let it end while code has moved and its nodes have not — whoever
 moved it: the working tree is shared. The Stop hook of `.claude/settings.json`
 runs `check-documents.mjs --changed` for every session.
 
-Each node's **Where it lives** table is the list of what to re-read when
+Each node's generated **Where it lives** is the list of what to re-read when
 something moves, and every claim points at a file, so it can be checked rather
 than believed.
 

@@ -2,6 +2,12 @@ import { describe, expect, test } from 'vitest';
 import { DocumentationUtils } from '../../src/plans/publishing/utils/documentation.utils';
 import { documentationOf, projectRecord } from '../projects/project-fixtures';
 
+// DocumentationUtils.publishesIn: the repository chosen when it is one of the plan's, whatever its
+// Documentation; else, or for an id the plan does not have, the first repository in the plan's
+// order with a Documentation; none without one.
+//
+// Seen failing with the chosen one ignored.
+
 const documentation = new DocumentationUtils();
 
 const CHECKOUT = projectRecord('checkout');

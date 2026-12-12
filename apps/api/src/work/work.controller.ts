@@ -11,6 +11,9 @@ import { CurrentMemberOf } from '../members/current-member.decorator';
 import type { CurrentMember } from '../members/members.interface';
 import type { Page } from '../common/common.types';
 
+// The member's tickets and human actions, under their tenant: `tickets` listed, read, corrected and
+// no longer tracked; `human-actions` listed, done and reopened. A ticket's resume and a stopped
+// session's answers are the follow-up's routes.
 @TenantController('')
 export class WorkController {
   constructor(

@@ -5,6 +5,11 @@ import type { TicketTracker } from '../../src/connectors/trackers/ticket-tracker
 import { deliveryTicket } from '../reassign/reassign-fixtures';
 import { TicketBranchUtils } from '../../src/work/tickets/utils/ticket-branch.utils';
 
+// `SessionTicketsUtils.of`, the tickets a resolver session may open and push (D86, D136): its
+// slot's open tickets with a branch, never another slot's nor one with none; the ticket it is
+// started for on a new branch, on the branch chosen at Start, or on its tracker's segment of the
+// key; a resumed ticket's recorded branch; one its slot holds carried once; none whose key makes no
+// branch git takes, none on the project's base branch.
 const tickets = new SessionTicketsUtils(new TicketBranchUtils());
 
 // A planned story a session is started for, on a new branch unless one was chosen at Start.

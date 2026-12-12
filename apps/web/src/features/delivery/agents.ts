@@ -10,7 +10,6 @@ import type { HumanActionView } from '@tillerly/contracts/work/human-actions/hum
 
 // The Agents of Work (CONTEXT.md): the slots of the member's Runner, each with what it does
 // now — a session running or queued, a human action it waits on —, or Free.
-
 export type AgentDoing = 'running' | 'queued' | 'waitsForYou' | 'free';
 
 export interface AgentRow {

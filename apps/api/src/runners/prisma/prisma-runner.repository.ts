@@ -30,6 +30,11 @@ import type {
 } from '../runners.interface';
 import type { ApprovalOutcome } from '../runners.types';
 
+// The people's Runners and the pairings Runners ask for, in PostgreSQL (`runners`,
+// `runner_pairings`): every row of `runners` a paired Runner until revoked, its token kept hashed.
+//
+// PostgreSQL holds the invariants: one Runner not revoked per person
+// (`runners_one_paired_per_user`) and one Runner per pairing, never a read before the write.
 @Injectable()
 export class PrismaRunnerRepository extends RunnerRepository {
   constructor(

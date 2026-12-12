@@ -6,6 +6,9 @@ import { PASSWORD_MIN_LENGTH } from '@tillerly/contracts/users/users.constants';
 import { parseWith, type FormResult } from '@/lib/form/form';
 import type { FieldIssue } from '@tillerly/ui/molecules/field-issues';
 
+// The passwords' forms in the control panel: Change password's values and what it sends, accepted
+// by the contract's own schema first, and the API's bounds the dialogs say.
+//
 // The shortest password a person chooses, the API's bound.
 export const PASSWORD_MIN = PASSWORD_MIN_LENGTH;
 

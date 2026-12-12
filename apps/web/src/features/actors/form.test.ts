@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { instancesBody, resolverLoweringOf, slotsBody } from './form';
 
+// The resolvers' rules, without a DOM: a number chosen is the body the contract takes; a lowering
+// names the resolvers it turns off, the same number or more asks nothing.
 describe('the resolvers', () => {
   test('Given a number chosen, when it is sent, then it is the body the contract takes', () => {
     expect(instancesBody(3)).toEqual({ instances: 3 });

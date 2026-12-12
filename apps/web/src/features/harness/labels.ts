@@ -7,6 +7,10 @@ import type { HarnessAuthMode } from '@tillerly/runner/protocol/harnesses/harnes
 import type { GlyphState } from '@tillerly/ui/molecules/StatusGlyph';
 import type { GroupKey } from '@/lib/i18n/keys';
 
+// What the Harness page shows for each value of the contract: the readiness's glyph, and the keys
+// of the bundle that name the ways a harness logs in, how its account logs in again and where the
+// Runner looks for its CLI.
+//
 // Whether sessions can start on the harness in use, as its glyph (D139): ready, a problem, or not
 // checked yet.
 export const READINESS_GLYPH: Record<HealthStatus, GlyphState> = {

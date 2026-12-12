@@ -19,6 +19,9 @@ const RELATIVE_UNITS: readonly [Intl.RelativeTimeFormatUnit, number][] = [
   ['minute', MINUTE_MS],
 ];
 
+// How a value reads on screen, in the language of the page: a cost, a duration, a moment from now,
+// an instant, a calendar day, a share, a count, a list of names, a step's number and initials.
+//
 // A cost, in the dollars the harness reports (D112): $1.23.
 export const dollar = (amount: number | null | undefined, locale = currentLocale()): string =>
   amount === null || amount === undefined

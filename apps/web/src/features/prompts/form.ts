@@ -18,8 +18,9 @@ import type { FieldIssues } from '@tillerly/ui/molecules/field-issues';
 import type { SegmentedOption } from '@tillerly/ui/molecules/Segmented';
 import type { PromptsKey } from './library';
 
-// What a new prompt and a renamed one send, accepted by the contract's own schemas first.
-
+// The forms of New prompt and Rename: what a new prompt may start from, the options the dialog
+// offers, and what each sends, accepted by the contract's own schemas first.
+//
 // The inputs, named after the fields of the body they fill.
 export const NAME_FIELD = 'name';
 export const VERSION_FIELD = 'versionId';

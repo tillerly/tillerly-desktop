@@ -11,6 +11,12 @@ import { RunNotFound } from '../../src/runs/runs.errors';
 import { RunnerOnAnotherMachine } from '../../src/runners/runners.errors';
 import { runnerOnAnotherMachineAnswerSchema } from '../../src/runners/runners.validators';
 
+// What a failed request answers, on the filter and a stand-in response: a domain error with its
+// kind's status, its code and message, and no header; a transaction that conflicted every time
+// 503 BUSY_TRY_AGAIN with Retry-After (D122), too many codes sent 429 with its wait; a refusal of
+// the pipe with its issues; a route Nest does not know 404 ROUTE_NOT_FOUND; body-parser's 413 kept;
+// any other failure 500 INTERNAL without its cause, which is logged; a pairing refused for another
+// machine saying that machine (D175).
 const filter = new DomainExceptionFilter(new ErrorUtils());
 
 // What the filter sends for one exception: the status, the headers it sets and the JSON body.

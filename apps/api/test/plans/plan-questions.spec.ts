@@ -10,6 +10,12 @@ import { TriageScheduleMapper } from '../../src/triage-schedules/triage-schedule
 import { OwnerUtils } from '../../src/tenancy/utils/owner.utils';
 import type { PlanQuestionView } from '../../src/plans/plans.types';
 
+// The planner's questions without a database: an answer to a question not open found and refused
+// QuestionNotOpen; the message with each answer under its question in the order asked, then the
+// text; `messageBodySchema` (answers without text pass, neither or one question answered twice is
+// refused); `planQuestionInputsSchema` (1 to 3); `PlanMapper.toQuestion` (options in their order,
+// ISO dates).
+
 const questions = new PlanQuestionsUtils();
 
 const openQuestion = (id: string, question: string): PlanQuestionView => ({

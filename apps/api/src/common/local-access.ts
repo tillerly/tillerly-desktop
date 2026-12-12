@@ -31,6 +31,10 @@ import {
 import { PLATFORM_PATH } from './platform.constants';
 import { LOOPBACK_NAMES } from '../config/local.constants';
 
+// The local access policy (D93, D106, D114, D175, D184): the hosts and origins the API admits, and
+// the rules that tell the dashboard, the Runners, the agents and a super admin apart from any page
+// a browser opens.
+//
 // The hosts: the API's own port, which the agents and the Runners call, Vite's in development, since it
 // proxies /api with the browser's Host, and the public URL's (D93), whose proxy keeps the browser's Host
 // too. The origins: the dashboard's only — Vite's in development, the public URL's; none on a person's

@@ -28,6 +28,22 @@ import { RELAY_PATH } from '../../src/ticket-tools/ticket-tools.constants';
 import { machineConfirmationsOver } from '../sessions/local-runner-fixtures';
 import { permissionsOver } from '../permissions/permission-fixtures';
 
+// TicketToolsServer on a real port with the real tools, a code host on this disk and a real MCP
+// client (D24, D86): the four tools on a ticket's worktree, the refusals before anything is read,
+// and its relay of the workflow MCP server (D94) over a stand-in control plane.
+//
+// `open_worktree` fetches and makes the worktree from the base branch as fetched now;
+// `push_branch` puts the branch on the code host at its head; a branch the code host moved
+// meanwhile is refused, in words that say to sync first, and keeps its commits; `sync_worktree`
+// answers both tips; `remove_worktree` deletes both folders; a ticket the session was not started
+// with is refused, naming those it was; a branch with no commit is refused; a token of no session,
+// a browser's request, another Host (sent with `node:http`), a GET, another path, a body not JSON are
+// refused before anything is read; a session that ended is unknown. The relay sends a call on with
+// its run token, its body as it came and its transport's headers, never its `Authorization`, and
+// answers as the control plane answered, a refusal too; a control plane that cannot be reached is
+// `502`; a token of no session is `401` and nothing is sent; a session that stops aborts what was
+// sent; a path under the relay's is not found.
+
 const TOKEN = 'run-token-1';
 
 let base: string;

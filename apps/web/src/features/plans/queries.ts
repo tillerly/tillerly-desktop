@@ -34,6 +34,9 @@ import type { PlanDetailView } from '@tillerly/contracts/plans/plans.types';
 const planCadence = (data: PlanDetailView | undefined): number =>
   data?.activeRun ? WATCHED_MS : LIVE_MS;
 
+// The server state of Planning: the plans by pages, a plan read again while a session works on it,
+// its open epics and who can take it, and every write with what it makes read again.
+//
 // The plans by pages (D122): every page loaded is read again while live.
 export const usePlans = () => usePagedQuery({ queryKey: planKeys.list, readPage: listPlans });
 

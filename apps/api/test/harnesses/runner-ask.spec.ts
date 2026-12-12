@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { HarnessUsageUtils } from '../../src/harnesses/utils/harness-usage.utils';
 import { RunnerAskUtils } from '../../src/harnesses/utils/runner-ask.utils';
 
+// What a change of the configuration asks the Runner again (`RunnerAskUtils`), and where a
+// harness's usage view comes from (`HarnessUsageUtils`).
 describe('RunnerAskUtils: what a change of the configuration asks the Runner again', () => {
   const asks = new RunnerAskUtils();
 

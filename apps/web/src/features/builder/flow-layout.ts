@@ -1,6 +1,9 @@
 import type { BuilderStep, BuilderStepView } from '@tillerly/contracts/builder/builder.types';
 import type { Edge, Node } from '@xyflow/react';
 
+// The flow on the canvas: its seven boxes left to right at fixed positions, sized to fit a laptop's
+// page, and the arrows between them with the loop back to the resolver.
+//
 // The size of a box and the space between two, in the canvas's units: the seven boxes make 1040,
 // so the flow fits a laptop's page with the sidebar open at about its own size.
 export const STEP_NODE_WIDTH = 128;

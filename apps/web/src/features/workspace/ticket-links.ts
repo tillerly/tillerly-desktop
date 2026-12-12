@@ -1,6 +1,9 @@
 import { ticketUrl } from '@/lib/external-links';
 import type { ProjectView } from '@tillerly/contracts/projects/projects.types';
 
+// A ticket of a project as a link knows it, and the address of its page on the site of the
+// project's Tickets connector: none until the projects are read.
+//
 // A ticket of a project, as a link knows it: the project it belongs to and its key.
 export interface ProjectTicketRef {
   projectId: string;

@@ -46,6 +46,8 @@ const LINE_OF: Record<Access, ComponentType> = {
   personal: MyRunnerLine,
 };
 
+// The Runner's line of the sidebar, under the navigation (D138): the member's Runner for an access
+// that has one, nothing for the others (D51).
 export const RunnerStatusLine = ({ access }: { access: Access }) => {
   const Line = LINE_OF[access];
   return <Line />;

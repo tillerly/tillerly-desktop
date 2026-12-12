@@ -12,6 +12,12 @@ import { bucketFor, presetOf, presetRange, rangeOfPicked } from './periods';
 import { scopeOptionsOf } from './scopes';
 import { paramsWithPeriod, searchOf, type OutcomesSearch } from './search';
 
+// The rules of the page Outcomes: the presets and the granularity of a period, its name, one day
+// picked; the URL's defaults and its wrong values, another period's granularity; Spent's and the
+// cost per ticket's change, none from nothing; the chart's points and the breakdown's sort; the
+// wait's hint; the scope menu of a member, a team's admin, an organization admin, and a member
+// opened from a row.
+
 const TODAY = '2026-11-19';
 
 const searchAt = (query: string): OutcomesSearch => searchOf(new URLSearchParams(query), TODAY);

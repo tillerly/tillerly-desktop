@@ -26,6 +26,10 @@ const FLOW: readonly BuilderStep[] = [
   'merge',
 ];
 
+// The Builder of the dashboard's tests, typed by the contract: a Builder ticket and its seven
+// Steps, a planned one, and a ticket of the projects with its repositories, code hosts, sprints and
+// the member's accounts.
+//
 // The seven Steps of a Builder ticket: pending but for the ones given.
 export const steps = (
   states: Partial<Record<BuilderStep, BuilderStepState>> = {},

@@ -1,5 +1,7 @@
 import type { GroupKey } from '@/lib/i18n/keys';
 
+// What the Base branch field of a project's form says it is (D120), as a key of the bundle and its
+// values: the branch chosen, the default branch followed, or none found yet.
 export interface BaseBranchSentence {
   key: GroupKey<'workspace', 'configure.baseBranch'>;
   values: { name: string };

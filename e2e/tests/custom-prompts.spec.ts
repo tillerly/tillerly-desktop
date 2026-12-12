@@ -17,6 +17,23 @@ import type {
 } from './support/support.interface';
 import type { PromptAgent } from './support/support.types';
 
+// `/api/prompts` driven as the dashboard calls it, by the development seed's person signed in: the
+// library of four actors, each Default's instructions opening on the actor's role; a Resolver
+// prompt from the default, its revision read back; a draft saved, a stale one refused
+// `DRAFT_CHANGED`; a version with an unknown placeholder refused; versions 1 and 2, 1 restored as
+// 3; version 2 activated and marked, refused under the Planner, its archive refused
+// `PROMPT_IS_ACTIVE`; back to the default, archived, out of the library, still read; a blank
+// Publisher prompt renamed; a blank name, a draft too long and an unknown actor refused
+// `REQUEST_REJECTED`; three resolver sessions seeded with the prompt their start recorded
+// (`seedPromptedSession`), `GET /api/runs/:id` answering each one's prompt; and the blocks — the
+// library, search, block, duplicate, change, refusals and deletion, then the platform's token
+// creating, moving and deleting a built-in block, the person's library following each, the person
+// refused the platform's route.
+//
+// The page itself is `prompts.spec.ts`. Each seeded session's prompt: a version with its prompt's
+// name and number, the first version, the default with its two revisions; the core's revision read
+// back as its text.
+//
 // The longest text of a Custom prompt the API takes, in characters: the tests import nothing of the API.
 const CUSTOM_PROMPT_MAX_LENGTH = 100_000;
 

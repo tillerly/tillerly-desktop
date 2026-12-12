@@ -2,6 +2,11 @@ import { describe, expect, test } from 'vitest';
 import type { RepositoryRule } from '../../src/projects/projects.interface';
 import { RepositoryMatchUtils } from '../../src/projects/utils/repository-match.utils';
 
+// The repository rule (D132), `RepositoryMatchUtils.matchesOf`: a ticket of a project key can start
+// in every project of it, the one whose label it carries first and read, ignoring case; a mistyped
+// label's project still offered, not read; a filter by the project key alone reads every ticket of
+// it; a ticket of another project key, or of none, starts in none; each part keeps the order of the
+// rules.
 const matches = new RepositoryMatchUtils();
 
 const rule = (name: string, projectKey: string, label: string | null = null): RepositoryRule => ({

@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { retentionBody, retentionChoicesOf, retentionLoweringOf } from './retention';
 
+// The log retention's rules (D119): the contract's choices in order, one set through the API
+// outside them offered in its place; a shorter retention asked first, a longer or the same not; the
+// body in days, the contract's.
 describe('The log retention of Settings › Organization (D119)', () => {
   test("Given the organization's retention among the choices, then the choices are the contract's, in order", () => {
     expect(retentionChoicesOf(30)).toEqual([1, 7, 14, 30, 60, 90, 180, 365]);

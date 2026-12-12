@@ -6,6 +6,10 @@ import type {
   HarnessView,
 } from '@tillerly/contracts/harnesses/harnesses.types';
 
+// A harness as a choice of the Harness row: the one in use, even when no longer available, one that
+// can be chosen, one coming soon; the note the one in use says — never checked, its CLI not found,
+// found on a machine or by a check that names none —; and which harness is in use, if any.
+
 // A configuration its Runner never checked.
 const NOT_CHECKED: HarnessConfigurationView = {
   binaryPath: null,

@@ -18,6 +18,9 @@ import {
 } from './harnesses.validators';
 import type { CurrentMember } from '../members/members.interface';
 
+// The `/api/harnesses` and `/api/models` endpoints of the member's tenant: the harnesses, the one
+// selected, its configuration, Check, the plan usage and its Refresh, the harness API key, and a
+// model turned on, off or made the default. No logic: the bodies parsed by the contract's schemas.
 @TenantController('')
 export class HarnessesController {
   constructor(

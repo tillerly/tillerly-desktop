@@ -28,6 +28,9 @@ const CADENCE: Record<RunnerCadence, number> = {
   none: SLOW_MS,
 };
 
+// The reads and writes of Settings › Runner: the person's Runner read at its CADENCE, the Runner
+// asking with a code, pairing and revoking, the worktrees with Refresh and Delete, and whether the
+// Runner can be asked now (useRunnerAsk).
 export const useMyRunner = () =>
   useQuery({
     queryKey: runnerKeys.mine,

@@ -21,6 +21,9 @@ const factsOf = (req: IncomingMessage, target = req.url ?? '/'): RequestFacts =>
   cookie: req.headers.cookie,
 });
 
+// The local access policy at the door, before Nest handles a request: the request's facts read, a
+// refusal answered in JSON with its code and logged, any other request passed on.
+//
 // Plain Node types, so that it runs under Express and under a bare http server in the tests.
 export const localAccessMiddleware = (policy: LocalAccessPolicy) => {
   const logger = new Logger('LocalAccess');

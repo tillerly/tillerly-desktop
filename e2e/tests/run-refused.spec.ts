@@ -2,6 +2,11 @@ import { expect, test } from './support/answers';
 import { forgetDeveloperRunner, seedDeveloperRunner } from './support/runners';
 import { seedRefusedSession } from './support/runs';
 import { signIn } from './support/stack-api';
+// The run page of a session whose Runner refused its job (D137), seeded with the error the API
+// writes from the Runner's `not_started`: Failed, what the Runner could not read and that Tillerly
+// Desktop is to be updated, with no command of npm (D187); and Settings › Runner over the member's
+// Runner seeded by its last hello, removed after the test: one of version 1 too old and stopped,
+// saying to update Tillerly Desktop there, one of version 2 not.
 
 const SESSION_ID = 'e2e-refused-session';
 

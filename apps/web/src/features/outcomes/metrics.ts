@@ -4,7 +4,6 @@ import { i18n } from '@/lib/i18n/i18n';
 
 // The figures of Outcomes, each a tile and a chart: what it reads of the API's figures, how it is
 // written, and which way is better.
-
 export type OutcomeMetric =
   | 'spent'
   | 'merged'

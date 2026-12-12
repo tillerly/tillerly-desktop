@@ -5,6 +5,10 @@ import type { ProjectRow } from './support/support.interface';
 import { logsOnDatadog, pastTriagesOf, seedTriage, TRIAGE } from './support/triage';
 import { inATenant } from './support/tenant-pages';
 
+// Triage: a project's schedule saved as it is chosen, a triage's bugs with Start, the window from
+// the row's menu, New triage queuing one that cannot be deleted while it waits, and an ended triage
+// deleted after asking.
+
 // A repository no other spec imports: the triages of this test are on its project.
 const REPOSITORY = 'acme/service-57';
 

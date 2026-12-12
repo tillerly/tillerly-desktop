@@ -1,14 +1,13 @@
-/**
- * The free space a start needs. `npm run dev`, `npm run verify` and
- * `npm run e2e` all begin with `db:up` (scripts/database.mjs), which asks this module first: below
- * MIN_FREE_BYTES on the disk that holds the repository it refuses, saying what is free and what
- * usually fills it. A run on a nearly full disk fails on ENOSPC and can wedge Docker's backend until
- * it is force-stopped — a hung Postgres is worse than a refusal.
- *
- * SKIP_DISK_CHECK set to "1" goes ahead anyway: the person decides, knowing.
- */
 import { statfsSync } from 'node:fs';
 
+// The free space a start needs. `npm run dev`, `npm run verify` and
+// `npm run e2e` all begin with `db:up` (scripts/database.mjs), which asks this module first: below
+// MIN_FREE_BYTES on the disk that holds the repository it refuses, saying what is free and what
+// usually fills it. A run on a nearly full disk fails on ENOSPC and can wedge Docker's backend until
+// it is force-stopped — a hung Postgres is worse than a refusal.
+//
+// SKIP_DISK_CHECK set to "1" goes ahead anyway: the person decides, knowing.
+//
 // Bytes in a gigabyte, as the refusal says them (decimal, as a disk's maker counts).
 export const GIGABYTE = 1_000_000_000;
 

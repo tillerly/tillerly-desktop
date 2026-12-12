@@ -3,7 +3,7 @@ import type { z } from 'zod';
 // What a form of the control panel sends is built from what the super admin typed and accepted by the
 // contract's own request schema before it is sent: the form refuses what the API would refuse with
 // 400 REQUEST_REJECTED, and says so beside the field.
-
+//
 // The schema's answer: the body to send, or the fields it refused, in the schema's order.
 export type FormResult<T> = { ok: true; body: T } | { ok: false; invalid: ReadonlySet<string> };
 

@@ -7,6 +7,10 @@ import { server } from '@/mocks/server';
 import { renderPage } from '@/test/render';
 import { PasswordLinkPage } from './PasswordLinkPage';
 
+// PasswordLinkPage, the page a password link opens (/password), driven against the API's answers
+// mocked: a password set and sent with the token, one too short, a link expired or used, a link
+// with no token, and on the hosted dashboard the link handed to the application (D180).
+
 // The hosted build, outside the application (D180), as a test turns it on.
 const hosting = vi.hoisted(() => ({ handsOff: false }));
 vi.mock('@/lib/desktop/desktop', async (original) => {

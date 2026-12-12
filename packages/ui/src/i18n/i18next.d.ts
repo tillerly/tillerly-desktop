@@ -1,3 +1,6 @@
+// The package's i18next typed by its own bundle, for the package's own typecheck only.
+//
+// No application's program reads this file: an application types every namespace, `ui` included.
 import 'i18next';
 import type { ui } from './en';
 

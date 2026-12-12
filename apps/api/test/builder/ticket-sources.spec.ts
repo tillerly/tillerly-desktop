@@ -8,6 +8,11 @@ import type {
 import { TicketSourcesUtils } from '../../src/builder/project-tickets/utils/ticket-sources.utils';
 import { projectRecord, ticketsOf } from '../projects/project-fixtures';
 
+// Proves `TicketSourcesUtils` alone: a project on a known site is a source, and one without
+// Tickets, without a site, naming no project (`noTicketsKey`) or one of another shape
+// (`badTicketsKey`, D134) is not, named with why; the sites grouped, the outcomes kept with each
+// answer's `unread`, the rules of a site (`rulesAt`); a project its site left unread is
+// `notRead`, and those whose filter read nothing on a site read whole are `readsNoTicket`.
 const sources = new TicketSourcesUtils(new ErrorUtils());
 
 const SITE = 'https://acme.atlassian.net/';

@@ -1,5 +1,7 @@
 import { ToggleGroup, ToggleGroupItem } from '@tillerly/ui/atoms/toggle-group';
 
+// One choice among a few side by side, the one chosen black (the design's Segmented): a toggle
+// group of options, named by a label or the element that labels it.
 export interface SegmentedOption {
   value: string;
   label: string;

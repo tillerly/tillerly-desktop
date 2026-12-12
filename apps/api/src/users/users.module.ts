@@ -8,6 +8,9 @@ import { UsersService } from './users.service';
 import { PasswordUtils } from './utils/password.utils';
 import { PASSWORD_HASHES } from './users.constants';
 
+// The users (D115, D116): a person or a super admin, their email and their password — every scrypt
+// through one gate of the process (`PASSWORD_HASHES`) —, read by the sign-ins, the invitations, the
+// registrations, the password links and the platform.
 @Module({
   providers: [
     UsersService,

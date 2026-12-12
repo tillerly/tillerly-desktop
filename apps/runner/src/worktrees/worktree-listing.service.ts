@@ -20,7 +20,7 @@ import type {
 
 // The worktrees of the Runner, on its machine (D84): of every clone it serves
 // (ServedClonesUtils), the tickets' repositories of each slot's folder (<repository>.tickets/slot-<n>/
-// <ticket>, D86), those of the layout of the morning before the slots' folders
+// <ticket>, D86), those of the earlier layout before the slots' folders
 // (<repository>.tickets/<ticket>) — TicketWorktreeStrategy —, and the git worktrees of the clone in
 // <repository>.auto-resolver, of the older layout — AutoResolverWorktreeStrategy. No other
 // worktree of a clone is the Runner's: one the member made is neither listed nor deleted, and neither

@@ -5,6 +5,9 @@ import type { RunsKey } from './labels';
 // the resolvers of its tickets —, else those of its ticket, else, for a triage, the project's
 // triages; none for a session of none of them.
 
+// The sessions the sidebar lists beside one: those of its plan, else of its ticket, else its
+// project's triages, with the heading of each; none for a session of none of them.
+//
 // What the list asks GET /api/runs for.
 export type ScopeQuery = Pick<ListRunsQuery, 'planId' | 'ticketKey' | 'projectId' | 'actorType'>;
 

@@ -33,6 +33,11 @@ import type { HumanActionRow } from './prisma-human-action.types';
 import type { HumanActionView } from '../human-actions.types';
 import type { SessionStopView } from '../../stops/stops.types';
 
+// The human actions on PostgreSQL (`human_actions`, and a stopped session's
+// `human_action_questions` and `human_action_question_options`, D159): an item added in the
+// transaction open in the call and announced there (`HumanActionOpened`, D158), its collision with
+// `human_actions_one_open` read as the item already open; the open and done lists, the counts, the
+// moves of Reassign, the answers written held by the owner and not done.
 @Injectable()
 export class PrismaHumanActionRepository extends HumanActionRepository {
   constructor(

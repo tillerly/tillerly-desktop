@@ -38,6 +38,10 @@ import type { KeychainBackend } from '../../src/runner-app/sign-in/sign-in.types
 import type { ServiceReport } from '../../src/service/service.types';
 import { reportOf } from './app-fixtures';
 
+// The Runner app's ports kept in memory for its tests: the Runner's control socket and command,
+// the desktop, the updater, the login items, the stream of notifications, the mutes, the network
+// and the keychain — each told by the test, and each recording what the app asked of it.
+//
 // The Runner's control socket, as the test moves it.
 export class SocketInMemory extends RunnerSocket {
   readonly status = new BehaviorSubject<RunnerStatus | null>(null);

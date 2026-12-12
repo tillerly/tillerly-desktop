@@ -5,6 +5,9 @@ import { FOLLOW_UP_BY_STATUS, RESUMABLE_BY_STATUS } from '../../work.constants';
 import type { ResumableFacts } from '../../work.interface';
 import type { FollowUpKind } from '../../work.types';
 
+// What a ticket's sessions say: whether one is queued or running, the last that ended, the
+// follow-up its status and its head build call for, and what Resume starts on it now; read by the
+// Work page, the Builder and the follow-up alike.
 @Injectable()
 export class TicketSessionsUtils {
   // Whether a session is queued or running on a ticket: one that claimed it, or one following it up.

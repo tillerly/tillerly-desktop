@@ -1,6 +1,13 @@
 import { describe, expect, test } from 'vitest';
 import { ProxyTargetUtils } from '../../src/egress/utils/proxy-target.utils';
 
+// `ProxyTargetUtils` (D133): where a request to the Runner's proxy goes — a CONNECT's host and
+// port, an IPv6 address, a port out of range; a plain request's host, port, path and authority,
+// port 80 by default, `https:` and origin form refused —; the headers sent on, `Host` the authority
+// checked and the hop-by-hop dropped both ways, those a `Connection` names too, `Transfer-Encoding`
+// kept on a request and dropped on an answer; and a SOCKS 4 or 5 greeting told apart from bytes
+// that are malformed.
+
 const targets = new ProxyTargetUtils();
 
 // An error of node:http's `clientError`, with the bytes it could not read.

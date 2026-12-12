@@ -3,6 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { packageVersionOf } from '../../src/config/runner-config';
+// The Runner's own version, which its hello says (D117): its `package.json`'s from its sources, the
+// one above a folder deep in the package npm installed, and another package's passed over.
 
 const dirs: string[] = [];
 

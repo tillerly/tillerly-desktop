@@ -10,6 +10,7 @@ const MARKS: Readonly<Record<string, (text: string, href: string | undefined) =>
   link: (text, href) => (href ? `[${text}](${href})` : text),
 };
 
+// A Jira description (Atlassian Document Format) as markdown, for the ticket's detail.
 @Injectable()
 export class AdfUtils {
   // A Jira description (Atlassian Document Format) as markdown: paragraphs, headings, lists, code,

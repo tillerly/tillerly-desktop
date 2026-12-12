@@ -4,6 +4,9 @@ import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { Loading } from '@tillerly/ui/molecules/Loading';
 import { StaleNotice } from '@tillerly/ui/molecules/StaleNotice';
 
+// The four states of a query, decided once: loading, failed with nothing to show, empty, and its
+// data, with one quiet line when a refresh failed.
+//
 // What Async reads of a query: TanStack Query's result, a single query or a paged one.
 export interface QueryState<T> {
   data: T | undefined;

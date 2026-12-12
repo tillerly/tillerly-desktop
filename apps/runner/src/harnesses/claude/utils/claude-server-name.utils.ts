@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { CLAUDE_AI_SERVER_PREFIX } from '../../../protocol/harnesses/claude/claude.constants';
 
+// The Runner's copy of Claude Code's server-name rule (`toolPrefixOf`): the name it gives a
+// server's tools, which the adapter and its permissions compare server names by. The API's own
+// copy is held equal by `claude-harness-pair.spec.ts` (D96).
 @Injectable()
 export class ClaudeServerNameUtils {
   // The name Claude Code gives a server's tools (mcp__<prefix>__<tool>), as its own `hn` writes it

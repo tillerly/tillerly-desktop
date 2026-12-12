@@ -17,7 +17,6 @@ import type { ToneLabel } from '@tillerly/ui/molecules/status-tones';
 
 // The Prompt Library of an actor (07-PROMPTS.md §1): which prompt its sessions run, the member's
 // Custom prompts and the Default prompt — how each reads.
-
 export type PromptsKey = ParseKeys<'prompts'>;
 
 // The four actors, in the API's order: the sidebar lists them whether the library was read or not.

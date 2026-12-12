@@ -21,9 +21,8 @@ import {
 import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils';
 import type { OneTimeCodePurpose } from '../../src/one-time-codes/one-time-codes.types';
 
-// Each rule the migrations write by hand (D111: the baseline's, then 13b's), seen to refuse by its
-// name, beside a write it lets through: what Prisma does not express is held by PostgreSQL alone, so
-// nothing else tries it.
+// Each rule the migrations write by hand (D111), seen to refuse by its name, beside a write it lets
+// through: what Prisma does not express is held by PostgreSQL alone, so nothing else tries it.
 let db: TestDatabase;
 let colleague: string;
 let otherTeam: string;

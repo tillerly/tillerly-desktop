@@ -37,6 +37,14 @@ import type { TicketRecord } from '../../src/work/work.interface';
 import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils';
 import type { TrackerTicket } from '../../src/connectors/trackers/trackers.types';
 
+// Proves `ProjectTicketsService` over stand-ins of the projects, Planning and Delivery, with the
+// real code hosts' and trackers' services and utils: the checks of Start (`admit`) — a ticket
+// read by its project's filter or of its project key (D132), a ticket of a plan, an epic, another
+// project key, a project without Tickets, without a site or disabled, each refused with its code,
+// and an existing branch chosen (D136) —, and the list of the enabled projects' tickets, each
+// with the projects that read it, its site and why a project is not read.
+//
+// Seen failing before the service existed.
 const ticket = (change: Partial<TrackerTicket> = {}): TrackerTicket => ({
   key: 'ACME-12',
   summary: 'Retry the checkout on a timeout',

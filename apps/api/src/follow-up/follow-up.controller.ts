@@ -8,6 +8,8 @@ import { CurrentMemberOf } from '../members/current-member.decorator';
 import type { CurrentMember } from '../members/members.interface';
 import type { ResumeResult } from '../work/work.types';
 
+// Resume by hand and the answers to a stopped session's questions (D159), under the tenant: `POST
+// /api/tenants/:tenantId/tickets/:id/resume` and `…/human-actions/:id/answers`.
 @TenantController('')
 export class FollowUpController {
   constructor(private readonly followUps: FollowUpService) {}

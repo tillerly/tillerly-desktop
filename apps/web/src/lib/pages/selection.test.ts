@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { isUnlisted, listedOf } from './selection';
 
+// The record a detail pane shows: the record of the id the URL names, else none; a URL naming one
+// unlisted only once the list is read without it, and none named never.
 const LIST = [{ id: 'a' }, { id: 'b' }];
 
 describe('the record a detail pane shows', () => {

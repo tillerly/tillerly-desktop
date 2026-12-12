@@ -44,6 +44,10 @@ import { migratedDatabase, type TestDatabase } from '../integration/database';
 // service's client to PostgreSQL, built as PrismaService builds it, counts the statements it sends —
 // the statement budget's measure (D122).
 
+// The service as main.ts starts it, on a migrated PostgreSQL database of its own, for the tenant
+// isolation audit (D121): the loops ticked only when a case asks, the vendors and MCP servers faked
+// to record each call and its credential, and the statements sent to PostgreSQL counted (D122).
+//
 // One call a vendor's client made: where to, and with which headers — the credential among them —,
 // as the client asked VendorHttpUtils.json.
 export type VendorCall = Pick<VendorRequest<z.ZodType>, 'url' | 'headers' | 'body'> & {

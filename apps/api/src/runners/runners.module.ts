@@ -18,7 +18,6 @@ import { RunnerProtocolUtils } from './utils/runner-protocol.utils';
 // The people's Runners (D54, D175: one per person, serving every tenant of theirs): pairing, tokens,
 // revocation, presence, and whose a member's work's Runner is (RunnerOwnersService). The Runner process and the
 // protocol it speaks are runner/ and runs/remote-runner/, which use this module's guard and presence.
-
 @Module({
   imports: [MembersModule, UsersModule],
   controllers: [RunnersController, RunnerPairingController],

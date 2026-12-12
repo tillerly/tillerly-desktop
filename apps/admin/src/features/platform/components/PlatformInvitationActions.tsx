@@ -2,6 +2,9 @@ import type { InvitationView } from '@tillerly/contracts/invitations/invitations
 import { InvitationActions } from '@/features/invitations';
 import { useCopyPlatformInvitationLink, useRevokePlatformInvitation } from '../queries';
 
+// The actions of an invitation the platform made (D114), in an organization's registry: its link
+// copied again and its revocation, the invitations feature's `InvitationActions` over the
+// platform's routes.
 export interface InvitationActionsOfProps {
   organizationId: string;
   invitation: InvitationView;

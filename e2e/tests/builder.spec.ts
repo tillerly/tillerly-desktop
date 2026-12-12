@@ -3,6 +3,11 @@ import { onE2eDatabase } from '../stack/database';
 import { START_WORKFLOW, startDetailOf, startRowOf, TICKET_PAGE } from './support/builder';
 import { fakeVendors, signIn, StackApi } from './support/stack-api';
 
+// Start Workflow on the fake Jira (D132, D136): a ticket filtered by repository and started in any
+// project of its tracker project, a filter that reads nothing named, and the ticket's page with its
+// rail, its checks and its row in the sidebar; a ticket started on an existing branch, its open
+// pull request then the ticket's, and a branch another pull request goes to refused.
+
 // Two projects of the tracker project ACME on the fake Jira: service-41's filter carries the team's
 // label, team-acme, which the fake's ACME-101 has; service-42's carries it mistyped, tam-acme, so
 // that its filter reads nothing.

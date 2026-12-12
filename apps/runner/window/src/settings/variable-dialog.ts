@@ -17,6 +17,8 @@ const WORDS = {
   Record<VariableTarget['kind'], { title: string; description: string; confirm: string }>
 >;
 
+// The rules of the dialog that adds or changes a variable of the sessions' environment: its words
+// by what it does, the name it writes, and the name's refusal when one is typed.
 export const dialogWordsOf = (target: VariableTarget) => WORDS[target.kind];
 
 // The variable's name: the one typed for a new variable, the one changed otherwise.

@@ -46,6 +46,10 @@ const until = async (holds: () => boolean, deadline: number): Promise<void> => {
   }
 };
 
+// The local stack — Tillerly whole on this machine as the installed application runs it (D183,
+// D184) — for the specs that need it: started and stopped, the local secret its API made (D185), a
+// statement as one of its database's roles, and a machine whose API's start waits or failed.
+//
 // The local stack started, once its API answers: its cluster made and migrated at its first start.
 export const startLocalStack = async (): Promise<LocalStack> => {
   const home = homeOfTheTest();

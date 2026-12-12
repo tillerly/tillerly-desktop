@@ -2,6 +2,10 @@ import { describe, expect, test } from 'vitest';
 import { builderTicket, steps } from '@/mocks/fixtures/builder';
 import { actingActionOf, pullRequestActionOf, stepActionOf, waitingActionOf } from './step-actions';
 
+// Proves the actions a Builder ticket offers: a Step's (`stepActionOf`) — the plan, Fix the build
+// on a red build, Read the comments on an open pull request, Resume, QA done, nothing while a
+// session is on it nor on a colleague's ticket —, the ticket's while its pull request is open
+// (`actingActionOf`, `pullRequestActionOf`), and the foot of the page while nothing asks.
 describe('stepActionOf', () => {
   test('Given the plan waiting for the member, when its action is asked, then it opens the plan', () => {
     expect(stepActionOf(builderTicket({ steps: steps({ plan: 'needs_you' }) }), 'plan', true)).toBe(

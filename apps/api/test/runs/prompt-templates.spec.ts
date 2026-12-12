@@ -13,6 +13,13 @@ import { PromptTemplatesService } from '../../src/runs/planning/prompt-templates
 import { GuideMissing } from '../../src/runs/runs.errors';
 import { INTEGRATIONS } from '../connectors/catalogue-fixtures';
 
+// `PromptTemplatesService`: every integration's guide checked when the API starts — the plug-ins'
+// all there, a guide moved stopping the start and named —; and a session's template, its owner's
+// active version else its actor's Default prompt — for each of the four actors with none active,
+// its core, `## Instructions`, its Default instructions and both revisions, asked for the run's
+// owner and actor; with one, the version after the core; a Resolver version leaving a Planner
+// session on its default.
+
 const effective = new EffectivePromptUtils();
 const defaults = new DefaultPromptsUtils(loadApiPaths(), effective);
 

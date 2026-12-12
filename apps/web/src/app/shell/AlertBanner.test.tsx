@@ -6,6 +6,8 @@ import { renderPage, pageInTenant } from '@/test/render';
 import { AlertBanner } from './AlertBanner';
 import type { Alert } from '@tillerly/contracts/overview/overview.types';
 
+// The alerts banner: one row's place kept while the alerts are first read; only the urgent alert
+// shown, with its Fix it link, on any page, the home included.
 const ALERTS: Alert[] = [
   {
     level: 'error',

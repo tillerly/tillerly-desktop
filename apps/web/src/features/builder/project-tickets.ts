@@ -10,6 +10,10 @@ import { list } from '@tillerly/ui/lib/format/format';
 // own ticket source (tracker, URL, project key, ticket label). An enabled project without a whole
 // source is not read, and the panel names it.
 
+// What the panel says of the tickets of the projects: whether no enabled project says where its
+// tickets are, the projects whose filter reads a ticket (D132), and the enabled projects not read,
+// grouped by why.
+//
 // Not one enabled project says where its tickets are: nothing was read, and nothing failed.
 export const hasNoSource = (view: ProjectTicketsView): boolean =>
   view.queries.length === 0 && view.failures.length === 0;

@@ -15,6 +15,13 @@ import type {
 } from '../connectors.interface';
 import type { OwnerRef } from '../../tenancy/tenancy.interface';
 
+// The Prisma implementation of `ConnectorRepository`: a member's connectors read for their views
+// or, with their stored credential, for use (by key, by id, the sites of a tracker); the writes;
+// the built-ins ensured and the retired ones removed in one statement (D167); `delete` false when
+// a project's foreign key refuses it.
+//
+// It also reads `project_connectors` (the projects that use a connector, through its relation)
+// and `projects` (a repository to test the code host's credential on, `enabledCodeHostRepo`).
 @Injectable()
 export class PrismaConnectorRepository extends ConnectorRepository {
   constructor(

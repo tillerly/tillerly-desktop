@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 
+// OptionalUtils, the Runner's own copy (D96): a value made a list of one item or none, items and
+// fields that come only when a condition holds, and the present fields of a record — a false, a
+// zero or an empty text kept.
+
 const optional = new OptionalUtils();
 
 describe('OptionalUtils: what only some cases have, named', () => {

@@ -4,6 +4,10 @@ import { acmeRegistry } from '@/mocks/fixtures/platform';
 import { newPlatformInvitationOf, parseOrganizationName, parsePlatformInvitation } from './form';
 import { invitationMakerOf, mayMakePasswordLink } from './registry';
 
+// What the control panel decides of an organization's people (D114): a password link only for a
+// person still there; who made an invitation, the platform or a member; Invite's default role, an
+// admin while none is still there; and the bodies of an invitation and of a name, read by the
+// contract.
 describe('What the control panel does with an organization’s people (D114)', () => {
   test('Given the people of an organization, when the panel offers a password link, then an admin and a member still there have one, never one deactivated', () => {
     expect(acmeRegistry.people.map(mayMakePasswordLink)).toEqual([true, true, false]);

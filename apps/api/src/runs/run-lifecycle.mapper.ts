@@ -6,6 +6,9 @@ import type { SandboxReport } from '@tillerly/runner/protocol/sandbox/sandbox.ty
 import type { RunBlockedCode, RunEventName, QueuedRunView } from './runs.types';
 import type { QueuedRunRow, RunEventRow, RunStatusOfRow } from './prisma/prisma-run.types';
 
+// The rows of a run's lifecycle — a new run, the run just queued, its ending, the tools it was
+// denied, its events — and the selects its statements read them by.
+//
 // What a Run event says of its run, and the Jira key of the ticket it works on, if any.
 export const runEventSelect = {
   id: true,

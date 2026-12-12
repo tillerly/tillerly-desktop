@@ -44,6 +44,10 @@ const Outline = ({
   );
 };
 
+// One text in the mode chosen of the Studio's five (D170): Edit, the document drawn as it is typed;
+// Markdown; Preview; the two side by side; or Blocks, the text as its sections. The editor stays
+// mounted in every mode, so that switching changes no byte of the text.
+//
 // One text in the mode chosen (07-PROMPTS.md, The modes): Blocks, Markdown, Preview, or Markdown and
 // Preview side by side. The editor is never unmounted: switching changes no byte of the text, and its
 // history lives across the modes.

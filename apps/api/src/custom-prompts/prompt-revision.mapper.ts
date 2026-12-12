@@ -6,6 +6,10 @@ import { promptPartSchema } from './custom-prompts.validators';
 import type { PromptRevisionRow } from './prisma/prisma-prompt-revision.types';
 import type { PromptRevisionView } from './custom-prompts.types';
 
+// The Default prompts' revisions' mapper: the selects their repository reads with, a row of
+// prompt_revisions as GET /api/prompt-revisions/:hash answers it, and the revisions recorded at
+// start as columns.
+//
 // What a revision's text is read with: its text, nothing else.
 export const promptRevisionTextSelect = { text: true } satisfies Prisma.PromptRevisionSelect;
 

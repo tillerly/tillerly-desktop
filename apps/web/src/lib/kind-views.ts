@@ -5,6 +5,9 @@ interface Kinded {
   kind: string;
 }
 
+// A view per kind of a union (a markdown node, a cell's state), in an exhaustive table, and the one
+// that draws a value: a kind added to the union does not compile until it has its view.
+//
 // The props of the view of one kind: the value, narrowed to that kind, under the name the views
 // read it by (a markdown `node`, a cell's `state`), and what every view of the table takes.
 export type KindProps<

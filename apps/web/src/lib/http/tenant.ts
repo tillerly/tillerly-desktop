@@ -6,6 +6,10 @@ import { ROUTES_OF_THE_PERSON } from '@tillerly/contracts/tenants/tenants.consta
 // in a tenant reads it, so a page never says in which tenant it acts.
 const shown: { tenantId: string | null } = { tenantId: null };
 
+// The tenant the dashboard shows (D174), set by the tenant's frame (`showTenant`) and read by every
+// request (`shownTenant`), and the path a request is sent at in it: a route of the work under the
+// tenant's mount, a route of the person's own as it is (`isOfThePerson`, `pathInTenant`,
+// `requestPathOf`).
 export const showTenant = (tenantId: string | null): void => {
   shown.tenantId = tenantId;
 };

@@ -6,6 +6,8 @@ import { ROOT_PATH } from '@/lib/pages/paths';
 // '//', which names another site); the organizations otherwise.
 const nextStateSchema = z.object({ next: z.string().regex(/^\/(?![/\\])/) });
 
+// The page a sign-in leads back to, carried in the router's state: the panel's page asked, or the
+// organizations.
 export interface SignInState {
   next: string;
 }

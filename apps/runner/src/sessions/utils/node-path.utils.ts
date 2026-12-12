@@ -3,6 +3,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { NodeBinInput } from '../sessions.interface';
 
+// The node of a session's `PATH`: the nvm Node bin folder of the version a repository's `.nvmrc`
+// asks for, so that the agent's npm and npx commands run with it.
 @Injectable()
 export class NodePathUtils {
   // The bin folder of the nvm Node version the repository asks for in .nvmrc, so the agent's npm and

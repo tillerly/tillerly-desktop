@@ -10,6 +10,10 @@ import { JsonUtils } from '../../src/common/utils/json.utils';
 import { TicketSessionsUtils } from '../../src/work/tickets/utils/ticket-sessions.utils';
 import { OwnerUtils } from '../../src/tenancy/utils/owner.utils';
 
+// Proves `BuilderTicketMapper` and `BuilderTimelineUtils`: a moved Step (a new attempt, a finish,
+// back to pending), the ticket's data, the timeline's state (the member it went to for
+// `OwnerChanged`), its names — every event of the catalog but `RunBlocked` and
+// `HumanActionOpened` — and `shown`, and the `OwnerChanged` of a ticket moving with its plan.
 const mapper = new BuilderTicketMapper(
   new JsonUtils(),
   new BuilderTimelineUtils(),

@@ -21,6 +21,12 @@ import {
 } from './code-host-on-disk';
 import { PauseUtils } from '../../src/common/utils/pause.utils';
 
+// `TicketRepositoryUtils` over a code host on this disk (`code-host-on-disk.ts`) (D86): a ticket's
+// repository made on its branch, from the code host's when it has it, else from the base branch,
+// its `.git` a file pointing at its git data and the clone's objects borrowed; its configuration
+// and hooks the Runner's, and a `commondir` a session wrote never read; a commit pushed reaching
+// the code host as the branch, never forced, no hook run; no head without a repository; removed,
+// both folders gone.
 let base: string;
 let host: CodeHostOnDisk;
 const repositories = new TicketRepositoriesOnDisk();

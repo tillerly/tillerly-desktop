@@ -2,6 +2,10 @@ import { describe, expect, test } from 'vitest';
 import type { OutcomesQuery } from '../../src/outcomes/outcomes.types';
 import { OutcomeDaysUtils } from '../../src/outcomes/utils/outcome-days.utils';
 
+// OutcomeDaysUtils, the days Outcomes reads (D149): a week and its previous one, one day alone,
+// weeks from their Mondays, months across a year end and a leap February; an instant's day in Rome
+// and in UTC (`dayIn`).
+
 const days = new OutcomeDaysUtils();
 
 const query = (from: string, to: string, bucket: OutcomesQuery['bucket']): OutcomesQuery => ({

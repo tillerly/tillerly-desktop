@@ -4,6 +4,9 @@ import { SlotNameUtils } from '../runs/utils/slot-name.utils';
 import type { LiveWorkRecords } from './deactivation.interface';
 import type { DeactivationView, LivePlanView, LiveWorkView } from './deactivation.types';
 
+// A member's deactivation as its dialog reads it (D74): the member, their live work — their Builder
+// tickets, the plans of the planned tickets among them, their sessions by their slot's name, their
+// open tickets and human actions counted — and whether that work blocks the deactivation.
 @Injectable()
 export class DeactivationMapper {
   constructor(private readonly slots: SlotNameUtils) {}

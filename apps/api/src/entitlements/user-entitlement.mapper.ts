@@ -4,6 +4,9 @@ import { ENTITLEMENT } from './entitlements.constants';
 import type { Entitlement } from './entitlements.types';
 import type { EntitlementRow } from './prisma/prisma-user-entitlement.types';
 
+// A user's entitlements (D185) as the contract answers them, off their rows: the select every
+// answer of a user's reads, their order, and the mapper that makes the list.
+//
 // The entitlement a row holds, read by every select that answers a user's — GET /api/me's too
 // (meSelect).
 export const entitlementSelect = { entitlement: true } satisfies Prisma.UserEntitlementSelect;

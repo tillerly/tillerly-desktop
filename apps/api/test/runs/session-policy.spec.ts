@@ -4,6 +4,12 @@ import type { HarnessGuarantees } from '@tillerly/runner/protocol/harnesses/harn
 import { SessionPolicyUtils } from '../../src/runs/planning/utils/session-policy.utils';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 
+// `SessionPolicyUtils`: a session's policy grants each MCP server once, by the name its harness
+// knows it by, two grants of some tools of one server giving the tools of both, each once, never
+// the server whole, and whole when the member's rule names every tool of a custom server; a harness
+// that guarantees everything refuses nothing, and one with no sandbox and no guard of the push is
+// refused naming both, as the member reads them.
+
 const policies = new SessionPolicyUtils(new OptionalUtils());
 const EVERYTHING: HarnessGuarantees = {
   files: ['read', 'edit_worktrees'],

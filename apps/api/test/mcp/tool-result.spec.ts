@@ -4,6 +4,9 @@ import { ErrorUtils } from '../../src/common/utils/error.utils';
 import { ToolResultUtils } from '../../src/mcp/utils/tool-result.utils';
 import { RunNotFound } from '../../src/runs/runs.errors';
 
+// Proves the shape of every answer of the workflow MCP server (`ToolResultUtils.guarded`): the
+// value as JSON, a refusal with its message and `_meta.code`, and a failure that is not a refusal
+// answered without its text or cause, which the log keeps.
 const results = new ToolResultUtils(new ErrorUtils());
 
 describe('ToolResultUtils.guarded', () => {

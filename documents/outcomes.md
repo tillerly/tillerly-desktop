@@ -1,13 +1,21 @@
 # Outcomes
 
-> **Owns** what the agents delivered over any range of days, for the organization, a team or a member (D149): `GET /api/outcomes`, the North Star — tickets merged through the Builder — with the volume and the guardrails, the period asked beside the previous one, bucketed by day, week or month in the viewer's time zone, how each figure is defined and computed when read, and who reads whose; and the page `/outcomes` that shows them — tiles, the chart of the one chosen, the breakdown — over any days chosen, everything in its URL.
-> **Depends on** [builder](builder.md), [runs](runs.md), [delivery](delivery.md), [domain-events](domain-events.md), [tenancy](tenancy.md), [persistence](persistence.md), [app-shell](app-shell.md), [server-state](server-state.md), [api-boundary](api-boundary.md), [design-system](design-system.md).
-> **Depended on by** none yet.
+> What it owns, what it depends on and what depends on it, where it lives and its tests are generated from graph.json and the code: [generated/outcomes.md](generated/outcomes.md) (D190).
 
 Tillerly's North Star — tickets taken to merge through the Builder —
 and its guardrails, read from the rows the other contexts keep, never stored apart: a
 module above the contexts, as the members' activity is ([teams](teams.md)), asking each owning module
 through its exported service. Its decisions are D149, D150 and D151.
+
+What it reads of the other modules, each through its exported service — the module lives beside them (Builder, Runs, Teams, Work, Members), and the owning modules' repositories write their reads with the SQL of a window, `PeriodSqlUtils` ([persistence](persistence.md)):
+`BuilderService.mergedWithin` ([builder](builder.md)), `RunQueriesService.spendWithin`,
+`ofBuilderTickets` and `spansOf` ([runs](runs.md)), `HumanActionsService.countsByKey` and
+`TicketQueriesService.ownersOf` ([delivery](delivery.md)), `DomainEventsService.ticketMergesWithin`,
+`waitsWithin` and `firstNamed` over the index `domain_events (tenant_id, name, created_at)`
+([domain-events](domain-events.md)), `TeamsService.list` and `staysOf`, `MembersService.namesIn` (the tenant's members by name, no role)
+and `TenantsService.createdAtOf` (where the history begins) ([tenancy](tenancy.md)) — the last two
+because a person's own tenant has no organization's row and no organization role: reading either,
+Outcomes would answer `500` there.
 
 ## The API
 
@@ -157,36 +165,6 @@ flowchart LR
   T -->|"a tile: metric"| URL
 ```
 
-## Where it lives
-
-| File | Role |
-| --- | --- |
-| [`apps/api/src/outcomes/outcomes.module.ts`](../apps/api/src/outcomes/outcomes.module.ts), [`outcomes.controller.ts`](../apps/api/src/outcomes/outcomes.controller.ts) | The module, beside the modules it reads (Builder, Runs, Teams, Work, Members), and the route |
-| [`apps/api/src/outcomes/outcomes.service.ts`](../apps/api/src/outcomes/outcomes.service.ts) | `get(viewer, query)`: the access and the stays, the window, the facts — one read each, in three rounds —, the view |
-| [`apps/api/src/outcomes/outcomes.mapper.ts`](../apps/api/src/outcomes/outcomes.mapper.ts) | The facts as events of a member at an instant (`toMergedEvents`, `toPullRequestEvents`, `toWaitEvents`); `toView`: each period's totals and points, the breakdown |
-| [`apps/api/src/outcomes/outcomes.validators.ts`](../apps/api/src/outcomes/outcomes.validators.ts), [`.types.ts`](../apps/api/src/outcomes/outcomes.types.ts), [`.interface.ts`](../apps/api/src/outcomes/outcomes.interface.ts), [`.errors.ts`](../apps/api/src/outcomes/outcomes.errors.ts), [`.constants.ts`](../apps/api/src/outcomes/outcomes.constants.ts) | The contract: the query, the view, `OUTCOMES_NOT_ALLOWED`, `MAX_DAY_POINTS`, `TOTAL_GROUP`, `OUTCOME_AGENTS`, `INTERRUPTED_ENDINGS`, `OFFLINE_WAIT` |
-| [`apps/api/src/outcomes/utils/outcomes-access.utils.ts`](../apps/api/src/outcomes/utils/outcomes-access.utils.ts) | Who reads whose: a rule table, then the subject, its stays and its rows |
-| [`apps/api/src/outcomes/utils/outcome-days.utils.ts`](../apps/api/src/outcomes/utils/outcome-days.utils.ts) | The window and each period's days and buckets |
-| [`apps/api/src/outcomes/utils/outcome-figures.utils.ts`](../apps/api/src/outcomes/utils/outcome-figures.utils.ts) | The ledger of each merged ticket, the facts of the scope, the cells a fact counts in, a cell's figures and its medians |
-| [`apps/api/src/prisma/utils/period-sql.utils.ts`](../apps/api/src/prisma/utils/period-sql.utils.ts) | The SQL of a window ([persistence](persistence.md)), which the owning modules' repositories write their reads with |
-| [`apps/web/src/features/outcomes/OutcomesPage.tsx`](../apps/web/src/features/outcomes/OutcomesPage.tsx), [`pages.tsx`](../apps/web/src/features/outcomes/pages.tsx), [`paths.ts`](../apps/web/src/features/outcomes/paths.ts), [`index.ts`](../apps/web/src/features/outcomes/index.ts) | The page and its wiring; its descriptor, loaded when opened; `/outcomes`; the barrel |
-| [`apps/web/src/features/outcomes/api.ts`](../apps/web/src/features/outcomes/api.ts), [`keys.ts`](../apps/web/src/features/outcomes/keys.ts), [`queries.ts`](../apps/web/src/features/outcomes/queries.ts), [`use-outcomes-search.ts`](../apps/web/src/features/outcomes/use-outcomes-search.ts) | `getOutcomes`; `outcomesKeys.view(query)`; `useOutcomes` (`SLOW_MS`, the previous figures kept); the URL's search and its change |
-| [`apps/web/src/features/outcomes/search.ts`](../apps/web/src/features/outcomes/search.ts), [`periods.ts`](../apps/web/src/features/outcomes/periods.ts) | The URL read and written (`searchOf`, `paramsOf`, `paramsWith…`, `queryOf`); the presets, the granularity of a period, the calendar's days and the viewer's |
-| [`apps/web/src/features/outcomes/metrics.ts`](../apps/web/src/features/outcomes/metrics.ts), [`change.ts`](../apps/web/src/features/outcomes/change.ts), [`figures.ts`](../apps/web/src/features/outcomes/figures.ts), [`tones.ts`](../apps/web/src/features/outcomes/tones.ts) | The figures — what each reads, how it is written, which way is better —; a change and its tone; a tile's hint and a quiet period; the change's arrow and colour |
-| [`apps/web/src/features/outcomes/chart-data.ts`](../apps/web/src/features/outcomes/chart-data.ts), [`breakdown.ts`](../apps/web/src/features/outcomes/breakdown.ts), [`scopes.ts`](../apps/web/src/features/outcomes/scopes.ts), [`labels.ts`](../apps/web/src/features/outcomes/labels.ts) | The chart's points, series, colours and order; the breakdown's columns and sort; the scope menu; the words of each |
-| [`apps/web/src/features/outcomes/components/`](../apps/web/src/features/outcomes/components/) | `OutcomesControls` (`ScopeSelect`, `PeriodPicker`, `BucketChoice`), `OutcomesFigures` (`OutcomeTiles`, `OutcomeTile`, `FigureChangeLine`; `OutcomeChartSection`, `OutcomeChart`, `TooltipFigure`, `OutcomePointsTable`; `OutcomeBreakdown`), `QuietPeriod`, `OutcomesSkeleton` |
-| [`apps/web/src/lib/i18n/en/outcomes.ts`](../apps/web/src/lib/i18n/en/outcomes.ts), [`apps/web/src/mocks/fixtures/outcomes.ts`](../apps/web/src/mocks/fixtures/outcomes.ts) | Its words; the views of its tests |
-
-What it reads of the other modules, each through its exported service:
-`BuilderService.mergedWithin` ([builder](builder.md)), `RunQueriesService.spendWithin`,
-`ofBuilderTickets` and `spansOf` ([runs](runs.md)), `HumanActionsService.countsByKey` and
-`TicketQueriesService.ownersOf` ([delivery](delivery.md)), `DomainEventsService.ticketMergesWithin`,
-`waitsWithin` and `firstNamed` over the index `domain_events (tenant_id, name, created_at)`
-([domain-events](domain-events.md)), `TeamsService.list` and `staysOf`, `MembersService.namesIn` (the tenant's members by name, no role)
-and `TenantsService.createdAtOf` (where the history begins) ([tenancy](tenancy.md)) — the last two
-because a person's own tenant has no organization's row and no organization role: reading either,
-Outcomes would answer `500` there.
-
 ## Gotchas
 
 - **A person's own tenant has Outcomes too**: no team and one member, its owner. What the
@@ -230,12 +208,8 @@ Outcomes would answer `500` there.
 
 ## Tests
 
-- [`outcome-days.spec.ts`](../apps/api/test/outcomes/outcome-days.spec.ts): a week and its previous one, one day alone, weeks from their Mondays, months across a year end, a leap February; an instant's day in Rome and in UTC (`dayIn`).
-- [`outcome-figures.spec.ts`](../apps/api/test/outcomes/outcome-figures.spec.ts): the ledger of a started ticket and a planned one — the shared planner left out —; a period's figures, its split by agent, its medians, per ticket; an empty bucket's nulls; the groups a fact counts in, once each, and a member of no stay in none; the facts of the scope.
-- [`outcomes-access.spec.ts`](../apps/api/test/outcomes/outcomes-access.spec.ts): a member's own whole history, a member by a team's admin on their days in the team, a team's stays and rows, the organization's, each refusal and each not found.
-- [`outcomes.spec.ts`](../apps/api/test/integration/outcomes.spec.ts), the service over the real repositories on a migrated PostgreSQL database: two tickets merged on a Tuesday, a week by day with its pull request, time to merge and wait, the previous week empty; a period from a Wednesday by week; a session at 23:30 UTC on Rome's and UTC's days; a team a member left on Monday morning; the organization; a member refused the rest; the organization's first day in Rome (`historyFrom`). (Its human actions' repository is built with `OptionalUtils`, D159.)
-- [`statement-budget.spec.ts`](../apps/api/test/budget/statement-budget.spec.ts): 700 days of an organization of 5 members — 140,000 sessions with their events, 2,800 merges, 7,000 waits — read by week in as many statements as one week, within `OUTCOMES_BUDGET_MS` (500 ms on the development machine, about 190 measured).
-- [`people.isolation.spec.ts`](../apps/api/test/isolation/people.isolation.spec.ts): the route as a door, the viewer's own naming nobody and another organization's team or member answered as a missing one.
-- [`e2e/tests/outcomes.spec.ts`](../e2e/tests/outcomes.spec.ts), on the stack: a ticket merged now counted today in the member's last 7 days, in their team's row and in the organization; a team of nobody's not found, a year and more by day and a time zone of nowhere refused — seen failing with the merged tickets not read; and the page: opened from the sidebar on its defaults with the seeded sessions' spend stacked by agent, today alone from the calendar named by its date, the merged tile, the table and the previous period, then the organization, the member's team and the member from the rows, each in the URL; a member who joined offered only themselves, a quiet period and a longer one by week, refused the team.
-- [`rules.test.ts`](../apps/web/src/features/outcomes/rules.test.ts): the presets and the granularity of a period, a period's name, one day picked; the URL's defaults and its wrong values, another period's granularity; Spent's and the cost per ticket's change, no change from nothing; the chart's points and the breakdown's sort; the wait's hint; the scope menu of a member, a team's admin, an organization admin, and a member opened from a row.
-- [`OutcomesPage.test.tsx`](../apps/web/src/features/outcomes/OutcomesPage.test.tsx), through the DOM with MSW: the defaults asked of the API in the viewer's time zone and the tiles' changes; a tile, the table and the previous period in the URL; the organization's teams as rows linking their scope; a quiet period and Last 90 days by week; a refusal in the API's words; Day disabled over a year.
+[`outcomes.spec.ts`](../apps/api/test/integration/outcomes.spec.ts) builds its human actions' repository with `OptionalUtils` (D159).
+[`statement-budget.spec.ts`](../apps/api/test/budget/statement-budget.spec.ts): 700 days of an organization of 5 members — 140,000 sessions with their events, 2,800 merges, 7,000 waits — read by week in as many statements as one week, within `OUTCOMES_BUDGET_MS` (500 ms on the development machine, about 190 measured).
+[`people.isolation.spec.ts`](../apps/api/test/isolation/people.isolation.spec.ts): the route as a door, the viewer's own naming nobody and another organization's team or member answered as a missing one ([tenancy](tenancy.md)).
+
+Every spec, what it proves and its describes: [generated/outcomes.md](generated/outcomes.md#tests).

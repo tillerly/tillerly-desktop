@@ -7,6 +7,10 @@ import { membersKeys, peopleWrites } from './keys';
 import { isMine, isOrganizationAdmin, managesTenant } from './roles';
 import type { OwnerView } from '@tillerly/contracts/tenancy/tenancy.types';
 
+// The reads of who is asking and of the organization's people, what the viewer may do derived from
+// them — their work, an organization admin, who manages the tenant, an entry of the phase 2 (D185)
+// —, and a change of a member's role.
+//
 // Who is asking (D52): the shell and Settings read it to show what the member may do. It changes
 // when an admin changes the member's role or teams, so it is read again as the people are.
 export const useMe = () =>

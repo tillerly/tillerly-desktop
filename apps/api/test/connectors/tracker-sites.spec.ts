@@ -4,6 +4,11 @@ import { TrackerSitesUtils } from '../../src/connectors/trackers/utils/tracker-s
 import { SiteUrlUtils } from '../../src/common/utils/site-url.utils';
 import { OWNER } from '../tenancy/owner-fixtures';
 
+// TrackerSitesUtils over the real SiteUrlUtils: a project of a site read with the connector added
+// for it, whatever the case and the trailing slash; the built-in connector's site with it; the site
+// added first when both have one URL; a site no connector has, or no site, none — never the
+// built-in one; a connector's site its URL without its trailing slashes, none without one.
+
 const sites = new TrackerSitesUtils(new SiteUrlUtils());
 
 const connector = (key: string, url: string | null, builtIn = false): ConnectorForUse => ({

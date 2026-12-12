@@ -19,6 +19,8 @@ import { CONTROL_ROUTES, OUTSIDE_ANSWERS } from './support/inventory.constants';
 // handler is a row of ANSWERS, a route listed by hand outside it, or the fake's control — none more;
 // and every route of the API's prefix is under its tenant or one of the person's, as the API mounts
 // them (D174).
+//
+// No handler is declared twice.
 let fake: FakeControlPlane;
 let doors: Set<string>;
 

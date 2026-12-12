@@ -16,6 +16,10 @@ import type {
 } from '@tillerly/contracts/settings/settings.types';
 import { http, searchParams } from '@/lib/http/client';
 
+// One function per endpoint of the Projects page, typed by the API's contract: the member's
+// workspace settings, their projects, the listing of their folder by their Runner, the import from
+// a code host, where their projects come from, a project's branches on its code host and its
+// change.
 export const getSettings = () => http.get<WorkspaceSettings>('/workspace');
 
 export const updateSettings = (body: UpdateWorkspaceBody) =>

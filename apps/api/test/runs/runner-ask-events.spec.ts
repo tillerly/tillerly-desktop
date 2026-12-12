@@ -2,6 +2,10 @@ import { describe, expect, test } from 'vitest';
 import type { RunnerAsk } from '../../src/runners/runners.interface';
 import { RunnerAskEventsUtils } from '../../src/runs/remote-runner/utils/runner-ask-events.utils';
 
+// RunnerAskEventsUtils: what a page's ask of a person's Runner (check, usage, scan, worktrees)
+// writes on its stream — the API's time of the ask and the tenant that asked —, a deletion naming
+// its worktree too.
+
 const events = new RunnerAskEventsUtils();
 const ASKED_AT = new Date('2026-12-01T10:00:00.000Z');
 

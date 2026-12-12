@@ -8,6 +8,10 @@ import { RUNNER_UPDATE } from '@tillerly/runner/protocol/runners/runners.constan
 import { RunnerProtocolUtils } from '../../src/runners/utils/runner-protocol.utils';
 import type { RunnerRecord } from '../../src/runners/runners.interface';
 
+// RunnerProtocolUtils (D117, D137): the oldest wire accepted is the version before the current one
+// and never older than 2; the current, the oldest and a later version accepted, version 1 and 0
+// refused naming the update command; a Runner outdated only after a refused hello.
+
 const protocol = new RunnerProtocolUtils();
 
 // A paired Runner whose last hello spoke this version of the channel; null before its first hello.

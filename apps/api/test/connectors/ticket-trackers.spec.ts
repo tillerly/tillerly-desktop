@@ -15,6 +15,11 @@ import { TicketTrackersService } from '../../src/connectors/trackers/ticket-trac
 import { TrackerSitesUtils } from '../../src/connectors/trackers/utils/tracker-sites.utils';
 import { SiteUrlUtils } from '../../src/common/utils/site-url.utils';
 
+// The ticket trackers (TicketTrackersService): the page of a ticket, the adapter's own; the adapter
+// and the site of a project's Tickets connector; NO_TICKET_TRACKER and TICKET_SITE_NOT_SET refused;
+// and the project a project's tickets are read in, a Jira key refused as GitHub's Issues
+// repository.
+
 // The page of a ticket is the adapter's own: Jira's, as the API answers it.
 const jira = {
   kind: 'jira',

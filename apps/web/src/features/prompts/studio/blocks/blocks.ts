@@ -15,7 +15,7 @@ import type { StudioMode } from '../studio';
 // The Block Library, the Studio's side panel when Add blocks opened it (D170, 07-PROMPTS.md, The
 // Block Library): the blocks, searched and filtered, grouped by origin, and inserted into the draft
 // as plain Markdown — a copy, with no marker, which the draft's autosave then saves as any edit.
-
+//
 // Which blocks the panel shows: every one, the built-in ones, or the member's own.
 export const ORIGIN_FILTERS = ['all', 'builtin', 'custom'] as const;
 export type OriginFilter = (typeof ORIGIN_FILTERS)[number];

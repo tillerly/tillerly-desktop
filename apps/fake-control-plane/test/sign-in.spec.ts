@@ -14,6 +14,12 @@ import { ACME_TENANT, EXAMPLE_PERSON, PERSONAL_TENANT } from '../src/world/world
 
 // The sign-in (D172): by the browser's cookie, or by Tillerly Desktop's headers — its token
 // in a header of the answer, no cookie, a bearer after —; never both on one request; ended by DELETE.
+//
+// The cookie; the desktop's headers, its token and no cookie, the bearer after; a `Tillerly-Client`
+// of another shape or with no device refused; a cookie and a bearer refused; a wrong password; a
+// sign-in ended; a route of the work under a tenant of the person's, under another
+// (`TENANT_NOT_FOUND`), and outside a tenant (no route); `/api/runners/mine` answered, and not
+// under a tenant.
 let fake: FakeControlPlane;
 let base = '';
 const CREDENTIALS = JSON.stringify({

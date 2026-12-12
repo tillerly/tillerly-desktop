@@ -17,6 +17,10 @@ import type {
 import type { OrganizationCount } from '../organizations/organizations.interface';
 import type { InvitationOfferView, InvitationView } from './invitations.types';
 
+// The invitations (D41–D43, D114) between their rows and what the service answers: the selects of
+// a view, of a sealed token, of a record and of a link's offer; the dashboard's views, the platform's
+// counts by organization, the team an accepted invitation puts its member in, and when an invitation
+// is open or expired.
 export const invitationViewSelect = {
   id: true,
   email: true,

@@ -6,6 +6,15 @@ import { QuestionNotOpen } from '../../src/plans/plans.errors';
 import type { PlanQuestionInput } from '../../src/plans/plans.types';
 import { createProject, migratedDatabase, type TestDatabase, developer } from './database';
 
+// The planner's questions through Planning's Prisma repositories on a migrated PostgreSQL database:
+// read back in the order asked; a new ask withdrawing the open one; an answer writing its message
+// and answering its question; the open questions of several plans counted in one statement; an
+// answer to a withdrawn question, or a second answer at once, refused with no message written; the
+// CHECK refusing an answered question without its answer; the questions deleted with their plan,
+// its sessions kept with their cost (D151).
+//
+// Seen failing (two) with `status: 'open'` taken out of the answer's `where`.
+
 let db: TestDatabase;
 let plans: PrismaPlanRepository;
 let conversation: PrismaPlanConversationRepository;

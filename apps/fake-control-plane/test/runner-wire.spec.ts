@@ -36,6 +36,15 @@ import type { HeardEvent } from './support/support.interface';
 // The Runner's whole wire on the fake (D172): the pairing and its 409, the stream and its hello, a job
 // sent only when the dashboard starts a session or /_control/jobs asks — its tenant named —, the
 // run's reports shown on its page, the /mcp relay answered with examples.
+//
+// No job unasked; Run triage, Start Workflow and a plan's turn each send one, Acme's; a session
+// asked offline goes at the hello; the reports shown on the run's page, a late one refused; the 409
+// of another machine and `replace`, in the API's words; the machine's facts the person's across
+// their tenants and a scan recorded in the tenant that asked, and refused in another person's (each
+// watched failing with its rule inverted); what waits and a failed session each naming Acme on the
+// app's stream; the relay's tools and a wrong run token; a reported Permission request naming its
+// run's actor, slot and tickets; a harness's CLI saved asking the Runner a check and a usage read,
+// its default model nothing, no Runner connected no refusal.
 const HELLO = { harnesses: [], runs: [] };
 const WAIT_MS = 2_000;
 const QUIET_MS = 200;

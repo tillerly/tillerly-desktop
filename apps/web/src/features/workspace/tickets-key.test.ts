@@ -3,6 +3,9 @@ import { ROLE_CONNECTORS } from '@/mocks/fixtures/workspace';
 import { ticketsKeyHintOf, ticketsKeyLabelOf } from './tickets-key';
 import type { ConnectorView } from '@tillerly/contracts/connectors/connectors.types';
 
+// What the project's form calls the project a Tickets connector reads, and what an empty one reads:
+// as its plug-in names it (an Issues repository, an Issues project), else a project key — for a
+// connector a human added, a key the bundle lacks, or none chosen.
 const withTicketsKey = (ticketsKey: string | null): ConnectorView[] =>
   ROLE_CONNECTORS.map((connector) => ({
     id: connector.id,

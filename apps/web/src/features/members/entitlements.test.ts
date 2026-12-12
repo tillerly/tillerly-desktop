@@ -2,7 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { localMeView, meView } from '@/mocks/fixtures/members';
 import { ENTRY_NEEDS, heldBy, opensEntry, type EntitledEntry } from './entitlements';
 
-// What each entitlement opens of the dashboard (D185).
+// What each entitlement opens of the dashboard (D185): every entry of the phase 2 to a person
+// holding `online`, none to the person of this machine holding `local` alone, and none while who is
+// asking is not read.
 
 const ENTRIES = Object.keys(ENTRY_NEEDS) as EntitledEntry[];
 

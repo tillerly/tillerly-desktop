@@ -6,6 +6,14 @@ import type { PromptRevisionRecord } from '../../src/custom-prompts/custom-promp
 import { DefaultPromptsUtils } from '../../src/custom-prompts/utils/default-prompts.utils';
 import { EffectivePromptUtils } from '../../src/custom-prompts/utils/effective-prompt.utils';
 
+// The Effective prompt and the Default prompts' revisions: `compose` puts the core, `##
+// Instructions` and the instructions one blank line apart, the blank lines around the parts
+// dropped, empty instructions still under the heading; each actor's Default prompt is its
+// `core.md`, the heading once, then its `instructions.md`; `effectiveOf` answers the core and the
+// Default instructions with both revisions when no version is active, and the version after the
+// same core when one is; `revisionOf` is the sha256 of a text, and `revisions()` lists eight, each
+// actor's core then instructions.
+
 const effective = new EffectivePromptUtils();
 const defaults = new DefaultPromptsUtils(loadApiPaths(), effective);
 

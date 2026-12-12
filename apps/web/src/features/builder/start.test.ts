@@ -41,6 +41,10 @@ import type {
   ProjectTicketView,
 } from '@tillerly/contracts/builder/project-tickets/project-tickets.types';
 
+// Start Workflow's rules: the filters the URL holds and the sidebar offers, the list — what it
+// leaves out, its order, what each filter narrows, the ticket the URL chooses —, and what its
+// detail says of a ticket, the slots and what happens next.
+
 // The list's answer for the tickets given, the member's account on their site.
 const viewOf = (tickets: ProjectTicketView[]): ProjectTicketsView => ({
   queries: [],

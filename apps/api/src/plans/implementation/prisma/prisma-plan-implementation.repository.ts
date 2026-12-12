@@ -14,6 +14,11 @@ import { HeldPlanUtils } from '../../prisma/utils/held-plan.utils';
 import type { ImplementationRequest } from '../implementation.interface';
 import { PlanImplementationRepository } from '../plan-implementation.repository';
 
+// The Prisma implementation of `PlanImplementationRepository`: a plan's implementation requested
+// (held, with `ImplementationRequested` in the outbox's transaction), the organizations and plans
+// implementing, a planned ticket's implementation withdrawn and restored (held) and a withdraw
+// undone at its own instant, and the planned tickets the Builder reads, through
+// `PlanQueriesService`.
 @Injectable()
 export class PrismaPlanImplementationRepository extends PlanImplementationRepository {
   constructor(

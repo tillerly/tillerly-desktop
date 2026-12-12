@@ -1,8 +1,6 @@
 # Server state
 
-> **Owns** how the dashboard holds server data: the QueryClient and its policy (`app/query-client.ts`), the named polling cadences, the paged lists, the writes and what each refreshes (`lib/query/`), and the convention of a key object and a queries module per feature.
-> **Depends on** [api-boundary](api-boundary.md), [http-edge](http-edge.md), [teams](teams.md).
-> **Depended on by** [overview](overview.md), [actors](actors.md), [runs](runs.md), [harness](harness.md), [connectors](connectors.md), [workspace](workspace.md), [delivery](delivery.md), [plans](plans.md), [app-shell](app-shell.md), [testing](testing.md), [builder](builder.md), [triage](triage.md), [teams](teams.md), [reassign](reassign.md).
+> What it owns, what it depends on and what depends on it, where it lives and its tests are generated from graph.json and the code: [generated/server-state.md](generated/server-state.md) (D190).
 
 The dashboard is a live view of agents working: the Builder's Steps, the plans, the sessions and their logs, the to-do list of the member. Everything it shows comes from the API and lives in the TanStack Query cache (v5); there is no other store, and no response is copied into `useState`. This node is the mechanism: how fresh each kind of data is, how long lists load, and what a write refreshes. What each page reads and writes is in its feature node; this node gives the whole picture.
 
@@ -110,19 +108,6 @@ No write puts its answer into the cache (`setQueryData` is not used) or updates 
 
 **Where a write's error goes.** One `ErrorNotice` per mutation, beside the control that wrote; in a list, each row's control calls its own hook (`TicketMenu`, `HumanActionRow`, the `StartWorkflow` of a row of the tickets of the projects), so a failure, and a spinner, belong to one row.
 
-## Where it lives
-
-| File | Role |
-| --- | --- |
-| [`apps/web/src/app/query-client.ts`](../apps/web/src/app/query-client.ts) | `createQueryClient()`: retry, focus, `staleTime`, the re-read of who is asking on a `NOT_SIGNED_IN` refusal |
-| [`apps/web/src/lib/query/cadences.ts`](../apps/web/src/lib/query/cadences.ts) | `WATCHED_MS`, `FAST_MS`, `LIVE_MS`, `SLOW_MS`, `REMOTE_MS`; `READ_ON_OPEN` |
-| [`apps/web/src/lib/query/use-paged-query.ts`](../apps/web/src/lib/query/use-paged-query.ts) | the paged lists |
-| [`apps/web/src/lib/query/use-write.ts`](../apps/web/src/lib/query/use-write.ts) | a write: the prefixes it invalidates, the reads it ends, the reads its refusal makes stale (`NO_READS` by default) |
-| [`apps/web/src/lib/query/tenant-key.ts`](../apps/web/src/lib/query/tenant-key.ts) | `inTenant`: the root of every key of a read in a tenant, its test |
-| `apps/web/src/features/*/keys.ts`, `apps/web/src/features/*/queries.ts` | each feature's keys, reads and writes, e.g. [`features/runs/keys.ts`](../apps/web/src/features/runs/keys.ts), [`features/runs/queries.ts`](../apps/web/src/features/runs/queries.ts) |
-| [`packages/ui/src/organisms/Async.tsx`](../packages/ui/src/organisms/Async.tsx), [`LoadMore.tsx`](../packages/ui/src/organisms/LoadMore.tsx) | how a query and a paged list are rendered ([design-system](design-system.md)) |
-| [`apps/api/src/common/utils/pagination.utils.ts`](../apps/api/src/common/utils/pagination.utils.ts) | the cursor the paged lists follow ([http-edge](http-edge.md)) |
-
 ## Gotchas
 
 - **A write is pending until what it invalidates has refetched.** On the Builder a Start invalidates `builderKeys.all`, the tickets of the projects included (each carries its Builder ticket), so its spinner waits for the tracker's read of up to 1,000 tickets per site, and so does every write that invalidates `builderKeys.projectTicketViews` or `builderKeys.all` (a connector, the projects, a plan's title, tickets or session, a ticket of Work, a cancelled session, a Reassign) while the Builder is on screen.
@@ -149,3 +134,5 @@ No write puts its answer into the cache (`setQueryData` is not used) or updates 
 - [`run-log.test.ts`](../apps/web/src/features/runs/run-log.test.ts): the log is read after the last line held, page after page, until a short page.
 - Every page test renders through `renderPage` with the app's `createQueryClient()` (one default changed: retries off). The tests of Work, Plans, a plan, a session, Projects, Connectors and Harness (the plan usage) have a case where a refresh fails while data is on screen, asserting the data stays with the stale line ([testing](testing.md)); those of the Builder, the Runner, Teams and Triage have none.
 - The API's cursor itself (`PaginationUtils`) is tested in [`pagination.spec.ts`](../apps/api/test/common/pagination.spec.ts).
+
+Every spec, what it proves and its describes: [generated/server-state.md](generated/server-state.md#tests).

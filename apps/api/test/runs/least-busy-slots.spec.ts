@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { LeastBusySlotsUtils } from '../../src/runs/queue/utils/least-busy-slots.utils';
 
+// `LeastBusySlotsUtils`: each piece of work goes to the least busy resolver at its turn, the work
+// given before counted, resolver 1 first on a tie.
 const leastBusy = new LeastBusySlotsUtils();
 
 describe('LeastBusySlotsUtils', () => {

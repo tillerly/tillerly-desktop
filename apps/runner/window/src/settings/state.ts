@@ -1,6 +1,9 @@
 import type { OfferedAction, TrayIcon } from '@runner/runner-app/runner-app.types';
 import type { ButtonProps } from './settings.types';
 
+// The state bar of Settings of this machine: its dot by the tray's mark, and the look of each of
+// its buttons, the Runner's actions and Tillerly Desktop's update.
+//
 // The state bar's dot, by the tray's mark: green online, hollow while it connects, grey once
 // stopped, red for a problem.
 export const DOT: Readonly<Record<TrayIcon, string>> = {

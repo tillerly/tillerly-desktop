@@ -3,6 +3,9 @@ import type { AgentRow } from '@/features/delivery';
 import { sessionView } from '@/mocks/fixtures/runs';
 import { slotCountsOf } from './slots';
 
+// The figures beside the Runner's name: the resolvers busy out of all of them — running, waiting
+// for the member or with a session queued — and the member's sessions queued.
+
 // A slot as Work lists it: free, unless the test says what it does.
 const slot = (
   actorType: AgentRow['actorType'],

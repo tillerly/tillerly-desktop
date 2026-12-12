@@ -27,6 +27,10 @@ import { OptionalUtils } from '../../common/utils/optional.utils';
 import type { OwnedRow, OwnerRef, TenantRef } from '../../tenancy/tenancy.interface';
 import type { TicketView } from '../work.types';
 
+// The tickets' selects and what their rows become: a `TicketRecord`, a `TicketListing` (the branch
+// read through `storedBranchSchema`), the sessions of a ticket, a followed ticket, the `TicketView`
+// with its derived fields, a new ticket's row and the events `TicketStatusChanged` and
+// `HeadCommitChanged`.
 export const ticketSelect = {
   id: true,
   tenantId: true,

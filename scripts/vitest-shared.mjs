@@ -6,6 +6,9 @@
  */
 import { availableParallelism } from 'node:os';
 
+// What every package's Vitest configuration shares: half the machine's cores as workers, and how
+// long a test rendered in jsdom may take, as the gate runs beside the person's other work.
+//
 // Half the machine's cores, one at least: on 8 cores the suites took as long with 4 workers as with
 // Vitest's default of 7 (the API 187 s against 210, the dashboard 64 against 60), and loaded it half
 // as much.

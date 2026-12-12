@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import { BitbucketCursorUtils } from '../../src/providers/atlassian/code-host/utils/bitbucket-cursor.utils';
 
+// BitbucketCursorUtils: a comment's cursor is its time and its id; a cursor, a bare id and one with
+// no time read as their id, none, empty, junk, a negative or a fractional id as none; the newest is
+// the highest id whatever its time; a page cursor is its page, else the first; the next cursor is
+// the next page, none on the last.
+
 const cursors = new BitbucketCursorUtils();
 
 describe('BitbucketCursorUtils, the cursors of a comment', () => {

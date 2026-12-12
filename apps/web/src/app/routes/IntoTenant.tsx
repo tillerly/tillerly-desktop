@@ -27,6 +27,8 @@ const ToDefaultTenant = ({ known }: { known: KnownAccess }) => {
   return <Navigate to={{ pathname: tenantPathOf(tenant.id, pathname), search, hash }} replace />;
 };
 
+// A page asked with no tenant, opened in the person's default tenant once who is asking is known
+// (D174).
 export const IntoTenant = () => (
   <WhoIsAsking>{(known) => <ToDefaultTenant known={known} />}</WhoIsAsking>
 );

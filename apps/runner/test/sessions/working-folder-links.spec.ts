@@ -17,6 +17,14 @@ import { BoundedWalkUtils } from '../../src/sessions/utils/bounded-walk.utils';
 import { CaselessGlobUtils } from '../../src/sessions/utils/caseless-glob.utils';
 import { WorkingFolderLinksUtils } from '../../src/sessions/utils/working-folder-links.utils';
 
+// `WorkingFolderLinksUtils` (D176), on real folders: a link of a session's working folders to a
+// `.env`, a variant or a folder no session reads refused naming the link, wherever it lands; a link
+// to a readable file passing; a folder it cannot list refused naming it; a link to a folder outside
+// the working folders refused, a harmless file outside or a worktree's link into its clone passing;
+// Bazel's links into its output user root and a folder the machine allows passing, unless a cache
+// the sessions write holds them; `node_modules` and what is deeper than eight folders out of scope
+// by design; a dangling link and a loop failing nothing.
+
 const links = new WorkingFolderLinksUtils(
   new BoundedWalkUtils(new OptionalUtils()),
   new PathContainmentUtils(),

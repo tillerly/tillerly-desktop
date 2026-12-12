@@ -11,6 +11,9 @@ const IS_PLANNER_TURN: Record<ActorType, boolean> = {
   resolver: false,
 };
 
+// Where a plan's session stands: its planner turn, queued or running, and whether the publisher is
+// publishing it.
+//
 // The planner turn of a plan, queued or running.
 export const plannerRunOf = ({
   activeRun,

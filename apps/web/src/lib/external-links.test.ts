@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import { ticketUrl } from './external-links';
 
+// `ticketUrl`, a ticket's key in its tracker's page: whole in a single slot (Jira's), URL-encoded;
+// each part a key pattern captures in its own slot (GitHub's), a key it does not match unlinked; a
+// part that is a project's path of groups kept a path, each segment encoded (GitLab's); no page or
+// no key, no link.
+
 const JIRA_PAGE = { template: 'https://acme.atlassian.net/browse/{key}', keyPattern: null };
 // A key of several parts, each in its own slot: an issue of GitHub's.
 const ISSUE_PAGE = {

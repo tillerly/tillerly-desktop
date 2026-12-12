@@ -1,6 +1,9 @@
 import { AlertDialog } from '@tillerly/ui/atoms/alert-dialog';
 import { ConfirmContent } from './ConfirmDialog';
 
+// The confirmation of a choice made in a field that costs something: open while the choice waits
+// for a yes, closed by either answer.
+//
 // The words of a confirmation: what is asked, what is lost, and the answer that goes ahead.
 export interface ConfirmWords {
   title: string;

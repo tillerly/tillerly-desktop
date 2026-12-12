@@ -10,6 +10,9 @@ import type { GlyphState } from '@tillerly/ui/molecules/StatusGlyph';
 import type { ToneLabel } from '@tillerly/ui/molecules/status-tones';
 import type { TicketGroup } from './ticket-groups';
 
+// The Builder's label tables, keys of its bundle: what Cancel says and what Reassign moves by
+// origin, the Steps, a Step's state and a ticket's status as tones, the timeline's events, the
+// groups' headings, a state's glyph and its segment on the rail.
 export type BuilderKey = ParseKeys<'builder'>;
 
 export interface BuilderStateLabel extends ToneLabel<'builder'> {

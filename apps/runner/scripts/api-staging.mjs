@@ -30,6 +30,11 @@ import {
 import { createRequire } from 'node:module';
 import { basename, dirname, join, relative } from 'node:path';
 
+// How the installer's copy of the local edition's API is staged (D184): its bundle, prompts,
+// schema and migrations, its dependencies and the Prisma CLI pruned to what migrate deploy runs,
+// then by architecture PostgreSQL's binaries and Prisma's schema engine — each rule named, each
+// step a function.
+//
 // The packages of the API's dependencies that are not staged: the Runner's protocol, which esbuild
 // bundles into dist/app/main.js (bundle:api's --alias: the application's own package is
 // @tillerly/runner, whose exports would name a dist/ the archive does not hold).

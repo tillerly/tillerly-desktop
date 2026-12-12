@@ -142,7 +142,7 @@ for a lifecycle; two when one does not show both. A grilling that decided no flo
 | a term | `CONTEXT.md`'s glossary, in its context's table | |
 | work left | the task list kept with the plans in `documents/plans/`: items added in order or ticked, the step's line updated, "Last updated on `<date>`, after …" put first | |
 | what stays open | the plan's **Open questions** (`O`-numbers) | |
-| what the code does today, found wrong during the inventory | the owning node: its prose, **Where it lives**, **Gotchas** — after reading the code again | |
+| what the code does today, found wrong during the inventory | the owning node: its prose, **Gotchas** — after reading the code again; a file's row is the comment above its first export (D190) | |
 | a gap of the standards the grilling found, or planned to close | the owning node's **Against the standards**, in the present: the gap, and the D-number that closes it if one does | |
 
 **A node describes what is built.** A decision not built yet never enters a
@@ -185,11 +185,11 @@ stays in the plan.
    anchor points at a heading that exists (GitHub's slug: lowercase, punctuation
    dropped, spaces to `-`); every date of the plan is absolute.
 3. **The graph agrees with itself and with the tree**:
-   - each node's `code` paths in `graph.json` exist, and each file it names in
-     **Where it lives** is among them or another node's;
-   - its `owns` says what the node's opening blockquote says;
-   - its edges are its **Depends on** line, each with its `why`;
-   - `GRAPH.md`'s tables, diagram, entry points and node count say the same;
+   - each node's `code` paths in `graph.json` exist, and its `owns` and its edges,
+     each with its `why`, say what the node's prose says — its header, its files
+     and the graph's table and diagram are generated from them (D190): run
+     `npm run docs:write`, never edit `documents/generated/` by hand;
+   - `GRAPH.md`'s entry points say the same;
    - `verifiedAgainstWorkingTree` moves to today only if you verified the whole
      graph against the working tree, not because you touched it.
 4. **A flow the decisions changed keeps its Mermaid diagram right**: the

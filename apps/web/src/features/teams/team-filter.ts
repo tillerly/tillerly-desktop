@@ -4,6 +4,9 @@ import type { SegmentedOption } from '@tillerly/ui/molecules/Segmented';
 import { i18n } from '@/lib/i18n/i18n';
 import { TEAM_PARAM } from './paths';
 
+// The filter by team of Settings › Teams: every member or one team's, the team the URL names, the
+// members it shows, its options, and the URL's parameters when it changes.
+//
 // Every member, among the filter's options: no team's id is it.
 export const ALL_MEMBERS = 'all';
 

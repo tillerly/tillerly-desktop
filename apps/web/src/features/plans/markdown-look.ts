@@ -1,8 +1,8 @@
 import type { HeadingLevel } from './markdown';
 
-// How each block of the planner's Markdown looks (the Markdown component renders markdown.ts's tree with it): the tags and the classes of
-// the Typography page of shadcn/ui, in the theme's tokens.
-
+// How each block of the planner's Markdown looks (the Markdown component renders markdown.ts's
+// tree with it): the tags and the classes of the Typography page of shadcn/ui, in the theme's
+// tokens.
 export const HEADING_TAG: Record<HeadingLevel, 'h3' | 'h4' | 'h5' | 'h6'> = {
   3: 'h3',
   4: 'h4',

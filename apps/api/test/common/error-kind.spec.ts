@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { ErrorUtils } from '../../src/common/utils/error.utils';
 
+// `ErrorUtils.kindOf`, what a log says of an error: its class and its code, never its message — an
+// SMTP refusal naming the address, an error with no code, a numeric code, a string thrown, nothing.
 const errors = new ErrorUtils();
 
 class SmtpRefusal extends Error {

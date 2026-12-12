@@ -7,6 +7,8 @@ import { SettingsController } from './settings.controller';
 import { SettingsService } from './settings.service';
 import { WorkspaceRulesUtils } from './utils/workspace-rules.utils';
 
+// Each member's settings and their person's (D45, D179), global: Workspace, Actors and the Runner
+// app's notifications each read and write what is theirs through `SettingsService`.
 @Global()
 @Module({
   // MembersModule: whose person a member is, whose settings of the machine a write is (D179).

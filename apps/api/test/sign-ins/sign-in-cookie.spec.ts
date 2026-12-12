@@ -4,6 +4,9 @@ import { DAY_MS } from '../../src/common/common.constants';
 import { BROWSER_SIGN_IN } from '../../src/sign-ins/sign-ins.constants';
 import { SignInCookieUtils } from '../../src/sign-ins/utils/sign-in-cookie.utils';
 
+// The cookie of a sign-in (D115): the token of its name in a Cookie header, none when it is missing
+// or empty; in development HttpOnly, SameSite=Strict, Path=/, 30 days, not Secure; online with the
+// __Host- prefix and Secure; cleared, emptied with Max-Age=0.
 const cookies = new SignInCookieUtils(new OptionalUtils());
 const PLAIN = { name: 'tillerly_sign_in', secure: false };
 const SECURE = { name: '__Host-tillerly_sign_in', secure: true };

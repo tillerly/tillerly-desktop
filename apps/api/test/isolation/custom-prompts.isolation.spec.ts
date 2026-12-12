@@ -16,6 +16,12 @@ import {
 // the routes naming an actor change the caller's own only. The Default prompts' revisions name nobody.
 // A member's custom blocks are theirs alone as their prompts are; the built-in ones every
 // member reads.
+//
+// The library and the new prompt answer only the caller's; every door taking a prompt's or a
+// version's id (a prompt from a version, an activation, a read, a rename, an archive, a draft, a
+// version, a version read, a restore) answers a teammate's and another organization's as a missing
+// id and changes nothing; back to the default leaves the others' active rows; a revision names
+// nobody.
 
 const unique = (): string => randomUUID().slice(0, 8);
 

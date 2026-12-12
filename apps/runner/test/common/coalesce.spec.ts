@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { CoalesceUtils } from '../../src/common/utils/coalesce.utils';
 
+// CoalesceUtils.coalesced: one run of a task at a time, and one more after it for whatever was
+// asked meanwhile — every caller gets a run that started after it asked, even when the run before
+// failed.
+
 // A task whose runs end when the test says, each answering what it read when it started.
 const taskOf = () => {
   let state = 'a';

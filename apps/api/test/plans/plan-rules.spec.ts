@@ -5,6 +5,14 @@ import { createPlanBodySchema, updatePlanBodySchema } from '../../src/plans/plan
 import { projectRecord } from '../projects/project-fixtures';
 import { planOf, planTicket } from './plan-fixtures';
 
+// The rules of a plan's body and change (PlanRulesUtils): the repository it publishes on one of its
+// own; the repositories a change adds enabled, never none left, the names the planner gives each
+// naming one project; a ticket in a repository taken out and an epic changed under a published
+// ticket refused first, in that order; the plan of a Builder ticket not deleted; why a held write
+// matched nothing — gone, another member's, being published, else changed meanwhile.
+//
+// Seen failing with the documentation row made to hold.
+
 const rules = new PlanRulesUtils();
 
 const CHECKOUT = projectRecord('checkout');

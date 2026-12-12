@@ -1,5 +1,7 @@
 import { inTenant } from '@/lib/query/tenant-key';
 
+// The query keys of Planning: the plans, their list, a plan, who can take it, and the open epics.
+//
 // In the tenant shown.
 export const planKeys = {
   get all() {

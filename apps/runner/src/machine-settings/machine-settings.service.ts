@@ -9,10 +9,11 @@ import type { MachineSettings } from './machine-settings.types';
 import { machineSettingsSchema } from './machine-settings.validators';
 
 // The machine's settings (D176): <dataDir>/runner/settings.json, `0600` in a `0700` folder,
-// written by the Runner only — `tillerly-runner config` until the Harness page writes it through the
-// control socket (F) —, read at each job and each check, so that a change applies to the next. What a
-// person's machine says of itself, which no job and no answer of the control plane changes: the
-// harness's path, the caches a session writes, the folders it never reads, the variables it is given.
+// written by the Runner only — `tillerly-runner config`; the Harness page writing it through the
+// control socket is not built yet —, read at each job and each check, so that a change applies to
+// the next. What a person's machine says of itself, which no job and no answer of the control plane
+// changes: the harness's path, the caches a session writes, the folders it never reads, the
+// variables it is given.
 @Injectable()
 export class MachineSettingsService {
   constructor(

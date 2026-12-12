@@ -5,6 +5,11 @@ import type { VendorFailures } from '../../src/connectors/vendors/vendors.interf
 import { VendorHttpUtils } from '../../src/connectors/vendors/vendor-http.utils';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 
+// VendorHttpUtils: one JSON request — the body sent as JSON, the answer parsed by the schema, a
+// refusal or an unreachable vendor said by the client's failures —, and `text`, a text body's tail
+// by a suffix Range (D163): its whole size, a Range honoured or ignored, beginning on a character,
+// three bytes dropped at most, a status the caller names as an empty body.
+
 const http = new VendorHttpUtils(new ErrorUtils(), new OptionalUtils());
 const failures: VendorFailures = {
   unreachable: (cause) => new Error(`unreachable: ${cause}`),

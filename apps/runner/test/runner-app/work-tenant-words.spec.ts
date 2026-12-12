@@ -2,6 +2,10 @@ import { describe, expect, test } from 'vitest';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { JobTenantUtils } from '../../src/connection/utils/job-tenant.utils';
 import { AppWordsUtils } from '../../src/runner-app/utils/app-words.utils';
+// Whose work a session and a notification are, as the Runner says it (D175): the tenants of the
+// sessions after their tickets, each once, in the app's words; a notification's title naming its
+// tenant; a job's tenant after its run in the Runner's log; and none said by an API that names no
+// tenant.
 
 const words = new AppWordsUtils(new OptionalUtils());
 const ACME = { id: 'tenant-acme', name: 'Acme' };

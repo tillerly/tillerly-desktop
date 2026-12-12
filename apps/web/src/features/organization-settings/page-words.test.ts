@@ -2,6 +2,8 @@ import { describe, expect, test } from 'vitest';
 import { meView } from '@/mocks/fixtures/members';
 import { pageWordsOf } from './page-words';
 
+// Settings › Organization's words by the tenant shown: Personal settings in the person's own
+// tenant, the organization's words in an organization's, or with no tenant or one not theirs.
 describe("Settings › Organization's words, by the tenant shown", () => {
   test("Given a person's own tenant, then the page reads Personal settings", () => {
     expect(pageWordsOf(meView(), 'tenant-ada')).toEqual({

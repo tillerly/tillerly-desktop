@@ -159,6 +159,11 @@ import { BoundedWalkUtils } from '@runner/src/sessions/utils/bounded-walk.utils'
 import { WorkingFolderLinksUtils } from '@runner/src/sessions/utils/working-folder-links.utils';
 import { SessionBusUtils } from '@runner/src/sessions/utils/session-bus.utils';
 
+// The real Runner process and the API over a real HTTP port and a migrated PostgreSQL database: a
+// job handed over and its lines and result back, a cancel, a stream that drops, an API or a Runner
+// that restarts, the asks of a page; pairing, revocation, a Runner too old, a second machine
+// paired; two members' Runners on one machine, each running its owner's jobs.
+
 // Vitest compiles without decorator metadata: the constructors Nest builds here are told their tokens.
 Reflect.defineMetadata(
   'design:paramtypes',
@@ -475,7 +480,7 @@ const freePort = async (): Promise<number> => {
 
 // The Runner process, as RunnerModule builds it, over a harness that is a Node script, started with
 // the API's URL and its machine's name; it asks to be paired every 50 ms rather than every 3 s. Given
-// the end of its process to ask, it is started as its service starts it (--service, 8e).
+// the end of its process to ask, it is started as its service starts it (--service, D78).
 const startRunner = (
   script: string,
   runnerConfig: RunnerConfig = config,
@@ -1190,7 +1195,7 @@ describe('Pairing a Runner, and revoking it (D54, D75)', () => {
     });
   }, 20_000);
 
-  test('Given a Runner started by its service (8e), when its member revokes it, then it forgets its credentials and ends, asking for no new pairing nobody could approve', async () => {
+  test('Given a Runner started by its service (D78), when its member revokes it, then it forgets its credentials and ends, asking for no new pairing nobody could approve', async () => {
     // given: paired in a terminal, then started by its service
     api = await startApi();
     runner = startRunner("console.log('result')");

@@ -47,6 +47,13 @@ import type {
 import { DocumentationUtils } from './publishing/utils/documentation.utils';
 import type { OwnedRow, OwnerRef, TenantRef } from '../tenancy/tenancy.interface';
 
+// Planning's selects and PlanMapper: rows to records (`PlanRecord`, `PlanSummaryRecord`) and to the
+// views the dashboard imports — summary, detail, ticket, ADR, term, message and question.
+//
+// The summary (`toSummary`) is of a `PlanSummaryRecord`, which a `PlanRecord` is too: the list,
+// read by `planSummarySelect` with no draft's text, and a plan's page count its drafts by one rule.
+// The ADR tags and the question options are read in their order here (`planAdrSelect`,
+// `planQuestionSelect`), and the questions' rows written with their options (`toQuestionRows`).
 export const planTicketSelect = {
   id: true,
   projectId: true,

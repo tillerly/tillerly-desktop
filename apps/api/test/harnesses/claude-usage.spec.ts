@@ -5,6 +5,11 @@ import { UsageAlertsUtils } from '../../src/overview/utils/usage-alerts.utils';
 import { TextUtils } from '@runner/src/common/utils/text.utils';
 import { JsonUtils } from '@runner/src/common/utils/json.utils';
 
+// `ClaudeUsageUtils` of the Runner, through `@runner/*`: `/usage`'s text read as limits with their
+// share and their reset; the JSON of print mode read, failing when `/usage` was sent to the model,
+// when no limit is in the answer (with what Claude Code said) and when it is not JSON (asking for a
+// newer Claude Code). And the alerts of a usage near and at its limits
+// (`UsageAlertsUtils.alertsOf`).
 const usage = new ClaudeUsageUtils(new TextUtils(), new JsonUtils());
 const usageAlerts = new UsageAlertsUtils();
 

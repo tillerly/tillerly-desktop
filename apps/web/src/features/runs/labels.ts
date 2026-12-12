@@ -5,6 +5,9 @@ import type { RunPromptKind } from '@tillerly/contracts/runs/views/views.types';
 import type { ParseKeys } from 'i18next';
 import type { ToneLabel } from '@tillerly/ui/molecules/status-tones';
 
+// The tones and the keys of the `runs` bundle a session's page and its badges read: its status
+// (`RUN_STATUS`, `RUN_WAITING`), its trigger, its prompt, what Stop and Cancel say and ask first
+// (`RUN_STOP`, `RUN_STOP_CONFIRM`), how it ended (`RUN_ENDED`), and the agents of the cost bars.
 export type RunsKey = ParseKeys<'runs'>;
 
 export type RunStatusLabel = ToneLabel<'runs'>;

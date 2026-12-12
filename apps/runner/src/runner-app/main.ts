@@ -1,3 +1,8 @@
+// Tillerly Desktop's main process, Electron's entry (D157, D180).
+//
+// The scheme registered, the app's name, one instance per data folder, the links before it is
+// ready, the Nest context and its close on quit; on Linux, given `--runner-service` or
+// `--api-service`, only the parent of a service.
 import 'reflect-metadata';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';

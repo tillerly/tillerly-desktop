@@ -34,6 +34,21 @@ import { gitUtils, processUtils } from '../common/runner-utils';
 import { FileFailureUtils } from '../../src/common/utils/file-failure.utils';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 
+// WorktreeListingService with its two strategies over a real code host on disk, the member's clone
+// and a ticket's repository of each layout (D84): what is listed, what a session put there never
+// run nor followed, and a deletion by id.
+//
+// Each worktree listed with its git state, a worktree the member made not; a clone nested in groups
+// under the clones' folder; a slot a session runs in not read, its path spelled through a link; a
+// configuration a session wrote rewritten and its hooks emptied before git reads it; a submodule's
+// filter and the filter of git data a session pointed a `.git` at never run; links a session put as
+// `.git-data` and in a git data's place neither listed nor followed, nothing out of the folder
+// written or deleted; a repository git cannot read said, the others listed; a folder it may not
+// list passed over; a stopped listing stops; a deletion by id removes a repository whole and a git
+// worktree, locked or not, with its local branch — not the base branch —, the others left; refused
+// when a session starts in the slot after the listing, or for an id not listed; `sendable` leaves
+// out a row the API refuses and cuts to a body it takes.
+
 let base: string;
 let host: CodeHostOnDisk;
 let repos: string;

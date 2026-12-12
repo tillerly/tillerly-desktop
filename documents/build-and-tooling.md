@@ -1,8 +1,6 @@
 # Build and tooling
 
-> **Owns** the npm workspaces and their scripts, the Node version, the TypeScript, Nest CLI and Vite configuration of the apps, the Runner's protocol export, the releases by tag (D126), the formatting configuration, the package boundaries check, the documents check and the public text's check, the community's files (the licence, the notice, how to contribute and report) and the checks of a pull request (the gate, the end-to-end tests, the sign-offs).
-> **Depends on** [configuration-and-bootstrap](configuration-and-bootstrap.md), [persistence](persistence.md), [api-architecture](api-architecture.md), [testing](testing.md), [runner](runner.md).
-> **Depended on by** [web-architecture](web-architecture.md), [testing](testing.md), [runner-app](runner-app.md).
+> What it owns, what it depends on and what depends on it, where it lives and its tests are generated from graph.json and the code: [generated/build-and-tooling.md](generated/build-and-tooling.md) (D190).
 
 The repository is one npm-workspaces monorepo. Its packages of the product are `apps/api`, the
 NestJS service; `apps/runner`, the Runner, the process on a member's machine (D96); `apps/web`, the
@@ -95,6 +93,16 @@ Every version in the five `package.json` files is exact (no `^` or `~`). One `pa
 `@tillerly/runner` is a link to `apps/runner`, the API's and the web's to theirs
 (`apps/api/node_modules/` holds only caches — `.vite`, `.vite-temp` and `.cache/jiti` — and `apps/web/node_modules/` a few packages npm could not hoist).
 
+[`.gitignore`](../.gitignore) keeps out `**/node_modules/**`, `dist/`, `*.tsbuildinfo`,
+`apps/api/src/generated/`, `.env`, `.DS_Store`, `coverage/`, `apps/runner/bundle/`,
+`apps/runner/release/`, `apps/runner/e2e/.results/` (the desktop's specs' results), `*.local.md` (a
+contributor's own notes, which the repository never names), `apps/api/.published-runners/` and
+`apps/api/.published-desktops/` (the published versions' protocols and contracts out of their tags,
+D137, D177) and `/dashboard-leads/` (a contributor's own tool kept beside the repository: no
+workspace, no gate, never committed). The release's pipelines, `.gitlab-ci.yml`, and
+`scripts/missing-migrations.mjs`, `deploy-server`'s check, never go public (D187): they are named here
+as text, and no generated file lists them ([the releases](#the-releases-d126)).
+
 ## Node version
 
 - [`.nvmrc`](../.nvmrc) pins `24`. The root `engines.node` is `>=22`; neither app declares `engines`.
@@ -107,30 +115,25 @@ Every version in the five `package.json` files is exact (no `^` or `~`). One `pa
 
 ## Scripts
 
-Root ([`package.json`](../package.json)):
+Root ([`package.json`](../package.json)): what each script does is
+[generated/commands.md](generated/commands.md) (D190), one sentence a script from
+[`scripts/commands.json`](../scripts/commands.json) — `npm run docs` refuses a script with no
+sentence and a sentence with no script —; what each runs is `package.json` itself. Worth knowing
+beyond either:
 
-| Script | Runs |
-| --- | --- |
-| `npm run dev` | `db:up`, then the Runner's `build`, then `concurrently -n protocol,api,web,admin -c gray,blue,magenta,cyan` over the Runner's `watch` (named `protocol`: the API restarts on its output) and the `dev` of the API, of the web and of the control panel (Vite on 5174, `TILLERLY_ADMIN_PORT`, which the web's Vite forwards `/admin` to, [admin](admin.md#served-under-admin)). **No Runner**: a Runner on the contributor's machine is their service's (`tillerly-runner service`, the Runner app) or the repository's started by hand, the Runner's `dev` ([runner](runner.md)) — never both, they share `~/.tillerly` and the API takes one (`409 RUNNER_ALREADY_CONNECTED`) |
-| `npm run build` | the `build` of the Runner, the API (which ends with its output check, and reads the Runner's built protocol), then the web (sequential, `&&`) |
-| `npm start` | `concurrently -n api,runner -c blue,green` over the API's `start` and the Runner's |
-| `npm run runner:build` | `npm run bundle -w @tillerly/runner`: the Runner's bundle, `apps/runner/bundle/main.js`, which Tillerly Desktop carries ([below](#the-runners-package-d117)). It builds the Runner's `dist/` too, which `npm run dev`'s `protocol` watches: the API may restart once |
-| `npm run package` | `npm run package -w @tillerly/runner`: Tillerly Desktop's installer for this system and its architecture, in `apps/runner/release/` (D181) — a DMG on macOS, the AppImage on Linux —, signed only when `CSC_LINK` or `CSC_NAME` is set, notarized only when the App Store Connect key's three variables are set too, and said unsigned otherwise. Never published |
-| `npm run runner` | `npm run start -w @tillerly/runner --`: a Runner alone, `npm run runner -- --url <control plane> --name <machine> --no-browser` with another control plane (in `https`, but on `127.0.0.1` and `localhost`), another name, or no browser opened on its link; not paired, it prints the code and the link its member pairs it with ([runner](runner.md#pairing-d54-d75)) |
-| `npm test` | the tests of the API, the Runner, the interface's package, the web, then the control panel (sequential, `&&`: a failing suite skips the next) ([testing](testing.md)) |
-| `npm run typecheck` | the typecheck of the Runner, the API, the interface's package (alone, with its own words), the web, the control panel, then the end-to-end tests |
-| `npm run e2e` | `db:up`, then `playwright test` in `e2e/`: the API and the dashboard built into `e2e/.stack/` and started on their own database and ports (4191, 4192), the vendors faked (4193) — never `apps/*/dist`, 4100 or 5173, so it runs beside `npm run dev`. Not part of `verify` (D131); arguments after `--` go to Playwright (`npm run e2e -- tests/projects.spec.ts`). Chromium once: `npx -w @tillerly/e2e playwright install chromium` ([testing](testing.md#the-end-to-end-tests)) |
-| `npm run boundaries` | `node scripts/check-boundaries.mjs`: what each package may import of the others, and the contracts contracts only ([below](#the-package-boundaries-check)) |
-| `npm run contracts:export -- <folder>` | `node scripts/export-contracts.mjs`: writes the API's contracts as the package `@tillerly/contracts` into an empty folder ([below](#the-export)). Not part of `verify` |
-| `npm run e2e:desktop` | `npm run e2e -w @tillerly/runner`: Tillerly Desktop's own end-to-end specs, through Electron against the fake control plane — no API, no database, no stack ([runner-app](runner-app.md#tests)). Not part of `verify`, and needs no e2e lock: every port is its own |
-| `npm run docs` | `node scripts/check-documents.mjs`: the documents check, structure only |
-| `npm run docs:changed` | the same with `--changed`: structure and alignment with the working tree |
-| `npm run format` · `npm run format:check` | `prettier --write .` · `prettier --check .`, within `.prettierignore` |
-| `npm run lint` · `npm run lint:prune` | `eslint .` · `eslint . --prune-suppressions`, which drops from `eslint-suppressions.json` the suppressions whose violation is gone (D165) |
-| `npm run verify` | `db:up && format:check && lint && typecheck && boundaries && test && docs:changed && e2e:changed && public-text` |
-| `npm run public-text` | `node scripts/check-public-text.mjs`: what the public text may not say, refused ([below](#the-public-texts-check-d187)) |
-| `npm run e2e:changed` | `node scripts/check-e2e.mjs`: a change of the API, the dashboard, the control panel or the interface's package with no end-to-end spec changed is refused ([below](#the-end-to-end-check-d131)) |
-| `npm run db:up` · `npm run db:down` | `node scripts/database.mjs up`: refuses below 5 GB free on the repository's disk (`scripts/disk-space.mjs`; `TILLERLY_SKIP_DISK_CHECK=1` goes ahead), then stops at once, saying to open Docker, when `docker info` fails, else `docker compose up --detach --wait`, handed `TILLERLY_DATABASE_PASSWORD` alone from the shell or `apps/api/.env` · `database.mjs down`: `docker compose down`, the volume kept ([persistence](persistence.md)) |
+- `npm run dev` runs `concurrently -n protocol,api,web,admin` over the Runner's `watch` (named
+  `protocol`: the API restarts on its output) and the `dev` of the API, the web and the control panel
+  (Vite on 5174, `TILLERLY_ADMIN_PORT`, which the web's Vite forwards `/admin` to,
+  [admin](admin.md#served-under-admin)).
+- `npm run runner:build` builds the Runner's `dist/` too, which `npm run dev`'s `protocol` watches:
+  the API may restart once.
+- `npm test` and `npm run build` are sequential (`&&`): a failing suite, or a failing build, skips the
+  next.
+- `npm run e2e` builds into `e2e/.stack/` and starts on 4191, 4192 and 4194, the vendors faked on 4193 —
+  never `apps/*/dist`, 4100 or 5173 ([testing](testing.md#the-end-to-end-tests)); `npm run
+  e2e:desktop` needs no e2e lock: every port is its own ([runner-app](runner-app.md#tests)).
+- `npm run db:up` hands Docker Compose `TILLERLY_DATABASE_PASSWORD` alone, from the shell or
+  `apps/api/.env`; `db:down` is `docker compose down`, the volume kept ([persistence](persistence.md)).
 
 API ([`apps/api/package.json`](../apps/api/package.json)):
 
@@ -573,22 +576,52 @@ and `npm run e2e` runs them.
 
 [`scripts/check-documents.mjs`](../scripts/check-documents.mjs), run by `npm run docs`,
 `npm run docs:changed` and `npm run verify`. It resolves paths from the repository root and reads
-`documents/graph.json`, `documents/GRAPH.md` and the guides of `guides/`.
+`documents/graph.json`, `documents/GRAPH.md`, `documents/generated/` and the guides of `guides/`.
 
 | Check | What fails |
 | --- | --- |
-| Nodes | a node whose `path` is missing; a literal `code` entry that does not exist (globs are not checked), but one naming what never goes public (`NOT_PUBLIC` of `public-text.mjs`), which the public repository does not have; a `documents/*.md` other than `README.md` and `GRAPH.md` that is not a node |
+| Nodes | a node whose `path` is missing, or that never links its generated file (`generated/<id>.md`); a literal `code` entry that does not exist (globs are not checked), but one naming what never goes public (`NOT_PUBLIC` of `public-text.mjs`), which the public repository does not have; a `documents/*.md` other than `README.md` and `GRAPH.md` that is not a node |
 | Edges | an edge from or to an unknown node |
-| Diagram | an edge of `graph.json` missing from the Mermaid block of `GRAPH.md`, or drawn there without being declared (aliases come from `click <id> "<node>.md"` lines); a node never linked from `GRAPH.md` |
-| Links | in every `documents/*.md` and `guides/*.md`, a relative link pointing outside the repository, at what never goes public (named as text instead: the public repository does not have it), at a missing file, or at a heading of a `.md` file that does not exist — the first of these, in that order (`LINK_REFUSALS`). Fenced code blocks are skipped; links with a scheme or starting with `#` are not checked |
+| The graph | `GRAPH.md` not linking `generated/graph.md`, where the counts, the diagram and the table of the nodes are |
+| Links | in every `documents/*.md`, `documents/generated/*.md` and `guides/*.md`, a relative link pointing outside the repository, at what never goes public (named as text instead: the public repository does not have it), at a missing file, or at a heading of a `.md` file that does not exist — the first of these, in that order (`LINK_REFUSALS`). Fenced code blocks are skipped; links with a scheme or starting with `#` are not checked |
 | Guides | a `guides/*.md` that `guides/README.md` does not link, or no `guides/README.md` while `guides/` exists. What a guide says is not checked against the code: a change that alters a flow updates its guide (`CLAUDE.md`) |
-| Coverage | a file under `apps/api/src`, `apps/api/test`, `apps/api/prisma`, `apps/api/prompts`, `apps/runner/src`, `apps/runner/test`, `apps/web/src` or `e2e` that no node's `code` claims (except `apps/api/src/generated/`, `e2e/.stack/`, `e2e/node_modules/` and `.DS_Store`) |
-| Alignment (`--changed` only) | a changed file whose owning nodes all stayed unchanged. "Changed" is `git diff --name-only HEAD` plus the untracked files git does not ignore, and with `TILLERLY_CHANGES_BASE` the commits since that branch ([`changed-paths.mjs`](../scripts/changed-paths.mjs), as the end-to-end check reads them) |
+| Coverage | a file under `apps/api/src`, `apps/api/test`, `apps/api/prisma`, `apps/api/prompts`, `apps/runner/src`, `apps/runner/test`, `apps/web/src`, `apps/admin/src`, `packages/ui/src`, `e2e` or the fake control plane's that no node's `code` claims (except `apps/api/src/generated/`, `e2e/.stack/`, `e2e/node_modules/` and `.DS_Store`) |
+| Generated (D190) | a file of `documents/generated/` that is not what `npm run docs:write` would write now, or one it would not write; a file a node claims with no row, or a spec with no opening comment, named with why (the first twenty; `npm run docs:write -- --list` gives them all); a script of `package.json` with no sentence in `scripts/commands.json`, or a sentence for no script |
+| Alignment (`--changed` only) | a changed file whose owning nodes all stayed unchanged — a node moved when its prose did, or its generated file. "Changed" is `git diff --name-only HEAD` plus the untracked files git does not ignore, and with `TILLERLY_CHANGES_BASE` the commits since that branch ([`changed-paths.mjs`](../scripts/changed-paths.mjs), as the end-to-end check reads them) |
+
+### What is generated (D190)
+
+[`scripts/write-documents.mjs`](../scripts/write-documents.mjs), `npm run docs:write`, writes
+`documents/generated/` from what [`scripts/documents/`](../scripts/documents/generated.mjs) reads,
+stable — sorted, no date —, so that writing it twice changes nothing; it deletes a generated file no
+longer made, and the check above is the same generation compared with the disk.
+
+- **A node's file**, `generated/<id>.md`: its header — `owns` of `graph.json`, its edges both ways —,
+  **Where it lives** — a row per file its `code` claims, the specs apart — and **Tests** — each spec's
+  opening comment and its describes, each with its number of tests (`spec-rows.mjs`: a call of `test`
+  or `it` handed a body, chained or not, `it.each(rows)` once; a `describe` or `test.describe`).
+- **A file's row** (`file-rows.mjs`), read off the file: a script with an export, the first paragraph
+  of the comment right above its first export (touching it, a directive between passed over); a
+  contract file (`*.validators.ts`, `*.types.ts`, `*.interface.ts`, `*.errors.ts`,
+  `*.constants.ts`, a declaration, a barrel), its kind and the names it exports; a script with no
+  export, the comment opening it; SQL, Prisma, CSS, HTML, YAML, TOML and the ignore files, their own
+  opening comment; an image, JSON and Markdown read whole, their kind; a shadcn/ui primitive of
+  `packages/ui/src/atoms/`, its name. Comments are read off TypeScript's syntax tree, never the
+  scanner alone (`NO_BARE_SCANNER`), so JSX text and a template's text are never read as code.
+- **The graph**, `generated/graph.md`: the counts, the Mermaid diagram — a subgraph a group, an
+  arrow an edge, a `click` a node — and the table of the nodes by group (features, the API's
+  cross-cutting nodes, the dashboard's, operations), `owns` and the first four `code` entries.
+- **The commands**, `generated/commands.md`: a row a script of the root `package.json`, in its order,
+  its sentence from `scripts/commands.json`.
+- **What it reads**: the files git tracks and the new ones it does not ignore (`git ls-files
+  --cached --others --exclude-standard`), never what never goes public nor what a machine writes
+  (`repository.mjs`), so that the public repository generates the same files.
 
 **When a session ends.** Every session ends with the alignment check, whatever it wrote (the rule of `CLAUDE.md`): the working tree is shared, so a session that only read is held to the drift another session left, until its nodes move. The Stop hook of `.claude/settings.json` runs three commands for every session: `check-documents.mjs --changed || exit 2`, `check-e2e.mjs || exit 2` ([above](#the-end-to-end-check-d131)), and [`check-retro.mjs`](../scripts/check-retro.mjs): it reads the session's transcript (`transcript_path` of the hook's input, the main conversation's lines only) and, when `standards-review` or `code-review` was invoked through the Skill tool with no `retro` invoked after it, answers `decision: "block"` so the session runs the retro ([`.claude/skills/retro/`](../.claude/skills/retro/SKILL.md)) before it ends; a transcript it cannot read owes nothing.
 
-`code` patterns: a trailing `/` is a directory prefix, `*` matches within one path segment, `**`
-crosses segments, anything else is a literal path.
+`code` patterns ([`globs.mjs`](../scripts/documents/globs.mjs), the check's and the generator's): a
+trailing `/` is a directory prefix, `*` matches within one path segment, `**` crosses segments,
+anything else is a literal path.
 
 ## The public text's check (D187)
 
@@ -826,51 +859,6 @@ sequenceDiagram
 - **Two zod majors** in the tree: 4.6.5 (every package: the web imports the API's request schemas and
   the protocol's, so it must resolve the same major) and 3.25.76 (under `shadcn`).
 
-## Where it lives
-
-| File | Role |
-| --- | --- |
-| [`package.json`](../package.json) | Workspaces, `engines`, root scripts |
-| [`package-lock.json`](../package-lock.json) | The lockfile of every workspace |
-| [`.nvmrc`](../.nvmrc) | Node 24 |
-| [`.prettierrc`](../.prettierrc), [`.prettierignore`](../.prettierignore) | Prettier's options, and what it leaves alone |
-| [`eslint.config.mjs`](../eslint.config.mjs), [`eslint-suppressions.json`](../eslint-suppressions.json) | ESLint's rules, each with the defect it is there for, and the violations that predate them (D165); `apps/*/e2e/` linted as the tests are |
-| [`.gitignore`](../.gitignore), `.prettierignore` | `apps/runner/release/` and `apps/runner/e2e/.results/` (the desktop's specs' results) besides the rest |
-| [`.gitignore`](../.gitignore) | `**/node_modules/**`, `dist/`, `*.tsbuildinfo`, `apps/api/src/generated/`, `.env`, `.DS_Store`, `coverage/`, `apps/runner/bundle/`, `*.local.md` (a contributor's own notes, which the repository never names), `apps/api/.published-runners/` (the published Runners' protocols out of their tags, D137), `apps/api/.published-desktops/` (the published Tillerly Desktops' contracts out of theirs, D177), `/dashboard-leads/` (a contributor's own tool kept beside the repository: no workspace, no gate, never committed) |
-| `.gitlab-ci.yml` | The pipelines of the two protected tags (D126; none publishes the Runner, D187, [the Runner's package](#the-runners-package-d117)): `server-v<version>` and `web-v<version>`, tested on GitLab's runners and deployed by the VM's GitLab Runner ([below](#the-releases-d126)) |
-| `scripts/missing-migrations.mjs` | `deploy-server`'s check: a migration the production database applied that the release lacks refuses the deploy |
-| [`apps/api/package.json`](../apps/api/package.json) | API dependencies and scripts, `postinstall` |
-| [`apps/api/nest-cli.json`](../apps/api/nest-cli.json) | `deleteOutDir`, `tsConfigPath` |
-| [`apps/api/tsconfig.json`](../apps/api/tsconfig.json) | API compiler options, typecheck scope |
-| [`apps/api/tsconfig.build.json`](../apps/api/tsconfig.build.json) | Build scope, `rootDir ./src`, the build information inside `dist/` |
-| [`apps/api/scripts/check-build-output.mjs`](../apps/api/scripts/check-build-output.mjs) | The end of the API's `build`: fails when a source file has no compiled output |
-| [`apps/runner/scripts/wait-for-api.mjs`](../apps/runner/scripts/wait-for-api.mjs) | The Runner's `dev`: waits until the API listens on `TILLERLY_PORT` before the Runner process starts (co-owned with [runner](runner.md)) |
-| [`apps/runner/package.json`](../apps/runner/package.json) | The Runner's dependencies and scripts, its `bin` and `files` (the bundle Tillerly Desktop carries; `private`, never published, D187), and its `exports`: `./protocol/*` only, the door the API's build and run time go through |
-| [`apps/runner/tsconfig.json`](../apps/runner/tsconfig.json), [`tsconfig.build.json`](../apps/runner/tsconfig.build.json), [`vitest.config.mts`](../apps/runner/vitest.config.mts) | The Runner's compiler options (no `paths`), its build with declarations, and its test runner, with no alias (the vitest config owned by [testing](testing.md)) |
-| [`apps/runner/src/protocol/`](../apps/runner/src/protocol/) | The protocol the build exports (owned by [runner](runner.md) and the nodes of what each file states) |
-| [`apps/api/tsconfig.json`](../apps/api/tsconfig.json), [`apps/api/vitest.config.mts`](../apps/api/vitest.config.mts) | The protocol's path and alias to its sources, and `@runner/*` for the tests (the vitest config owned by [testing](testing.md)) |
-| [`apps/api/src/config/api-paths.ts`](../apps/api/src/config/api-paths.ts), [`api-paths.interface.ts`](../apps/api/src/config/api-paths.interface.ts), [`api-paths.module.ts`](../apps/api/src/config/api-paths.module.ts) | The API's own paths beside its code: the prompts (owned by [configuration-and-bootstrap](configuration-and-bootstrap.md)) |
-| [`apps/api/prisma.config.ts`](../apps/api/prisma.config.ts) | What every Prisma CLI command loads (owned by [persistence](persistence.md)) |
-| [`apps/web/package.json`](../apps/web/package.json) | Web dependencies and scripts |
-| [`apps/web/tsconfig.json`](../apps/web/tsconfig.json) | Web compiler options, the `@/*`, `@tillerly/contracts/*`, `@tillerly/runner/protocol/*` and `@tillerly/ui/*` paths |
-| [`apps/web/vite.config.ts`](../apps/web/vite.config.ts) | Plugins, the `@`, `@tillerly/contracts`, `@tillerly/ui` and `@tillerly/runner/protocol` aliases, port, the `/api` and `/admin` proxy, `wait-for-api`, `admin-root` |
-| [`apps/web/vitest.config.ts`](../apps/web/vitest.config.ts) | The web's test runner (owned by [testing](testing.md)) |
-| [`scripts/check-boundaries.mjs`](../scripts/check-boundaries.mjs) | The package boundaries check |
-| [`scripts/contracts.mjs`](../scripts/contracts.mjs), [`contracts.d.mts`](../scripts/contracts.d.mts) | The contracts' closure, and what may be in it (D177), the walk of the sources and the reading of their imports; its two lists of seeds, the check's (`CHECKED_SEED_FOLDERS`, the control panel's included) and the export's (`PUBLISHED_SEED_FOLDERS`, D178): read by the boundaries check and the export |
-| [`scripts/export-contracts.mjs`](../scripts/export-contracts.mjs) | `npm run contracts:export`: the published closure written as `@tillerly/contracts` |
-| [`scripts/protocol-imports.mjs`](../scripts/protocol-imports.mjs) | The contracts' imports of the protocol written as `@tillerly/protocol/*` (the export), or read in a copy beside a published version |
-| [`scripts/published-contracts.mjs`](../scripts/published-contracts.mjs), [`published-contracts.d.mts`](../scripts/published-contracts.d.mts) | Each published Tillerly Desktop's contracts taken out of its tag `desktop-v*` (co-owned with [testing](testing.md)) |
-| [`scripts/check-e2e.mjs`](../scripts/check-e2e.mjs) | The end-to-end check: a spec of `e2e/tests/` changed with the API or the dashboard (D131) |
-| [`scripts/changed-paths.mjs`](../scripts/changed-paths.mjs), [`changed-paths.d.mts`](../scripts/changed-paths.d.mts) | What a change moved, for the end-to-end and the documents checks: the working tree, and the commits since `TILLERLY_CHANGES_BASE` |
-| [`scripts/check-dco.mjs`](../scripts/check-dco.mjs), [`dco.mjs`](../scripts/dco.mjs), [`dco.d.mts`](../scripts/dco.d.mts) | The sign-offs of a pull request's commits: git's log read, and the rule with its report |
-| [`.github/workflows/verify.yml`](../.github/workflows/verify.yml), [`dco.yml`](../.github/workflows/dco.yml) | A pull request's checks: the gate and the end-to-end tests; the sign-offs |
-| [`LICENSE`](../LICENSE), [`NOTICE`](../NOTICE), [`SECURITY.md`](../SECURITY.md), [`CONTRIBUTING.md`](../CONTRIBUTING.md), [`CODE_OF_CONDUCT.md`](../CODE_OF_CONDUCT.md) | The community's files ([above](#the-communitys-files-and-a-pull-requests-checks)) |
-| [`scripts/check-documents.mjs`](../scripts/check-documents.mjs) | The documents check |
-| [`scripts/check-retro.mjs`](../scripts/check-retro.mjs) | The Stop hook's retro: a review with no retro after it keeps the session from ending |
-| [`scripts/check-public-text.mjs`](../scripts/check-public-text.mjs) | `npm run public-text`: lists the files, reads the plans' IDs and the private words, reports and refuses |
-| [`scripts/public-text.mjs`](../scripts/public-text.mjs), [`public-text.d.mts`](../scripts/public-text.d.mts) | The public text's rules: what is kept private (`KEPT_PRIVATE`) and what never goes public (`NOT_PUBLIC`, the documents check's too), what is read of a file by its kind, the addresses admitted, the private words' reader, the findings, the report |
-| [`apps/api/src/config/local.constants.ts`](../apps/api/src/config/local.constants.ts) | `LOCAL_HOST`, `DEFAULT_PORT`: imports nothing, since `prisma.config.ts` reads it (owned by [configuration-and-bootstrap](configuration-and-bootstrap.md)) |
-
 ## Gotchas
 
 - **`check-dco.mjs` reads the repository it is run in, the other checks the repository they are
@@ -992,15 +980,6 @@ sequenceDiagram
 
 ## Against the standards
 
-- **A node's header is copied by hand from `graph.json`, and nothing compares them.**
-  `check-documents.mjs` holds the diagram of `GRAPH.md` to the graph's edges, never a node's
-  **Depends on** and **Depended on by**: twenty-five headers of forty disagree with the graph, sixty-five
-  dependencies missing from them. **Where it lives** and **Tests** restate by hand what the files and
-  the specs say. D190 closes it: what the graph and the code declare is generated into
-  `documents/generated/`, and `npm run docs` refuses it behind.
-- **The table of the commands is written three times** — here, in `README.md` and in `CLAUDE.md` —,
-  each a little apart from the others and from `package.json`. D190 closes it: one table, generated
-  from `package.json` and a sentence a script.
 - **Violations of the lint's rules that predate them** (D165) — listed in `eslint-suppressions.json`,
   which counts them by file and rule: spreads and destructuring rests ("The no-spread rule") the most,
   then conditions on what is never missing, functions over the cyclomatic or the cognitive limit,
@@ -1046,12 +1025,18 @@ sequenceDiagram
 
 ## Tests
 
-The sign-offs' check is [`dco.spec.ts`](../apps/api/test/tooling/dco.spec.ts): a sign-off of the author, in another case, beside a co-author's; none, someone else's, the author under another name or address, one quoted inside a line; the report and git's log read; and the command on a repository of its own, a signed branch, a merge left unread, an unsigned commit named. [`changed-paths.spec.ts`](../apps/api/test/tooling/changed-paths.spec.ts) reads a repository's changes with no base, with the base branch (its later commits not the change's) and with no commit yet.
+The tooling's specs are in `apps/api/test/tooling/`, each script's rules tried on every form of what
+it reads and on the forms it must leave, each rule inverted making its test fail; the generated
+documents' spec tries a row's reader on JSX text holding an apostrophe and a template holding a
+comment's marker, and the generation twice, its files in any order.
 
-The public text's check is [`public-text.spec.ts`](../apps/api/test/tooling/public-text.spec.ts): each rule on every form of what it looks for and on the forms it must leave, what is read of each kind of file, the test titles, the lines, what is never read and what only for its words, the addresses found and admitted and the domains that only resemble an admitted one, the private words' reader, the report; each rule inverted makes it fail.
+Nothing else here is tested: not `wait-for-api`, not the build layout, not `scripts/check-retro.mjs`,
+not `scripts/check-documents.mjs` itself (its generation is), not `scripts/check-boundaries.mjs`, not
+`check-build-output.mjs`, not the workflows of `.github/`, which only GitHub runs. The output check is
+itself the test of the build, and it runs only when the API is built. `npm run verify` is the only gate
+that combines the formatting check, the typecheck, the package boundaries, the tests of the three
+packages that have them and the documents check. On GitHub, `verify.yml` runs it on every pull request
+([above](#the-communitys-files-and-a-pull-requests-checks)); `.gitlab-ci.yml` runs on a tag `server-v*`
+or `web-v*` only (above).
 
-Nothing else here is tested: not `wait-for-api`, not the build layout, not `scripts/check-retro.mjs`, not `scripts/check-documents.mjs`,
-not `scripts/check-boundaries.mjs`, not `check-build-output.mjs`, not the workflows of `.github/`, which only GitHub runs. The output check is itself the test
-of the build, and it runs only when the API is built.
-`npm run verify` is the only gate that combines the formatting check, the typecheck, the package
-boundaries, the tests of the three packages that have them and the documents check. On GitHub, `verify.yml` runs it on every pull request ([above](#the-communitys-files-and-a-pull-requests-checks)); `.gitlab-ci.yml` runs on a tag `server-v*` or `web-v*` only (above).
+Every spec, what it proves and its describes: [generated/build-and-tooling.md](generated/build-and-tooling.md#tests).

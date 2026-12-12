@@ -11,6 +11,9 @@ const MAIL_WAIT_MS = 10_000;
 const MAIL_POLL_MS = 200;
 const CODE_IN_TEXT = /\b(\d{6})\b/;
 
+// Development's Mailpit for the end-to-end specs: a recipient of each spec's own, the mails sent to
+// it once they arrive, their count, and the code of six digits a mail carries.
+//
 // An email of nobody, of this spec alone.
 export const recipientOf = (spec: string): string =>
   `e2e-${spec}-${randomUUID().slice(0, 8)}@acme.example`;

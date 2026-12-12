@@ -25,6 +25,11 @@ import { LinkToUnreadFile } from '../../src/sessions/sessions.errors';
 import { RUN_TMP_PREFIX } from '../../src/sessions/sessions.constants';
 import { OutsideImportsApproved } from '../../src/harnesses/claude/claude.errors';
 
+// LocalRunner running a job in this process: its working area released whatever happens, its
+// harness started in the repository its checkout found with its sandbox, tools and MCP servers
+// (D86, D182), a server loaded unasked hidden or the session failed, a clone stopped by a cancel,
+// and its log, start and result reported however its sessions end.
+
 // The report of a session that runs no command: no sandbox, no proxy, no destination (D133).
 const NO_SANDBOX = { mode: 'none', destinations: [], otherDestinations: 0 };
 

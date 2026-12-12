@@ -21,6 +21,14 @@ import { TtlCacheUtils } from '../../src/common/utils/ttl-cache.utils';
 import { DateFormatUtils } from '../../src/common/utils/date-format.utils';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 
+// JiraClient over the real StoredVendorConnections on a stand-in repository, `fetch` stubbed: a
+// project of the built-in connector's site read at that URL with its credential; a connector with
+// no site URL, or a site no connector has, refused before any request; a key is its branch's
+// segment.
+//
+// Seen failing with the built-in fallback put back, as were tracker-sites.spec.ts,
+// ticket-trackers.spec.ts and the Builder's list with the workspace's site.
+
 const credential = {
   id: 'credential-1',
   label: 'Jira token',

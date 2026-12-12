@@ -20,6 +20,10 @@ import {
 } from './api';
 import { builderKeys } from './keys';
 
+// The Builder's reads and writes: its tickets by status, read as often as the agents move them, the
+// tickets of the projects every minute, one Builder ticket, and Start, QA done and Cancel with what
+// each makes the dashboard read again.
+//
 // The Steps move while the agents work: read as often as the slots and the sessions.
 export const useBuilderTickets = (status: BuilderTicketStatus) =>
   useQuery({

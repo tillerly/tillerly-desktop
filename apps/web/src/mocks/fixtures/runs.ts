@@ -7,6 +7,9 @@ import type {
   RunView,
 } from '@tillerly/contracts/runs/views/views.types';
 
+// The sessions of the dashboard's tests, typed by the contract: a resolver's session in the status
+// given, a line of its log, and a session as the lists show it.
+//
 // A resolver's session on PAYX-1423, in the status given: its log kept, its sandbox not reported.
 export const runDetail = (id: string, status: RunStatus): RunDetailView => ({
   id,

@@ -13,6 +13,11 @@ import {
   slashFormatSource,
 } from './slash';
 
+// The slash menu of the Studio's document (D170), on CodeMirror's own state: the formats offered at
+// once with no read, the actor's blocks once read and none when the read fails; no menu inside a
+// line or inside code; Heading's marks with the cursor after them, a Code block's cursor between
+// its fences, and a block written as paragraphs of its own.
+
 const TESTING = promptBlock('builtin', 'Testing', ['resolver'], '## Testing\n\nRun the tests.');
 
 const views: EditorView[] = [];

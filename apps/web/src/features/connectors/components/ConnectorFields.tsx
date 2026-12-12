@@ -16,6 +16,9 @@ import { useHarnessAccount } from '../harness-account';
 import { AUTH_SCHEME } from '../labels';
 import { ConnectorHelp } from './ConnectorHelp';
 
+// The fields of the connector chosen, in the detail pane, by how it authenticates (`FIELDS_OF`):
+// authorized in the harness, its help and server name; with a stored credential, its help, its
+// URL, the inputs of its scheme — always empty — and its expiry.
 export interface ConnectorFieldsProps {
   connector: ConnectorView;
   values: ConnectorFormValues;

@@ -44,6 +44,8 @@ const USERNAMES: Record<AuthScheme, (input: CredentialInputBody) => string | nul
   key_pair: () => null,
 };
 
+// `CredentialSecretUtils`: what each scheme requires of the form (`refusalOf`), the secret it
+// stores and its hint (`seal`), and whether it keeps a username (`usernameOf`), from tables.
 @Injectable()
 export class CredentialSecretUtils {
   refusalOf(facts: SecretFacts): DomainError | null {

@@ -6,6 +6,11 @@ import { PrismaDomainEventWriter } from '../../src/domain-events/prisma/prisma-d
 import type { PrismaTransactionClient } from '../../src/prisma/prisma.types';
 import { developer, migratedDatabase, type TestDatabase } from './database';
 
+// The outbox on a migrated PostgreSQL database: an event commits with its fact, and a failed write
+// leaves neither; a write in a transaction another module opened is dispatched after its commit, on
+// the service's own client, and nothing after a rollback; `markHandled` keeps the first time; a
+// ticket's timeline holds only its events, newest first, the names it does not show taking none of
+// its limit.
 let db: TestDatabase;
 
 beforeAll(async () => {

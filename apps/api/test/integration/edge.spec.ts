@@ -33,6 +33,11 @@ import { SecretTokenUtils } from '../../src/common/utils/secret-token.utils';
 import { PlatformTokenGuard } from '../../src/platform/platform-token.guard';
 import { PlatformTokenUtils } from '../../src/platform/utils/platform-token.utils';
 
+// The API's edge as main.ts sets it up, over HTTP behind a proxy on this machine (D93): the Host
+// the local access policy admits, the rate limits of every route, of the pairing and of an
+// address's rejected tokens (D97), the platform API with its token (D114), the workflow MCP server
+// reached only through the Runner of the run (D94), and the proxy the edge trusts.
+
 // Vitest compiles without decorator metadata: the constructors Nest builds here are told their tokens.
 Reflect.defineMetadata('design:paramtypes', [RunnersService], RunnerPairingController);
 Reflect.defineMetadata(

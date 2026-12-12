@@ -13,6 +13,9 @@ import {
 } from '@tillerly/ui/atoms/alert-dialog';
 import { focusBackTo } from './focus-back';
 
+// A question before an action that loses something: ConfirmContent, its title, what will be lost
+// and its two answers, which ConfirmButton opens; and ConfirmDialog, the same question opened by
+// something that is not a button of its own (an item of a menu), the focus given back on close.
 export interface ConfirmContentProps {
   title: string;
   // What will be lost.

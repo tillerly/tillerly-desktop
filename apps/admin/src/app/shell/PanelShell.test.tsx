@@ -13,6 +13,10 @@ import { renderRoutes } from '@/test/render';
 import { PanelNotFound } from '../routes/PageRoute';
 import { PanelShell } from './PanelShell';
 
+// The control panel's frame by who is asking (D116): a super admin lands in it, on an address of
+// nothing too; a member is sent to the dashboard, nobody to the sign-in page, and a failed read of
+// who is asking draws no panel. And its header: its pages, and the menu under the person's name.
+
 // The panel's frame and the sign-in outside it, as the router nests them; each page a heading that
 // says which it is.
 const Page = ({ name }: { name: string }) => <h1>{name}</h1>;

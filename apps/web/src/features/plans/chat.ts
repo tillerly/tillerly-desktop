@@ -7,7 +7,7 @@ import type { OwnerView } from '@tillerly/contracts/tenancy/tenancy.types';
 
 // The conversation with the planner: how each message sits, what a turn in progress says, and how
 // the composer sends.
-
+//
 // The conversation reads as one column: it scrolls to the human's last message.
 export const SCROLL_ANCHOR: Record<PlanMessageRole, boolean> = {
   user: true,

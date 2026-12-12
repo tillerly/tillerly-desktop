@@ -1,7 +1,6 @@
-// What a Markdown editor knows of its text, whatever the application (D178). A text with Windows line
-// breaks keeps them: the editor joins its lines with them, and its owner reads the text
-// with them (`state.sliceDoc()`), so that opening it changes no byte.
-
+// What a Markdown editor knows of its text, whatever the application (D178). A text with Windows
+// line breaks keeps them: the editor joins its lines with them, and its owner reads the text with
+// them (`state.sliceDoc()`), so that opening it changes no byte.
 export const CRLF = '\r\n';
 
 export const holdsCrlf = (text: string): boolean => text.includes(CRLF);

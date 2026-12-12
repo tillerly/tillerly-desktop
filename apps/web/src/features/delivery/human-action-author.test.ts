@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { authorOf } from './human-action-author';
 
+// Who added a human action: a resolver by its slot (resolver 1 when it names none), the triage, and
+// the dashboard for an item no actor added, or the planner's and the publisher's.
+
 describe('who added a human action', () => {
   test('Given an item of resolver 3, when its author is asked, then it is that resolver', () => {
     expect(authorOf({ actorType: 'resolver', slot: 3 })).toEqual({ author: 'resolver', slot: 3 });

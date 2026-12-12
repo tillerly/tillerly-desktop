@@ -32,6 +32,10 @@ const answersModuleSchema = z.object({
   ANSWERS: z.record(z.string(), z.instanceof(z.ZodType)),
 });
 
+// How a test reads what the API answers on a route the dashboard reads (D177), one reader for the
+// API's integration tests and the end-to-end tests: an answer as a test met it, the route of a
+// request, and what each supported version of the dashboard cannot read of it.
+//
 // An answer as a test met it, its body read as the reader reads it: JSON when it says so and has a
 // body — the one rule both kinds of test read an answer by —, its text else.
 export const metAnswerOf = (status, contentType, text) => {

@@ -11,6 +11,10 @@ import {
   worktreeStateOf,
 } from './worktrees';
 
+// A worktree as Settings › Runner shows it: its state in one word on its row, where it is from its
+// repository's folder of tickets on, and in its detail pane its facts and whether it is safe to
+// delete.
+//
 // A worktree's state in one word, on its row of Settings › Runner: its deletion awaited, a
 // session keeping it, git not read, work not on the code host, else clean.
 export type WorktreeSummary = 'removing' | 'inUse' | 'unread' | 'changed' | 'clean';

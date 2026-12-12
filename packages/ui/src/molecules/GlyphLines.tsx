@@ -2,6 +2,9 @@ import type { ReactNode } from 'react';
 import { cn } from '@tillerly/ui/lib/utils';
 import { StatusGlyph, type GlyphState } from './StatusGlyph';
 
+// A row of a list in the sidebar: a state's glyph beside its title, and a second line under the
+// title, in the words of a row or in mono.
+//
 // The type of the second line: the words of a row, or a key and figures in mono.
 export type LinesFont = 'sans' | 'mono';
 

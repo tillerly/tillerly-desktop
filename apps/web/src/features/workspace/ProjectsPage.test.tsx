@@ -40,6 +40,14 @@ import {
 import type { ConnectorView } from '@tillerly/contracts/connectors/connectors.types';
 import type { MyRunnerView } from '@tillerly/contracts/runners/runners.types';
 
+// The Projects page through the DOM, at its two routes, with MSW typed by the contract (jsdom's
+// window narrow: the detail a sheet): the rows with their base branch, connectors by role and what
+// needs the member, the redirect to the first project, no repository, the reads failing and a
+// failed poll; the project chosen and its form — saved whole, discarded, kept by a closed sheet and
+// asked before leaving, a base branch chosen from a later page, a field or the API refusing —; the
+// folder saved and listed by the member's Runner, its answer awaited, landed, failed or never
+// given; where the projects come from, and the import from one code host or another, its search and
+// its refusal.
 const STALE = 'Could not refresh: what is shown may not be current.';
 const INTERNAL_ERROR = { code: 'INTERNAL', message: 'Internal error' };
 

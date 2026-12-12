@@ -1,6 +1,10 @@
 #!/usr/bin/env node
 /**
- * Draws the Runner app's icons (D157) into apps/runner/assets, which the bundle copies:
+ * Draws the Runner app's icons (D157) into apps/runner/assets, which the bundle copies: the tray's
+ * mark of each state of the Runner, for macOS's menu bar and Linux's panels, and the application's
+ * icon for the launchers — run again by hand after a change of the brand's mark.
+ *
+ * The files it writes:
  *
  *   tray-<state>Template.png, @2x   the helm (D140) with its state's mark, black on transparent: a
  *                                   template image the macOS menu bar tints

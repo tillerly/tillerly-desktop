@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { alertKeyOf, urgentAlertsOf } from './alert-rules';
 import type { Alert } from '@tillerly/contracts/overview/overview.types';
 
+// What the alert banner shows: only the errors and the warnings, in their order, and two alerts
+// with one title told apart by their message.
+
 const EXPIRED: Alert = {
   level: 'error',
   title: 'Jira credential expired',

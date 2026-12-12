@@ -23,6 +23,11 @@ import type {
 import type { OwnerRef, TenantRef } from '../../tenancy/tenancy.interface';
 import { ACTIVE } from './prisma-run.queries';
 
+// The Prisma implementation of `RunPlanWorkRepository`: the runs as Planning's work reads them —
+// the facts of a list of plans in three statements whatever its length (`planRunFactsOf`), a plan's
+// tickets' sessions, a member's active sessions — and the runtime's reads and write of Planning's
+// tables: a planner turn's conversation, the kinds a held ticket was planned as, the messages a turn
+// answers.
 @Injectable()
 export class PrismaRunPlanWorkRepository extends RunPlanWorkRepository {
   constructor(

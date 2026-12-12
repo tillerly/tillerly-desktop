@@ -9,6 +9,9 @@ import type {
   TriageScheduleRow,
 } from './prisma/prisma-triage-schedule.types';
 
+// The members' triage schedules (D39) as the code reads them: a member's schedule of a project, the
+// schedules due with their owner, and the organizations the scheduler runs them in.
+//
 // A member's schedule of a project: what the scheduler, a triage's window and the project's view read
 // (Workspace's listing joins it with this select).
 export const triageScheduleSelect = {

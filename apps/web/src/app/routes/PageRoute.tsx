@@ -5,6 +5,10 @@ import { useShellAccess } from '../shell/access-context';
 import { NotFoundPage } from './NotFoundPage';
 import { membersHomeOf, OUTSIDE_HOME } from './way-home';
 
+// A page of the dashboard rendered with the URL's parameters, or, when they are wrong, the Page not
+// found of its place: the home of what the person reaches in the frame and Settings, the root
+// outside the frame.
+//
 // Page not found in the members' frame, back to the home of what the person reaches (D51).
 export const MembersNotFound = () => <NotFoundPage home={membersHomeOf(useShellAccess())} />;
 

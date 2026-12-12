@@ -1,6 +1,6 @@
 // How often each kind of data is read again while its page is open. The dashboard is live by
 // polling; a hidden tab pauses it.
-
+//
 // What the member waits on for a few seconds: a session queued or running, a Runner just paired
 // connecting (it connects within seconds of its pairing, D75), a Runner's answer the API awaits.
 export const FAST_MS = 2_000;

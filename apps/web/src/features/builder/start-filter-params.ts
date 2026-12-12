@@ -2,7 +2,6 @@ import { FILTER_ANY, SPRINT_BACKLOG } from './start-filter-values';
 
 // The filters of Start Workflow live in the URL (patterns.md, Filtering): a reload or a link
 // shows the same tickets, and the ticket chosen keeps them. A parameter left out is the filter off.
-
 export interface StartFilters {
   // Searched in the key and the summary.
   search: string;

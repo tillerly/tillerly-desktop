@@ -1,11 +1,11 @@
 import type { ProjectView } from '@tillerly/contracts/projects/projects.types';
 
+type DocumentedProject = Pick<ProjectView, 'id' | 'name' | 'connectors'>;
+
 // Which repository of a plan its ADRs and terms are published in: the one the plan names,
 // asked only when its repositories' Documentation differs; else the API takes the first with one
 // (`publishesIn`), in its own order of the plan's repositories — so the page never guesses it.
-
-type DocumentedProject = Pick<ProjectView, 'id' | 'name' | 'connectors'>;
-
+//
 // The repositories of the plan, in its order, that have a Documentation connector.
 export const documentedOf = <P extends DocumentedProject>(
   projects: readonly P[],

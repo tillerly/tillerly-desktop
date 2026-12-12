@@ -4,6 +4,12 @@ import { PROMPT_PLACEHOLDER_PATTERN } from '../../custom-prompts/custom-prompts.
 
 const PLACEHOLDER = new RegExp(PROMPT_PLACEHOLDER_PATTERN, 'g');
 
+// A prompt's `{{placeholders}}` filled, those left without a value reported missing: the run
+// planner's rendering (the Runner fills its machine's paths with its own copy). `placeholdersOf`
+// reads a template's names with the same regex, for a Custom prompt's check.
+//
+// The regex is built from `PROMPT_PLACEHOLDER_PATTERN`, the source the Studio marks placeholders
+// with too, so that what is shown, checked and filled never disagree.
 @Injectable()
 export class PromptRendererUtils {
   // Fills the {{name}} placeholders of a prompt. An unknown or empty value is reported as missing,

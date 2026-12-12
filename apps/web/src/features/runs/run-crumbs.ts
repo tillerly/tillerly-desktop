@@ -43,6 +43,9 @@ const subjectCrumbOf = (run: CrumbedRun): TrailCrumb =>
       }
     : { label: run.planTitle ?? run.planId, to: planPath(run.planId) };
 
+// The breadcrumb of a session's page (06-run): the page its work belongs to, what it works on — its
+// plan, a link; else its ticket or its project —, then the session's slot.
+//
 // The section and the subject, a subject the session has none of left out; the slot is the page's
 // own title.
 export const crumbsOf = (run: CrumbedRun): TrailCrumb[] => {

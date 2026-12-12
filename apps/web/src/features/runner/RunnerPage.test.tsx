@@ -24,6 +24,25 @@ import type { MyRunnerView } from '@tillerly/contracts/runners/runners.types';
 import type { RunView } from '@tillerly/contracts/runs/views/views.types';
 import type { WorktreesView } from '@tillerly/contracts/worktrees/worktrees.types';
 
+// Settings › Runner as the app routes it, over a mocked API: with no Runner, the code form, who
+// asks with a code and pairing it; a Runner online, offline or outdated, Revoke and Pair another
+// machine; the worktrees listed, chosen in the URL, refreshed and deleted; and the page in Tillerly
+// Desktop (D180), where no command of npm is ever shown (D187).
+//
+// No Runner: that Tillerly Desktop pairs the machine, nothing to copy, **Code**, the caution,
+// **Pair this Runner** disabled while empty; a whole code names the Runner asking with it and when,
+// and only then can it be paired; a code no Runner asks with, or an API failing, cannot be paired;
+// a code entered is sent at once and the Runner shown Connecting then Online; the link fills the
+// code in and pairing takes it out of the URL; a refused code shows the API's message. A Runner
+// online with its line, its resolvers busy, its sessions queued, its version and its slots; offline
+// or outdated with what to do in Tillerly Desktop; **Revoke** and **Pair another machine** ask
+// first, naming the sessions that stop. The worktrees: none chosen, one chosen with its facts, what
+// Delete loses and Open the ticket; one of no Builder ticket, old layout and no project; one a
+// session keeps; a refused deletion; one awaited and another failed; one no longer listed back to
+// none chosen; Refresh; offline; not listed yet. In Tillerly Desktop (the bridge stubbed): **Open
+// This machine** calls the bridge, and a person holding `local` alone is offered no other machine
+// (D185).
+
 type User = ReturnType<typeof userEvent.setup>;
 
 // GET /runners/mine answering what the test says now: a pairing changes it while the page is open.

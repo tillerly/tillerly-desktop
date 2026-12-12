@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { PlatformMapper } from '../../src/platform/platform.mapper';
 import type { InvitationView } from '../../src/invitations/invitations.types';
 
+// What the platform answers of the organizations (D35, D114): a summary counts each organization's
+// own admins, members, teams and open invitations, none for a family with no row of it; a registry
+// keeps each person's role and state, each team's size and the invitations as they are.
 const mapper = new PlatformMapper();
 const acme = { id: 'org-acme', name: 'Acme', createdAt: '2026-10-28T10:00:00.000Z' };
 const labs = { id: 'org-acme-labs', name: 'Acme Labs', createdAt: '2026-10-28T11:00:00.000Z' };

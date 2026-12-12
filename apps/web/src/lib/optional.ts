@@ -2,7 +2,7 @@
 // OptionalUtils, which the web cannot import (a decorated class). A list's items are joined with
 // `concat`; `fieldsWhen` is merged with a spread by the code written before the no-spread rule,
 // and goes with the last of those merges.
-
+//
 // The value as a list: one item when it is there, none when it is null or undefined.
 export const listOf = <T>(value: T | null | undefined): T[] =>
   value === null || value === undefined ? [] : [value];

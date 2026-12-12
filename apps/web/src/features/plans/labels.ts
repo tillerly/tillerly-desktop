@@ -11,6 +11,11 @@ import type { Tone, ToneLabel } from '@tillerly/ui/molecules/status-tones';
 import type { EpicMode } from './form/epic';
 import type { GroupKey } from '@/lib/i18n/keys';
 
+// The labels of Plans: the keys of its words and the badges' tones — implementation states,
+// speakers, ticket types, priorities, the draft badges and the epic's hints and fixed choices.
+//
+// The badges are typed `ToneLabel<'plans'>` (`ui/molecules/status-tones.ts`): a ticket waiting for
+// its blockers and a changed draft are `needs-you`, a ticket ready or queued `waiting`.
 export type PlansKey = ParseKeys<'plans'>;
 
 // The words of an implementation state: the plan's, or Delivery's ticket statuses after a resolver

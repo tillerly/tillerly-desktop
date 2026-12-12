@@ -4,6 +4,10 @@ import { builderTicket, steps, withSessions } from '@/mocks/fixtures/builder';
 import { isAtEnd, streamLinesOf, streamStepOf, withStep } from './ticket-stream';
 import type { RunLogView } from '@tillerly/contracts/runs/views/views.types';
 
+// The stream of a Builder ticket's page: the Step it shows — the URL's, else the last a session
+// worked on, else the one waiting for the member —, a session's log condensed, and whether it
+// follows the end.
+
 // Its plan done by the planner's session, its resolver's session at work.
 const RESOLVING = builderTicket({
   currentStep: 'resolve',

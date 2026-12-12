@@ -6,6 +6,10 @@ import { CANCELLABLE_STATUSES } from '@tillerly/contracts/builder/builder.consta
 import { builderTicketStatusSchema } from '@tillerly/contracts/builder/builder.validators';
 import type { BuilderKey } from './labels';
 
+// The Builder's list of tickets: the status the URL asks for, the active ones by default, what each
+// status says when empty, the links that keep it, and whether a ticket may be cancelled or
+// reassigned, with which plan.
+//
 // The list shows the tickets in progress unless the URL asks for the done or the declined ones.
 export const STATUS_PARAM = 'status';
 export const DEFAULT_STATUS: BuilderTicketStatus = 'active';

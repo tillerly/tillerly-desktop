@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { codeStepAfter, CODE_STEPS_START, codeDigitsOf } from './code-steps';
 
+// The two steps of a page that sends a code by email: the code sent, the page asks for it; a new
+// code keeps it there, another email goes back; a code typed with spaces or letters kept as its
+// digits, at most the code's length.
 describe('the two steps of a code sent by email', () => {
   test('Given the first step, when the code is sent, then the page asks for it', () => {
     expect(CODE_STEPS_START).toBe('email');

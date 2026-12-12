@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { AuthHeadersUtils } from '../../src/connectors/utils/auth-headers.utils';
 
+// AuthHeadersUtils.build: a basic credential sends base64 `email:token`, a bearer its token, a key
+// pair (Datadog's) both keys.
+
 const auth = new AuthHeadersUtils();
 
 describe('AuthHeadersUtils.build', () => {

@@ -35,6 +35,16 @@ import type {
 // The Block Library, the Studio's side panel when Add blocks opened it (D170): the blocks read for
 // the prompt's actor, searched and filtered, inserted into the draft in each mode, and the member's
 // own made, copied and deleted.
+//
+// Over MSW, the whole Studio: the Resolver's blocks asked and grouped; a search sent, its empty
+// state, Clear the search; Every actor and Yours; Testing inserted at the cursor in Markdown, the
+// five views then changing no byte; in Split, one Undo taking it out; in Outline after the row
+// focused, a row of its own; search, reach and insert by the keyboard alone; New block sent with
+// its fields, `BLOCK_RESTATES_THE_CORE` said in the dialog kept open; a name, an actor and a text
+// refused before sending; a built-in block's menu offering Duplicate as yours alone, the copy
+// opened in Edit; a block of the member's menu with Edit, Duplicate and Delete, Delete confirmed
+// and sent; the blocks not read — Try again, the editor still typed in —; a version read — Insert
+// disabled.
 
 const CAREFUL = promptSummary('prompt-careful', 'Careful resolver', 3);
 const CAREFUL_PATH = `/prompts/resolver/${CAREFUL.id}`;

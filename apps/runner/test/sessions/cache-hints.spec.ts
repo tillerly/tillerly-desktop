@@ -2,6 +2,10 @@ import { describe, expect, test } from 'vitest';
 import { CODE_CACHES } from '../../src/sessions/sessions.constants';
 import { CacheHintsUtils } from '../../src/sessions/utils/cache-hints.utils';
 
+// CacheHintsUtils: the folder of code a failed tool's output says the sandbox refused (cargo, go,
+// go's sumdb, Maven, npx), named once in a session with the `tillerly-runner config cache add` line
+// for it; a failure that is no refusal of the sandbox, or the agent's own text, names nothing.
+
 const hints = new CacheHintsUtils();
 const home = '/Users/dev';
 

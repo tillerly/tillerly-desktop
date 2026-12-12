@@ -16,6 +16,12 @@ import {
   type TestTenancy,
 } from './database';
 
+// The tenancy on a migrated PostgreSQL database: the development seed — its person admin of its
+// organization and team, signing in with `TILLERLY_DEV_PASSWORD`, nothing doubled at the next
+// start, a new password taken, nothing written in production — and its `prepare` by environment
+// (D115); the constraints of the tenancy tables held by PostgreSQL: one organization per person, a
+// team's members of its organization, one open invitation per person, an organization never without
+// an admin (D37, D38), a member who owns a run not removed.
 let db: TestDatabase;
 let tenancy: TestTenancy;
 

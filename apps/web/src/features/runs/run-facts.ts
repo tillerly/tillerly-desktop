@@ -14,6 +14,9 @@ const LIST_SEPARATOR = ', ';
 
 const none = (): string => i18n.t('ui:none');
 
+// What a session's page and its sidebar say of it: its facts (`runFactsOf`, `ownerFactsOf`,
+// `promptFactOf`), its row in the sidebar (`runRowLineOf`), what it works on (`subjectOf`), its
+// tickets (`ticketsText`), a list (`listOf`).
 export const listOf = (items: readonly string[]): string => items.join(LIST_SEPARATOR);
 
 // The tickets a session claimed, or a dash.

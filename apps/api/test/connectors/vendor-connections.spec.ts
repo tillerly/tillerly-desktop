@@ -14,6 +14,11 @@ import { CredentialExpiryUtils } from '../../src/credentials/utils/credential-ex
 import { OWNER } from '../tenancy/owner-fixtures';
 import type { OwnerRef } from '../../src/tenancy/tenancy.interface';
 
+// The connection the domain gives a provider (D130), over stored connectors: its name, its URL and
+// the headers of its scheme, never the secret; no connector, no credential or an expired one
+// refused in the provider's words; on a tracker's site, the one a human added; and what a member
+// has, the secret unread.
+
 // A refusal of a client, naming the case the domain decided: what the test reads back.
 class Refused extends RejectedError {
   readonly code = 'TEST_REFUSED';

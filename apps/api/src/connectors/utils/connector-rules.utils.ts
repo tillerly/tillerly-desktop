@@ -34,6 +34,9 @@ const DELETE_RULES: readonly Rule<ConnectorDeleteFacts, DomainError>[] = [
   },
 ];
 
+// `ConnectorRulesUtils`: the refusals of a connector's update (an API connector the harness
+// cannot authorize, a built-in's scheme fixed) and of its delete (a built-in one, one a project
+// uses), each the first rule of its table that does not hold.
 @Injectable()
 export class ConnectorRulesUtils {
   updateRefusal(facts: ConnectorUpdateFacts): DomainError | null {

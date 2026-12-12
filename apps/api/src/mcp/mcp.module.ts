@@ -14,6 +14,10 @@ import { RunProjectUtils } from './utils/run-project.utils';
 import { ToolResultUtils } from './utils/tool-result.utils';
 import { WorkflowMcpService } from './workflow-mcp.service';
 
+// The workflow MCP server's module: imports `RunsModule`, `RunnersModule` (its guard),
+// `WorkModule`, `PlansModule`, `ProjectsModule` and `ErrorSignaturesModule` (the connectors are
+// global); provides the controller, the service, the four registrars of the roles,
+// `ToolResultUtils` and `RunProjectUtils`.
 @Module({
   imports: [
     RunsModule,

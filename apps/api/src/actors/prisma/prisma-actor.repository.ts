@@ -9,6 +9,11 @@ import type { ResolverSlotsChange } from '../../settings/settings.interface';
 import { ACTIVE_RUN_STATUSES } from '../../runs/runs.constants';
 import type { OwnerRef, TenantRef } from '../../tenancy/tenancy.interface';
 
+// The actors in PostgreSQL: `actors` and their organization's `actors_configurations`, read by
+// organization; `changeInstances` upserts a limit by `(actor_id, organization_id)`, joining the
+// open transaction; `busySlotsTurnedOff` reads, from `runs`, the member's sessions on the resolvers
+// a lowering turns off; `ensure` writes an actor's name and description, the code's, at every
+// start.
 @Injectable()
 export class PrismaActorRepository extends ActorRepository {
   constructor(

@@ -14,6 +14,11 @@ import { gitUtils } from '../common/runner-utils';
 import { FileFailureUtils } from '../../src/common/utils/file-failure.utils';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 
+// WorktreeDenialsUtils on real folders (D90): a resolver's sandbox denies the other clones' folders
+// of worktrees (one nested in groups) and all of its own tickets' folder but its slot, its slot
+// spelled through a link; a triage's denies every one; refused when the member's folder cannot be
+// asked or a clone cannot be entered; a member's folder not there denies the Runner's clones'.
+
 let base: string;
 let repos: string;
 let nested: string;

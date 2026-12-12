@@ -9,6 +9,10 @@ import {
 } from './support/connectors';
 import { signIn, StackApi, WORKING_TOKEN } from './support/stack-api';
 
+// Proves Settings › Connectors in the browser: a code host's token refused, then accepted and
+// shown by its last characters only, a secret typed over it replacing it, and a change asked
+// before it is left; and a connector authorized in Claude Code read against what its sessions
+// load (D182) — a server of `claude mcp add` refused, the claude.ai connector connected.
 test.describe('Settings › Connectors: a credential stored and tested in the detail pane, its changes asked before they are left (D31, D99)', () => {
   test.beforeEach(async ({ page }) => {
     await signIn(page);

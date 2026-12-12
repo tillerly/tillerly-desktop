@@ -7,6 +7,13 @@ import type { CheckoutRequest } from '../../src/protocol/projects/projects.types
 import { CheckoutPlaceholdersUtils } from '../../src/projects/utils/checkout-placeholders.utils';
 import { cloneAt, folderCheckoutOver } from '../sessions/local-runner-fixtures';
 
+// `FolderCheckout.resolve` over git clones in a temporary repositories folder, with no database:
+// the working area of a triage, a resolver (its slot's tickets' repositories beside the clone, the
+// other slots' folders made and named), a planner and a publisher; the local secrets of every
+// repository of a plan; the paths each kind answers, the placeholders the run planner leaves; a
+// clone found by its remote — the one it configures, whatever the person's `insteadOf` rules —, the
+// folder of the project's name first, a project with no remote the clone of its name; and the
+// refusals, by name, when no clone can be found.
 let base: string;
 let reposRoot: string;
 let plansDir: string;

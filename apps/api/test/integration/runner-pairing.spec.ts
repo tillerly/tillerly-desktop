@@ -346,7 +346,7 @@ describe("A Runner's versions and capabilities, at its hello (D117, D137)", () =
   });
 
   test.each([
-    ['older than 8f-1, with neither version', undefined, 0],
+    ['older than the versioned wire (D117), with neither version', undefined, 0],
     ['of D136, which sends a minor', 1, 1],
   ])(
     "Given a Runner %s, when it says hello, then it is read with no capability and refused RUNNER_TOO_OLD: it would fail every resolver's job (D137)",
@@ -385,7 +385,7 @@ describe("A Runner's versions and capabilities, at its hello (D117, D137)", () =
   });
 });
 
-describe('The Runner asking with a code, before its member pairs it (D77, 8d)', () => {
+describe('The Runner asking with a code, before its member pairs it (D77)', () => {
   test('Given a Runner asking, when its member reads its code, typed in lower case and without its dash, then they are told the name it gives itself and when it asked, and nothing is written', async () => {
     const before = Date.now();
     const { code } = await runners.requestPairing({ name: MACHINE });

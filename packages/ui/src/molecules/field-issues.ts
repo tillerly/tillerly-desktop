@@ -1,6 +1,9 @@
 import type { Namespace, ParseKeys, TFunction } from 'i18next';
 import { count } from '@tillerly/ui/lib/format/format';
 
+// What a refused field says: its sentence in the feature's bundle, a form's table of them by field,
+// and the contract's bounds the sentence states, in the current locale.
+//
 // A key of a bundle, with its namespace ('plans:invalid.title'): the molecule reads any bundle.
 export type BundleKey = Extract<ParseKeys<Namespace>, `${string}:${string}`>;
 

@@ -1,6 +1,9 @@
 import { inTenant } from '@/lib/query/tenant-key';
 import type { ScopeQuery } from './run-scope';
 
+// The query keys of the sessions: all of them, their costs, the Agents of Work, the sessions beside
+// one, a session and its log.
+//
 // Every key written whole, under 'runs' (the no-spread rule), in the tenant shown.
 export const runKeys = {
   get all() {

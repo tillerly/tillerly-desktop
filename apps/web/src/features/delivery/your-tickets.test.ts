@@ -4,6 +4,9 @@ import { ADA, BEA } from '@/mocks/fixtures/members';
 import { yourTicketsOf } from './your-tickets';
 import type { OwnerView } from '@tillerly/contracts/tenancy/tenancy.types';
 
+// Your tickets on Work: of the Builder's active tickets, the member's own, in the order of the
+// Builder's groups, what needs them first.
+
 const isAda = (owner: OwnerView): boolean => owner.id === ADA.id;
 
 describe('Your tickets on Work', () => {

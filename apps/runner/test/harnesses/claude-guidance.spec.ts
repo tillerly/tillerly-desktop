@@ -4,6 +4,10 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { ClaudeGuidanceUtils } from '../../src/harnesses/claude/utils/claude-guidance.utils';
 
+// `ClaudeGuidanceUtils.copy`, on real folders (D176): each clone's `SKILL.md` copied into the run's
+// guidance, and nothing else — no file beside a skill, no settings, manifest, hooks or
+// `.mcp.json` —; no link out of the clone followed; a clone with no skill copying none, a copy made
+// before gone.
 const guidance = new ClaudeGuidanceUtils();
 
 // A file written with its folders.

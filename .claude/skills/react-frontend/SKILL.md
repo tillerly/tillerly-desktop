@@ -67,14 +67,14 @@ step of every task, before searching the source:
 
 | Read | For |
 |---|---|
-| **`documents/GRAPH.md`** | one table naming every node and what it owns; "Entry points, by page" maps a page to its node |
+| **`documents/GRAPH.md`** | its table naming every node and what it owns (`documents/generated/graph.md`); "Entry points, by page" maps a page to its node |
 | **the feature's node** | the page *and* the endpoints behind it: one node per feature, both apps |
 | **`CONTEXT.md`** | the words on screen, and what each one means |
 
 The procedure is fixed:
 
 1. **Read `documents/GRAPH.md`** and find the node that owns the page.
-2. **Read that node, then the nodes on its `Depends on` line.** Three are
+2. **Read that node, then the nodes its generated file names under `Depends on`.** Three are
    load-bearing almost always: `web-architecture`, `api-boundary`,
    `server-state`.
 3. **If the task touches the API at all, read the backend half**: the
@@ -83,8 +83,9 @@ The procedure is fixed:
    type beside a component) is what somebody believed last time, and **is never
    the source of a shape**.
 4. **Update the node you changed, in the same change** — the prose, the
-   **Where it lives** table, the gotchas, **Against the standards**, and
-   `graph.json` if a file or a node was added.
+   gotchas, **Against the standards**, and `graph.json` if a file or a node was
+   added; a file added says what it is for in the comment above its first
+   export — its row in the node's generated file —, then `npm run docs:write` (D190).
 
 `npm run docs:changed` runs when a session ends and refuses to let it end while
 code has moved and its nodes have not. If a change genuinely altered nothing a

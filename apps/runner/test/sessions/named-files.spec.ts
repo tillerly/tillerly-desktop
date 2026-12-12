@@ -6,6 +6,15 @@ import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { BoundedWalkUtils } from '../../src/sessions/utils/bounded-walk.utils';
 import { NamedFilesUtils } from '../../src/sessions/utils/named-files.utils';
 
+// `NamedFilesUtils` (D113), on real folders: on Linux, the service's `.env` and a project's
+// variants below the home found, each once, never `.env.example`, nor in `node_modules`, the data
+// directory or a `.git`, nor through a link to a folder — a link named `.env` is named —, and every
+// `.git` for the confined commands' writes; on macOS nothing looked for; a root that does not exist
+// finding nothing and failing nothing.
+//
+// Seen failing with only the `.env` names looked for, with the found `.git` left out of the
+// sandbox, with the depth at nine, and with macOS read by path.
+
 const namedFiles = new NamedFilesUtils(new BoundedWalkUtils(new OptionalUtils()));
 let home: string;
 

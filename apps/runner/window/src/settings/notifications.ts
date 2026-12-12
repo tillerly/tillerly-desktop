@@ -1,6 +1,9 @@
 import type { MutableNotificationKind } from '@runner/protocol/notifications/notifications.types';
 import type { MutesView } from '@runner/runner-app/runner-app.interface';
 
+// Notifications in Settings of this machine (D161): the kinds it lists, whether each is shown, and
+// whether its boxes may be changed — only once the control plane answered a read of the mutes.
+//
 // The kinds of notification Settings of this machine shows or mutes, in the wireframe's order:
 // what needs the member first, another actor's failed session last. A Permission request is never
 // muted (D161): it is shown locked, above them.

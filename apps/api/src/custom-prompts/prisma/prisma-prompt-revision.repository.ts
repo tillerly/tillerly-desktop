@@ -9,6 +9,8 @@ import {
 import { PromptRevisionRepository } from '../prompt-revision.repository';
 import type { PromptRevisionView } from '../custom-prompts.types';
 
+// The Default prompts' revisions on PostgreSQL (`prompt_revisions`): every text a part has had, by
+// its hash, recorded at each start and never changed nor deleted.
 @Injectable()
 export class PrismaPromptRevisionRepository extends PromptRevisionRepository {
   constructor(

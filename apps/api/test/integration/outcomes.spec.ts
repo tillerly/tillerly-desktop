@@ -54,6 +54,12 @@ import {
 } from './database';
 import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils';
 
+// Outcomes (D149) over a range of days, through the real repositories of the modules that own each
+// fact: a period counts each merged ticket over its whole life — its spend by agent, its pull
+// request, its time to merge, its waits —, a week's buckets start on their Monday, a session falls
+// on each viewer's own day, a team counts a member on her days in it, the organization every
+// member, and a member who is no admin reads only their own.
+//
 // Outcomes (D149, GET /api/outcomes) through the real repositories of the modules that own
 // each fact, on a migrated PostgreSQL database: a ticket started with its own plan and one of a plan
 // of Plans, both merged on Tuesday 17 November 2026, their sessions, follow-ups, human actions and pull

@@ -8,6 +8,8 @@ import { http } from '@/lib/http/client';
 
 const REGISTRATIONS = `/${REGISTRATIONS_PATH}`;
 
+// A registration, through the API: asked for an email, then verified by its code.
+//
 // A registration asked (D174): 202 at once, its code sent after the answer. Asked again, it is a
 // new code to the same email.
 export const register = (body: RegistrationBody) => http.post<void>(REGISTRATIONS, body);

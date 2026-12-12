@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { RUNNER_DISCONNECTED } from '@tillerly/contracts/runs/runs.constants';
 import { isActive, isStoppable, runStatusBadge, waitingReasonOf } from './run-status';
 
+// A session's status rules: the badge (Waiting for a queued session with a blocked reason, Queued
+// otherwise, Running with its spinner though its Runner is away), why it waits, who may stop it
+// (its owner only, while it is active) and which statuses are active.
 const BLOCKED = 'The Bitbucket credential expired on 2026-10-05: renew it on the Connectors page';
 const AWAY = RUNNER_DISCONNECTED;
 

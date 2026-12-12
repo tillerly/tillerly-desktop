@@ -3,6 +3,10 @@ import { ACTORS, actorView, humanAction } from '@/mocks/fixtures/delivery';
 import { sessionView } from '@/mocks/fixtures/runs';
 import { agentLineOf, agentRowsOf } from './agents';
 
+// The Agents of Work: a row per resolver slot, the planner and the triage, the publisher only while
+// it works; what each slot does — a session running, one queued, a question asked, else free — and
+// where it links, the running session said before a queued one.
+
 const NOW = Date.parse('2026-10-01T10:00:00.000Z');
 
 const RESOLVING = sessionView({

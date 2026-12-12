@@ -5,6 +5,11 @@ import { queuedFollowUpOf } from './support/runs';
 import { fakeVendors, signIn, StackApi } from './support/stack-api';
 import { seedTicket } from './support/tickets';
 
+// GitLab CI as a CI provider (D162, D166): the GitLab card's token passing its four checks, and a
+// failed push pipeline on a merge request's head commit — a later green pipeline of another source
+// not clearing it — offering Fix the build, whose session is prepared with GitLab's MCP server
+// until it waits for a Runner.
+
 // A project of the fake GitLab no other spec imports, in a group of a group.
 const PROJECT = 'acme/platform/settlements';
 const KEY = 'E2E-GL-RED';

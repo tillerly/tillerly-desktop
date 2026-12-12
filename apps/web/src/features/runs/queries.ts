@@ -19,6 +19,9 @@ import type { RunDetailView, RunLogView } from '@tillerly/contracts/runs/views/v
 const runCadence = (data: RunDetailView | undefined): number | false =>
   data && isActive(data.status) ? FAST_MS : false;
 
+// The runs feature's server state: a session (every FAST_MS while it is active, not at all
+// afterwards), its log, the sessions beside it, the viewer's active sessions, the cost totals, and
+// Stop or Cancel with what it makes the dashboard read again.
 export const useRun = (id: string) =>
   useQuery({
     queryKey: runKeys.detail(id),

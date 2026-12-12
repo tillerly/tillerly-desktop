@@ -10,10 +10,10 @@ import type {
   PlanTicketView,
 } from '@tillerly/contracts/plans/plans.types';
 
-// What the drafts of a plan offer and say: the ticket cards, the ADR cards, the domain terms.
-
 type PlanStatusFact = Pick<PlanDetailView, 'status'>;
 
+// What the drafts of a plan offer and say: the ticket cards, the ADR cards, the domain terms.
+//
 // While the plan is publishing no draft changes (CONTEXT.md, Plan): no edit, no delete, no add. A
 // colleague's plan changes for its owner only: its drafts are read only to the others.
 export const draftsEditable = (plan: PlanStatusFact, mine: boolean): boolean =>

@@ -3,6 +3,12 @@ import { ErrorSignatureMapper } from '../../src/error-signatures/error-signature
 import { errorSignatureSchema } from '../../src/error-signatures/error-signatures.validators';
 import { SignatureClaimUtils } from '../../src/error-signatures/utils/signature-claim.utils';
 
+// An error's signature as the claims key it (D107), without a database: an issue keyed by its id, a
+// frame by its type, file and function, the file a path of the repository however it is written;
+// the parts trimmed and a line number refused by the tool's schema; what a claim answers its triage
+// — claimed while the run holds it with no bug, else the bug that tracks it or none —; and a
+// claim's row mapped to who holds it and its bug, nothing else.
+
 const claims = new SignatureClaimUtils();
 
 describe("SignatureClaimUtils.keyOf: an error's signature as the claims key it (D107)", () => {

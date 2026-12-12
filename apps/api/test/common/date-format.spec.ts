@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import { DateFormatUtils } from '../../src/common/utils/date-format.utils';
 
+// `DateFormatUtils`: a moment as a sentence of the service says it, in UTC — its day and time to
+// the minute, and its day.
+
 const dates = new DateFormatUtils();
 const at = new Date('2026-10-05T08:42:31.123Z');
 

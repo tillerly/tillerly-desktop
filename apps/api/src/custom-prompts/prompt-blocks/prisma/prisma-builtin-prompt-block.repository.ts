@@ -15,6 +15,8 @@ import type { BuiltinBlockFields, NewBuiltinBlock } from '../prompt-blocks.inter
 import type { UniqueKeyRefusal } from '../prompt-blocks-internal.interface';
 import type { BuiltinPromptBlockView } from '../platform-prompt-blocks.types';
 
+// The built-in prompt blocks on PostgreSQL (`builtin_prompt_blocks`), which a super admin writes:
+// listed in their order, a unique index's refusal read as its id or its name taken.
 @Injectable()
 export class PrismaBuiltinPromptBlockRepository extends BuiltinPromptBlockRepository {
   constructor(

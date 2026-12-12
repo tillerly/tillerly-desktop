@@ -22,6 +22,10 @@ import { WorkflowMcpService } from '../../src/mcp/workflow-mcp.service';
 import { ErrorUtils } from '../../src/common/utils/error.utils';
 import { ToolResultUtils } from '../../src/mcp/utils/tool-result.utils';
 
+// The workflow MCP server of each actor's session holds exactly the tools its definition allows
+// (WORKFLOW_TOOLS): no tool granted that the server lacks, none on it that the session may not
+// call.
+
 // Registering a tool calls no service: the services are never reached here.
 const results = new ToolResultUtils(new ErrorUtils());
 const service = new WorkflowMcpService(

@@ -18,6 +18,12 @@ import {
   withOwn,
 } from './questions';
 
+// The planner's open questions without a DOM: only the open ones, locked while a turn runs, each
+// choice's value; the answers picked — the recommendation preselected (D146), none on a colleague's
+// plan, an option or an own answer trimmed in the order asked, a blank own answer or a pick of a
+// question no longer open ignored, an own answer kept across choices; one question at a time; and
+// the questions a turn announces.
+
 const badge = planQuestion();
 const copy = planQuestion({
   id: 'question-copy',

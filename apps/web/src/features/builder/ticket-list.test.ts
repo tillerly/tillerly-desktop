@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { isCancellable, listSearchOf, reassignedPlanOf, statusOf } from './ticket-list';
 
+// Proves the list's rules: the status of the URL, what can be cancelled — until merged, never a
+// colleague's —, the plan a ticket is reassigned with, and what a link of the list keeps.
 describe('statusOf', () => {
   test('Given the status of the URL, when it is read, then a known one is kept and anything else is the tickets in progress', () => {
     expect(statusOf('declined')).toBe('declined');

@@ -5,6 +5,10 @@ import { signIn, StackApi } from './support/stack-api';
 import type { PlanRow, ProjectRow } from './support/support.interface';
 import { inATenantUrl } from './support/tenant-pages';
 
+// Plans: a planner's questions with their recommendations preselected, answered and closed, its
+// drafts beside it and Publish naming what it writes; a plan started from /plans/new and deleted
+// from its menu, asked first; and its drafts in a sheet on a narrow window.
+
 // A repository no other spec imports: the plans of these tests are on its project. The database is
 // the suite's, so the sidebar holds other specs' plans too: each test reads its own.
 const REPOSITORY = 'acme/service-52';

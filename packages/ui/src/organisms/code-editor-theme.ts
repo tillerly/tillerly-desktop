@@ -4,6 +4,10 @@ import { EditorView } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import { LIVE_CLASS } from './markdown-live';
 
+// The look of the CodeMirror editor in the theme's tokens, light and dark: the editor, its
+// completions drawn as the dashboard's menus, the document drawn while it is edited, and the
+// highlighting of Markdown.
+//
 // On a completion whose label is code — a name written as it is typed —: drawn in mono.
 export const CODE_COMPLETION_CLASS = 'cm-completion-code';
 

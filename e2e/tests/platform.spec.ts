@@ -2,6 +2,11 @@ import { expect, test } from './support/answers';
 import { createSuperAdmin } from './support/platform';
 import { dashboardPathOf } from './support/stack-api';
 
+// The control panel under /admin (D116, D178): a super admin made from the server sets their
+// password by its link, lands on the organizations, makes one and invites its first admin, an
+// address of nothing said not found; nobody signed in gets the panel's own sign-in, and a super
+// admin changes their password from its header.
+
 // The password a super admin chooses by the link they are made with.
 const PASSWORD = 'the password of the e2e super admin';
 

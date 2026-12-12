@@ -8,6 +8,10 @@ import type { DefaultPromptView } from '../../src/custom-prompts/custom-prompts.
 
 // CustomPromptMapper: rows in, the contract the dashboard imports out; and the Default prompt
 // as the library shows it (DefaultPromptsUtils.defaultOf).
+//
+// The library's summary (its latest version or none), a whole prompt (archived or not, its
+// versions), the library of four actors with one active and each actor's `policyNote` (`''` for
+// none), a version's row; `DefaultPromptsUtils.defaultOf` and `instructionsRevisionOf`.
 
 const mapper = new CustomPromptMapper();
 const defaults = new DefaultPromptsUtils(loadApiPaths(), new EffectivePromptUtils());

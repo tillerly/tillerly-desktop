@@ -24,6 +24,26 @@ import type { WorkspaceSettings } from '@tillerly/contracts/settings/settings.ty
 import type { HumanActionView } from '@tillerly/contracts/work/human-actions/human-actions.types';
 import type { TicketView } from '@tillerly/contracts/work/work.types';
 
+// Work over MSW, as the member drives it: Needs you, the detail of an item chosen (on the sheet of
+// a narrow window) with its one action and its facts, Mark as done and Undo, Show done, nothing
+// waiting, the API failing never said empty; Your tickets and the claimed ticket's menu; the Agents
+// in the sidebar; and a resolver's session that stopped (D159), answered or fixed.
+//
+// Each row's title, ticket and who asks, the header's count, the first marked when the URL names
+// none; an item chosen in the URL, its ticket's summary from the Builder, the card of who asks with
+// Open PR and Open the session, its facts linked on the tracker and the code host; Copy the message
+// holding the whole message on the clipboard, with its toast; Start Workflow on a triage item, in
+// the project the triage read; Mark as done with no question asked and Undo in its toast (done,
+// then reopen), and its refusal in the detail; Show done, the done items struck and one chosen
+// ticked. Your tickets: the member's own, what needs them first, each with where it is and its
+// link, All N in the Builder, the menu only on a claimed one; its status read as the menu opens and
+// the new one alone sent; Stop tracking asking first. The Agents: each slot, a running session
+// linked, a question asked, the free ones, the idle publisher left out, the member's own sessions
+// asked for (`mine=true`); none on another page. A session that stopped with two questions — no
+// Mark as done, the first recommendation kept and the member's own answer to the second, both sent
+// together, its toast —; `SESSION_STILL_RUNNING` said under the button; a session that could not
+// start its harness — its Runner's words, Fix it on Settings › Harness, Resume resuming its ticket.
+//
 // The project of the items, on Jira: their keys link to its site.
 const LINKED_PROJECTS = [project({ id: 'p-checkout' })];
 

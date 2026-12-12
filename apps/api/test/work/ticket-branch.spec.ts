@@ -2,6 +2,10 @@ import { describe, expect, test } from 'vitest';
 import type { TicketTracker } from '../../src/connectors/trackers/ticket-tracker.port';
 import { TicketBranchUtils } from '../../src/work/tickets/utils/ticket-branch.utils';
 
+// `TicketBranchUtils.newBranchOf` (D136): the branch a ticket starts on when none was chosen — its
+// prefix by its type (`feat` for a story or a task, `fix` for a bug or a session of no type), then
+// its key, or the segment its tracker makes of it.
+
 const branches = new TicketBranchUtils();
 
 describe('TicketBranchUtils.newBranchOf: the branch a ticket starts on when none was chosen (D136)', () => {

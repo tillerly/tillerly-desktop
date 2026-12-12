@@ -22,6 +22,10 @@ import { readableProjectsOf, triageNowOf, triageProjectsOf } from './triage-proj
 import type { ProjectView } from '@tillerly/contracts/projects/projects.types';
 import type { TriageRunView } from '@tillerly/contracts/runs/views/views.types';
 
+// What the Triage page decides outside its components: the projects listed and their Now, a row's
+// schedule choices and what it sends (D60), and of the triages run, Delete (D69), the one shown,
+// the bugs' line, where a bug starts and the facts.
+
 // A project's triage, as the API answers it with the project.
 type TriageView = ProjectView['triage'];
 

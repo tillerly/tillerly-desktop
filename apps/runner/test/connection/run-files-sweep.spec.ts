@@ -8,6 +8,10 @@ import { RunFilesSweepService } from '../../src/connection/run-files-sweep.servi
 import type { RunnerConnectionService } from '../../src/connection/runner-connection.service';
 import { localRunnerOver, ScriptHarnessAdapter } from '../sessions/local-runner-fixtures';
 
+// RunFilesSweepService.sweep over real folders: a Runner whose stream the API holds removes the
+// files of a run it does not hold; one the API does not hold — another Runner may run those
+// sessions — removes nothing.
+
 let base: string;
 
 beforeEach(async () => {

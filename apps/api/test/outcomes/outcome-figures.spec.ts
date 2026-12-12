@@ -5,6 +5,11 @@ import type { MergedFact, OutcomeEvent, OutcomeFacts } from '../../src/outcomes/
 import { OutcomeFiguresUtils } from '../../src/outcomes/utils/outcome-figures.utils';
 import type { SpendRow, TicketRunFact } from '../../src/runs/views/views.interface';
 
+// OutcomeFiguresUtils (D149): the ledger of a started ticket and a planned one — the shared planner
+// left out —; a period's figures, its split by agent, its medians, per ticket; an empty bucket's
+// nulls, never 0; the groups a fact counts in, once each, a member of no stay in none; only the
+// scope's members' facts kept.
+
 const figures = new OutcomeFiguresUtils();
 
 const MERGED_AT = new Date('2026-11-17T12:00:00Z');

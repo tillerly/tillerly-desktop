@@ -25,6 +25,13 @@ import { RUN_ROUTE, runPath } from './paths';
 import { RunPage } from './RunPage';
 import type { Page } from '@tillerly/contracts/common/common.types';
 
+// A session's page through the router, MSW answering with the contract's types and the real
+// English bundle (jsdom's window is narrow, so the details are the sheet Details opens): the header
+// and the log — live, filtered, deleted by the log retention (D119), read only after its last line,
+// once more when the session ends —, a session waiting and why, a Runner not connected, a refusal
+// and a failed refresh; Stop and Cancel asking first, refused, and none on a colleague's session;
+// the detail pane's facts, denied tools, Permission requests (D154), destinations (D133) and Why it
+// stopped (D159); and `RunList`, the sessions of its plan or its ticket beside it.
 const QUEUED_AT = '2026-10-01T12:05:00.000Z';
 
 // A session's prompt when a test says nothing of it: the Default prompt, with its revisions.

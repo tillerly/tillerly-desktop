@@ -1,7 +1,10 @@
 import type { Alert, AlertLevel } from '@tillerly/contracts/overview/overview.types';
 import type { GlyphState } from '@tillerly/ui/molecules/StatusGlyph';
 
-// The overview lists every alert; the other pages show only what blocks the agents.
+// Which alerts the dashboard shows, and how: what blocks the agents, an alert's key, and its
+// level's glyph (D139).
+//
+// The banner and the marks of Settings show only what blocks the agents: never an `info`.
 export const urgentAlertsOf = (alerts: readonly Alert[]): Alert[] =>
   alerts.filter((alert) => alert.level !== 'info');
 

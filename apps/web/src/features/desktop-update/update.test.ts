@@ -3,6 +3,10 @@ import { describe, expect, test } from 'vitest';
 import { ApiError, UpdateRequiredError } from '@/lib/http/client';
 import { BANNER, bannerOf, READY_RESTARTS, REQUIRED_STEP, updateRequiredOf } from './update';
 
+// What the dashboard says of Tillerly Desktop's update (D173), from its rules alone: the 426 found
+// among the reads' and writes' failures, the banner by phase and hidden by Later until a newer
+// version, and the screen of the 426 — Update now, Try again, the restart once it is ready.
+//
 // What the dashboard says of Tillerly Desktop's update.
 
 const REQUIRED = new UpdateRequiredError(

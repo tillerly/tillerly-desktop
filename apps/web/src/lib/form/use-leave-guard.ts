@@ -4,6 +4,9 @@ interface Place {
   pathname: string;
 }
 
+// Leaving a form of changes not saved asks first: a navigation of the router to another record or
+// page is held until the member stays or leaves.
+//
 // Whether a navigation leaves a form: another record, another page. A change of the search alone
 // keeps it.
 export const leavesForm = (current: Place, next: Place): boolean =>

@@ -5,6 +5,10 @@ import { signIn } from './support/stack-api';
 import type { ManifestIcon, PageType } from './support/support.interface';
 import { inATenant } from './support/tenant-pages';
 
+// Signing in and the pages of the frame (D115): a wrong password refused in the API's words; each
+// page of the frame showing its heading, in light and dark, with no error of the page or the API;
+// Connectors opened from ⌘K (D138); and the dashboard's icons, the helm mark (D140).
+
 // The pages of the frame a signed-in member reaches from the sidebar and Settings, each with the
 // heading it opens on.
 const PAGES = [

@@ -2,6 +2,10 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
 import { useEdits, useKeyedEdits, withField } from './use-edits';
 
+// A form's values field by field: `useEdits` (a field changed, the others theirs; reset after a
+// save), `useKeyedEdits` (each record its own edits, another chosen starting with none, a reset of
+// a record left never touching the one chosen since) and `withField` (a copy with one field
+// written, the values given unchanged).
 interface TermValues {
   term: string;
   definition: string;

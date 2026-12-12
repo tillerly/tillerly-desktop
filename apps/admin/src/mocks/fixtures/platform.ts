@@ -8,7 +8,6 @@ import { ezraInvitation, hankInvitation } from './invitations';
 
 // The platform of the tests, as the control panel reads it (D114, D116), typed by the contract.
 // Imported by the tests only.
-
 export const acmeSummary: PlatformOrganizationSummary = {
   id: 'org-acme',
   name: 'Acme',

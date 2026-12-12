@@ -3,6 +3,9 @@ import { OpenWorkUtils } from '../../src/reassign/utils/open-work.utils';
 import { planOf, planTicket } from '../plans/plan-fixtures';
 import { builderTicket, deliveryTicket, humanAction, openWork, workRun } from './reassign-fixtures';
 
+// OpenWorkUtils (D59): a plan's keys are its published tickets'; its queued sessions are what
+// moves, and one running refuses the Reassign.
+
 const work = new OpenWorkUtils();
 
 describe('OpenWorkUtils', () => {

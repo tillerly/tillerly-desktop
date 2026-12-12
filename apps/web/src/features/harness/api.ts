@@ -7,6 +7,8 @@ import type {
 } from '@tillerly/contracts/harnesses/harnesses.types';
 import { http } from '@/lib/http/client';
 
+// One function per endpoint of the Harness page, typed by the contract: the harnesses, the plan
+// usage and its Refresh, the selection, the configuration, Check, the API key and a model.
 export const listHarnesses = () => http.get<HarnessView[]>('/harnesses');
 
 export const getHarnessUsage = (id: string) => http.get<HarnessUsageView>(`/harnesses/${id}/usage`);

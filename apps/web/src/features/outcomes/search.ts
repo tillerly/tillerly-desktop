@@ -11,7 +11,6 @@ import { bucketFor, dayBucketAllowed, DEFAULT_PRESET, presetRange, type DayRange
 // What Outcomes shows, as the URL holds it (the brief):
 // /outcomes?scope=&id=&from=&to=&bucket=&metric=&view=&previous=. What the URL does not name, or names
 // wrongly, is the default: the viewer, the last 30 days by day, Spent on a chart.
-
 export type OutcomeChartView = 'chart' | 'table';
 
 export const OUTCOME_CHART_VIEWS: readonly OutcomeChartView[] = ['chart', 'table'];

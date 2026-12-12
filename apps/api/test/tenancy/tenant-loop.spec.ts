@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { TenantLoopUtils } from '../../src/tenancy/utils/tenant-loop.utils';
 
+// A background loop's work, once per organization that has some (`TenantLoopUtils.each`): each runs
+// once, in order, and one that fails is reported while the next still runs.
 describe("TenantLoopUtils.each: a loop's work, once per organization that has some", () => {
   test('Given three organizations and the second failing, when a loop runs, then each runs once, in order, and only the second is reported', async () => {
     // given

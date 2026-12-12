@@ -23,6 +23,17 @@ import type { TenantRef } from '../../src/tenancy/tenancy.interface';
 import { OwnerUtils } from '../../src/tenancy/utils/owner.utils';
 import { RepositoryGroupsUtils } from '../../src/connectors/code-hosts/utils/repository-groups.utils';
 import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils';
+// `PullRequestSyncService` over stand-ins of its edges, its code host read one repository at a time
+// as Bitbucket reads them (`readingOneByOne`): only the organizations with tickets to sync read; a
+// repository listed once with each owner's credential, each pull request with its ticket owner's
+// (D31); a 404 or a 403 stopping nothing else, no credential ending the tick in silence; a pull
+// request opened and merged between two ticks, one of the lifecycle before the claim writing
+// nothing, an open one created before the claim taken (D136); `refresh` reading only the ticket's
+// own pull request and throwing a code host's failure.
+//
+// The code host is given to `CodeHostsService` with the real `RepositoryUrlUtils` (D164), as in
+// review-listener.spec.ts. Seen failing with a repository's failure not thrown out of the read of
+// several.
 
 const ticket = (facts: Partial<FollowedTicket>): FollowedTicket => ({
   id: 't1',

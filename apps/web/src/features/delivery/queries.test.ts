@@ -7,6 +7,11 @@ import {
   useUpdateTicket,
 } from './queries';
 
+// What each write of Work makes the dashboard read again, through `invalidatedBy`: a ticket's
+// status changed or removed — its slot, its Builder ticket, the tickets of the projects, the plans,
+// the overview and the projects —; a ticket resumed, the sessions too; a human action ticked, only
+// Work, the slots, the overview and the projects.
+
 const TICKET_READERS = [
   'actors',
   'builder',

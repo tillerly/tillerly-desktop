@@ -7,6 +7,9 @@ import type {
 } from '../../src/projects/projects.interface';
 import { OWNER } from '../tenancy/owner-fixtures';
 
+// The projects of the API's tests: a repository of the folder with the connectors given, and its
+// connector of each role — Tickets, Documentation, or none.
+//
 // A connector of a project in one role: built in, of the key given.
 export const connectionOf = (
   role: ProjectConnection['role'],

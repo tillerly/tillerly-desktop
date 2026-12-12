@@ -5,7 +5,6 @@ import type { SeededTriage } from './support.interface';
 import type { StackApi } from './stack-api';
 
 // The Triage page and what its specs put in the stack.
-
 export const TRIAGE = '/triage';
 
 // A triage of the member on a project that succeeded five minutes ago, on its schedule, with the

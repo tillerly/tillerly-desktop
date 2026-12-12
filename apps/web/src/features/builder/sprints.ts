@@ -10,6 +10,8 @@ import type { ProjectTicketView } from '@tillerly/contracts/builder/project-tick
 
 const ACTIVE_SPRINT: TrackerSprintState = 'active';
 const FUTURE_SPRINT: TrackerSprintState = 'future';
+// The sprints of Start Workflow: the closed state, the order the sprints are offered in
+// (`bySprintOrder`), and whether a ticket is in the backlog (`isInBacklog`).
 export const CLOSED_SPRINT: TrackerSprintState = 'closed';
 
 // The order Start Workflow offers them in, the contract's own: the active sprints first, then the

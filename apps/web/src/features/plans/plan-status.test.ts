@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { isPublishing, plannerRunOf } from './plan-status';
 import type { PlanActiveRun } from '@tillerly/contracts/runs/runs.types';
 
+// A plan's state as the page reads it: only a planner run is a planner turn, and only `publishing`
+// locks the drafts.
+
 const turn = (overrides: Partial<PlanActiveRun> = {}): PlanActiveRun => ({
   id: 'run-turn-2',
   actorType: 'planner',

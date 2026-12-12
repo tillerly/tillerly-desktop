@@ -8,6 +8,10 @@ import { RunnerOwnersService } from '../../src/runners/runner-owners.service';
 import type { PairedRunnerRef } from '../../src/runners/runners.interface';
 import type { OwnerRef, TenantRef } from '../../src/tenancy/tenancy.interface';
 
+// Whose Runner a member's work is, in the tests that build no database (D175): RunnerOwnersService
+// and RunnerPresenceService over the people a test names, each member else a person of their own
+// (`user-of-<tenant>/<member>`), and the Runner of a member's person.
+//
 // A member of a tenant and the person they are (D175): whose Runner runs their work.
 export interface PersonOfMember {
   owner: OwnerRef;

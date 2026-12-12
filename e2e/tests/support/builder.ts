@@ -6,6 +6,10 @@ import type { BuilderStepName } from './support.types';
 
 // The pages of the Builder the specs open and wait for.
 
+// The Builder for the end-to-end specs: the pages they open and wait for, a ticket's row and detail
+// on Start Workflow, and the Builder tickets the stack cannot bring by itself — seeded in the
+// states a test gives, taken out, merged.
+//
 // The tickets of the projects, where a ticket is started.
 export const START_WORKFLOW = '/builder/start';
 

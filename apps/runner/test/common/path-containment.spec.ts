@@ -2,6 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { FolderNotUnderRoot } from '../../src/common/common.errors';
 import { PathContainmentUtils } from '../../src/common/utils/path-containment.utils';
 
+// PathContainmentUtils (D176): a folder a job names is the folder one segment under its root; the
+// root itself, a climb, an absolute path or two segments refused, naming the name and the root.
+
 const paths = new PathContainmentUtils();
 const ROOT = '/home/dev/.tillerly/runs';
 

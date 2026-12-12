@@ -8,7 +8,6 @@ import { epicBodyOf, NO_EPIC, type EpicChoice } from './epic';
 
 // A new plan (POST /plans): its title, its epic, its repositories and its brief, accepted by the
 // contract's own request schema before it is sent.
-
 export interface NewPlanValues {
   title: string;
   // No epic until one is chosen: a plan's epic is optional.

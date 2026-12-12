@@ -18,6 +18,9 @@ import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { TicketBranchUtils } from '../../src/work/tickets/utils/ticket-branch.utils';
 import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils';
 
+// Since when a ticket waits for an answer, on a migrated PostgreSQL database: `waitingSince` is
+// recorded when a ticket is set `needs_human`, kept by a write that sets no status, and cleared by
+// each statement that sets another.
 let db: TestDatabase;
 let tickets: PrismaTicketRepository;
 let followed: PrismaFollowedTicketRepository;

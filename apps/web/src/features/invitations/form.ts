@@ -17,8 +17,8 @@ import { intoOf } from './invitation-into';
 import { inviterOf } from './inviter';
 import { invitableTeamsOf } from './roles';
 
-// What the invitation form sends, accepted by the contract's own request schema first.
-
+// What the invitation form sends, accepted by the contract's own request schema first; and what
+// Settings › Teams says of an invitation: the toast once one is made, an open one's line.
 export interface InvitationValues {
   email: string;
   organizationRole: OrganizationRole;

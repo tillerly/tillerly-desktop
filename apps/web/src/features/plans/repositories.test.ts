@@ -10,6 +10,10 @@ import {
   toggled,
 } from './repositories';
 
+// The repositories offered to a plan: to a new one, those in the folder, enabled first then by
+// name, a search keeping the checked ones; to an existing one, the other enabled ones, and taking
+// one out only while two are left; which one cannot be checked; an id toggled; names in a sentence.
+
 const names = (projects: readonly { name: string }[]) =>
   projects.map((candidate) => candidate.name);
 

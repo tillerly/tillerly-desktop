@@ -1,15 +1,14 @@
-/**
- * The paths a change moved, for the checks that follow it: `docs:changed` (check-documents.mjs) and
- * `e2e:changed` (check-e2e.mjs). On a machine, the working tree against HEAD, and the untracked files.
- * In a pull request's CI, whose working tree is the commit under test and holds no change of its own,
- * the commits since the base branch too: TILLERLY_CHANGES_BASE names that branch
- * (`TILLERLY_CHANGES_BASE=origin/main npm run verify`, .github/workflows/verify.yml), and git's merge
- * base with it is where the change starts.
- *
- * Every path is listed, a deleted one too: each check reads what it needs of them.
- */
 import { execFileSync } from 'node:child_process';
 
+// The paths a change moved, for the checks that follow it: `docs:changed` (check-documents.mjs) and
+// `e2e:changed` (check-e2e.mjs). On a machine, the working tree against HEAD, and the untracked files.
+// In a pull request's CI, whose working tree is the commit under test and holds no change of its own,
+// the commits since the base branch too: TILLERLY_CHANGES_BASE names that branch
+// (`TILLERLY_CHANGES_BASE=origin/main npm run verify`, .github/workflows/verify.yml), and git's merge
+// base with it is where the change starts.
+//
+// Every path is listed, a deleted one too: each check reads what it needs of them.
+//
 // The variable naming the branch a pull request is compared with.
 export const CHANGES_BASE = 'TILLERLY_CHANGES_BASE';
 

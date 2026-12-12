@@ -7,6 +7,11 @@ import type { RunJob } from '@tillerly/runner/protocol/runs/runs.interface';
 import { WORKTREE_ID_LENGTH } from '@tillerly/runner/protocol/worktrees/worktrees.constants';
 import { acceptedPublishedRunners, validatorsOf } from './published-runners';
 
+// That every Runner published by a tag the API still accepts (D137) reads what the API writes
+// today: a job of every actor on every working area, and every event of its stream, each read whole
+// by that Runner's own validators; a published Runner whose wire the API no longer accepts is left
+// out.
+
 // The projects a job names: one with a base branch, and one before it was read.
 const PROJECT = {
   id: 'project-1',

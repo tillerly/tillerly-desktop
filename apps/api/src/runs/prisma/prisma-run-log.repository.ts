@@ -7,6 +7,9 @@ import type { ExpiredLogs } from '../retention/retention.interface';
 import type { RunLogLine } from '@tillerly/runner/protocol/runs/runs.interface';
 import { RunLogMapper } from '../run-log.mapper';
 
+// The Prisma implementation of `RunLogRepository`: writes each line of a batch at its number once,
+// in one statement, reads the last number stored, and deletes the logs of a triage removed and of
+// the runs past their organization's log retention (D119).
 @Injectable()
 export class PrismaRunLogRepository extends RunLogRepository {
   constructor(

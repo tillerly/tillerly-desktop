@@ -11,6 +11,10 @@ const ANSWER_POLLING: Record<RunnerAnswer, number | null> = {
   silent: null,
 };
 
+// What a page knows of the member's Runner's answers to what it asks it — Check, Refresh, a
+// listing: how often the read an answer lands in is read again, whether a button spins, whether the
+// Runner can be asked, and why it gives no answer now.
+//
 // How often a read the Runner's answer lands in is read: every FAST_MS while it is awaited,
 // else at its own pace.
 export const pollingOf = (answer: RunnerAnswer, otherwise: number | false): number | false =>

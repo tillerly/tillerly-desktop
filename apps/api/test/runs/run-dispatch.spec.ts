@@ -38,6 +38,11 @@ import { testRunTokens } from '../common/test-config';
 import { RunFollowersService } from '../../src/runs/remote-runner/run-followers.service';
 import { runnerOfMember, userOfMember } from '../runners/runner-owners-fixtures';
 
+// RunDispatchService.execute over stand-ins of its edges: a cancel never lost; what the Runner
+// reports recorded — its log, its outcome and RunFinished once, a job it cannot start, a project it
+// cannot check out —; the run token valid only with its owner's Runner (D94); and the prompt the
+// run ran, written at its start.
+
 // A colleague of the run's owner: their Runner may not use its token (D94).
 const ANOTHER_MEMBER: OwnerRef = { tenantId: 'org-1', memberId: 'member-2' };
 
