@@ -1,4 +1,4 @@
-import type { APIResponse, Page } from '@playwright/test';
+import type { APIResponse, Page, Response } from '@playwright/test';
 import { DASHBOARD_URL, DEVELOPER } from '../stack/stack.constants';
 import { expect, test } from './support/answers';
 import { codeIn, mailCountOf, mailTo, recipientOf } from './support/mailbox';
@@ -18,7 +18,7 @@ const NEW_PASSWORD = 'a new password of the registrations';
 const postFrom = (page: Page, path: string, data: object): Promise<APIResponse> =>
   page.request.post(`/api${path}`, { data, headers: { Origin: DASHBOARD_URL } });
 
-const codeOf = async (response: APIResponse): Promise<string> =>
+const codeOf = async (response: APIResponse | Response): Promise<string> =>
   ((await response.json()) as { code: string }).code;
 
 test.describe('A person’s own way in', () => {
@@ -134,5 +134,53 @@ test.describe('A person’s own way in', () => {
     expect(tooMany.status()).toBe(429);
     expect(await codeOf(tooMany)).toBe('TOO_MANY_CODES_SENT');
     expect(Number(tooMany.headers()['retry-after'])).toBeGreaterThan(0);
+  });
+
+  test('Given a password reset’s code asked from its page, when five wrong codes are typed there, then each is refused, the right one after them too — the code spent —, and the password is still the old one', async ({
+    page,
+  }) => {
+    const email = recipientOf('resets-spent');
+    await postFrom(page, '/registrations', { email, name: 'Grace', password: PASSWORD });
+    await postFrom(page, '/registrations/verify', {
+      email,
+      code: await codeIn(email),
+      password: PASSWORD,
+    });
+    await page.context().clearCookies();
+
+    await page.goto('/password-reset');
+    await page.getByRole('textbox', { name: 'Email' }).fill(email);
+    await page.getByRole('button', { name: 'Send a code' }).click();
+    const code = await codeIn(email, 2);
+    const wrong = String((Number(code) + 1) % 1_000_000).padStart(6, '0');
+    const refusal = page.getByText(
+      'This code is not right, or no longer valid: ask for a new one.',
+    );
+    // A code typed with the new password, on the page: what the API answered it.
+    const typed = async (typedCode: string): Promise<Response> => {
+      await page.getByRole('textbox', { name: 'Code' }).fill(typedCode);
+      await page.getByRole('textbox', { name: 'New password' }).fill(NEW_PASSWORD);
+      const answer = page.waitForResponse('**/api/password-resets/use');
+      await page.getByRole('button', { name: 'Set the new password' }).click();
+      return answer;
+    };
+
+    for (let tries = 1; tries <= 5; tries += 1) {
+      const answer = await typed(wrong);
+      expect(answer.status()).toBe(400);
+      expect(await codeOf(answer)).toBe('PASSWORD_RESET_CODE_REFUSED');
+      await expect(refusal).toBeVisible();
+    }
+    const spent = await typed(code);
+    expect(spent.status()).toBe(400);
+    expect(await codeOf(spent)).toBe('PASSWORD_RESET_CODE_REFUSED');
+    await expect(refusal).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe('/password-reset');
+
+    // The password never changed: the old one still signs them in, the new one does not.
+    expect((await postFrom(page, '/sign-in', { email, password: NEW_PASSWORD })).status()).toBe(
+      401,
+    );
+    expect((await postFrom(page, '/sign-in', { email, password: PASSWORD })).status()).toBe(204);
   });
 });

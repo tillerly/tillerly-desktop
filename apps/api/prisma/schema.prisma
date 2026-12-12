@@ -304,28 +304,27 @@ model TenantSettings {
 // (dev:<email> for the person of the development seed; null for anyone else until one is plugged
 // in).
 model User {
-  id            String         @id @default(cuid())
-  subject       String?        @unique
-  email         String         @unique
-  name          String
+  id           String            @id @default(cuid())
+  subject      String?           @unique
+  email        String            @unique
+  name         String
   // super_admin: the platform's control panel (D35); null for everyone else.
-  platformRole  PlatformRole?  @map("platform_role")
+  platformRole PlatformRole?     @map("platform_role")
   // Node's scrypt of the person's password, with its salt and parameters (PasswordUtils, D115); null
   // until they choose one. Never selected but to check a sign-in.
-  passwordHash  String?        @map("password_hash")
-  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
-  memberships   Member[]
-  invitations   Invitation[]
-  signIns       SignIn[]
-  passwordLink  PasswordLink?
-  passwordReset PasswordReset?
+  passwordHash String?           @map("password_hash")
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  memberships  Member[]
+  invitations  Invitation[]
+  signIns      SignIn[]
+  passwordLink PasswordLink?
   // Their Runner, and the ones they revoked (D54, D175: a person's, serving every tenant of theirs).
-  runners       Runner[]
+  runners      Runner[]
   // What is their machine's, whichever tenant asks (D179): their folder, their mutes, their harnesses.
-  settings      UserSettings?
-  harnesses     UserHarness[]
+  settings     UserSettings?
+  harnesses    UserHarness[]
   // What they may use of Tillerly (D185): local, online, or both.
-  entitlements  UserEntitlement[]
+  entitlements UserEntitlement[]
 
   @@map("users")
 }
@@ -379,40 +378,34 @@ model PasswordLink {
   @@map("password_links")
 }
 
-// A registration waiting for its code (D174): a person's email, name and password's hash, and the
-// HMAC of a code of six digits sent to the email, valid 15 minutes, five tries. The user,
-// their own tenant and a sign-in are made when the code is right, and the row goes: no user is ever
-// unverified. One per email, a new one replacing it; an expired one deleted at each write.
-// Hand-written: tries 0 to 5 (registrations_tries_check), the email trimmed and in lower case
-// (registrations_email_normalized).
-model Registration {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  name         String
-  passwordHash String   @map("password_hash")
-  codeHash     String   @map("code_hash")
-  tries        Int      @default(0)
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  expiresAt    DateTime @map("expires_at") @db.Timestamptz(3)
-
-  @@index([expiresAt])
-  @@map("registrations")
+// What a one-time code is for (D189): a registration's, a password reset's.
+enum OneTimeCodePurpose {
+  registration
+  password_reset
 }
 
-// A password forgotten: the HMAC of a code of six digits sent to the person's email, valid 15
-// minutes, five tries; one per person, a new one replacing it, used or expired it goes.
-// Hand-written: tries 0 to 5 (password_resets_tries_check).
-model PasswordReset {
-  id        String   @id @default(cuid())
-  userId    String   @unique @map("user_id")
-  codeHash  String   @map("code_hash")
-  tries     Int      @default(0)
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+// A code of six digits sent to an email, waiting to be typed back (D189): only its HMAC, valid 15
+// minutes, five tries; one per purpose and email, a new one replacing it, used, expired or spent it
+// goes — deleted at each write, no loop. A registration's carries the person's name and password's
+// hash, and the user, their own tenant and a sign-in are made when its code is right (D174): no user
+// is ever unverified. A password reset's is read by the email it was sent to, with no key to the user.
+// Hand-written: tries 0 to 5 (one_time_codes_tries_check), the email trimmed and in lower case
+// (one_time_codes_email_normalized), a name and a password's hash for a registration and for it
+// only (one_time_codes_details_by_purpose).
+model OneTimeCode {
+  id           String             @id @default(cuid())
+  purpose      OneTimeCodePurpose
+  email        String
+  name         String?
+  passwordHash String?            @map("password_hash")
+  codeHash     String             @map("code_hash")
+  tries        Int                @default(0)
+  createdAt    DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt    DateTime           @map("expires_at") @db.Timestamptz(3)
 
+  @@unique([purpose, email])
   @@index([expiresAt])
-  @@map("password_resets")
+  @@map("one_time_codes")
 }
 
 // A user in an organization, with their role: what the code calls a member (D27). Hand-written
@@ -613,15 +606,15 @@ model UserSettings {
 // tickets their resolvers work at once. What is the machine's — the folder, the mutes — is the person's,
 // user_settings.
 model MemberSettings {
-  memberId           String   @id @map("member_id")
+  memberId       String   @id @map("member_id")
   // Where all of the member's projects come from: 'folder' (the scan of reposRoot) or 'code_host'
   // (the import), never a mix (a hand-written CHECK).
-  projectsSource     String   @default("folder") @map("projects_source")
+  projectsSource String   @default("folder") @map("projects_source")
   // How many tickets their resolvers work at once (D58): null is as many as the organization allows,
   // its number of resolvers being each member's maximum (D72). At least 1 (a hand-written CHECK).
-  resolverSlots      Int?     @map("resolver_slots")
-  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
-  member             Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  resolverSlots  Int?     @map("resolver_slots")
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  member         Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
 
   @@map("members_settings")
 }

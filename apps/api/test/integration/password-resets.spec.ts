@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { ONE_TIME_CODE_TRIES } from '../../src/common/common.constants';
+import { ONE_TIME_CODE_TRIES } from '../../src/one-time-codes/one-time-codes.constants';
 import { MAILS } from '../../src/mailer/mailer.constants';
 import { UsersService } from '../../src/users/users.service';
 import { startIsolationApp, type IsolationApp } from '../isolation/isolation-app';
@@ -29,7 +29,9 @@ const use = (email: string, code: string, password = NEW_PASSWORD) =>
 const wrongOf = (code: string): string => String((Number(code) + 1) % 1_000_000).padStart(6, '0');
 
 const resetOf = (email: string) =>
-  app.db.prisma.passwordReset.findFirst({ where: { user: { email } } });
+  app.db.prisma.oneTimeCode.findUnique({
+    where: { purpose_email: { purpose: 'password_reset', email } },
+  });
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -67,9 +69,7 @@ describe('POST /api/password-resets', () => {
     ]);
     await pause(200);
     expect(app.mails.to(nobody).concat(app.mails.to(superAdmin))).toEqual([]);
-    expect(
-      await app.db.prisma.passwordReset.count({ where: { user: { email: superAdmin } } }),
-    ).toBe(0);
+    expect(await app.db.prisma.oneTimeCode.count({ where: { email: superAdmin } })).toBe(0);
   });
 
   test('Given an email of nobody asked three times, when a fourth is asked, then 429 TOO_MANY_CODES_SENT with Retry-After: counted as any other', async () => {
@@ -137,8 +137,8 @@ describe('POST /api/password-resets/use', () => {
   test('Given a code past its 15 minutes, when it is used, then it is refused and the reset deleted', async () => {
     const email = newEmail('expired');
     const { code } = await askedFor(email);
-    await app.db.prisma.passwordReset.updateMany({
-      where: { user: { email } },
+    await app.db.prisma.oneTimeCode.updateMany({
+      where: { purpose: 'password_reset', email },
       data: { expiresAt: new Date(Date.now() - 1000) },
     });
 

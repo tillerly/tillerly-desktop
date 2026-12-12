@@ -129,7 +129,7 @@ The refused field's sentence is rendered by one molecule, [`InvalidField`](../pa
 | --- | --- |
 | [`apps/web/src/lib/http/client.ts`](../apps/web/src/lib/http/client.ts) | the one `fetch`, `ApiError`, `CLIENT_ERROR_CODES`, `http`, `searchParams` |
 | [`apps/web/src/lib/http/tenant.ts`](../apps/web/src/lib/http/tenant.ts) | the tenant shown (`showTenant`, `shownTenant`), and the path a request is sent at in it (`isOfThePerson`, `pathInTenant`, `requestPathOf`), its test |
-| [`apps/web/src/lib/form/code-steps.ts`](../apps/web/src/lib/form/code-steps.ts) | the two steps of a page that sends a code by email (`CodeStep`, `codeStepAfter`, a state machine), the code's length and life from the contract (`CODE_DIGITS`, `CODE_MINUTES`), `codeDigitsOf` |
+| [`apps/web/src/lib/form/code-steps.ts`](../apps/web/src/lib/form/code-steps.ts) | the two steps of a page that sends a code by email (`CodeStep`, `codeStepAfter`, a state machine), the code's length and life from the contract (`CODE_DIGITS`, `CODE_MINUTES`, read from the one-time codes' constants, D189), `codeDigitsOf` |
 | `apps/web/src/features/*/api.ts` | one function per endpoint, e.g. [`features/runs/api.ts`](../apps/web/src/features/runs/api.ts) |
 | [`apps/api/src/answers.constants.ts`](../apps/api/src/answers.constants.ts) | `ANSWERS`: each route the dashboard reads and the schema of its answer, which the tests parse with (D177) |
 | [`apps/web/src/lib/form/form.ts`](../apps/web/src/lib/form/form.ts) | `parseWith`, `FieldOf`, `FIRST_SEGMENT`, `LAST_SEGMENT`, `FormResult`, `NOTHING_INVALID`, `focusFirstInvalid`, `orNull`, `inputValueOf`, `soleOptionOf`, `oneOf`, `optionOf` |

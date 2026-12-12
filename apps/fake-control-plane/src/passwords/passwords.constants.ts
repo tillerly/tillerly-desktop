@@ -1,4 +1,4 @@
-import { PASSWORD_RESET_CODE_REFUSED } from '@tillerly/contracts/password-resets/password-resets.constants';
+import { PASSWORD_RESET_CODE_REFUSED } from '@tillerly/contracts/one-time-codes/one-time-codes.constants';
 
 // The open password link of the example, for the colleague: its token, as after the # of its URL.
 export const EXAMPLE_PASSWORD_LINK_TOKEN = 'example-password-link-for-sam';

@@ -1,6 +1,6 @@
 # Registrations
 
-> **Owns** a person's own way in (D174): a registration waiting for the code of six digits sent to its email and made a user, their own tenant and a sign-in when the code is right; a password forgotten and set again by a code (a password reset); the codes (their HMAC, their 15 minutes, their five tries, their sends per email); the mailer — the port `Mailer`, its SMTP adapter over nodemailer, the service's emails in English plain text, Mailpit in development and in the end-to-end tests —; and the work a route does after its answer (`AfterAnswerUtils`).
+> **Owns** a person's own way in (D174): a registration waiting for the code of six digits sent to its email and made a user, their own tenant and a sign-in when the code is right; a password forgotten and set again by a code (a password reset); the one-time codes (D189: one table and one module, their HMAC, their 15 minutes, their five tries, their sends per email); the mailer — the port `Mailer`, its SMTP adapter over nodemailer, the service's emails in English plain text, Mailpit in development and in the end-to-end tests —; and the work a route does after its answer (`AfterAnswerUtils`).
 > **Depends on** [tenancy](tenancy.md), [persistence](persistence.md), [configuration-and-bootstrap](configuration-and-bootstrap.md), [http-edge](http-edge.md), [security](security.md), [connectors](connectors.md), [testing](testing.md), [teams](teams.md), [api-boundary](api-boundary.md).
 > **Depended on by** [tenancy](tenancy.md).
 
@@ -95,15 +95,59 @@ person `online`, in its transaction (`EntitlementGiver` `registration`,
 
 ## The codes
 
+**A code of six digits is one aggregate, whatever it is for** (D189): a registration's and a password
+reset's are rows of one table, `one_time_codes`, keyed by what the code is for (`purpose`:
+`registration`, `password_reset`) and the email it was sent to, and one module owns it,
+[`one-time-codes/`](../apps/api/src/one-time-codes/). The two flows ask it two things and keep the rest
+— the email that carries the code, and what a right code does:
+
+- **`OneTimeCodesService.issue({ purpose, email, details })`** deletes the expired and spent rows, writes
+  the row of the purpose and email — a new code replacing the one it had, its tries none — and gives the
+  code back, for the flow's own email to carry. A registration's row carries the person's name and
+  their password's hash (`details`); a reset's carries nothing.
+- **`OneTimeCodesService.use({ purpose, email, code, rightWhen }, step)`** counts a try, checks the code
+  and what else the flow asks of it (`rightWhen`: a registration's password, typed again), and, right,
+  consumes the row and runs the flow's `step` in one transaction — a refusal of the step undoes the
+  use, and the code stays good. Wrong, it answers the flow's own refusal, chosen by the purpose
+  (`REGISTRATION_CODE_REFUSED`, `PASSWORD_RESET_CODE_REFUSED`), so the two pages keep their words.
+
 A code is six digits, made by `OneTimeCodeUtils.newCode` (`crypto.randomInt`), kept as its HMAC with
 `TILLERLY_TOKEN_KEY` (`SecretTokenUtils`, D95) — never the code —, valid 15 minutes
 (`ONE_TIME_CODE_TTL_MS`), and typed at most five times (`ONE_TIME_CODE_TRIES`): **every code typed
 counts a try before it is checked**, in one `UPDATE … SET tries = tries + 1 WHERE … AND tries < 5`
 (`attempt`), whose `WHERE` PostgreSQL reads again once it holds the row — so codes typed at once wait
-for each other, and no burst gets more than five guesses at a code. A wrong fifth leaves the row spent, and it is deleted at once (`deleteSpent`): the person
-asks again. A new registration or reset of the
-same email or person replaces the row, its code new and its tries none. An expired row is deleted at
-each write of its table: no loop.
+for each other, and no burst gets more than five guesses at a code. A wrong fifth leaves the row spent,
+and it is deleted at once (`deleteSpent`): the person asks again. An expired row is deleted at each
+write of the table: no loop.
+
+```mermaid
+sequenceDiagram
+  participant P as The person
+  participant F as RegistrationsService · PasswordResetsService
+  participant C as OneTimeCodesService
+  participant DB as one_time_codes
+  participant S as SignInsService
+  P->>F: POST /api/registrations · POST /api/password-resets (202)
+  F->>C: issue({ purpose, email, details })
+  C->>DB: the spent rows deleted; upsert by (purpose, email): the code's HMAC, 15 min, tries 0
+  C-->>F: the code
+  F-->>P: the flow's own email with the code
+  P->>F: /registrations/verify · /password-resets/use with the code
+  F->>C: use({ purpose, email, code, rightWhen }, step)
+  C->>DB: one UPDATE counts the try (at most 5, in time)
+  alt a wrong code, or rightWhen false (a registration's other password)
+    C->>DB: the spent rows deleted
+    C-->>P: 400 REGISTRATION_CODE_REFUSED · PASSWORD_RESET_CODE_REFUSED
+  else right
+    C->>DB: in one transaction: the row consumed, then step(open)
+    alt a registration
+      F->>F: the user, online, and their own tenant
+    else a password reset
+      F->>S: setPasswordEndingAll(userId, hash)
+    end
+    F->>S: begin: a new sign-in
+  end
+```
 
 ```mermaid
 stateDiagram-v2
@@ -124,14 +168,16 @@ and counts nothing. It is counted before the answer, in one synchronous step
 wrong passwords are (D97): one instance, and a restart forgets. The address is the tokenless
 throttler's.
 
-**PostgreSQL holds** ([the migration](../apps/api/prisma/migrations/20261211000000_init/migration.sql)):
-one registration per email (`registrations_email_key`) and one reset per person
-(`password_resets_user_id_key`); a row's tries 0 to 5 (`registrations_tries_check`,
-`password_resets_tries_check`); a registration's email as the users' are stored,
-trimmed and in lower case (`registrations_email_normalized`); a reset goes with its user (`Cascade`).
-The right code typed twice at once is used once: the row is deleted by its id and code's HMAC in the
-transaction (`consume`, `assertAffected`), and the other is refused. A user made meanwhile with the
-email — by an invitation's join — refuses the code (`users.create` answers null).
+**PostgreSQL holds** ([the migration](../apps/api/prisma/migrations/20261211120000_one_time_codes/migration.sql)):
+one code per purpose and email (`one_time_codes_purpose_email_key`); a row's tries 0 to 5
+(`one_time_codes_tries_check`); its email as the users' are stored, trimmed and in lower case
+(`one_time_codes_email_normalized`); a name and a password's hash for a registration and for it only
+(`one_time_codes_details_by_purpose`). A reset's row has no key to its user: it is read by the email
+the code was sent to, and expires within fifteen minutes. The right code typed twice at once is used
+once: the row is deleted by its id and code's HMAC in the transaction (`consume`, `assertAffected`),
+and the other is refused. A user made meanwhile with the email — by an invitation's join — refuses a
+registration's code (`users.create` answers null), and a person gone or made a super admin since
+refuses a reset's (`personIdOf` answers null): each in the code's transaction, which the refusal undoes.
 
 **The password at the code**: a registration made again
 replaces its name and password, so the code is verified with the password it holds — a code typed
@@ -142,10 +188,11 @@ password: the person is refused, and registers again.
 ## A password reset
 
 Everyone but a super admin: `UsersService.personIdOf` names the person of an email, never a
-super admin. The code right, in time, in one transaction: the reset deleted, the password's hash set
-(`UsersService.setPasswordHash`), every sign-in of the person ended (`SignInsService.endAllOf`); then
-one begun, in its cookie. The new password's rules are read first, so a refusal of the password never
-tells a code right.
+super admin, and a code is issued only for a person's email. The new password's rules are read first,
+so a refusal of the password never tells a code right, and its hash is made before the code's
+transaction. The code right, in time, in that transaction: the code used, the password's hash set and
+every sign-in of the person ended (`SignInsService.setPasswordEndingAll`, the same method a password
+link's use calls); then one begun, in its cookie.
 
 ## No organization registered by a person
 
@@ -178,15 +225,15 @@ server would.
 
 | What | Where |
 | --- | --- |
-| Registrations: controller, service, repository, mapper, contract | [`apps/api/src/registrations/`](../apps/api/src/registrations/) |
+| Registrations: controller, service, contract | [`apps/api/src/registrations/`](../apps/api/src/registrations/) |
 | Password resets: the same | [`apps/api/src/password-resets/`](../apps/api/src/password-resets/) |
+| The one-time codes (D189): `OneTimeCodesService` (`issue`, `use`), the repository, `prisma/`, the mapper, the contract (the purposes, the code's schema, the `ONE_TIME_CODE_*` constants, the two refusals), `OneTimeCodeUtils` (six digits and their HMAC) | [`apps/api/src/one-time-codes/`](../apps/api/src/one-time-codes/) |
 | The mailer: port, SMTP adapter, mails, `MailsUtils` | [`apps/api/src/mailer/`](../apps/api/src/mailer/) |
-| The codes: six digits and their HMAC | [`one-time-code.utils.ts`](../apps/api/src/common/utils/one-time-code.utils.ts), `ONE_TIME_CODE_*` in [`common.constants.ts`](../apps/api/src/common/common.constants.ts) |
 | The work after the answer | [`after-answer.utils.ts`](../apps/api/src/common/utils/after-answer.utils.ts), `ErrorUtils.kindOf` |
 | The sends per email | [`code-sends.service.ts`](../apps/api/src/rate-limit/code-sends.service.ts), `CODE_SEND_LIMITS` |
-| The tables and their checks | `Registration`, `PasswordReset` in `schema.prisma`; [the migration](../apps/api/prisma/migrations/20261211000000_init/migration.sql) |
+| The table and its checks | `OneTimeCode` and `OneTimeCodePurpose` in `schema.prisma`; [the migration](../apps/api/prisma/migrations/20261211120000_one_time_codes/migration.sql) |
 | The pages | [`features/registrations/`](../apps/web/src/features/registrations/) (`RegisterPage`, `RegistrationDetails`, `RegistrationCode`, `form.ts`, `api.ts`, `queries.ts`), [`features/password-resets/`](../apps/web/src/features/password-resets/) (`PasswordResetPage`, `ResetEmail`, `ResetCode`, `form.ts`, `api.ts`, `queries.ts`), their words in [`registrations.ts`](../apps/web/src/lib/i18n/en/registrations.ts) and [`passwordResets.ts`](../apps/web/src/lib/i18n/en/passwordResets.ts), and their tests (`RegisterPage.test.tsx`, `PasswordResetPage.test.tsx`: each step, the refusals, a new code, another email) |
-| Tests | [`registrations.spec.ts`](../apps/api/test/integration/registrations.spec.ts), [`password-resets.spec.ts`](../apps/api/test/integration/password-resets.spec.ts) (the service started whole, [`own-way-in.ts`](../apps/api/test/integration/own-way-in.ts)); the mappers, `MailsUtils`, `CodeSendsService`, `OneTimeCodeUtils`, `AfterAnswerUtils`, `ErrorUtils.kindOf`; the four doors in the isolation audit's secrets ([`secrets.isolation.spec.ts`](../apps/api/test/isolation/secrets.isolation.spec.ts)); end to end, [`registrations.spec.ts`](../e2e/tests/registrations.spec.ts) over Mailpit: a person creates their account from the sign-in page, types the code, lands on their own tenant's Work, resets their password from the sign-in page and signs in with the new one |
+| Tests | [`registrations.spec.ts`](../apps/api/test/integration/registrations.spec.ts), [`password-resets.spec.ts`](../apps/api/test/integration/password-resets.spec.ts) (the service started whole, [`own-way-in.ts`](../apps/api/test/integration/own-way-in.ts)); [`one-time-codes.spec.ts`](../apps/api/test/integration/one-time-codes.spec.ts) (the module's calls on PostgreSQL: twelve wrong codes at once counting no more than five, the right one typed twice at once used once, an expired code, `rightWhen` counted as a try, a step's refusal undoing the use, a code replaced, the purposes apart); `OneTimeCodeMapper`, `MailsUtils`, `CodeSendsService`, `OneTimeCodeUtils`, `AfterAnswerUtils`, `ErrorUtils.kindOf`; the four doors in the isolation audit's secrets ([`secrets.isolation.spec.ts`](../apps/api/test/isolation/secrets.isolation.spec.ts)); end to end, [`registrations.spec.ts`](../e2e/tests/registrations.spec.ts) over Mailpit: a person creates their account from the sign-in page, types the code, lands on their own tenant's Work, resets their password from the sign-in page and signs in with the new one; five wrong codes typed on the reset's page spend its code, the right one then refused and the password unchanged |
 
 ## Gotchas
 
@@ -206,14 +253,12 @@ server would.
 
 ## Against the standards
 
-- **A code's rules are held twice.** `PrismaRegistrationRepository` and
-  `PrismaPasswordResetRepository` are alike statement for statement — `deleteSpent`, `save`,
-  `attempt`, `countWithCode`, `consume`, down to the comment on `attempt` — and so are the two
-  services' sequences of a code typed (spent rows deleted, a try counted, the code checked, the row
-  consumed in the transaction): the five tries and the fifteen minutes are a rule of security with two
-  owners, which can drift with no test seeing it. D189 closes it: one table, `one_time_codes`, and one
-  module, `one-time-codes/`, the two flows keeping only their step.
-- `RegistrationsService.send` chooses its way by a ternary over `hasAccount` into a table of ways
-  (`RegistrationWay`): a boolean mapped to a key, the table holding the behaviour.
+- `RegistrationsService.send` and `PasswordResetsService.send` choose their way by a ternary — over
+  `hasAccount`, over `personIdOf` — into a table of ways (`RegistrationWay`, `PasswordResetWay`): a
+  boolean mapped to a key, the table holding the behaviour.
+- A registration's details are null in the open code's type for a reset (`RegistrationDetails | null`):
+  the registration reads them through `assertFound`, a check the `CHECK` already holds
+  (`one_time_codes_details_by_purpose`). A type by purpose would drop it, at the price of a generic
+  `use`.
 - The limit of sends lives in memory, as the wrong passwords: a second instance of the API would
   count apart. Recorded with D97.

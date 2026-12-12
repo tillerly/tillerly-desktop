@@ -252,7 +252,11 @@ No nits. A preference no home states is not reported.
    API's contracts and never the Runner's protocol
    (`scripts/check-boundaries.mjs`) — `desktop-sign-in.spec.ts` reads the
    pairing's shapes from `@tillerly/contracts/runners/` —, and otherwise only
-   `verify`, minutes later, says so. **A test held in `fixme` while it waits
+   `verify`, minutes later, says so. **And to its types**, `npm run typecheck -w
+   @tillerly/e2e` beside it: Playwright runs a spec without typechecking it, so
+   a spec that passes alone can still hold a wrong type — `page.waitForResponse`
+   answers a `Response`, never the `APIResponse` of `page.request` — that only
+   `verify` reports. **A test held in `fixme` while it waits
    on another workstream is split**, so that the assertions that do not wait
    run now: a sign-in test held whole on the API behind it also hides what its
    page already says wrong — what Settings › Runner's "Pair another machine"

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { ONE_TIME_CODE_TRIES } from '../../src/common/common.constants';
+import { ONE_TIME_CODE_TRIES } from '../../src/one-time-codes/one-time-codes.constants';
 import { MAILS } from '../../src/mailer/mailer.constants';
 import { verifiedRegistrationViewSchema } from '../../src/registrations/registrations.validators';
 import { startIsolationApp, type IsolationApp } from '../isolation/isolation-app';
@@ -29,7 +29,9 @@ const verify = (email: string, code: string, password = PASSWORD) =>
 const wrongOf = (code: string): string => String((Number(code) + 1) % 1_000_000).padStart(6, '0');
 
 const registrationOf = (email: string) =>
-  app.db.prisma.registration.findUnique({ where: { email } });
+  app.db.prisma.oneTimeCode.findUnique({
+    where: { purpose_email: { purpose: 'registration', email } },
+  });
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -210,8 +212,8 @@ describe('POST /api/registrations/verify', () => {
     const email = newEmail('expired');
     await register(email);
     const code = await app.mails.codeFor(email);
-    await app.db.prisma.registration.update({
-      where: { email },
+    await app.db.prisma.oneTimeCode.update({
+      where: { purpose_email: { purpose: 'registration', email } },
       data: { expiresAt: new Date(Date.now() - 1000) },
     });
 

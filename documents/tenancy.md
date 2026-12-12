@@ -15,7 +15,7 @@ The **Tenancy** context: an organization, its teams and its members (D25 to D29,
 | `users` | a person: their email, their name; the `subject` an identity provider would give — `dev:<email>` for the development seed's person, null for a person who joined from an invitation's link; their `platform_role`: `super_admin` — a user the platform made, never a member (D116, [below](#the-control-panel)) —, or null (D35); `password_hash`, the scrypt of their password, null until they choose one (D115, [below](#passwords)) | `subject`, `email` | — |
 | `sign_ins` | a person's way in from one browser (D115): the HMAC of its cookie's token, when it began, was last used and ends at most ([below](#signing-in)) | `token_hash` | user `Cascade` |
 | `user_entitlements` | what a user may use of Tillerly (D185): an `Entitlement` (`local`, `online`), when it was given (`given_at`) and what gave it (`given_by`: `migration`, `registration`, `invitation`, `first_start`, `development_seed`) ([below](#entitlements-and-the-phase-2-d185)) | (`user_id`, `entitlement`), its key; `user_entitlements_one_local_person`, partial: one user holds `local` | user `Cascade` |
-| `registrations`, `password_resets` | a registration waiting for its code, a password forgotten waiting for its code: the HMAC of a code of six digits, its expiry, its tries; one per email, one per person — [registrations](registrations.md#the-codes)'s | `email`; `user_id` | user `Cascade` (a reset) |
+| `one_time_codes` | a code of six digits waiting to be typed back (D189), a registration's or a password forgotten's: the HMAC of the code, its expiry, its tries, a registration's name and password's hash; one per purpose and email — [registrations](registrations.md#the-codes)'s | (`purpose`, `email`) | — (a reset's is read by its email) |
 | `password_links` | a person's open password link: the HMAC of its token, when it was made and when it ends, 24 hours on ([below](#password-links)). Only an open link has a row: a new one replaces it, using it deletes it | `user_id` (one per person), `token_hash` | user `Cascade` |
 | `members` | a user in a tenant, with its `role` (`admin`, `member`) in an organization and none in their own tenant, by its `tenant_kind`: what the code calls a **member**; an organization keeps an admin; `removed_at`, when an admin deactivated them (D74), null while they are a member | (`tenant_id`, `user_id`); one personal per person; one organization per person still there | tenant `Cascade` (by (`tenant_id`, `tenant_kind`)), user `Cascade` |
 | `teams` | a team of an organization | (`organization_id`, `name`) | organization `Cascade` |
@@ -629,7 +629,7 @@ The super admins' own (`POST /api/platform/super-admins/:id/password-link`) and 
 - **For whom** ([`password-link-rules.utils.ts`](../apps/api/src/password-links/utils/password-link-rules.utils.ts), two rule tables over a `MemberAccount`, `MembersService.accountOf` — the member read in the tenant, deactivated or not): an organization admin's link is for any member of their organization, an admin too (an admin already takes another's role away, D36), but **themselves** — their own they change giving the current one — and a **deactivated** one, who signs in no more (`MEMBER_LINK_RULES`); a super admin's is for anyone of the organization still there, an admin or a member (`PLATFORM_LINK_RULES`: `PASSWORD_LINK_FOR_DEACTIVATED` only).
 - **Kept once, shown once**: the token is 32 random bytes in base64url (`SecretTokenUtils.newSecret`), kept only as its HMAC-SHA256 with `TILLERLY_TOKEN_KEY` in base64url (`password_links.token_hash`, D95, `PASSWORD_LINK_HASH_ENCODING`) — unlike an invitation's, sealed too and copied again (D43): a password link gives the account, so it is shown when it is made and never again. The link is `<dashboardUrl>/password#<token>` (`PASSWORD_PATH`), the token after the `#`, which no server logs. It lasts 24 hours (`PASSWORD_LINK_TTL_MS`, `expires_at`).
 - **One per person**, held by PostgreSQL: `password_links.user_id` is unique, and only an open link has a row. Making one is one statement, an upsert on the person's row (`PasswordLinkRepository.replace`): a new link replaces the open one, whose token then matches nothing, and two made at once leave one, the later.
-- **Used once** (`PasswordLinksService.use`): the link read by its token's hash while open (`findOpen`, `PasswordLinkMapper.openAt`: `expires_at > at`), the password not its email (`UsersService.passwordRefusalOf`) and hashed before the unit of work; then one transaction: the link **deleted** while open, by its **token's hash** (`use(tokenHash, at)`, a `deleteMany` whose `where` holds the hash and `openAt`: 1 for the one use, 0 when another use, its end or a new link replacing it came first — `PASSWORD_LINK_NOT_OPEN`, the transaction rolled back), the hash set (`UsersService.setPasswordHash`), and **every** sign-in of the person ended (`SignInsService.endAllOf`). By the hash, not the row's id: a link replaced between the lookup and the use keeps its row and its person, but not its token, so an old token can never use up the link that replaced it. Once it commits, a sign-in of their own for the browser that used it (`SignInsService.begin`), whose token the controller sets in the cookie. Two uses of one link at once set one password.
+- **Used once** (`PasswordLinksService.use`): the link read by its token's hash while open (`findOpen`, `PasswordLinkMapper.openAt`: `expires_at > at`), the password not its email (`UsersService.passwordRefusalOf`) and hashed before the unit of work; then one transaction: the link **deleted** while open, by its **token's hash** (`use(tokenHash, at)`, a `deleteMany` whose `where` holds the hash and `openAt`: 1 for the one use, 0 when another use, its end or a new link replacing it came first — `PASSWORD_LINK_NOT_OPEN`, the transaction rolled back), the hash set and **every** sign-in of the person ended (`SignInsService.setPasswordEndingAll`, which a password reset's code calls too, [registrations](registrations.md#a-password-reset)). By the hash, not the row's id: a link replaced between the lookup and the use keeps its row and its person, but not its token, so an old token can never use up the link that replaced it. Once it commits, a sign-in of their own for the browser that used it (`SignInsService.begin`), whose token the controller sets in the cookie. Two uses of one link at once set one password.
 - **What a deactivation does to it**: deletes the person's open link, in its transaction (`revokeOf`, [below](#deactivation)). Nothing else sweeps the rows: an expired link stays until a new one replaces it.
 
 ```mermaid
@@ -641,7 +641,6 @@ sequenceDiagram
     participant R as PasswordLinkRepository
     actor P as Member (another browser)
     participant T as Transactions
-    participant U as UsersService
     participant S as SignInsService
     A->>L: POST /api/members/:id/password-link
     L->>M: accountOf(admin's organization, id): else MEMBER_NOT_FOUND
@@ -656,8 +655,7 @@ sequenceDiagram
     L->>L: open, not the email, scrypt outside the transaction
     L->>T: run
     T->>R: use(HMAC, now): deleted while open, by its token's hash, else PASSWORD_LINK_NOT_OPEN, rolled back
-    T->>U: setPasswordHash(user, hash)
-    T->>S: endAllOf(user): every sign-in ended
+    T->>S: setPasswordEndingAll(user, hash): the hash set, every sign-in ended
     L->>S: begin(user): a sign-in for this browser
     L-->>P: 204, Set-Cookie: the sign-in
 ```
@@ -978,10 +976,6 @@ D119: what holds for everyone in a tenant, one row of `tenant_settings` per tena
 
 ## Against the standards
 
-- **A password set from a link and from a reset is written twice.** `PasswordLinksService.use` and
-  `PasswordResetsService.use` each set the hash and end every sign-in of the person in one
-  transaction, then begin one; D189 gives the sign-ins one method of it (`setPasswordEndingAll`). The
-  change of a password from the person's menu ends the others but the current one, and stays apart.
 - **The teams read the members' tables for their view.** `teamViewSelect` reads each member's name and email through `team_members.member.user` (`members`, `users`), which the members and the users own — the mirror of the members' read of `team_members`, which the `TeamMemberships` port holds → the names asked of `MembersService` (Teams imports it), or a port as the members' one.
 - **An invitations' word in the members.** `Invitee` and `MembersService.inviteeOf` (the member an email names, for the invite rules) are named after the invitations' use → a member's view by email (`MemberByEmail`), the invitations naming it as they use it.
 - **A refusal's code is shared with the dashboard two ways.** `NotSignedIn`'s code is the constant `NOT_SIGNED_IN` of `members.constants.ts`, which `members.errors.ts` imports and the dashboard compares (`isSignedOut`); the Runner's page reads `PAIRING_CODE_REFUSED` from the class's type instead (`PairingCodeRefused['code']`, [runner](runner.md)) → one way for every code the dashboard tells apart — the constant, since a value of `*.errors.ts` would bring the domain error's class into the dashboard.

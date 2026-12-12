@@ -99,8 +99,7 @@ export class PasswordLinksService {
     const passwordHash = await this.users.hashOf(password);
     await this.transactions.run(async () => {
       assertAffected(await this.links.use(this.hashOf(token), at), () => new PasswordLinkNotOpen());
-      await this.users.setPasswordHash(link.userId, passwordHash);
-      await this.signIns.endAllOf(link.userId);
+      await this.signIns.setPasswordEndingAll(link.userId, passwordHash);
     });
     return this.signIns.begin(link.userId, client);
   }

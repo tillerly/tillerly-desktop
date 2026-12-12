@@ -29,8 +29,8 @@ import { SignInUseUtils } from './utils/sign-in-use.utils';
 // Tillerly Desktop's main process —; told by the cookie or the bearer each request carries (the
 // identity port's PasswordIdentity asks); ended by signing out, or by themselves after their kind's
 // time unused and at their end (SIGN_IN_LIVES: a browser's 7 and 30 days, a desktop's 30 and 90); all
-// of a person's by a password set from a link or their deactivation, the others by a change of
-// password. Only a token's HMAC with TILLERLY_TOKEN_KEY is kept, as every secret the
+// of a person's by a password set from a link or a reset's code, or by their deactivation, the others
+// by a change of password. Only a token's HMAC with TILLERLY_TOKEN_KEY is kept, as every secret the
 // API checks (D95).
 @Injectable()
 export class SignInsService {
@@ -88,9 +88,16 @@ export class SignInsService {
     });
   }
 
-  // Every sign-in of the person ended: their password set from a link, their deactivation. Joins
-  // the transaction open in the call.
+  // Every sign-in of the person ended: their deactivation. Joins the transaction open in the call.
   async endAllOf(userId: string): Promise<void> {
+    await this.signIns.endAllOf(userId);
+  }
+
+  // A password set from a link or a reset's code (D189): the hash set, and every sign-in of the person
+  // ended, a new one begun after it by the caller. A change of password from the menu keeps its own
+  // sign-in instead (changePassword). Joins the transaction open in the call.
+  async setPasswordEndingAll(userId: string, passwordHash: string): Promise<void> {
+    await this.users.setPasswordHash(userId, passwordHash);
     await this.signIns.endAllOf(userId);
   }
 

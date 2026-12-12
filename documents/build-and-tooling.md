@@ -373,8 +373,9 @@ browser ─► http://localhost:5173  (Vite, HMR)       (no dashboard: D106, the
 - **What predates a rule is listed, not fixed**: [`eslint-suppressions.json`](../eslint-suppressions.json),
   ESLint's own bulk suppressions (`eslint . --suppress-all`), counts per file and rule the
   violations that predate the rules, most of them spreads, half of those in the tests. A file may not
-  exceed its count: a new violation fails the gate, and so does a suppression left over once its
-  violation is fixed, until `npm run lint:prune` removes it. The list only shrinks; Prettier leaves it
+  exceed its count: a new violation fails the gate — and the lint then lists every violation of that
+  rule in the file, the old ones beside the new, which is the one the change wrote —, and so does a
+  suppression left over once its violation is fixed, until `npm run lint:prune` removes it. The list only shrinks; Prettier leaves it
   alone (`.prettierignore`). A rule added later lists what predates it the same way, once every site
   was read: a site of a security check is fixed, never suppressed — the silent catch's in the
   Runner's denials of its worktrees and of a repository's `.mcp.json` ([runner](runner.md#against-a-compromised-control-plane-d176))

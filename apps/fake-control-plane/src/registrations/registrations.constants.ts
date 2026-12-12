@@ -1,4 +1,4 @@
-import { REGISTRATION_CODE_REFUSED } from '@tillerly/contracts/registrations/registrations.constants';
+import { REGISTRATION_CODE_REFUSED } from '@tillerly/contracts/one-time-codes/one-time-codes.constants';
 
 // A code wrong, of no registration, or of an email that has an account already (RegistrationCodeRefused,
 // 400): one answer for all, as the API's.

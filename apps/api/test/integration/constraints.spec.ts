@@ -19,6 +19,7 @@ import {
   developerOwns,
 } from './database';
 import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils';
+import type { OneTimeCodePurpose } from '../../src/one-time-codes/one-time-codes.types';
 
 // Each rule the migrations write by hand (D111: the baseline's, then 13b's), seen to refuse by its
 // name, beside a write it lets through: what Prisma does not express is held by PostgreSQL alone, so
@@ -74,6 +75,29 @@ const invitation = (fields: Record<string, string | null> = {}) => ({
 const role = (
   fields: Partial<{ role: 'tickets' | 'documentation' | 'logs' }> & Record<string, string | null>,
 ) => ({ projectId, connectorId, role: 'tickets' as const, ...fields });
+
+// What a one-time code's row carries beside its code: a registration's, or nothing.
+interface CodeDetails {
+  name: string | null;
+  passwordHash: string | null;
+}
+
+// A one-time code's row (D189), each field written: what its CHECKs read.
+const oneTimeCode = (purpose: OneTimeCodePurpose, email: string, details: CodeDetails, tries = 0) =>
+  db.prisma.oneTimeCode.create({
+    data: {
+      purpose,
+      email,
+      name: details.name,
+      passwordHash: details.passwordHash,
+      codeHash: 'a-code-hmac',
+      tries,
+      expiresAt: new Date(Date.now() + 60_000),
+    },
+  });
+
+const REGISTERED: CodeDetails = { name: 'Ada', passwordHash: 'scrypt$hash' };
+const NO_DETAILS: CodeDetails = { name: null, passwordHash: null };
 
 describe('The CHECKs of the baseline migration', () => {
   test.each([
@@ -156,6 +180,26 @@ describe('The CHECKs of the baseline migration', () => {
       "an invitation's email with spaces",
       () => db.prisma.invitation.create({ data: invitation({ email: ' ada@example.com' }) }),
     ],
+    [
+      'one_time_codes_tries_check',
+      'a code typed a sixth time (D189)',
+      () => oneTimeCode('registration', 'six@example.com', REGISTERED, 6),
+    ],
+    [
+      'one_time_codes_email_normalized',
+      "a code's email with capitals",
+      () => oneTimeCode('password_reset', 'Ada@example.com', NO_DETAILS),
+    ],
+    [
+      'one_time_codes_details_by_purpose',
+      "a registration's code with no password's hash",
+      () => oneTimeCode('registration', 'no-hash@example.com', { name: 'Ada', passwordHash: null }),
+    ],
+    [
+      'one_time_codes_details_by_purpose',
+      "a password reset's code carrying a name",
+      () => oneTimeCode('password_reset', 'named@example.com', { name: 'Ada', passwordHash: null }),
+    ],
   ])('Given %s, when %s is written, then PostgreSQL refuses it', async (name, _write, write) => {
     await expect(write()).rejects.toThrow(`violates check constraint "${name}"`);
   });
@@ -164,8 +208,11 @@ describe('The CHECKs of the baseline migration', () => {
     await db.prisma.projectConnector.create({ data: role({ projectKey: 'PAY', label: 'Bugs' }) });
     await db.prisma.memberSettings.create({ data: { memberId: colleague, resolverSlots: 1 } });
     await createPerson(db.prisma, { subject: 'dev:cleo', email: 'cleo@example.com', name: 'Cleo' });
+    await oneTimeCode('registration', 'both@example.com', REGISTERED, 5);
+    await oneTimeCode('password_reset', 'both@example.com', NO_DETAILS);
 
     expect(await db.prisma.projectConnector.count({ where: { projectId } })).toBe(1);
+    expect(await db.prisma.oneTimeCode.count({ where: { email: 'both@example.com' } })).toBe(2);
   });
 });
 

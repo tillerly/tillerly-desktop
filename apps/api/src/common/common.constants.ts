@@ -1,4 +1,4 @@
-import type { DomainErrorKind, ErrorAnswer, SecretHashEncoding } from './common.types';
+import type { DomainErrorKind, ErrorAnswer } from './common.types';
 
 // What a failure that is not a refusal answers: a bug, logged with its cause and answered without it.
 export const INTERNAL_ERROR: ErrorAnswer = { code: 'INTERNAL', message: 'Internal error' };
@@ -73,17 +73,3 @@ export const GIT_SSH_REMOTE = /^(?:[^@/\s:]+@)?([^/:\s]+):\/*(\S+?)(?:\.git)?\/*
 // A host's SSH endpoint, `ssh.` or `altssh.` before a domain of two labels or more: the host it
 // serves is what follows. `ssh.example` has no other label, and is a host of its own.
 export const SSH_ENDPOINT = /^(?:alt)?ssh\.(?=[^.]+\.[^.]+)/;
-
-// A code of six digits sent by email: a registration's, a password reset's.
-export const ONE_TIME_CODE_DIGITS = 6;
-
-// What a code's HMAC is kept as.
-export const ONE_TIME_CODE_HASH_ENCODING: SecretHashEncoding = 'hex';
-
-// How long a code is valid.
-export const ONE_TIME_CODE_TTL_MS = 15 * MINUTE_MS;
-
-// How many codes a registration or a reset takes, each counted before it is checked, in one statement
-// that locks its row, so that codes typed at once count each other: a fifth wrong one leaves it spent,
-// deleted at once, and the person asks again.
-export const ONE_TIME_CODE_TRIES = 5;

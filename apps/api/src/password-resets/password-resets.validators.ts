@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { oneTimeCodeSchema } from '../registrations/registrations.validators';
+import { oneTimeCodeSchema } from '../one-time-codes/one-time-codes.validators';
 import { passwordSchema, userEmailSchema } from '../users/users.validators';
 
 // A person forgot their password: the email a code is sent to.

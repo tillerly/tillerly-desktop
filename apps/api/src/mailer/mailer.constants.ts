@@ -1,4 +1,5 @@
-import { MINUTE_MS, ONE_TIME_CODE_TTL_MS } from '../common/common.constants';
+import { MINUTE_MS } from '../common/common.constants';
+import { ONE_TIME_CODE_TTL_MS } from '../one-time-codes/one-time-codes.constants';
 
 // Where a code goes in a mail's text.
 export const CODE_PLACEHOLDER = '{code}';

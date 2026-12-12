@@ -1,9 +1,6 @@
 import { z } from 'zod';
-import { ONE_TIME_CODE_DIGITS } from '../common/common.constants';
+import { oneTimeCodeSchema } from '../one-time-codes/one-time-codes.validators';
 import { passwordSchema, userEmailSchema, userNameSchema } from '../users/users.validators';
-
-// A code of six digits, as a person types it.
-export const oneTimeCodeSchema = z.string().regex(new RegExp(`^\\d{${ONE_TIME_CODE_DIGITS}}$`));
 
 // A person registers (D174): their email, their name, a password (D115's rules).
 export const registrationBodySchema = z.object({

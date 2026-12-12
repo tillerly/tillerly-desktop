@@ -1,8 +1,8 @@
+import { MINUTE_MS } from '@tillerly/contracts/common/common.constants';
 import {
-  MINUTE_MS,
   ONE_TIME_CODE_DIGITS,
   ONE_TIME_CODE_TTL_MS,
-} from '@tillerly/contracts/common/common.constants';
+} from '@tillerly/contracts/one-time-codes/one-time-codes.constants';
 
 // A page that sends a code to an email, then asks for it: two steps of one page, its email
 // first, then its code. A state machine: what moves between them, and nothing else.

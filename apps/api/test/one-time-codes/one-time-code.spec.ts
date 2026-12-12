@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { OneTimeCodeUtils } from '../../src/common/utils/one-time-code.utils';
-import { TEST_TOKEN_KEY, testSecretTokens } from './test-config';
+import { OneTimeCodeUtils } from '../../src/one-time-codes/utils/one-time-code.utils';
+import { TEST_TOKEN_KEY, testSecretTokens } from '../common/test-config';
 
 const codes = new OneTimeCodeUtils(testSecretTokens());
 

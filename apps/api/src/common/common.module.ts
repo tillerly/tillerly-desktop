@@ -11,7 +11,6 @@ import { PaginationUtils } from './utils/pagination.utils';
 import { SecretBoxUtils } from './utils/secret-box.utils';
 import { BearerUtils } from './utils/bearer.utils';
 import { SecretTokenUtils } from './utils/secret-token.utils';
-import { OneTimeCodeUtils } from './utils/one-time-code.utils';
 import { TtlCacheUtils } from './utils/ttl-cache.utils';
 import { DateFormatUtils } from './utils/date-format.utils';
 import { OptionalUtils } from './utils/optional.utils';
@@ -31,7 +30,6 @@ const UTILS = [
   RepositoryUrlUtils,
   SecretBoxUtils,
   SecretTokenUtils,
-  OneTimeCodeUtils,
   SiteUrlUtils,
   TtlCacheUtils,
 ];
