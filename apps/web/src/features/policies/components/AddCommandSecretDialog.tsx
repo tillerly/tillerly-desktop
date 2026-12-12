@@ -1,14 +1,12 @@
 import type { ActorType } from '@tillerly/contracts/actors/actors.types';
-import type { AddCommandSecretBody } from '@tillerly/contracts/policies/policies.types';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DialogFooter } from '@tillerly/ui/atoms/dialog';
 import { Input } from '@tillerly/ui/atoms/input';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
-import { FormField } from '@tillerly/ui/molecules/FormField';
-import { InvalidField } from '@tillerly/ui/molecules/InvalidField';
-import { useSchemaForm } from '@/lib/form/use-schema-form';
+import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
+import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import { FIELD_ISSUES, parseCommandSecret } from '../form';
 import { useAddCommandSecret } from '../queries';
 import { AgentsField } from './AgentsField';
@@ -27,44 +25,49 @@ const CommandSecretForm = ({ agent, also, onSaved }: CommandSecretFormProps) => 
   const [variable, setVariable] = useState('');
   const [command, setCommand] = useState('');
   const [agents, setAgents] = useState<ActorType[]>([agent]);
-  const { fieldsRef, invalid, onSubmit } = useSchemaForm<AddCommandSecretBody, HTMLFormElement>(
+  const form = useSchemaForm(
     () => parseCommandSecret({ variable, command, agents }),
     (body) => add.mutate(body, { onSuccess: onSaved }),
+    FIELD_ISSUES,
   );
   return (
-    <form ref={fieldsRef} onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-      <FormField label={t('form.variable')} description={t('form.variableHint')}>
-        {(id, describedBy) => (
-          <>
-            <Input
-              id={id}
-              name="variable"
-              value={variable}
-              className="font-mono"
-              aria-describedby={describedBy}
-              aria-invalid={invalid.has('variable')}
-              onChange={(event) => setVariable(event.target.value)}
-            />
-            <InvalidField field="variable" invalid={invalid} issues={FIELD_ISSUES} />
-          </>
+    <form ref={form.fieldsRef} onSubmit={form.onSubmit} noValidate className="flex flex-col gap-4">
+      <SchemaField
+        form={form}
+        name="variable"
+        label={t('form.variable')}
+        description={t('form.variableHint')}
+      >
+        {(control) => (
+          <Input
+            id={control.id}
+            name={control.name}
+            value={variable}
+            className="font-mono"
+            onChange={(event) => setVariable(event.target.value)}
+            aria-invalid={control.invalid}
+            aria-describedby={control.describedBy}
+          />
         )}
-      </FormField>
-      <FormField label={t('form.secretCommand')} description={t('form.commandHint')}>
-        {(id, describedBy) => (
-          <>
-            <Input
-              id={id}
-              name="command"
-              value={command}
-              className="font-mono"
-              aria-describedby={describedBy}
-              aria-invalid={invalid.has('command')}
-              onChange={(event) => setCommand(event.target.value)}
-            />
-            <InvalidField field="command" invalid={invalid} issues={FIELD_ISSUES} />
-          </>
+      </SchemaField>
+      <SchemaField
+        form={form}
+        name="command"
+        label={t('form.secretCommand')}
+        description={t('form.commandHint')}
+      >
+        {(control) => (
+          <Input
+            id={control.id}
+            name={control.name}
+            value={command}
+            className="font-mono"
+            onChange={(event) => setCommand(event.target.value)}
+            aria-invalid={control.invalid}
+            aria-describedby={control.describedBy}
+          />
         )}
-      </FormField>
+      </SchemaField>
       <AgentsField also={also} chosen={agents} onChange={setAgents} />
       <ErrorNotice error={add.error} />
       <DialogFooter>

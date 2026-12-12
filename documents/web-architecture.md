@@ -26,16 +26,17 @@ apps/web/src/
     query/              cadences.ts, use-paged-query.ts, use-write.ts
     i18n/               i18next, the typed resources, keys.ts (GroupKey), en/ (one bundle per
                         namespace; a large one spreads the group files of its folder, en/plans/)
-    form/               form.ts: a body checked by the contract's schema before it is sent;
-                        bounds.ts, use-schema-form.ts, use-edits.ts, use-debounced-value.ts
+    form/               what only the dashboard's forms use (the schema-checked form is the
+                        package's, D191): form.ts, bounds.ts (itemsOf), use-edits.ts,
+                        use-leave-guard.ts, use-debounced-value.ts, code-steps.ts
     pages/              page.ts (a page's descriptor), paths.ts (the root, Settings),
                         route-params.ts
-    clipboard/          clipboard.ts, use-copy-text.ts: a text handed to the clipboard
+    clipboard/          use-copy-text.ts: a text handed to the package's copyText, on a click
     external-links.ts   the key of a ticket written into the page the API answered for its site
     http-url.ts         whether a text is an http(s) URL: the one shape made a link
     optional.ts         what only some cases have, named: never a ternary inside a spread
     kind-views.ts       one view per kind of a tagged union, an exhaustive table
-  test/                 setup.ts, render.tsx, invalidation.tsx (testing)
+  test/                 setup.ts (after the package's jsdom-gaps.ts), render.tsx, invalidation.tsx (testing)
   mocks/                handlers.ts, server.ts, fixtures/: the API of the tests (MSW)
 
 packages/ui/src/        @tillerly/ui, the interface's package (D178), imported as @tillerly/ui/…
@@ -43,14 +44,17 @@ packages/ui/src/        @tillerly/ui, the interface's package (D178), imported a
   atoms/                the shadcn/ui primitives, written by the CLI, never edited
   hooks/                use-mobile.ts, written by the CLI for the sidebar
   molecules/            small compositions of atoms (+ their modules: status-tones.ts, notice-levels.ts,
-                        field-issues.ts, numeric-column.ts, error-sentence.ts, save-states.ts)
+                        numeric-column.ts, error-sentence.ts, save-states.ts); SchemaField
   organisms/            page pieces, still domain-free (Async, ColumnHeads + columns.ts, DetailPanes,
                         LoadMore, PanesAsync, Section; the Prompt Studio's CodeEditor + code-editor-theme.ts,
                         MarkdownPreview + markdown-preview.ts, SectionOutline + section-outline.ts)
   templates/            Page, AuthSplit
   i18n/                 its words, namespace ui (en.ts, resources.ts)
   lib/                  utils.ts (cn), format/ (money, durations, dates, counts, in the current
-                        locale; units.ts), layout/layout-storage.ts
+                        locale; units.ts), layout/layout-storage.ts, form/ (the schema-checked form:
+                        form.ts, bounds.ts, field-issues.ts, schema-field.ts, use-schema-form.ts,
+                        D191), clipboard/clipboard.ts (copyText)
+  test/                 jsdom-gaps.ts (what jsdom lacks, for the three setups), setup.ts
 ```
 
 | Folder | Node |
@@ -103,7 +107,7 @@ Every feature has the files it needs from this list, named the same, so an unfam
 | `pages.tsx` | the descriptors of the feature's pages (`WORK_PAGE`, `PLAN_PAGE`…): path, place, entry in the sidebar or among the sections of Settings, what renders ([app-shell](app-shell.md)) | exported through the barrel, last; `app/pages.ts` lists them once, for the router, the sidebar and Settings |
 | `labels.ts` | the label tables of the feature's closed sets: a tone and an i18n **key** per value | exhaustive `Record`s; the component renders the key |
 | `<topic>.ts` | a rule, a table or a derivation a screen reads | no JSX, a unit test beside it |
-| `form.ts` | what a form sends, through the contract's request schema ([`lib/form`](../apps/web/src/lib/form/form.ts)); a feature with several bodies has a `form/` folder, one module per body, imported by its own path (no barrel) | the component holds the form with `useSchemaForm` and `useEdits` ([api-boundary](api-boundary.md#a-form-checked-before-it-is-sent)) |
+| `form.ts` | what a form sends, through the contract's request schema (the package's [`lib/form`](../packages/ui/src/lib/form/form.ts), D191) and its table of issues; a feature with several bodies has a `form/` folder, one module per body, imported by its own path (no barrel) | the component holds the form with `useSchemaForm` and `useEdits`, each field a `SchemaField` ([api-boundary](api-boundary.md#a-form-checked-before-it-is-sent)) |
 | `<Page>.tsx`, `components/` | markup and wiring, one exported component per file | no rule a test could read without a DOM |
 
 ## Who imports whom

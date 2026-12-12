@@ -1,10 +1,11 @@
 import type { AdrDraftBody } from '@tillerly/contracts/plans/drafts/drafts.types';
 import { adrDraftBodySchema } from '@tillerly/contracts/plans/drafts/drafts.validators';
 import type { PlanAdrView } from '@tillerly/contracts/plans/plans.types';
-import { itemsOf, lengthOf } from '@/lib/form/bounds';
-import { parseWith, type FormResult } from '@/lib/form/form';
+import { lengthOf } from '@tillerly/ui/lib/form/bounds';
+import { itemsOf } from '@/lib/form/bounds';
+import { parseWith, type FormResult } from '@tillerly/ui/lib/form/form';
 import { i18n } from '@/lib/i18n/i18n';
-import type { FieldIssues } from '@tillerly/ui/molecules/field-issues';
+import type { FieldIssues } from '@tillerly/ui/lib/form/field-issues';
 
 // An ADR draft (POST /plans/:id/adrs, PATCH …/adrs/:adrId). The form holds only what the member
 // changed.
@@ -52,8 +53,8 @@ export const parseAdrForm = (values: AdrFormValues): FormResult<AdrDraftBody> =>
 // How many tags an ADR has, as the schema states it: the field's hint says it.
 export const TAG_COUNT = itemsOf(adrDraftBodySchema.shape.tags);
 
-export const ADR_ISSUES: FieldIssues = {
+export const ADR_ISSUES = {
   title: { key: 'plans:invalid.title', values: lengthOf(adrDraftBodySchema.shape.title) },
   tags: { key: 'plans:invalid.tags', values: TAG_COUNT },
   body: { key: 'plans:invalid.body', values: lengthOf(adrDraftBodySchema.shape.body) },
-};
+} satisfies FieldIssues;

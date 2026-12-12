@@ -16,10 +16,10 @@ import {
 } from '@tillerly/contracts/custom-prompts/prompt-blocks/platform-prompt-blocks.validators';
 import { actorNameOf, PROMPT_ACTORS } from '@/features/prompt-text';
 import { unitList } from '@tillerly/ui/lib/format/format';
-import { maxLengthOf } from '@/lib/form/bounds';
-import { parseWith, type FormResult } from '@/lib/form/form';
+import { maxLengthOf } from '@tillerly/ui/lib/form/bounds';
+import { parseWith, type FormResult } from '@tillerly/ui/lib/form/form';
 import { i18n } from '@/lib/i18n/i18n';
-import type { FieldIssue } from '@tillerly/ui/molecules/field-issues';
+import type { FieldIssue } from '@tillerly/ui/lib/form/field-issues';
 
 // The built-in blocks of the Prompt Studio's library, as the control panel manages them
 // (07-PROMPTS.md §3): their order and its moves, the line of their actors, what New block and

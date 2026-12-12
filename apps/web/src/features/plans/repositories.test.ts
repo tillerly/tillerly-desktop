@@ -6,6 +6,7 @@ import {
   isRemovable,
   OFFER_DISABLED,
   offerOf,
+  pickerLegendOf,
   repositoryNamesOf,
   toggled,
 } from './repositories';
@@ -87,5 +88,14 @@ describe('repositoryNamesOf', () => {
     expect(
       repositoryNamesOf([{ name: 'acme-loan-checkout-web' }, { name: 'acme-instalments-api' }]),
     ).toBe('acme-loan-checkout-web, acme-instalments-api');
+  });
+});
+
+describe('pickerLegendOf', () => {
+  test('Given none checked, then one, when the legend of a new plan’s repositories is written, then it counts them once there is one', () => {
+    expect([pickerLegendOf(0), pickerLegendOf(1)]).toEqual([
+      'newPlan.repositories',
+      'newPlan.repositoriesPicked',
+    ]);
   });
 });

@@ -2045,11 +2045,6 @@
       "count": 1
     }
   },
-  "apps/web/src/features/invitations/join.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "apps/web/src/features/invitations/queries.ts": {
     "no-restricted-syntax": {
       "count": 1
@@ -2274,11 +2269,6 @@
       "count": 1
     }
   },
-  "apps/web/src/features/teams/components/TeamNameDialog.tsx": {
-    "no-restricted-syntax": {
-      "count": 3
-    }
-  },
   "apps/web/src/features/workspace/ProjectsPage.tsx": {
     "complexity": {
       "count": 1
@@ -2325,21 +2315,6 @@
   "apps/web/src/features/workspace/source.test.ts": {
     "no-restricted-syntax": {
       "count": 2
-    }
-  },
-  "apps/web/src/lib/clipboard/clipboard.test.ts": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "apps/web/src/lib/form/form.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "apps/web/src/lib/form/use-schema-form.test.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
     }
   },
   "apps/web/src/lib/i18n/en/builder.ts": {
@@ -2425,11 +2400,6 @@
   "apps/web/src/test/render.tsx": {
     "no-restricted-syntax": {
       "count": 2
-    }
-  },
-  "apps/web/src/test/setup.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 3
     }
   },
   "e2e/stack/processes.ts": {

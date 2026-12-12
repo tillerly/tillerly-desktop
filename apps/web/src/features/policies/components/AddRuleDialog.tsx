@@ -1,12 +1,18 @@
 import type { ActorType } from '@tillerly/contracts/actors/actors.types';
-import type { AddPolicyRuleBody } from '@tillerly/contracts/policies/policies.types';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DialogFooter } from '@tillerly/ui/atoms/dialog';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
-import { useSchemaForm } from '@/lib/form/use-schema-form';
-import { parseRule, withAgents, withField, type RuleFormValues, type TypedRuleKind } from '../form';
+import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
+import {
+  FIELD_ISSUES,
+  parseRule,
+  withAgents,
+  withField,
+  type RuleFormValues,
+  type TypedRuleKind,
+} from '../form';
 import { useAddPolicyRule } from '../queries';
 import { AgentsField } from './AgentsField';
 import { LineDialog } from './LineDialog';
@@ -26,16 +32,17 @@ const RuleForm = ({ kind, also, seed, onSaved }: RuleFormProps) => {
   const { t } = useTranslation('policies');
   const add = useAddPolicyRule();
   const [values, setValues] = useState<RuleFormValues>(seed);
-  const { fieldsRef, invalid, onSubmit } = useSchemaForm<AddPolicyRuleBody, HTMLFormElement>(
+  const form = useSchemaForm(
     () => parseRule(kind, values),
     (body) => add.mutate(body, { onSuccess: onSaved }),
+    FIELD_ISSUES,
   );
   const Fields = RULE_FIELDS[kind];
   return (
-    <form ref={fieldsRef} onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+    <form ref={form.fieldsRef} onSubmit={form.onSubmit} noValidate className="flex flex-col gap-4">
       <Fields
         values={values}
-        invalid={invalid}
+        form={form}
         onChange={(field, value) => setValues((current) => withField(current, field, value))}
       />
       <AgentsField

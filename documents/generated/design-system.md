@@ -10,14 +10,14 @@ The prose is in [the node](../design-system.md).
 
 ## Where it lives
 
-136 files, each told by its own comment, kind or name.
+142 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
 | [`apps/web/components.json`](../../apps/web/components.json) | JSON: it holds no comment. |
 | [`apps/web/src/lib/external-links.ts`](../../apps/web/src/lib/external-links.ts) | The address of a ticket on its tracker, outside the dashboard: the page of a ticket the API answered for its site (ticketUrlTemplate, built by the tracker's adapter), with the key — or the parts of it the template names — written in its slots. Without either, null: the caller shows the text without a link. A pull request's page is the API's to answer too (pullRequestUrl, built by the code host's adapter): the dashboard knows no vendor's paths. |
 | [`apps/web/src/lib/http-url.ts`](../../apps/web/src/lib/http-url.ts) | Whether a text is an http or https URL, the one the dashboard makes a link of. |
-| [`apps/web/src/lib/i18n/en/common.ts`](../../apps/web/src/lib/i18n/en/common.ts) | The words the dashboard's screens share, owned by no feature. What the interface's package says — loading, cancel, the empty value, the product's claim — is its own bundle, `ui` (D178). |
+| [`apps/web/src/lib/i18n/en/common.ts`](../../apps/web/src/lib/i18n/en/common.ts) | The words the dashboard's screens share, owned by no feature: none yet. What the interface's package says — loading, cancel, the empty value, the product's claim, a clipboard the browser does not give — is its own bundle, `ui` (D178, D191). |
 | [`apps/web/src/lib/i18n/i18n.ts`](../../apps/web/src/lib/i18n/i18n.ts) | The dashboard's i18next, initialised once with every bundle in the browser's language, English when it has none: what a module outside a component translates with. |
 | [`apps/web/src/lib/i18n/i18next.d.ts`](../../apps/web/src/lib/i18n/i18next.d.ts) | The dashboard's i18next typed by its English bundle: a key that is not in it does not compile. |
 | [`apps/web/src/lib/i18n/keys.ts`](../../apps/web/src/lib/i18n/keys.ts) | The keys of one group of a namespace of the bundle ('plans', 'list.columns'): a table of one group types the values its sentences take, and a key of another group does not compile in it. |
@@ -75,6 +75,12 @@ The prose is in [the node](../design-system.md).
 | [`packages/ui/src/i18n/en.ts`](../../packages/ui/src/i18n/en.ts) | The words of the interface's package (D178): what its own components say, whichever application renders them — the design system's and the page frame's, owned by no feature. English is the first language; an application adds this bundle to its own under UI_NAMESPACE (resources.ts). |
 | [`packages/ui/src/i18n/i18next.d.ts`](../../packages/ui/src/i18n/i18next.d.ts) | The package's i18next typed by its own bundle, for the package's own typecheck only. |
 | [`packages/ui/src/i18n/resources.ts`](../../packages/ui/src/i18n/resources.ts) | The namespace the package's words live under, in every application's i18next: a component of the package names it (useTranslation(UI_NAMESPACE)), never the application's default namespace, which is the application's own. |
+| [`packages/ui/src/lib/clipboard/clipboard.ts`](../../packages/ui/src/lib/clipboard/clipboard.ts) | The one way text reaches the clipboard, in both applications (D191). Outside a secure context (a plain-http address that is not this machine) the browser has none: the failure is said in the package's words. A text still to be read from the API is handed over as a promise within the click, which is how Safari keeps the gesture; a browser that refuses that form gets the text once it is read. |
+| [`packages/ui/src/lib/form/bounds.ts`](../../packages/ui/src/lib/form/bounds.ts) | The bounds a sentence beside a refused field states, read from the contract's schema rather than restated: "of {{min}} to {{max}} characters". None is no bound. Each reads the few fields a zod schema exposes, so the package needs no library of validation (D191). |
+| [`packages/ui/src/lib/form/field-issues.ts`](../../packages/ui/src/lib/form/field-issues.ts) | What a refused field says: its sentence in the feature's bundle, a form's table of them by field, and the contract's bounds the sentence states, in the current locale. |
+| [`packages/ui/src/lib/form/form.ts`](../../packages/ui/src/lib/form/form.ts) | A form checked by the contract's own request schema before it is sent (D191): the form refuses what the API would refuse with 400 REQUEST_REJECTED, and says so beside the field. The package takes the schema by the little it calls, so a contract's zod schema fits and no library of validation is a dependency of the interface. |
+| [`packages/ui/src/lib/form/schema-field.ts`](../../packages/ui/src/lib/form/schema-field.ts) | What a field of a schema-checked form decides (D191), apart from what draws it: the ids that tie its control to its description and to its refusal, and the frame it is drawn in. |
+| [`packages/ui/src/lib/form/use-schema-form.ts`](../../packages/ui/src/lib/form/use-schema-form.ts) | A form checked by the contract's schema before anything is sent (D191): a refused submit says which fields beside them and moves the focus to the first one; an accepted one forgets the last refusal and hands the body on. The inputs are found under the element `fieldsRef` is given, by their name; `issues` are the form's sentences, which each `SchemaField` reads with the refusal. |
 | [`packages/ui/src/lib/format/format.ts`](../../packages/ui/src/lib/format/format.ts) | How a value reads on screen, in the language of the page: a cost, a duration, a moment from now, an instant, a calendar day, a share, a count, a list of names, a step's number and initials. |
 | [`packages/ui/src/lib/format/units.ts`](../../packages/ui/src/lib/format/units.ts) | The units of time, in milliseconds, that the formatters read. The package's own copy of the API's (apps/api/src/common/common.constants.ts): a package imports no application (D178), and generic code is each package's own (CLAUDE.md). |
 | [`packages/ui/src/lib/layout/layout-storage.ts`](../../packages/ui/src/lib/layout/layout-storage.ts) | Where the sizes of resizable panes are kept (D143): the browser's localStorage, a preference of the view and never data. A browser that refuses it (a private window, blocked site data) keeps nothing, and the panes open at their default sizes. |
@@ -93,7 +99,6 @@ The prose is in [the node](../design-system.md).
 | [`packages/ui/src/molecules/FormField.tsx`](../../packages/ui/src/molecules/FormField.tsx) | A Field with its label tied to its control, and its description to the control that passes it on. |
 | [`packages/ui/src/molecules/GlyphLines.tsx`](../../packages/ui/src/molecules/GlyphLines.tsx) | A row of a list in the sidebar: a state's glyph beside its title, and a second line under the title, in the words of a row or in mono. |
 | [`packages/ui/src/molecules/HelmMark.tsx`](../../packages/ui/src/molecules/HelmMark.tsx) | The logo, the helm of design/dashboard/brand/ (D140): a wheel around a robot's face, as public/favicon.svg draws it, in one colour. The face is one path whose eyes are holes (even-odd), so the mark sits on any background with no mask and no colour of its own. |
-| [`packages/ui/src/molecules/InvalidField.tsx`](../../packages/ui/src/molecules/InvalidField.tsx) | What a refused field needs, beside it, announced. Nothing while the field is accepted. |
 | [`packages/ui/src/molecules/LabelledBadge.tsx`](../../packages/ui/src/molecules/LabelledBadge.tsx) | The badge of a state, in the words of the feature's label table: the one place a tone and its key become a badge. |
 | [`packages/ui/src/molecules/LeaveChangesDialog.tsx`](../../packages/ui/src/molecules/LeaveChangesDialog.tsx) | The question asked when a navigation would leave a form of changes not saved: Discard goes, Keep editing stays, in the feature's words. |
 | [`packages/ui/src/molecules/Link.tsx`](../../packages/ui/src/molecules/Link.tsx) | The look of a link in text. A link inside the dashboard is react-router's Link with this class, written by the feature: the design system does not route. |
@@ -104,6 +109,7 @@ The prose is in [the node](../design-system.md).
 | [`packages/ui/src/molecules/PendingConfirmDialog.tsx`](../../packages/ui/src/molecules/PendingConfirmDialog.tsx) | The confirmation of a choice made in a field that costs something: open while the choice waits for a yes, closed by either answer. |
 | [`packages/ui/src/molecules/RowActionsCell.tsx`](../../packages/ui/src/molecules/RowActionsCell.tsx) | The last cell of a row: its actions, at the end of the line. |
 | [`packages/ui/src/molecules/SaveState.tsx`](../../packages/ui/src/molecules/SaveState.tsx) | A text's save state as a glyph and a word (design/dashboard/07-PROMPTS.md, Components), announced only when it fails or conflicts. |
+| [`packages/ui/src/molecules/SchemaField.tsx`](../../packages/ui/src/molecules/SchemaField.tsx) | A field of a form checked by the contract's schema (D191): its label or legend, its control, while the schema refuses it its sentence, announced, right under the control, then its description — each tied to the control by its aria-describedby, the description read first. Its name is written once — and on a legend's frame (`data-field`), which the focus falls back on —, and the form's issues give it its sentence. |
 | [`packages/ui/src/molecules/ScrollingDialogContent.tsx`](../../packages/ui/src/molecules/ScrollingDialogContent.tsx) | A dialog whose form can be taller than the screen: it scrolls inside, a gutter from the edges, wider than the default from the small breakpoint up. |
 | [`packages/ui/src/molecules/Segmented.tsx`](../../packages/ui/src/molecules/Segmented.tsx) | One choice among a few side by side, the one chosen black (the design's Segmented): a toggle group of options, named by a label or the element that labels it. |
 | [`packages/ui/src/molecules/SettingRow.tsx`](../../packages/ui/src/molecules/SettingRow.tsx) | A setting of a page of settings (design/dashboard/03-COMPONENTS.md, setting rows): its title and hint on the left, its control on the right, a hairline between two; one column on a narrow pane. A region named by its title. |
@@ -114,7 +120,6 @@ The prose is in [the node](../design-system.md).
 | [`packages/ui/src/molecules/SwitchField.tsx`](../../packages/ui/src/molecules/SwitchField.tsx) | A labelled on/off filter or option: "Show done", "Follow the end"... |
 | [`packages/ui/src/molecules/Trail.tsx`](../../packages/ui/src/molecules/Trail.tsx) | A page's title as the way to it (06-run): the crumbs of the pages above it, then the page's own name. |
 | [`packages/ui/src/molecules/error-sentence.ts`](../../packages/ui/src/molecules/error-sentence.ts) | What a person reads about a failure, given by the application: the package knows no HTTP client and no refusal's code (D178), so the application that renders it says how one of its errors reads — the dashboard's and the control panel's say it by their bundle's sentence for the API's code. |
-| [`packages/ui/src/molecules/field-issues.ts`](../../packages/ui/src/molecules/field-issues.ts) | What a refused field says: its sentence in the feature's bundle, a form's table of them by field, and the contract's bounds the sentence states, in the current locale. |
 | [`packages/ui/src/molecules/focus-back.ts`](../../packages/ui/src/molecules/focus-back.ts) | A dialog or a menu that closes gives the focus back to the control named — the button that opened it, the menu it came from —, not to wherever Radix would put it: written once, for every dialog of both applications (the review of D178 found it written eight times). |
 | [`packages/ui/src/molecules/notice-levels.ts`](../../packages/ui/src/molecules/notice-levels.ts) | The levels of a Notice — error, warning, information — with the icon and the variant of each. |
 | [`packages/ui/src/molecules/numeric-column.ts`](../../packages/ui/src/molecules/numeric-column.ts) | A column of figures, its head and its cells: right-aligned, in digits of one width, so that they compare down the column. |
@@ -147,13 +152,14 @@ The prose is in [the node](../design-system.md).
 | [`packages/ui/src/templates/AuthSplit.tsx`](../../packages/ui/src/templates/AuthSplit.tsx) | A page outside the frame, for a person the dashboard knows nothing of yet (design/dashboard 07-sign-in): the product on one half, the page's title, what it asks and its form on the other — one column under 760 px. |
 | [`packages/ui/src/templates/Page.tsx`](../../packages/ui/src/templates/Page.tsx) | Every page of the main pane (D138, design/dashboard/01-PRINCIPLES.md §1): a header of 52 px with the title on the left and the page's actions on the right, then what the page is for and its content in a pane padded by 24 px. |
 | [`packages/ui/src/test/editor-texts.ts`](../../packages/ui/src/test/editor-texts.ts) | What the tests of the editor read a text by, which no page calls: the editor's changes applied to a string, and the text an editor opened on a text gives back. |
+| [`packages/ui/src/test/jsdom-gaps.ts`](../../packages/ui/src/test/jsdom-gaps.ts) | What jsdom lacks, stood in for every test of the package and of both applications (D191), imported first by each setup: the zone pinned, no colour scheme, no ResizeObserver, nothing to scroll into view, and a Range with no measures. Each is written only when jsdom has none, so a test that stubs one keeps its own. |
 | [`packages/ui/src/test/setup.ts`](../../packages/ui/src/test/setup.ts) | The setup of the package's own tests, run alone: its own words only, the zone pinned. |
 | [`packages/ui/tsconfig.json`](../../packages/ui/tsconfig.json) | JSON: it holds no comment. |
 | [`packages/ui/vitest.config.ts`](../../packages/ui/vitest.config.ts) | The tests of the interface's package, alone: jsdom, its own alias, and a setup that gives i18next the package's bundle only — what an application adds to it is the application's to test. |
 
 ## Tests
 
-18 specs, 62 tests.
+23 specs, 83 tests.
 
 - [`apps/web/src/app/badge-tones.test.ts`](../../apps/web/src/app/badge-tones.test.ts) — 3 tests. One tone per state, on every page (CONTEXT.md, Dashboard): the tables of several features that say the same word.
   - one tone per state — 3
@@ -167,6 +173,17 @@ The prose is in [the node](../design-system.md).
   - viewOf — 1
 - [`apps/web/src/lib/optional.test.ts`](../../apps/web/src/lib/optional.test.ts) — 3 tests. What only some cases have, named: a value, null or undefined made a list of one item or none, and items and fields that come only when their condition holds.
   - optional: what only some cases have, named — 3
+- [`packages/ui/src/lib/clipboard/clipboard.test.ts`](../../packages/ui/src/lib/clipboard/clipboard.test.ts) — 2 tests. `copyText`, the one way text reaches the clipboard: a browser that gives the page no clipboard (plain http) refused in the package's words, never the browser's; a text still to be read, which the browser will not take as a promise, written once it is read.
+  - copyText — 2
+- [`packages/ui/src/lib/form/bounds.test.ts`](../../packages/ui/src/lib/form/bounds.test.ts) — 2 tests. A schema's bounds as a refused field's sentence states them: a string's and a number's, read off the fields a zod schema exposes; a bound it lacks is none.
+  - the bounds of a schema, as a sentence states them — 2
+- [`packages/ui/src/lib/form/form.test.ts`](../../packages/ui/src/lib/form/form.test.ts) — 7 tests. The schema-checked form's reading of a schema: `parseWith` answers the body a schema accepts, or the refused fields named by the first or the last segment of their path; `oneOf` and `optionOf` read a value of a closed list, else none or the current one, never a throw; `focusFirstInvalid` focuses the first refused input by its name. The schemas are stand-ins with zod's `safeParse` shape: the package depends on no library of validation.
+  - parseWith — 3
+  - oneOf and optionOf — 2
+  - focusFirstInvalid — 2
+- [`packages/ui/src/lib/form/schema-field.test.ts`](../../packages/ui/src/lib/form/schema-field.test.ts) — 5 tests. What a field of a schema-checked form decides: what describes its control — its description and, while refused, its sentence —, and the frame it is drawn in.
+  - what describes a control — 4
+  - the frame of a field — 1
 - [`packages/ui/src/lib/format/format.test.ts`](../../packages/ui/src/lib/format/format.test.ts) — 11 tests. The formats of the interface's package in English: dollars, durations, moments from now, instants and calendar days (never the day before), counts, shares, lists, step numbers and initials.
   - the formats of the dashboard — 5
   - calendarDay and percent — 2
@@ -175,6 +192,10 @@ The prose is in [the node](../design-system.md).
   - initials — 1
 - [`packages/ui/src/lib/layout/layout-storage.test.ts`](../../packages/ui/src/lib/layout/layout-storage.test.ts) — 2 tests. Where the sizes of resizable panes are kept (D143): a layout saved is read back, and a browser that refuses its storage throws nothing and reads nothing.
   - layoutStorage — 2
+- [`packages/ui/src/molecules/SchemaField.test.tsx`](../../packages/ui/src/molecules/SchemaField.test.tsx) — 5 tests. A schema-checked form through the DOM (D191): a field the schema refuses is said refused, its sentence announced and read as its description, the focus on it, nothing sent; fixed, the body sent and the refusal forgotten. A field with a legend describes its group; one with neither label nor legend is drawn in no frame. The sentence is one of the package's own (the package's tests know only its bundle). What a screen reader reads after a control's name: the texts its aria-describedby names, in order.
+  - SchemaField in a schema-checked form — 2
+  - the focus on a refused group — 1
+  - SchemaField’s frames — 2
 - [`packages/ui/src/organisms/MarkdownPreview.test.tsx`](../../packages/ui/src/organisms/MarkdownPreview.test.tsx) — 4 tests. A Markdown text rendered for reading (D168): HTML reads as text and makes no element, an image is its words and its address and is never loaded, GitHub's tables and headings are made, and a javascript: link loses its address.
   - MarkdownPreview — 4
 - [`packages/ui/src/organisms/block-drop.test.ts`](../../packages/ui/src/organisms/block-drop.test.ts) — 3 tests. A block dragged from a list and dropped on the editor, with no word of a prompt (D178): it goes where it is dropped, as paragraphs of its own, and never into a text that cannot be typed in.

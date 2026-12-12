@@ -1,7 +1,7 @@
 import type { CreateInvitationBody } from '@tillerly/contracts/invitations/invitations.types';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { peopleWrites } from '@/features/members';
-import { copyText } from '@/lib/clipboard/clipboard';
+import { copyText } from '@tillerly/ui/lib/clipboard/clipboard';
 import { SLOW_MS } from '@/lib/query/cadences';
 import { useChangeOfPerson } from '@/lib/query/use-change-of-person';
 import { useWrite } from '@/lib/query/use-write';

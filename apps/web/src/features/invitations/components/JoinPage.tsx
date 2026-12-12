@@ -1,7 +1,4 @@
-import type {
-  JoinInvitationBody,
-  InvitationOfferView,
-} from '@tillerly/contracts/invitations/invitations.types';
+import type { InvitationOfferView } from '@tillerly/contracts/invitations/invitations.types';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,13 +10,12 @@ import { FieldGroup } from '@tillerly/ui/atoms/field';
 import { Input } from '@tillerly/ui/atoms/input';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
-import { FormField } from '@tillerly/ui/molecules/FormField';
-import { InvalidField } from '@tillerly/ui/molecules/InvalidField';
 import { Loading } from '@tillerly/ui/molecules/Loading';
 import { PasswordInput } from '@tillerly/ui/molecules/PasswordInput';
+import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
 import { Async } from '@tillerly/ui/organisms/Async';
 import { AuthSplit } from '@tillerly/ui/templates/AuthSplit';
-import { useSchemaForm } from '@/lib/form/use-schema-form';
+import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import {
   EMPTY_JOIN,
   isJoined,
@@ -111,59 +107,57 @@ const JoinWithPassword = ({ token }: JoinWayProps) => {
   const join = useJoinInvitation();
   const navigate = useNavigate();
   const [values, setValues] = useState<JoinValues>(EMPTY_JOIN);
-  const { fieldsRef, invalid, onSubmit } = useSchemaForm<JoinInvitationBody, HTMLFormElement>(
+  const form = useSchemaForm(
     () => parseJoin(token, values),
     (body) =>
       join.mutate(body, {
         onSuccess: () => navigate({ hash: '' }, { replace: true, state: JOINED_STATE }),
       }),
+    JOIN_FIELD_ISSUES,
   );
 
   return (
     // noValidate: the contract's schema says what a field needs, in the feature's words.
-    <form ref={fieldsRef} onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+    <form ref={form.fieldsRef} onSubmit={form.onSubmit} noValidate className="flex flex-col gap-4">
       <FieldGroup>
-        <FormField label={t('join.name')}>
-          {(id) => (
-            <>
-              <Input
-                id={id}
-                name="name"
-                autoComplete="name"
-                autoFocus
-                value={values.name}
-                onChange={(event) => {
-                  const name = event.target.value;
-                  setValues((current) => ({ name, password: current.password }));
-                }}
-                aria-invalid={invalid.has('name')}
-              />
-              <InvalidField field="name" invalid={invalid} issues={JOIN_FIELD_ISSUES} />
-            </>
+        <SchemaField form={form} name="name" label={t('join.name')}>
+          {(control) => (
+            <Input
+              id={control.id}
+              name={control.name}
+              autoComplete="name"
+              autoFocus
+              value={values.name}
+              onChange={(event) => {
+                const name = event.target.value;
+                setValues((current) => ({ name, password: current.password }));
+              }}
+              aria-invalid={control.invalid}
+              aria-describedby={control.describedBy}
+            />
           )}
-        </FormField>
-        <FormField
+        </SchemaField>
+        <SchemaField
+          form={form}
+          name="password"
           label={t('join.password')}
           description={t('join.passwordHint', { min: PASSWORD_MIN })}
         >
-          {(id, describedBy) => (
-            <>
-              <PasswordInput
-                id={id}
-                name="password"
-                autoComplete="new-password"
-                aria-describedby={describedBy}
-                value={values.password}
-                onChange={(event) => {
-                  const password = event.target.value;
-                  setValues((current) => ({ name: current.name, password }));
-                }}
-                aria-invalid={invalid.has('password')}
-              />
-              <InvalidField field="password" invalid={invalid} issues={JOIN_FIELD_ISSUES} />
-            </>
+          {(control) => (
+            <PasswordInput
+              id={control.id}
+              name={control.name}
+              autoComplete="new-password"
+              value={values.password}
+              onChange={(event) => {
+                const password = event.target.value;
+                setValues((current) => ({ name: current.name, password }));
+              }}
+              aria-invalid={control.invalid}
+              aria-describedby={control.describedBy}
+            />
           )}
-        </FormField>
+        </SchemaField>
       </FieldGroup>
       <BusyButton type="submit" className="w-full" busy={join.isPending}>
         {t('join.join')}

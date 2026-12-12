@@ -19,6 +19,8 @@ import type { TrackerEpic } from '@tillerly/contracts/connectors/trackers/tracke
 
 interface EpicPickerProps {
   id: string;
+  // The id of what describes it: the field's hint.
+  describedBy: string | undefined;
   value: EpicChoice;
   // The repositories whose trackers' open epics are offered.
   projectIds: string[];
@@ -28,7 +30,14 @@ interface EpicPickerProps {
 
 // The epic of a plan, chosen in a list: none, a new one, or an open epic of its repositories'
 // trackers, found by the words of its title. The epics are read only while the list is open.
-export const EpicPicker = ({ id, value, projectIds, disabled, onChange }: EpicPickerProps) => {
+export const EpicPicker = ({
+  id,
+  describedBy,
+  value,
+  projectIds,
+  disabled,
+  onChange,
+}: EpicPickerProps) => {
   const { t } = useTranslation('plans');
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -48,6 +57,7 @@ export const EpicPicker = ({ id, value, projectIds, disabled, onChange }: EpicPi
           variant="outline"
           role="combobox"
           aria-expanded={open}
+          aria-describedby={describedBy}
           disabled={disabled}
           className="w-full justify-between font-normal"
         >

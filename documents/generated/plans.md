@@ -110,7 +110,7 @@ The prose is in [the node](../plans.md).
 | [`apps/web/src/features/plans/components/RepositoryNames.tsx`](../../apps/web/src/features/plans/components/RepositoryNames.tsx) | The repositories of a plan, named in a sentence. Data, never parsed as the sentence's markup. |
 | [`apps/web/src/features/plans/components/RepositoryNote.tsx`](../../apps/web/src/features/plans/components/RepositoryNote.tsx) | Under a repository's name, why a plan's list cannot take it as it is: gone from the folder, or not enabled yet. |
 | [`apps/web/src/features/plans/components/RepositoryOption.tsx`](../../apps/web/src/features/plans/components/RepositoryOption.tsx) | A repository a plan lists, and why it cannot take it as it is: the note under its name describes its checkbox. |
-| [`apps/web/src/features/plans/components/RepositoryPicker.tsx`](../../apps/web/src/features/plans/components/RepositoryPicker.tsx) | The repositories of a new plan: a searchable checklist of the ones in the repositories folder. |
+| [`apps/web/src/features/plans/components/RepositoryPicker.tsx`](../../apps/web/src/features/plans/components/RepositoryPicker.tsx) | The repositories of a new plan: a searchable checklist of the ones in the repositories folder, under a legend that counts the checked ones, the group described by its refusal. |
 | [`apps/web/src/features/plans/components/StartTicketButton.tsx`](../../apps/web/src/features/plans/components/StartTicketButton.tsx) | Starts a published ticket on a resolver now, whatever its blockers; again, when its session did not claim it. The card owns the write: only its own button spins, and a refusal is said under it. |
 | [`apps/web/src/features/plans/components/TermCard.tsx`](../../apps/web/src/features/plans/components/TermCard.tsx) | One domain term: where it is, its definition (edited in place), what the publisher recorded, and its actions while it is a draft. |
 | [`apps/web/src/features/plans/components/TermDefinitionForm.tsx`](../../apps/web/src/features/plans/components/TermDefinitionForm.tsx) | The definition of a term, edited in its card; the term itself stays. Until it is changed, it shows the definition as the API answers it. |
@@ -158,7 +158,7 @@ The prose is in [the node](../plans.md).
 
 ## Tests
 
-30 specs, 283 tests.
+30 specs, 284 tests.
 
 - [`apps/api/test/integration/plan-documentation.spec.ts`](../../apps/api/test/integration/plan-documentation.spec.ts) — 6 tests. The repository a plan publishes its ADRs and terms on, kept one of its repositories by every write, through PrismaPlanRepository on a migrated PostgreSQL database: the one chosen is stored; a change taking it out, or a write naming one the plan no longer has, leaves the plan to none in the same write; a change choosing it and one taking it out at once never leave it on a repository it does not have; a change keeping it keeps it; the project deleted leaves none (ON DELETE SET NULL).
   - The repository a plan publishes on, on a migrated PostgreSQL database — 6
@@ -266,9 +266,10 @@ The prose is in [the node](../plans.md).
   - the questions announced — 3
 - [`apps/web/src/features/plans/reassign.test.ts`](../../apps/web/src/features/plans/reassign.test.ts) — 4 tests. What the dialog of Reassign says (D59): what moves, each kind with some in the dialog's order; a lacking repository said and keeping a member from taking it, before an offline Runner, which does not; the member chosen kept while they can take it; why nobody can, by who asks.
   - reassign — 4
-- [`apps/web/src/features/plans/repositories.test.ts`](../../apps/web/src/features/plans/repositories.test.ts) — 7 tests. The repositories offered to a plan: to a new one, those in the folder, enabled first then by name, a search keeping the checked ones; to an existing one, the other enabled ones, and taking one out only while two are left; which one cannot be checked; an id toggled; names in a sentence.
+- [`apps/web/src/features/plans/repositories.test.ts`](../../apps/web/src/features/plans/repositories.test.ts) — 8 tests. The repositories offered to a plan: to a new one, those in the folder, enabled first then by name, a search keeping the checked ones; to an existing one, the other enabled ones, and taking one out only while two are left; which one cannot be checked; an id toggled; names in a sentence.
   - newPlanCandidatesOf — 2
   - addableOf — 2
   - offerOf — 1
   - toggled — 1
   - repositoryNamesOf — 1
+  - pickerLegendOf — 1

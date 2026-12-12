@@ -1,8 +1,8 @@
 import type { MessageBody, QuestionAnswer } from '@tillerly/contracts/plans/plans.types';
 import { messageBodySchema } from '@tillerly/contracts/plans/plans.validators';
-import { lengthOf } from '@/lib/form/bounds';
-import { parseWith, type FormResult } from '@/lib/form/form';
-import type { FieldIssues } from '@tillerly/ui/molecules/field-issues';
+import { lengthOf } from '@tillerly/ui/lib/form/bounds';
+import { parseWith, type FormResult } from '@tillerly/ui/lib/form/form';
+import type { FieldIssues } from '@tillerly/ui/lib/form/field-issues';
 
 // A message to the planner (POST /plans/:id/messages).
 //
@@ -26,9 +26,9 @@ export const parseMessage = (values: MessageValues): FormResult<MessageBody> | n
       });
 };
 
-export const MESSAGE_ISSUES: FieldIssues = {
+export const MESSAGE_ISSUES = {
   content: {
     key: 'plans:invalid.content',
     values: lengthOf(messageBodySchema.shape.content.unwrap()),
   },
-};
+} satisfies FieldIssues;

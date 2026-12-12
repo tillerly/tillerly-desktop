@@ -1,9 +1,8 @@
-import type { CreateBuiltinBlockBody } from '@tillerly/contracts/custom-prompts/prompt-blocks/platform-prompt-blocks.types';
 import { PlusIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { useSchemaForm } from '@/lib/form/use-schema-form';
+import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import { Button } from '@tillerly/ui/atoms/button';
 import {
   Dialog,
@@ -16,8 +15,7 @@ import {
 import { Input } from '@tillerly/ui/atoms/input';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
-import { FormField } from '@tillerly/ui/molecules/FormField';
-import { InvalidField } from '@tillerly/ui/molecules/InvalidField';
+import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
 import { ScrollingDialogContent } from '@tillerly/ui/molecules/ScrollingDialogContent';
 import { BLOCK_ISSUES, NO_BLOCK, parseNewBlock } from '../prompt-blocks';
 import { useCreateBuiltinBlock } from '../queries';
@@ -33,7 +31,7 @@ const NewBlockForm = ({ onDone }: { onDone: () => void }) => {
   const create = useCreateBuiltinBlock();
   const [id, setId] = useState('');
   const fields = useBlockFields(NO_BLOCK);
-  const { fieldsRef, invalid, onSubmit } = useSchemaForm<CreateBuiltinBlockBody, HTMLFormElement>(
+  const form = useSchemaForm(
     () => parseNewBlock(id, fields.values()),
     (body) =>
       create.mutate(body, {
@@ -42,30 +40,33 @@ const NewBlockForm = ({ onDone }: { onDone: () => void }) => {
           onDone();
         },
       }),
+    BLOCK_ISSUES,
   );
   return (
     // noValidate: the contract's schema says what a field needs, in the feature's words.
-    <form ref={fieldsRef} onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-      <FormField label={t('blockForm.id')} description={t('blockForm.idDescription')}>
-        {(fieldId, describedBy) => (
-          <>
-            <Input
-              id={fieldId}
-              name="id"
-              autoComplete="off"
-              autoFocus
-              spellCheck={false}
-              className="font-mono"
-              value={id}
-              onChange={(event) => setId(event.target.value)}
-              aria-describedby={describedBy}
-              aria-invalid={invalid.has('id')}
-            />
-            <InvalidField field="id" invalid={invalid} issues={BLOCK_ISSUES} />
-          </>
+    <form ref={form.fieldsRef} onSubmit={form.onSubmit} noValidate className="flex flex-col gap-4">
+      <SchemaField
+        form={form}
+        name="id"
+        label={t('blockForm.id')}
+        description={t('blockForm.idDescription')}
+      >
+        {(control) => (
+          <Input
+            id={control.id}
+            name={control.name}
+            autoComplete="off"
+            autoFocus
+            spellCheck={false}
+            className="font-mono"
+            value={id}
+            onChange={(event) => setId(event.target.value)}
+            aria-invalid={control.invalid}
+            aria-describedby={control.describedBy}
+          />
         )}
-      </FormField>
-      <BlockFields fields={fields} invalid={invalid} />
+      </SchemaField>
+      <BlockFields fields={fields} form={form} />
       <ErrorNotice error={create.error} />
       <DialogFooter>
         <BusyButton type="submit" busy={create.isPending}>

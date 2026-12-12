@@ -1,8 +1,8 @@
 import type { CreatePlanBody } from '@tillerly/contracts/plans/plans.types';
 import { createPlanBodySchema } from '@tillerly/contracts/plans/plans.validators';
-import { lengthOf } from '@/lib/form/bounds';
-import { parseWith, type FormResult } from '@/lib/form/form';
-import type { FieldIssues } from '@tillerly/ui/molecules/field-issues';
+import { lengthOf } from '@tillerly/ui/lib/form/bounds';
+import { parseWith, type FormResult } from '@tillerly/ui/lib/form/form';
+import type { FieldIssues } from '@tillerly/ui/lib/form/field-issues';
 import { documentationChoiceOf } from '../documentation-choice';
 import { epicBodyOf, NO_EPIC, type EpicChoice } from './epic';
 
@@ -44,8 +44,11 @@ export const newPlanBody = ({
 export const parseNewPlan = (values: NewPlanValues): FormResult<CreatePlanBody> =>
   parseWith(createPlanBodySchema, newPlanBody(values));
 
-export const NEW_PLAN_ISSUES: FieldIssues = {
+export const NEW_PLAN_ISSUES = {
   title: { key: 'plans:invalid.title', values: lengthOf(createPlanBodySchema.shape.title) },
   projectIds: { key: 'plans:invalid.projectIds' },
   brief: { key: 'plans:invalid.brief', values: lengthOf(createPlanBodySchema.shape.brief) },
-};
+} satisfies FieldIssues;
+
+// The fields of a new plan that the schema refuses by name.
+export type NewPlanField = keyof typeof NEW_PLAN_ISSUES;

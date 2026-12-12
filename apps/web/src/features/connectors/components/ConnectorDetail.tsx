@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { date, list } from '@tillerly/ui/lib/format/format';
 import type { KeyedEditing } from '@/lib/form/use-edits';
-import { useSchemaForm } from '@/lib/form/use-schema-form';
+import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import { Button } from '@tillerly/ui/atoms/button';
 import { FieldGroup } from '@tillerly/ui/atoms/field';
 import { AskCard } from '@tillerly/ui/molecules/AskCard';
@@ -21,8 +21,8 @@ import {
   primaryOf,
   withConnectorEdits,
   type ConnectorFormValues,
-  type ConnectorSaves,
 } from '../connector-form';
+import { FIELD_ISSUES } from '../form';
 import { blockOf } from '../connector-state';
 import { BLOCK_LABEL, GROUP_LABEL, PRIMARY_LABEL } from '../labels';
 import { CONNECTORS_PATH } from '../paths';
@@ -146,7 +146,7 @@ export const ConnectorDetail = ({ connector, editing }: ConnectorDetailProps) =>
   const values = withConnectorEdits(connector, edits);
   const changed = connectorFormChanged(connector, values);
   const label = t('card.credentialLabel', { name: connector.name });
-  const { fieldsRef, invalid, submit } = useSchemaForm<ConnectorSaves, HTMLDivElement>(
+  const form = useSchemaForm(
     () => connectorSavesOf(connector, values, label),
     (saves) => {
       if (nothingToSave(saves)) {
@@ -161,11 +161,12 @@ export const ConnectorDetail = ({ connector, editing }: ConnectorDetailProps) =>
         () => undefined,
       );
     },
+    FIELD_ISSUES,
   );
   const Fields = FIELDS_OF[connector.authMode];
   return (
     <div className="flex h-full flex-col">
-      <div ref={fieldsRef} className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-6">
+      <div ref={form.fieldsRef} className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-6">
         <header className="flex flex-col gap-1">
           <p className="text-xs text-text-3">{t(GROUP_LABEL[connector.group])}</p>
           <h2 className="text-lg font-semibold tracking-tight">{connector.name}</h2>
@@ -175,7 +176,7 @@ export const ConnectorDetail = ({ connector, editing }: ConnectorDetailProps) =>
         <SiteMissing connector={connector} />
         <AuthModeToggle connector={connector} />
         <FieldGroup className="gap-4">
-          <Fields connector={connector} values={values} invalid={invalid} onChange={edit} />
+          <Fields connector={connector} values={values} form={form} onChange={edit} />
         </FieldGroup>
         <FactRows facts={connectorFactsOf(connector)} />
         <ConnectorStatusMessage status={connector.status} message={connector.statusMessage} />
@@ -196,7 +197,7 @@ export const ConnectorDetail = ({ connector, editing }: ConnectorDetailProps) =>
           >
             {t('detail.test')}
           </BusyButton>
-          <BusyButton busy={save.isPending} disabled={!changed} onClick={submit}>
+          <BusyButton busy={save.isPending} disabled={!changed} onClick={form.submit}>
             {t(PRIMARY_LABEL[primaryOf(connector, values)])}
           </BusyButton>
         </span>

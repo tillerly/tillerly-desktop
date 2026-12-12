@@ -10,7 +10,7 @@ The prose is in [the node](../api-boundary.md).
 
 ## Where it lives
 
-37 files, each told by its own comment, kind or name.
+35 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -38,15 +38,13 @@ The prose is in [the node](../api-boundary.md).
 | [`apps/web/src/features/teams/api.ts`](../../apps/web/src/features/teams/api.ts) | One function per endpoint of Settings › Teams, typed by the API's contract: the teams, a new one, its name, a member put in one with a role or taken out, a member's deactivation (D74), and what every member is doing (D147). |
 | [`apps/web/src/features/triage/api.ts`](../../apps/web/src/features/triage/api.ts) | The triages, through the API: listed by pages, one queued by hand on a project, one removed. |
 | [`apps/web/src/features/workspace/api.ts`](../../apps/web/src/features/workspace/api.ts) | One function per endpoint of the Projects page, typed by the API's contract: the member's workspace settings, their projects, the listing of their folder by their Runner, the import from a code host, where their projects come from, a project's branches on its code host and its change. |
-| [`apps/web/src/lib/clipboard/clipboard.ts`](../../apps/web/src/lib/clipboard/clipboard.ts) | The one way text reaches the clipboard. Outside a secure context (a plain-http address that is not this machine) the browser has none: the failure is said in the bundle's words. A text still to be read from the API is handed over as a promise within the click, which is how Safari keeps the gesture; a browser that refuses that form gets the text once it is read. |
 | [`apps/web/src/lib/clipboard/use-copy-text.ts`](../../apps/web/src/lib/clipboard/use-copy-text.ts) | A text already on screen, copied on a click: its failure is the mutation's error, shown beside the button. An invitation's link, a Runner's pairing command and its service's commands use it. |
-| [`apps/web/src/lib/form/bounds.ts`](../../apps/web/src/lib/form/bounds.ts) | The bounds a sentence beside a refused field states, read from the contract's schema rather than restated: "of {{min}} to {{max}} characters". None is no bound. |
+| [`apps/web/src/lib/form/bounds.ts`](../../apps/web/src/lib/form/bounds.ts) | An array schema keeps its bounds in its checks: its JSON Schema states them, which only zod reads — the plans' forms, the one reader, so it stays the dashboard's while the other bounds are the interface's package's (D191). |
 | [`apps/web/src/lib/form/code-steps.ts`](../../apps/web/src/lib/form/code-steps.ts) | A page that sends a code to an email, then asks for it: two steps of one page, its email first, then its code. A state machine: what moves between them, and nothing else. |
-| [`apps/web/src/lib/form/form.ts`](../../apps/web/src/lib/form/form.ts) | What a form sends is built from what the member typed and accepted by the contract's own request schema before it is sent: the form refuses what the API would refuse with 400 REQUEST_REJECTED, and says so beside the field. |
+| [`apps/web/src/lib/form/form.ts`](../../apps/web/src/lib/form/form.ts) | What only the dashboard's forms call, beside the schema-checked form of the interface's package (D191): an empty input as the API's null, a choice of one taken, a value shown in an input. |
 | [`apps/web/src/lib/form/use-debounced-value.ts`](../../apps/web/src/lib/form/use-debounced-value.ts) | A search typed asks once the typing stops for a moment: the value that waits, and how long. |
 | [`apps/web/src/lib/form/use-edits.ts`](../../apps/web/src/lib/form/use-edits.ts) | What a form holds: only the fields the member changed, over the values it started from or the record chosen in a detail pane, so that a field nobody touched follows what is read again. |
 | [`apps/web/src/lib/form/use-leave-guard.ts`](../../apps/web/src/lib/form/use-leave-guard.ts) | Leaving a form of changes not saved asks first: a navigation of the router to another record or page is held until the member stays or leaves. |
-| [`apps/web/src/lib/form/use-schema-form.ts`](../../apps/web/src/lib/form/use-schema-form.ts) | A form checked by the contract's schema before anything is sent: a refused submit says which fields beside them and moves the focus to the first one; an accepted one forgets the last refusal and hands the body on. The inputs are found under fieldsRef by their name. |
 | [`apps/web/src/lib/http/client.ts`](../../apps/web/src/lib/http/client.ts) | The dashboard's one HTTP client (D178): every request to the API, in the tenant it shows, its refusals as ApiError, and the query strings it sends. |
 | [`apps/web/src/lib/http/error-sentence.ts`](../../apps/web/src/lib/http/error-sentence.ts) | What the member reads about a failure: the bundle's sentence for its code when there is one, else the API's message, which names what was refused. Anything that is not an ApiError is a bug of the dashboard, shown as it is. Given to the interface's package by the providers (ErrorSentenceContext), whose ErrorNotice shows every failure (D178). |
 | [`apps/web/src/lib/http/tenant.ts`](../../apps/web/src/lib/http/tenant.ts) | The tenant the dashboard shows (D174), set by the tenant's frame (`showTenant`) and read by every request (`shownTenant`), and the path a request is sent at in it: a route of the work under the tenant's mount, a route of the person's own as it is (`isOfThePerson`, `pathInTenant`, `requestPathOf`). |
@@ -54,18 +52,15 @@ The prose is in [the node](../api-boundary.md).
 
 ## Tests
 
-9 specs, 32 tests.
+7 specs, 22 tests.
 
-- [`apps/web/src/lib/clipboard/clipboard.test.ts`](../../apps/web/src/lib/clipboard/clipboard.test.ts) — 2 tests. `copyText`, the one way text reaches the clipboard: a browser that gives the page no clipboard (plain http) refused in the bundle's words, never the browser's; a text still to be read, which the browser will not take as a promise, written once it is read.
-  - copyText — 2
-- [`apps/web/src/lib/form/bounds.test.ts`](../../apps/web/src/lib/form/bounds.test.ts) — 3 tests. A schema's bounds as a refused field's sentence states them: a string's, a number's and an array's checks read off the schema itself; a bound it lacks is none.
-  - the bounds of a schema, as a sentence states them — 3
+- [`apps/web/src/lib/form/bounds.test.ts`](../../apps/web/src/lib/form/bounds.test.ts) — 1 test. An array schema's bounds as a refused field's sentence states them, read off its JSON Schema; a bound it lacks is none.
+  - the bounds of an array schema — 1
 - [`apps/web/src/lib/form/code-steps.test.ts`](../../apps/web/src/lib/form/code-steps.test.ts) — 3 tests. The two steps of a page that sends a code by email: the code sent, the page asks for it; a new code keeps it there, another email goes back; a code typed with spaces or letters kept as its digits, at most the code's length.
   - the two steps of a code sent by email — 3
-- [`apps/web/src/lib/form/form.test.ts`](../../apps/web/src/lib/form/form.test.ts) — 6 tests. The form helpers: `soleOptionOf` takes the one option of a list of one; `parseWith` answers the body a schema accepts, or the refused fields named by the first or the last segment of their path; `oneOf` and `optionOf` read a value of a list, else none or the current one, never a throw.
+- [`apps/web/src/lib/form/form.test.ts`](../../apps/web/src/lib/form/form.test.ts) — 2 tests. What only the dashboard's forms call: `soleOptionOf` takes the one option of a list of one; `orNull` and `inputValueOf` are the two directions of an empty input, the API's null.
   - soleOptionOf — 1
-  - parseWith — 3
-  - oneOf and optionOf — 2
+  - an empty input and the API’s null — 1
 - [`apps/web/src/lib/form/use-edits.test.ts`](../../apps/web/src/lib/form/use-edits.test.ts) — 6 tests. A form's values field by field: `useEdits` (a field changed, the others theirs; reset after a save), `useKeyedEdits` (each record its own edits, another chosen starting with none, a reset of a record left never touching the one chosen since) and `withField` (a copy with one field written, the values given unchanged).
   - useEdits — 2
   - useKeyedEdits — 2
@@ -73,8 +68,6 @@ The prose is in [the node](../api-boundary.md).
   - withField — 1
 - [`apps/web/src/lib/form/use-leave-guard.test.ts`](../../apps/web/src/lib/form/use-leave-guard.test.ts) — 1 test. `leavesForm`, whether a navigation leaves a form with changes: another record or another page does, the same path does not.
   - leavesForm — 1
-- [`apps/web/src/lib/form/use-schema-form.test.tsx`](../../apps/web/src/lib/form/use-schema-form.test.tsx) — 2 tests. `useSchemaForm` through the DOM: a field the schema refuses said and focused, nothing sent; fixed, the body sent and the refusal forgotten.
-  - useSchemaForm — 2
 - [`apps/web/src/lib/http/error-sentence.test.ts`](../../apps/web/src/lib/http/error-sentence.test.ts) — 2 tests. `errorSentence`, what a refusal says on screen: the errors bundle's sentence for a code it has (`BUSY_TRY_AGAIN`), the API's `message` for any other.
   - errorSentence — 2
 - [`apps/web/src/lib/http/tenant.test.ts`](../../apps/web/src/lib/http/tenant.test.ts) — 7 tests. The path a request is sent at (D174): in a tenant, a route of the work under its mount at its own path, its query kept, the tenant's id encoded; a route of the person's own as it is, and a path that only starts like one is not one; with no tenant shown, a path as it is.

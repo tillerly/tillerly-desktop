@@ -4,6 +4,8 @@ import type { ConnectionOption } from '../connection-options';
 
 interface ConnectionSelectProps {
   id: string;
+  // What describes it: what an empty role needs, when the field says so.
+  describedBy: string | undefined;
   name: string;
   value: string;
   options: readonly ConnectionOption[];
@@ -11,11 +13,19 @@ interface ConnectionSelectProps {
 }
 
 // The connector of one role: None, then the connectors the code integrates for it.
-export const ConnectionSelect = ({ id, name, value, options, onChange }: ConnectionSelectProps) => {
+export const ConnectionSelect = ({
+  id,
+  describedBy,
+  name,
+  value,
+  options,
+  onChange,
+}: ConnectionSelectProps) => {
   const { t } = useTranslation('workspace');
   return (
     <NativeSelect
       id={id}
+      aria-describedby={describedBy}
       name={name}
       className="w-full"
       value={value}

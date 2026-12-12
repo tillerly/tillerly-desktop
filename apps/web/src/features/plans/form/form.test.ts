@@ -72,7 +72,7 @@ describe('a new plan', () => {
   });
 
   test("Given the title's issue, when its sentence is written, then it states the contract's bounds", () => {
-    expect(NEW_PLAN_ISSUES.title?.values).toEqual({ min: 3, max: 150 });
+    expect(NEW_PLAN_ISSUES.title.values).toEqual({ min: 3, max: 150 });
   });
 });
 

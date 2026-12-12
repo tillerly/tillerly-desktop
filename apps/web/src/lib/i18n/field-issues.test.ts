@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { i18n } from './i18n';
-import { issueSentenceOf, issueValuesOf } from '@tillerly/ui/molecules/field-issues';
+import { issueSentenceOf, issueValuesOf } from '@tillerly/ui/lib/form/field-issues';
 
 // A field's refusal in the dashboard's words: the bounds of a field written in the current locale,
 // none for a sentence with no bound, and a feature's issue read from its own bundle with the bounds

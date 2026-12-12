@@ -17,9 +17,10 @@ import {
   credentialUpdateBodySchema,
 } from '@tillerly/contracts/credentials/credentials.validators';
 import { day } from '@tillerly/ui/lib/format/format';
-import { maxLengthOf } from '@/lib/form/bounds';
-import { optionOf, orNull, parseWith, soleOptionOf, type FormResult } from '@/lib/form/form';
-import type { FieldIssue } from '@tillerly/ui/molecules/field-issues';
+import { maxLengthOf } from '@tillerly/ui/lib/form/bounds';
+import { optionOf, parseWith, type FormResult } from '@tillerly/ui/lib/form/form';
+import { orNull, soleOptionOf } from '@/lib/form/form';
+import type { FieldIssue } from '@tillerly/ui/lib/form/field-issues';
 
 // What the forms of the feature send, built from what the member typed and accepted by the
 // contract's own request schema before it is sent: the form refuses what the API would refuse
@@ -229,7 +230,6 @@ export const authModeChange = (value: string): UpdateConnectorBody | null => {
 
 // --- What a refused field needs, said beside it, with the schema's own bounds --------------------
 
-// A string schema's maximum length, as the sentences state it: none is no bound.
 // Every field the schemas can refuse from what the forms let the member type. The secrets are
 // not here: the schema reads them as any string, and what each scheme requires of them is the
 // API's rule (TOKEN_REQUIRED, KEY_PAIR_NEEDS_BOTH_KEYS), answered as a refusal of the save.

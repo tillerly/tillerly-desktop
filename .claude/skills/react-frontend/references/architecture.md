@@ -297,7 +297,7 @@ cache entry: one per row costs nothing.
 ### A rule read from two directions gets one owner
 
 If the form and the API must agree about a bound, the API owns it and the form
-reads it, through `lib/form`:
+reads it, through the interface's form (`@tillerly/ui/lib/form/`):
 
 ```ts
 // features/connectors/form.ts — the body built from the values, checked by the contract's schema
@@ -309,14 +309,19 @@ export const parseCredentialForm = (scheme: AuthScheme, values: CredentialFormVa
 // features/plans/components/AdrForm.tsx — the edits, then the schema, then the write
 const { edits, edit } = useEdits<AdrEdits>(NO_ADR_EDITS);           // only what the member changed
 const values = withAdrEdits(adr, edits);
-const { fieldsRef, invalid, submit } = useSchemaForm<AdrDraftBody, HTMLDivElement>(
+const form = useSchemaForm(
   () => parseAdrForm(values),
   (body) => save.mutate({ planId, id: adr?.id, body }, { onSuccess: onDone }),
+  ADR_ISSUES,                                                          // the sentence of each refused field
 );
+// …
+<SchemaField form={form} name="title" label={t('adrForm.title')}>
+  {(control) => <Input id={control.id} name={control.name} aria-invalid={control.invalid} aria-describedby={control.describedBy} /* … */ />}
+</SchemaField>
 ```
 
 `useSchemaForm` marks the refused fields and moves the focus to the first one;
-the page shows the issue next to the field (`InvalidField`); the API would have
+`SchemaField` says the issue under the field, and ties it to the control as its description; the API would have
 answered the same refusal with `400 REQUEST_REJECTED`. Restating `min={5} max={240}` on the
 input is fine as a hint to the browser **only** when the numbers come from the
 same place.

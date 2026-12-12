@@ -1,11 +1,8 @@
-import type {
-  BuiltinPromptBlockView,
-  UpdateBuiltinBlockBody,
-} from '@tillerly/contracts/custom-prompts/prompt-blocks/platform-prompt-blocks.types';
+import type { BuiltinPromptBlockView } from '@tillerly/contracts/custom-prompts/prompt-blocks/platform-prompt-blocks.types';
 import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { useSchemaForm } from '@/lib/form/use-schema-form';
+import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import {
   Dialog,
   DialogDescription,
@@ -16,7 +13,7 @@ import {
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { ScrollingDialogContent } from '@tillerly/ui/molecules/ScrollingDialogContent';
-import { parseBlockChange, valuesOf } from '../prompt-blocks';
+import { BLOCK_ISSUES, parseBlockChange, valuesOf } from '../prompt-blocks';
 import { useUpdateBuiltinBlock } from '../queries';
 import { useBlockFields } from '../use-block-fields';
 import { BlockFields } from './BlockFields';
@@ -33,7 +30,7 @@ const EditBlockForm = ({ block, onDone }: EditBlockFormProps) => {
   const { t } = useTranslation('platform');
   const update = useUpdateBuiltinBlock();
   const fields = useBlockFields(valuesOf(block));
-  const { fieldsRef, invalid, onSubmit } = useSchemaForm<UpdateBuiltinBlockBody, HTMLFormElement>(
+  const form = useSchemaForm(
     () => parseBlockChange(fields.values()),
     (body) =>
       update.mutate(
@@ -45,10 +42,11 @@ const EditBlockForm = ({ block, onDone }: EditBlockFormProps) => {
           },
         },
       ),
+    BLOCK_ISSUES,
   );
   return (
-    <form ref={fieldsRef} onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-      <BlockFields fields={fields} invalid={invalid} />
+    <form ref={form.fieldsRef} onSubmit={form.onSubmit} noValidate className="flex flex-col gap-4">
+      <BlockFields fields={fields} form={form} />
       <ErrorNotice error={update.error} />
       <DialogFooter>
         <BusyButton type="submit" busy={update.isPending}>

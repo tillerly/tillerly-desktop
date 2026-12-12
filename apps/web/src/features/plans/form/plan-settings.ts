@@ -1,8 +1,9 @@
 import type { UpdatePlanBody, PlanDetailView } from '@tillerly/contracts/plans/plans.types';
 import { updatePlanBodySchema } from '@tillerly/contracts/plans/plans.validators';
-import { lengthOf } from '@/lib/form/bounds';
-import { inputValueOf, orNull, parseWith, type FormResult } from '@/lib/form/form';
-import type { FieldIssues } from '@tillerly/ui/molecules/field-issues';
+import { lengthOf } from '@tillerly/ui/lib/form/bounds';
+import { parseWith, type FormResult } from '@tillerly/ui/lib/form/form';
+import { inputValueOf, orNull } from '@/lib/form/form';
+import type { FieldIssues } from '@tillerly/ui/lib/form/field-issues';
 import { documentationChoiceOf } from '../documentation-choice';
 import { epicBodyOf, epicChoiceOf, type EpicChoice } from './epic';
 
@@ -66,7 +67,7 @@ export const removeRepositoryBody = (projectId: string): UpdatePlanBody => ({
   removeProjectIds: [projectId],
 });
 
-export const PLAN_ISSUES: FieldIssues = {
+export const PLAN_ISSUES = {
   title: {
     key: 'plans:invalid.title',
     values: lengthOf(updatePlanBodySchema.shape.title.unwrap()),
@@ -75,4 +76,4 @@ export const PLAN_ISSUES: FieldIssues = {
     key: 'plans:invalid.summary',
     values: lengthOf(updatePlanBodySchema.shape.summary.unwrap().unwrap()),
   },
-};
+} satisfies FieldIssues;

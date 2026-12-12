@@ -1,4 +1,3 @@
-import type { SignInBody } from '@tillerly/contracts/sign-ins/sign-ins.types';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
@@ -6,11 +5,10 @@ import { FieldGroup } from '@tillerly/ui/atoms/field';
 import { Input } from '@tillerly/ui/atoms/input';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
-import { FormField } from '@tillerly/ui/molecules/FormField';
-import { InvalidField } from '@tillerly/ui/molecules/InvalidField';
+import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
 import { PasswordInput } from '@tillerly/ui/molecules/PasswordInput';
 import { AuthSplit } from '@tillerly/ui/templates/AuthSplit';
-import { useSchemaForm } from '@/lib/form/use-schema-form';
+import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import { EMPTY_SIGN_IN, FIELD_ISSUES, parseSignIn, type SignInValues } from '../form';
 import { nextPathOf } from '../next';
 import { useSignIn } from '../queries';
@@ -25,55 +23,57 @@ export const SignInPage = () => {
   const navigate = useNavigate();
   const signIn = useSignIn();
   const [values, setValues] = useState<SignInValues>(EMPTY_SIGN_IN);
-  const { fieldsRef, invalid, onSubmit } = useSchemaForm<SignInBody, HTMLFormElement>(
+  const form = useSchemaForm(
     () => parseSignIn(values),
     (body) =>
       signIn.mutate(body, { onSuccess: () => navigate(nextPathOf(state), { replace: true }) }),
+    FIELD_ISSUES,
   );
 
   return (
     <AuthSplit title={t('title')} description={t('description')}>
       {/* noValidate: the contract's schema says what a field needs, in the feature's words. */}
-      <form ref={fieldsRef} onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+      <form
+        ref={form.fieldsRef}
+        onSubmit={form.onSubmit}
+        noValidate
+        className="flex flex-col gap-4"
+      >
         <FieldGroup>
-          <FormField label={t('email')}>
-            {(id) => (
-              <>
-                <Input
-                  id={id}
-                  name="email"
-                  type="email"
-                  autoComplete="username"
-                  autoFocus
-                  value={values.email}
-                  onChange={(event) => {
-                    const email = event.target.value;
-                    setValues((current) => ({ email, password: current.password }));
-                  }}
-                  aria-invalid={invalid.has('email')}
-                />
-                <InvalidField field="email" invalid={invalid} issues={FIELD_ISSUES} />
-              </>
+          <SchemaField form={form} name="email" label={t('email')}>
+            {(control) => (
+              <Input
+                id={control.id}
+                name={control.name}
+                type="email"
+                autoComplete="username"
+                autoFocus
+                value={values.email}
+                onChange={(event) => {
+                  const email = event.target.value;
+                  setValues((current) => ({ email, password: current.password }));
+                }}
+                aria-invalid={control.invalid}
+                aria-describedby={control.describedBy}
+              />
             )}
-          </FormField>
-          <FormField label={t('password')}>
-            {(id) => (
-              <>
-                <PasswordInput
-                  id={id}
-                  name="password"
-                  autoComplete="current-password"
-                  value={values.password}
-                  onChange={(event) => {
-                    const password = event.target.value;
-                    setValues((current) => ({ email: current.email, password }));
-                  }}
-                  aria-invalid={invalid.has('password')}
-                />
-                <InvalidField field="password" invalid={invalid} issues={FIELD_ISSUES} />
-              </>
+          </SchemaField>
+          <SchemaField form={form} name="password" label={t('password')}>
+            {(control) => (
+              <PasswordInput
+                id={control.id}
+                name={control.name}
+                autoComplete="current-password"
+                value={values.password}
+                onChange={(event) => {
+                  const password = event.target.value;
+                  setValues((current) => ({ email: current.email, password }));
+                }}
+                aria-invalid={control.invalid}
+                aria-describedby={control.describedBy}
+              />
             )}
-          </FormField>
+          </SchemaField>
         </FieldGroup>
         <BusyButton type="submit" className="w-full" busy={signIn.isPending}>
           {t('submit')}

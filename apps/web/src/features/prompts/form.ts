@@ -12,9 +12,9 @@ import {
   createPromptBodySchema,
   renamePromptBodySchema,
 } from '@tillerly/contracts/custom-prompts/custom-prompts.validators';
-import { LAST_SEGMENT, parseWith, type FormResult } from '@/lib/form/form';
+import { LAST_SEGMENT, parseWith, type FormResult } from '@tillerly/ui/lib/form/form';
 import { i18n } from '@/lib/i18n/i18n';
-import type { FieldIssues } from '@tillerly/ui/molecules/field-issues';
+import type { FieldIssues } from '@tillerly/ui/lib/form/field-issues';
 import type { SegmentedOption } from '@tillerly/ui/molecules/Segmented';
 import type { PromptsKey } from './library';
 
@@ -69,14 +69,25 @@ const SOURCE_OF: Record<PromptSourceKind, (versionId: string) => PromptSource> =
 export const sourceOf = (kind: PromptSourceKind, versionId: string): PromptSource =>
   SOURCE_OF[kind](versionId);
 
-export const NEW_PROMPT_ISSUES: FieldIssues = {
+export const NEW_PROMPT_ISSUES = {
   [NAME_FIELD]: { key: 'prompts:newPrompt.invalidName' },
   [VERSION_FIELD]: { key: 'prompts:newPrompt.invalidVersion' },
-};
+} satisfies FieldIssues;
 
-export const RENAME_ISSUES: FieldIssues = {
+// The fields of New prompt the schema may refuse.
+export type NewPromptField = keyof typeof NEW_PROMPT_ISSUES;
+
+export const RENAME_ISSUES = {
   [NAME_FIELD]: { key: 'prompts:rename.invalid' },
-};
+} satisfies FieldIssues;
+
+// The hint under Rename's field, tied to it by its id.
+export const renameHintIdOf = (promptId: string): string => `rename-${promptId}-hint`;
+
+// What Rename's field is described by: its own hint, then what its field adds — the refusal, while
+// the schema refuses the name.
+export const renameDescribedByOf = (hintId: string, describedBy: string | undefined): string =>
+  [hintId, describedBy].filter((id) => id !== undefined).join(' ');
 
 // A new prompt of the actor: its name, and what its draft starts from. A nested field (the version
 // of `from`) is named by its last segment.

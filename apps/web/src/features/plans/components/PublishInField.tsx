@@ -24,12 +24,13 @@ const PublishInSelect = ({ projects, projectIds, value, onChange }: PublishInSel
   }
   return (
     <FormField label={t('publishIn.label')} description={t('publishIn.hint')}>
-      {(id) => (
+      {(id, describedBy) => (
         <NativeSelect
           id={id}
           name="documentationProjectId"
           value={choiceShownOf(projects, projectIds, value)}
           onChange={(event) => onChange(event.target.value)}
+          aria-describedby={describedBy}
         >
           <NativeSelectOption value="">{t('publishIn.none')}</NativeSelectOption>
           {documentedOf(projects, projectIds).map((project) => (

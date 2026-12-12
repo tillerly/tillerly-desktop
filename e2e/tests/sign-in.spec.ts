@@ -5,7 +5,8 @@ import { signIn } from './support/stack-api';
 import type { ManifestIcon, PageType } from './support/support.interface';
 import { inATenant } from './support/tenant-pages';
 
-// Signing in and the pages of the frame (D115): a wrong password refused in the API's words; each
+// Signing in and the pages of the frame (D115): an empty email refused beside its field, which reads
+// the refusal as its description (D191); a wrong password refused in the API's words; each
 // page of the frame showing its heading, in light and dark, with no error of the page or the API;
 // Connectors opened from ⌘K (D138); and the dashboard's icons, the helm mark (D140).
 
@@ -91,6 +92,32 @@ const failuresOf = (page: Page): string[] => {
 };
 
 test.describe('Signing in, and the pages of the frame (D115)', () => {
+  test('Given no email and no password, when the member signs in, then each is refused beside it — announced, read as its description, the email focused — and they stay on the sign-in page', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+
+    // Both fields are empty: each says what it needs, the email first.
+    const email = page.getByRole('textbox', { name: 'Email' });
+    await expect(page.getByRole('alert')).toHaveText([
+      'Enter an email address.',
+      'Enter your password.',
+    ]);
+    await expect(email).toHaveAttribute('aria-invalid', 'true');
+    await expect(email).toHaveAccessibleDescription('Enter an email address.');
+    await expect(email).toBeFocused();
+    await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+
+    // Fixed, the refusal goes at the next submit: the wrong password is the API's to refuse.
+    await email.fill(DEVELOPER.email);
+    await page.getByRole('textbox', { name: 'Password' }).fill('not-the-password-at-all');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page.getByText('Email or password is wrong.')).toBeVisible();
+    await expect(email).toHaveAttribute('aria-invalid', 'false');
+    await expect(email).not.toHaveAttribute('aria-describedby');
+  });
+
   test('Given a wrong password, when the member signs in, then they are refused in the API’s words and stay on the sign-in page', async ({
     page,
   }) => {

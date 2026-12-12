@@ -15,8 +15,8 @@ import {
   addCommandSecretBodySchema,
   addPolicyRuleBodySchema,
 } from '@tillerly/contracts/policies/policies.validators';
-import { parseWith, type FormResult } from '@/lib/form/form';
-import type { FieldIssue } from '@tillerly/ui/molecules/field-issues';
+import { parseWith, type FormResult } from '@tillerly/ui/lib/form/form';
+import type { FieldIssue } from '@tillerly/ui/lib/form/field-issues';
 
 // The forms of Policies (D153, D155): a rule's dialog — a command or a host —, a command
 // secret's and the tool picker's, what each holds while it is filled, and its values read by the

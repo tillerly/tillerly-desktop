@@ -17,9 +17,10 @@ export const EpicField = ({ value, projectIds, locked, onChange }: EpicFieldProp
   const { t } = useTranslation('plans');
   return (
     <FormField label={t('epic.label')} description={t(epicHintOf(locked, value.mode))}>
-      {(id) => (
+      {(id, describedBy) => (
         <EpicPicker
           id={id}
+          describedBy={describedBy}
           value={value}
           projectIds={projectIds}
           disabled={locked}

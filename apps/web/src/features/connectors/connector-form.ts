@@ -13,7 +13,8 @@ import {
   credentialUpdateBodySchema,
 } from '@tillerly/contracts/credentials/credentials.validators';
 import type { z } from 'zod';
-import { inputValueOf, orNull, parseWith, type FormResult } from '@/lib/form/form';
+import { parseWith, type FormResult } from '@tillerly/ui/lib/form/form';
+import { inputValueOf, orNull } from '@/lib/form/form';
 import { urlFieldOf } from './connector-card';
 import { credentialBody, dayInputOf, SCHEME_INPUTS, type SchemeInput } from './form';
 

@@ -4,20 +4,16 @@ import { useLocation, useNavigate } from 'react-router';
 import { FieldGroup } from '@tillerly/ui/atoms/field';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
-import { FormField } from '@tillerly/ui/molecules/FormField';
-import { InvalidField } from '@tillerly/ui/molecules/InvalidField';
+import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
 import { PasswordInput } from '@tillerly/ui/molecules/PasswordInput';
 import { Async } from '@tillerly/ui/organisms/Async';
 import { AuthSplit } from '@tillerly/ui/templates/AuthSplit';
-import { useSchemaForm } from '@/lib/form/use-schema-form';
+import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import { handsOff } from '@/lib/desktop/desktop';
 import { tokenOfHash } from '@/lib/pages/link-token';
 import { PasswordHandOff } from './PasswordHandOff';
 import { ROOT_PATH } from '@/lib/pages/paths';
-import type {
-  UsePasswordLinkBody,
-  PasswordLinkOfferView,
-} from '@tillerly/contracts/password-links/password-links.types';
+import type { PasswordLinkOfferView } from '@tillerly/contracts/password-links/password-links.types';
 import {
   EMPTY_LINK_PASSWORD,
   LINK_FIELD_ISSUES,
@@ -39,33 +35,36 @@ const NewPasswordForm = ({ token, offer }: LinkProps) => {
   const setPassword = useSetPasswordFromLink();
   const navigate = useNavigate();
   const [values, setValues] = useState<LinkPasswordValues>(EMPTY_LINK_PASSWORD);
-  const { fieldsRef, invalid, onSubmit } = useSchemaForm<UsePasswordLinkBody, HTMLFormElement>(
+  const form = useSchemaForm(
     () => parseLinkPassword(token, values),
     (body) => setPassword.mutate(body, { onSuccess: () => navigate(ROOT_PATH, { replace: true }) }),
+    LINK_FIELD_ISSUES,
   );
 
   return (
     // noValidate: the contract's schema says what a field needs, in the feature's words.
-    <form ref={fieldsRef} onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+    <form ref={form.fieldsRef} onSubmit={form.onSubmit} noValidate className="flex flex-col gap-4">
       <p className="text-sm">{t('link.for', { email: offer.email })}</p>
       <FieldGroup>
-        <FormField label={t('link.password')} description={t('link.hint', { min: PASSWORD_MIN })}>
-          {(id, describedBy) => (
-            <>
-              <PasswordInput
-                id={id}
-                name="password"
-                autoComplete="new-password"
-                autoFocus
-                aria-describedby={describedBy}
-                value={values.password}
-                onChange={(event) => setValues({ password: event.target.value })}
-                aria-invalid={invalid.has('password')}
-              />
-              <InvalidField field="password" invalid={invalid} issues={LINK_FIELD_ISSUES} />
-            </>
+        <SchemaField
+          form={form}
+          name="password"
+          label={t('link.password')}
+          description={t('link.hint', { min: PASSWORD_MIN })}
+        >
+          {(control) => (
+            <PasswordInput
+              id={control.id}
+              name={control.name}
+              autoComplete="new-password"
+              autoFocus
+              value={values.password}
+              onChange={(event) => setValues({ password: event.target.value })}
+              aria-invalid={control.invalid}
+              aria-describedby={control.describedBy}
+            />
           )}
-        </FormField>
+        </SchemaField>
       </FieldGroup>
       <BusyButton type="submit" className="w-full" busy={setPassword.isPending}>
         {t('link.submit')}

@@ -5,10 +5,9 @@ import { FieldGroup } from '@tillerly/ui/atoms/field';
 import { Input } from '@tillerly/ui/atoms/input';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
-import { FormField } from '@tillerly/ui/molecules/FormField';
-import { InvalidField } from '@tillerly/ui/molecules/InvalidField';
+import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
 import { useEdits } from '@/lib/form/use-edits';
-import { useSchemaForm } from '@/lib/form/use-schema-form';
+import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import { EMPTY_TERM, parseTermForm, TERM_ISSUES, termFilled } from '../form/domain-term';
 import { useSaveDomainTerm } from '../queries';
 
@@ -18,42 +17,39 @@ const TermFields = ({ planId }: { planId: string }) => {
   const { t } = useTranslation('plans');
   const save = useSaveDomainTerm();
   const { edits: values, edit, reset } = useEdits<DomainTermBody>(EMPTY_TERM);
-  const { fieldsRef, invalid, submit } = useSchemaForm<DomainTermBody, HTMLDivElement>(
+  const form = useSchemaForm(
     () => parseTermForm(values),
     (body) => save.mutate({ planId, body }, { onSuccess: () => reset() }),
+    TERM_ISSUES,
   );
 
   return (
-    <FieldGroup ref={fieldsRef}>
+    <FieldGroup ref={form.fieldsRef}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label={t('terms.term')}>
-          {(id) => (
-            <>
-              <Input
-                id={id}
-                name="term"
-                value={values.term}
-                onChange={(event) => edit('term')(event.target.value)}
-                aria-invalid={invalid.has('term')}
-              />
-              <InvalidField field="term" invalid={invalid} issues={TERM_ISSUES} />
-            </>
+        <SchemaField form={form} name="term" label={t('terms.term')}>
+          {(control) => (
+            <Input
+              id={control.id}
+              name={control.name}
+              value={values.term}
+              onChange={(event) => edit('term')(event.target.value)}
+              aria-invalid={control.invalid}
+              aria-describedby={control.describedBy}
+            />
           )}
-        </FormField>
-        <FormField label={t('terms.definition')}>
-          {(id) => (
-            <>
-              <Input
-                id={id}
-                name="definition"
-                value={values.definition}
-                onChange={(event) => edit('definition')(event.target.value)}
-                aria-invalid={invalid.has('definition')}
-              />
-              <InvalidField field="definition" invalid={invalid} issues={TERM_ISSUES} />
-            </>
+        </SchemaField>
+        <SchemaField form={form} name="definition" label={t('terms.definition')}>
+          {(control) => (
+            <Input
+              id={control.id}
+              name={control.name}
+              value={values.definition}
+              onChange={(event) => edit('definition')(event.target.value)}
+              aria-invalid={control.invalid}
+              aria-describedby={control.describedBy}
+            />
           )}
-        </FormField>
+        </SchemaField>
       </div>
       <ErrorNotice error={save.error} />
       <BusyButton
@@ -62,7 +58,7 @@ const TermFields = ({ planId }: { planId: string }) => {
         className="w-fit"
         busy={save.isPending}
         disabled={!termFilled(values)}
-        onClick={submit}
+        onClick={form.submit}
       >
         {t('terms.add')}
       </BusyButton>

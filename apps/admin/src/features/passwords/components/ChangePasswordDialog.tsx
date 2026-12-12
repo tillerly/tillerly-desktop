@@ -1,4 +1,3 @@
-import type { ChangePasswordBody } from '@tillerly/contracts/sign-ins/sign-ins.types';
 import { useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -14,10 +13,9 @@ import {
 import { FieldGroup } from '@tillerly/ui/atoms/field';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
-import { FormField } from '@tillerly/ui/molecules/FormField';
-import { InvalidField } from '@tillerly/ui/molecules/InvalidField';
+import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
 import { PasswordInput } from '@tillerly/ui/molecules/PasswordInput';
-import { useSchemaForm } from '@/lib/form/use-schema-form';
+import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import {
   CHANGE_FIELD_ISSUES,
   changePasswordValuesOf,
@@ -41,7 +39,7 @@ const ChangePasswordForm = ({ onDone }: { onDone: () => void }) => {
   const { t } = useTranslation('passwords');
   const change = useChangePassword();
   const [values, setValues] = useState<ChangePasswordValues>(EMPTY_CHANGE_PASSWORD);
-  const { fieldsRef, invalid, onSubmit } = useSchemaForm<ChangePasswordBody, HTMLFormElement>(
+  const form = useSchemaForm(
     () => parseChangePassword(values),
     (body) =>
       change.mutate(body, {
@@ -50,6 +48,7 @@ const ChangePasswordForm = ({ onDone }: { onDone: () => void }) => {
           onDone();
         },
       }),
+    CHANGE_FIELD_ISSUES,
   );
 
   const set = (next: Partial<ChangePasswordValues>) =>
@@ -57,43 +56,40 @@ const ChangePasswordForm = ({ onDone }: { onDone: () => void }) => {
 
   return (
     // noValidate: the contract's schema says what a field needs, in the feature's words.
-    <form ref={fieldsRef} onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+    <form ref={form.fieldsRef} onSubmit={form.onSubmit} noValidate className="flex flex-col gap-4">
       <FieldGroup>
-        <FormField label={t('change.current')}>
-          {(id) => (
-            <>
-              <PasswordInput
-                id={id}
-                name="current"
-                autoComplete="current-password"
-                autoFocus
-                value={values.current}
-                onChange={(event) => set({ current: event.target.value })}
-                aria-invalid={invalid.has('current')}
-              />
-              <InvalidField field="current" invalid={invalid} issues={CHANGE_FIELD_ISSUES} />
-            </>
+        <SchemaField form={form} name="current" label={t('change.current')}>
+          {(control) => (
+            <PasswordInput
+              id={control.id}
+              name={control.name}
+              autoComplete="current-password"
+              autoFocus
+              value={values.current}
+              onChange={(event) => set({ current: event.target.value })}
+              aria-invalid={control.invalid}
+              aria-describedby={control.describedBy}
+            />
           )}
-        </FormField>
-        <FormField
+        </SchemaField>
+        <SchemaField
+          form={form}
+          name="password"
           label={t('change.password')}
           description={t('change.hint', { min: PASSWORD_MIN })}
         >
-          {(id, describedBy) => (
-            <>
-              <PasswordInput
-                id={id}
-                name="password"
-                autoComplete="new-password"
-                aria-describedby={describedBy}
-                value={values.password}
-                onChange={(event) => set({ password: event.target.value })}
-                aria-invalid={invalid.has('password')}
-              />
-              <InvalidField field="password" invalid={invalid} issues={CHANGE_FIELD_ISSUES} />
-            </>
+          {(control) => (
+            <PasswordInput
+              id={control.id}
+              name={control.name}
+              autoComplete="new-password"
+              value={values.password}
+              onChange={(event) => set({ password: event.target.value })}
+              aria-invalid={control.invalid}
+              aria-describedby={control.describedBy}
+            />
           )}
-        </FormField>
+        </SchemaField>
       </FieldGroup>
       <ErrorNotice error={change.error} />
       <DialogFooter>

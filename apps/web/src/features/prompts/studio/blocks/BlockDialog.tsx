@@ -3,10 +3,10 @@ import {
   PROMPT_BLOCK_DESCRIPTION_MAX_LENGTH,
   PROMPT_BLOCK_NAME_MAX_LENGTH,
 } from '@tillerly/contracts/custom-prompts/prompt-blocks/prompt-blocks.constants';
-import type { CreatePromptBlockBody } from '@tillerly/contracts/custom-prompts/prompt-blocks/prompt-blocks.types';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSchemaForm } from '@/lib/form/use-schema-form';
+import type { SchemaFields } from '@tillerly/ui/lib/form/schema-field';
+import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import { Checkbox } from '@tillerly/ui/atoms/checkbox';
 import {
   Dialog,
@@ -18,8 +18,7 @@ import {
 import { Input } from '@tillerly/ui/atoms/input';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
-import { FormField } from '@tillerly/ui/molecules/FormField';
-import { InvalidField } from '@tillerly/ui/molecules/InvalidField';
+import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
 import { actorNameOf, PROMPT_ACTORS } from '../../library';
 import { BlockTextEditor } from '../../components/BlockTextEditor';
 import {
@@ -31,34 +30,42 @@ import {
   parseBlock,
   withActor,
   type BlockEditing,
+  type BlockField,
 } from './block-form';
 import { useSaveBlock } from './use-save-block';
 
 interface ActorsFieldProps {
   actors: ReadonlySet<ActorType>;
   onChange: (actors: ReadonlySet<ActorType>) => void;
-  invalid: ReadonlySet<string>;
+  // The form's refusal at the last submit, and its sentences.
+  form: SchemaFields<BlockField>;
 }
 
-// For: a checkbox per actor, at least one.
-const ActorsField = ({ actors, onChange, invalid }: ActorsFieldProps) => {
+// For: a checkbox per actor, at least one; the group described by its refusal.
+const ActorsField = ({ actors, onChange, form }: ActorsFieldProps) => {
   const { t } = useTranslation('prompts');
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-medium">{t('studio.blockLibrary.dialog.actors')}</legend>
-      <div className="flex flex-wrap gap-x-4 gap-y-2">
-        {PROMPT_ACTORS.map((actor) => (
-          <label key={actor} className="flex items-center gap-2 text-sm">
-            <Checkbox
-              checked={actors.has(actor)}
-              onCheckedChange={(checked) => onChange(withActor(actors, actor, checked === true))}
-            />
-            {actorNameOf(actor)}
-          </label>
-        ))}
-      </div>
-      <InvalidField field={BLOCK_FIELDS.actors} invalid={invalid} issues={BLOCK_ISSUES} />
-    </fieldset>
+    <SchemaField
+      form={form}
+      name={BLOCK_FIELDS.actors}
+      legend={t('studio.blockLibrary.dialog.actors')}
+    >
+      {(control) => (
+        <div className="flex flex-wrap gap-x-4 gap-y-2">
+          {PROMPT_ACTORS.map((actor) => (
+            <label key={actor} className="flex items-center gap-2 text-sm">
+              <Checkbox
+                name={control.name}
+                aria-invalid={control.invalid}
+                checked={actors.has(actor)}
+                onCheckedChange={(checked) => onChange(withActor(actors, actor, checked === true))}
+              />
+              {actorNameOf(actor)}
+            </label>
+          ))}
+        </div>
+      )}
+    </SchemaField>
   );
 };
 
@@ -78,56 +85,61 @@ const BlockForm = ({ editing, actor, onSaved }: BlockFormProps) => {
   // The editor's placeholders follow the actors checked, as the API checks the block against them.
   const checked = useMemo(() => Array.from(actors), [actors]);
   const saving = useSaveBlock(editing, onSaved);
-  const form = useSchemaForm<CreatePromptBlockBody, HTMLFormElement>(
+  const form = useSchemaForm(
     () => parseBlock({ name, description, actors, text }),
     saving.save,
+    BLOCK_ISSUES,
   );
   return (
     <form ref={form.fieldsRef} onSubmit={form.onSubmit} className="flex flex-col gap-4">
-      <FormField label={t('studio.blockLibrary.dialog.name')}>
-        {(id) => (
-          <>
-            <Input
-              id={id}
-              name={BLOCK_FIELDS.name}
-              value={name}
-              maxLength={PROMPT_BLOCK_NAME_MAX_LENGTH}
-              aria-invalid={form.invalid.has(BLOCK_FIELDS.name)}
-              onChange={(event) => setName(event.target.value)}
-            />
-            <InvalidField field={BLOCK_FIELDS.name} invalid={form.invalid} issues={BLOCK_ISSUES} />
-          </>
+      <SchemaField
+        form={form}
+        name={BLOCK_FIELDS.name}
+        label={t('studio.blockLibrary.dialog.name')}
+      >
+        {(control) => (
+          <Input
+            id={control.id}
+            name={control.name}
+            value={name}
+            maxLength={PROMPT_BLOCK_NAME_MAX_LENGTH}
+            onChange={(event) => setName(event.target.value)}
+            aria-invalid={control.invalid}
+            aria-describedby={control.describedBy}
+          />
         )}
-      </FormField>
-      <FormField label={t('studio.blockLibrary.dialog.description')}>
-        {(id) => (
-          <>
-            <Input
-              id={id}
-              name={BLOCK_FIELDS.description}
-              value={description}
-              maxLength={PROMPT_BLOCK_DESCRIPTION_MAX_LENGTH}
-              aria-invalid={form.invalid.has(BLOCK_FIELDS.description)}
-              onChange={(event) => setDescription(event.target.value)}
-            />
-            <InvalidField
-              field={BLOCK_FIELDS.description}
-              invalid={form.invalid}
-              issues={BLOCK_ISSUES}
-            />
-          </>
+      </SchemaField>
+      <SchemaField
+        form={form}
+        name={BLOCK_FIELDS.description}
+        label={t('studio.blockLibrary.dialog.description')}
+      >
+        {(control) => (
+          <Input
+            id={control.id}
+            name={control.name}
+            value={description}
+            maxLength={PROMPT_BLOCK_DESCRIPTION_MAX_LENGTH}
+            onChange={(event) => setDescription(event.target.value)}
+            aria-invalid={control.invalid}
+            aria-describedby={control.describedBy}
+          />
         )}
-      </FormField>
-      <ActorsField actors={actors} onChange={setActors} invalid={form.invalid} />
+      </SchemaField>
+      <ActorsField actors={actors} onChange={setActors} form={form} />
       <div className="flex flex-col gap-2">
         <span className="text-sm font-medium">{t('studio.blockLibrary.dialog.text')}</span>
-        <BlockTextEditor
-          initialText={start.text}
-          actors={checked}
-          label={t('studio.blockLibrary.dialog.textLabel')}
-          onText={setText}
-        />
-        <InvalidField field={BLOCK_FIELDS.text} invalid={form.invalid} issues={BLOCK_ISSUES} />
+        {/* The editor names itself, and takes its attributes once: its refusal is announced. */}
+        <SchemaField form={form} name={BLOCK_FIELDS.text}>
+          {() => (
+            <BlockTextEditor
+              initialText={start.text}
+              actors={checked}
+              label={t('studio.blockLibrary.dialog.textLabel')}
+              onText={setText}
+            />
+          )}
+        </SchemaField>
       </div>
       <ErrorNotice error={saving.error} />
       <DialogFooter>

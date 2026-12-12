@@ -289,7 +289,7 @@ describe('NewPlanPage (D146)', () => {
     await vi.waitFor(() => expect(calls).toBe(1));
   });
 
-  test('Given a title of spaces, when the plan is started, then nothing is sent and the title says what it needs, focused', async () => {
+  test('Given a title of spaces, when the plan is started, then nothing is sent and the title says what it needs, focused and described by it', async () => {
     const user = userEvent.setup();
     let calls = 0;
     serve([]);
@@ -307,7 +307,8 @@ describe('NewPlanPage (D146)', () => {
     await user.type(screen.getByLabelText('What do you want to build?'), 'Show the refund status.');
     await user.click(screen.getByRole('button', { name: 'Start planning' }));
 
-    expect(await screen.findByText('Write a title of 3 to 150 characters.')).toBeTruthy();
+    const sentence = await screen.findByText('Write a title of 3 to 150 characters.');
+    expect(title.getAttribute('aria-describedby')).toBe(sentence.id);
     expect(document.activeElement).toBe(title);
     expect(calls).toBe(0);
   });
@@ -336,12 +337,8 @@ describe('NewPlanPage (D146)', () => {
     const user = userEvent.setup();
     serve([]);
     openPage();
-    const picker = (await screen.findByRole('textbox', { name: 'Search' })).closest<HTMLElement>(
-      '[data-slot="field"]',
-    );
-    if (picker === null) {
-      throw new Error('No field around the search');
-    }
+    // The checklist is a group named by its legend.
+    const picker = await screen.findByRole('group', { name: 'Repositories involved' });
     await screen.findByLabelText('acme-loan-checkout-web');
 
     // then
@@ -359,7 +356,7 @@ describe('NewPlanPage (D146)', () => {
 
     // when
     await user.click(within(picker).getByLabelText('acme-instalments-api'));
-    expect(within(picker).getByText('Repositories involved (1)')).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Repositories involved (1)' })).toBe(picker);
     await user.type(screen.getByRole('textbox', { name: 'Search' }), 'checkout');
 
     // then

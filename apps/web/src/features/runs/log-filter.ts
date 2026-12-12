@@ -1,5 +1,5 @@
 import type { LogKind } from '@tillerly/runner/protocol/runs/runs.types';
-import { oneOf } from '@/lib/form/form';
+import { oneOf } from '@tillerly/ui/lib/form/form';
 import type { RunsKey } from './labels';
 import type { RunLogView } from '@tillerly/contracts/runs/views/views.types';
 

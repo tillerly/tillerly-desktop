@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { optionOf } from '@/lib/form/form';
+import { optionOf } from '@tillerly/ui/lib/form/form';
 import { Notice } from '@tillerly/ui/molecules/Notice';
 import { Segmented } from '@tillerly/ui/molecules/Segmented';
 import { MarkdownPreview } from '@tillerly/ui/organisms/MarkdownPreview';

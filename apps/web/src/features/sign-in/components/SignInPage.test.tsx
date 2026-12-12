@@ -94,8 +94,11 @@ describe('The sign-in page (/sign-in, D115)', () => {
     await user.type(await screen.findByLabelText('Email'), 'ada');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
-    expect(await screen.findByText('Enter an email address.')).toBeTruthy();
-    expect(screen.getByText('Enter your password.')).toBeTruthy();
+    const email = await screen.findByText('Enter an email address.');
+    const password = screen.getByText('Enter your password.');
+    // Each sentence describes its own control: read again on the field, after its label.
+    expect(screen.getByLabelText('Email').getAttribute('aria-describedby')).toBe(email.id);
+    expect(screen.getByLabelText('Password').getAttribute('aria-describedby')).toBe(password.id);
     expect(sent).toBe(false);
   });
 

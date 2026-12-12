@@ -9,19 +9,21 @@ import { Field, FieldGroup } from '@tillerly/ui/atoms/field';
 import { Input } from '@tillerly/ui/atoms/input';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
-import { FormField } from '@tillerly/ui/molecules/FormField';
-import { InvalidField } from '@tillerly/ui/molecules/InvalidField';
+import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
 import {
   type CredentialFormValues,
   emptyCredentialForm,
   FIELD_ISSUES,
+  type IssueField,
   parseCredentialForm,
   SCHEME_INPUT_TYPE,
   SCHEME_INPUTS,
   type SchemeInput,
 } from '../form';
-import { useSchemaForm } from '@/lib/form/use-schema-form';
+import type { SchemaFields } from '@tillerly/ui/lib/form/schema-field';
+import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import { AUTH_SCHEME } from '../labels';
+import { SchemeInputField } from './SchemeInputField';
 
 interface CredentialFormProps {
   scheme: AuthScheme;
@@ -45,31 +47,29 @@ interface ExpiryFieldProps {
   shown: boolean;
   hint: string;
   value: string;
-  invalid: ReadonlySet<string>;
+  form: SchemaFields<IssueField>;
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
 }
 
-const ExpiryField = ({ shown, hint, value, invalid, onChange }: ExpiryFieldProps) => {
+const ExpiryField = ({ shown, hint, value, form, onChange }: ExpiryFieldProps) => {
   const { t } = useTranslation('connectors');
   if (!shown) {
     return null;
   }
   return (
-    <FormField label={t('form.expiresOn')} description={hint}>
-      {(id) => (
-        <>
-          <Input
-            id={id}
-            name="expiresAt"
-            type="date"
-            value={value}
-            onChange={onChange}
-            aria-invalid={invalid.has('expiresAt')}
-          />
-          <InvalidField field="expiresAt" invalid={invalid} issues={FIELD_ISSUES} />
-        </>
+    <SchemaField form={form} name="expiresAt" label={t('form.expiresOn')} description={hint}>
+      {(control) => (
+        <Input
+          id={control.id}
+          name={control.name}
+          type="date"
+          value={value}
+          onChange={onChange}
+          aria-invalid={control.invalid}
+          aria-describedby={control.describedBy}
+        />
       )}
-    </FormField>
+    </SchemaField>
   );
 };
 
@@ -104,10 +104,7 @@ export const CredentialForm = ({
   const [values, setValues] = useState<CredentialFormValues>(() =>
     emptyCredentialForm(defaultLabel),
   );
-  const { fieldsRef, invalid, onSubmit } = useSchemaForm<CredentialInputBody, HTMLFormElement>(
-    () => parseCredentialForm(scheme, values),
-    onSubmitBody,
-  );
+  const form = useSchemaForm(() => parseCredentialForm(scheme, values), onSubmitBody, FIELD_ISSUES);
   const inputLabels: Record<SchemeInput, string> = {
     username: usernameLabel ?? t('form.accountEmail'),
     secret: secretLabel ?? t(AUTH_SCHEME[scheme].secret),
@@ -120,33 +117,36 @@ export const CredentialForm = ({
   };
 
   return (
-    <form ref={fieldsRef} onSubmit={onSubmit}>
+    <form ref={form.fieldsRef} onSubmit={form.onSubmit}>
       <FieldGroup>
         <div className="grid gap-4 md:grid-cols-2">
-          {SCHEME_INPUTS[scheme].map(({ input, field }) => (
-            <FormField key={input} label={inputLabels[input]}>
-              {(id) => (
-                <>
-                  <Input
-                    id={id}
-                    name={field}
-                    type={SCHEME_INPUT_TYPE[input].type}
-                    value={values[input]}
-                    onChange={set(input)}
-                    required
-                    autoComplete={SCHEME_INPUT_TYPE[input].autoComplete}
-                    aria-invalid={invalid.has(field)}
-                  />
-                  <InvalidField field={field} invalid={invalid} issues={FIELD_ISSUES} />
-                </>
+          {SCHEME_INPUTS[scheme].map((spec) => (
+            <SchemeInputField
+              key={spec.input}
+              spec={spec}
+              label={inputLabels[spec.input]}
+              form={form}
+            >
+              {(control) => (
+                <Input
+                  id={control.id}
+                  name={control.name}
+                  type={SCHEME_INPUT_TYPE[spec.input].type}
+                  value={values[spec.input]}
+                  onChange={set(spec.input)}
+                  required
+                  autoComplete={SCHEME_INPUT_TYPE[spec.input].autoComplete}
+                  aria-invalid={control.invalid}
+                  aria-describedby={control.describedBy}
+                />
               )}
-            </FormField>
+            </SchemeInputField>
           ))}
           <ExpiryField
             shown={expires}
             hint={expiryHint ?? t('form.expiryHint', { count: EXPIRING_WITHIN_DAYS })}
             value={values.expiresAt}
-            invalid={invalid}
+            form={form}
             onChange={set('expiresAt')}
           />
         </div>

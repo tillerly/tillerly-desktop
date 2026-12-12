@@ -5,8 +5,8 @@ import { changePasswordBodySchema } from '@tillerly/contracts/sign-ins/sign-ins.
 import { HOUR_MS } from '@tillerly/contracts/common/common.constants';
 import { PASSWORD_LINK_TTL_MS } from '@tillerly/contracts/password-links/password-links.constants';
 import { PASSWORD_MIN_LENGTH } from '@tillerly/contracts/users/users.constants';
-import { parseWith, type FormResult } from '@/lib/form/form';
-import type { FieldIssue } from '@tillerly/ui/molecules/field-issues';
+import { parseWith, type FormResult } from '@tillerly/ui/lib/form/form';
+import type { FieldIssue } from '@tillerly/ui/lib/form/field-issues';
 
 // What the password forms send, each parsed by the contract's own request schema first: a password
 // set from a link, and Change password's current and new one; with the API's shortest password and

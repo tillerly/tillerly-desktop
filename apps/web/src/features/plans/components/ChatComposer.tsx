@@ -1,12 +1,12 @@
 import type { QuestionAnswer } from '@tillerly/contracts/plans/plans.types';
 import { useState, type KeyboardEvent } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { InvalidField } from '@tillerly/ui/molecules/InvalidField';
 import { Kbd, KbdGroup } from '@tillerly/ui/atoms/kbd';
 import { BoundedTextarea } from '@tillerly/ui/molecules/BoundedTextarea';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
-import { NOTHING_INVALID } from '@/lib/form/form';
+import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
+import { NOTHING_INVALID } from '@tillerly/ui/lib/form/form';
 import {
   composerHintOf,
   composerPlaceholderOf,
@@ -88,20 +88,28 @@ export const ChatComposer = ({
     }
   };
 
+  // The composer holds its refusal itself: what its field reads.
+  const form = { invalid, issues: MESSAGE_ISSUES };
+
   return (
     <div className="mx-auto flex w-full max-w-reading flex-col gap-2 px-6 py-3">
-      <BoundedTextarea
-        name="content"
-        rows={2}
-        className="max-h-48"
-        value={draft}
-        aria-label={t('chat.label')}
-        placeholder={t(composerPlaceholderOf(answering))}
-        onChange={(event) => setDraft(event.target.value)}
-        onKeyDown={onKeyDown}
-        aria-invalid={invalid.has('content')}
-      />
-      <InvalidField field="content" invalid={invalid} issues={MESSAGE_ISSUES} />
+      <SchemaField form={form} name="content">
+        {(control) => (
+          <BoundedTextarea
+            id={control.id}
+            name={control.name}
+            rows={2}
+            className="max-h-48"
+            value={draft}
+            aria-label={t('chat.label')}
+            placeholder={t(composerPlaceholderOf(answering))}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={onKeyDown}
+            aria-invalid={control.invalid}
+            aria-describedby={control.describedBy}
+          />
+        )}
+      </SchemaField>
       <div className="flex items-center justify-between gap-2">
         <ComposerHint openCount={openCount} />
         <BusyButton

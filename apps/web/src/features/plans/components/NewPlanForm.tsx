@@ -1,16 +1,14 @@
-import type { CreatePlanBody } from '@tillerly/contracts/plans/plans.types';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@tillerly/ui/atoms/card';
 import { Field, FieldGroup } from '@tillerly/ui/atoms/field';
 import { Input } from '@tillerly/ui/atoms/input';
-import { InvalidField } from '@tillerly/ui/molecules/InvalidField';
 import { BoundedTextarea } from '@tillerly/ui/molecules/BoundedTextarea';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
-import { FormField } from '@tillerly/ui/molecules/FormField';
+import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
 import { useEdits } from '@/lib/form/use-edits';
-import { useSchemaForm } from '@/lib/form/use-schema-form';
+import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import { EMPTY_NEW_PLAN, NEW_PLAN_ISSUES, parseNewPlan } from '../form/new-plan';
 import { planPath } from '../paths';
 import { useCreatePlan } from '../queries';
@@ -40,10 +38,11 @@ export const NewPlanForm = ({ cancellable, onCancel }: NewPlanFormProps) => {
   const create = useCreatePlan();
   const navigate = useNavigate();
   const { edits: values, edit: set } = useEdits(EMPTY_NEW_PLAN);
-  const { fieldsRef, invalid, onSubmit } = useSchemaForm<CreatePlanBody, HTMLFormElement>(
+  const form = useSchemaForm(
     () => parseNewPlan(values),
     (body) =>
       create.mutate(body, { onSuccess: (plan) => void navigate(inShownTenant(planPath(plan.id))) }),
+    NEW_PLAN_ISSUES,
   );
 
   const toggleRepository = (projectId: string) =>
@@ -56,24 +55,22 @@ export const NewPlanForm = ({ cancellable, onCancel }: NewPlanFormProps) => {
         <CardDescription>{t('newPlan.description')}</CardDescription>
       </CardHeader>
       <CardContent>
-        <form ref={fieldsRef} onSubmit={onSubmit}>
+        <form ref={form.fieldsRef} onSubmit={form.onSubmit}>
           <FieldGroup>
             <div className="grid gap-4 md:grid-cols-2">
-              <FormField label={t('newPlan.titleLabel')}>
-                {(id) => (
-                  <>
-                    <Input
-                      id={id}
-                      name="title"
-                      value={values.title}
-                      onChange={(event) => set('title')(event.target.value)}
-                      placeholder={t('newPlan.titlePlaceholder')}
-                      aria-invalid={invalid.has('title')}
-                    />
-                    <InvalidField field="title" invalid={invalid} issues={NEW_PLAN_ISSUES} />
-                  </>
+              <SchemaField form={form} name="title" label={t('newPlan.titleLabel')}>
+                {(control) => (
+                  <Input
+                    id={control.id}
+                    name={control.name}
+                    value={values.title}
+                    onChange={(event) => set('title')(event.target.value)}
+                    placeholder={t('newPlan.titlePlaceholder')}
+                    aria-invalid={control.invalid}
+                    aria-describedby={control.describedBy}
+                  />
                 )}
-              </FormField>
+              </SchemaField>
               <EpicField
                 value={values.epic}
                 projectIds={values.projectIds}
@@ -84,28 +81,31 @@ export const NewPlanForm = ({ cancellable, onCancel }: NewPlanFormProps) => {
             <RepositoryPicker
               selected={values.projectIds}
               onToggle={toggleRepository}
-              invalid={invalid}
+              form={form}
             />
             <PublishInField
               projectIds={values.projectIds}
               value={values.documentationProjectId}
               onChange={set('documentationProjectId')}
             />
-            <FormField label={t('newPlan.brief')} description={t('newPlan.briefDescription')}>
-              {(id) => (
-                <>
-                  <BoundedTextarea
-                    id={id}
-                    name="brief"
-                    rows={6}
-                    value={values.brief}
-                    onChange={(event) => set('brief')(event.target.value)}
-                    aria-invalid={invalid.has('brief')}
-                  />
-                  <InvalidField field="brief" invalid={invalid} issues={NEW_PLAN_ISSUES} />
-                </>
+            <SchemaField
+              form={form}
+              name="brief"
+              label={t('newPlan.brief')}
+              description={t('newPlan.briefDescription')}
+            >
+              {(control) => (
+                <BoundedTextarea
+                  id={control.id}
+                  name={control.name}
+                  rows={6}
+                  value={values.brief}
+                  onChange={(event) => set('brief')(event.target.value)}
+                  aria-invalid={control.invalid}
+                  aria-describedby={control.describedBy}
+                />
               )}
-            </FormField>
+            </SchemaField>
             <ErrorNotice error={create.error} />
             <Field orientation="horizontal">
               <BusyButton

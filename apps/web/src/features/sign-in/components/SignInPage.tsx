@@ -1,4 +1,3 @@
-import type { SignInBody } from '@tillerly/contracts/sign-ins/sign-ins.types';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router';
@@ -6,13 +5,12 @@ import { Field, FieldGroup, FieldLabel } from '@tillerly/ui/atoms/field';
 import { Input } from '@tillerly/ui/atoms/input';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
-import { FormField } from '@tillerly/ui/molecules/FormField';
+import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
 import { PASSWORD_RESET_PATH } from '@/features/password-resets';
 import { REGISTER_PATH } from '@/features/registrations';
-import { InvalidField } from '@tillerly/ui/molecules/InvalidField';
 import { PasswordInput } from '@tillerly/ui/molecules/PasswordInput';
 import { AuthSplit } from '@tillerly/ui/templates/AuthSplit';
-import { useSchemaForm } from '@/lib/form/use-schema-form';
+import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import { EMPTY_SIGN_IN, FIELD_ISSUES, parseSignIn, type SignInValues } from '../form';
 import { nextPathOf } from '../next';
 import { useSignIn } from '../queries';
@@ -24,6 +22,9 @@ import { useSignIn } from '../queries';
 // does not register alone.
 const LINK = 'text-primary underline-offset-4 hover:underline';
 
+// The password's control, which its label, in a row of its own, points at.
+const PASSWORD_ID = 'sign-in-password';
+
 // The sign-in page, `/sign-in` (D115): an email and a password, refused by the form or the API
 // beside them, then the page the person was sent away from.
 export const SignInPage = () => {
@@ -32,56 +33,66 @@ export const SignInPage = () => {
   const navigate = useNavigate();
   const signIn = useSignIn();
   const [values, setValues] = useState<SignInValues>(EMPTY_SIGN_IN);
-  const { fieldsRef, invalid, onSubmit } = useSchemaForm<SignInBody, HTMLFormElement>(
+  const form = useSchemaForm(
     () => parseSignIn(values),
     (body) =>
       signIn.mutate(body, { onSuccess: () => navigate(nextPathOf(state), { replace: true }) }),
+    FIELD_ISSUES,
   );
 
   return (
     <AuthSplit title={t('title')} description={t('description')}>
       {/* noValidate: the contract's schema says what a field needs, in the feature's words. */}
-      <form ref={fieldsRef} onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+      <form
+        ref={form.fieldsRef}
+        onSubmit={form.onSubmit}
+        noValidate
+        className="flex flex-col gap-4"
+      >
         <FieldGroup>
-          <FormField label={t('email')}>
-            {(id) => (
-              <>
-                <Input
-                  id={id}
-                  name="email"
-                  type="email"
-                  autoComplete="username"
-                  autoFocus
-                  value={values.email}
-                  onChange={(event) => {
-                    const email = event.target.value;
-                    setValues((current) => ({ email, password: current.password }));
-                  }}
-                  aria-invalid={invalid.has('email')}
-                />
-                <InvalidField field="email" invalid={invalid} issues={FIELD_ISSUES} />
-              </>
+          <SchemaField form={form} name="email" label={t('email')}>
+            {(control) => (
+              <Input
+                id={control.id}
+                name={control.name}
+                type="email"
+                autoComplete="username"
+                autoFocus
+                value={values.email}
+                onChange={(event) => {
+                  const email = event.target.value;
+                  setValues((current) => ({ email, password: current.password }));
+                }}
+                aria-invalid={control.invalid}
+                aria-describedby={control.describedBy}
+              />
             )}
-          </FormField>
+          </SchemaField>
           <Field>
             <div className="flex items-baseline justify-between gap-2">
-              <FieldLabel htmlFor="sign-in-password">{t('password')}</FieldLabel>
+              <FieldLabel htmlFor={PASSWORD_ID}>{t('password')}</FieldLabel>
               <Link to={PASSWORD_RESET_PATH} className={`text-sm ${LINK}`}>
                 {t('forgotten')}
               </Link>
             </div>
-            <PasswordInput
-              id="sign-in-password"
-              name="password"
-              autoComplete="current-password"
-              value={values.password}
-              onChange={(event) => {
-                const password = event.target.value;
-                setValues((current) => ({ email: current.email, password }));
-              }}
-              aria-invalid={invalid.has('password')}
-            />
-            <InvalidField field="password" invalid={invalid} issues={FIELD_ISSUES} />
+            {/* A bare field: its label shares a row with the forgotten password's link, so the
+                control keeps the id that label points at. */}
+            <SchemaField form={form} name="password">
+              {(control) => (
+                <PasswordInput
+                  id={PASSWORD_ID}
+                  name={control.name}
+                  autoComplete="current-password"
+                  value={values.password}
+                  onChange={(event) => {
+                    const password = event.target.value;
+                    setValues((current) => ({ email: current.email, password }));
+                  }}
+                  aria-invalid={control.invalid}
+                  aria-describedby={control.describedBy}
+                />
+              )}
+            </SchemaField>
           </Field>
         </FieldGroup>
         <BusyButton type="submit" className="w-full" busy={signIn.isPending}>

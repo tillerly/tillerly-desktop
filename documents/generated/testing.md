@@ -45,7 +45,7 @@ The prose is in [the node](../testing.md).
 | [`apps/web/src/mocks/server.ts`](../../apps/web/src/mocks/server.ts) | The API of the tests: the default handlers answer, a test overrides one with server.use(...). |
 | [`apps/web/src/test/invalidation.tsx`](../../apps/web/src/test/invalidation.tsx) | What a write makes the dashboard read again, as a test watches it: a cached read under each part of the dashboard a write can change, and the ones the write's answer, or its refusal, invalidated. |
 | [`apps/web/src/test/render.tsx`](../../apps/web/src/test/render.tsx) | A page as the app renders it, for the dashboard's tests: the app's query client, a router at the URL in the tenant of the tests (D174) or outside every tenant, one page or nested routes, and who is asking already read. |
-| [`apps/web/src/test/setup.ts`](../../apps/web/src/test/setup.ts) | The setup of every test file of the dashboard: its words, its time zone, jsdom's gaps, its API. |
+| [`apps/web/src/test/setup.ts`](../../apps/web/src/test/setup.ts) | The setup of every test file of the dashboard: jsdom's gaps, its words, its API. |
 | [`apps/web/src/test/window.ts`](../../apps/web/src/test/window.ts) | A window a test can resize: wide or narrow, the media lists telling their listeners when it changes, as a browser's do. |
 | [`apps/web/vitest.config.ts`](../../apps/web/vitest.config.ts) | The tests of the dashboard: jsdom, the app's aliases, one setup file for the server, the clock zone and the language. |
 | [`e2e/package.json`](../../e2e/package.json) | JSON: it holds no comment. |
@@ -94,7 +94,7 @@ The prose is in [the node](../testing.md).
 
 ## Tests
 
-114 specs, 796 tests.
+114 specs, 797 tests.
 
 - [`apps/api/test/budget/statement-budget.spec.ts`](../../apps/api/test/budget/statement-budget.spec.ts) — 8 tests. The statement budget (D122): what the hottest requests send PostgreSQL, counted on the service as main.ts starts it, so that a statement per row of a list — an N+1 — fails here before a load test measures it. A request is called once to warm what it reads once per process, then counted.
   - The statement budget of the hottest requests (D122), on the service started whole — 8
@@ -403,8 +403,8 @@ The prose is in [the node](../testing.md).
   - Settings › Runner: the Runner paired, its slots and its worktrees (D75, D84) — 1
 - [`e2e/tests/session-stops.spec.ts`](../../e2e/tests/session-stops.spec.ts) — 3 tests. A resolver's session that stopped, end to end (D159), seeded in the stack's database (the stack runs no Runner): answered on Work — the answers kept in order and one follow-up queued —; refused `TICKET_NOT_WAITING` once its ticket was resumed meanwhile, nothing kept nor queued; and a session that failed because an MCP server it was given did not load (D182), whose Fix it leads to Settings › Connectors.
   - A session that stopped asks its member on Work (D159) — 3
-- [`e2e/tests/sign-in.spec.ts`](../../e2e/tests/sign-in.spec.ts) — 4 tests. Signing in and the pages of the frame (D115): a wrong password refused in the API's words; each page of the frame showing its heading, in light and dark, with no error of the page or the API; Connectors opened from ⌘K (D138); and the dashboard's icons, the helm mark (D140).
-  - Signing in, and the pages of the frame (D115) — 4
+- [`e2e/tests/sign-in.spec.ts`](../../e2e/tests/sign-in.spec.ts) — 5 tests. Signing in and the pages of the frame (D115): an empty email refused beside its field, which reads the refusal as its description (D191); a wrong password refused in the API's words; each page of the frame showing its heading, in light and dark, with no error of the page or the API; Connectors opened from ⌘K (D138); and the dashboard's icons, the helm mark (D140).
+  - Signing in, and the pages of the frame (D115) — 5
 - [`e2e/tests/teams.spec.ts`](../../e2e/tests/teams.spec.ts) — 2 tests. Settings › Teams (D151): a team made and filtered by, the admin put in it, taken out and put back, each step shown at once and both stays kept, their detail saying what they are doing; and an invitation into Development, its link copied and offering to join on the two halves of Sign in, revoked after asking.
   - Settings › Teams: the members by team, the member chosen, the invitations — 2
 - [`e2e/tests/tenants.spec.ts`](../../e2e/tests/tenants.spec.ts) — 4 tests. The tenants of a person in the URL (D174): their own tenant and their organization listed, every route of the work under its tenant and none without, each tenant's settings its own, every page in the tenant its URL names — a link of before, a tenant not theirs —, and the organization's settings named Personal settings in their own tenant.

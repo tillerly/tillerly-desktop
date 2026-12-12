@@ -1,13 +1,13 @@
 import type {
-  CreatePromptBody,
   PromptSourceKind,
   ActorPromptsView,
   PromptSummary,
 } from '@tillerly/contracts/custom-prompts/custom-prompts.types';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { optionOf } from '@/lib/form/form';
-import { useSchemaForm } from '@/lib/form/use-schema-form';
+import { optionOf } from '@tillerly/ui/lib/form/form';
+import type { SchemaFields } from '@tillerly/ui/lib/form/schema-field';
+import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import {
   Dialog,
   DialogContent,
@@ -23,8 +23,7 @@ import {
 } from '@tillerly/ui/atoms/native-select';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
-import { FormField } from '@tillerly/ui/molecules/FormField';
-import { InvalidField } from '@tillerly/ui/molecules/InvalidField';
+import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
 import { Segmented } from '@tillerly/ui/molecules/Segmented';
 import {
   NAME_FIELD,
@@ -38,6 +37,7 @@ import {
   versionedPromptsOf,
   versionOptionOf,
   versionOptionsOf,
+  type NewPromptField,
 } from '../form';
 import { actorNameOf, newPromptNameOf } from '../library';
 import { usePrompt } from '../queries';
@@ -63,36 +63,35 @@ interface VersionFieldProps {
   prompts: readonly PromptSummary[];
   value: string;
   onChange: (value: string) => void;
-  invalid: ReadonlySet<string>;
+  // The form's refusal at the last submit, and its sentences.
+  form: SchemaFields<NewPromptField>;
 }
 
 // The version to start from, once A version is the start chosen.
-const VersionField = ({ shown, prompts, value, onChange, invalid }: VersionFieldProps) => {
+const VersionField = ({ shown, prompts, value, onChange, form }: VersionFieldProps) => {
   const { t } = useTranslation('prompts');
   if (!shown) {
     return null;
   }
   return (
-    <FormField label={t('newPrompt.version')}>
-      {(id) => (
-        <>
-          <NativeSelect
-            id={id}
-            name={VERSION_FIELD}
-            className="w-full"
-            value={value}
-            aria-invalid={invalid.has(VERSION_FIELD)}
-            onChange={(event) => onChange(event.target.value)}
-          >
-            <NativeSelectOption value="">{t('newPrompt.chooseVersion')}</NativeSelectOption>
-            {prompts.map((prompt) => (
-              <PromptVersions key={prompt.id} prompt={prompt} />
-            ))}
-          </NativeSelect>
-          <InvalidField field={VERSION_FIELD} invalid={invalid} issues={NEW_PROMPT_ISSUES} />
-        </>
+    <SchemaField form={form} name={VERSION_FIELD} label={t('newPrompt.version')}>
+      {(control) => (
+        <NativeSelect
+          id={control.id}
+          name={control.name}
+          className="w-full"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          aria-invalid={control.invalid}
+          aria-describedby={control.describedBy}
+        >
+          <NativeSelectOption value="">{t('newPrompt.chooseVersion')}</NativeSelectOption>
+          {prompts.map((prompt) => (
+            <PromptVersions key={prompt.id} prompt={prompt} />
+          ))}
+        </NativeSelect>
       )}
-    </FormField>
+    </SchemaField>
   );
 };
 
@@ -123,26 +122,25 @@ const NewPromptForm = ({ part, source, onCreated }: NewPromptFormProps) => {
   const [kind, setKind] = useState(() => startKindOf(source, withVersions));
   const [versionId, setVersionId] = useState('');
   const { create, createAndOpen } = useCreateAndOpen();
-  const form = useSchemaForm<CreatePromptBody, HTMLFormElement>(
+  const form = useSchemaForm(
     () => parseNewPrompt(part.actorType, name, sourceOf(kind, versionId)),
     (body) => createAndOpen(body, onCreated),
+    NEW_PROMPT_ISSUES,
   );
   return (
     <form ref={form.fieldsRef} onSubmit={form.onSubmit} className="flex flex-col gap-4">
-      <FormField label={t('newPrompt.name')}>
-        {(id) => (
-          <>
-            <Input
-              id={id}
-              name={NAME_FIELD}
-              value={name}
-              aria-invalid={form.invalid.has(NAME_FIELD)}
-              onChange={(event) => setName(event.target.value)}
-            />
-            <InvalidField field={NAME_FIELD} invalid={form.invalid} issues={NEW_PROMPT_ISSUES} />
-          </>
+      <SchemaField form={form} name={NAME_FIELD} label={t('newPrompt.name')}>
+        {(control) => (
+          <Input
+            id={control.id}
+            name={control.name}
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            aria-invalid={control.invalid}
+            aria-describedby={control.describedBy}
+          />
         )}
-      </FormField>
+      </SchemaField>
       <div className="flex flex-col gap-2">
         <span id="new-prompt-source" className="text-sm font-medium">
           {t('newPrompt.startFrom')}
@@ -160,7 +158,7 @@ const NewPromptForm = ({ part, source, onCreated }: NewPromptFormProps) => {
         prompts={versioned}
         value={versionId}
         onChange={setVersionId}
-        invalid={form.invalid}
+        form={form}
       />
       <ErrorNotice error={create.error} />
       <DialogFooter>

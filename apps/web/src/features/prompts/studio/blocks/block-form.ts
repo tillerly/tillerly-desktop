@@ -9,9 +9,9 @@ import type {
   PromptBlockView,
 } from '@tillerly/contracts/custom-prompts/prompt-blocks/prompt-blocks.types';
 import { createPromptBlockBodySchema } from '@tillerly/contracts/custom-prompts/prompt-blocks/prompt-blocks.validators';
-import { parseWith, type FormResult } from '@/lib/form/form';
+import { parseWith, type FormResult } from '@tillerly/ui/lib/form/form';
 import { i18n } from '@/lib/i18n/i18n';
-import type { FieldIssues } from '@tillerly/ui/molecules/field-issues';
+import type { FieldIssues } from '@tillerly/ui/lib/form/field-issues';
 import { PROMPT_ACTORS } from '../../library';
 
 // New block and Edit (07-PROMPTS.md, The Block Library): a name, a description, the actors it is for
@@ -29,6 +29,8 @@ export const BLOCK_FIELDS = {
   actors: 'actors',
   text: 'text',
 } as const;
+
+export type BlockField = (typeof BLOCK_FIELDS)[keyof typeof BLOCK_FIELDS];
 
 export interface BlockFormValues {
   name: string;
@@ -88,7 +90,7 @@ export const blockChangeOf = (body: CreatePromptBlockBody): UpdatePromptBlockBod
 });
 
 // What a refused field needs, the contract's bounds named.
-export const BLOCK_ISSUES: FieldIssues = {
+export const BLOCK_ISSUES = {
   [BLOCK_FIELDS.name]: {
     key: 'prompts:studio.blockLibrary.dialog.invalidName',
     values: { max: PROMPT_BLOCK_NAME_MAX_LENGTH },
@@ -99,7 +101,7 @@ export const BLOCK_ISSUES: FieldIssues = {
   },
   [BLOCK_FIELDS.actors]: { key: 'prompts:studio.blockLibrary.dialog.invalidActors' },
   [BLOCK_FIELDS.text]: { key: 'prompts:studio.blockLibrary.dialog.invalidText' },
-};
+} satisfies FieldIssues;
 
 // The dialog's title and its button, by what it is open on.
 export const dialogTitleOf = (editing: BlockEditing): string =>

@@ -1,6 +1,7 @@
 import { i18n } from '@/lib/i18n/i18n';
 import type { PlanRepositoryView } from '@tillerly/contracts/plans/plans.types';
 import type { ProjectView } from '@tillerly/contracts/projects/projects.types';
+import type { GroupKey } from '@/lib/i18n/keys';
 
 type Candidate = Pick<ProjectView, 'id' | 'name' | 'enabled' | 'present'>;
 
@@ -66,6 +67,10 @@ export const newPlanCandidatesOf = <P extends Candidate>(
         project.present && (selected.includes(project.id) || matches(project.name, search)),
     )
     .sort(enabledFirst);
+
+// The legend of a new plan's repositories: how many are checked, once one is.
+export const pickerLegendOf = (picked: number): GroupKey<'plans', 'newPlan'> =>
+  picked > 0 ? 'newPlan.repositoriesPicked' : 'newPlan.repositories';
 
 // What **+ Add repository** offers: the member's enabled repositories in the folder that
 // the plan has not, by name (a ticket of a disabled one could not be implemented).

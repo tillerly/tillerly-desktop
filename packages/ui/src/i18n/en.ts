@@ -14,6 +14,10 @@ export const ui = {
     inAMoment: 'in a moment',
     justNow: 'just now',
   },
+  clipboard: {
+    // A page served over plain http, from another machine: the browser gives it no clipboard.
+    unavailable: 'This browser does not let the page copy here: select the text and copy it.',
+  },
   // The button of a password field (PasswordInput): what it will do.
   password: {
     show: 'Show the password',

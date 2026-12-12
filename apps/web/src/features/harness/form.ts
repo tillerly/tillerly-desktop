@@ -6,7 +6,8 @@ import {
   updateHarnessConfigurationBodySchema,
   updateModelBodySchema,
 } from '@tillerly/contracts/harnesses/harnesses.validators';
-import { FormResult, orNull, parseWith } from '@/lib/form/form';
+import { FormResult, parseWith } from '@tillerly/ui/lib/form/form';
+import { orNull } from '@/lib/form/form';
 
 // What the controls of the Harness page send, accepted by the contract's own request schemas
 // before it is sent: the page refuses what the API would refuse with 400 REQUEST_REJECTED, and

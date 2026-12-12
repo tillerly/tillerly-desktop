@@ -1,5 +1,5 @@
 import type { ConnectorRole } from '@tillerly/contracts/connectors/integrations/integrations.types';
-import type { UpdateProjectBody, ProjectView } from '@tillerly/contracts/projects/projects.types';
+import type { ProjectView } from '@tillerly/contracts/projects/projects.types';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -9,9 +9,9 @@ import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { FormField } from '@tillerly/ui/molecules/FormField';
 import { SwitchField } from '@tillerly/ui/molecules/SwitchField';
-import { useSchemaForm } from '@/lib/form/use-schema-form';
+import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import { emptyHintOf, optionsFor } from '../connection-options';
-import { projectBody, projectFormChanged, withProjectEdits } from '../form';
+import { PROJECT_FIELD_ISSUES, projectBody, projectFormChanged, withProjectEdits } from '../form';
 import { CONNECTOR_FIELD_LABEL } from '../labels';
 import { filterRefOf } from '../shared-filter';
 import { ticketsKeyHintOf, ticketsKeyLabelOf } from '../tickets-key';
@@ -58,11 +58,7 @@ export const ProjectForm = ({ project, projects, connectors, editing }: ProjectF
   const update = useUpdateProject();
   const { edits, edit, reset } = editing;
   const values = withProjectEdits(project, edits);
-  const {
-    fieldsRef,
-    invalid,
-    submit: save,
-  } = useSchemaForm<UpdateProjectBody, HTMLDivElement>(
+  const form = useSchemaForm(
     () => projectBody(values),
     (body) =>
       update.mutate(
@@ -75,6 +71,7 @@ export const ProjectForm = ({ project, projects, connectors, editing }: ProjectF
           },
         },
       ),
+    PROJECT_FIELD_ISSUES,
   );
 
   const roleField = (role: ConnectorRole) => {
@@ -82,9 +79,10 @@ export const ProjectForm = ({ project, projects, connectors, editing }: ProjectF
     const hint = emptyHintOf(role, options);
     return (
       <FormField label={t(CONNECTOR_FIELD_LABEL[role])} description={hint && t(hint)}>
-        {(id) => (
+        {(id, describedBy) => (
           <ConnectionSelect
             id={id}
+            describedBy={describedBy}
             name={ROLE_FIELD[role]}
             value={values[ROLE_FIELD[role]]}
             options={options}
@@ -97,14 +95,14 @@ export const ProjectForm = ({ project, projects, connectors, editing }: ProjectF
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <FieldGroup ref={fieldsRef} className="min-h-0 flex-1 gap-8 overflow-y-auto p-6">
+      <FieldGroup ref={form.fieldsRef} className="min-h-0 flex-1 gap-8 overflow-y-auto p-6">
         <Group legend={t('configure.groups.tickets')}>
           {roleField('tickets')}
           <TicketFilterFields
             values={values}
             keyLabel={ticketsKeyLabelOf(connectors, values.ticketsConnectorId)}
             keyHint={ticketsKeyHintOf(connectors, values.ticketsConnectorId)}
-            invalid={invalid}
+            form={form}
             onChange={(field, value) => edit(field)(value)}
           />
           <SharedFilterNotice filter={filterRefOf(project.id, values)} projects={projects} />
@@ -113,7 +111,7 @@ export const ProjectForm = ({ project, projects, connectors, editing }: ProjectF
           {roleField('documentation')}
           <DocumentationPagesFields
             values={values}
-            invalid={invalid}
+            form={form}
             onChange={(page, value) => edit(page)(value)}
           />
         </Group>
@@ -153,7 +151,7 @@ export const ProjectForm = ({ project, projects, connectors, editing }: ProjectF
         >
           {t('configure.discard')}
         </Button>
-        <BusyButton busy={update.isPending} onClick={save}>
+        <BusyButton busy={update.isPending} onClick={form.submit}>
           {t('configure.save')}
         </BusyButton>
       </footer>

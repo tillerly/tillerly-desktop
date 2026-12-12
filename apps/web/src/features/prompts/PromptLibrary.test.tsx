@@ -426,6 +426,12 @@ describe('the Prompt Library: what runs, the member’s Custom prompts, the Defa
     await user.clear(name);
     await user.keyboard('{Enter}');
     within(row).getByText('Name the prompt.');
+    // The field keeps its hint, and the refusal is read after it.
+    const notes = (name.getAttribute('aria-describedby') ?? '')
+      .split(' ')
+      .map((id) => document.getElementById(id)?.textContent);
+    expect(notes).toEqual(['Enter saves, Escape cancels.', 'Name the prompt.']);
+    expect(name.getAttribute('aria-invalid')).toBe('true');
     expect(sent.renamed).toEqual([]);
 
     await user.type(name, 'Quick fixes{Enter}');

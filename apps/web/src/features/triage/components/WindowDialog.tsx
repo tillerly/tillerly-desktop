@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { UI_NAMESPACE } from '@tillerly/ui/i18n/resources';
 import { toast } from 'sonner';
 import { useUpdateProject } from '@/features/workspace';
-import { useSchemaForm } from '@/lib/form/use-schema-form';
+import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import { Button } from '@tillerly/ui/atoms/button';
 import {
   Dialog,
@@ -15,7 +15,7 @@ import {
 } from '@tillerly/ui/atoms/dialog';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
-import { windowBodyOf } from '../schedule-form';
+import { WINDOW_FIELD_ISSUES, windowBodyOf } from '../schedule-form';
 import { WindowField } from './WindowField';
 import type { ProjectView } from '@tillerly/contracts/projects/projects.types';
 
@@ -30,7 +30,7 @@ const WindowForm = ({ project, onDone }: { project: ProjectView; onDone: () => v
   const { t: tc } = useTranslation(UI_NAMESPACE);
   const update = useUpdateProject();
   const [value, setValue] = useState(() => String(project.triage.maxWindowHours));
-  const { submit: save } = useSchemaForm(
+  const form = useSchemaForm(
     () => windowBodyOf(project, value),
     (body) =>
       update.mutate(
@@ -42,6 +42,7 @@ const WindowForm = ({ project, onDone }: { project: ProjectView; onDone: () => v
           },
         },
       ),
+    WINDOW_FIELD_ISSUES,
   );
   return (
     <>
@@ -51,7 +52,7 @@ const WindowForm = ({ project, onDone }: { project: ProjectView; onDone: () => v
         <Button variant="outline" onClick={onDone}>
           {tc('cancel')}
         </Button>
-        <BusyButton busy={update.isPending} onClick={save}>
+        <BusyButton busy={update.isPending} onClick={form.submit}>
           {t('window.save')}
         </BusyButton>
       </DialogFooter>

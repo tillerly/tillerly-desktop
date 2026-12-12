@@ -1,4 +1,3 @@
-import type { CreateInvitationBody } from '@tillerly/contracts/invitations/invitations.types';
 import type { OrganizationRole, MeView } from '@tillerly/contracts/members/members.types';
 import { TEAM_ROLES } from '@tillerly/contracts/teams/teams.constants';
 import type { TeamRole, TeamView } from '@tillerly/contracts/teams/teams.types';
@@ -6,14 +5,15 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { ORGANIZATION_ROLE, TEAM_ROLE } from '@/features/members';
-import { optionOf, soleOptionOf } from '@/lib/form/form';
-import { useSchemaForm } from '@/lib/form/use-schema-form';
+import { optionOf } from '@tillerly/ui/lib/form/form';
+import { soleOptionOf } from '@/lib/form/form';
+import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import { Input } from '@tillerly/ui/atoms/input';
 import { NativeSelect, NativeSelectOption } from '@tillerly/ui/atoms/native-select';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { FormField } from '@tillerly/ui/molecules/FormField';
-import { InvalidField } from '@tillerly/ui/molecules/InvalidField';
+import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
 import {
   choosesTeam,
   FIELD_ISSUES,
@@ -122,7 +122,7 @@ export const InviteInline = ({ me, teams }: InviteInlineProps) => {
   const { t } = useTranslation('invitations');
   const invite = useInviteAndCopy();
   const [values, setValues] = useState(() => newInvitationOf(me, teams));
-  const { fieldsRef, invalid, onSubmit } = useSchemaForm<CreateInvitationBody, HTMLFormElement>(
+  const form = useSchemaForm(
     () => parseInvitation(values),
     (body) =>
       invite.mutate(body, {
@@ -131,6 +131,7 @@ export const InviteInline = ({ me, teams }: InviteInlineProps) => {
           setValues(newInvitationOf(me, teams));
         },
       }),
+    FIELD_ISSUES,
   );
   const set = (change: Partial<InvitationValues>) =>
     setValues((current) => invitationValuesOf(current, change));
@@ -138,29 +139,32 @@ export const InviteInline = ({ me, teams }: InviteInlineProps) => {
     // noValidate: the contract's schema says what a field needs, in the feature's words, not the
     // browser.
     <form
-      ref={fieldsRef}
-      onSubmit={onSubmit}
+      ref={form.fieldsRef}
+      onSubmit={form.onSubmit}
       noValidate
       aria-label={t('invite.label')}
       className="flex flex-col gap-2 px-2"
     >
       <div className="flex flex-wrap items-end gap-2">
-        <FormField label={t('invite.email')} className="min-w-0 flex-[2_1_14rem]">
-          {(id) => (
-            <>
-              <Input
-                id={id}
-                name="email"
-                type="email"
-                autoComplete="off"
-                value={values.email}
-                onChange={(event) => set({ email: event.target.value })}
-                aria-invalid={invalid.has('email')}
-              />
-              <InvalidField field="email" invalid={invalid} issues={FIELD_ISSUES} />
-            </>
+        <SchemaField
+          form={form}
+          name="email"
+          label={t('invite.email')}
+          className="min-w-0 flex-[2_1_14rem]"
+        >
+          {(control) => (
+            <Input
+              id={control.id}
+              name={control.name}
+              type="email"
+              autoComplete="off"
+              value={values.email}
+              onChange={(event) => set({ email: event.target.value })}
+              aria-invalid={control.invalid}
+              aria-describedby={control.describedBy}
+            />
           )}
-        </FormField>
+        </SchemaField>
         <FormField label={t('invite.team')} className={FIELD}>
           {(id) => (
             <NativeSelect

@@ -117,7 +117,8 @@ describe('A person registers (/register, D174)', () => {
     await user.type(await screen.findByLabelText('Code'), 'ab12');
     await user.click(screen.getByRole('button', { name: 'Verify' }));
 
-    expect(await screen.findByText('Enter the 6 digits of the code.')).toBeTruthy();
+    const sentence = await screen.findByText('Enter the 6 digits of the code.');
+    expect(screen.getByLabelText('Code').getAttribute('aria-describedby')).toBe(sentence.id);
     expect((screen.getByLabelText('Code') as HTMLInputElement).value).toBe('12');
     expect(sent.verified).toEqual([]);
   });

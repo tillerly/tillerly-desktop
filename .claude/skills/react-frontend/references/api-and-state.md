@@ -130,9 +130,11 @@ The dashboard is live by polling; there is no socket and no server-sent event.
   the fields the member changed, over what the API answered —, never the
   server's cache.
 - The body is built by a function in the feature (`form.ts`) and validated with
-  **the contract's request schema** through `parseWith` (`lib/form/form.ts`)
-  before it is sent; `useSchemaForm` (`lib/form/use-schema-form.ts`) shows the
-  issues per field and focuses the first (`features/plans/components/AdrForm.tsx`).
+  **the contract's request schema** through `parseWith`
+  (`@tillerly/ui/lib/form/form`) before it is sent; `useSchemaForm`
+  (`@tillerly/ui/lib/form/use-schema-form`) marks the refused fields and focuses
+  the first, and each field is a `SchemaField` that names it once
+  (`features/plans/components/AdrForm.tsx`).
 - Build request objects without an explicit `undefined` where the schema says
   *optional*, and without a spread (`...(cond ? { field } : {})`, `{ ...a, b }`):
   what only some cases send is built by a named function of the feature's

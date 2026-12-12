@@ -5,7 +5,8 @@ import {
 } from '@tillerly/contracts/triage-schedules/triage-schedules.constants';
 import { updateProjectBodySchema } from '@tillerly/contracts/projects/projects.validators';
 import type { GroupKey } from '@/lib/i18n/keys';
-import { LAST_SEGMENT, parseWith, type FormResult } from '@/lib/form/form';
+import { LAST_SEGMENT, parseWith, type FormResult } from '@tillerly/ui/lib/form/form';
+import type { FieldIssues } from '@tillerly/ui/lib/form/field-issues';
 
 // What a project's row sends of the member's schedule of it: off or every N hours, saved as it is
 // chosen; and how far back its triage reads (D60), from its menu. Each sends the triage
@@ -88,3 +89,7 @@ export const windowBodyOf = (
     { triage: { everyHours: project.triage.everyHours, maxWindowHours: Number(maxWindowHours) } },
     LAST_SEGMENT,
   );
+
+// What a refused window would need, beside it: none — the window is chosen in the API's own list, so
+// the schema refuses nothing the dialog offers.
+export const WINDOW_FIELD_ISSUES = {} satisfies FieldIssues;

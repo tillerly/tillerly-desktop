@@ -36,9 +36,10 @@ const CliPathForm = ({ harness }: { harness: HarnessView }) => {
           description={t(CLI_LOOKUP[harness.guidance.cliLookup], wordsOf(harness))}
           className="flex-1"
         >
-          {(id) => (
+          {(id, describedBy) => (
             <Input
               id={id}
+              aria-describedby={describedBy}
               name="binaryPath"
               value={binaryPath}
               placeholder={inputValueOf(configuration.resolvedBinaryPath)}

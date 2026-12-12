@@ -105,7 +105,10 @@ describe('A password forgotten (/password-reset)', () => {
     await user.type(screen.getByLabelText('New password'), 'short');
     await user.click(screen.getByRole('button', { name: 'Set the new password' }));
 
-    expect(await screen.findByText(/Choose a password of \d+ characters or more\./)).toBeTruthy();
+    const sentence = await screen.findByText(/Choose a password of \d+ characters or more\./);
+    expect(screen.getByLabelText('New password').getAttribute('aria-describedby')).toBe(
+      sentence.id,
+    );
     expect(sent.used).toEqual([]);
   });
 

@@ -2,8 +2,9 @@ import type { UpdateProjectBody, ProjectView } from '@tillerly/contracts/project
 import { updateProjectBodySchema } from '@tillerly/contracts/projects/projects.validators';
 import type { UpdateWorkspaceBody } from '@tillerly/contracts/settings/settings.types';
 import { updateWorkspaceBodySchema } from '@tillerly/contracts/settings/settings.validators';
-import { inputValueOf, LAST_SEGMENT, orNull, parseWith, type FormResult } from '@/lib/form/form';
-import type { FieldIssues } from '@tillerly/ui/molecules/field-issues';
+import { LAST_SEGMENT, parseWith, type FormResult } from '@tillerly/ui/lib/form/form';
+import { inputValueOf, orNull } from '@/lib/form/form';
+import type { FieldIssues } from '@tillerly/ui/lib/form/field-issues';
 import type { GroupKey } from '@/lib/i18n/keys';
 
 // What the forms of the Projects page send, built from what the member typed and parsed by the
@@ -136,13 +137,16 @@ export const projectBody = (values: ProjectFormValues): FormResult<UpdateProject
   );
 
 // What a refused field needs, beside it; the bounds are the API's.
-export const PROJECT_FIELD_ISSUES: FieldIssues = {
+export const PROJECT_FIELD_ISSUES = {
   chosenBaseBranch: { key: 'workspace:invalid.baseBranch' },
   projectKey: { key: 'workspace:invalid.projectKey' },
   label: { key: 'workspace:invalid.label' },
   adrLocation: { key: 'workspace:invalid.page' },
   domainLocation: { key: 'workspace:invalid.page' },
-};
+} satisfies FieldIssues;
+
+// The fields of the project's form that the contract can refuse, each with its sentence.
+export type ProjectIssueField = keyof typeof PROJECT_FIELD_ISSUES;
 
 // The two pages of a project's documentation, each an input of the project's form.
 export type DocumentationPage = 'adrLocation' | 'domainLocation';

@@ -433,6 +433,7 @@ The contract the dashboard imports is `projects.validators.ts`, `projects.types.
 
 ## Against the standards
 
+- **The base branch's refusal is said nowhere** — `PROJECT_FIELD_ISSUES` holds its sentence (`chosenBaseBranch`, "Choose a branch of the list."), but the Base branch is a plain `FormField` over `BaseBranchPicker` and `BranchPicker`, which take no name and no refusal, so a branch the schema refuses leaves the form unsent with nothing beside the field; every other field of the project's form is a `SchemaField` (D191) → the pickers take a `SchemaControl`, and the field becomes a `SchemaField`.
 - **An interface in a types file** — `LastTriageRow` in [`prisma-project.types.ts`](../apps/api/src/projects/prisma/prisma-project.types.ts) declares an `interface` where its kind is a `*.interface.ts`: suppressed in `eslint-suppressions.json` under `INTERFACES_IN_INTERFACE_FILES` of `eslint.config.mjs` (D165) → moved to its interface file, its suppression pruned.
 **One module reading another's table**
 - `PrismaProjectRepository.projectActors` reads `actors` (Agents' table), and `projectListingSelectOf` and `lastTriages` filter on `actor.type`; `lastTriages` groups `runs`, and `projectListingSelectOf` joins the active triage run (Agent Runtime's table, its `ACTIVE_RUN_STATUSES` imported from `runs/runs.constants.ts`, though `RunsModule` imports `ProjectsModule`) → ask `ActorsService` for the project actors, and the runs for the last and the active triage of each project, through a port the runs provide.

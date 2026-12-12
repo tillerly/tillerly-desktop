@@ -1,16 +1,14 @@
-import type { UsePasswordResetBody } from '@tillerly/contracts/password-resets/password-resets.types';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
-import { FormField } from '@tillerly/ui/molecules/FormField';
-import { InvalidField } from '@tillerly/ui/molecules/InvalidField';
+import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
 import { PasswordInput } from '@tillerly/ui/molecules/PasswordInput';
 import { AuthSplit } from '@tillerly/ui/templates/AuthSplit';
 import { CodeStepLinks, OneTimeCodeField } from '@/features/sign-in';
 import { CODE_DIGITS } from '@/lib/form/code-steps';
-import { useSchemaForm } from '@/lib/form/use-schema-form';
+import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import { ROOT_PATH } from '@/lib/pages/paths';
 import {
   EMPTY_NEW_PASSWORD,
@@ -35,41 +33,45 @@ export const ResetCode = ({ email, onAnotherEmail }: ResetCodeProps) => {
   const ask = useAskPasswordReset();
   const setNewPassword = useSetNewPassword();
   const [values, setValues] = useState<NewPasswordValues>(EMPTY_NEW_PASSWORD);
-  const { fieldsRef, invalid, onSubmit } = useSchemaForm<UsePasswordResetBody, HTMLFormElement>(
+  const form = useSchemaForm(
     () => parseNewPassword(email, values),
     (body) =>
       setNewPassword.mutate(body, {
         onSuccess: () => void navigate(ROOT_PATH, { replace: true }),
       }),
+    PASSWORD_ISSUES,
   );
   return (
     <AuthSplit
       title={t('code.title')}
       description={t('code.description', { email, digits: CODE_DIGITS })}
     >
-      <form ref={fieldsRef} onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+      <form
+        ref={form.fieldsRef}
+        onSubmit={form.onSubmit}
+        noValidate
+        className="flex flex-col gap-4"
+      >
         <OneTimeCodeField
           value={values.code}
           onChange={(code) => setValues(newPasswordWith(values, { code }))}
-          invalid={invalid}
+          invalid={form.invalid}
         />
-        <FormField label={t('code.password')}>
-          {(id) => (
-            <>
-              <PasswordInput
-                id={id}
-                name="password"
-                autoComplete="new-password"
-                value={values.password}
-                onChange={(event) =>
-                  setValues(newPasswordWith(values, { password: event.target.value }))
-                }
-                aria-invalid={invalid.has('password')}
-              />
-              <InvalidField field="password" invalid={invalid} issues={PASSWORD_ISSUES} />
-            </>
+        <SchemaField form={form} name="password" label={t('code.password')}>
+          {(control) => (
+            <PasswordInput
+              id={control.id}
+              name={control.name}
+              autoComplete="new-password"
+              value={values.password}
+              onChange={(event) =>
+                setValues(newPasswordWith(values, { password: event.target.value }))
+              }
+              aria-invalid={control.invalid}
+              aria-describedby={control.describedBy}
+            />
           )}
-        </FormField>
+        </SchemaField>
         <BusyButton type="submit" className="w-full" busy={setNewPassword.isPending}>
           {t('code.submit')}
         </BusyButton>

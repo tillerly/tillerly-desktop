@@ -1,16 +1,15 @@
 import { PRIORITIES, STORY_POINTS, TICKET_TYPES } from '@tillerly/contracts/plans/plans.constants';
-import type { TicketDraftBody } from '@tillerly/contracts/plans/drafts/drafts.types';
 import { useTranslation } from 'react-i18next';
 import { Field, FieldDescription, FieldGroup } from '@tillerly/ui/atoms/field';
 import { Input } from '@tillerly/ui/atoms/input';
-import { InvalidField } from '@tillerly/ui/molecules/InvalidField';
 import { NativeSelect, NativeSelectOption } from '@tillerly/ui/atoms/native-select';
 import { BoundedTextarea } from '@tillerly/ui/molecules/BoundedTextarea';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { FormField } from '@tillerly/ui/molecules/FormField';
+import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
 import { useEdits } from '@/lib/form/use-edits';
-import { useSchemaForm } from '@/lib/form/use-schema-form';
+import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import { lastPositionOf, otherTicketsOf, publishedNoteOf, ticketPublished } from '../drafts';
 import {
   FIRST_POSITION,
@@ -54,13 +53,14 @@ export const TicketForm = ({ plan, ticket, onDone }: TicketFormProps) => {
   const { edits, edit } = useEdits<TicketEdits>(NO_TICKET_EDITS);
   const values = withTicketEdits(plan, ticket, edits);
   const published = ticketPublished(ticket);
-  const { fieldsRef, invalid, submit } = useSchemaForm<TicketDraftBody, HTMLDivElement>(
+  const form = useSchemaForm(
     () => parseTicketForm(values),
     (body) => save.mutate({ planId: plan.id, id: ticket?.id, body }, { onSuccess: onDone }),
+    TICKET_ISSUES,
   );
 
   return (
-    <FieldGroup ref={fieldsRef}>
+    <FieldGroup ref={form.fieldsRef}>
       <PublishedNote ticket={ticket} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <FormField label={t('ticketForm.repository')}>
@@ -97,20 +97,18 @@ export const TicketForm = ({ plan, ticket, onDone }: TicketFormProps) => {
             </NativeSelect>
           )}
         </FormField>
-        <FormField label={t('ticketForm.impactedService')}>
-          {(id) => (
-            <>
-              <Input
-                id={id}
-                name="impactedService"
-                value={values.impactedService}
-                onChange={(event) => edit('impactedService')(event.target.value)}
-                aria-invalid={invalid.has('impactedService')}
-              />
-              <InvalidField field="impactedService" invalid={invalid} issues={TICKET_ISSUES} />
-            </>
+        <SchemaField form={form} name="impactedService" label={t('ticketForm.impactedService')}>
+          {(control) => (
+            <Input
+              id={control.id}
+              name={control.name}
+              value={values.impactedService}
+              onChange={(event) => edit('impactedService')(event.target.value)}
+              aria-invalid={control.invalid}
+              aria-describedby={control.describedBy}
+            />
           )}
-        </FormField>
+        </SchemaField>
         <FormField label={t('ticketForm.storyPoints')}>
           {(id) => (
             <NativeSelect
@@ -145,63 +143,67 @@ export const TicketForm = ({ plan, ticket, onDone }: TicketFormProps) => {
             </NativeSelect>
           )}
         </FormField>
-        <FormField label={t('ticketForm.order')}>
-          {(id) => (
-            <>
-              <Input
-                id={id}
-                name="position"
-                type="number"
-                min={FIRST_POSITION}
-                max={lastPositionOf(plan, ticket)}
-                value={values.position}
-                placeholder={t('ticketForm.orderPlaceholder')}
-                onChange={(event) => edit('position')(event.target.value)}
-                aria-invalid={invalid.has('position')}
-              />
-              <InvalidField field="position" invalid={invalid} issues={TICKET_ISSUES} />
-            </>
-          )}
-        </FormField>
-      </div>
-      <FormField label={t('ticketForm.title')} description={t('ticketForm.titleHint')}>
-        {(id) => (
-          <>
+        <SchemaField form={form} name="position" label={t('ticketForm.order')}>
+          {(control) => (
             <Input
-              id={id}
-              name="title"
-              value={values.title}
-              onChange={(event) => edit('title')(event.target.value)}
-              aria-invalid={invalid.has('title')}
+              id={control.id}
+              name={control.name}
+              type="number"
+              min={FIRST_POSITION}
+              max={lastPositionOf(plan, ticket)}
+              value={values.position}
+              placeholder={t('ticketForm.orderPlaceholder')}
+              onChange={(event) => edit('position')(event.target.value)}
+              aria-invalid={control.invalid}
+              aria-describedby={control.describedBy}
             />
-            <InvalidField field="title" invalid={invalid} issues={TICKET_ISSUES} />
-          </>
+          )}
+        </SchemaField>
+      </div>
+      <SchemaField
+        form={form}
+        name="title"
+        label={t('ticketForm.title')}
+        description={t('ticketForm.titleHint')}
+      >
+        {(control) => (
+          <Input
+            id={control.id}
+            name={control.name}
+            value={values.title}
+            onChange={(event) => edit('title')(event.target.value)}
+            aria-invalid={control.invalid}
+            aria-describedby={control.describedBy}
+          />
         )}
-      </FormField>
+      </SchemaField>
       <BlockedByField
         others={otherTicketsOf(plan, ticket)}
         blockedBy={values.blockedBy}
         onToggle={(id) => edit('blockedBy')(toggled(values.blockedBy, id))}
       />
-      <FormField label={t('ticketForm.description')} description={t('ticketForm.descriptionHint')}>
-        {(id) => (
-          <>
-            <BoundedTextarea
-              id={id}
-              name="description"
-              rows={14}
-              className="font-mono text-xs"
-              value={values.description}
-              onChange={(event) => edit('description')(event.target.value)}
-              aria-invalid={invalid.has('description')}
-            />
-            <InvalidField field="description" invalid={invalid} issues={TICKET_ISSUES} />
-          </>
+      <SchemaField
+        form={form}
+        name="description"
+        label={t('ticketForm.description')}
+        description={t('ticketForm.descriptionHint')}
+      >
+        {(control) => (
+          <BoundedTextarea
+            id={control.id}
+            name={control.name}
+            rows={14}
+            className="font-mono text-xs"
+            value={values.description}
+            onChange={(event) => edit('description')(event.target.value)}
+            aria-invalid={control.invalid}
+            aria-describedby={control.describedBy}
+          />
         )}
-      </FormField>
+      </SchemaField>
       <ErrorNotice error={save.error} />
       <Field orientation="horizontal">
-        <BusyButton busy={save.isPending} onClick={submit}>
+        <BusyButton busy={save.isPending} onClick={form.submit}>
           {t('drafts.save')}
         </BusyButton>
         <CancelButton onClick={onDone} />

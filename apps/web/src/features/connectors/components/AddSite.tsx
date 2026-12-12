@@ -6,14 +6,11 @@ import { NativeSelect, NativeSelectOption } from '@tillerly/ui/atoms/native-sele
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { FormField } from '@tillerly/ui/molecules/FormField';
-import { InvalidField } from '@tillerly/ui/molecules/InvalidField';
-import type {
-  ConnectorView,
-  CreateConnectorBody,
-} from '@tillerly/contracts/connectors/connectors.types';
+import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
+import type { ConnectorView } from '@tillerly/contracts/connectors/connectors.types';
 import type { TrackerKind } from '@tillerly/contracts/connectors/trackers/trackers.types';
 import { useEdits } from '@/lib/form/use-edits';
-import { useSchemaForm } from '@/lib/form/use-schema-form';
+import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import {
   emptyNewSiteOf,
   FIELD_ISSUES,
@@ -76,11 +73,7 @@ export const AddSite = ({ trackers, onAdded }: AddSiteProps) => {
   const create = useCreateConnector();
   const empty = emptyNewSiteOf(trackers);
   const { edits: values, edit, reset } = useEdits(empty);
-  const {
-    fieldsRef,
-    invalid,
-    submit: add,
-  } = useSchemaForm<CreateConnectorBody, HTMLDivElement>(
+  const form = useSchemaForm(
     () => parseNewSite(values),
     (body) =>
       create.mutate(body, {
@@ -89,6 +82,7 @@ export const AddSite = ({ trackers, onAdded }: AddSiteProps) => {
           onAdded(connector);
         },
       }),
+    FIELD_ISSUES,
   );
 
   const set = (field: TextField) => (event: ChangeEvent<HTMLInputElement>) =>
@@ -96,54 +90,53 @@ export const AddSite = ({ trackers, onAdded }: AddSiteProps) => {
 
   return (
     <FieldGroup>
-      <div ref={fieldsRef} className="grid gap-4 sm:grid-cols-2">
+      <div ref={form.fieldsRef} className="grid gap-4 sm:grid-cols-2">
         <SiteTrackerField trackers={trackers} tracker={values.tracker} onChange={edit('tracker')} />
-        <FormField label={t('add.key')} description={t('addSite.keyDescription')}>
-          {(id) => (
-            <>
-              <Input
-                id={id}
-                name="key"
-                value={values.key}
-                onChange={set('key')}
-                aria-invalid={invalid.has('key')}
-              />
-              <InvalidField field="key" invalid={invalid} issues={FIELD_ISSUES} />
-            </>
+        <SchemaField
+          form={form}
+          name="key"
+          label={t('add.key')}
+          description={t('addSite.keyDescription')}
+        >
+          {(control) => (
+            <Input
+              id={control.id}
+              name={control.name}
+              value={values.key}
+              onChange={set('key')}
+              aria-invalid={control.invalid}
+              aria-describedby={control.describedBy}
+            />
           )}
-        </FormField>
-        <FormField label={t('add.name')}>
-          {(id) => (
-            <>
-              <Input
-                id={id}
-                name="name"
-                value={values.name}
-                onChange={set('name')}
-                aria-invalid={invalid.has('name')}
-              />
-              <InvalidField field="name" invalid={invalid} issues={FIELD_ISSUES} />
-            </>
+        </SchemaField>
+        <SchemaField form={form} name="name" label={t('add.name')}>
+          {(control) => (
+            <Input
+              id={control.id}
+              name={control.name}
+              value={values.name}
+              onChange={set('name')}
+              aria-invalid={control.invalid}
+              aria-describedby={control.describedBy}
+            />
           )}
-        </FormField>
-        <FormField label={t('addSite.url')}>
-          {(id) => (
-            <>
-              <Input
-                id={id}
-                name="url"
-                value={values.url}
-                onChange={set('url')}
-                placeholder={t('addSite.urlPlaceholder')}
-                aria-invalid={invalid.has('url')}
-              />
-              <InvalidField field="url" invalid={invalid} issues={FIELD_ISSUES} />
-            </>
+        </SchemaField>
+        <SchemaField form={form} name="url" label={t('addSite.url')}>
+          {(control) => (
+            <Input
+              id={control.id}
+              name={control.name}
+              value={values.url}
+              onChange={set('url')}
+              placeholder={t('addSite.urlPlaceholder')}
+              aria-invalid={control.invalid}
+              aria-describedby={control.describedBy}
+            />
           )}
-        </FormField>
+        </SchemaField>
       </div>
       <ErrorNotice error={create.error} />
-      <BusyButton className="w-fit" busy={create.isPending} onClick={add}>
+      <BusyButton className="w-fit" busy={create.isPending} onClick={form.submit}>
         {t('addSite.submit')}
       </BusyButton>
     </FieldGroup>

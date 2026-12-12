@@ -10,7 +10,7 @@ The prose is in [the node](../admin.md).
 
 ## Where it lives
 
-94 files, each told by its own comment, kind or name.
+90 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -71,14 +71,10 @@ The prose is in [the node](../admin.md).
 | [`apps/admin/src/features/sign-in/paths.ts`](../../apps/admin/src/features/sign-in/paths.ts) | The page a person signs in on, outside the frame (D115). |
 | [`apps/admin/src/features/sign-in/queries.ts`](../../apps/admin/src/features/sign-in/queries.ts) | Signing in or out changes who is asking, and so every read. |
 | [`apps/admin/src/features/sign-in/use-sign-out.ts`](../../apps/admin/src/features/sign-in/use-sign-out.ts) | Signing out, then the panel's sign-in page: the way out of the frame. Its pending state and its refusal are the caller's to show, beside the control. |
-| [`apps/admin/src/lib/clipboard/clipboard.ts`](../../apps/admin/src/lib/clipboard/clipboard.ts) | The one way text reaches the clipboard. Outside a secure context (a plain-http address that is not this machine) the browser has none: the failure is said in the bundle's words. A text still to be read from the API is handed over as a promise within the click, which is how Safari keeps the gesture; a browser that refuses that form gets the text once it is read. |
 | [`apps/admin/src/lib/clipboard/use-copy-text.ts`](../../apps/admin/src/lib/clipboard/use-copy-text.ts) | A text already on screen, copied on a click: its failure is the mutation's error, shown beside the button. An invitation's link and a password link use it. |
-| [`apps/admin/src/lib/form/bounds.ts`](../../apps/admin/src/lib/form/bounds.ts) | The bound a sentence beside a refused field states, read from the contract's schema rather than restated: "at most {{max}} characters". |
-| [`apps/admin/src/lib/form/form.ts`](../../apps/admin/src/lib/form/form.ts) | What a form of the control panel sends is built from what the super admin typed and accepted by the contract's own request schema before it is sent: the form refuses what the API would refuse with 400 REQUEST_REJECTED, and says so beside the field. |
-| [`apps/admin/src/lib/form/use-schema-form.ts`](../../apps/admin/src/lib/form/use-schema-form.ts) | A form checked by the contract's schema before anything is sent: a refused submit says which fields beside them and moves the focus to the first one; an accepted one forgets the last refusal and hands the body on. The inputs are found under fieldsRef by their name. |
 | [`apps/admin/src/lib/http/client.ts`](../../apps/admin/src/lib/http/client.ts) | The control panel's HTTP module: the one place it calls fetch (D178), at the dashboard's origin, and every failure of a request as an ApiError — the API's refusal, or one met before it answers. |
 | [`apps/admin/src/lib/http/error-sentence.ts`](../../apps/admin/src/lib/http/error-sentence.ts) | What the super admin reads about a failure: the bundle's sentence for its code when there is one, else the API's message, which names what was refused. Anything that is not an ApiError is a bug of the control panel, shown as it is. Given to the interface's package by the providers (ErrorSentenceContext), whose ErrorNotice shows every failure (D178). |
-| [`apps/admin/src/lib/i18n/en/common.ts`](../../apps/admin/src/lib/i18n/en/common.ts) | The words the control panel's screens share, owned by no feature. What the interface's package says is its own bundle, `ui` (D178). |
+| [`apps/admin/src/lib/i18n/en/common.ts`](../../apps/admin/src/lib/i18n/en/common.ts) | The words the control panel's screens share, owned by no feature: none yet. What the interface's package says — a clipboard the browser does not give, among the rest — is its own bundle, `ui` (D178, D191). |
 | [`apps/admin/src/lib/i18n/en/errors.ts`](../../apps/admin/src/lib/i18n/en/errors.ts) | The sentence the control panel shows for a refusal, by its code. A refusal shows the API's own English message, which carries the names and values of the refusal (CONTEXT.md, Decisions); a code is here only when its refusal has none, and its sentence says what the person does next — the service busy with others' work at that instant (D122). |
 | [`apps/admin/src/lib/i18n/en/invitations.ts`](../../apps/admin/src/lib/i18n/en/invitations.ts) | The invitations a registry of the control panel lists (D42, D114, D116): their columns, their line, their actions, and the link of one just made. |
 | [`apps/admin/src/lib/i18n/en/members.ts`](../../apps/admin/src/lib/i18n/en/members.ts) | Who is asking, and the roles a registry says (D50, D116). |
@@ -104,14 +100,14 @@ The prose is in [the node](../admin.md).
 | [`apps/admin/src/mocks/handlers.ts`](../../apps/admin/src/mocks/handlers.ts) | What a test states the API answers (MSW): the address a request of lib/http reaches, a GET answered with a body typed by the contract, and a refusal in the API's words. |
 | [`apps/admin/src/mocks/server.ts`](../../apps/admin/src/mocks/server.ts) | The API of the tests: no default answer, each test states what the API says (server.use(...)). |
 | [`apps/admin/src/test/render.tsx`](../../apps/admin/src/test/render.tsx) | A screen as the panel renders it: its query client (one default changed: a failed read is not retried, so an error test does not wait for the retry), its sentence of a failure, a router at the given URL. |
-| [`apps/admin/src/test/setup.ts`](../../apps/admin/src/test/setup.ts) | The setup of the control panel's tests: its words, the zone, what jsdom lacks, the API by MSW. |
+| [`apps/admin/src/test/setup.ts`](../../apps/admin/src/test/setup.ts) | The setup of the control panel's tests: what jsdom lacks, its words, the API by MSW. |
 | [`apps/admin/tsconfig.json`](../../apps/admin/tsconfig.json) | JSON: it holds no comment. |
 | [`apps/admin/vite.config.ts`](../../apps/admin/vite.config.ts) | The super admin's application (D178): its pages, its HTTP module, its words, built from the interface's package. The API never serves it (D106). |
 | [`apps/admin/vitest.config.ts`](../../apps/admin/vitest.config.ts) | The tests of the control panel: jsdom at the panel's address, its aliases, one setup file for the server, the clock zone and the language. |
 
 ## Tests
 
-12 specs, 41 tests.
+10 specs, 34 tests.
 
 - [`apps/admin/src/app/shell/PanelShell.test.tsx`](../../apps/admin/src/app/shell/PanelShell.test.tsx) — 8 tests. The control panel's frame by who is asking (D116): a super admin lands in it, on an address of nothing too; a member is sent to the dashboard, nobody to the sign-in page, and a failed read of who is asking draws no panel. And its header: its pages, and the menu under the person's name.
   - The control panel’s frame, by who is asking (D116, D178) — 5
@@ -137,13 +133,6 @@ The prose is in [the node](../admin.md).
   - The sign-in page (/sign-in, D115) — 6
 - [`apps/admin/src/features/sign-in/rules.test.ts`](../../apps/admin/src/features/sign-in/rules.test.ts) — 2 tests. Where a sign-in leads back to (D115): the page a person was sent away from, its query and hash kept; the home for no state, a state of another shape, another site by `//` or `/\`, or a whole URL.
   - Where a sign-in leads back to (D115) — 2
-- [`apps/admin/src/lib/clipboard/clipboard.test.ts`](../../apps/admin/src/lib/clipboard/clipboard.test.ts) — 2 tests. `copyText`: a browser that gives the page no clipboard refuses in the bundle's words, never its own; a link still to be read, which the browser refuses as a promise, is written once it is read.
-  - copyText — 2
-- [`apps/admin/src/lib/form/form.test.ts`](../../apps/admin/src/lib/form/form.test.ts) — 5 tests. The control panel's forms, checked by the contract's schema before anything is sent.
-  - parseWith — 2
-  - optionOf — 1
-  - focusFirstInvalid — 1
-  - maxLengthOf — 1
 - [`apps/admin/src/lib/http/error-sentence.test.ts`](../../apps/admin/src/lib/http/error-sentence.test.ts) — 2 tests. How a refusal reads in the control panel: the errors bundle's sentence for a code it has, the API's message for one it does not.
   - errorSentence — 2
 - [`apps/admin/src/lib/pages/page.test.tsx`](../../apps/admin/src/lib/pages/page.test.tsx) — 2 tests. A page of the control panel: a registry rendered with the organization its URL names, no page for a wrong one; the pages of one place of the frame, in order.

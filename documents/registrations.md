@@ -28,7 +28,10 @@ the email sent moves to the code; a new code stays there; another email goes bac
 
 The code's field and the two ways out of its step are the sign-in feature's (`OneTimeCodeField`,
 `CodeStepLinks`, [teams](teams.md#sign-in)): the `Input` there is, numeric, `one-time-code`, its
-digits only and at most six (no new dependency). The sign-in page leads to both.
+digits only and at most six (no new dependency), a `SchemaField` (D191) whose sentence is the field's
+own (`CODE_ISSUES` of sign-in's `form.ts`), whatever the form it is in — a registration's code, which
+refuses nothing else (`VERIFICATION_ISSUES`, empty), or a reset's, beside its new password. The sign-in
+page leads to both.
 
 ## The routes
 

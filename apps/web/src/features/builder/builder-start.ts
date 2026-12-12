@@ -1,7 +1,7 @@
 import type { StartBuilderTicketBody } from '@tillerly/contracts/builder/builder.types';
 import type { TrackerStatusCategory } from '@tillerly/contracts/connectors/trackers/trackers.types';
 import { CLOSED_TICKET_STATUSES } from '@tillerly/contracts/work/work.constants';
-import { optionOf } from '@/lib/form/form';
+import { optionOf } from '@tillerly/ui/lib/form/form';
 import type { BuilderKey } from './labels';
 import { isAssignedTo } from './my-accounts';
 import type {

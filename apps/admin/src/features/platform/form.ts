@@ -7,9 +7,9 @@ import {
   organizationNameSchema,
 } from '@tillerly/contracts/organizations/organizations.validators';
 import type { PlatformPersonView } from '@tillerly/contracts/platform/platform.types';
-import { maxLengthOf } from '@/lib/form/bounds';
-import { parseWith, type FormResult } from '@/lib/form/form';
-import type { FieldIssue } from '@tillerly/ui/molecules/field-issues';
+import { maxLengthOf } from '@tillerly/ui/lib/form/bounds';
+import { parseWith, type FormResult } from '@tillerly/ui/lib/form/form';
+import type { FieldIssue } from '@tillerly/ui/lib/form/field-issues';
 import { isAdminStillThere } from './registry';
 
 // What the control panel's forms send, each accepted by the contract's own request schema first:

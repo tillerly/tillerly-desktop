@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { copyText } from '@/lib/clipboard/clipboard';
+import { copyText } from '@tillerly/ui/lib/clipboard/clipboard';
 import { useWrite } from '@/lib/query/use-write';
 import {
   memberPasswordLink,

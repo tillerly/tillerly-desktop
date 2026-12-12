@@ -7,8 +7,8 @@ import {
   verifyRegistrationBodySchema,
 } from '@tillerly/contracts/registrations/registrations.validators';
 import { PASSWORD_MIN_LENGTH } from '@tillerly/contracts/users/users.constants';
-import { parseWith, type FormResult } from '@/lib/form/form';
-import type { FieldIssue } from '@tillerly/ui/molecules/field-issues';
+import { parseWith, type FormResult } from '@tillerly/ui/lib/form/form';
+import type { FieldIssue, FieldIssues } from '@tillerly/ui/lib/form/field-issues';
 
 // What a registration sends, accepted by the contract's own request schemas first. The password
 // stays in the page's state alone — the code's step sends it again —, never in the URL, the
@@ -57,3 +57,7 @@ export const FIELD_ISSUES: Record<keyof RegistrationValues, FieldIssue> = {
   email: { key: 'registrations:invalid.email' },
   password: { key: 'registrations:invalid.password', values: { min: PASSWORD_MIN_LENGTH } },
 };
+
+// The code's step names no field of its own: the code's sentence is its field's (the sign-in's
+// one-time code field), and the email and the password were accepted at the first step.
+export const VERIFICATION_ISSUES: FieldIssues<never> = {};

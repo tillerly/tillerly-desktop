@@ -1,16 +1,13 @@
-import type {
-  CreateConnectorBody,
-  ConnectorView,
-} from '@tillerly/contracts/connectors/connectors.types';
+import type { ConnectorView } from '@tillerly/contracts/connectors/connectors.types';
 import type { ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FieldGroup } from '@tillerly/ui/atoms/field';
 import { Input } from '@tillerly/ui/atoms/input';
-import { InvalidField } from '@tillerly/ui/molecules/InvalidField';
 import { NativeSelect, NativeSelectOption } from '@tillerly/ui/atoms/native-select';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { FormField } from '@tillerly/ui/molecules/FormField';
+import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
 import {
   authSchemeOf,
   clearedNewConnector,
@@ -20,7 +17,7 @@ import {
   parseNewConnector,
 } from '../form';
 import { useEdits } from '@/lib/form/use-edits';
-import { useSchemaForm } from '@/lib/form/use-schema-form';
+import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import { AUTH_SCHEME, AUTH_SCHEME_OPTIONS } from '../labels';
 import { useCreateConnector } from '../queries';
 
@@ -32,11 +29,7 @@ export const AddConnector = ({ onAdded }: { onAdded: (connector: ConnectorView) 
   const { t } = useTranslation('connectors');
   const create = useCreateConnector();
   const { edits: values, edit, reset } = useEdits(EMPTY_NEW_CONNECTOR);
-  const {
-    fieldsRef,
-    invalid,
-    submit: add,
-  } = useSchemaForm<CreateConnectorBody, HTMLDivElement>(
+  const form = useSchemaForm(
     () => parseNewConnector(values),
     (body) =>
       create.mutate(body, {
@@ -45,6 +38,7 @@ export const AddConnector = ({ onAdded }: { onAdded: (connector: ConnectorView) 
           onAdded(connector);
         },
       }),
+    FIELD_ISSUES,
   );
 
   const set = (field: TextField) => (event: ChangeEvent<HTMLInputElement>) =>
@@ -52,50 +46,49 @@ export const AddConnector = ({ onAdded }: { onAdded: (connector: ConnectorView) 
 
   return (
     <FieldGroup>
-      <div ref={fieldsRef} className="grid gap-4 sm:grid-cols-2">
-        <FormField label={t('add.key')} description={t('add.keyDescription')}>
-          {(id) => (
-            <>
-              <Input
-                id={id}
-                name="key"
-                value={values.key}
-                onChange={set('key')}
-                aria-invalid={invalid.has('key')}
-              />
-              <InvalidField field="key" invalid={invalid} issues={FIELD_ISSUES} />
-            </>
+      <div ref={form.fieldsRef} className="grid gap-4 sm:grid-cols-2">
+        <SchemaField
+          form={form}
+          name="key"
+          label={t('add.key')}
+          description={t('add.keyDescription')}
+        >
+          {(control) => (
+            <Input
+              id={control.id}
+              name={control.name}
+              value={values.key}
+              onChange={set('key')}
+              aria-invalid={control.invalid}
+              aria-describedby={control.describedBy}
+            />
           )}
-        </FormField>
-        <FormField label={t('add.name')}>
-          {(id) => (
-            <>
-              <Input
-                id={id}
-                name="name"
-                value={values.name}
-                onChange={set('name')}
-                aria-invalid={invalid.has('name')}
-              />
-              <InvalidField field="name" invalid={invalid} issues={FIELD_ISSUES} />
-            </>
+        </SchemaField>
+        <SchemaField form={form} name="name" label={t('add.name')}>
+          {(control) => (
+            <Input
+              id={control.id}
+              name={control.name}
+              value={values.name}
+              onChange={set('name')}
+              aria-invalid={control.invalid}
+              aria-describedby={control.describedBy}
+            />
           )}
-        </FormField>
-        <FormField label={t('add.url')}>
-          {(id) => (
-            <>
-              <Input
-                id={id}
-                name="url"
-                value={values.url}
-                onChange={set('url')}
-                placeholder={t('add.urlPlaceholder')}
-                aria-invalid={invalid.has('url')}
-              />
-              <InvalidField field="url" invalid={invalid} issues={FIELD_ISSUES} />
-            </>
+        </SchemaField>
+        <SchemaField form={form} name="url" label={t('add.url')}>
+          {(control) => (
+            <Input
+              id={control.id}
+              name={control.name}
+              value={values.url}
+              onChange={set('url')}
+              placeholder={t('add.urlPlaceholder')}
+              aria-invalid={control.invalid}
+              aria-describedby={control.describedBy}
+            />
           )}
-        </FormField>
+        </SchemaField>
         <FormField label={t('add.authentication')}>
           {(id) => (
             <NativeSelect
@@ -117,7 +110,7 @@ export const AddConnector = ({ onAdded }: { onAdded: (connector: ConnectorView) 
         </FormField>
       </div>
       <ErrorNotice error={create.error} />
-      <BusyButton className="w-fit" busy={create.isPending} onClick={add}>
+      <BusyButton className="w-fit" busy={create.isPending} onClick={form.submit}>
         {t('add.submit')}
       </BusyButton>
     </FieldGroup>

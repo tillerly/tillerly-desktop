@@ -1,4 +1,3 @@
-import type { CreateOrganizationBody } from '@tillerly/contracts/organizations/organizations.types';
 import { PlusIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,9 +15,8 @@ import {
 import { Input } from '@tillerly/ui/atoms/input';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
-import { FormField } from '@tillerly/ui/molecules/FormField';
-import { InvalidField } from '@tillerly/ui/molecules/InvalidField';
-import { useSchemaForm } from '@/lib/form/use-schema-form';
+import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
+import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import { NAME_ISSUES, parseOrganizationName } from '../form';
 import { useCreateOrganization } from '../queries';
 
@@ -28,7 +26,7 @@ const OrganizationNameForm = ({ onDone }: { onDone: () => void }) => {
   const { t } = useTranslation('platform');
   const create = useCreateOrganization();
   const [name, setName] = useState('');
-  const { fieldsRef, invalid, onSubmit } = useSchemaForm<CreateOrganizationBody, HTMLFormElement>(
+  const form = useSchemaForm(
     () => parseOrganizationName(name),
     (body) =>
       create.mutate(body, {
@@ -37,26 +35,25 @@ const OrganizationNameForm = ({ onDone }: { onDone: () => void }) => {
           onDone();
         },
       }),
+    NAME_ISSUES,
   );
   return (
     // noValidate: the contract's schema says what a field needs, in the feature's words.
-    <form ref={fieldsRef} onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
-      <FormField label={t('newOrganization.name')}>
-        {(id) => (
-          <>
-            <Input
-              id={id}
-              name="name"
-              autoComplete="off"
-              autoFocus
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              aria-invalid={invalid.has('name')}
-            />
-            <InvalidField field="name" invalid={invalid} issues={NAME_ISSUES} />
-          </>
+    <form ref={form.fieldsRef} onSubmit={form.onSubmit} noValidate className="flex flex-col gap-4">
+      <SchemaField form={form} name="name" label={t('newOrganization.name')}>
+        {(control) => (
+          <Input
+            id={control.id}
+            name={control.name}
+            autoComplete="off"
+            autoFocus
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            aria-invalid={control.invalid}
+            aria-describedby={control.describedBy}
+          />
         )}
-      </FormField>
+      </SchemaField>
       <ErrorNotice error={create.error} />
       <DialogFooter>
         <BusyButton type="submit" busy={create.isPending}>

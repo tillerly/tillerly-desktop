@@ -11,10 +11,10 @@ import type {
 } from '@tillerly/contracts/plans/plans.types';
 import type { TicketDraftBody } from '@tillerly/contracts/plans/drafts/drafts.types';
 import { ticketDraftBodySchema } from '@tillerly/contracts/plans/drafts/drafts.validators';
-import { boundsOf, lengthOf } from '@/lib/form/bounds';
-import { optionOf, parseWith, type FormResult } from '@/lib/form/form';
+import { boundsOf, lengthOf } from '@tillerly/ui/lib/form/bounds';
+import { optionOf, parseWith, type FormResult } from '@tillerly/ui/lib/form/form';
 import { i18n } from '@/lib/i18n/i18n';
-import type { FieldIssues } from '@tillerly/ui/molecules/field-issues';
+import type { FieldIssues } from '@tillerly/ui/lib/form/field-issues';
 import { fieldsWhen } from '@/lib/optional';
 
 // A ticket draft (POST /plans/:id/tickets, PATCH …/tickets/:ticketId). The form holds only what the
@@ -109,7 +109,7 @@ export const priorityOf = (value: string, current: Priority): Priority =>
 // The first T<N>, as the schema states it: the input's hint.
 export const FIRST_POSITION = boundsOf(ticketDraftBodySchema.shape.position.unwrap()).min;
 
-export const TICKET_ISSUES: FieldIssues = {
+export const TICKET_ISSUES = {
   title: { key: 'plans:invalid.title', values: lengthOf(ticketDraftBodySchema.shape.title) },
   impactedService: {
     key: 'plans:invalid.impactedService',
@@ -120,4 +120,4 @@ export const TICKET_ISSUES: FieldIssues = {
     values: lengthOf(ticketDraftBodySchema.shape.description),
   },
   position: { key: 'plans:invalid.position', values: { min: FIRST_POSITION } },
-};
+} satisfies FieldIssues;

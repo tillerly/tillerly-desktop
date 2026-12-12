@@ -6,8 +6,8 @@ import { joinInvitationBodySchema } from '@tillerly/contracts/invitations/invita
 import { PASSWORD_MIN_LENGTH } from '@tillerly/contracts/users/users.constants';
 import { z } from 'zod';
 import type { ViewerAccess } from '@/features/members';
-import { parseWith, type FormResult } from '@/lib/form/form';
-import type { FieldIssue } from '@tillerly/ui/molecules/field-issues';
+import { parseWith, type FormResult } from '@tillerly/ui/lib/form/form';
+import type { FieldIssue } from '@tillerly/ui/lib/form/field-issues';
 import { JOIN_PATH } from './paths';
 
 // What an invitation's link asks and sends (D115): the way the page offers — choose a password,
@@ -56,7 +56,11 @@ export interface JoinValues {
 export const EMPTY_JOIN: JoinValues = { name: '', password: '' };
 
 export const parseJoin = (token: string, values: JoinValues): FormResult<JoinInvitationBody> =>
-  parseWith(joinInvitationBodySchema, { token, ...values });
+  parseWith(joinInvitationBodySchema, {
+    token,
+    name: values.name,
+    password: values.password,
+  });
 
 export const PASSWORD_MIN = PASSWORD_MIN_LENGTH;
 

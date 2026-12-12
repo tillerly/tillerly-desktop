@@ -20,6 +20,8 @@ const TEXT = 'Check {{repoName}} against {{planTitle}}.';
 // panel checks the id with the platform's own contract before the API is asked.
 const WRONG_ID = 'Not An Id';
 const WRONG_ID_SAID = 'Enter lowercase words joined by hyphens, at most 60 characters.';
+const ID_DESCRIPTION =
+  'Lowercase words joined by hyphens, as testing or role-and-objective. It never changes.';
 
 // The description the block is given when it is edited.
 const EDITED_DESCRIPTION = 'Checks the change against the plan, line by line.';
@@ -77,6 +79,11 @@ test.describe('/admin/prompt-blocks: the built-in blocks in the control panel (D
     await dialog.getByRole('button', { name: 'Create block' }).click();
     await expect(dialog.getByText(WRONG_ID_SAID)).toBeVisible();
     await expect(dialog.getByLabel('Id')).toHaveAttribute('aria-invalid', 'true');
+    // The refusal is read after the field's description, and the field has the focus (D191).
+    await expect(dialog.getByLabel('Id')).toHaveAccessibleDescription(
+      `${ID_DESCRIPTION} ${WRONG_ID_SAID}`,
+    );
+    await expect(dialog.getByLabel('Id')).toBeFocused();
     await dialog.getByLabel('Id').fill(id);
     await dialog.getByLabel('Name').fill(name);
     await dialog.getByLabel('Description').fill('Checks the change against the plan.');

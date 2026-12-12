@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { ORGANIZATION_ROLE, type Role } from '@/features/members';
-import { optionOf } from '@/lib/form/form';
+import { optionOf } from '@tillerly/ui/lib/form/form';
 import { NativeSelect, NativeSelectOption } from '@tillerly/ui/atoms/native-select';
 
 interface RoleSelectProps {

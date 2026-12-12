@@ -3,7 +3,7 @@ import type {
   PromptBlockOrigin,
   PromptBlockView,
 } from '@tillerly/contracts/custom-prompts/prompt-blocks/prompt-blocks.types';
-import { oneOf, optionOf } from '@/lib/form/form';
+import { oneOf, optionOf } from '@tillerly/ui/lib/form/form';
 import { i18n } from '@/lib/i18n/i18n';
 import type { SaveStateKind } from '@tillerly/ui/molecules/save-states';
 import type { SegmentedOption } from '@tillerly/ui/molecules/Segmented';

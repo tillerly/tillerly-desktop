@@ -2,9 +2,9 @@ import type { ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FieldDescription } from '@tillerly/ui/atoms/field';
 import { Input } from '@tillerly/ui/atoms/input';
-import { FormField } from '@tillerly/ui/molecules/FormField';
-import { InvalidField } from '@tillerly/ui/molecules/InvalidField';
-import { PROJECT_FIELD_ISSUES, ticketFilterOf, type ProjectFormValues } from '../form';
+import type { SchemaFields } from '@tillerly/ui/lib/form/schema-field';
+import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
+import { ticketFilterOf, type ProjectFormValues, type ProjectIssueField } from '../form';
 import type { ticketsKeyHintOf, ticketsKeyLabelOf } from '../tickets-key';
 
 interface TicketFilterFieldsProps {
@@ -13,7 +13,7 @@ interface TicketFilterFieldsProps {
   keyLabel: ReturnType<typeof ticketsKeyLabelOf>;
   // What an empty one reads (ticketsKeyHintOf).
   keyHint: ReturnType<typeof ticketsKeyHintOf>;
-  invalid: ReadonlySet<string>;
+  form: SchemaFields<ProjectIssueField>;
   onChange: (field: 'projectKey' | 'label', value: string) => void;
 }
 
@@ -24,7 +24,7 @@ export const TicketFilterFields = ({
   values,
   keyLabel,
   keyHint,
-  invalid,
+  form,
   onChange,
 }: TicketFilterFieldsProps) => {
   const { t } = useTranslation('workspace');
@@ -37,34 +37,35 @@ export const TicketFilterFields = ({
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField label={t(keyLabel)} description={t(keyHint)}>
-          {(id) => (
-            <>
-              <Input
-                id={id}
-                name="projectKey"
-                value={values.projectKey}
-                onChange={set('projectKey')}
-                aria-invalid={invalid.has('projectKey')}
-              />
-              <InvalidField field="projectKey" invalid={invalid} issues={PROJECT_FIELD_ISSUES} />
-            </>
+        <SchemaField form={form} name="projectKey" label={t(keyLabel)} description={t(keyHint)}>
+          {(control) => (
+            <Input
+              id={control.id}
+              name={control.name}
+              value={values.projectKey}
+              onChange={set('projectKey')}
+              aria-invalid={control.invalid}
+              aria-describedby={control.describedBy}
+            />
           )}
-        </FormField>
-        <FormField label={t('configure.label')} description={t('configure.optional')}>
-          {(id) => (
-            <>
-              <Input
-                id={id}
-                name="label"
-                value={values.label}
-                onChange={set('label')}
-                aria-invalid={invalid.has('label')}
-              />
-              <InvalidField field="label" invalid={invalid} issues={PROJECT_FIELD_ISSUES} />
-            </>
+        </SchemaField>
+        <SchemaField
+          form={form}
+          name="label"
+          label={t('configure.label')}
+          description={t('configure.optional')}
+        >
+          {(control) => (
+            <Input
+              id={control.id}
+              name={control.name}
+              value={values.label}
+              onChange={set('label')}
+              aria-invalid={control.invalid}
+              aria-describedby={control.describedBy}
+            />
           )}
-        </FormField>
+        </SchemaField>
       </div>
       {filter && <FieldDescription>{t(filter.key, filter.values)}</FieldDescription>}
     </>

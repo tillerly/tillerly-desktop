@@ -7,8 +7,8 @@ import {
   usePasswordResetBodySchema,
 } from '@tillerly/contracts/password-resets/password-resets.validators';
 import { PASSWORD_MIN_LENGTH } from '@tillerly/contracts/users/users.constants';
-import { parseWith, type FormResult } from '@/lib/form/form';
-import type { FieldIssue } from '@tillerly/ui/molecules/field-issues';
+import { parseWith, type FormResult } from '@tillerly/ui/lib/form/form';
+import type { FieldIssue } from '@tillerly/ui/lib/form/field-issues';
 
 // What a password reset sends, accepted by the contract's own request schemas first.
 export const parseResetEmail = (email: string): FormResult<PasswordResetBody> =>

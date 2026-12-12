@@ -14,8 +14,10 @@ export interface FieldIssue {
   values?: Readonly<Record<string, number>>;
 }
 
-// The issues of one form, by the body field each input fills.
-export type FieldIssues = { readonly [field: string]: FieldIssue | undefined };
+// The issues of one form, by the body field each input fills: a field the form names has its
+// sentence, so a `SchemaField` named after another does not compile (D191). A form's table is written
+// `satisfies FieldIssues`, which keeps its names.
+export type FieldIssues<F extends string = string> = { readonly [K in F]: FieldIssue };
 
 // The bounds as the sentence states them: numbers in the current locale.
 export const issueValuesOf = ({ values = {} }: FieldIssue): Record<string, string> =>

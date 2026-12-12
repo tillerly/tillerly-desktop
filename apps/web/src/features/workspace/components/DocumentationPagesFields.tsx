@@ -1,17 +1,17 @@
 import { useTranslation } from 'react-i18next';
 import { Input } from '@tillerly/ui/atoms/input';
-import { FormField } from '@tillerly/ui/molecules/FormField';
-import { InvalidField } from '@tillerly/ui/molecules/InvalidField';
+import type { SchemaFields } from '@tillerly/ui/lib/form/schema-field';
+import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
 import {
   DOCUMENTATION_PAGES,
-  PROJECT_FIELD_ISSUES,
   type DocumentationPage,
   type ProjectFormValues,
+  type ProjectIssueField,
 } from '../form';
 
 interface DocumentationPagesFieldsProps {
   values: ProjectFormValues;
-  invalid: ReadonlySet<string>;
+  form: SchemaFields<ProjectIssueField>;
   onChange: (page: DocumentationPage, value: string) => void;
 }
 
@@ -20,7 +20,7 @@ interface DocumentationPagesFieldsProps {
 // Documentation connector is chosen.
 export const DocumentationPagesFields = ({
   values,
-  invalid,
+  form,
   onChange,
 }: DocumentationPagesFieldsProps) => {
   const { t } = useTranslation('workspace');
@@ -30,26 +30,26 @@ export const DocumentationPagesFields = ({
   return (
     <div className="grid gap-4">
       {DOCUMENTATION_PAGES.map((page) => (
-        <FormField
+        <SchemaField
           key={page}
+          form={form}
+          name={page}
           label={t(`configure.pages.${page}.label`)}
           description={t(`configure.pages.${page}.hint`)}
         >
-          {(id) => (
-            <>
-              <Input
-                id={id}
-                name={page}
-                type="url"
-                value={values[page]}
-                placeholder={t(`configure.pages.${page}.placeholder`)}
-                aria-invalid={invalid.has(page)}
-                onChange={(event) => onChange(page, event.target.value)}
-              />
-              <InvalidField field={page} invalid={invalid} issues={PROJECT_FIELD_ISSUES} />
-            </>
+          {(control) => (
+            <Input
+              id={control.id}
+              name={control.name}
+              type="url"
+              value={values[page]}
+              placeholder={t(`configure.pages.${page}.placeholder`)}
+              onChange={(event) => onChange(page, event.target.value)}
+              aria-invalid={control.invalid}
+              aria-describedby={control.describedBy}
+            />
           )}
-        </FormField>
+        </SchemaField>
       ))}
     </div>
   );

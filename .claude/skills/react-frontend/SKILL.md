@@ -399,7 +399,7 @@ The two questions that catch most of this before it is written:
 | `ui/templates/` | the page frame (`Page`), no data | us |
 | `features/<feature>/` | api + keys + queries + pages + screens + rules for one feature | us |
 | `app/` | the router, the sidebar and Settings, all read from `PAGES` (`app/pages.ts`), providers, the shell, query client | us |
-| `lib/` | `http/` (the one `fetch`), `i18n/` (i18next, the typed resources, `en/` and the other languages), `format/` (dates, durations, numbers, money in the current locale), `form/` (`parseWith`, `useSchemaForm`, `useEdits`), `pages/` (`pageOf`, `parsedPageOf`, the route params) | us |
+| `lib/` | `http/` (the one `fetch`), `i18n/` (i18next, the typed resources, `en/` and the other languages), `format/` (dates, durations, numbers, money in the current locale), `form/` (`useEdits`, `useLeaveGuard`, what one feature's body needs: `orNull`, `soleOptionOf`) — the schema-checked form itself is the interface's, `packages/ui/src/lib/form/` (`parseWith`, `useSchemaForm`) with `SchemaField` in its molecules (D191), `pages/` (`pageOf`, `parsedPageOf`, the route params) | us |
 
 Rules that keep it honest:
 
@@ -412,6 +412,11 @@ Rules that keep it honest:
   move it to `ui/molecules/` when a second feature needs it, unchanged.
 - **Composition over configuration.** Prefer `children` and slot props to a
   growing list of booleans. Three booleans is a redesign signal.
+- **A molecule that replaces a composition keeps its DOM order and its
+  spacing**, compared with the render it replaces before it is written: every
+  site that adopts it changes at once, and a difference no test reads moves
+  every one of them. A field's refusal written after its description, where
+  the old composition put it before, pushed the description down on every form.
 - **A copy of another application's code is trimmed to what is called, and
   takes its tests with it** (D178). The control panel copies the dashboard's
   sign-in, passwords, invitations and members on purpose, to let them diverge:

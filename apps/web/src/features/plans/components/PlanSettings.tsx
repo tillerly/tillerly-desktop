@@ -1,15 +1,14 @@
-import type { UpdatePlanBody, PlanDetailView } from '@tillerly/contracts/plans/plans.types';
+import type { PlanDetailView } from '@tillerly/contracts/plans/plans.types';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { FieldGroup } from '@tillerly/ui/atoms/field';
 import { Input } from '@tillerly/ui/atoms/input';
-import { InvalidField } from '@tillerly/ui/molecules/InvalidField';
 import { BoundedTextarea } from '@tillerly/ui/molecules/BoundedTextarea';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
-import { FormField } from '@tillerly/ui/molecules/FormField';
+import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
 import { useEdits } from '@/lib/form/use-edits';
-import { useSchemaForm } from '@/lib/form/use-schema-form';
+import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import {
   NO_PLAN_EDITS,
   PLAN_ISSUES,
@@ -41,11 +40,7 @@ export const PlanSettings = ({ plan }: { plan: PlanDetailView }) => {
   const values = withPlanEdits(plan, edits);
   const locked = epicLockedOf(plan);
 
-  const {
-    fieldsRef,
-    invalid,
-    submit: save,
-  } = useSchemaForm<UpdatePlanBody, HTMLDivElement>(
+  const form = useSchemaForm(
     () => parsePlanForm(values, locked),
     (body) =>
       update.mutate(
@@ -58,39 +53,41 @@ export const PlanSettings = ({ plan }: { plan: PlanDetailView }) => {
           },
         },
       ),
+    PLAN_ISSUES,
   );
 
   return (
-    <FieldGroup ref={fieldsRef}>
-      <FormField label={t('planForm.title')}>
-        {(id) => (
-          <>
-            <Input
-              id={id}
-              name="title"
-              value={values.title}
-              onChange={(event) => edit('title')(event.target.value)}
-              aria-invalid={invalid.has('title')}
-            />
-            <InvalidField field="title" invalid={invalid} issues={PLAN_ISSUES} />
-          </>
+    <FieldGroup ref={form.fieldsRef}>
+      <SchemaField form={form} name="title" label={t('planForm.title')}>
+        {(control) => (
+          <Input
+            id={control.id}
+            name={control.name}
+            value={values.title}
+            onChange={(event) => edit('title')(event.target.value)}
+            aria-invalid={control.invalid}
+            aria-describedby={control.describedBy}
+          />
         )}
-      </FormField>
-      <FormField label={t('planForm.summary')} description={t('planForm.summaryHint')}>
-        {(id) => (
-          <>
-            <BoundedTextarea
-              id={id}
-              name="summary"
-              rows={6}
-              value={values.summary}
-              onChange={(event) => edit('summary')(event.target.value)}
-              aria-invalid={invalid.has('summary')}
-            />
-            <InvalidField field="summary" invalid={invalid} issues={PLAN_ISSUES} />
-          </>
+      </SchemaField>
+      <SchemaField
+        form={form}
+        name="summary"
+        label={t('planForm.summary')}
+        description={t('planForm.summaryHint')}
+      >
+        {(control) => (
+          <BoundedTextarea
+            id={control.id}
+            name={control.name}
+            rows={6}
+            value={values.summary}
+            onChange={(event) => edit('summary')(event.target.value)}
+            aria-invalid={control.invalid}
+            aria-describedby={control.describedBy}
+          />
         )}
-      </FormField>
+      </SchemaField>
       <EpicField
         value={values.epic}
         projectIds={values.projectIds}
@@ -103,7 +100,7 @@ export const PlanSettings = ({ plan }: { plan: PlanDetailView }) => {
         onChange={edit('documentationProjectId')}
       />
       <ErrorNotice error={update.error} />
-      <BusyButton variant="outline" className="w-fit" busy={update.isPending} onClick={save}>
+      <BusyButton variant="outline" className="w-fit" busy={update.isPending} onClick={form.submit}>
         {t('planForm.save')}
       </BusyButton>
       <SummaryPreview summary={plan.summary} />

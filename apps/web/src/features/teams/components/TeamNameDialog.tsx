@@ -13,9 +13,8 @@ import {
 import { Input } from '@tillerly/ui/atoms/input';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
-import { FormField } from '@tillerly/ui/molecules/FormField';
-import { InvalidField } from '@tillerly/ui/molecules/InvalidField';
-import { useSchemaForm } from '@/lib/form/use-schema-form';
+import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
+import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import { FIELD_ISSUES, parseTeamName } from '../form';
 
 interface TeamNameDialogProps {
@@ -29,7 +28,7 @@ interface TeamNameDialogProps {
   // Writes the name, and calls saved once it is written; its failure is said in the dialog.
   onSubmit: (body: TeamBody, saved: () => void) => void;
   busy: boolean;
-  error: unknown;
+  error: Error | null;
 }
 
 type TeamNameFormProps = Pick<
@@ -49,32 +48,27 @@ const TeamNameForm = ({
 }: TeamNameFormProps) => {
   const { t } = useTranslation('teams');
   const [name, setName] = useState(initialName);
-  const {
-    fieldsRef,
-    invalid,
-    onSubmit: submit,
-  } = useSchemaForm<TeamBody, HTMLFormElement>(
+  const form = useSchemaForm(
     () => parseTeamName(name),
     (body) => onSubmit(body, onSaved),
+    FIELD_ISSUES,
   );
 
   return (
-    <form ref={fieldsRef} onSubmit={submit} noValidate className="flex flex-col gap-4">
-      <FormField label={t('teamName.name')}>
-        {(id) => (
-          <>
-            <Input
-              id={id}
-              name="name"
-              value={name}
-              autoFocus
-              onChange={(event) => setName(event.target.value)}
-              aria-invalid={invalid.has('name')}
-            />
-            <InvalidField field="name" invalid={invalid} issues={FIELD_ISSUES} />
-          </>
+    <form ref={form.fieldsRef} onSubmit={form.onSubmit} noValidate className="flex flex-col gap-4">
+      <SchemaField form={form} name="name" label={t('teamName.name')}>
+        {(control) => (
+          <Input
+            id={control.id}
+            name={control.name}
+            value={name}
+            autoFocus
+            onChange={(event) => setName(event.target.value)}
+            aria-invalid={control.invalid}
+            aria-describedby={control.describedBy}
+          />
         )}
-      </FormField>
+      </SchemaField>
       <ErrorNotice error={error} />
       <DialogFooter>
         <BusyButton type="submit" busy={busy}>
@@ -87,7 +81,16 @@ const TeamNameForm = ({
 
 // A team's name, for a new team or a renamed one. The form starts again from the name given each
 // time the dialog opens, and keeps what it shows while it closes.
-export const TeamNameDialog = ({ trigger, onOpen, title, ...form }: TeamNameDialogProps) => {
+export const TeamNameDialog = ({
+  trigger,
+  onOpen,
+  title,
+  submitLabel,
+  initialName,
+  onSubmit,
+  busy,
+  error,
+}: TeamNameDialogProps) => {
   const { t } = useTranslation('teams');
   const [open, setOpen] = useState(false);
   const [opened, setOpened] = useState(0);
@@ -107,7 +110,15 @@ export const TeamNameDialog = ({ trigger, onOpen, title, ...form }: TeamNameDial
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{t('teamName.description')}</DialogDescription>
         </DialogHeader>
-        <TeamNameForm key={opened} {...form} onSaved={() => setOpen(false)} />
+        <TeamNameForm
+          key={opened}
+          submitLabel={submitLabel}
+          initialName={initialName}
+          onSubmit={onSubmit}
+          busy={busy}
+          error={error}
+          onSaved={() => setOpen(false)}
+        />
       </DialogContent>
     </Dialog>
   );

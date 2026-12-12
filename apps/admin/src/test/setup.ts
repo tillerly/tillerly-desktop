@@ -1,42 +1,12 @@
-// The setup of the control panel's tests: its words, the zone, what jsdom lacks, the API by MSW.
+// The setup of the control panel's tests: what jsdom lacks, its words, the API by MSW.
 //
-// What jsdom lacks is a colour scheme, ResizeObserver and the ranges' measures; a request MSW has
-// no handler for is an error, and the handlers are reset after each test.
+// What jsdom lacks, and the zone, as the package stands them in for every test (D191); a request MSW
+// has no handler for is an error, and the handlers are reset after each test.
+import '@tillerly/ui/test/jsdom-gaps';
 import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import '@/lib/i18n/i18n';
 import { server } from '@/mocks/server';
-
-// Whether an instant has crossed into the next day depends on the zone asking: pinned here.
-process.env.TZ = 'Europe/Rome';
-
-// The toasts (sonner) read the colour scheme, which jsdom does not have: no scheme matches.
-window.matchMedia = (query: string) =>
-  ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-    addListener: () => {},
-    removeListener: () => {},
-    dispatchEvent: () => false,
-  }) as MediaQueryList;
-
-// A checkbox and a scroll area measure themselves: jsdom has no ResizeObserver, so nothing is ever
-// measured.
-globalThis.ResizeObserver = class {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-};
-
-// The block's editor (CodeMirror) measures the text's ranges to place the cursor: jsdom lays
-// nothing out, and has neither measure: every range is empty.
-const rangeMeasures: Partial<Pick<Range, 'getClientRects' | 'getBoundingClientRect'>> =
-  Range.prototype;
-rangeMeasures.getClientRects ??= () => document.createElement('div').getClientRects();
-rangeMeasures.getBoundingClientRect ??= () => new DOMRect();
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: 'error' });

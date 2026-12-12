@@ -1,7 +1,7 @@
 import type { SignInBody } from '@tillerly/contracts/sign-ins/sign-ins.types';
 import { signInBodySchema } from '@tillerly/contracts/sign-ins/sign-ins.validators';
-import { parseWith, type FormResult } from '@/lib/form/form';
-import type { FieldIssue } from '@tillerly/ui/molecules/field-issues';
+import { parseWith, type FormResult } from '@tillerly/ui/lib/form/form';
+import type { FieldIssue } from '@tillerly/ui/lib/form/field-issues';
 
 // What the sign-in form sends, accepted by the contract's own request schema first.
 export interface SignInValues {

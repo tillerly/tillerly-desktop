@@ -31,11 +31,11 @@ describe('CredentialForm', () => {
     expect(sent).toEqual([
       { label: 'Anthropic API key', token: 'sk-ant-api03-7Hq2', expiresAt: '2027-01-31' },
     ]);
+    // The expiry's hint is what a screen reader reads after its label.
+    const expiry = screen.getByLabelText('Expires on');
     expect(
-      screen.getByText(
-        'The dashboard warns you 14 days before, and the agents stop when it expires.',
-      ),
-    ).toBeTruthy();
+      document.getElementById(expiry.getAttribute('aria-describedby') ?? '')?.textContent,
+    ).toBe('The dashboard warns you 14 days before, and the agents stop when it expires.');
     expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
   });
 

@@ -1,45 +1,43 @@
 import type { ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@tillerly/ui/atoms/input';
-import { FormField } from '@tillerly/ui/molecules/FormField';
-import { InvalidField } from '@tillerly/ui/molecules/InvalidField';
-import { FIELD_ISSUES, type RuleFormValues, type TypedRuleKind } from '../form';
+import type { SchemaFields } from '@tillerly/ui/lib/form/schema-field';
+import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
+import type { PolicyField, RuleFormValues, TypedRuleKind } from '../form';
 
 // The fields of a rule typed in its dialog, by its kind (`RULE_FIELDS`, D153): a command, or a
-// destination's host and port, each with its hint and what it needs when refused.
+// destination's host and port, each with its hint and, while the schema refuses it, what it needs.
 export interface RuleFieldsProps {
   values: RuleFormValues;
-  invalid: ReadonlySet<string>;
+  // The form's refusal at the last submit, and its sentences.
+  form: SchemaFields<PolicyField>;
   onChange: (field: keyof Omit<RuleFormValues, 'agents'>, value: string) => void;
 }
 
-interface TextFieldProps extends Pick<RuleFieldsProps, 'values' | 'invalid' | 'onChange'> {
+interface TextFieldProps extends Pick<RuleFieldsProps, 'values' | 'form' | 'onChange'> {
   field: 'command' | 'host' | 'port';
   label: string;
   hint?: string;
 }
 
 // A text field of a rule, its label, its hint and what it needs when refused.
-const TextField = ({ field, label, hint, values, invalid, onChange }: TextFieldProps) => (
-  <FormField label={label} description={hint}>
-    {(id, describedBy) => (
-      <>
-        <Input
-          id={id}
-          name={field}
-          value={values[field]}
-          className="font-mono"
-          aria-describedby={describedBy}
-          aria-invalid={invalid.has(field)}
-          onChange={(event) => onChange(field, event.target.value)}
-        />
-        <InvalidField field={field} invalid={invalid} issues={FIELD_ISSUES} />
-      </>
+const TextField = ({ field, label, hint, values, form, onChange }: TextFieldProps) => (
+  <SchemaField form={form} name={field} label={label} description={hint}>
+    {(control) => (
+      <Input
+        id={control.id}
+        name={control.name}
+        value={values[field]}
+        className="font-mono"
+        onChange={(event) => onChange(field, event.target.value)}
+        aria-invalid={control.invalid}
+        aria-describedby={control.describedBy}
+      />
     )}
-  </FormField>
+  </SchemaField>
 );
 
-const CommandFields = ({ values, invalid, onChange }: RuleFieldsProps) => {
+const CommandFields = ({ values, form, onChange }: RuleFieldsProps) => {
   const { t } = useTranslation('policies');
   return (
     <TextField
@@ -47,13 +45,13 @@ const CommandFields = ({ values, invalid, onChange }: RuleFieldsProps) => {
       label={t('form.command')}
       hint={t('form.commandHint')}
       values={values}
-      invalid={invalid}
+      form={form}
       onChange={onChange}
     />
   );
 };
 
-const DestinationFields = ({ values, invalid, onChange }: RuleFieldsProps) => {
+const DestinationFields = ({ values, form, onChange }: RuleFieldsProps) => {
   const { t } = useTranslation('policies');
   return (
     <div className="grid grid-cols-[1fr_8rem] gap-3">
@@ -62,14 +60,14 @@ const DestinationFields = ({ values, invalid, onChange }: RuleFieldsProps) => {
         label={t('form.host')}
         hint={t('form.hostHint')}
         values={values}
-        invalid={invalid}
+        form={form}
         onChange={onChange}
       />
       <TextField
         field="port"
         label={t('form.port')}
         values={values}
-        invalid={invalid}
+        form={form}
         onChange={onChange}
       />
     </div>

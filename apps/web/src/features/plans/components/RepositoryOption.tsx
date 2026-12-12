@@ -21,6 +21,9 @@ interface RepositoryOptionProps {
   offer: RepositoryOffer;
   checked: boolean;
   onToggle: (projectId: string) => void;
+  // Whether the list it is in was refused at the last submit (a new plan's projectIds): the
+  // checkbox says so. Never in the Plan tab, which saves each check on its own.
+  invalid?: boolean;
 }
 
 // A repository a plan lists, and why it cannot take it as it is: the note under its name describes
@@ -31,6 +34,7 @@ export const RepositoryOption = ({
   offer,
   checked,
   onToggle,
+  invalid,
 }: RepositoryOptionProps) => {
   const id = useId();
   const noteId = useId();
@@ -42,6 +46,7 @@ export const RepositoryOption = ({
     >
       <Checkbox
         id={id}
+        aria-invalid={invalid}
         className="mt-0.5"
         checked={checked}
         disabled={OFFER_DISABLED[offer]}
