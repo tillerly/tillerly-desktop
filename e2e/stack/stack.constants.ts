@@ -40,6 +40,9 @@ export const DEVELOPER = {
 // The variable the test workers read the platform's token of the run from (global-setup.ts): a token
 // made for the run, no secret, as nothing of the stack is.
 export const PLATFORM_TOKEN_VARIABLE = 'TILLERLY_E2E_PLATFORM_TOKEN';
+// The variable the API's key of the run tokens reaches the test workers by (D194): a spec seeds a
+// session running as its Runner's hello reports it, with the hash of its run token.
+export const TOKEN_KEY_VARIABLE = 'TILLERLY_E2E_TOKEN_KEY';
 
 // How long the stack may take to answer once started: the API migrates nothing, the dashboard and the
 // control panel are built.

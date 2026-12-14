@@ -748,7 +748,11 @@
         "apps/runner/src/machine-settings/",
         "apps/runner/src/code-hosts/",
         "apps/runner/test/machine-settings/",
-        "apps/api/test/runs/runner-ask-events.spec.ts",
+        "apps/api/test/runners/runner-ask-events.spec.ts",
+        "e2e/tests/runner-link.spec.ts",
+        "apps/api/test/common/kept-alive-stream.spec.ts",
+        "apps/api/src/common/utils/kept-alive-stream.utils.ts",
+        "apps/api/test/runners/runner-streams.spec.ts",
         "apps/runner/src/protocol/tenants/tenants.constants.ts",
         "apps/runner/src/protocol/tenants/tenants.types.ts",
         "apps/runner/src/protocol/tenants/tenants.validators.ts"

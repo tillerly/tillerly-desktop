@@ -1,6 +1,12 @@
 import { RUNNER_PROTOCOL_VERSION } from '@tillerly/runner/protocol/runs/remote-runner/remote-runner.constants';
 import { MINUTE_MS } from '../common/common.constants';
-import type { ApprovalOutcome } from './runners.types';
+import type { RunnerStreamEvent, RunnerStreamTransition } from './runners.interface';
+import type {
+  ApprovalOutcome,
+  RunnerLinkPhase,
+  RunnerStreamMove,
+  RunnerStreamPhase,
+} from './runners.types';
 // Crockford's base32: no I, L, O or U, so that a code read aloud or copied by hand is read once.
 export const PAIRING_CODE_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
@@ -63,3 +69,29 @@ export const ONE_PAIRED_PER_USER = 'runners_one_paired_per_user';
 
 // An approval that made the person's Runner.
 export const APPROVED: ApprovalOutcome = 'approved';
+
+// What the API writes on a Runner's stream every RUNNER_KEEPALIVE_MS.
+export const RUNNER_KEEPALIVE: RunnerStreamEvent = { comment: 'keepalive' };
+
+// How a person's Runner's stream moves (D194): its hello received on a stream opened, then handled
+// on a stream greeted. Any other move is refused.
+export const RUNNER_STREAM_MOVES: Record<RunnerStreamMove, RunnerStreamTransition> = {
+  greet: { from: 'open', to: 'greeted' },
+  arrive: { from: 'greeted', to: 'arrived' },
+};
+
+// A stream that said hello: a cancel can be written to it.
+export const RUNNER_GREETED: Record<RunnerStreamPhase, boolean> = {
+  open: false,
+  greeted: true,
+  arrived: true,
+};
+
+// Whether a person's Runner is connected, by the phase of their link (D194): only once its hello is
+// handled, its runs followed again — the one place the presence is read from.
+export const RUNNER_CONNECTED: Record<RunnerLinkPhase, boolean> = {
+  none: false,
+  open: false,
+  greeted: false,
+  arrived: true,
+};

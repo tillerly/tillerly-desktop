@@ -1,8 +1,5 @@
 import { MEMBER_POLICY_CAPABILITY } from '@tillerly/runner/protocol/policies/policies.constants';
-import type { RunCapabilityNeed, RunnerStreamEvent } from './remote-runner.interface';
-
-// What the API writes on a Runner's stream every RUNNER_KEEPALIVE_MS.
-export const RUNNER_KEEPALIVE: RunnerStreamEvent = { comment: 'keepalive' };
+import type { RunCapabilityNeed } from './remote-runner.interface';
 
 // A job the Runner has not taken (POST …/accepted) after this long ends the run: the stream it was
 // written on was gone.

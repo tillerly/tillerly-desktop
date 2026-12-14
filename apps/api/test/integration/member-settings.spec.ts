@@ -27,10 +27,8 @@ import type {
 import { HarnessUsageUtils } from '../../src/harnesses/utils/harness-usage.utils';
 import { RunnerAnswerUtils } from '../../src/runners/utils/runner-answer.utils';
 import { RunnerAskUtils } from '../../src/harnesses/utils/runner-ask.utils';
-import { RunnerPresenceService } from '../../src/runners/runner-presence.service';
-import type { RunnerRepository } from '../../src/runners/runner.repository';
+import { runnerLinkOver, type RunnerLinkFixture } from '../runners/runner-owners-fixtures';
 import type { RunnerAsk } from '../../src/runners/runners.interface';
-import { ErrorUtils } from '../../src/common/utils/error.utils';
 import type { CurrentMember } from '../../src/members/members.interface';
 import { OrganizationAdminGuard } from '../../src/members/organization-admin.guard';
 import { MemberRolesUtils } from '../../src/members/utils/member-roles.utils';
@@ -103,7 +101,8 @@ const report = (
   harnesses.recordReports(member.userId, { reports, askedAt, machine: 'ThinkPad' });
 
 // What the dashboard asked of the members' Runners: Bea's is connected, the seed member's is not.
-const asked: RunnerAsk[] = [];
+let asked: RunnerAsk[] = [];
+let link: RunnerLinkFixture;
 
 const harnessView = async (member: CurrentMember, key: string) => {
   const view = (await harnesses.list(member)).find((harness) => harness.key === key);
@@ -127,13 +126,9 @@ beforeAll(async () => {
   );
   // Whose a member's work's Runner is, over the real members (D175).
   const owners = new RunnerOwnersService(tenancyOver(db.prisma).members, new OwnersOptionalUtils());
-  const presence = new RunnerPresenceService(
-    { seen: () => Promise.resolve() } as unknown as RunnerRepository,
-    owners,
-    new ErrorUtils(),
-    new OwnersOptionalUtils(),
-  );
-  presence.asks.subscribe((ask) => asked.push(ask));
+  link = runnerLinkOver(undefined, owners);
+  const { presence } = link;
+  asked = link.asked;
   const answers = new RunnerAnswerUtils();
   harnesses = new HarnessesService(
     repository,
@@ -187,7 +182,7 @@ beforeAll(async () => {
   await actors.ensureDefaults();
   developer = await currentMember(db.prisma, DEVELOPMENT_SEED.memberId);
   bea = await currentMember(db.prisma, await addMember(db.prisma, 'bea'));
-  presence.arrived({ runnerId: 'runner-bea', userId: bea.userId, name: 'ThinkPad' });
+  link.arrive({ runnerId: 'runner-bea', userId: bea.userId, name: 'ThinkPad' });
   const other = await createOrganization(db.prisma, { name: 'Other' });
   const user = await createPerson(db.prisma, { email: 'stranger@example.com', name: 'Stranger' });
   const member = await db.prisma.member.create({

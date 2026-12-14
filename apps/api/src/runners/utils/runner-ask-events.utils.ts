@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { RunnerAsk } from '../../../runners/runners.interface';
-import type { RunnerRequest } from '../../../runners/runners.types';
+import type { RunnerAsk } from '../runners.interface';
+import type { RunnerRequest } from '../runners.types';
 import type {
   RunnerAskEvent,
   RunnerRemoveWorktreeEvent,

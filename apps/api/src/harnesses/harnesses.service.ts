@@ -252,12 +252,10 @@ export class HarnessesService {
       guidance: this.catalogue.guidanceOf(harness.key),
       credential: harness.credential && this.credentials.summarize(harness.credential),
       health: this.healthOf(harness),
-      answer: this.runnerAnswers.answerOf({
-        askedAt,
-        answeredAskAt,
-        answeredAt: reportedAt,
-        now: new Date(),
-      }),
+      answer: this.runnerAnswers.answerOf(
+        { askedAt, answeredAskAt, answeredAt: reportedAt },
+        new Date(),
+      ),
     });
   }
 }

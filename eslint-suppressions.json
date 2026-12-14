@@ -199,11 +199,6 @@
       "count": 1
     }
   },
-  "apps/api/src/harnesses/harness-usage.service.ts": {
-    "no-restricted-syntax": {
-      "count": 5
-    }
-  },
   "apps/api/src/harnesses/harness.mapper.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 2
@@ -413,11 +408,6 @@
   "apps/api/src/projects/prisma/prisma-project.types.ts": {
     "no-restricted-syntax": {
       "count": 1
-    }
-  },
-  "apps/api/src/projects/project-scans.service.ts": {
-    "no-restricted-syntax": {
-      "count": 5
     }
   },
   "apps/api/src/projects/project.mapper.ts": {
@@ -824,11 +814,6 @@
     },
     "sonarjs/no-duplicate-string": {
       "count": 1
-    }
-  },
-  "apps/api/src/worktrees/utils/worktrees-state.utils.ts": {
-    "no-restricted-syntax": {
-      "count": 5
     }
   },
   "apps/api/test/actors/actor-rules.spec.ts": {
@@ -1406,9 +1391,6 @@
     }
   },
   "apps/api/test/runs/remote-runner.spec.ts": {
-    "no-duplicate-imports": {
-      "count": 1
-    },
     "no-restricted-syntax": {
       "count": 14
     }

@@ -7,7 +7,7 @@ import { RUNNER_EVENTS } from '@tillerly/runner/protocol/runs/remote-runner/remo
 import { OptionalUtils } from '../common/utils/optional.utils';
 import type { NewDomainEvent } from '../domain-events/domain-events.interface';
 import type { Prisma } from '../generated/prisma/client';
-import type { RunnerStreamEvent } from '../runs/remote-runner/remote-runner.interface';
+import type { RunnerStreamEvent } from '../runners/runners.interface';
 import { SlotNameUtils } from '../runs/utils/slot-name.utils';
 import type { OwnerRef } from '../tenancy/tenancy.interface';
 import { ANSWER_STATUSES } from './permission-requests.constants';

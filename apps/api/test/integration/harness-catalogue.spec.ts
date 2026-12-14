@@ -17,10 +17,8 @@ import { HarnessReadinessUtils } from '../../src/harnesses/utils/harness-readine
 import { HarnessSelectionUtils } from '../../src/harnesses/utils/harness-selection.utils';
 import { HarnessUsageUtils } from '../../src/harnesses/utils/harness-usage.utils';
 import { RunnerAskUtils } from '../../src/harnesses/utils/runner-ask.utils';
-import { RunnerPresenceService } from '../../src/runners/runner-presence.service';
-import type { RunnerRepository } from '../../src/runners/runner.repository';
+import { runnerLinkOver } from '../runners/runner-owners-fixtures';
 import { RunnerAnswerUtils } from '../../src/runners/utils/runner-answer.utils';
-import { ErrorUtils } from '../../src/common/utils/error.utils';
 import { JsonUtils } from '../../src/common/utils/json.utils';
 import { DateFormatUtils } from '../../src/common/utils/date-format.utils';
 import { DEVELOPMENT_SEED } from '../../src/tenancy/tenancy.constants';
@@ -51,12 +49,7 @@ beforeAll(async () => {
   );
   // Whose a member's work's Runner is, over the real members (D175).
   const owners = new RunnerOwnersService(tenancyOver(db.prisma).members, new OwnersOptionalUtils());
-  const presence = new RunnerPresenceService(
-    { seen: () => Promise.resolve() } as unknown as RunnerRepository,
-    owners,
-    new ErrorUtils(),
-    new OwnersOptionalUtils(),
-  );
+  const { presence } = runnerLinkOver(undefined, owners);
   const answers = new RunnerAnswerUtils();
   harnesses = new HarnessesService(
     repository,

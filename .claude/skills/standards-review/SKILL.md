@@ -335,6 +335,13 @@ viewport's 1280 × 720), passed or failed, and the review watches it.
      that scrolls passes out of view. The spec brings it into view
      (`scrollIntoViewIfNeeded`), as the person would scroll to read it
      (`connectors.spec.ts` scrolls a connector's detail to its test's answer).
+   - An assertion after an action reads what the action changed: a state already
+     on screen before it is asserted before the action, and after it the spec
+     waits for the action's own answer. The Runner's link spec asserted "Your
+     Runner is not connected" after Save and list, a note the page showed on
+     load, and ended before the save answered, its button still spinning in the
+     last frame: it now asserts the note first, waits for the folder's save and
+     its button settled, then reads the Runner's stream.
 3. Read each against three things, and write down what does not hold:
    - **What the flow must do** — the spec's intent, the owning node, the plan's
      decisions: every step happens on screen in the order the test claims, the

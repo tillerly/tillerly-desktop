@@ -36,9 +36,9 @@ flowchart LR
   end
   subgraph remote["remote-runner/"]
     RR[RemoteRunner]
-    ST[RunnerStreamsService]
     FO[RunFollowersService]
   end
+  ST[runners/: RunnerStreamsService, D194]
   LR[(RunLifecycleRepository)]
   PW[(RunPlanWorkRepository)]
   PORT{{Runner port}}
@@ -296,12 +296,12 @@ Then, for both: running **and** held by the dispatch — from before its start, 
 
 ### What another module asks of the Runners' channel (D154)
 
-The Permission requests (`apps/api/src/permission-requests/`, which imports `RunsModule`, never the reverse) need four things of the members' Runners, and `RunsModule` exports only those, through one facade, `RunnerChannelService` ([`runner-channel.service.ts`](../apps/api/src/runs/remote-runner/runner-channel.service.ts)) — the streams and the runs followed stay `RemoteRunner`'s:
+The Permission requests (`apps/api/src/permission-requests/`, which imports `RunsModule`, never the reverse) need four things of the members' Runners, and `RunsModule` exports only those, through one facade, `RunnerChannelService` ([`runner-channel.service.ts`](../apps/api/src/runs/remote-runner/runner-channel.service.ts)) — the runs followed stay `RemoteRunner`'s, the streams the runners module's (D194):
 
 - `assertHeldBy(runner, runId)`: a run the Runner's member's Runner holds, followed by this process, else `404 RUNNER_RUN_UNKNOWN` as for any report of a run (`RunFollowersService.assertHeldBy`, the run's other reports' check). The Runner's route `POST /api/runner/runs/:id/permission-requests` (`RUN_REPORTS.permissions`, through the Runner's outbox) is declared by that module's own `RunnerPermissionRequestsController`, under `/api/runner` with `RunnerTokenGuard`, as the worktrees' report is.
 - `heldOf(owner)`: the runs the member's Runner holds that this process follows.
 - `pushWith(owner, capability, events)`: events written on the member's stream once its hello is handled **and said the capability** (D137); a Runner away, or older than it, hears nothing.
-- `arrivalsWith(capability)`: the members whose Runner's hello was handled with the capability, as each arrives — `RunnerStreamsService.arrivals`, told by `arrived` after `RunnerPresenceService.arrived`, once the hello's runs are followed again. What the API sends again at a hello (the answers given while the stream was down) listens to it.
+- `arrivalsWith(capability)`: the members whose Runner's hello was handled with the capability, as each arrives — `RunnerStreamsService.arrivals`, told by `arrived` as the stream's phase becomes `arrived`, once the hello's runs are followed again. What the API sends again at a hello (the answers given while the stream was down) listens to it.
 
 ## The run log
 

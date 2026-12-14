@@ -41,6 +41,3 @@ export type RunnerInitBody = z.infer<typeof runnerInitBodySchema>;
 export type RunnerResultBody = z.infer<typeof runnerResultBodySchema>;
 
 export type RunnerConfiguration = z.infer<typeof runnerConfigurationSchema>;
-
-// Whether a Runner said hello on an open stream: jobs and cancels can be written to it.
-export type RunnerPresence = 'connected' | 'away';

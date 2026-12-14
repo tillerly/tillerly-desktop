@@ -3,17 +3,16 @@ import { catchError, EMPTY, filter, from, mergeMap, type Observable } from 'rxjs
 import { ErrorUtils } from '../../common/utils/error.utils';
 import { OptionalUtils } from '../../common/utils/optional.utils';
 import { RunnerOwnersService } from '../../runners/runner-owners.service';
-import type { PairedRunnerRef } from '../../runners/runners.interface';
+import type { PairedRunnerRef, RunnerStreamEvent } from '../../runners/runners.interface';
+import { RunnerStreamsService } from '../../runners/runner-streams.service';
 import type { OwnerRef } from '../../tenancy/tenancy.interface';
 import type { RunnerCapability } from '@tillerly/runner/protocol/runs/remote-runner/remote-runner.types';
-import type { RunnerStreamEvent } from './remote-runner.interface';
 import { RunFollowersService } from './run-followers.service';
-import { RunnerStreamsService } from './runner-streams.service';
 
 // What another module may ask of the people's Runners' channel, and nothing more (D154): whether a
 // run is one a Runner holds, the runs the Runner of a member's person holds, an event written on that
 // person's stream when its hello said a capability, and the members whose person's Runner's hello was
-// handled with one. The streams and the runs followed stay RemoteRunner's.
+// handled with one. The streams are the Runners' module's (D194), the runs followed RemoteRunner's.
 @Injectable()
 export class RunnerChannelService {
   private readonly logger = new Logger('RunnerChannel');

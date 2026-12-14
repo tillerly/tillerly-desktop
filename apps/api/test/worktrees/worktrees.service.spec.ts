@@ -4,8 +4,8 @@ import type { BuilderService } from '../../src/builder/builder.service';
 import type { ProjectRecord } from '../../src/projects/projects.interface';
 import type { ProjectQueriesService } from '../../src/projects/project-queries.service';
 import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils';
-import { presenceOver, runnerOwnersOver, userOfMember } from '../runners/runner-owners-fixtures';
-import type { PairedRunnerRef, RunnerAsk } from '../../src/runners/runners.interface';
+import { runnerLinkOver, runnerOwnersOver, userOfMember } from '../runners/runner-owners-fixtures';
+import type { PairedRunnerRef } from '../../src/runners/runners.interface';
 import { RunnerAnswerUtils } from '../../src/runners/utils/runner-answer.utils';
 import type { PlanWorkRun } from '../../src/runs/runs.interface';
 import type { RunQueriesService } from '../../src/runs/views/run-queries.service';
@@ -110,9 +110,8 @@ const worktreesOf = ({
     { owner: BEA, userId: RUNNER.userId },
     { owner: BEA_ALONE, userId: RUNNER.userId },
   ]);
-  const presence = presenceOver(undefined, owners);
-  const asked: RunnerAsk[] = [];
-  presence.asks.subscribe((ask) => asked.push(ask));
+  const link = runnerLinkOver(undefined, owners);
+  const { presence, asked } = link;
   const answers = new RunnerAnswerUtils();
   const activeIn: Record<string, PlanWorkRun[]> = {
     [BEA.tenantId]: active,
@@ -132,7 +131,7 @@ const worktreesOf = ({
     new WorktreesStateUtils(answers),
     new WorktreeMapper(),
   );
-  return { service, presence, asked };
+  return { service, link, asked };
 };
 
 beforeEach(() => {
@@ -295,25 +294,25 @@ describe("WorktreesService: the worktrees of a member's Runner (D84)", () => {
   ])(
     'Given %s, when its deletion is asked, then it is refused saying why, and the Runner is asked nothing',
     async (_, setup, code) => {
-      const { service, presence, asked } = worktreesOf(setup);
+      const { service, link, asked } = worktreesOf(setup);
       await service.reported(RUNNER, report({ worktrees: [listed('PAY-1')] }));
-      presence.arrived(RUNNER);
+      link.arrive(RUNNER);
 
       await expect(service.remove(BEA, listed('PAY-1').id)).rejects.toMatchObject({ code });
       expect(asked).toEqual([]);
-      presence.left(RUNNER);
+      link.leave(RUNNER);
     },
   );
 
   test('Given a worktree not in the last listing, or a Runner not connected, when its deletion is asked, then it is refused and the Runner is asked nothing', async () => {
-    const { service, presence, asked } = worktreesOf();
+    const { service, link, asked } = worktreesOf();
     await service.reported(RUNNER, report({ worktrees: [listed('PAY-1')] }));
-    presence.arrived(RUNNER);
+    link.arrive(RUNNER);
 
     await expect(service.remove(BEA, 'ffffffffffffffff')).rejects.toMatchObject({
       code: 'WORKTREE_NOT_LISTED',
     });
-    presence.left(RUNNER);
+    link.leave(RUNNER);
     await expect(service.remove(BEA, listed('PAY-1').id)).rejects.toMatchObject({
       code: 'RUNNER_OFFLINE',
     });
@@ -321,9 +320,9 @@ describe("WorktreesService: the worktrees of a member's Runner (D84)", () => {
   });
 
   test("Given two deletions asked, when a listing that is not their answer arrives — a session ended —, then both are still awaited, each on its row; when each one's own answer arrives, the one that failed says why on its row, the other is gone", async () => {
-    const { service, presence, asked } = worktreesOf();
+    const { service, link, asked } = worktreesOf();
     await service.reported(RUNNER, report({ worktrees: [listed('PAY-1'), listed('PAY-2')] }));
-    presence.arrived(RUNNER);
+    link.arrive(RUNNER);
 
     await service.remove(BEA, listed('PAY-1').id);
     await service.remove(BEA, listed('PAY-2').id);
@@ -370,13 +369,13 @@ describe("WorktreesService: the worktrees of a member's Runner (D84)", () => {
         },
       ],
     });
-    presence.left(RUNNER);
+    link.leave(RUNNER);
   });
 
   test('Given a deletion asked again, when the answer to the one before arrives late, then the one asked last is still awaited', async () => {
-    const { service, presence } = worktreesOf();
+    const { service, link } = worktreesOf();
     await service.reported(RUNNER, report({ worktrees: [listed('PAY-1')] }));
-    presence.arrived(RUNNER);
+    link.arrive(RUNNER);
     const first = new Date(NOW);
     await service.remove(BEA, listed('PAY-1').id);
     vi.setSystemTime(new Date(NOW.getTime() + 1000));
@@ -394,13 +393,13 @@ describe("WorktreesService: the worktrees of a member's Runner (D84)", () => {
       answer: 'waiting',
       failure: null,
     });
-    presence.left(RUNNER);
+    link.leave(RUNNER);
   });
 
   test('Given a connected Runner, when Refresh is pressed, then it is asked to list its worktrees again and the answer awaited; when the listing fails, the last one is kept with the time it was listed, and why is said', async () => {
-    const { service, presence, asked } = worktreesOf();
+    const { service, link, asked } = worktreesOf();
     await service.reported(RUNNER, report({ worktrees: [listed('PAY-1')] }));
-    presence.arrived(RUNNER);
+    link.arrive(RUNNER);
     vi.setSystemTime(new Date(NOW.getTime() + 60_000));
 
     await service.refresh(BEA);
@@ -423,7 +422,7 @@ describe("WorktreesService: the worktrees of a member's Runner (D84)", () => {
       failure: 'The API answered 500',
       worktrees: [{ ticket: 'PAY-1' }],
     });
-    presence.left(RUNNER);
+    link.leave(RUNNER);
   });
 
   test('Given a first listing that failed, when the page reads it, then nothing was ever listed: no time is said', async () => {
@@ -448,8 +447,8 @@ describe("WorktreesService: the worktrees of a member's Runner (D84)", () => {
 
 describe("WorktreesService: one machine's worktrees in every tenant of its person (D175)", () => {
   test("Given a listing that Bea's organization asked, when it arrives, then it answers that tenant's ask, and her own tenant's list is the same listing while its ask still waits", async () => {
-    const { service, presence, asked } = worktreesOf();
-    presence.arrived(RUNNER);
+    const { service, link, asked } = worktreesOf();
+    link.arrive(RUNNER);
     await service.refresh(BEA);
     await service.refresh(BEA_ALONE);
     const ofOrganization = asked.at(0);
@@ -472,7 +471,7 @@ describe("WorktreesService: one machine's worktrees in every tenant of its perso
       answer: 'waiting',
       worktrees: [{ ticket: 'PAY-1' }],
     });
-    presence.left(RUNNER);
+    link.leave(RUNNER);
   });
 
   test('Given a listing nobody asked — at a hello, a session ended —, when it arrives, then every tenant of the person lists it', async () => {
@@ -485,14 +484,14 @@ describe("WorktreesService: one machine's worktrees in every tenant of its perso
   });
 
   test("Given a resolver of Bea's organization running on a worktree's slot, when her own tenant asks to delete it, then it is refused: a session of the person, in any tenant, keeps it", async () => {
-    const { service, presence, asked } = worktreesOf({ active: [session({ slot: 1 })] });
+    const { service, link, asked } = worktreesOf({ active: [session({ slot: 1 })] });
     await service.reported(RUNNER, report({ worktrees: [listed('PAY-1')] }));
-    presence.arrived(RUNNER);
+    link.arrive(RUNNER);
 
     await expect(service.remove(BEA_ALONE, listed('PAY-1').id)).rejects.toMatchObject({
       code: 'WORKTREE_SLOT_IN_USE',
     });
     expect(asked).toEqual([]);
-    presence.left(RUNNER);
+    link.leave(RUNNER);
   });
 });

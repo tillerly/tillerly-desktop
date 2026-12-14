@@ -100,3 +100,29 @@ export class RunnerOnAnotherMachine extends ConflictError {
     };
   }
 }
+
+// One Runner at a time: a second one waits until the first one's stream closes.
+export class RunnerAlreadyConnected extends ConflictError {
+  readonly code = 'RUNNER_ALREADY_CONNECTED';
+
+  constructor() {
+    super('Another Runner is connected');
+  }
+}
+
+// A hello needs the stream it greets on, and comes once per stream.
+export class RunnerNotConnected extends ConflictError {
+  readonly code = 'RUNNER_NOT_CONNECTED';
+
+  constructor() {
+    super('Open GET /api/runner/events before saying hello');
+  }
+}
+
+export class RunnerAlreadyGreeted extends ConflictError {
+  readonly code = 'RUNNER_ALREADY_GREETED';
+
+  constructor() {
+    super('This stream already said hello');
+  }
+}

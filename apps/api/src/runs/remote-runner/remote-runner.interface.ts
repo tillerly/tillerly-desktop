@@ -1,30 +1,9 @@
-import type { PairedRunnerRef } from '../../runners/runners.interface';
 import type { RunFollowing } from '../runs.interface';
 import type { RunJob, RunnerResult } from '@tillerly/runner/protocol/runs/runs.interface';
 import type {
   ReportedRunBody,
   RunnerCapability,
 } from '@tillerly/runner/protocol/runs/remote-runner/remote-runner.types';
-
-// What the API writes on the Runner's stream: a named event with its JSON data, or a comment (the
-// keep-alive). The shape of Nest's MessageEvent.
-export interface RunnerStreamEvent {
-  type?: string;
-  data?: object;
-  comment?: string;
-}
-
-// The stream of a person's connected Runner, from GET /api/runner/events until it closes.
-export interface RunnerStream {
-  runner: PairedRunnerRef;
-  push: (event: RunnerStreamEvent) => void;
-  // Closes it from this side: its Runner was revoked.
-  end: () => void;
-  // Set by its hello: from then on jobs can be handed over.
-  greeted: boolean;
-  // What its hello said it has (D137): none until then.
-  capabilities: readonly RunnerCapability[];
-}
 
 // A capability a job may need of its Runner (D137), and which jobs need it.
 export interface RunCapabilityNeed {

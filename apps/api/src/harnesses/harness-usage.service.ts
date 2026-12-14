@@ -7,11 +7,8 @@ import { HarnessDescriptors } from './descriptors/harness-descriptors';
 import { HarnessRepository } from './harness.repository';
 import { UNREAD_USAGE } from './harnesses.constants';
 import { HarnessNotFound } from './harnesses.errors';
-import type {
-  HarnessMachineRecord,
-  HarnessUsageAnswer,
-  RunnerAnswered,
-} from './harnesses.interface';
+import type { HarnessMachineRecord, HarnessUsageAnswer } from './harnesses.interface';
+import type { RunnerAskTimes } from '../runners/runners.interface';
 import type { HarnessUsageReport } from '@tillerly/runner/protocol/harnesses/harnesses.types';
 import type { HarnessUsageSource, HarnessUsageState, HarnessUsageView } from './harnesses.types';
 import { HarnessUsageUtils } from './utils/harness-usage.utils';
@@ -84,15 +81,18 @@ export class HarnessUsageService {
       () => new HarnessNotFound(key),
     );
     const id = this.keyOf(harness.id, userId);
-    const answered: RunnerAnswered = { answeredAt: new Date(), answeredAskAt: askedAt };
-    this.answers.set(id, this.outcomeOf(reading, this.answers.get(id) ?? UNREAD_USAGE, answered));
+    const previous = this.answers.get(id) ?? UNREAD_USAGE;
+    const now = new Date();
+    const times = this.runnerAnswers.answeredNow(this.timesOf(id, previous), askedAt, now);
+    this.answers.set(id, this.outcomeOf(reading, previous, times, now));
   }
 
   // The limits, read now; or why they could not be, over the limits read before.
   private outcomeOf(
     reading: HarnessUsageReport['reading'],
     previous: HarnessUsageAnswer,
-    answered: RunnerAnswered,
+    times: RunnerAskTimes,
+    now: Date,
   ): HarnessUsageAnswer {
     switch (reading.outcome) {
       case 'ok':
@@ -101,11 +101,20 @@ export class HarnessUsageService {
           windows: reading.windows,
           details: reading.details,
           message: null,
-          readAt: answered.answeredAt.toISOString(),
-          ...answered,
+          readAt: now.toISOString(),
+          answeredAt: times.answeredAt,
+          answeredAskAt: times.answeredAskAt,
         };
       case 'error':
-        return { ...previous, state: 'error', message: reading.message, ...answered };
+        return {
+          state: 'error',
+          windows: previous.windows,
+          details: previous.details,
+          message: reading.message,
+          readAt: previous.readAt,
+          answeredAt: times.answeredAt,
+          answeredAskAt: times.answeredAskAt,
+        };
       default: {
         const exhaustive: never = reading;
         return exhaustive;
@@ -117,14 +126,25 @@ export class HarnessUsageService {
   // last asked.
   private readView(harnessId: string, userId: string): HarnessUsageView {
     const id = this.keyOf(harnessId, userId);
-    const { answeredAt, answeredAskAt, ...read } = this.answers.get(id) ?? UNREAD_USAGE;
-    const answer = this.runnerAnswers.answerOf({
+    const read = this.answers.get(id) ?? UNREAD_USAGE;
+    return {
+      harnessId,
+      state: read.state,
+      windows: read.windows,
+      details: read.details,
+      message: read.message,
+      readAt: read.readAt,
+      answer: this.runnerAnswers.answerOf(this.timesOf(id, read), new Date()),
+    };
+  }
+
+  // The dates of the reading asked of the person's Runner, and of its last answer (D194).
+  private timesOf(id: string, read: HarnessUsageAnswer): RunnerAskTimes {
+    return {
       askedAt: this.asks.get(id) ?? null,
-      answeredAskAt,
-      answeredAt,
-      now: new Date(),
-    });
-    return { harnessId, ...read, answer };
+      answeredAskAt: read.answeredAskAt,
+      answeredAt: read.answeredAt,
+    };
   }
 
   private blank(harnessId: string, state: HarnessUsageState, message: string): HarnessUsageView {

@@ -5,6 +5,7 @@ import type {
   RunnerPresence,
   RunnerRequest,
   RunnerState,
+  RunnerStreamPhase,
 } from './runners.types';
 import type { RunnerCapability } from '@tillerly/runner/protocol/runs/remote-runner/remote-runner.types';
 
@@ -181,11 +182,13 @@ export interface AnsweredAskFacts {
   reportedAskAt: Date | null;
 }
 
-export interface RunnerAnswerFacts {
+// The three dates of an ask of the Runner, by the API's clock (D194): when it was last asked, which
+// ask its last answer followed, and when that answer came. Each registry keeps them beside its result;
+// RunnerAnswerUtils moves them.
+export interface RunnerAskTimes {
   askedAt: Date | null;
   answeredAskAt: Date | null;
   answeredAt: Date | null;
-  now: Date;
 }
 
 // A rule of RunnerAnswerUtils, on the same times in milliseconds (a missing one is -Infinity, before
@@ -206,4 +209,18 @@ export interface RunnerAnswerTimes {
 export interface RunnerRevocation {
   userId: string;
   count: number;
+}
+
+// What the API writes on a Runner's stream: a named event with its JSON data, or a comment (the
+// keep-alive). The shape of Nest's MessageEvent.
+export interface RunnerStreamEvent {
+  type?: string;
+  data?: object;
+  comment?: string;
+}
+
+// A move of a Runner's stream (D194): the phase it is taken from, and the phase it takes.
+export interface RunnerStreamTransition {
+  from: RunnerStreamPhase;
+  to: RunnerStreamPhase;
 }

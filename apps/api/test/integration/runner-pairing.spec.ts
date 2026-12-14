@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { RUNNER_CONNECTING_MS } from '../../src/runners/runners.constants';
-import type { RunnerPresenceService } from '../../src/runners/runner-presence.service';
+import type { RunnerLinkFixture } from '../runners/runner-owners-fixtures';
 import type { RunnersService } from '../../src/runners/runners.service';
 import { RunnerOnAnotherMachine } from '../../src/runners/runners.errors';
 import type { PairingClaimAnswer } from '@tillerly/runner/protocol/runners/runners.types';
@@ -18,7 +18,7 @@ import { runnerHelloBodySchema } from '@tillerly/runner/protocol/runs/remote-run
 
 let db: TestDatabase;
 let runners: RunnersService;
-let presence: RunnerPresenceService;
+let link: RunnerLinkFixture;
 let bea: OwnerRef;
 let beaUser: SignedInUser;
 // The development seed's person in their own tenant (D174): the same person, the same Runner.
@@ -28,7 +28,7 @@ const developerUser: SignedInUser = { userId: DEVELOPMENT_SEED.userId };
 
 beforeAll(async () => {
   db = await migratedDatabase();
-  ({ runners, presence } = runnersOver(db));
+  ({ runners, link } = runnersOver(db));
   runners.revocations.subscribe((userId) => revoked.push(userId));
   bea = { tenantId: developer.tenantId, memberId: await addMember(db.prisma, 'pairing-bea') };
   beaUser = await db.prisma.member.findUniqueOrThrow({
@@ -270,10 +270,10 @@ describe('Settings › Runner, and why a session waits', () => {
       },
     });
 
-    presence.arrived(runner);
+    link.arrive(runner);
     const online = await runners.mine(developerUser);
     const reasonOnline = await runners.waitOf(developer);
-    presence.left(runner);
+    link.leave(runner);
     const offline = await runners.mine(developerUser);
 
     expect(online).toEqual({
@@ -483,13 +483,13 @@ describe('A second machine of the person asks (D175)', () => {
 
   test("Given the person's Runner, when it is read from each tenant of theirs, then it is the same Runner: the same page, the same wait, the same member on Settings › Teams", async () => {
     const runner = await runners.authenticate(await paired(developerUser, 'one-machine'));
-    presence.arrived(runner);
+    link.arrive(runner);
 
     const mine = await runners.mine(developerUser);
     const waits = [await runners.waitOf(developer), await runners.waitOf(alone)];
     const organization = await runners.ofMembers(developer);
     const own = await runners.ofMembers(alone);
-    presence.left(runner);
+    link.leave(runner);
 
     expect(mine.runner).toMatchObject({ name: 'one-machine', online: true });
     expect(waits).toEqual([null, null]);

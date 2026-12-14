@@ -303,7 +303,7 @@ const waitingFor = (go: string): string =>
 // the /api prefix, the exception filter, the pairing and RunnerController over a RemoteRunner, the
 // Runners' rows on a migrated PostgreSQL database.
 const startApi = async (protocol?: RunnerProtocolUtils): Promise<TestApi> => {
-  const { runners, presence, owners } = runnersOver(db, protocol);
+  const { runners, presence, streams, owners } = runnersOver(db, protocol);
   const asking = vi.spyOn(runners, 'requestPairing');
   const reports: HarnessReports[] = [];
   const usages: HarnessUsageReport[] = [];
@@ -346,7 +346,7 @@ const startApi = async (protocol?: RunnerProtocolUtils): Promise<TestApi> => {
     harnesses,
     usage,
     runners,
-    presence,
+    streams,
     owners,
   });
   const arrivals: RunnerArrival[] = [];

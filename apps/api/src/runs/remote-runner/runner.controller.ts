@@ -4,14 +4,13 @@ import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { SignedInByToken } from '../../members/signed-in-by-token.decorator';
 import { CurrentRunnerOf } from '../../runners/current-runner.decorator';
 import { RunnerTokenGuard } from '../../runners/runner-token.guard';
-import type { PairedRunnerRef } from '../../runners/runners.interface';
+import type { PairedRunnerRef, RunnerStreamEvent } from '../../runners/runners.interface';
 import { HarnessUsageService } from '../../harnesses/harness-usage.service';
 import { HarnessesService } from '../../harnesses/harnesses.service';
 import { ProjectScansService } from '../../projects/project-scans.service';
 import { RemoteRunner } from './remote-runner.adapter';
 import { RunFollowersService } from './run-followers.service';
 import { RunnerConfigurationService } from './runner-configuration.service';
-import type { RunnerStreamEvent } from './remote-runner.interface';
 import type {
   RunnerConfiguration,
   RunnerHarnessesBody,

@@ -14,7 +14,7 @@ import { PrismaErrorsUtils } from '../../src/prisma/utils/prisma-errors.utils';
 import { PrismaProjectRepository } from '../../src/projects/prisma/prisma-project.repository';
 import { ProjectMapper } from '../../src/projects/project.mapper';
 import { ProjectQueriesService } from '../../src/projects/project-queries.service';
-import type { RunnerPresenceService } from '../../src/runners/runner-presence.service';
+import type { RunnerLinkFixture } from '../runners/runner-owners-fixtures';
 import type { RunQueriesService } from '../../src/runs/views/run-queries.service';
 import type { OwnerRef } from '../../src/tenancy/tenancy.interface';
 import { OwnerUtils } from '../../src/tenancy/utils/owner.utils';
@@ -36,7 +36,7 @@ import {
 // repositories of the modules that own each fact, on a migrated PostgreSQL database.
 
 let db: TestDatabase;
-let presence: RunnerPresenceService;
+let link: RunnerLinkFixture;
 let service: MemberActivityService;
 let grace: OwnerRef;
 let ada: OwnerRef;
@@ -47,7 +47,7 @@ const projectMapper = () => new ProjectMapper(new ScheduleUtils(), new TriageSch
 beforeAll(async () => {
   db = await migratedDatabase();
   const runners = runnersOver(db);
-  presence = runners.presence;
+  link = runners.link;
   const runRows = runRepositoriesOver({
     prisma: db.prisma,
     writer: db.writer,
@@ -99,7 +99,7 @@ beforeAll(async () => {
 }, 60_000);
 
 afterAll(async () => {
-  presence.onModuleDestroy();
+  link.streams.onModuleDestroy();
   await db.close();
 });
 
@@ -148,7 +148,7 @@ describe('MemberActivityService.list: what each member of the organization is do
   test('Given a member with a Runner connected, projects, Builder tickets and sessions, one whose Runner is offline and one with nothing, when the activity is read, then each has their own figures, and nothing is a zero', async () => {
     // given: the seed member's Runner connected, two projects enabled of three shown, one not shown
     const now = new Date();
-    presence.arrived(await pairedRunner(db.prisma, developer));
+    link.arrive(await pairedRunner(db.prisma, developer));
     const checkout = await project(developer, 'checkout', true, 'acme/checkout');
     await project(developer, 'ledger', true, 'acme/ledger');
     await project(developer, 'notes', false, 'acme/notes');

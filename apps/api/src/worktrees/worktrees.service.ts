@@ -52,12 +52,7 @@ export class WorktreesService {
     const uses = await this.usesOf(owner, state.worktrees);
     return this.mapper.toListingView(
       state,
-      this.answers.answerOf({
-        askedAt: state.askedAt,
-        answeredAskAt: state.answeredAskAt,
-        answeredAt: state.answeredAt,
-        now,
-      }),
+      this.answers.answerOf(state, now),
       state.worktrees.map((listed, index): WorktreeView =>
         this.mapper.toView(listed, {
           project: uses[index].project,

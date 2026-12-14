@@ -45,7 +45,9 @@ import { MemberRolesUtils } from '../../src/members/utils/member-roles.utils';
 import { PrismaRunnerRepository } from '../../src/runners/prisma/prisma-runner.repository';
 import { RunnerMapper } from '../../src/runners/runner.mapper';
 import { RunnerOwnersService } from '../../src/runners/runner-owners.service';
-import { RunnerPresenceService } from '../../src/runners/runner-presence.service';
+import type { RunnerPresenceService } from '../../src/runners/runner-presence.service';
+import type { RunnerStreamsService } from '../../src/runners/runner-streams.service';
+import { runnerLinkOver, type RunnerLinkFixture } from '../runners/runner-owners-fixtures';
 import type { PairedRunnerRef } from '../../src/runners/runners.interface';
 import { RunnersService } from '../../src/runners/runners.service';
 import { RunnerSecretsUtils } from '../../src/runners/utils/runner-secrets.utils';
@@ -426,11 +428,14 @@ export const addMember = async (prisma: PrismaService, name: string): Promise<st
 export interface TestRunners {
   runners: RunnersService;
   presence: RunnerPresenceService;
+  streams: RunnerStreamsService;
+  // A Runner made to arrive on its stream or leave, and what the Runners were asked (D194).
+  link: RunnerLinkFixture;
   owners: RunnerOwnersService;
 }
 
-// The people's Runners over the real repository, as RunnersModule wires them (D175): the presence of
-// the Runners connected to this process, their rows, and whose a member's work's Runner is.
+// The people's Runners over the real repository, as RunnersModule wires them (D175): their streams
+// and the presence read from them (D194), their rows, and whose a member's work's Runner is.
 export const runnersOver = (
   db: TestDatabase,
   protocol: RunnerProtocolUtils = new RunnerProtocolUtils(),
@@ -448,16 +453,11 @@ export const runnersOver = (
   );
   const members = tenancyOver(db.prisma, transactions).members;
   const owners = new RunnerOwnersService(members, new OptionalUtils());
-  const presence = new RunnerPresenceService(
-    repository,
-    owners,
-    new ErrorUtils(),
-    new OptionalUtils(),
-  );
+  const link = runnerLinkOver(repository, owners);
   const runners = new RunnersService(
     repository,
     new RunnerMapper(),
-    presence,
+    link.presence,
     owners,
     new RunnerSecretsUtils(testSecretTokens()),
     new RunnerWaitUtils(),
@@ -467,7 +467,7 @@ export const runnersOver = (
     transactions,
     db.config,
   );
-  return { runners, presence, owners };
+  return { runners, presence: link.presence, streams: link.streams, link, owners };
 };
 
 // The Runner of a member's person (D175), paired as a pairing leaves it, written directly: its id, for

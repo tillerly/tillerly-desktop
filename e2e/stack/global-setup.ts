@@ -13,6 +13,7 @@ import {
   DEVELOPER,
   MAILPIT,
   PLATFORM_TOKEN_VARIABLE,
+  TOKEN_KEY_VARIABLE,
   PORTS,
   ROOT,
   STACK_DIR,
@@ -81,6 +82,12 @@ const build = (): void => {
 const platformToken = randomBytes(32).toString('base64');
 process.env[PLATFORM_TOKEN_VARIABLE] = platformToken;
 
+// The key of the run's tokens (D113), made once: the API's, and the tests' that seed a session its
+// Runner reports with the hash of its run token (D194), through the environment the test workers
+// inherit — never written or printed.
+const tokenKey = randomBytes(32).toString('base64');
+process.env[TOKEN_KEY_VARIABLE] = tokenKey;
+
 // The API's environment: development, its own keys made for the run, the seeded member's password of
 // the tests, the stack's database, ports and data directory, and development's Mailpit.
 const apiEnvironment = (): NodeJS.ProcessEnv => ({
@@ -88,7 +95,7 @@ const apiEnvironment = (): NodeJS.ProcessEnv => ({
   TILLERLY_PORT: String(PORTS.api),
   TILLERLY_DASHBOARD_PORT: String(PORTS.dashboard),
   TILLERLY_DATA_DIR: DATA_DIR,
-  TILLERLY_TOKEN_KEY: randomBytes(32).toString('base64'),
+  TILLERLY_TOKEN_KEY: tokenKey,
   TILLERLY_PLATFORM_TOKEN: platformToken,
   TILLERLY_DEV_PASSWORD: DEVELOPER.password,
   TILLERLY_DEV_USER_EMAIL: DEVELOPER.email,

@@ -5,7 +5,6 @@ import { mkdir, mkdtemp, rename, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
-import { ErrorUtils } from '../../src/common/utils/error.utils';
 import { ProcessUtils } from '@runner/src/common/utils/process.utils';
 import type { CodeHost } from '../../src/connectors/code-hosts/code-host.port';
 import { CodeHostsService } from '../../src/connectors/code-hosts/code-hosts.service';
@@ -23,8 +22,8 @@ import { RepositoryScannerUtils } from '@runner/src/projects/utils/repository-sc
 import { ScanPlanUtils } from '../../src/projects/utils/scan-plan.utils';
 import { ScheduleUtils } from '../../src/triage-schedules/utils/schedule.utils';
 import { TriageScheduleMapper } from '../../src/triage-schedules/triage-schedule.mapper';
-import { RunnerPresenceService } from '../../src/runners/runner-presence.service';
-import type { RunnerRepository } from '../../src/runners/runner.repository';
+import type { RunnerPresenceService } from '../../src/runners/runner-presence.service';
+import { runnerLinkOver, type RunnerLinkFixture } from '../runners/runner-owners-fixtures';
 import type { PairedRunnerRef, RunnerAsk } from '../../src/runners/runners.interface';
 import { RunnerOwnersService } from '../../src/runners/runner-owners.service';
 import type { RunnerScanBody } from '@tillerly/runner/protocol/runs/remote-runner/remote-runner.types';
@@ -376,11 +375,12 @@ describe('The listing a Runner sends', () => {
 });
 
 describe("ProjectScansService: a listing asked of the person's Runner, and its answer (D85)", () => {
+  let link: RunnerLinkFixture;
   let presence: RunnerPresenceService;
   let owners: RunnerOwnersService;
   // The member in their own tenant (D174): the same person, the same folder, other projects.
   let alone: OwnerRef;
-  const asked: RunnerAsk[] = [];
+  let asked: RunnerAsk[] = [];
   const scans = () =>
     new ProjectScansService(
       projects(),
@@ -404,13 +404,8 @@ describe("ProjectScansService: a listing asked of the person's Runner, and its a
 
   beforeAll(async () => {
     owners = new RunnerOwnersService(tenancyOver(db.prisma).members, new OptionalUtils());
-    presence = new RunnerPresenceService(
-      { seen: () => Promise.resolve() } as unknown as RunnerRepository,
-      owners,
-      new ErrorUtils(),
-      new OptionalUtils(),
-    );
-    presence.asks.subscribe((ask) => asked.push(ask));
+    link = runnerLinkOver(undefined, owners);
+    ({ presence, asked } = link);
     const tenantId = await personalTenantOf(db.prisma, DEVELOPMENT_SEED.userId);
     const { id } = await db.prisma.member.findFirstOrThrow({
       where: { tenantId },
@@ -419,7 +414,7 @@ describe("ProjectScansService: a listing asked of the person's Runner, and its a
     alone = { tenantId, memberId: id };
   });
 
-  afterEach(() => presence.left(runner));
+  afterEach(() => link.leave(runner));
 
   test("Given the member's Runner is not connected, when they ask for a listing, then it is refused RUNNER_OFFLINE and nothing is awaited", async () => {
     const service = scans();
@@ -435,7 +430,7 @@ describe("ProjectScansService: a listing asked of the person's Runner, and its a
 
   test('Given their Runner connected, when they ask, then their Runner is asked and the answer awaited; once it reports the ask with what it found, that is saved and said, nothing awaited', async () => {
     const service = scans();
-    presence.arrived(runner);
+    link.arrive(runner);
     await mkdir(join(folders, 'developer'), { recursive: true });
     await repositoryIn(join(folders, 'developer'), 'delta');
 
@@ -464,7 +459,7 @@ describe("ProjectScansService: a listing asked of the person's Runner, and its a
 
   test('Given their Runner could not list the folder, when it reports so, then the page is told why, and nothing is saved', async () => {
     const service = scans();
-    presence.arrived(runner);
+    link.arrive(runner);
     const before = await db.prisma.project.count({ where: { memberId: developer.memberId } });
     await service.ask(developer);
 
@@ -490,7 +485,7 @@ describe("ProjectScansService: a listing asked of the person's Runner, and its a
 
   test('Given two asks, when the answer to the first lands after the answer to the second, then the second stays answered', async () => {
     const service = scans();
-    presence.arrived(runner);
+    link.arrive(runner);
     await service.ask(developer);
     const first = asked.at(-1)?.askedAt ?? null;
     await later();
@@ -505,7 +500,7 @@ describe("ProjectScansService: a listing asked of the person's Runner, and its a
 
   test('Given a Runner naming an ask later than any the API made, when it answers, then the next ask is awaited all the same', async () => {
     const service = scans();
-    presence.arrived(runner);
+    link.arrive(runner);
     await service.ask(developer);
     await service.reported(runner, scanned(failed('early'), new Date(Date.now() + 3_600_000)));
     await later();
@@ -528,7 +523,7 @@ describe("ProjectScansService: a listing asked of the person's Runner, and its a
 
   test("Given a listing asked in the member's own tenant, when it is reported with that tenant, then it records that tenant's projects alone — the organization's are untouched", async () => {
     const service = scans();
-    presence.arrived(runner);
+    link.arrive(runner);
     reposRoots.set(alone.memberId, join(folders, 'developer'));
     await repositoryIn(join(folders, 'developer'), 'epsilon');
     const before = await presentOf(developer);
@@ -549,7 +544,7 @@ describe("ProjectScansService: a listing asked of the person's Runner, and its a
 
   test('Given a Runner before E, which reports no tenant, when its listing arrives, then it is the tenant of the last scan asked of that person', async () => {
     const service = scans();
-    presence.arrived(runner);
+    link.arrive(runner);
     await service.ask(alone);
 
     await service.reported(

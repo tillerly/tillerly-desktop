@@ -992,7 +992,8 @@ sequenceDiagram
   left none in the loops it rewrote, but the plan implementation's; the session's preparation (D193)
   left none in the project's target, and moved with its code the two conditions on a working area's
   `worktreesDir` (`WorkingArea.paths` is a `Record`, a name it lacks read as present) into
-  `SessionPreparationService` and `SandboxPlaceService`.
+  `SessionPreparationService` and `SandboxPlaceService`; the person's Runner link (D194) left none in
+  the scan's, the plan usage's and the worktrees' registries, whose spreads moved the dates of an ask.
 - **Node range looser than the stack** (`SKILL.md`, "NestJS 12 is ESM-only … Node ≥ 22.12") — root
   `engines.node` is `>=22`, and Vitest, Prisma and Vite declare 22.12 → `engines.node` that matches
   the toolchain (`^22.12.0 || >=24`).

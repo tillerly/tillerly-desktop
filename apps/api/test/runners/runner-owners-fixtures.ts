@@ -1,11 +1,21 @@
+import type { Subscription } from 'rxjs';
+import { RUNNER_EVENTS } from '@tillerly/runner/protocol/runs/remote-runner/remote-runner.constants';
 import { ErrorUtils } from '../../src/common/utils/error.utils';
+import { KeptAliveStreamUtils } from '../../src/common/utils/kept-alive-stream.utils';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { RunnerPresenceService } from '../../src/runners/runner-presence.service';
+import { RunnerStreamsService } from '../../src/runners/runner-streams.service';
+import type { RunnerRequest } from '../../src/runners/runners.types';
+import { RunnerAskEventsUtils } from '../../src/runners/utils/runner-ask-events.utils';
 import type { RunnerRepository } from '../../src/runners/runner.repository';
 import type { MemberUser } from '../../src/members/members.interface';
 import type { MembersService } from '../../src/members/members.service';
 import { RunnerOwnersService } from '../../src/runners/runner-owners.service';
-import type { PairedRunnerRef } from '../../src/runners/runners.interface';
+import type {
+  PairedRunnerRef,
+  RunnerAsk,
+  RunnerStreamEvent,
+} from '../../src/runners/runners.interface';
 import type { OwnerRef, TenantRef } from '../../src/tenancy/tenancy.interface';
 
 // Whose Runner a member's work is, in the tests that build no database (D175): RunnerOwnersService
@@ -72,9 +82,95 @@ export const runnerOfMember = (owner: OwnerRef, name = 'MacBook'): PairedRunnerR
   name,
 });
 
-// The presence of the people's Runners over a repository of the test's, whose `seen` only it writes.
-export const presenceOver = (
-  runners: RunnerRepository = { seen: () => Promise.resolve() } as unknown as RunnerRepository,
+// A repository of the Runners' rows whose `seen` alone a test reaches.
+const SEEN_ONLY = { seen: () => Promise.resolve() } as unknown as RunnerRepository;
+
+// The asks a page writes, by the event a Runner hears (RUNNER_EVENTS).
+const REQUESTS: readonly RunnerRequest[] = [
+  'check',
+  'usage',
+  'scan',
+  'worktrees',
+  'removeWorktree',
+];
+const REQUEST_OF_EVENT = new Map<string, RunnerRequest>(
+  REQUESTS.map((request) => [RUNNER_EVENTS[request], request]),
+);
+
+// What an ask's event carries on the wire (RunnerAskEvent, RunnerRemoveWorktreeEvent).
+interface HeardAskData {
+  askedAt: string;
+  tenantId: string;
+  worktree?: string;
+}
+
+// The link of the people's Runners as RunnersModule wires it (D194): their streams, the presence read
+// from them, a Runner made to arrive — its stream opened, greeted, its hello handled — or leave, and
+// what the Runners were asked, read back from what their streams heard.
+export interface RunnerLinkFixture {
+  streams: RunnerStreamsService;
+  presence: RunnerPresenceService;
+  asked: RunnerAsk[];
+  arrive: (runner: PairedRunnerRef) => void;
+  leave: (runner: PairedRunnerRef) => void;
+}
+
+const askHeard = (
+  runner: PairedRunnerRef,
+  event: RunnerStreamEvent,
+  request: RunnerRequest,
+): RunnerAsk => {
+  const data = event.data as HeardAskData;
+  return {
+    userId: runner.userId,
+    tenantId: data.tenantId,
+    request,
+    askedAt: new Date(data.askedAt),
+    worktree: data.worktree ?? null,
+  };
+};
+
+// The streams of the people's Runners over a repository of the test's, whose `seen` only it writes.
+export const runnerStreamsOver = (runners: RunnerRepository = SEEN_ONLY): RunnerStreamsService =>
+  new RunnerStreamsService(
+    runners,
+    new KeptAliveStreamUtils(),
+    new RunnerAskEventsUtils(),
+    new ErrorUtils(),
+    new OptionalUtils(),
+  );
+
+export const runnerLinkOver = (
+  runners: RunnerRepository = SEEN_ONLY,
   owners: RunnerOwnersService = runnerOwnersOver(),
-): RunnerPresenceService =>
-  new RunnerPresenceService(runners, owners, new ErrorUtils(), new OptionalUtils());
+  streams: RunnerStreamsService = runnerStreamsOver(runners),
+): RunnerLinkFixture => {
+  const presence = new RunnerPresenceService(streams, owners, new OptionalUtils());
+  const asked: RunnerAsk[] = [];
+  const open = new Map<string, Subscription>();
+  const heard = (runner: PairedRunnerRef, event: RunnerStreamEvent): void => {
+    const request = REQUEST_OF_EVENT.get(event.type ?? '');
+    if (request !== undefined) {
+      asked.push(askHeard(runner, event, request));
+    }
+  };
+  const leave = (runner: PairedRunnerRef): void => {
+    open.get(runner.userId)?.unsubscribe();
+    open.delete(runner.userId);
+  };
+  const arrive = (runner: PairedRunnerRef): void => {
+    leave(runner);
+    open.set(
+      runner.userId,
+      streams.open(runner, () => undefined).subscribe((event) => heard(runner, event)),
+    );
+    streams.arrived(runner, streams.greet(runner, []));
+  };
+  return { streams, presence, asked, arrive, leave };
+};
+
+// The presence of the people's Runners over a repository of the test's, none connected.
+export const presenceOver = (
+  runners: RunnerRepository = SEEN_ONLY,
+  owners: RunnerOwnersService = runnerOwnersOver(),
+): RunnerPresenceService => runnerLinkOver(runners, owners).presence;

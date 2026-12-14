@@ -13,7 +13,6 @@ import { type RunRepositories, runRepositoriesOver } from '../runs/run-repositor
 import { DEFAULT_PROMPT } from '../runs/run-prompt-fixtures';
 import { runQueueOver } from '../runs/run-queue-fixtures';
 import { remoteRunnerOver } from '../runs/remote-runner-fixtures';
-import type { RunnerStreamEvent } from '../../src/runs/remote-runner/remote-runner.interface';
 import { RunDispatchService } from '../../src/runs/dispatch/run-dispatch.service';
 import type { RunEventsService } from '../../src/runs/dispatch/run-events.service';
 import { RunLogsService } from '../../src/runs/dispatch/run-logs.service';
@@ -24,7 +23,7 @@ import { RunLogLinesUtils } from '../../src/runs/utils/run-log-lines.utils';
 import { RunOutcomeUtils } from '../../src/runs/utils/run-outcome.utils';
 import { SlotNameUtils } from '../../src/runs/utils/slot-name.utils';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
-import type { PairedRunnerRef } from '../../src/runners/runners.interface';
+import type { PairedRunnerRef, RunnerStreamEvent } from '../../src/runners/runners.interface';
 import type { OwnerRef } from '../../src/tenancy/tenancy.interface';
 import {
   addMember,
@@ -138,12 +137,12 @@ const eventually = async (check: () => Promise<boolean>, ms = 2_000): Promise<vo
 // migrated PostgreSQL database. Its start is what onApplicationBootstrap runs.
 const apiProcess = () => {
   const announced: RunFinishedEvent[] = [];
-  const { runners, presence, owners } = runnersOver(db);
+  const { runners, streams, owners } = runnersOver(db);
   const { remote, controller, followers } = remoteRunnerOver({
     owners,
     harnesses: { recordReports: () => Promise.resolve() } as unknown as HarnessesService,
     runners,
-    presence,
+    streams,
   });
   // A run token resolves for the Runner that holds its run (D94, D175).
   const tokens = testRunTokens(followers);

@@ -7,12 +7,15 @@ import type {
   HarnessUsageReport,
 } from '@tillerly/runner/protocol/harnesses/harnesses.types';
 import type { HarnessesService } from '../../src/harnesses/harnesses.service';
-import type { PairedRunnerRef, RunnerWait } from '../../src/runners/runners.interface';
+import type {
+  PairedRunnerRef,
+  RunnerStreamEvent,
+  RunnerWait,
+} from '../../src/runners/runners.interface';
 import type { RunnersService } from '../../src/runners/runners.service';
 import { remoteRunnerOver } from './remote-runner-fixtures';
 import { RunnerCapabilitiesUtils } from '../../src/runs/remote-runner/utils/runner-capabilities.utils';
 import { JOB_ACCEPT_TIMEOUT_MS } from '../../src/runs/remote-runner/remote-runner.constants';
-import { RUNNER_PROTOCOL_VERSION } from '@tillerly/runner/protocol/runs/remote-runner/remote-runner.constants';
 
 // RemoteRunner, the API's side of the Runners' link, over doubles: no job without a Runner that
 // said hello, each member's jobs on their own Runner's stream only, a job over the stream and its
@@ -27,9 +30,9 @@ const WIRE = {
 };
 import {
   RUNNER_KEEPALIVE_MS,
+  RUNNER_PROTOCOL_VERSION,
   RUNNER_RECONNECT_TOLERANCE_MS,
 } from '@tillerly/runner/protocol/runs/remote-runner/remote-runner.constants';
-import type { RunnerStreamEvent } from '../../src/runs/remote-runner/remote-runner.interface';
 import { RUNNER_UPDATE } from '@tillerly/runner/protocol/runners/runners.constants';
 import { RUN_ENDINGS } from '@tillerly/runner/protocol/runs/runs.constants';
 import { RUNNER_DISCONNECTED } from '../../src/runs/runs.constants';
@@ -47,7 +50,8 @@ import type { SettingsService } from '../../src/settings/settings.service';
 import type { OwnerRef } from '../../src/tenancy/tenancy.interface';
 import type { RunnerScanBody } from '@tillerly/runner/protocol/runs/remote-runner/remote-runner.types';
 import {
-  presenceOver,
+  runnerLinkOver,
+  runnerStreamsOver,
   runnerOfMember,
   runnerOwnersOver,
   userOfMember,
@@ -122,7 +126,7 @@ const settled = async (promise: Promise<RunnerResult>): Promise<boolean> => {
 // presence, and each member's Runner's stream subscribed as Nest subscribes it for
 // GET /api/runner/events.
 const linked = (capabilities = new RunnerCapabilitiesUtils()) => {
-  const presence = presenceOver();
+  const { streams, presence } = runnerLinkOver();
   const revocations = new Subject<string>();
   const reports: ({ userId: string } & HarnessReportsInput)[] = [];
   // Set, the database refuses the reports.
@@ -172,7 +176,7 @@ const linked = (capabilities = new RunnerCapabilitiesUtils()) => {
       waitOf: (owner: OwnerRef) =>
         Promise.resolve(presence.isConnected(userOfMember(owner)) ? null : offlineWait(owner)),
     } as unknown as RunnersService,
-    presence,
+    streams,
   });
   const events: RunnerStreamEvent[] = [];
   const eventsOf: Record<string, RunnerStreamEvent[]> = {
@@ -647,6 +651,29 @@ describe('RemoteRunner: a stream that closes while the API lives', () => {
     expect(arrivals.at(-1)).toEqual({ userId: userOfMember(DORA), owners: [DORA], runs: [] });
   });
 
+  test('Given a run whose Runner opened its stream again but has not said hello, when it is cancelled, then it ends cancelled at once and nothing is written on that stream (D194: a stream open hears no cancel)', async () => {
+    const { remote, stream, outcome, events, connect } = await holding();
+    stream.unsubscribe();
+    connect();
+    const written = named(events).length;
+
+    await expect(remote.cancel(DORA, 'run-1')).resolves.toBe(true);
+    await expect(outcome).resolves.toMatchObject({ failure: RUN_ENDINGS.cancelled });
+    expect(named(events).slice(written)).toEqual([]);
+  });
+
+  test('Given a Runner whose hello is received but not yet handled, when a run of its person is cancelled, then the cancel is written on its stream at once, though it is not connected yet (D194: a stream greeted hears a cancel)', async () => {
+    const { remote, presence, events, connect, greet } = linked();
+    connect();
+    remote.onConnect(() => new Promise<void>(() => undefined));
+    void greet();
+    await handedOver();
+
+    expect(presence.isConnected(userOfMember(DORA))).toBe(false);
+    await expect(remote.cancel(DORA, 'run-7')).resolves.toBe(false);
+    expect(named(events)).toEqual([{ type: 'cancel', data: { runId: 'run-7' } }]);
+  });
+
   test('Given a run ended by the tolerance period, when the Runner comes back reporting it, then it is told to stop it', async () => {
     vi.useFakeTimers();
     const { stream, events, connect, greet, arrivals } = await holding();
@@ -743,7 +770,7 @@ describe('RemoteRunner: restarts', () => {
         revocations: new Subject<string>(),
         changes: new Subject<string>(),
       } as unknown as RunnersService,
-      presence: presenceOver(),
+      streams: runnerStreamsOver(),
     });
 
     await expect(configuration.of(RUNNER_OF[BEA.memberId])).resolves.toEqual({

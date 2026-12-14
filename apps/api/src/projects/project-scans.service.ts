@@ -41,12 +41,16 @@ export class ProjectScansService {
     assertNoRefusal(await this.projects.scanRefusal(owner));
     const askedAt = await this.presence.ask(owner, 'scan');
     this.askedIn.set(await this.owners.userOf(owner), owner.tenantId);
-    this.scans.set(this.keyOf(owner), { ...this.stateOf(owner), askedAt });
+    const state = this.stateOf(owner);
+    this.scans.set(
+      this.keyOf(owner),
+      this.mapper.toScanState(this.answers.askedNow(state, askedAt), state),
+    );
   }
 
   view(owner: OwnerRef): ScanView {
     const state = this.stateOf(owner);
-    return this.mapper.toScanView(state, this.answers.answerOf({ ...state, now: new Date() }));
+    return this.mapper.toScanView(state, this.answers.answerOf(state, new Date()));
   }
 
   // POST /api/runner/scan: what the person's Runner found in their folder, saved as the projects of
@@ -68,13 +72,8 @@ export class ProjectScansService {
 
   private async recorded(owner: OwnerRef, scan: FolderScan, askedAt: Date | null): Promise<void> {
     const finding = await this.findingOf(owner, scan);
-    const state = this.stateOf(owner);
-    this.scans.set(this.keyOf(owner), {
-      ...state,
-      ...finding,
-      answeredAskAt: this.answers.answeredAskOf({ ...state, reportedAskAt: askedAt }),
-      answeredAt: new Date(),
-    });
+    const times = this.answers.answeredNow(this.stateOf(owner), askedAt, new Date());
+    this.scans.set(this.keyOf(owner), this.mapper.toScanState(times, finding));
   }
 
   private async findingOf(owner: OwnerRef, scan: FolderScan): Promise<ScanFinding> {

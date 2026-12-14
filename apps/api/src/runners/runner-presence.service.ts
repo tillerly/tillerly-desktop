@@ -1,43 +1,26 @@
-import { Injectable, Logger, type OnModuleDestroy } from '@nestjs/common';
-import { Subject } from 'rxjs';
+import { Injectable } from '@nestjs/common';
 import { assertNoRefusal } from '../common/assert';
-import { ErrorUtils } from '../common/utils/error.utils';
 import { OptionalUtils } from '../common/utils/optional.utils';
 import type { OwnerRef, TenantRef } from '../tenancy/tenancy.interface';
 import { RunnerOwnersService } from './runner-owners.service';
-import { RunnerRepository } from './runner.repository';
-import { RUNNER_SEEN_EVERY_MS } from './runners.constants';
+import { RunnerStreamsService } from './runner-streams.service';
 import { RunnerOffline } from './runners.errors';
-import type { PairedRunnerRef, RunnerAsk, RunnerAskInput } from './runners.interface';
+import type { RunnerAskInput } from './runners.interface';
 import type { RunnerRequest } from './runners.types';
 
-// Which people's Runners are connected now — said hello, and their runs followed again — kept in
-// memory by the API's side of the link (RemoteRunner), by person (D175), and when each was last
-// seen, written to its row at the hello, every RUNNER_SEEN_EVERY_MS while connected, and when its
-// stream closes. What a tenant's page asks of the person's Runner goes through here to the API's
-// side of the link, which writes it on the Runner's stream with the tenant that asked.
+// Whether the people's Runners are connected, and what a tenant's page asks of one (D194): read and
+// written on its person's stream (RunnerStreamsService), whose phase is the one place the presence
+// is kept. What a member's page asks goes to their person's Runner with the tenant that asked.
 @Injectable()
-export class RunnerPresenceService implements OnModuleDestroy {
-  private readonly logger = new Logger('RunnerPresence');
-  private readonly connected = new Map<string, NodeJS.Timeout>();
-  private readonly asked = new Subject<RunnerAsk>();
-  readonly asks = this.asked.asObservable();
-
+export class RunnerPresenceService {
   constructor(
-    private readonly runners: RunnerRepository,
+    private readonly streams: RunnerStreamsService,
     private readonly owners: RunnerOwnersService,
-    private readonly errors: ErrorUtils,
     private readonly optional: OptionalUtils,
   ) {}
 
-  onModuleDestroy(): void {
-    this.connected.forEach((timer) => clearInterval(timer));
-    this.connected.clear();
-    this.asked.complete();
-  }
-
   isConnected(userId: string): boolean {
-    return this.connected.has(userId);
+    return this.streams.isConnected(userId);
   }
 
   // Whether the Runner of the member's person is connected.
@@ -78,21 +61,6 @@ export class RunnerPresenceService implements OnModuleDestroy {
     );
   }
 
-  arrived(runner: PairedRunnerRef): void {
-    clearInterval(this.connected.get(runner.userId));
-    this.connected.set(
-      runner.userId,
-      setInterval(() => this.seen(runner), RUNNER_SEEN_EVERY_MS).unref(),
-    );
-    this.seen(runner);
-  }
-
-  left(runner: PairedRunnerRef): void {
-    clearInterval(this.connected.get(runner.userId));
-    this.connected.delete(runner.userId);
-    this.seen(runner);
-  }
-
   private async connectedUserOf(owner: OwnerRef): Promise<string> {
     const userId = await this.owners.userOf(owner);
     assertNoRefusal(this.isConnected(userId) ? null : new RunnerOffline());
@@ -101,7 +69,7 @@ export class RunnerPresenceService implements OnModuleDestroy {
 
   private send(ask: RunnerAskInput): Date {
     const askedAt = new Date();
-    this.asked.next({
+    this.streams.ask({
       userId: ask.userId,
       tenantId: ask.tenantId,
       request: ask.request,
@@ -109,14 +77,5 @@ export class RunnerPresenceService implements OnModuleDestroy {
       worktree: ask.worktree,
     });
     return askedAt;
-  }
-
-  // A write that fails is a warning: the API may be stopping, its database closed.
-  private seen({ runnerId }: PairedRunnerRef): void {
-    void this.runners.seen(runnerId, new Date()).catch((error: unknown) => {
-      this.logger.warn(
-        `Could not record when Runner ${runnerId} was seen: ${this.errors.messageOf(error)}`,
-      );
-    });
   }
 }

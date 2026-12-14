@@ -84,6 +84,13 @@ How the tree is walked:
   before writing it. A session's preparation split into parts "of at most eight
   collaborators" was an estimate, and its confinement counted ten once built:
   the build stopped on a question the grilling should have answered.
+- **An end-to-end proof offered names the path to its state.** An option that
+  adds an end-to-end test says how the stack reaches the state it proves, read in
+  the stack's fixtures before the option is offered: what the fakes can do, and
+  what the real path asks first. A session stopped on the Runner was offered as
+  one more assertion, while no fake Runner of the tests had ever held a session
+  and the real dispatch asked a harness, a model, connectors and a prompt first:
+  the build stopped on a question the grilling should have answered.
 - **Never re-litigate.** A recorded decision is reopened only when the user
   reopens it, or when the code contradicts it — then ask explicitly, citing both.
 - **Push back before recording.** An answer that breaks a standing constraint of

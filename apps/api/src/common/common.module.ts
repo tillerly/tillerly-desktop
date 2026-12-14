@@ -6,6 +6,7 @@ import { AfterAnswerUtils } from './utils/after-answer.utils';
 import { ErrorUtils } from './utils/error.utils';
 import { IdentityRequestUtils } from './utils/identity-request.utils';
 import { JsonUtils } from './utils/json.utils';
+import { KeptAliveStreamUtils } from './utils/kept-alive-stream.utils';
 import { MoneyUtils } from './utils/money.utils';
 import { PaginationUtils } from './utils/pagination.utils';
 import { SecretBoxUtils } from './utils/secret-box.utils';
@@ -24,6 +25,7 @@ const UTILS = [
   ErrorUtils,
   IdentityRequestUtils,
   JsonUtils,
+  KeptAliveStreamUtils,
   MoneyUtils,
   OptionalUtils,
   PaginationUtils,

@@ -78,9 +78,7 @@ import { RunFollowersService } from './remote-runner/run-followers.service';
 import { RunnerChannelService } from './remote-runner/runner-channel.service';
 import { RunnerConfigurationService } from './remote-runner/runner-configuration.service';
 import { RunnerController } from './remote-runner/runner.controller';
-import { RunnerStreamsService } from './remote-runner/runner-streams.service';
 import { HelloRunsUtils } from './remote-runner/utils/hello-runs.utils';
-import { RunnerAskEventsUtils } from './remote-runner/utils/runner-ask-events.utils';
 import { RunnerCapabilitiesUtils } from './remote-runner/utils/runner-capabilities.utils';
 // prisma/: the only files that know Prisma for the runs and their logs.
 import { PrismaRunLifecycleRepository } from './prisma/prisma-run-lifecycle.repository';
@@ -101,7 +99,6 @@ const UTILS = [
   PromptRendererUtils,
   ResolverTicketUtils,
   RunLogLinesUtils,
-  RunnerAskEventsUtils,
   RunnerCapabilitiesUtils,
   RunOutcomeUtils,
   RunOwnerRulesUtils,
@@ -172,7 +169,6 @@ const UTILS = [
     RunsService,
     RunQueriesService,
     // remote-runner/
-    RunnerStreamsService,
     RunFollowersService,
     RunnerChannelService,
     RunnerConfigurationService,

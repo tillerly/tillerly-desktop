@@ -1,32 +1,6 @@
-import { ConflictError, NotFoundError, RejectedError } from '../../common/domain-error';
+import { NotFoundError, RejectedError } from '../../common/domain-error';
 import { RUNNER_UPDATE } from '@tillerly/runner/protocol/runners/runners.constants';
 import { RUNNER_NOT_RUNNING } from './remote-runner.constants';
-
-// One Runner at a time: a second one waits until the first one's stream closes.
-export class RunnerAlreadyConnected extends ConflictError {
-  readonly code = 'RUNNER_ALREADY_CONNECTED';
-
-  constructor() {
-    super('Another Runner is connected');
-  }
-}
-
-// A hello needs the stream it greets on, and comes once per stream.
-export class RunnerNotConnected extends ConflictError {
-  readonly code = 'RUNNER_NOT_CONNECTED';
-
-  constructor() {
-    super('Open GET /api/runner/events before saying hello');
-  }
-}
-
-export class RunnerAlreadyGreeted extends ConflictError {
-  readonly code = 'RUNNER_ALREADY_GREETED';
-
-  constructor() {
-    super('This stream already said hello');
-  }
-}
 
 // A report of a run the API does not follow: it ended, was never handed over, or belongs to an
 // earlier process of the API that the hello did not keep. The Runner stops it and forgets it.

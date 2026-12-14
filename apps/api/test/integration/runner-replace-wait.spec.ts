@@ -97,12 +97,12 @@ const apiProcess = (): ApiProcess => {
       new TransactionPauseUtils(),
     ),
   });
-  const { runners, presence, owners } = runnersOver(db);
+  const { runners, streams, owners } = runnersOver(db);
   const { remote } = remoteRunnerOver({
     owners,
     harnesses: { recordReports: () => Promise.resolve() } as unknown as HarnessesService,
     runners,
-    presence,
+    streams,
   });
   const { reconciliation } = runQueueOver({
     queue: runs.queue,

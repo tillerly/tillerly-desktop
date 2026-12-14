@@ -1,17 +1,8 @@
 import { Injectable, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
-import {
-  defer,
-  finalize,
-  interval,
-  map,
-  merge,
-  type Observable,
-  Subject,
-  Subscription,
-  takeUntil,
-} from 'rxjs';
+import { defer, map, type Observable, Subscription } from 'rxjs';
 import { NOTIFICATION_EVENT } from '@tillerly/runner/protocol/notifications/notifications.constants';
 import type { Notification } from '@tillerly/runner/protocol/notifications/notifications.types';
+import { KeptAliveStreamUtils } from '../common/utils/kept-alive-stream.utils';
 import { RunnersService } from '../runners/runners.service';
 import type { PairedRunnerRef } from '../runners/runners.interface';
 import { NOTIFICATION_KEEPALIVE, NOTIFICATION_KEEPALIVE_MS } from './notifications.constants';
@@ -22,14 +13,18 @@ import type { NotificationStream, NotificationStreamEvent } from './notification
 // the Runner's own stream, and another start of it while the first one's closes. A person's Runner
 // revoked, or paired again, closes theirs: the app opens it again with its new token. Live only: a
 // notification with no stream open is told to nobody — what waits is counted when one opens
-// (NotificationsService, D161).
+// (NotificationsService, D161). Each stream is kept alive as the Runner's is (KeptAliveStreamUtils,
+// D194).
 @Injectable()
 export class NotificationStreamsService implements OnModuleInit, OnModuleDestroy {
   // The open streams, by person. An empty set stays once its last stream closed: one per person.
   private readonly streams = new Map<string, Set<NotificationStream>>();
   private readonly subscriptions = new Subscription();
 
-  constructor(private readonly runners: RunnersService) {}
+  constructor(
+    private readonly runners: RunnersService,
+    private readonly kept: KeptAliveStreamUtils,
+  ) {}
 
   onModuleInit(): void {
     this.subscriptions.add(this.runners.revocations.subscribe((userId) => this.endAll(userId)));
@@ -56,21 +51,18 @@ export class NotificationStreamsService implements OnModuleInit, OnModuleDestroy
     userId: string,
     first: Observable<Notification>,
   ): Observable<NotificationStreamEvent> {
-    const events = new Subject<NotificationStreamEvent>();
-    const ended = new Subject<void>();
+    const kept = this.kept.of<NotificationStreamEvent>({
+      first: first.pipe(map((notification) => this.eventOf(notification))),
+      keepalive: NOTIFICATION_KEEPALIVE,
+      keepaliveMs: NOTIFICATION_KEEPALIVE_MS,
+      closed: () => this.streamsOf(userId).delete(stream),
+    });
     const stream: NotificationStream = {
-      push: (notification) => events.next(this.eventOf(notification)),
-      end: () => ended.next(),
+      push: (notification) => kept.push(this.eventOf(notification)),
+      end: kept.end,
     };
     this.streamsOf(userId).add(stream);
-    return merge(
-      first.pipe(map((notification) => this.eventOf(notification))),
-      events,
-      interval(NOTIFICATION_KEEPALIVE_MS).pipe(map(() => NOTIFICATION_KEEPALIVE)),
-    ).pipe(
-      takeUntil(ended),
-      finalize(() => this.streamsOf(userId).delete(stream)),
-    );
+    return kept.events;
   }
 
   private eventOf(notification: Notification): NotificationStreamEvent {

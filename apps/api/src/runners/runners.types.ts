@@ -53,3 +53,14 @@ export type RunnerPresence = z.infer<typeof runnerPresenceSchema>;
 export type RunnerAnswer = z.infer<typeof runnerAnswerSchema>;
 
 export type MemberRunnerView = z.infer<typeof memberRunnerViewSchema>;
+
+// The phase of a person's Runner's stream (D194): opened, no hello yet; its hello received — a cancel
+// can be written to it —; its hello handled, the runs it holds followed again — a job can be handed
+// over, and the Runner is connected.
+export type RunnerStreamPhase = 'open' | 'greeted' | 'arrived';
+
+// The phase of a person's link to their Runner: their stream's, or none open.
+export type RunnerLinkPhase = RunnerStreamPhase | 'none';
+
+// How a stream moves from one phase to the next: its hello received, then handled.
+export type RunnerStreamMove = 'greet' | 'arrive';

@@ -4,7 +4,13 @@ import { assertFound, assertNoRefusal } from '../../common/assert';
 import { ErrorUtils } from '../../common/utils/error.utils';
 import { HarnessesService } from '../../harnesses/harnesses.service';
 import type { HarnessReport } from '@tillerly/runner/protocol/harnesses/harnesses.types';
-import type { PairedRunnerRef, RunnerWait } from '../../runners/runners.interface';
+import type {
+  PairedRunnerRef,
+  RunnerStreamEvent,
+  RunnerWait,
+} from '../../runners/runners.interface';
+import { RunnerStreamsService } from '../../runners/runner-streams.service';
+import type { RunnerLinkPhase } from '../../runners/runners.types';
 import { RunnerOwnersService } from '../../runners/runner-owners.service';
 import { RunnersService } from '../../runners/runners.service';
 import type { OwnerRef } from '../../tenancy/tenancy.interface';
@@ -21,13 +27,8 @@ import {
   RUNNER_RECONNECT_TOLERANCE_MS,
 } from '@tillerly/runner/protocol/runs/remote-runner/remote-runner.constants';
 import { JobNotTaken, RunnerNotRunning } from './remote-runner.errors';
-import type { RunnerStreamEvent } from './remote-runner.interface';
-import type {
-  RunnerHelloBody,
-  RunnerPresence,
-} from '@tillerly/runner/protocol/runs/remote-runner/remote-runner.types';
+import type { RunnerHelloBody } from '@tillerly/runner/protocol/runs/remote-runner/remote-runner.types';
 import { RunFollowersService } from './run-followers.service';
-import { RunnerStreamsService } from './runner-streams.service';
 import { RunnerCapabilitiesUtils } from './utils/runner-capabilities.utils';
 
 // The people's Runners as the API sees them: each a process of its own (src/runner/main.ts), paired
@@ -47,11 +48,13 @@ export class RemoteRunner extends Runner implements OnModuleInit, OnModuleDestro
   private changed: RunnerChangeListener = () => undefined;
   private readonly subscriptions = new Subscription();
 
-  // A connected Runner is told to stop the run now; a Runner that is away is told when it is back,
-  // and the run ends cancelled here at once.
-  private readonly cancels: Record<RunnerPresence, (userId: string, runId: string) => boolean> = {
-    connected: (userId, runId) => this.stopOnRunner(userId, runId),
-    away: (userId, runId) => this.stopWhenBack(userId, runId),
+  // A Runner whose stream said hello is told to stop the run now; one with no stream, or whose stream
+  // has not said hello, is told when it is back, and the run ends cancelled here at once (D194).
+  private readonly cancels: Record<RunnerLinkPhase, (userId: string, runId: string) => boolean> = {
+    none: (userId, runId) => this.stopWhenBack(userId, runId),
+    open: (userId, runId) => this.stopWhenBack(userId, runId),
+    greeted: (userId, runId) => this.stopOnRunner(userId, runId),
+    arrived: (userId, runId) => this.stopOnRunner(userId, runId),
   };
 
   constructor(
@@ -122,7 +125,7 @@ export class RemoteRunner extends Runner implements OnModuleInit, OnModuleDestro
   // person's.
   async cancel(owner: OwnerRef, runId: string): Promise<boolean> {
     const userId = this.followers.userOf(runId) ?? (await this.owners.userOf(owner));
-    return this.cancels[this.streams.presenceOf(userId)](userId, runId);
+    return this.cancels[this.streams.phaseOf(userId)](userId, runId);
   }
 
   stopReported(arrival: RunnerArrival, runId: string): void {
@@ -242,7 +245,7 @@ export class RemoteRunner extends Runner implements OnModuleInit, OnModuleDestro
   // stop it.
   private notTaken(userId: string, runId: string): void {
     this.followers.reject(runId, new JobNotTaken());
-    this.cancels[this.streams.presenceOf(userId)](userId, runId);
+    this.cancels[this.streams.phaseOf(userId)](userId, runId);
   }
 
   private describe(harnesses: readonly HarnessReport[]): string {

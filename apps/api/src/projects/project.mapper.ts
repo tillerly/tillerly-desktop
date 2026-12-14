@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { RunnerAskTimes } from '../runners/runners.interface';
 import type { RunnerAnswer } from '../runners/runners.types';
 import { PROJECT_ACTOR_TYPES } from '../actors/actor-definitions.constants';
 import { projectActorTypeSchema } from '../actors/actors.validators';
@@ -36,6 +37,7 @@ import type {
   ImportablePage,
   ProjectConnectionView,
   ProjectView,
+  ScanFinding,
   ScanView,
 } from './projects.types';
 import type {
@@ -168,6 +170,17 @@ export class ProjectMapper {
   // awaited, and what it came to.
   toScanView({ answeredAt, result, failure }: ScanState, answer: RunnerAnswer): ScanView {
     return { answer, answeredAt: answeredAt?.toISOString() ?? null, result, failure };
+  }
+
+  // A member's last listing as the API keeps it: the dates of its ask (D194) and what it came to.
+  toScanState(times: RunnerAskTimes, finding: ScanFinding): ScanState {
+    return {
+      askedAt: times.askedAt,
+      answeredAskAt: times.answeredAskAt,
+      answeredAt: times.answeredAt,
+      result: finding.result,
+      failure: finding.failure,
+    };
   }
 
   // Its base branch is the one its member chose, else the one a scan or an import read (D120): the

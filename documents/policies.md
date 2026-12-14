@@ -426,7 +426,8 @@ server in every agent's tab.
   agents' Always at once leave one rule with both. A refusal there undoes the answer: the request stays
   pending. Once committed, the answer is pushed on the
   member's stream as `permission-answered` (`{ runId, requestId, answer }`), **only when its hello said
-  `permission_requests`** (`RunnerChannelService.pushWith`).
+  `permission_requests`** (`RunnerChannelService.pushWith`, over the person's stream that the runners
+  module keeps, D194; the event's shape is that module's `RunnerStreamEvent`).
 - **Closed with its run** — `PermissionRequestsListener` hears the outbox's `RunFinished`, which every
   ending appends (a finish, a cancel, a member's cancel, an interruption), and closes what the run left
   pending (`closeOfRun`), delivered again or not.

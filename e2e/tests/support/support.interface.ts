@@ -629,3 +629,31 @@ export interface WaitingMachine {
   home: string;
   unlock: () => void;
 }
+
+// An event a fake Runner heard on its stream (GET /api/runner/events, D194): its name and its data,
+// parsed — a job, a cancel, what a page asked of it.
+export interface HeardRunnerEvent {
+  event: string;
+  data: HeardEventData;
+}
+
+// The data of an event a fake Runner heard: an ask's — when it was asked, by the API's clock, and the
+// tenant whose page asked it — or a cancel's run.
+export interface HeardEventData {
+  askedAt?: string;
+  tenantId?: string;
+  runId?: string;
+}
+
+// A run a Runner holds, as its hello reports it: its id and its run token.
+export interface ReportedRunRow {
+  runId: string;
+  runToken: string;
+}
+
+// A session left running, as its Runner holds it (D194): its id, and the token its Runner reports it
+// with.
+export interface SeededRunningSession {
+  id: string;
+  runToken: string;
+}

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { RunnerAskTimes } from '../../runners/runners.interface';
 import { RunnerAnswerUtils } from '../../runners/utils/runner-answer.utils';
 import { NO_WORKTREES } from '../worktrees.constants';
 import type { WorktreeRemoval, WorktreesState } from '../worktrees.interface';
@@ -18,18 +19,15 @@ export class WorktreesStateUtils {
 
   // Refresh asked at askedAt.
   asked(state: WorktreesState, askedAt: Date): WorktreesState {
-    return { ...state, askedAt };
+    return this.stateWith(state, this.answers.askedNow(state, askedAt), state.removals);
   }
 
   // The deletion of a worktree asked at askedAt: one asked before of it is replaced.
   askedToRemove(state: WorktreesState, worktree: string, askedAt: Date): WorktreesState {
-    return {
-      ...state,
-      removals: [
-        ...state.removals.filter((removal) => removal.worktree !== worktree),
-        { worktree, askedAt, answeredAt: null, failure: null },
-      ],
-    };
+    const removals = state.removals
+      .filter((removal) => removal.worktree !== worktree)
+      .concat({ worktree, askedAt, answeredAt: null, failure: null });
+    return this.stateWith(state, state, removals);
   }
 
   // A report of the Runner, at now: another Runner than the one that listed them last (the member
@@ -66,11 +64,12 @@ export class WorktreesStateUtils {
     const from = state.runnerId === null || state.runnerId === runnerId ? state : NO_WORKTREES;
     const worktrees = body.worktrees ?? from.worktrees;
     const listed = new Set(worktrees.map((worktree) => worktree.id));
+    const times = this.answers.answeredNow(from, body.askedAt, now);
     return {
       runnerId,
-      askedAt: from.askedAt,
-      answeredAskAt: this.answers.answeredAskOf({ ...from, reportedAskAt: body.askedAt }),
-      answeredAt: now,
+      askedAt: times.askedAt,
+      answeredAskAt: times.answeredAskAt,
+      answeredAt: times.answeredAt,
       listedAt: body.worktrees === null ? from.listedAt : now,
       worktrees,
       failure: body.failure,
@@ -86,12 +85,14 @@ export class WorktreesStateUtils {
     const removal = state.removals.find((each) => each.worktree === worktree);
     return removal
       ? {
-          answer: this.answers.answerOf({
-            askedAt: removal.askedAt,
-            answeredAskAt: removal.answeredAt && removal.askedAt,
-            answeredAt: null,
+          answer: this.answers.answerOf(
+            {
+              askedAt: removal.askedAt,
+              answeredAskAt: removal.answeredAt && removal.askedAt,
+              answeredAt: null,
+            },
             now,
-          }),
+          ),
           failure: removal.failure,
         }
       : null;
@@ -108,7 +109,32 @@ export class WorktreesStateUtils {
       reported !== null &&
       reported.worktree === removal.worktree &&
       reported.askedAt.getTime() >= removal.askedAt.getTime();
-    const answered = isOf ? { ...removal, answeredAt: now, failure: reported.failure } : removal;
+    const answered: WorktreeRemoval = isOf
+      ? {
+          worktree: removal.worktree,
+          askedAt: removal.askedAt,
+          answeredAt: now,
+          failure: reported.failure,
+        }
+      : removal;
     return isOf && reported.failure === null ? [] : [answered];
+  }
+
+  // The state with these dates of its listing's ask and these deletions, the rest as it was.
+  private stateWith(
+    state: WorktreesState,
+    times: RunnerAskTimes,
+    removals: WorktreeRemoval[],
+  ): WorktreesState {
+    return {
+      runnerId: state.runnerId,
+      askedAt: times.askedAt,
+      answeredAskAt: times.answeredAskAt,
+      answeredAt: times.answeredAt,
+      listedAt: state.listedAt,
+      worktrees: state.worktrees,
+      failure: state.failure,
+      removals,
+    };
   }
 }

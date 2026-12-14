@@ -1,9 +1,11 @@
+import { createHmac } from 'node:crypto';
 import { onE2eDatabase } from '../../stack/database';
-import { DEVELOPER } from '../../stack/stack.constants';
+import { DEVELOPER, TOKEN_KEY_VARIABLE } from '../../stack/stack.constants';
 import type {
   SeededFinishedSession,
   SeededPromptedSession,
   SeededRefusedSession,
+  SeededRunningSession,
   SeededSession,
   SeededSessionLog,
   SessionBlock,
@@ -168,4 +170,25 @@ export const seedFinishedSessions = (sessions: SeededFinishedSession[]): Promise
         [session.id, DEVELOPER.email, session.daysAgo, session.costUsd, session.actorType],
       );
     }
+  });
+
+// A resolver's session of the member left running, as an earlier process of the API left it (D194):
+// its Runner's hello reports it with its run token, and the API follows it again — its run token's
+// hash made with the stack's key, which the workers inherit (global-setup.ts). An id used again
+// replaces the session of the run before.
+export const seedRunningSession = (session: SeededRunningSession): Promise<void> =>
+  onE2eDatabase(async (client) => {
+    const key = Buffer.from(process.env[TOKEN_KEY_VARIABLE] ?? '', 'base64');
+    await client.query(`DELETE FROM runs WHERE id = $1`, [session.id]);
+    await client.query(
+      `INSERT INTO runs (id, tenant_id, member_id, actor_id, slot, trigger, status, queued_at, started_at, harness_key, model, run_token_hash)
+       SELECT $1, m.tenant_id, m.id, a.id, 1, 'manual', 'running', now() - interval '3 minutes', now() - interval '2 minutes', 'claude', 'sonnet', $2
+       FROM members m JOIN users u ON u.id = m.user_id AND m.tenant_kind = 'organization' CROSS JOIN actors a
+       WHERE u.email = $3 AND a.type = 'resolver'`,
+      [
+        session.id,
+        createHmac('sha256', key).update(session.runToken).digest('hex'),
+        DEVELOPER.email,
+      ],
+    );
   });

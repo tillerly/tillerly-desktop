@@ -12,12 +12,11 @@ import type {
 import { HarnessUsageUtils } from '../../src/harnesses/utils/harness-usage.utils';
 import { RunnerAnswerUtils } from '../../src/runners/utils/runner-answer.utils';
 import {
-  presenceOver,
+  runnerLinkOver,
   runnerOfMember,
   runnerOwnersOver,
   userOfMember,
 } from '../runners/runner-owners-fixtures';
-import type { RunnerAsk } from '../../src/runners/runners.interface';
 import type { OwnerRef } from '../../src/tenancy/tenancy.interface';
 
 // `HarnessUsageService` over a stand-in of the repository, with the real `RunnerPresenceService`:
@@ -67,10 +66,8 @@ const usageOf = (authMode: Record<string, HarnessAuthMode> = {}) => {
       ]),
   } as unknown as HarnessRepository;
   const owners = runnerOwnersOver(PEOPLE);
-  const presence = presenceOver(undefined, owners);
-  presence.arrived(runnerOfMember(DORA, 'laptop'));
-  const asked: RunnerAsk[] = [];
-  presence.asks.subscribe((ask) => asked.push(ask));
+  const { presence, asked, arrive } = runnerLinkOver(undefined, owners);
+  arrive(runnerOfMember(DORA, 'laptop'));
   const usage = new HarnessUsageService(
     repository,
     registry,

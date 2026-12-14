@@ -4,10 +4,13 @@ import { onE2eDatabase } from '../../stack/database';
 import { API_URL, DEVELOPER } from '../../stack/stack.constants';
 import type {
   ClaimedPairingRow,
+  HeardEventData,
   HeardNotification,
+  HeardRunnerEvent,
   ListedFolderRow,
   ListedWorktreeRow,
   PairingAsked,
+  ReportedRunRow,
   SeededRunner,
 } from './support.interface';
 
@@ -38,13 +41,26 @@ const forgetRunnersOf = async (client: Client): Promise<void> => {
   );
 };
 
+// The channel's version and the Runner's own a fake Runner says in its hello: the protocol's
+// RUNNER_PROTOCOL_VERSION, which the end-to-end tests may not import (`npm run boundaries`).
+const RUNNER_WIRE_VERSION = 2;
+const FAKE_RUNNER_VERSION = '0.1.0';
+
+// The parts of a block of Server-Sent Events.
+const EVENT_LINE = 'event: ';
+const DATA_LINE = 'data: ';
+
 // A Runner on the member's machine, as the API sees one: it asks to be paired, claims its token once
-// its member approved the code, then reports what it lists — the stack runs no Runner process.
+// its member approved the code, opens its stream and says hello reporting the runs it holds (D194),
+// then reports what it lists and how a run ended — the stack runs no Runner process.
 export class FakeRunner {
   private token: string | null = null;
   private readonly listening = new AbortController();
+  private readonly linking = new AbortController();
   // What its app's stream of notifications pushed, in order.
   readonly heard: HeardNotification[] = [];
+  // What its own stream wrote, in order: jobs, cancels, what a page asked of it.
+  readonly events: HeardRunnerEvent[] = [];
 
   private constructor(private readonly api: APIRequestContext) {}
 
@@ -77,12 +93,68 @@ export class FakeRunner {
     return response.status();
   }
 
+  // GET /api/runner/events with its token, its events read into `events` until disconnect, then
+  // POST /api/runner/hello: no harness, the runs it holds — the API follows them again (D194).
+  async connect(runs: readonly ReportedRunRow[] = []): Promise<void> {
+    const response = await fetch(`${API_URL}/api/runner/events`, {
+      headers: { Authorization: `Bearer ${this.token}`, Accept: 'text/event-stream' },
+      signal: this.linking.signal,
+    });
+    expect(response.status, 'the stream of the Runner').toBe(200);
+    // Its read ends in an abort at disconnect.
+    void this.read(response, (event, data) =>
+      this.events.push({ event, data: JSON.parse(data) as HeardEventData }),
+    ).catch(() => undefined);
+    const hello = await this.api.post('/api/runner/hello', {
+      data: {
+        harnesses: [],
+        runs: Array.from(runs),
+        protocolVersion: RUNNER_WIRE_VERSION,
+        version: FAKE_RUNNER_VERSION,
+        capabilities: [],
+      },
+      headers: { Authorization: `Bearer ${this.token}` },
+    });
+    expect(hello.ok(), `hello: ${await hello.text()}`).toBe(true);
+  }
+
+  // The data of each event of this name its stream wrote, in order.
+  heardOf(event: string): HeardEventData[] {
+    return this.events.filter((heard) => heard.event === event).map((heard) => heard.data);
+  }
+
+  // Its stream closed, as a Runner stopped closes it.
+  disconnect(): void {
+    this.linking.abort();
+  }
+
+  // POST /api/runner/runs/:id/result: the run stopped, as the member asked (D159: cancelled).
+  async stopped(runId: string): Promise<void> {
+    const response = await this.api.post(`/api/runner/runs/${runId}/result`, {
+      data: {
+        ended: 'finished',
+        result: null,
+        failure: 'Stopped by the member',
+        failureKind: 'cancelled',
+        sessionId: null,
+        sandbox: null,
+      },
+      headers: { Authorization: `Bearer ${this.token}` },
+    });
+    expect(response.ok(), `the run's result: ${await response.text()}`).toBe(true);
+  }
+
   // POST /api/runner/scan: what it found in its person's folder, for the tenant named (D175) —
-  // the API saves it as their projects there, as it saves an answer to Scan.
-  async listFolder({ root, repositories }: ListedFolderRow, tenantId: string): Promise<void> {
+  // the API saves it as their projects there, as it saves an answer to Scan —, answering the ask
+  // asked at askedAt (none: a listing nobody asked).
+  async listFolder(
+    { root, repositories }: ListedFolderRow,
+    tenantId: string,
+    askedAt: string | null = null,
+  ): Promise<void> {
     const response = await this.api.post('/api/runner/scan', {
       data: {
-        askedAt: null,
+        askedAt,
         tenantId,
         scan: { outcome: 'listed', root, repositories, inFolder: [] },
       },
@@ -109,7 +181,11 @@ export class FakeRunner {
     });
     expect(response.status, 'the stream of notifications').toBe(200);
     // Its read ends in an abort at stop.
-    void this.read(response).catch(() => undefined);
+    void this.read(response, (event, data) => {
+      if (event === 'notification') {
+        this.heard.push(JSON.parse(data) as HeardNotification);
+      }
+    }).catch(() => undefined);
   }
 
   // PUT /api/runner/notification-mutes with its token, as the Runner app writes the member's mutes
@@ -126,11 +202,15 @@ export class FakeRunner {
 
   async stop(): Promise<void> {
     this.listening.abort();
+    this.linking.abort();
     await this.api.dispose();
   }
 
-  // Each `event: notification` of the stream, its data parsed; a keep-alive comment is no event.
-  private async read(response: Response): Promise<void> {
+  // Each named event of a stream, with its data's text; a keep-alive comment is no event.
+  private async read(
+    response: Response,
+    heard: (event: string, data: string) => void,
+  ): Promise<void> {
     const decoder = new TextDecoder();
     let text = '';
     const reader = response.body?.getReader();
@@ -140,15 +220,14 @@ export class FakeRunner {
       text = blocks.pop() ?? '';
       blocks
         .map((block) => block.split('\n'))
-        .filter((lines) => lines.includes('event: notification'))
+        .filter((lines) => lines.some((line) => line.startsWith(EVENT_LINE)))
         .forEach((lines) =>
-          this.heard.push(
-            JSON.parse(
-              lines
-                .filter((line) => line.startsWith('data: '))
-                .map((line) => line.slice('data: '.length))
-                .join('\n'),
-            ) as HeardNotification,
+          heard(
+            lines.find((line) => line.startsWith(EVENT_LINE))?.slice(EVENT_LINE.length) ?? '',
+            lines
+              .filter((line) => line.startsWith(DATA_LINE))
+              .map((line) => line.slice(DATA_LINE.length))
+              .join('\n'),
           ),
         );
     }

@@ -44,12 +44,6 @@ export interface HarnessUsageAnswer {
   answeredAskAt: Date | null;
 }
 
-// When a Runner's answer arrived, and the ask it followed (null: none), by the API's clock.
-export interface RunnerAnswered {
-  answeredAt: Date;
-  answeredAskAt: Date | null;
-}
-
 // What decides where a harness's usage view comes from: the member's login of it, and whether the
 // harness can tell its usage at all.
 export interface HarnessUsageFacts {
