@@ -2,7 +2,10 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { BUILDKITE_STATES } from '../../src/providers/buildkite/ci/buildkite.constants';
 import { BuildkiteMapper } from '../../src/providers/buildkite/ci/buildkite.mapper';
 import { BuildkiteLogReader } from '../../src/providers/buildkite/ci/buildkite-log-reader.client';
-import type { BuildkiteConnectionUtils } from '../../src/providers/buildkite/ci/utils/buildkite-connection.utils';
+import type { VendorConnections } from '../../src/connectors/vendors/vendor-connections.port';
+import { BuildkiteConnectionUtils } from '../../src/providers/buildkite/ci/utils/buildkite-connection.utils';
+import { BuildkiteFailureStrategy } from '../../src/providers/buildkite/ci/buildkite-failure.strategy';
+import { VendorFailureSentencesUtils } from '../../src/connectors/vendors/utils/vendor-failure-sentences.utils';
 import { VendorHttpUtils } from '../../src/connectors/vendors/vendor-http.utils';
 import { ErrorUtils } from '../../src/common/utils/error.utils';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
@@ -21,13 +24,18 @@ const mapper = new BuildkiteMapper();
 const OWNER: OwnerRef = { tenantId: 'org-1', memberId: 'member-1' };
 
 // A Buildkite connection on the organization `acme`, as the reader reads builds and logs through.
-const connection = {
-  connect: () =>
-    Promise.resolve({
-      baseUrl: 'https://api.buildkite.com/v2/organizations/acme',
-      headers: { Authorization: 'Bearer token' },
-    }),
-} as unknown as BuildkiteConnectionUtils;
+const connection = new BuildkiteConnectionUtils(
+  {
+    forUse: () =>
+      Promise.resolve({
+        name: 'Buildkite',
+        url: 'https://api.buildkite.com/v2/organizations/acme',
+        headers: { Authorization: 'Bearer token' },
+      }),
+  } as unknown as VendorConnections,
+  new VendorFailureSentencesUtils(),
+  new BuildkiteFailureStrategy(),
+);
 
 const logReader = (): BuildkiteLogReader =>
   new BuildkiteLogReader(

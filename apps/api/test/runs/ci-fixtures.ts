@@ -2,6 +2,8 @@ import { CiProvidersService } from '../../src/connectors/ci/ci-providers.service
 import type { VendorConnections } from '../../src/connectors/vendors/vendor-connections.port';
 import type { VendorConnectorPresence } from '../../src/connectors/vendors/vendors.interface';
 import { VendorHttpUtils } from '../../src/connectors/vendors/vendor-http.utils';
+import { VendorFailureSentencesUtils } from '../../src/connectors/vendors/utils/vendor-failure-sentences.utils';
+import { BuildkiteFailureStrategy } from '../../src/providers/buildkite/ci/buildkite-failure.strategy';
 import { ErrorUtils } from '../../src/common/utils/error.utils';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils';
@@ -25,9 +27,13 @@ export const buildkite = (
   presence: () => VendorConnectorPresence | null = () => null,
 ): BuildkiteClient =>
   new BuildkiteClient(
-    new BuildkiteConnectionUtils({
-      presenceOf: () => Promise.resolve(presence()),
-    } as unknown as VendorConnections),
+    new BuildkiteConnectionUtils(
+      {
+        presenceOf: () => Promise.resolve(presence()),
+      } as unknown as VendorConnections,
+      new VendorFailureSentencesUtils(),
+      new BuildkiteFailureStrategy(),
+    ),
     new BuildkiteMapper(),
     new RepositoryUrlUtils(),
     new VendorHttpUtils(new ErrorUtils(), new OptionalUtils()),

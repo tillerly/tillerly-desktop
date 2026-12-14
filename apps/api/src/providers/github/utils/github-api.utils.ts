@@ -6,9 +6,10 @@ import { graphQlAnswerSchema } from '../github.validators';
 import { GitHubFailureUtils } from './github-failure.utils';
 import type {
   ClientConnection,
-  VendorConnectionFailures,
   VendorFailures,
 } from '../../../connectors/vendors/vendors.interface';
+import { VendorFailureSentencesUtils } from '../../../connectors/vendors/utils/vendor-failure-sentences.utils';
+import { GitHubFailureStrategy } from '../github-failure.strategy';
 import { VendorConnections } from '../../../connectors/vendors/vendor-connections.port';
 import { VendorHttpUtils } from '../../../connectors/vendors/vendor-http.utils';
 import type { OwnerRef } from '../../../tenancy/tenancy.interface';
@@ -22,6 +23,8 @@ export class GitHubApiUtils {
     private readonly connections: VendorConnections,
     private readonly http: VendorHttpUtils,
     private readonly failures: GitHubFailureUtils,
+    private readonly sentences: VendorFailureSentencesUtils,
+    private readonly strategy: GitHubFailureStrategy,
   ) {}
 
   // The data of a query that must be answered whole: any error refuses it, in GitHub's words.
@@ -77,20 +80,8 @@ export class GitHubApiUtils {
 
   private answerFailures(kind: GitHubErrorKind): VendorFailures {
     return {
-      unreachable: (cause) => kind.of(`GitHub API not reachable: ${cause}`),
+      unreachable: this.sentences.unreachableOf(this.strategy, kind),
       answered: ({ status, text, headers }) => this.failures.answered(kind, status, text, headers),
-    };
-  }
-
-  // How GitHub refuses a connection it cannot use: no connector or no credential is one answer.
-  private connectionFailures(kind: GitHubErrorKind): VendorConnectionFailures {
-    const noToken = () =>
-      kind.of('GitHub has no token: add one on the Connectors page of the dashboard');
-    return {
-      notFound: noToken,
-      noCredential: noToken,
-      expired: ({ on }) =>
-        kind.of(`The GitHub token expired on ${on}: renew it on the Connectors page`),
     };
   }
 
@@ -99,7 +90,7 @@ export class GitHubApiUtils {
     const { url, headers } = await this.connections.forUse(
       owner,
       GITHUB_CONNECTOR_KEY,
-      this.connectionFailures(kind),
+      this.sentences.connectionOf(this.strategy, kind),
     );
     return { baseUrl: (url ?? GITHUB_DEFAULT_API_URL).replace(/\/+$/, ''), headers };
   }

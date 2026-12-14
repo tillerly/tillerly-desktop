@@ -17,6 +17,8 @@ import { SiteUrlUtils } from '../../src/common/utils/site-url.utils';
 import { OWNER } from '../tenancy/owner-fixtures';
 import type { OwnerRef } from '../../src/tenancy/tenancy.interface';
 import { VendorHttpUtils } from '../../src/connectors/vendors/vendor-http.utils';
+import { VendorFailureSentencesUtils } from '../../src/connectors/vendors/utils/vendor-failure-sentences.utils';
+import { JiraFailureStrategy } from '../../src/providers/atlassian/tracker/jira-failure.strategy';
 import { TtlCacheUtils } from '../../src/common/utils/ttl-cache.utils';
 import { DateFormatUtils } from '../../src/common/utils/date-format.utils';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
@@ -84,6 +86,8 @@ const clientOver = (connectors: ConnectorForUse[]) => {
     new VendorHttpUtils(new ErrorUtils(), new OptionalUtils()),
     new TtlCacheUtils(),
     new OptionalUtils(),
+    new VendorFailureSentencesUtils(),
+    new JiraFailureStrategy(),
   );
 };
 

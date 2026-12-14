@@ -104,6 +104,61 @@ test.describe('Settings › Projects: a repository imported from the code host, 
   });
 });
 
+// A code host with no credential, refused in its own words — the sentences said once for every
+// provider, from its failure strategy (D196): the import reads Bitbucket, the first code host of the
+// plug-ins, while no code host has a credential; a project of GitHub whose token was removed is
+// refused when its branches are read. Every credential is given back after.
+test.describe('Settings › Projects: a code host with no credential, refused in its words (D196)', () => {
+  test.beforeEach(async ({ page }) => {
+    await signIn(page);
+  });
+
+  test.afterEach(async ({ page }) => {
+    const api = new StackApi(page);
+    await api.connectBitbucket();
+    await api.connectGitHub();
+    await api.connectGitLab();
+  });
+
+  test('Given no code host with a credential, when the member opens the import, then it says Bitbucket has no credential and where to add one', async ({
+    page,
+  }) => {
+    const api = new StackApi(page);
+    await api.withoutBitbucketCredential();
+    await api.withoutGitHubCredential();
+    await api.withoutGitLabCredential();
+    await page.goto('/settings/projects');
+    await page.getByRole('radio', { name: 'Your code host' }).click();
+
+    await page.getByRole('button', { name: 'Import from the code host' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Import from the code host' });
+
+    await expect(
+      dialog.getByText('Bitbucket has no credential: add one on the Connectors page', {
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(dialog.getByRole('link', { name: 'Open Connectors' })).toBeVisible();
+  });
+
+  test('Given a project of GitHub whose token was removed, when the member opens its base branch, then it says GitHub has no token and where to add one', async ({
+    page,
+  }) => {
+    const api = new StackApi(page);
+    await api.connectGitHub();
+    await api.importRepositories(['acme/ledger'], 'github');
+    await api.withoutGitHubCredential();
+    await page.goto('/settings/projects');
+    const detail = await chooseProject(page, 'ledger');
+
+    await detail.getByRole('combobox', { name: 'Base branch' }).click();
+
+    await expect(
+      page.getByText('GitHub has no token: add one on the Connectors page', { exact: true }),
+    ).toBeVisible();
+  });
+});
+
 // The member's folder, as their Runner names it: no disk is read, the Runner is faked.
 const FOLDER = '/e2e/repos';
 

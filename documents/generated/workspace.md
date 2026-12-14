@@ -138,7 +138,7 @@ The prose is in [the node](../workspace.md).
 
 ## Tests
 
-37 specs, 271 tests.
+37 specs, 273 tests.
 
 - [`apps/api/test/integration/project-connectors.spec.ts`](../../apps/api/test/integration/project-connectors.spec.ts) — 14 tests. A project's connectors by role, written by `PrismaProjectRepository.change` on a migrated PostgreSQL database: the three roles stored and read back, a role removed and one left out; a triage turned on without logs refused with nothing of the change written, logs removed under any member's triage on refused, and two such changes at once never leaving a triage on without logs; a connector in use kept by its foreign key; the `CHECK`s of `project_connectors` (a project key on Tickets alone, the two pages on Documentation alone); a window stored that is not offered read as the default.
   - The connectors of a project by role, on a migrated PostgreSQL database — 14
@@ -240,6 +240,7 @@ The prose is in [the node](../workspace.md).
 - [`apps/web/src/features/workspace/tickets-key.test.ts`](../../apps/web/src/features/workspace/tickets-key.test.ts) — 3 tests. What the project's form calls the project a Tickets connector reads, and what an empty one reads: as its plug-in names it (an Issues repository, an Issues project), else a project key — for a connector a human added, a key the bundle lacks, or none chosen.
   - ticketsKeyLabelOf: what the project’s form calls the project a Tickets connector reads — 2
   - ticketsKeyHintOf: what the project’s form says an empty one reads — 1
-- [`e2e/tests/projects.spec.ts`](../../e2e/tests/projects.spec.ts) — 5 tests. Settings › Projects, driven in the browser on the stack with the vendors faked: repositories imported from the code host past its first page, a base branch chosen past the picker's first page or by its name, a change not saved asked about before another project (D120), and the clones of a folder read as their code host's repositories from their remote (D164).
+- [`e2e/tests/projects.spec.ts`](../../e2e/tests/projects.spec.ts) — 7 tests. Settings › Projects, driven in the browser on the stack with the vendors faked: repositories imported from the code host past its first page, a base branch chosen past the picker's first page or by its name, a change not saved asked about before another project (D120), and the clones of a folder read as their code host's repositories from their remote (D164).
   - Settings › Projects: a repository imported from the code host, its base branch chosen, its changes asked before they are left (D120) — 4
+  - Settings › Projects: a code host with no credential, refused in its words (D196) — 2
   - Settings › Projects: the clones of a folder on their code host, read from their remote (D164) — 1

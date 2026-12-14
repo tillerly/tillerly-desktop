@@ -446,9 +446,6 @@
   "apps/api/src/providers/atlassian/code-host/bitbucket.client.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 2
-    },
-    "no-restricted-syntax": {
-      "count": 1
     }
   },
   "apps/api/src/providers/atlassian/code-host/bitbucket.mapper.ts": {
@@ -474,7 +471,7 @@
   },
   "apps/api/src/providers/atlassian/tracker/jira.client.ts": {
     "no-restricted-syntax": {
-      "count": 5
+      "count": 3
     }
   },
   "apps/api/src/providers/atlassian/tracker/jira.constants.ts": {

@@ -1036,7 +1036,7 @@ describe("ProjectsPage: where the member's projects come from", () => {
       http.get(apiUrl('/projects/import'), () =>
         refusal(400, {
           code: 'BITBUCKET_REQUEST_FAILED',
-          message: 'Bitbucket has no credential: add one on the Connectors page of the dashboard',
+          message: 'Bitbucket has no credential: add one on the Connectors page',
         }),
       ),
     );
@@ -1046,7 +1046,7 @@ describe("ProjectsPage: where the member's projects come from", () => {
 
     expect(
       await within(dialog).findByText(
-        'Bitbucket has no credential: add one on the Connectors page of the dashboard',
+        'Bitbucket has no credential: add one on the Connectors page',
       ),
     ).toBeTruthy();
     expect(within(dialog).getByRole('link', { name: 'Open Connectors' })).toBeTruthy();

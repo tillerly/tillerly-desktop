@@ -49,9 +49,10 @@ import type {
 } from '../../../connectors/code-hosts/code-hosts.interface';
 import type {
   ClientConnection,
-  VendorConnectionFailures,
   VendorFailures,
 } from '../../../connectors/vendors/vendors.interface';
+import { VendorFailureSentencesUtils } from '../../../connectors/vendors/utils/vendor-failure-sentences.utils';
+import { BitbucketFailureStrategy } from './bitbucket-failure.strategy';
 import { VendorConnections } from '../../../connectors/vendors/vendor-connections.port';
 import { BitbucketCursorUtils } from './utils/bitbucket-cursor.utils';
 import { BitbucketQueryUtils } from './utils/bitbucket-query.utils';
@@ -75,6 +76,8 @@ export class BitbucketClient extends CodeHost {
     private readonly http: VendorHttpUtils,
     private readonly queries: BitbucketQueryUtils,
     private readonly cursors: BitbucketCursorUtils,
+    private readonly sentences: VendorFailureSentencesUtils,
+    private readonly strategy: BitbucketFailureStrategy,
   ) {
     super();
   }
@@ -268,7 +271,7 @@ export class BitbucketClient extends CodeHost {
       403: (text) => `Bitbucket refused the request (403): ${this.refusals.describe(text)}`,
     };
     return {
-      unreachable: (cause) => new BitbucketError(`Bitbucket API not reachable: ${cause}`),
+      unreachable: this.sentences.unreachableOf(this.strategy, null),
       answered: ({ status, text }) =>
         new BitbucketError(
           answered[status]?.(text) ?? `Bitbucket answered ${status} for ${url}`,
@@ -282,32 +285,22 @@ export class BitbucketClient extends CodeHost {
     path: string,
     item: T,
   ): Promise<z.infer<T>[]> {
-    const values: z.infer<T>[] = [];
+    let values: z.infer<T>[] = [];
     let next: string | undefined = path;
     for (let page = 0; next && page < BITBUCKET_MAX_PAGES; page += 1) {
       const result: BitbucketPage<z.infer<T>> = await this.get(owner, next, pageSchema(item));
-      values.push(...result.values);
+      values = values.concat(result.values);
       next = result.next;
     }
     return values;
   }
-
-  // How Bitbucket refuses a connection it cannot use: no connector or no credential is one answer.
-  private readonly connectionFailures: VendorConnectionFailures = {
-    notFound: () => this.noCredential(),
-    noCredential: () => this.noCredential(),
-    expired: ({ on }) =>
-      new BitbucketError(
-        `The Bitbucket credential expired on ${on}: renew it on the Connectors page`,
-      ),
-  };
 
   // The connector of the member whose credential reads (D31).
   private async connection(owner: OwnerRef): Promise<ClientConnection> {
     const { url, headers } = await this.connections.forUse(
       owner,
       BITBUCKET_CONNECTOR_KEY,
-      this.connectionFailures,
+      this.sentences.connectionOf(this.strategy, null),
     );
     return { baseUrl: (url ?? BITBUCKET_DEFAULT_API_URL).replace(/\/+$/, ''), headers };
   }
@@ -323,11 +316,5 @@ export class BitbucketClient extends CodeHost {
       throw failure;
     }
     return failure instanceof Error ? failure : new BitbucketError(String(failure));
-  }
-
-  private noCredential(): BitbucketError {
-    return new BitbucketError(
-      'Bitbucket has no credential: add one on the Connectors page of the dashboard',
-    );
   }
 }

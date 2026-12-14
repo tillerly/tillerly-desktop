@@ -98,7 +98,7 @@ export class BuildkiteLogReader extends CiLogReader {
   // What Buildkite's failures say, in its words: a refusal names the scopes the token needs.
   private failuresOf(what: string): VendorFailures {
     return {
-      unreachable: (cause) => new CiError(`Buildkite API not reachable: ${cause}`),
+      unreachable: this.connection.unreachableOf(),
       answered: ({ status }) =>
         new CiError(
           this.http.isRefused(status)

@@ -2,6 +2,7 @@ import type { ConnectorPlugin } from '../../connectors/connector-plugin.interfac
 import { BuildkiteClient } from './ci/buildkite.client';
 import { BUILDKITE_CONNECTOR } from './ci/buildkite.constants';
 import { BuildkiteConnectionUtils } from './ci/utils/buildkite-connection.utils';
+import { BuildkiteFailureStrategy } from './ci/buildkite-failure.strategy';
 import { BuildkiteLogReader } from './ci/buildkite-log-reader.client';
 import { BuildkiteMapper } from './ci/buildkite.mapper';
 
@@ -12,7 +13,13 @@ import { BuildkiteMapper } from './ci/buildkite.mapper';
 export const BUILDKITE_PLUGIN: ConnectorPlugin = {
   connectors: [BUILDKITE_CONNECTOR],
   integrations: [],
-  providers: [BuildkiteClient, BuildkiteLogReader, BuildkiteConnectionUtils, BuildkiteMapper],
+  providers: [
+    BuildkiteClient,
+    BuildkiteLogReader,
+    BuildkiteConnectionUtils,
+    BuildkiteFailureStrategy,
+    BuildkiteMapper,
+  ],
   codeHosts: [],
   ticketTrackers: [],
   ciProviders: [BuildkiteClient],

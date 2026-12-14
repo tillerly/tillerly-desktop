@@ -5,6 +5,8 @@ import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { TrackerError } from '../../src/connectors/trackers/trackers.errors';
 import type { VendorConnections } from '../../src/connectors/vendors/vendor-connections.port';
 import { VendorHttpUtils } from '../../src/connectors/vendors/vendor-http.utils';
+import { VendorFailureSentencesUtils } from '../../src/connectors/vendors/utils/vendor-failure-sentences.utils';
+import { GitHubFailureStrategy } from '../../src/providers/github/github-failure.strategy';
 import { GitHubIssuesClient } from '../../src/providers/github/tracker/github-issues.client';
 import { GitHubIssuesMapper } from '../../src/providers/github/tracker/github-issues.mapper';
 import { GitHubIssueKeyUtils } from '../../src/providers/github/tracker/utils/github-issue-key.utils';
@@ -27,6 +29,8 @@ const client = () =>
       } as unknown as VendorConnections,
       new VendorHttpUtils(new ErrorUtils(), new OptionalUtils()),
       failures,
+      new VendorFailureSentencesUtils(),
+      new GitHubFailureStrategy(),
     ),
     new GitHubIssuesMapper(keys, new GitHubMilestonesUtils()),
     keys,

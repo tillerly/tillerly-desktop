@@ -75,12 +75,15 @@ export const JIRA_SPRINT_STATE: Readonly<Partial<Record<string, TrackerSprintSta
   closed: 'closed',
 };
 
+// Jira's name, as a member reads it: its built-in connector's and its failure strategy's (D196).
+export const JIRA_NAME = 'Jira';
+
 // The built-in Jira connector: a site of Jira, read by this service with its own credential on its
 // Site URL. A project on another site chooses the Jira site a human added for it.
 export const JIRA_CONNECTOR: CatalogueConnector = {
   defaults: {
     key: JIRA_CONNECTOR_KEY,
-    name: 'Jira',
+    name: JIRA_NAME,
     description:
       'A site of Jira: the Tickets of the projects that choose it, read on its Site URL. The Builder reads their tickets through this service, read-only, and their agents use Atlassian. Until its Site URL is set, its projects are not read. Create an Atlassian API token (email and token, Basic auth). A project on another site chooses the Jira site added for it.',
     kind: 'api',

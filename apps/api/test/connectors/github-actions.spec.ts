@@ -6,6 +6,8 @@ import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { CiError } from '../../src/connectors/ci/ci.errors';
 import type { VendorConnections } from '../../src/connectors/vendors/vendor-connections.port';
 import { VendorHttpUtils } from '../../src/connectors/vendors/vendor-http.utils';
+import { VendorFailureSentencesUtils } from '../../src/connectors/vendors/utils/vendor-failure-sentences.utils';
+import { GitHubFailureStrategy } from '../../src/providers/github/github-failure.strategy';
 import { GitHubActionsClient } from '../../src/providers/github/ci/github-actions.client';
 import { GITHUB_RUN_STATES } from '../../src/providers/github/ci/github-actions.constants';
 import { GitHubActionsMapper } from '../../src/providers/github/ci/github-actions.mapper';
@@ -27,6 +29,8 @@ const client = new GitHubActionsClient(
     connections,
     new VendorHttpUtils(new ErrorUtils(), new OptionalUtils()),
     new GitHubFailureUtils(new JsonUtils()),
+    new VendorFailureSentencesUtils(),
+    new GitHubFailureStrategy(),
   ),
   new GitHubActionsMapper(),
   new RepositoryUrlUtils(),

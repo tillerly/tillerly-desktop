@@ -165,9 +165,23 @@ export class StackApi {
 
   // The bitbucket connector on the fake, with no credential: its card shows the form.
   async withoutBitbucketCredential(): Promise<void> {
-    const bitbucket = await this.pointBitbucketAtFake();
-    if (bitbucket.credential !== null) {
-      await this.write('DELETE', `/connectors/${bitbucket.id}/credential`);
+    await this.withoutCredentialOn(await this.pointBitbucketAtFake());
+  }
+
+  // The github connector with no token: a read of GitHub is refused before it is sent (D196).
+  async withoutGitHubCredential(): Promise<void> {
+    await this.withoutCredentialOn(await this.connector('github'));
+  }
+
+  // The gitlab connector with no token.
+  async withoutGitLabCredential(): Promise<void> {
+    await this.withoutCredentialOn(await this.connector('gitlab'));
+  }
+
+  // The connector's credential removed, when it has one.
+  private async withoutCredentialOn(connector: ConnectorRow): Promise<void> {
+    if (connector.credential !== null) {
+      await this.write('DELETE', `/connectors/${connector.id}/credential`);
     }
   }
 

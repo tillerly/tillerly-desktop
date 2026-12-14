@@ -5,6 +5,8 @@ import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { CLONE_URL } from '@tillerly/runner/protocol/projects/projects.constants';
 import type { VendorConnections } from '../../src/connectors/vendors/vendor-connections.port';
 import { VendorHttpUtils } from '../../src/connectors/vendors/vendor-http.utils';
+import { VendorFailureSentencesUtils } from '../../src/connectors/vendors/utils/vendor-failure-sentences.utils';
+import { GitHubFailureStrategy } from '../../src/providers/github/github-failure.strategy';
 import { GitHubClient } from '../../src/providers/github/code-host/github.client';
 import { GitHubError } from '../../src/providers/github/code-host/github.errors';
 import { GitHubMapper } from '../../src/providers/github/code-host/github.mapper';
@@ -26,6 +28,8 @@ const client = () =>
       } as unknown as VendorConnections,
       new VendorHttpUtils(new ErrorUtils(), new OptionalUtils()),
       new GitHubFailureUtils(new JsonUtils()),
+      new VendorFailureSentencesUtils(),
+      new GitHubFailureStrategy(),
     ),
     new GitHubMapper(new GitHubCursorUtils()),
     new GitHubQueryUtils(),

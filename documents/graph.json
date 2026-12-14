@@ -886,6 +886,7 @@
         "apps/api/test/connectors/jira-site.spec.ts",
         "apps/api/test/connectors/bitbucket-repositories.spec.ts",
         "apps/api/test/connectors/vendor-connections.spec.ts",
+        "apps/api/test/connectors/vendor-failure-sentences.spec.ts",
         "apps/api/test/connectors/bitbucket-cursor.spec.ts",
         "apps/api/test/connectors/ci-providers.spec.ts",
         "apps/api/test/connectors/ci-log-readers.spec.ts",

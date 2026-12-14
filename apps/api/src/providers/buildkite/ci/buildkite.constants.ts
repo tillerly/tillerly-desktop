@@ -2,6 +2,8 @@ import type { CatalogueConnector } from '../../../connectors/connectors.interfac
 import type { BuildState } from '../../../connectors/ci/ci.types';
 
 export const BUILDKITE_CONNECTOR_KEY = 'buildkite';
+// Buildkite's name, as a member reads it: its connector's and its failures' (D196).
+export const BUILDKITE_NAME = 'Buildkite';
 // Buildkite's pipelines, in a repository.
 export const BUILDKITE_CONFIG_FILES: readonly string[] = ['.buildkite/'];
 // More builds on one commit than this are not expected: one per pipeline, and their rebuilds.
@@ -55,7 +57,7 @@ export const BUILDKITE_EMPTY_LOG_STATUSES: readonly number[] = [416];
 export const BUILDKITE_CONNECTOR: CatalogueConnector = {
   defaults: {
     key: BUILDKITE_CONNECTOR_KEY,
-    name: 'Buildkite',
+    name: BUILDKITE_NAME,
     description:
       'The Builder reads the builds of your pull requests through this service, read-only, and a Fix the build session reads the logs of a red build through it. Create an API access token with the read_builds and read_build_logs scopes, and set the URL to https://api.buildkite.com/v2/organizations/<your organization slug>.',
     kind: 'api',

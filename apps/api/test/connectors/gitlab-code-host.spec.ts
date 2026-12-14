@@ -5,6 +5,8 @@ import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { CLONE_URL } from '@tillerly/runner/protocol/projects/projects.constants';
 import type { VendorConnections } from '../../src/connectors/vendors/vendor-connections.port';
 import { VendorHttpUtils } from '../../src/connectors/vendors/vendor-http.utils';
+import { VendorFailureSentencesUtils } from '../../src/connectors/vendors/utils/vendor-failure-sentences.utils';
+import { GitLabFailureStrategy } from '../../src/providers/gitlab/gitlab-failure.strategy';
 import { GitLabClient } from '../../src/providers/gitlab/code-host/gitlab.client';
 import { GitLabError } from '../../src/providers/gitlab/code-host/gitlab.errors';
 import { GitLabMapper } from '../../src/providers/gitlab/code-host/gitlab.mapper';
@@ -29,6 +31,8 @@ const client = () =>
       } as unknown as VendorConnections,
       new VendorHttpUtils(new ErrorUtils(), new OptionalUtils()),
       new GitLabFailureUtils(new JsonUtils()),
+      new VendorFailureSentencesUtils(),
+      new GitLabFailureStrategy(),
     ),
     new GitLabMapper(new GitLabCursorUtils(), new GitLabReviewUtils()),
     new GitLabCursorUtils(),
@@ -610,6 +614,8 @@ describe('GitLab: the test of its connection', () => {
         } as unknown as VendorConnections,
         new VendorHttpUtils(new ErrorUtils(), new OptionalUtils()),
         new GitLabFailureUtils(new JsonUtils()),
+        new VendorFailureSentencesUtils(),
+        new GitLabFailureStrategy(),
       ),
       new GitLabMapper(new GitLabCursorUtils(), new GitLabReviewUtils()),
       new GitLabCursorUtils(),
@@ -621,9 +627,7 @@ describe('GitLab: the test of its connection', () => {
       .listOpenPullRequestsOf(developer, ['acme/shop'])
       .catch((caught: unknown) => caught)) as GitLabError;
 
-    expect(error.message).toBe(
-      'GitLab has no token: add one on the Connectors page of the dashboard',
-    );
+    expect(error.message).toBe('GitLab has no token: add one on the Connectors page');
     expect(error.status).toBeUndefined();
   });
 });

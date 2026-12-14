@@ -83,7 +83,7 @@ export class BuildkiteClient extends CiProvider {
   // What Buildkite's failures say, in its words: a refusal names the scope the token needs.
   private failuresOf(path: string): VendorFailures {
     return {
-      unreachable: (cause) => new CiError(`Buildkite API not reachable: ${cause}`),
+      unreachable: this.connection.unreachableOf(),
       answered: ({ status }) =>
         new CiError(
           this.http.isRefused(status)

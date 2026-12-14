@@ -12,3 +12,8 @@ export const VENDOR_CONTENT_RANGE_TOTAL = /\/(\d+)\s*$/;
 export const UTF8_CONTINUATION_MASK = 0xc0;
 export const UTF8_CONTINUATION = 0x80;
 export const UTF8_MAX_CONTINUATIONS = 3;
+
+// The word of a vendor's credential, in the sentences of its connection's failures (D196): a token
+// alone, or a credential (an email and a token, a key).
+export const VENDOR_TOKEN = 'token';
+export const VENDOR_CREDENTIAL = 'credential';

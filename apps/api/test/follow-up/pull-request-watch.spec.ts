@@ -42,6 +42,8 @@ import { BitbucketQueryUtils } from '../../src/providers/atlassian/code-host/uti
 import { BitbucketRefusalUtils } from '../../src/providers/atlassian/code-host/utils/bitbucket-refusal.utils';
 import type { VendorConnections } from '../../src/connectors/vendors/vendor-connections.port';
 import { VendorHttpUtils } from '../../src/connectors/vendors/vendor-http.utils';
+import { VendorFailureSentencesUtils } from '../../src/connectors/vendors/utils/vendor-failure-sentences.utils';
+import { BitbucketFailureStrategy } from '../../src/providers/atlassian/code-host/bitbucket-failure.strategy';
 
 // The pull request watch (D192), whole — its walk, the pull request sync and the review listener —
 // over stand-ins of its edges, its code host read one repository at a time as Bitbucket reads them
@@ -611,6 +613,8 @@ const bitbucketClient = (): CodeHost =>
     new VendorHttpUtils(new ErrorUtils(), new OptionalUtils()),
     new BitbucketQueryUtils(),
     new BitbucketCursorUtils(),
+    new VendorFailureSentencesUtils(),
+    new BitbucketFailureStrategy(),
   );
 
 // A reviewer's comment on Bitbucket.

@@ -6,6 +6,8 @@ import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils'
 import { CiError } from '../../src/connectors/ci/ci.errors';
 import type { VendorConnections } from '../../src/connectors/vendors/vendor-connections.port';
 import { VendorHttpUtils } from '../../src/connectors/vendors/vendor-http.utils';
+import { VendorFailureSentencesUtils } from '../../src/connectors/vendors/utils/vendor-failure-sentences.utils';
+import { GitLabFailureStrategy } from '../../src/providers/gitlab/gitlab-failure.strategy';
 import { GitLabPipelinesClient } from '../../src/providers/gitlab/ci/gitlab-pipelines.client';
 import {
   GITLAB_PIPELINE_STATES,
@@ -30,6 +32,8 @@ const client = new GitLabPipelinesClient(
     connections,
     new VendorHttpUtils(new ErrorUtils(), new OptionalUtils()),
     new GitLabFailureUtils(new JsonUtils()),
+    new VendorFailureSentencesUtils(),
+    new GitLabFailureStrategy(),
   ),
   new GitLabPipelinesMapper(),
   new RepositoryUrlUtils(),

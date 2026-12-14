@@ -14,9 +14,10 @@ import { graphQlAnswerSchema } from '../gitlab.validators';
 import { GitLabFailureUtils } from './gitlab-failure.utils';
 import type {
   ClientConnection,
-  VendorConnectionFailures,
   VendorFailures,
 } from '../../../connectors/vendors/vendors.interface';
+import { VendorFailureSentencesUtils } from '../../../connectors/vendors/utils/vendor-failure-sentences.utils';
+import { GitLabFailureStrategy } from '../gitlab-failure.strategy';
 import { VendorConnections } from '../../../connectors/vendors/vendor-connections.port';
 import { VendorHttpUtils } from '../../../connectors/vendors/vendor-http.utils';
 import type { OwnerRef } from '../../../tenancy/tenancy.interface';
@@ -29,6 +30,8 @@ export class GitLabApiUtils {
     private readonly connections: VendorConnections,
     private readonly http: VendorHttpUtils,
     private readonly failures: GitLabFailureUtils,
+    private readonly sentences: VendorFailureSentencesUtils,
+    private readonly strategy: GitLabFailureStrategy,
   ) {}
 
   // A read of a path under the API's URL (`projects/<id>/merge_requests?…`), parsed by its schema.
@@ -109,20 +112,8 @@ export class GitLabApiUtils {
 
   private answerFailures(kind: GitLabErrorKind): VendorFailures {
     return {
-      unreachable: (cause) => kind.of(`GitLab API not reachable: ${cause}`),
+      unreachable: this.sentences.unreachableOf(this.strategy, kind),
       answered: ({ status, text, headers }) => this.failures.answered(kind, status, text, headers),
-    };
-  }
-
-  // How GitLab refuses a connection it cannot use: no connector or no credential is one answer.
-  private connectionFailures(kind: GitLabErrorKind): VendorConnectionFailures {
-    const noToken = () =>
-      kind.of('GitLab has no token: add one on the Connectors page of the dashboard');
-    return {
-      notFound: noToken,
-      noCredential: noToken,
-      expired: ({ on }) =>
-        kind.of(`The GitLab token expired on ${on}: renew it on the Connectors page`),
     };
   }
 
@@ -131,7 +122,7 @@ export class GitLabApiUtils {
     const { url, headers } = await this.connections.forUse(
       owner,
       GITLAB_CONNECTOR_KEY,
-      this.connectionFailures(kind),
+      this.sentences.connectionOf(this.strategy, kind),
     );
     return {
       baseUrl: (url ?? GITLAB_DEFAULT_API_URL).replace(GITLAB_TRAILING_SLASHES, ''),

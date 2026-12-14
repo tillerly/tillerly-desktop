@@ -14,6 +14,7 @@ import { GitHubIssueSearchUtils } from './tracker/utils/github-issue-search.util
 import { GitHubMilestonesUtils } from './tracker/utils/github-milestones.utils';
 import { GitHubFailureUtils } from './utils/github-failure.utils';
 import { GitHubApiUtils } from './utils/github-api.utils';
+import { GitHubFailureStrategy } from './github-failure.strategy';
 
 // GitHub, one account and one fine-grained token for its products (D129):
 // github.com, the projects' code host, read-only, through the CodeHost port; GitHub Issues, the
@@ -27,6 +28,7 @@ export const GITHUB_PLUGIN: ConnectorPlugin = {
   providers: [
     GitHubApiUtils,
     GitHubFailureUtils,
+    GitHubFailureStrategy,
     GitHubClient,
     GitHubMapper,
     GitHubCursorUtils,

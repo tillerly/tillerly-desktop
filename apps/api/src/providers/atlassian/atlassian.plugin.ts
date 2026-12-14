@@ -1,3 +1,5 @@
+import { BitbucketFailureStrategy } from './code-host/bitbucket-failure.strategy';
+import { JiraFailureStrategy } from './tracker/jira-failure.strategy';
 import type { ConnectorPlugin } from '../../connectors/connector-plugin.interface';
 import { BitbucketClient } from './code-host/bitbucket.client';
 import { BITBUCKET_CONNECTOR } from './code-host/bitbucket.constants';
@@ -27,12 +29,14 @@ export const ATLASSIAN_PLUGIN: ConnectorPlugin = {
     BitbucketRefusalUtils,
     BitbucketQueryUtils,
     BitbucketCursorUtils,
+    BitbucketFailureStrategy,
     JiraClient,
     JiraMapper,
     AdfUtils,
     JiraFieldsUtils,
     JiraJqlUtils,
     JiraSprintsUtils,
+    JiraFailureStrategy,
   ],
   codeHosts: [BitbucketClient],
   ticketTrackers: [JiraClient],

@@ -11,6 +11,8 @@ import { BitbucketRefusalUtils } from '../../src/providers/atlassian/code-host/u
 import type { VendorConnections } from '../../src/connectors/vendors/vendor-connections.port';
 import { developer } from '../integration/database';
 import { VendorHttpUtils } from '../../src/connectors/vendors/vendor-http.utils';
+import { VendorFailureSentencesUtils } from '../../src/connectors/vendors/utils/vendor-failure-sentences.utils';
+import { BitbucketFailureStrategy } from '../../src/providers/atlassian/code-host/bitbucket-failure.strategy';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 
 // The repositories a member's Bitbucket credential reads, for an import: the address of each
@@ -26,6 +28,8 @@ const client = () =>
     new VendorHttpUtils(new ErrorUtils(), new OptionalUtils()),
     new BitbucketQueryUtils(),
     new BitbucketCursorUtils(),
+    new VendorFailureSentencesUtils(),
+    new BitbucketFailureStrategy(),
   );
 
 const answering = (body: object) => {

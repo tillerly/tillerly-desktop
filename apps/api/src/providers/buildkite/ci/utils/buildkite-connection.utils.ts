@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { assertFound } from '../../../../common/assert';
-import type {
-  ClientConnection,
-  VendorConnectionFailures,
-} from '../../../../connectors/vendors/vendors.interface';
+import type { DomainError } from '../../../../common/domain-error';
+import type { ClientConnection } from '../../../../connectors/vendors/vendors.interface';
+import { VendorFailureSentencesUtils } from '../../../../connectors/vendors/utils/vendor-failure-sentences.utils';
+import { BuildkiteFailureStrategy } from '../buildkite-failure.strategy';
 import { VendorConnections } from '../../../../connectors/vendors/vendor-connections.port';
 import { CiError } from '../../../../connectors/ci/ci.errors';
 import { BUILDKITE_CONNECTOR_KEY } from '../buildkite.constants';
@@ -14,15 +14,11 @@ import type { OwnerRef } from '../../../../tenancy/tenancy.interface';
 // when there is none, it expired, or the URL — which names the organization — is not saved.
 @Injectable()
 export class BuildkiteConnectionUtils {
-  constructor(private readonly connections: VendorConnections) {}
-
-  // How Buildkite refuses a connection it cannot use: no connector or no credential is one answer.
-  private readonly failures: VendorConnectionFailures = {
-    notFound: () => this.noCredential(),
-    noCredential: () => this.noCredential(),
-    expired: ({ on }) =>
-      new CiError(`The Buildkite credential expired on ${on}: renew it on the Connectors page`),
-  };
+  constructor(
+    private readonly connections: VendorConnections,
+    private readonly sentences: VendorFailureSentencesUtils,
+    private readonly strategy: BuildkiteFailureStrategy,
+  ) {}
 
   // Whether the member's Buildkite connector has a credential and a URL: a provider without one is
   // not asked for its builds (D31), and a Fix the build session waits for it.
@@ -35,14 +31,15 @@ export class BuildkiteConnectionUtils {
     const { url, headers } = await this.connections.forUse(
       owner,
       BUILDKITE_CONNECTOR_KEY,
-      this.failures,
+      this.sentences.connectionOf(this.strategy, null),
     );
     const baseUrl = assertFound(url, () => this.noUrl());
     return { baseUrl: baseUrl.replace(/\/+$/, ''), headers };
   }
 
-  private noCredential(): CiError {
-    return new CiError('Buildkite has no credential: add one on the Connectors page');
+  // The error of a request that never reached Buildkite, for its builds and its logs alike.
+  unreachableOf(): (cause: string) => DomainError {
+    return this.sentences.unreachableOf(this.strategy, null);
   }
 
   private noUrl(): CiError {

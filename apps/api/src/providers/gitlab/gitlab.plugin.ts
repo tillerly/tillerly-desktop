@@ -8,6 +8,7 @@ import { GitLabReviewUtils } from './code-host/utils/gitlab-review.utils';
 import { GITLAB_CONNECTOR } from './gitlab.constants';
 import { GitLabApiUtils } from './utils/gitlab-api.utils';
 import { GitLabFailureUtils } from './utils/gitlab-failure.utils';
+import { GitLabFailureStrategy } from './gitlab-failure.strategy';
 import { GitLabReadsUtils } from './utils/gitlab-reads.utils';
 import { GitLabIssuesClient } from './tracker/gitlab-issues.client';
 import { GITLAB_TICKETS } from './tracker/gitlab-issues.constants';
@@ -29,6 +30,7 @@ export const GITLAB_PLUGIN: ConnectorPlugin = {
   providers: [
     GitLabApiUtils,
     GitLabFailureUtils,
+    GitLabFailureStrategy,
     GitLabReadsUtils,
     GitLabClient,
     GitLabMapper,

@@ -6,9 +6,10 @@ import { OptionalUtils } from '../../../common/utils/optional.utils';
 import { SiteUrlUtils } from '../../../common/utils/site-url.utils';
 import type {
   ClientConnection,
-  VendorConnectionFailures,
   VendorFailures,
 } from '../../../connectors/vendors/vendors.interface';
+import { VendorFailureSentencesUtils } from '../../../connectors/vendors/utils/vendor-failure-sentences.utils';
+import { JiraFailureStrategy } from './jira-failure.strategy';
 import { VendorConnections } from '../../../connectors/vendors/vendor-connections.port';
 import type {
   SiteRef,
@@ -77,12 +78,6 @@ export class JiraClient extends TicketTracker {
   override readonly refusedStatuses = JIRA_REFUSED_STATUSES;
   // The sprint and story points fields of each site, as last read.
   private readonly fieldIds = new Map<string, TtlEntry<Promise<SiteFieldIds>>>();
-  // What Jira's failures say, in its words.
-  private readonly failures: VendorFailures = {
-    unreachable: (cause) => new JiraError(`Jira not reachable: ${cause}`),
-    answered: ({ status, text }) => this.answeredError(status, text),
-  };
-
   constructor(
     private readonly connections: VendorConnections,
     private readonly mapper: JiraMapper,
@@ -93,6 +88,8 @@ export class JiraClient extends TicketTracker {
     private readonly http: VendorHttpUtils,
     private readonly caches: TtlCacheUtils,
     private readonly optional: OptionalUtils,
+    private readonly sentences: VendorFailureSentencesUtils,
+    private readonly strategy: JiraFailureStrategy,
   ) {
     super();
   }
@@ -137,7 +134,10 @@ export class JiraClient extends TicketTracker {
     { key, siteUrl }: TrackerTicketRef,
   ): Promise<TrackerTicketDetail> {
     const { fields, sprintField, storyPointsField } = await this.issueFields(owner, siteUrl);
-    const detailFields = [...fields, 'description', storyPointsField].filter(Boolean).join(',');
+    const detailFields = fields
+      .concat('description', storyPointsField ?? [])
+      .filter(Boolean)
+      .join(',');
     return this.mapper.toTicketDetail(
       await this.request(
         `rest/api/3/issue/${encodeURIComponent(key)}?fields=${detailFields}`,
@@ -196,7 +196,7 @@ export class JiraClient extends TicketTracker {
   // The first TRACKER_MAX_TICKETS tickets of the JQL; truncated when Jira has more.
   private async search(owner: OwnerRef, jql: string, site: string): Promise<TrackerSearchResult> {
     const { fields, sprintField } = await this.issueFields(owner, site);
-    const tickets: TrackerTicket[] = [];
+    let tickets: TrackerTicket[] = [];
     let nextPageToken: string | undefined;
     do {
       const page = await this.request('rest/api/3/search/jql', searchPageSchema, {
@@ -211,7 +211,9 @@ export class JiraClient extends TicketTracker {
         site,
         owner,
       });
-      tickets.push(...page.issues.map((issue) => this.mapper.toTicket(issue, sprintField)));
+      tickets = tickets.concat(
+        page.issues.map((issue) => this.mapper.toTicket(issue, sprintField)),
+      );
       nextPageToken = page.isLast ? undefined : (page.nextPageToken ?? undefined);
     } while (nextPageToken && tickets.length < TRACKER_MAX_TICKETS);
     return { tickets, truncated: Boolean(nextPageToken) };
@@ -241,7 +243,7 @@ export class JiraClient extends TicketTracker {
       { ttlMs: SPRINT_FIELD_TTL_MS },
     );
     return {
-      fields: sprintField ? [...ISSUE_FIELDS, sprintField] : ISSUE_FIELDS,
+      fields: sprintField ? ISSUE_FIELDS.concat(sprintField) : ISSUE_FIELDS,
       sprintField,
       storyPointsField,
     };
@@ -272,8 +274,16 @@ export class JiraClient extends TicketTracker {
       headers,
       body,
       schema,
-      failures: this.failures,
+      failures: this.answerFailures(),
     });
+  }
+
+  // What Jira's failures say, in its words.
+  private answerFailures(): VendorFailures {
+    return {
+      unreachable: this.sentences.unreachableOf(this.strategy, null),
+      answered: ({ status, text }) => this.answeredError(status, text),
+    };
   }
 
   private answeredError(status: number, text: string): JiraError {
@@ -290,7 +300,7 @@ export class JiraClient extends TicketTracker {
     site: string | null,
     connectorKey: string | undefined,
   ): Promise<ClientConnection> {
-    const failures = this.connectionFailuresOf(site);
+    const failures = this.sentences.connectionOf(this.strategy, site);
     const { name, url, headers } = await (connectorKey
       ? this.connections.forUse(owner, connectorKey, failures)
       : this.connections.forSite(owner, { tracker: this.kind, siteUrl: site }, failures));
@@ -299,21 +309,5 @@ export class JiraClient extends TicketTracker {
       throw new JiraError(`${name} has no site URL: set its Site URL on the Connectors page`);
     }
     return { baseUrl: baseUrl.replace(/\/+$/, ''), headers };
-  }
-
-  // How Jira refuses a connection it cannot use, in its words.
-  private connectionFailuresOf(site: string | null): VendorConnectionFailures {
-    return {
-      notFound: () =>
-        new JiraError(
-          `No Jira connector has ${site ?? 'this site'} as its site: set the Site URL of its connector on the Connectors page`,
-        ),
-      noCredential: (name) =>
-        new JiraError(`${name} has no credential: add one on the Connectors page of the dashboard`),
-      expired: ({ name, on }) =>
-        new JiraError(
-          `The credential of ${name} expired on ${on}: renew it on the Connectors page`,
-        ),
-    };
   }
 }

@@ -83,14 +83,21 @@ How the tree is walked:
   calls a step makes — becomes a decision once chosen: count it in the code
   before writing it. A session's preparation split into parts "of at most eight
   collaborators" was an estimate, and its confinement counted ten once built:
-  the build stopped on a question the grilling should have answered.
+  the build stopped on a question the grilling should have answered. A count of
+  what reads a value counts what asserts it, not the files its words appear in:
+  "17 test files read the sentences" was a grep of their words, and two asserted
+  them.
 - **An end-to-end proof offered names the path to its state.** An option that
   adds an end-to-end test says how the stack reaches the state it proves, read in
   the stack's fixtures before the option is offered: what the fakes can do, and
   what the real path asks first. A session stopped on the Runner was offered as
   one more assertion, while no fake Runner of the tests had ever held a session
   and the real dispatch asked a harness, a model, connectors and a prompt first:
-  the build stopped on a question the grilling should have answered.
+  the build stopped on a question the grilling should have answered. The path is
+  read in the service that chooses what the page asks too, not only in the
+  fixtures: a code host with no credential was offered as refused on the import,
+  while the import offers only the code hosts that have one
+  (`CodeHostsService.importChoices`), so its refusal never showed there.
 - **Never re-litigate.** A recorded decision is reopened only when the user
   reopens it, or when the code contradicts it — then ask explicitly, citing both.
 - **Push back before recording.** An answer that breaks a standing constraint of

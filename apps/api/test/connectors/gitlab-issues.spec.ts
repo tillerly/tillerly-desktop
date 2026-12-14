@@ -10,6 +10,8 @@ import type {
 } from '../../src/connectors/trackers/trackers.interface';
 import type { VendorConnections } from '../../src/connectors/vendors/vendor-connections.port';
 import { VendorHttpUtils } from '../../src/connectors/vendors/vendor-http.utils';
+import { VendorFailureSentencesUtils } from '../../src/connectors/vendors/utils/vendor-failure-sentences.utils';
+import { GitLabFailureStrategy } from '../../src/providers/gitlab/gitlab-failure.strategy';
 import { GitLabIssuesClient } from '../../src/providers/gitlab/tracker/gitlab-issues.client';
 import { GitLabIssuesMapper } from '../../src/providers/gitlab/tracker/gitlab-issues.mapper';
 import type { GitLabEpicWorkItem } from '../../src/providers/gitlab/tracker/gitlab-issues.types';
@@ -36,6 +38,8 @@ const apiAt = (url: string | null) =>
     } as unknown as VendorConnections,
     new VendorHttpUtils(new ErrorUtils(), new OptionalUtils()),
     new GitLabFailureUtils(new JsonUtils()),
+    new VendorFailureSentencesUtils(),
+    new GitLabFailureStrategy(),
   );
 const projects = new GitLabProjectPathUtils();
 const keys = new GitLabIssueKeyUtils(projects);

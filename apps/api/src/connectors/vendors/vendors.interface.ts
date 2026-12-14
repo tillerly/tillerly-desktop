@@ -29,6 +29,26 @@ export interface VendorConnectionFailures {
   expired: (expiry: ConnectionExpiry) => DomainError;
 }
 
+// The sentences a connection's failures are said in (D196): the models of VendorFailureSentencesUtils,
+// or the vendor's own.
+export interface VendorFailureSentences {
+  notFound: () => string;
+  noCredential: (name: string) => string;
+  expired: (expiry: ConnectionExpiry) => string;
+  unreachable: (cause: string) => string;
+}
+
+// What a provider tells the failures' util of its vendor (D196): its name and the word of its
+// credential the models are said with, the error a sentence is thrown as, and the sentences it says
+// (the models, or its own). The context is what a call knows that the strategy does not: the error of
+// the port that reads (GitHub, GitLab), the site asked (Jira), or nothing (null).
+export interface VendorFailureStrategy<C> {
+  vendor: string;
+  credential: string;
+  errorOf: (context: C, sentence: string) => DomainError;
+  sentencesOf: (context: C, models: VendorFailureSentences) => VendorFailureSentences;
+}
+
 // The connector whose credential expired, and the day it did.
 export interface ConnectionExpiry {
   name: string;
