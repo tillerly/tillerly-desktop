@@ -70,9 +70,10 @@ points at candidates; where none is given, only reading finds it.
   rendering from contract types (a grouping, a row model), named for what it is.
 - **Server state lives in TanStack Query** (`web-server-state-copied`): no
   response copied into `useState`, no store. **Every key from the feature's key
-  object** in `keys.ts`, derived from its `all` (`web-query-key`). **Every write
-  states what it invalidates** — the prefixes it can change, as the node
-  declares — never the whole cache (`web-invalidate-all`).
+  object** in `lib/query/keys/<feature>.ts`, derived from its `all`
+  (`web-query-key`). **Every write states its effects** (`lib/query/effects.ts`,
+  D197) — never another feature's keys, never the whole cache
+  (`web-invalidate-all`); a new kind of change is a new effect with its row.
 - **Designed states**: loading, empty, error, and failed while data is on
   screen — through `<Async>`; never `query.data ?? []` (`web-data-default`).
   One `ErrorNotice` per mutation, beside what failed; a list's row owns its

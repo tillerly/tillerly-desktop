@@ -1,4 +1,4 @@
-import { ROOT_PATH } from '@/lib/pages/paths';
+import { ROOT_PATH } from '@/lib/pages/paths/frame';
 
 // A page's path below the route it is mounted under: a feature writes its paths from the root
 // (/runs/:id, /settings/runner), and the router mounts them under the tenant's route, or Settings'.

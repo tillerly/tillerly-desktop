@@ -1,6 +1,6 @@
 import { pageOf, parsedPageOf } from '@/lib/pages/page';
 import { idRouteSchema } from '@/lib/pages/route-params';
-import { TEAM_MEMBER_ROUTE, TEAMS_PATH } from './paths';
+import { TEAM_MEMBER_ROUTE, TEAMS_PATH } from '@/lib/pages/paths/teams';
 import { TeamsPage } from './TeamsPage';
 
 // Settings › Teams: the organization's people, the one section a member of no team reaches (D51).

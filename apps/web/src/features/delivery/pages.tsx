@@ -1,7 +1,7 @@
 import { InboxIcon } from 'lucide-react';
 import { pageOf, parsedPageOf } from '@/lib/pages/page';
 import { idRouteSchema } from '@/lib/pages/route-params';
-import { WORK_ACTION_ROUTE, WORK_PATH } from './paths';
+import { WORK_ACTION_ROUTE, WORK_PATH } from '@/lib/pages/paths/delivery';
 import { WorkPage } from './WorkPage';
 
 // Work: the home, first in the sidebar, with the count of the open human actions beside it. It

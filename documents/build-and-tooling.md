@@ -367,6 +367,8 @@ browser ─► http://localhost:5173  (Vite, HMR)       (no dashboard: D106, the
   | `no-restricted-syntax`, in the `*.interface.ts` and `*.types.ts` (but `prisma/`) of the API and the Runner: a type alias in an interface file, an interface in a types file | one kind per file (nestjs-backend) |
   | `no-restricted-imports`, in the API's `*.validators`, `*.types`, `*.interface` and `*.constants` but `*-internal.*`, `prisma/`, `config/` and `providers/` | a contract importing the `DomainError` class, a port, the server's configuration, Nest, Prisma or its generated client: each would reach the dashboard through the contract (D177) |
   | `no-restricted-imports`, in `apps/web/src` and `apps/admin/src`: `@tillerly/contracts/**/*.errors` | an error class's type read for its code (`PairingCodeRefused['code']`): the code is a constant of the contract (D177) |
+  | `no-restricted-imports`, in each feature of `apps/web/src/features/` (`FEATURE_ZONES`, generated from `FEATURE_LAYERS`, D198) | an import of a feature above or beside it in the declared order, of a feature the order does not list, or into another feature's files past its barrel: two features importing each other made the barrels circular |
+  | `no-restricted-syntax`, in `apps/web/src` (`KEYS_AT_MODULE_LOAD`) | a key object read in a module's top-level declaration and not inside a function (`READ_WHEN_CALLED`): read at load, it is in no tenant (D174); the effects' table, functions over the keys, is read when a write runs |
   | `no-restricted-syntax`, in the API's `*.constants.ts`: a `z` call, a `…SchemaOf` factory, any method of a schema (`.extend`, `.array`, `.merge`, `.refine`, a parse…), by its name or a namespace's | a schema built in a constants file: a schema is named in its module's validators |
   | `no-duplicate-imports` (`allowSeparateTypeImports`) | one module imported on two lines of the same kind |
   | `no-restricted-syntax`, in `apps/web/src` and `apps/admin/src` (D178) | an inline `onCloseAutoFocus` handler — the same focus-return written eight times: `focusBackTo` of `@tillerly/ui` (one suppression, `PromptRowMenu`'s, which does more) —; a component's `error` prop typed `unknown`, though TanStack Query gives `Error \| null` (the panel's `MeNotReadPage`; four dashboard files suppressed: `CredentialForm`, `AccessGate`, the Studio's `StudioPage` and `SaveVersionDialog`); `window.location.replace(…)`, `.assign(…)` or `.href =` outside `lib/pages/whole-page.ts`, the one place an application leaves itself, which its tests mock |
@@ -884,13 +886,18 @@ sequenceDiagram
   `answers-reader.spec.ts`, `platform-prompt-blocks.spec.ts`), dragging the isolation suites with them.
 - **Prettier run from inside a package- **Prettier run from inside a package does not read the root's `.prettierignore`**: `npx prettier --write src` in `apps/web` reformats the prompt editor's Markdown fixtures (`spike-fixtures/`), which the root ignores, and their tests fail. Run Prettier from the root, on the paths you mean.
 - **An interface in a `*.types.ts`, or a type alias in a `*.interface.ts`, is refused** (`INTERFACES_IN_INTERFACE_FILES` and `TYPES_IN_TYPES` of [`eslint.config.mjs`](../eslint.config.mjs), D165): an interface written in a `connection.types.ts` beside its `connection.interface.ts`, or a type alias in an interface file, is seen by neither the standards' scan nor the lint's other rules. The API's, the Runner's and the fake's kinds files, the providers' with their own rules (`PROVIDERS_SYNTAX`); the one interface left, `LastTriageRow`, is suppressed ([workspace](workspace.md#against-the-standards)).
-- **A later block's `no-restricted-syntax` replaces an earlier one's whole**, for the files both match: flat config merges a rule's options by replacing them, never by adding. A block for every `*.types.ts` placed after the providers' would drop `DEFAULTS_AT_THE_EDGE` and `NO_MADE_UP_ARGUMENT` from their types files without a word. A block that adds a selector repeats the list of every earlier block for the same files — a named list (`SOURCE_SYNTAX`, `PROVIDERS_SYNTAX`) — or excludes those files and gives them a block of their own.
+- **A later block's `no-restricted-syntax` or `no-restricted-imports` replaces an earlier one's whole**, for the files both match: flat config merges a rule's options by replacing them, never by adding. A block for every `*.types.ts` placed after the providers' would drop `DEFAULTS_AT_THE_EDGE` and `NO_MADE_UP_ARGUMENT` from their types files without a word. A block that adds a selector repeats the list of every earlier block for the same files — a named list (`SOURCE_SYNTAX`, `PROVIDERS_SYNTAX`) — or excludes those files and gives them a block of their own.
 
 - **A rename's `sed` over `eslint-suppressions.json` renames every key that matches**: renaming an
   API module `organization-settings` → `tenant-settings` would rename the keys of the dashboard's
   `features/organization-settings/`, a folder that was not renamed, and the lint then refuses those
   files' violations. Rename a key by its whole path, or let `npm run lint:prune` drop
   the old key and the lint write the new one.
+- **A file moved leaves its suppressions behind**: they are keyed by its path, so at its new path the
+  lint refuses every violation it predated — a spread, an `error: unknown`, a literal written three
+  times — and `npm run lint:prune` drops the old key. Fix them in the move, as the order of the
+  features (D198) did for the credential's form and the Permission requests' keys, or move the key
+  by its whole path.
 
 - **The boundary does not prove the export typechecks alone** (D177). The check reads imports, not
   types: a contract naming a type of Node's (`Buffer`) passes it, and only the
@@ -995,7 +1002,10 @@ sequenceDiagram
   `SessionPreparationService` and `SandboxPlaceService`; the person's Runner link (D194) left none in
   the scan's, the plan usage's and the worktrees' registries, whose spreads moved the dates of an ask;
   the vendor's connection failures (D196) took the spreads out of Bitbucket's pages and of three of
-  Jira's lists, its search's optional token left.
+  Jira's lists, its search's optional token left; the order of the dashboard's features (D198) left
+  none in the files it moved, whose suppressions, keyed by path, did not follow them — the credential's
+  form, its summary's test, the Permission requests' keys —, and replaced the spread of the ticket
+  statuses into the Plans' implementation states.
 - **Node range looser than the stack** (`SKILL.md`, "NestJS 12 is ESM-only … Node ≥ 22.12") — root
   `engines.node` is `>=22`, and Vitest, Prisma and Vite declare 22.12 → `engines.node` that matches
   the toolchain (`^22.12.0 || >=24`).

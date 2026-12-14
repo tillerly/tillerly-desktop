@@ -10,7 +10,7 @@ The prose is in [the node](../triage.md).
 
 ## Where it lives
 
-49 files, each told by its own comment, kind or name.
+47 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -51,12 +51,10 @@ The prose is in [the node](../triage.md).
 | [`apps/web/src/features/triage/components/TriageProjects.tsx`](../../apps/web/src/features/triage/components/TriageProjects.tsx) | The enabled projects, each with the connector its errors are read in, the member's schedule of it and its triage now. |
 | [`apps/web/src/features/triage/components/WindowDialog.tsx`](../../apps/web/src/features/triage/components/WindowDialog.tsx) | How far back a project's triage reads (D60), from its row's menu: on its schedule and by hand, so set whether the schedule is on or off. Seeded each time it opens. |
 | [`apps/web/src/features/triage/components/WindowField.tsx`](../../apps/web/src/features/triage/components/WindowField.tsx) | How far back a triage reads, at most (D60): the API's windows, as it offers them. |
-| [`apps/web/src/features/triage/index.ts`](../../apps/web/src/features/triage/index.ts) | Re-exports: `TRIAGE_PATH`, `TriageList`, `TRIAGE_PAGE`, `TRIAGE_RUN_PAGE`. |
-| [`apps/web/src/features/triage/keys.ts`](../../apps/web/src/features/triage/keys.ts) | The triages of the Triage page, in the tenant shown. Its projects are the workspace's (workspaceKeys.projects). |
+| [`apps/web/src/features/triage/index.ts`](../../apps/web/src/features/triage/index.ts) | Re-exports: `TriageList`, `TRIAGE_PAGE`, `TRIAGE_RUN_PAGE`. |
 | [`apps/web/src/features/triage/labels.ts`](../../apps/web/src/features/triage/labels.ts) | The keys of the Triage page's words, by state: who started a triage, a project's triage now, and Delete or why it waits. |
 | [`apps/web/src/features/triage/pages.tsx`](../../apps/web/src/features/triage/pages.tsx) | The Triage page, in the sidebar: the triage finds the bugs the Builder starts. It shows the newest triage beside the projects. |
 | [`apps/web/src/features/triage/past-triages.ts`](../../apps/web/src/features/triage/past-triages.ts) | The triages run: their rows in the sidebar, the one the detail pane shows, and what it says. |
-| [`apps/web/src/features/triage/paths.ts`](../../apps/web/src/features/triage/paths.ts) | The Triage page: the router declares the same path. |
 | [`apps/web/src/features/triage/queries.ts`](../../apps/web/src/features/triage/queries.ts) | The reads and writes of the Triage page: the triages by pages, New triage, and a triage deleted. |
 | [`apps/web/src/features/triage/schedule-form.ts`](../../apps/web/src/features/triage/schedule-form.ts) | What a project's row sends of the member's schedule of it: off or every N hours, saved as it is chosen; and how far back its triage reads (D60), from its menu. Each sends the triage alone, with the other half as it is. |
 | [`apps/web/src/features/triage/triage-projects.ts`](../../apps/web/src/features/triage/triage-projects.ts) | What the projects of the Triage page show of each: every enabled project, those a triage can read — with a Logs connector — and the others, whose schedule is disabled and which say why. |
@@ -66,7 +64,7 @@ The prose is in [the node](../triage.md).
 
 ## Tests
 
-5 specs, 52 tests.
+6 specs, 54 tests.
 
 - [`apps/api/test/error-signatures/signature-claim.spec.ts`](../../apps/api/test/error-signatures/signature-claim.spec.ts) — 7 tests. An error's signature as the claims key it (D107), without a database: an issue keyed by its id, a frame by its type, file and function, the file a path of the repository however it is written; the parts trimmed and a line number refused by the tool's schema; what a claim answers its triage — claimed while the run holds it with no bug, else the bug that tracks it or none —; and a claim's row mapped to who holds it and its bug, nothing else.
   - SignatureClaimUtils.keyOf: an error's signature as the claims key it (D107) — 5
@@ -79,6 +77,8 @@ The prose is in [the node](../triage.md).
   - TriagePage, the projects — 8
   - TriagePage, the triages run — 5
   - TriagePage, New triage — 3
+- [`apps/web/src/features/triage/queries.test.ts`](../../apps/web/src/features/triage/queries.test.ts) — 2 tests. What each write of the Triage page makes the dashboard read again, through `invalidatedBy`: New triage queues a session on a project — the triages, the project's "Now", the sessions, the slots and the alerts —; a triage deleted, the triages and the sessions (its session's log is gone).
+  - the writes of the triage — 2
 - [`apps/web/src/features/triage/triage-modules.test.ts`](../../apps/web/src/features/triage/triage-modules.test.ts) — 16 tests. What the Triage page decides outside its components: the projects listed and their Now, a row's schedule choices and what it sends (D60), and of the triages run, Delete (D69), the one shown, the bugs' line, where a bug starts and the facts.
   - the projects of the page — 2
   - the schedule of a row — 6

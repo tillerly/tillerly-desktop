@@ -1,6 +1,6 @@
 import type { ParseKeys } from 'i18next';
 import type { Access } from '@/features/members';
-import { ROOT_PATH } from '@/lib/pages/paths';
+import { ROOT_PATH } from '@/lib/pages/paths/frame';
 import { HOME_OF } from '../shell/nav';
 
 type WayHomeKey = Extract<ParseKeys<'shell'>, `notFound.to${string}`>;

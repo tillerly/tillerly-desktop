@@ -5,7 +5,7 @@ import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { Loading } from '@tillerly/ui/molecules/Loading';
 import { Page } from '@tillerly/ui/templates/Page';
 import { actorNameOf, actorPromptsOf } from '../library';
-import { promptsActorPath } from '../paths';
+import { promptsActorPath } from '@/lib/pages/paths/prompts';
 import { useLibrary, usePrompt } from '../queries';
 import { Studio } from './components/Studio';
 import type { ActorType } from '@tillerly/contracts/actors/actors.types';

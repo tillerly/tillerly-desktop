@@ -1,5 +1,6 @@
 import { hashKey, MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
-import { isSignedOut, membersKeys } from '@/features/members';
+import { isSignedOut } from '@/features/members';
+import { membersKeys } from '@/lib/query/keys/members';
 import { ApiError } from '@/lib/http/client';
 
 // The data is local and small: a read is fresh for 2 s, and read again when the window comes back.

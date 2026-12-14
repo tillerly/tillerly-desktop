@@ -10,5 +10,5 @@ interface ExpiryBadgeProps {
 // When a stored credential expires: the days left are a plural, and only an expiring or valid
 // credential has them.
 export const ExpiryBadge = ({ state, daysLeft }: ExpiryBadgeProps) => (
-  <LabelledBadge ns="connectors" badge={EXPIRY[state]} values={{ count: daysLeft ?? 0 }} />
+  <LabelledBadge ns="credentials" badge={EXPIRY[state]} values={{ count: daysLeft ?? 0 }} />
 );

@@ -53,6 +53,7 @@ describe('the writes of the connectors', () => {
         'overview',
         'workspace',
         'connectors',
+        'scan',
       ]);
     },
   );

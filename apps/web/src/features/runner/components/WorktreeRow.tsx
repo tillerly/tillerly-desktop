@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { cn } from '@tillerly/ui/lib/utils';
 import { SELECTED_ROW } from '@tillerly/ui/molecules/selection';
 import { WORKTREE_SUMMARY } from '../labels';
-import { worktreePath } from '../paths';
+import { worktreePath } from '@/lib/pages/paths/runner';
 import { placeOf, worktreeSummaryOf } from '../worktree-detail';
 import { branchOf } from '../worktrees';
 import type { WorktreeView } from '@tillerly/contracts/worktrees/worktrees.types';

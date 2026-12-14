@@ -10,7 +10,7 @@ The prose is in [the node](../builder.md).
 
 ## Where it lives
 
-89 files, each told by its own comment, kind or name.
+87 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -77,12 +77,10 @@ The prose is in [the node](../builder.md).
 | [`apps/web/src/features/builder/components/TicketMenu.tsx`](../../apps/web/src/features/builder/components/TicketMenu.tsx) | The rare actions of a Builder ticket, in the menu of its header: Reassign for whoever may, and Cancel until it is merged, its owner's only. No menu when neither is offered. |
 | [`apps/web/src/features/builder/components/TicketProgress.tsx`](../../apps/web/src/features/builder/components/TicketProgress.tsx) | Where a ticket is, on a row of another page (Work's Your tickets, D70): its seven Steps as a rail of the row's size, and the Step that waits for the member in its state. The words say what the rail shows, so the rail is hidden from assistive technology. |
 | [`apps/web/src/features/builder/flow-layout.ts`](../../apps/web/src/features/builder/flow-layout.ts) | The flow on the canvas: its seven boxes left to right at fixed positions, sized to fit a laptop's page, and the arrows between them with the loop back to the resolver. |
-| [`apps/web/src/features/builder/index.ts`](../../apps/web/src/features/builder/index.ts) | Re-exports: `builderKeys`, `BUILDER_PATH`, `BUILDER_START_PATH`, `builderTicketPath`, `useBuilderTickets`, `inGroupOrder`, `StartWorkflow`, `TicketProgress`, `BuilderSidebar`, `BUILDER_PAGE`, `BUILDER_START_PAGE`, `BUILDER_START_TICKET_PAGE`, `BUILDER_TICKET_PAGE`. |
-| [`apps/web/src/features/builder/keys.ts`](../../apps/web/src/features/builder/keys.ts) | The query keys of the Builder: all of it, its lists by status, a Builder ticket, and the tickets of the projects. |
+| [`apps/web/src/features/builder/index.ts`](../../apps/web/src/features/builder/index.ts) | Re-exports: `useBuilderTickets`, `inGroupOrder`, `StartWorkflow`, `TicketProgress`, `BuilderSidebar`, `BUILDER_PAGE`, `BUILDER_START_PAGE`, `BUILDER_START_TICKET_PAGE`, `BUILDER_TICKET_PAGE`. |
 | [`apps/web/src/features/builder/labels.ts`](../../apps/web/src/features/builder/labels.ts) | The Builder's label tables, keys of its bundle: what Cancel says and what Reassign moves by origin, the Steps, a Step's state and a ticket's status as tones, the timeline's events, the groups' headings, a state's glyph and its segment on the rail. |
 | [`apps/web/src/features/builder/my-accounts.ts`](../../apps/web/src/features/builder/my-accounts.ts) | Whose a ticket is: the viewer's account on the site the ticket was read on, never matched against another site's, and whether the ticket is assigned to it. |
 | [`apps/web/src/features/builder/pages.tsx`](../../apps/web/src/features/builder/pages.tsx) | The pages of the Builder: /builder, which opens on the first ticket that needs the member, Start Workflow with or without a ticket chosen (D138), and a Builder ticket's page. |
-| [`apps/web/src/features/builder/paths.ts`](../../apps/web/src/features/builder/paths.ts) | The pages of the builder feature: their routes for the router (app/), and their paths, built once here for every link to them. The Builder ticket shown is in the URL; Start Workflow has a path of its own, which the router ranks before a ticket's, and the ticket chosen on it is in its URL too. |
 | [`apps/web/src/features/builder/project-tickets.ts`](../../apps/web/src/features/builder/project-tickets.ts) | What the panel says of the tickets of the projects: whether no enabled project says where its tickets are, the projects whose filter reads a ticket (D132), and the enabled projects not read, grouped by why. |
 | [`apps/web/src/features/builder/queries.ts`](../../apps/web/src/features/builder/queries.ts) | The Builder's reads and writes: its tickets by status, read as often as the agents move them, the tickets of the projects every minute, one Builder ticket, and Start, QA done and Cancel with what each makes the dashboard read again. |
 | [`apps/web/src/features/builder/sprints.ts`](../../apps/web/src/features/builder/sprints.ts) | The sprints of Start Workflow: the closed state, the order the sprints are offered in (`bySprintOrder`), and whether a ticket is in the backlog (`isInBacklog`). |
@@ -106,7 +104,7 @@ The prose is in [the node](../builder.md).
 
 ## Tests
 
-22 specs, 230 tests.
+23 specs, 232 tests.
 
 - [`apps/api/test/builder/builder-events-listener.spec.ts`](../../apps/api/test/builder/builder-events-listener.spec.ts) — 2 tests. What the Builder does with the facts that put a plan's tickets in it (D80): the listener over the handlers it registers, no Builder ticket found by the facts of its own flow, and the entries recorded.
   - BuilderEventsListener: the facts that put a plan’s tickets in the Builder (D80) — 2
@@ -159,6 +157,8 @@ The prose is in [the node](../builder.md).
 - [`apps/web/src/features/builder/project-tickets.test.ts`](../../apps/web/src/features/builder/project-tickets.test.ts) — 4 tests. Proves what Start Workflow says of the projects' sources: no source at all (`hasNoSource`), never when every site failed, and the projects not read named by reason, in a sentence each (`unconfiguredOf`, D134).
   - hasNoSource — 2
   - unconfiguredOf — 2
+- [`apps/web/src/features/builder/queries.test.ts`](../../apps/web/src/features/builder/queries.test.ts) — 2 tests. What each write of the Builder makes the dashboard read again, through `invalidatedBy`: Start and Cancel a session and a ticket (D197) — the slots, the Builder, Work, the plans and the alerts —; QA done the ticket alone. Cancel leaves the cancelled ticket's own read, which its page stops.
+  - the writes of the Builder — 2
 - [`apps/web/src/features/builder/sprints.test.ts`](../../apps/web/src/features/builder/sprints.test.ts) — 2 tests. Proves the order of the sprints — the active first, then the future ones from the next, then the closed ones from the latest — and the backlog: a ticket in no sprint or only in closed ones.
   - bySprintOrder — 1
   - isInBacklog — 1

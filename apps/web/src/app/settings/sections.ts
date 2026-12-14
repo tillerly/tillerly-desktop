@@ -1,8 +1,8 @@
 import type { ParseKeys } from 'i18next';
 import { opensEntry, type Access, type EntitledEntry } from '@/features/members';
 import type { Entitlement } from '@tillerly/contracts/entitlements/entitlements.types';
-import { ORGANIZATION_SETTINGS_PATH } from '@/features/organization-settings';
-import { TEAMS_PATH } from '@/features/teams';
+import { ORGANIZATION_SETTINGS_PATH } from '@/lib/pages/paths/organization-settings';
+import { TEAMS_PATH } from '@/lib/pages/paths/teams';
 import { pagesIn, type PageDescriptor } from '@/lib/pages/page';
 import { PAGES } from '../pages';
 

@@ -9,7 +9,7 @@ import { AuthSplit } from '@tillerly/ui/templates/AuthSplit';
 import { CodeStepLinks, OneTimeCodeField } from '@/features/sign-in';
 import { CODE_DIGITS } from '@/lib/form/code-steps';
 import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
-import { ROOT_PATH } from '@/lib/pages/paths';
+import { ROOT_PATH } from '@/lib/pages/paths/frame';
 import {
   EMPTY_NEW_PASSWORD,
   newPasswordWith,

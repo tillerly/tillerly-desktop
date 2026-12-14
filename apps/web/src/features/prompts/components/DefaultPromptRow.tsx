@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { cn } from '@tillerly/ui/lib/utils';
 import { SELECTED_ROW } from '@tillerly/ui/molecules/selection';
-import { promptsActorPath } from '../paths';
+import { promptsActorPath } from '@/lib/pages/paths/prompts';
 import { LIBRARY_ROW, ROW_LINE, ROW_LINK, ROW_META } from '../styles';
 import { inShownTenant } from '@/lib/pages/tenant-paths';
 

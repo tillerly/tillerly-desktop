@@ -308,7 +308,9 @@
         "apps/api/test/connectors/catalogue-fixtures.ts",
         "apps/api/test/connectors/connector-plugins.spec.ts",
         "e2e/tests/connectors.spec.ts",
-        "e2e/tests/support/connectors.ts"
+        "e2e/tests/support/connectors.ts",
+        "apps/web/src/features/credentials/",
+        "apps/web/src/lib/i18n/en/credentials.ts"
       ]
     },
     {
@@ -383,7 +385,9 @@
         "apps/api/test/work/stops-tables.spec.ts",
         "e2e/tests/session-stops.spec.ts",
         "e2e/tests/support/session-stops.ts",
-        "apps/api/src/work/work-internal.interface.ts"
+        "apps/api/src/work/work-internal.interface.ts",
+        "apps/web/src/features/tickets/",
+        "apps/web/src/lib/i18n/en/tickets.ts"
       ]
     },
     {
@@ -755,7 +759,8 @@
         "apps/api/test/runners/runner-streams.spec.ts",
         "apps/runner/src/protocol/tenants/tenants.constants.ts",
         "apps/runner/src/protocol/tenants/tenants.types.ts",
-        "apps/runner/src/protocol/tenants/tenants.validators.ts"
+        "apps/runner/src/protocol/tenants/tenants.validators.ts",
+        "apps/web/src/features/my-runner/"
       ]
     },
     {
@@ -908,8 +913,7 @@
       "code": [
         "apps/web/tsconfig.json",
         "apps/web/components.json",
-        "apps/web/src/features/*/index.ts",
-        "apps/web/src/features/*/paths.ts"
+        "apps/web/src/features/*/index.ts"
       ]
     },
     {
@@ -938,7 +942,6 @@
       "code": [
         "apps/web/src/lib/query/",
         "apps/web/src/app/query-client.ts",
-        "apps/web/src/features/*/keys.ts",
         "apps/web/src/features/*/queries.ts"
       ]
     },

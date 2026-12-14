@@ -10,7 +10,7 @@ The prose is in [the node](../connectors.md).
 
 ## Where it lives
 
-91 files, each told by its own comment, kind or name.
+93 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -79,36 +79,38 @@ The prose is in [the node](../connectors.md).
 | [`apps/web/src/features/connectors/components/ConnectorList.tsx`](../../apps/web/src/features/connectors/components/ConnectorList.tsx) | Every connector in its group — Tickets, Code host, CI, Logs, Documentation, Other —, each a row with its state; under them, what a credential that stopped working does. |
 | [`apps/web/src/features/connectors/components/ConnectorRow.tsx`](../../apps/web/src/features/connectors/components/ConnectorRow.tsx) | One connector: its name and what it is for, its state with its glyph; a link that shows it in the detail pane, the one shown marked. |
 | [`apps/web/src/features/connectors/components/ConnectorStatusMessage.tsx`](../../apps/web/src/features/connectors/components/ConnectorStatusMessage.tsx) | What the last check of a connector said, in the API's words. |
-| [`apps/web/src/features/connectors/components/CredentialActions.tsx`](../../apps/web/src/features/connectors/components/CredentialActions.tsx) | What the member can do with a stored credential. Removing it stops the agents that need it, so it asks first and names the credential. |
-| [`apps/web/src/features/connectors/components/CredentialForm.tsx`](../../apps/web/src/features/connectors/components/CredentialForm.tsx) | Adds or replaces a credential. The secret never comes back from the API, only its last characters: every secret field starts empty, and the body is the contract's, checked before it is sent. Its label is the caller's (the connector's name), never a field. |
-| [`apps/web/src/features/connectors/components/CredentialSummaryView.tsx`](../../apps/web/src/features/connectors/components/CredentialSummaryView.tsx) | A stored credential: never its secret, only what identifies it and when it expires. |
-| [`apps/web/src/features/connectors/components/ExpiryBadge.tsx`](../../apps/web/src/features/connectors/components/ExpiryBadge.tsx) | When a stored credential expires: the days left are a plural, and only an expiring or valid credential has them. |
-| [`apps/web/src/features/connectors/components/ExpiryEditor.tsx`](../../apps/web/src/features/connectors/components/ExpiryEditor.tsx) | The expiry of a stored credential, changed alone: an empty day removes it, a day the contract refuses is said under the row. |
 | [`apps/web/src/features/connectors/components/FirstConnectorRedirect.tsx`](../../apps/web/src/features/connectors/components/FirstConnectorRedirect.tsx) | Connectors with none in the URL goes to the first that blocks runs, else the first listed, `replace`: the one the member came for, and a form that never changes under them. Until the connectors are read — or when there is none — the page itself. |
-| [`apps/web/src/features/connectors/components/HealthBadge.tsx`](../../apps/web/src/features/connectors/components/HealthBadge.tsx) | The outcome of the last check of a connector, a credential or a harness. |
 | [`apps/web/src/features/connectors/components/RichText.tsx`](../../apps/web/src/features/connectors/components/RichText.tsx) | A sentence of the connectors bundle with its markup. Entities (&lt;cloud id&gt;) are text. |
-| [`apps/web/src/features/connectors/components/SchemeInputField.tsx`](../../apps/web/src/features/connectors/components/SchemeInputField.tsx) | An input a credential's scheme asks for (SCHEME_INPUTS), with its label and its description: the account's email said beside it while the schema refuses it; a secret, which the schema refuses none of, never. |
 | [`apps/web/src/features/connectors/connector-card.ts`](../../apps/web/src/features/connectors/connector-card.ts) | What a connector's card offers, by what the connector is. |
 | [`apps/web/src/features/connectors/connector-facts.ts`](../../apps/web/src/features/connectors/connector-facts.ts) | The facts of the connector chosen, in the detail pane: the projects that use it, its last test, the account of its credential when it names one, and the names of its tools in a session. |
 | [`apps/web/src/features/connectors/connector-form.ts`](../../apps/web/src/features/connectors/connector-form.ts) | The form of the connector chosen, in the detail pane: its address and its credential, or its server name in the harness, sent together by the footer's one button. |
 | [`apps/web/src/features/connectors/connector-groups.ts`](../../apps/web/src/features/connectors/connector-groups.ts) | The groups of the Connectors page and its first connector: the connectors in the contract's groups (`groupsOf`), the order the page lists them in, and where the page goes with none in the URL — the first that blocks runs (`firstConnectorOf`). |
 | [`apps/web/src/features/connectors/connector-help.ts`](../../apps/web/src/features/connectors/connector-help.ts) | The help keys of a connector's guidance: how to create its credential, how to authorize it in the harness, the example of its API URL — each a key of the bundle, or none. |
 | [`apps/web/src/features/connectors/connector-state.ts`](../../apps/web/src/features/connectors/connector-state.ts) | What a connector's row says of it, from what the API answers of it and its credential: no field of its own. |
-| [`apps/web/src/features/connectors/credential-summary.ts`](../../apps/web/src/features/connectors/credential-summary.ts) | The rules of a stored credential's summary, on the Connectors and Harness pages: Renew or Replace (`replaceActionOf`), whether a test has judged it (`isTested`), and its details line (`credentialDetails`). |
-| [`apps/web/src/features/connectors/form.ts`](../../apps/web/src/features/connectors/form.ts) | What the forms of the feature send, built from what the member typed and accepted by the contract's own request schema before it is sent: the form refuses what the API would refuse with 400 REQUEST_REJECTED, and says so beside the field. |
+| [`apps/web/src/features/connectors/form.ts`](../../apps/web/src/features/connectors/form.ts) | What the forms of the feature send, built from what the member typed and accepted by the contract's own request schema before it is sent: the form refuses what the API would refuse with 400 REQUEST_REJECTED, and says so beside the field. A credential's own are the credentials feature's. |
 | [`apps/web/src/features/connectors/harness-account.ts`](../../apps/web/src/features/connectors/harness-account.ts) | The account a connector is authorized in, for "Authorized in {{account}}" and "Server name in {{account}}": the one of the harness the member's agents run on, as its plug-in names it (D105), or the harness's own word while it is not read. |
-| [`apps/web/src/features/connectors/index.ts`](../../apps/web/src/features/connectors/index.ts) | Re-exports: `* from ./keys`, `CONNECTORS_PATH`, `* from ./labels`, `* from ./queries`, `CredentialForm`, `CredentialSummaryView`, `CONNECTOR_PAGE`, `CONNECTORS_PAGE`. |
-| [`apps/web/src/features/connectors/keys.ts`](../../apps/web/src/features/connectors/keys.ts) | The query keys of the connectors, under one root in the tenant shown. |
-| [`apps/web/src/features/connectors/labels.ts`](../../apps/web/src/features/connectors/labels.ts) | The Connectors feature's label tables, keys of its bundle: a health and an expiry as tones (also the Harness page's badges), the schemes in the Add form's order, the auth modes, and the page's groups, states, footer button and black card. |
+| [`apps/web/src/features/connectors/index.ts`](../../apps/web/src/features/connectors/index.ts) | Re-exports: `* from ./labels`, `* from ./queries`, `CONNECTOR_PAGE`, `CONNECTORS_PAGE`. |
+| [`apps/web/src/features/connectors/labels.ts`](../../apps/web/src/features/connectors/labels.ts) | The Connectors feature's label tables, keys of its bundle: the auth modes, and the page's groups, states, footer button and black card. A health, an expiry and a scheme are the credentials feature's. |
 | [`apps/web/src/features/connectors/pages.tsx`](../../apps/web/src/features/connectors/pages.tsx) | Settings › Connectors: it goes to the first connector that blocks runs, else the first. |
-| [`apps/web/src/features/connectors/paths.ts`](../../apps/web/src/features/connectors/paths.ts) | The page of the connectors feature: the page the API's alerts send the member to when a connector or its credential needs them. |
 | [`apps/web/src/features/connectors/queries.ts`](../../apps/web/src/features/connectors/queries.ts) | The reads and writes of the connectors: the list, never polled, and each write — a connector, its credential, its test, its form saved part by part — reading again what it changes elsewhere. |
+| [`apps/web/src/features/credentials/components/CredentialActions.tsx`](../../apps/web/src/features/credentials/components/CredentialActions.tsx) | What the member can do with a stored credential. Removing it stops the agents that need it, so it asks first and names the credential. |
+| [`apps/web/src/features/credentials/components/CredentialForm.tsx`](../../apps/web/src/features/credentials/components/CredentialForm.tsx) | Adds or replaces a credential. The secret never comes back from the API, only its last characters: every secret field starts empty, and the body is the contract's, checked before it is sent. Its label is the caller's (the connector's name), never a field. |
+| [`apps/web/src/features/credentials/components/CredentialSummaryView.tsx`](../../apps/web/src/features/credentials/components/CredentialSummaryView.tsx) | A stored credential: never its secret, only what identifies it and when it expires. |
+| [`apps/web/src/features/credentials/components/ExpiryBadge.tsx`](../../apps/web/src/features/credentials/components/ExpiryBadge.tsx) | When a stored credential expires: the days left are a plural, and only an expiring or valid credential has them. |
+| [`apps/web/src/features/credentials/components/ExpiryEditor.tsx`](../../apps/web/src/features/credentials/components/ExpiryEditor.tsx) | The expiry of a stored credential, changed alone: an empty day removes it, a day the contract refuses is said under the row. |
+| [`apps/web/src/features/credentials/components/HealthBadge.tsx`](../../apps/web/src/features/credentials/components/HealthBadge.tsx) | The outcome of the last check of a connector, a credential or a harness. |
+| [`apps/web/src/features/credentials/components/SchemeInputField.tsx`](../../apps/web/src/features/credentials/components/SchemeInputField.tsx) | An input a credential's scheme asks for (SCHEME_INPUTS), with its label and its description: the account's email said beside it while the schema refuses it; a secret, which the schema refuses none of, never. |
+| [`apps/web/src/features/credentials/credential-summary.ts`](../../apps/web/src/features/credentials/credential-summary.ts) | The rules of a stored credential's summary, on the Connectors and Harness pages: Renew or Replace (`replaceActionOf`), whether a test has judged it (`isTested`), and its details line (`credentialDetails`). |
+| [`apps/web/src/features/credentials/form.ts`](../../apps/web/src/features/credentials/form.ts) | What a credential's forms send, for a connector or for the harness, built from what the member typed and accepted by the contract's own request schema before it is sent: the form refuses what the API would refuse with 400 REQUEST_REJECTED, and says so beside the field. |
+| [`apps/web/src/features/credentials/index.ts`](../../apps/web/src/features/credentials/index.ts) | Re-exports: `CredentialForm`, `CredentialSummaryView`, `SchemeInputField`, `CREDENTIAL_ISSUES`, `credentialBody`, `dayInputOf`, `SCHEME_INPUT_TYPE`, `SCHEME_INPUTS`, `CredentialIssueField`, `SchemeInput`, `AUTH_SCHEME`, `AUTH_SCHEME_OPTIONS`, `HEALTH`. |
+| [`apps/web/src/features/credentials/labels.ts`](../../apps/web/src/features/credentials/labels.ts) | The credentials feature's label tables, keys of its bundle: a health and an expiry as tones (the Connectors and the Harness pages' badges), and the schemes in the Add form's order. |
 | [`apps/web/src/lib/i18n/en/connectors.ts`](../../apps/web/src/lib/i18n/en/connectors.ts) | The words of the connectors feature, in the first language. They are the terms of CONTEXT.md: connector, credential, server name, authorized in the harness (Claude, for the member). <code> and <strong> are the markup of a sentence, rendered by RichText: a command or a path in a sentence stays in it, so a translator moves the sentence around it. |
+| [`apps/web/src/lib/i18n/en/credentials.ts`](../../apps/web/src/lib/i18n/en/credentials.ts) | The words of the credentials feature, in the first language: a credential's form and its summary, for a connector or for the harness — its health, its expiry, its scheme. They are the terms of CONTEXT.md: credential, connector, harness. |
 | [`e2e/tests/support/connectors.ts`](../../e2e/tests/support/connectors.ts) | Settings › Connectors, as the member drives it on a wide window: the rows in their groups in the main pane, the connector chosen configured in the detail pane beside them. |
 
 ## Tests
 
-27 specs, 152 tests.
+28 specs, 153 tests.
 
 - [`apps/api/test/connectors/agent-mcp-check.spec.ts`](../../apps/api/test/connectors/agent-mcp-check.spec.ts) — 3 tests. Proves what the check of an API's agents' MCP server says in a connection test (D166): its tools counted when it answers, a refusal with its status in the server's words, and a failure with no status when it does not answer.
   - AgentMcpCheckUtils.messageOf: the agents’ MCP server in a connection test (D166) — 3
@@ -149,8 +151,6 @@ The prose is in [the node](../connectors.md).
 - [`apps/web/src/features/connectors/ConnectorsPage.test.tsx`](../../apps/web/src/features/connectors/ConnectorsPage.test.tsx) — 26 tests. Proves the Connectors page against MSW typed by the contract, at its two routes: where it goes with none chosen, the groups and each row's state, a harness other than Claude Code, no connector, the API failing, a credential refused, every write of the detail and its refusals in the detail, the edits asked before they are left, and Add a connector with its refusals.
   - ConnectorsPage — 22
   - ConnectorsPage: Add a connector — 4
-- [`apps/web/src/features/connectors/components/CredentialForm.test.tsx`](../../apps/web/src/features/connectors/components/CredentialForm.test.tsx) — 2 tests. Proves `CredentialForm` as the Harness page uses it: the API key sent as a token under the caller's words, with its expiry, and the button pending while a save is in flight.
-  - CredentialForm — 2
 - [`apps/web/src/features/connectors/connector-card.test.ts`](../../apps/web/src/features/connectors/connector-card.test.ts) — 6 tests. Proves what a connector's detail offers for its URL: the field by kind, key and tracker — every site's Site URL, the Jira connector's included, none for the code host, the CI's with its example — and `needsSite`.
   - urlFieldOf — 5
   - needsSite — 1
@@ -166,17 +166,22 @@ The prose is in [the node](../connectors.md).
 - [`apps/web/src/features/connectors/connector-state.test.ts`](../../apps/web/src/features/connectors/connector-state.test.ts) — 4 tests. What a connector's row says of it: authorized in the harness, or a stored credential's first state that holds — none, expired, refused, expiring, accepted, not tested —, its words' values, and what a refused or expired credential blocks.
   - connectorStateOf — 3
   - blockOf — 1
-- [`apps/web/src/features/connectors/credential-summary.test.ts`](../../apps/web/src/features/connectors/credential-summary.test.ts) — 5 tests. Proves the summary of a stored credential: a filled Renew when it expires, a filled Replace when refused, an outline one when it works, and its details line, tested or not.
-  - replaceActionOf — 3
-  - credentialDetails — 2
-- [`apps/web/src/features/connectors/form.test.ts`](../../apps/web/src/features/connectors/form.test.ts) — 14 tests. The bodies the Connectors page sends, accepted by the contract first: a credential by its scheme, its expiry, a new connector or site, the authentication's toggle, and the trackers a site's form offers — a value the contract refuses is never sent, nor a throw.
-  - credentialBody — 4
-  - parseCredentialForm — 3
-  - the other writes of the page — 4
+- [`apps/web/src/features/connectors/form.test.ts`](../../apps/web/src/features/connectors/form.test.ts) — 6 tests. The bodies the Connectors page sends, accepted by the contract first: a new connector or site, the authentication's toggle, and the trackers a site's form offers — a value the contract refuses is never sent, nor a throw. A credential's are the credentials feature's (credentials/form.test.ts).
+  - the other writes of the page — 3
   - the selects of the Add forms — 2
   - siteTrackersOf — 1
 - [`apps/web/src/features/connectors/queries.test.ts`](../../apps/web/src/features/connectors/queries.test.ts) — 1 test. Proves, through `invalidatedBy`, what each write of a connector or a credential, and the detail's save, makes the dashboard read again: the connectors, the agents, the projects, the overview and the Builder's ticket lists.
   - the writes of the connectors — 1
-- [`e2e/tests/connectors.spec.ts`](../../e2e/tests/connectors.spec.ts) — 4 tests. Proves Settings › Connectors in the browser: a code host's token refused, then accepted and shown by its last characters only, a secret typed over it replacing it, and a change asked before it is left; and a connector authorized in Claude Code read against what its sessions load (D182) — a server of `claude mcp add` refused, the claude.ai connector connected.
+- [`apps/web/src/features/credentials/components/CredentialForm.test.tsx`](../../apps/web/src/features/credentials/components/CredentialForm.test.tsx) — 2 tests. Proves `CredentialForm` as the Harness page uses it: the API key sent as a token under the caller's words, with its expiry, and the button pending while a save is in flight.
+  - CredentialForm — 2
+- [`apps/web/src/features/credentials/credential-summary.test.ts`](../../apps/web/src/features/credentials/credential-summary.test.ts) — 5 tests. Proves the summary of a stored credential: a filled Renew when it expires, a filled Replace when refused, an outline one when it works, and its details line, tested or not.
+  - replaceActionOf — 3
+  - credentialDetails — 2
+- [`apps/web/src/features/credentials/form.test.ts`](../../apps/web/src/features/credentials/form.test.ts) — 8 tests. The bodies a credential's forms send, accepted by the contract first: a credential by its scheme, and its expiry changed alone — a value the contract refuses is never sent, nor a throw.
+  - credentialBody — 4
+  - parseCredentialForm — 3
+  - parseExpiryChange — 1
+- [`e2e/tests/connectors.spec.ts`](../../e2e/tests/connectors.spec.ts) — 5 tests. Proves Settings › Connectors in the browser: a code host's token refused, then accepted and shown by its last characters only, a secret typed over it replacing it, and a change asked before it is left; and a connector authorized in Claude Code read against what its sessions load (D182) — a server of `claude mcp add` refused, the claude.ai connector connected.
   - Settings › Connectors: a credential stored and tested in the detail pane, its changes asked before they are left (D31, D99) — 3
   - Settings › Connectors: a connector authorized in Claude Code is read against what its sessions load (D182) — 1
+  - Settings › Connectors: a credential removed is said by the banner at once, the write's effect reading the alerts again (D197) — 1

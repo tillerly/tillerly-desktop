@@ -1,6 +1,6 @@
 import type { UnconfiguredReason } from '@tillerly/contracts/builder/project-tickets/project-tickets.types';
-import { CONNECTORS_PATH } from '@/features/connectors';
-import { PROJECTS_PATH } from '@/features/workspace';
+import { CONNECTORS_PATH } from '@/lib/pages/paths/connectors';
+import { PROJECTS_PATH } from '@/lib/pages/paths/workspace';
 import type { BuilderKey } from './labels';
 
 // What the panel says of the enabled projects that list no ticket, and where that is fixed: a project

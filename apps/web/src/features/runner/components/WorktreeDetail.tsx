@@ -1,13 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { builderTicketPath } from '@/features/builder';
+import { builderTicketPath } from '@/lib/pages/paths/builder';
 import { Button } from '@tillerly/ui/atoms/button';
 import { FieldError } from '@tillerly/ui/atoms/field';
 import { ConfirmButton } from '@tillerly/ui/molecules/ConfirmButton';
 import { EmptyState } from '@tillerly/ui/molecules/EmptyState';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { FactRows } from '@tillerly/ui/molecules/FactRows';
-import { RUNNER_ASKABLE, type RunnerReach } from '../answer';
+import { RUNNER_ASKABLE, type RunnerReach } from '@/features/my-runner';
 import { useRemoveWorktree } from '../queries';
 import { worktreeFactsOf, worktreeSafetyOf } from '../worktree-detail';
 import { isRemovalSilent, isRemoving, removalFailureOf, worktreeLossOf } from '../worktrees';

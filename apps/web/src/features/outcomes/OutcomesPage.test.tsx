@@ -9,7 +9,7 @@ import { developmentTeam } from '@/mocks/fixtures/teams';
 import { server } from '@/mocks/server';
 import { renderPage, pageInTenant } from '@/test/render';
 import { OutcomesPage } from './OutcomesPage';
-import { OUTCOMES_PATH } from './paths';
+import { OUTCOMES_PATH } from '@/lib/pages/paths/outcomes';
 import type { OutcomesView } from '@tillerly/contracts/outcomes/outcomes.types';
 
 // The Outcomes page over a faked API (D149): the last 30 days by day in the viewer's time zone at

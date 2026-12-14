@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { meView } from '@/mocks/fixtures/members';
-import { TEAMS_PATH } from '@/features/teams';
+import { TEAMS_PATH } from '@/lib/pages/paths/teams';
 import { HOME } from './nav';
 import { tenantNameOf, workInPathOf } from './work-in';
 

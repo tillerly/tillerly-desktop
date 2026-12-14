@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Page } from '@tillerly/ui/templates/Page';
-import { reachOf } from '../answer';
+import { reachOf } from '@/features/my-runner';
 import { NoRunner } from './NoRunner';
 import { RunnerPanes } from './RunnerPanes';
 import type { MyRunnerView } from '@tillerly/contracts/runners/runners.types';

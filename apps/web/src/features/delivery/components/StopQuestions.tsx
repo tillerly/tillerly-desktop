@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { stepNumberOf } from '@tillerly/ui/lib/format/format';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import {
@@ -6,7 +7,6 @@ import {
   NO_PICKS,
   pickOf,
   QuestionCard,
-  questionNumberOf,
   withChoice,
   withOwn,
   type QuestionPicks,
@@ -41,7 +41,7 @@ export const StopQuestions = ({ action }: { action: HumanActionView }) => {
         <QuestionCard
           key={question.id}
           question={question}
-          number={questionNumberOf(index)}
+          number={stepNumberOf(index)}
           pick={pickOf(picks, question.id)}
           locked={answer.isPending}
           onChoose={(choice) => setPicks(withChoice(picks, question.id, choice))}

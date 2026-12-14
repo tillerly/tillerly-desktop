@@ -14,7 +14,7 @@ import {
 import { GlyphLines } from '@tillerly/ui/molecules/GlyphLines';
 import { Async } from '@tillerly/ui/organisms/Async';
 import { AGENT_GLYPH, agentLineOf, agentRowsOf, type AgentRow } from '../agents';
-import { WORK_PATH } from '../paths';
+import { WORK_PATH } from '@/lib/pages/paths/delivery';
 import { useOpenHumanActions } from '../queries';
 import { inShownTenant, patternInShownTenant } from '@/lib/pages/tenant-paths';
 

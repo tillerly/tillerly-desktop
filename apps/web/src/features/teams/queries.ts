@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import { peopleWrites } from '@/features/members';
 import { READ_ON_OPEN, SLOW_MS } from '@/lib/query/cadences';
 import { useWrite } from '@/lib/query/use-write';
 import {
@@ -12,7 +11,7 @@ import {
   renameTeam,
   setTeamMember,
 } from './api';
-import { teamsKeys } from './keys';
+import { teamsKeys } from '@/lib/query/keys/teams';
 
 // The reads and writes of Settings › Teams: the teams and what the members are doing (D147), a team
 // made, renamed or its members changed, and a member's deactivation with what keeps it (D74).
@@ -30,13 +29,13 @@ export const useMemberActivity = () =>
   });
 
 // A team, or who is in it: each changes the members' teams and, for the viewer's own, who they are.
-export const useCreateTeam = () => useWrite(createTeam, peopleWrites());
+export const useCreateTeam = () => useWrite(createTeam, ['people']);
 
-export const useRenameTeam = () => useWrite(renameTeam, peopleWrites());
+export const useRenameTeam = () => useWrite(renameTeam, ['people']);
 
-export const useSetTeamMember = () => useWrite(setTeamMember, peopleWrites());
+export const useSetTeamMember = () => useWrite(setTeamMember, ['people']);
 
-export const useRemoveTeamMember = () => useWrite(removeTeamMember, peopleWrites());
+export const useRemoveTeamMember = () => useWrite(removeTeamMember, ['people']);
 
 // What keeps a member from being deactivated, read by its open dialog: the work moves while it is
 // closed.
@@ -53,7 +52,7 @@ export const useMemberDeactivation = (memberId: string) =>
 export const useDeactivateMember = () =>
   useWrite(
     deactivateMember,
-    peopleWrites(),
+    ['people'],
     (memberId: string) => [teamsKeys.deactivation(memberId)],
     (memberId: string) => [teamsKeys.deactivation(memberId)],
   );

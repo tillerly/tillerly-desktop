@@ -5,7 +5,7 @@ import { http, HttpResponse } from 'msw';
 import { useParams } from 'react-router';
 import { afterEach, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { toast } from 'sonner';
-import { planPath } from '@/features/plans';
+import { planPath } from '@/lib/pages/paths/plans';
 import { actorView } from '@/mocks/fixtures/delivery';
 import { meView } from '@/mocks/fixtures/members';
 import {
@@ -32,7 +32,7 @@ import {
   BUILDER_TICKET_ROUTE,
   builderStartTicketPath,
   builderTicketPath,
-} from './paths';
+} from '@/lib/pages/paths/builder';
 import type { Page } from '@tillerly/contracts/common/common.types';
 import type {
   ProjectTicketsView,

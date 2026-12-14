@@ -11,7 +11,7 @@ interface HealthBadgeProps {
 
 // The outcome of the last check of a connector, a credential or a harness.
 export const HealthBadge = ({ status, okLabel }: HealthBadgeProps) => {
-  const { t } = useTranslation('connectors');
+  const { t } = useTranslation('credentials');
   const { tone, label } = HEALTH[status];
   return (
     <StatusBadge tone={tone}>

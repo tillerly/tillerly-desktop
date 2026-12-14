@@ -13,7 +13,7 @@ import {
 import { GlyphLines } from '@tillerly/ui/molecules/GlyphLines';
 import { SELECTED_ENTRY } from '@tillerly/ui/molecules/selection';
 import { actorNameOf, actorPromptsOf, PROMPT_ACTORS, runsGlyphOf, runsLineOf } from '../library';
-import { PROMPTS_ACTOR_ROUTE, PROMPTS_PATH, promptsActorPath } from '../paths';
+import { PROMPTS_ACTOR_ROUTE, PROMPTS_PATH, promptsActorPath } from '@/lib/pages/paths/prompts';
 import { useLibrary } from '../queries';
 import type { PromptLibraryView } from '@tillerly/contracts/custom-prompts/custom-prompts.types';
 import { inShownTenant, patternInShownTenant } from '@/lib/pages/tenant-paths';

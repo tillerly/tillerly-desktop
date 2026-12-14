@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { TICKET_STATUS } from '@/features/delivery';
+import { TICKET_STATUS } from '@/features/tickets';
 import { IMPLEMENTATION_STATE } from '@/features/plans';
 import { RUN_STATUS } from '@/features/runs';
 

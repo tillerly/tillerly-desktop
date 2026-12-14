@@ -16,7 +16,12 @@ import type { z } from 'zod';
 import { parseWith, type FormResult } from '@tillerly/ui/lib/form/form';
 import { inputValueOf, orNull } from '@/lib/form/form';
 import { urlFieldOf } from './connector-card';
-import { credentialBody, dayInputOf, SCHEME_INPUTS, type SchemeInput } from './form';
+import {
+  credentialBody,
+  dayInputOf,
+  SCHEME_INPUTS,
+  type SchemeInput,
+} from '@/features/credentials';
 
 // The form of the connector chosen, in the detail pane: its address and its credential, or
 // its server name in the harness, sent together by the footer's one button.

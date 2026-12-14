@@ -16,8 +16,8 @@ interface CredentialSummaryViewProps {
   onChangeExpiry?: (expiresAt: string | null) => void;
   busy: boolean;
   // The refusals of the expiry change and of the removal, each said under the controls.
-  expiryError?: unknown;
-  removeError?: unknown;
+  expiryError?: Error | null;
+  removeError?: Error | null;
 }
 
 interface CredentialControlsProps {
@@ -72,7 +72,7 @@ export const CredentialSummaryView = ({
   expiryError,
   removeError,
 }: CredentialSummaryViewProps) => {
-  const { t } = useTranslation('connectors');
+  const { t } = useTranslation('credentials');
   return (
     <div className="flex flex-col gap-3 rounded-lg border p-3">
       <div className="flex flex-wrap items-center gap-2">

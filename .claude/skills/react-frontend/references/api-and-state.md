@@ -26,14 +26,14 @@ This file is the *procedure*, and the rules the UI must never pretend around.
    `lib/http` helpers. It is the only place the path is written. Nothing else
    calls `fetch`.
 4. **Add the hook in the feature's `queries.ts`**, with a key from that
-   feature's key object (`keys.ts`). A literal array at a call site is a key no
-   invalidation will match.
-5. **Decide what the write invalidates**, and prefer a prefix over precision:
-   a planner turn changes the plan, the sessions, the actors, the Builder's
-   tickets and the overview — `sessionWrite()` in `features/plans/queries.ts`
-   invalidates `planKeys.all`, `runKeys.all`, `actorKeys.all`,
-   `builderKeys.projectTicketViews`, `overviewKeys.all`, not one entry of each.
-   Write it in the node's invalidation table.
+   feature's key object (`lib/query/keys/<feature>.ts`, below every feature,
+   D197). A literal array at a call site is a key no invalidation will match.
+5. **Name the write's effects** (`lib/query/effects.ts`): what it changed, never
+   the keys of another feature — a planner turn is `['plan', 'session']`
+   (`PLAN_WRITE` in `features/plans/queries.ts`), and the table says once which
+   prefixes each effect reads again, a prefix over precision. A new kind of
+   change is a new effect, with its row in the table and in `effects.test.ts`.
+   Write the write's effects in the node.
 6. **Handle every refusal the route can answer** by its `code`, including the
    ones no screen reaches yet: a sentence in the errors bundle saying what the
    member reads and what they can do next.
@@ -43,7 +43,7 @@ This file is the *procedure*, and the rules the UI must never pretend around.
 ## Key objects
 
 ```ts
-// features/runs/keys.ts
+// lib/query/keys/runs.ts
 const RUNS = ['runs'] as const;
 const detailOf = (id: string) => [...RUNS, 'detail', id] as const;
 
@@ -58,9 +58,10 @@ export const runKeys = {
 - Hierarchical, **every key derived from `all`** (or from a key derived from
   it), never a second literal `'runs'`: a prefix invalidates a subtree, and a
   rename is one line.
-- **Every key is built by its feature's object, across features too**: the
-  plans feature invalidating the sessions after a planner turn imports
-  `runKeys` from the runs barrel. A literal that happens to equal the key today
+- **Every key is built by its feature's object, across features too** — and a
+  write reaches another feature's reads only through an effect: the plans
+  feature reading the sessions again after a planner turn states `session`,
+  whose row in `lib/query/effects.ts` reads `runKeys.all`. A literal that happens to equal the key today
   goes on matching nothing after a rename — silently, because invalidating a
   key that exists nowhere is not an error.
 - A filter object in a key is part of the key: two filters, two cache entries.

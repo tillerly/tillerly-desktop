@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ROOT_PATH } from '@/lib/pages/paths';
+import { ROOT_PATH } from '@/lib/pages/paths/frame';
 
 // Where a sign-in leads back to: the page the person was sent away from, carried in the router's
 // state — never in the URL, which a server would log, and which may hold an invitation's token —,

@@ -2,19 +2,15 @@ import {
   infiniteQueryOptions,
   keepPreviousData,
   type InfiniteData,
-  type QueryKey,
   useInfiniteQuery,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
-import { actorKeys } from '@/features/actors';
-import { overviewKeys } from '@/features/overview';
-import { builderKeys } from '@/features/builder';
 import { REMOTE_MS, SLOW_MS } from '@/lib/query/cadences';
 import { useWrite } from '@/lib/query/use-write';
-import { connectorKeys } from '@/features/connectors';
-import { answerOf, isAwaiting, pollingOf, useRunnerAsk } from '@/features/runner';
+import { applyEffects, type WriteEffect } from '@/lib/query/effects';
+import { answerOf, isAwaiting, pollingOf, useRunnerAsk } from '@/features/my-runner';
 import {
   getScan,
   getSettings,
@@ -27,7 +23,7 @@ import {
   updateProject,
   updateSettings,
 } from './api';
-import { workspaceKeys } from './keys';
+import { workspaceKeys } from '@/lib/query/keys/workspace';
 import { listingLanded, scanNoteOf, shownFindingOf } from './scan-summary';
 import { DEFAULT_CODE_HOST, importChoicesOf } from './import-selection';
 import type { ImportablePage } from '@tillerly/contracts/projects/projects.types';
@@ -47,22 +43,16 @@ export const useProjects = () =>
 
 // The settings hold the repositories folder only: the page and the alerts read it. Listing the
 // folder again is its own write (useScanProjects).
-export const useUpdateSettings = () =>
-  useWrite(updateSettings, [workspaceKeys.all, overviewKeys.all]);
+export const useUpdateSettings = () => useWrite(updateSettings, ['settings']);
 
 // What a listing of the folder saved changes, and an import or a change of source as much: the
 // projects — a repository added or gone, present or not —, the Builder's list of the projects'
-// tickets and what the agents may work on. Read at each write, in the tenant shown.
-const listingChanges = (): readonly QueryKey[] => [
-  workspaceKeys.all,
-  builderKeys.projectTicketViews,
-  actorKeys.all,
-  overviewKeys.all,
-];
+// tickets and what the agents may work on: the project effect.
+const LISTING_CHANGES: readonly WriteEffect[] = ['project'];
 
 // Scan asks the member's Runner to list their folder: its answer arrives on its own, and
 // the listing is read again until the API says it is not awaited. The ask changes nothing else.
-export const useScanProjects = () => useWrite(scanProjects, [workspaceKeys.scan]);
+export const useScanProjects = () => useWrite(scanProjects, ['scan']);
 
 // The last listing of the folder: read on mount, every FAST_MS while the Runner's answer is
 // awaited and every SLOW_MS otherwise — an answer that comes after the page stopped waiting is read
@@ -80,7 +70,7 @@ export const useScan = () => {
     const landed = listingLanded(seen.current, answeredAt);
     seen.current = answeredAt;
     if (landed) {
-      void Promise.all(listingChanges().map((queryKey) => client.invalidateQueries({ queryKey })));
+      void applyEffects(client, LISTING_CHANGES);
     }
   }, [answeredAt, client]);
   return query;
@@ -162,12 +152,11 @@ export const useBranches = (projectId: string, query: string) =>
 
 // An import adds projects, as a scan does. The dialog's list is not under workspaceKeys.all, so the
 // dialog closing does not read its pages again.
-export const useImportProjects = () => useWrite(importProjects, listingChanges());
+export const useImportProjects = () => useWrite(importProjects, LISTING_CHANGES);
 
 // A change of source moves the projects: present or not, with a path or not.
-export const useSetProjectsSource = () => useWrite(setProjectsSource, listingChanges());
+export const useSetProjectsSource = () => useWrite(setProjectsSource, LISTING_CHANGES);
 
 // A project's connectors change what the Builder lists, which connectors are in use, and the
 // alerts; its triage, what the agents do.
-export const useUpdateProject = () =>
-  useWrite(updateProject, listingChanges().concat([connectorKeys.all]));
+export const useUpdateProject = () => useWrite(updateProject, ['project', 'connector']);

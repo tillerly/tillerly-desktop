@@ -24,11 +24,9 @@ one exception, because it has no domain to group by.
 
 ```text
 features/runs/
-├── index.ts               # the barrel: leaf modules first, then the screens and the descriptors
+├── index.ts               # the barrel: what other features and app/ may import
 ├── api.ts                 # one function per endpoint, typed by @tillerly/contracts/runs/views/views.types
-├── keys.ts                # runKeys, every key derived from its `all`
 ├── queries.ts             # every hook of the feature
-├── paths.ts               # RUN_ROUTE and runPath(id): the one place its path is written
 ├── pages.tsx              # RUN_PAGE, its descriptor, which app/pages.ts lists
 ├── RunPage.tsx            # markup and wiring
 ├── run-status.ts          # a rule the page reads: active, stoppable, waiting, its badge
@@ -37,6 +35,12 @@ features/runs/
     ├── RunLogCard.tsx
     └── StopRunButton.tsx
 ```
+
+Its key object and its paths are not in the folder either: they are
+`lib/query/keys/runs.ts` (`runKeys`, every key derived from its `all`) and
+`lib/pages/paths/runs.ts` (`RUN_ROUTE`, `runPath(id)`: the one place its path is
+written), below every feature, so that no feature imports another for a key or a
+link (D197, D198).
 
 Its words are not in the folder: they are the feature's namespace of the
 translation bundle, `src/lib/i18n/en/runs.ts` in the first language, so that a
@@ -49,10 +53,12 @@ renders there. `PAGES` (`app/pages.ts`) lists them in the frame's order, and the
 router, the sidebar and Settings all read that list — a page cannot be routed
 and not offered, or the reverse.
 
-A feature imports another feature **only through its barrel**. A barrel
-exports leaf modules (labels, key objects) **before** pages: pages import other
-features, and a cycle is only fatal when one side needs a value before the
-other has finished evaluating.
+A feature imports another feature **only through its barrel**, and only a
+feature of a lower layer in `FEATURE_LAYERS` (`eslint.config.mjs`, D198): ESLint
+refuses an import of a feature above or beside, of one the order does not list,
+or past a barrel. What a feature needs of one above it moves down to where its
+concept lives — a feature of its own when it is one (`credentials`, `tickets`,
+`my-runner`). The barrels are acyclic, so their exports need no order.
 
 ## Working with shadcn/ui
 

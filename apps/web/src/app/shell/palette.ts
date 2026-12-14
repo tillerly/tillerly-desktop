@@ -1,7 +1,7 @@
 import type { ParseKeys } from 'i18next';
 import type { Access } from '@/features/members';
 import type { Entitlement } from '@tillerly/contracts/entitlements/entitlements.types';
-import { NEW_PLAN_PATH } from '@/features/plans';
+import { NEW_PLAN_PATH } from '@/lib/pages/paths/plans';
 import { openSectionsOf } from '../settings/sections';
 import { NAV_OF } from './nav';
 

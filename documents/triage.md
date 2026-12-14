@@ -148,11 +148,13 @@ The dashboard shows nothing of the claims: the session's log says what was skipp
 
 ## The writes and what they make the dashboard read again
 
-| Hook | Write | Invalidates |
+Each write states its effects (D197, [`queries.ts`](../apps/web/src/features/triage/queries.ts)); [`effects.ts`](../apps/web/src/lib/query/effects.ts) says what they read again:
+
+| Hook | Write | Effects (what is read again) |
 | --- | --- | --- |
-| `useRunTriage` | `POST /api/projects/:id/triage` | `triageKeys.all`, `workspaceKeys.all` (the project's Now), `runKeys.all`, `actorKeys.all`, `overviewKeys.all` |
-| `useRemoveTriage` | `DELETE /api/triages/:id` | `triageKeys.all`, `runKeys.all` |
-| `useUpdateProject` (workspace) | `PATCH /api/projects/:id` | the workspace's list ([workspace](workspace.md)) |
+| `useRunTriage` | `POST /api/projects/:id/triage` | `triage`, `project` and `session`: `triageKeys.all`, `workspaceKeys.all` (the project's Now), `builderKeys.projectTicketViews`, `runKeys.all`, `actorKeys.all`, `overviewKeys.all` |
+| `useRemoveTriage` | `DELETE /api/triages/:id` | `triage` and `session`: `triageKeys.all`, `runKeys.all`, `actorKeys.all`, `overviewKeys.all` |
+| `useUpdateProject` (workspace) | `PATCH /api/projects/:id` | `project` and `connector`: the workspace's list and what reads it ([workspace](workspace.md)) |
 
 ## Gotchas
 

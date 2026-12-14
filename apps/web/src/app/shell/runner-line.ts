@@ -1,6 +1,6 @@
 import type { MyRunnerView, RunnerView } from '@tillerly/contracts/runners/runners.types';
 import type { ParseKeys } from 'i18next';
-import { cadenceOf, PRESENCE_GLYPH, type RunnerCadence } from '@/features/runner';
+import { cadenceOf, PRESENCE_GLYPH, type RunnerCadence } from '@/features/my-runner';
 import type { GlyphState } from '@tillerly/ui/molecules/StatusGlyph';
 
 // The line of the member's Runner in the sidebar (D138): the glyph on its icon's corner, when there is

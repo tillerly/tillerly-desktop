@@ -94,9 +94,6 @@ export const answersOf = (open: AskedQuestion[], picks: QuestionPicks): Question
     return answer === '' ? [] : [{ questionId: question.id, answer }];
   });
 
-// A question's number in the reading column, as the design writes it: 01, 02, 03.
-export const questionNumberOf = (index: number): string => String(index + 1).padStart(2, '0');
-
 // Where the member is among the open questions, shown one at a time: the one shown — the
 // index kept within the questions open now —, and whether there is one before it and one after.
 export interface QuestionStep {

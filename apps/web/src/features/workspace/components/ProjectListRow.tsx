@@ -9,7 +9,7 @@ import { StatusGlyph } from '@tillerly/ui/molecules/StatusGlyph';
 import { SELECTED_ROW } from '@tillerly/ui/molecules/selection';
 import { enabledBody } from '../form';
 import { BRANCH_LINE, DOCUMENTATION_CELL, LOGS_CELL, ROLE_LABEL, TICKETS_CELL } from '../labels';
-import { projectPath } from '../paths';
+import { projectPath } from '@/lib/pages/paths/workspace';
 import {
   branchLineOf,
   canSwitch,

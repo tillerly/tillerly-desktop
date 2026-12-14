@@ -14,7 +14,7 @@ interface CredentialActionsProps {
 }
 
 const ChangeExpiryButton = ({ onChangeExpiry }: { onChangeExpiry: (() => void) | undefined }) => {
-  const { t } = useTranslation('connectors');
+  const { t } = useTranslation('credentials');
   if (onChangeExpiry === undefined) {
     return null;
   }
@@ -34,7 +34,7 @@ export const CredentialActions = ({
   onChangeExpiry,
   onRemove,
 }: CredentialActionsProps) => {
-  const { t } = useTranslation('connectors');
+  const { t } = useTranslation('credentials');
   const replace = replaceActionOf(credential);
   return (
     <div className="flex flex-wrap items-center gap-2">

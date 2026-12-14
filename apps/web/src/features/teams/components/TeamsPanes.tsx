@@ -12,7 +12,7 @@ import { Async } from '@tillerly/ui/organisms/Async';
 import { DetailPanes, WIDE_PANES } from '@tillerly/ui/organisms/DetailPanes';
 import { Page } from '@tillerly/ui/templates/Page';
 import { chosenMemberOf } from '../member-detail';
-import { TEAM_PARAM, TEAMS_PATH } from '../paths';
+import { TEAM_PARAM, TEAMS_PATH } from '@/lib/pages/paths/teams';
 import { useMemberActivity, useTeams } from '../queries';
 import { teamsSummaryOf } from '../summary';
 import { filteredParamsOf, filterTeamOf, membersShownOf } from '../team-filter';

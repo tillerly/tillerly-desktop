@@ -7,7 +7,7 @@ import { Notice } from '@tillerly/ui/molecules/Notice';
 import { StatusGlyph } from '@tillerly/ui/molecules/StatusGlyph';
 import { Async } from '@tillerly/ui/organisms/Async';
 import { madeFromOf, promptFactsOf, recentVersionsOf, versionDescriptionOf } from '../library';
-import { promptPath } from '../paths';
+import { promptPath } from '@/lib/pages/paths/prompts';
 import { usePrompt, useRevision } from '../queries';
 import { SECTION_HEADING } from '../styles';
 import { ActivateButton } from './ActivateButton';

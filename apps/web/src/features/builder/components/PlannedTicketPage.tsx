@@ -1,7 +1,7 @@
 import type { BuilderTicketView } from '@tillerly/contracts/builder/builder.types';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { planPath } from '@/features/plans';
+import { planPath } from '@/lib/pages/paths/plans';
 import { linkClassName } from '@tillerly/ui/molecules/Link';
 import { inShownTenant } from '@/lib/pages/tenant-paths';
 

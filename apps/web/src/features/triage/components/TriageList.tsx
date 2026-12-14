@@ -17,7 +17,7 @@ import { Async } from '@tillerly/ui/organisms/Async';
 import { LoadMore } from '@tillerly/ui/organisms/LoadMore';
 import { SELECTED_ENTRY } from '@tillerly/ui/molecules/selection';
 import { selectedTriageOf, triageLineOf } from '../past-triages';
-import { TRIAGE_PATH, TRIAGE_RUN_ROUTE, triagePath } from '../paths';
+import { TRIAGE_PATH, TRIAGE_RUN_ROUTE, triagePath } from '@/lib/pages/paths/triage';
 import { useTriages } from '../queries';
 import { NewTriageDialog } from './NewTriageDialog';
 import type { TriageRunView } from '@tillerly/contracts/runs/views/views.types';

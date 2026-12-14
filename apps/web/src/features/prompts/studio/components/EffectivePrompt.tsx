@@ -1,7 +1,7 @@
 import { INSTRUCTIONS_HEADING } from '@tillerly/contracts/custom-prompts/custom-prompts.constants';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { POLICIES_PATH } from '@/features/policies';
+import { POLICIES_PATH } from '@/lib/pages/paths/policies';
 import { Button } from '@tillerly/ui/atoms/button';
 import { MarkdownPreview } from '@tillerly/ui/organisms/MarkdownPreview';
 import { CoreInstructions } from '../../components/CoreInstructions';

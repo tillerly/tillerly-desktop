@@ -16,9 +16,14 @@ import { logLine, runDetail } from '@/mocks/fixtures/runs';
 import { BuilderPage } from './BuilderPage';
 import { BuilderTicketPage } from './BuilderTicketPage';
 import { BuilderSidebar } from './components/BuilderSidebar';
-import { planPath } from '@/features/plans';
+import { planPath } from '@/lib/pages/paths/plans';
 import { planAssignees } from '@/mocks/fixtures/plans';
-import { BUILDER_PATH, BUILDER_START_PATH, BUILDER_TICKET_ROUTE, builderTicketPath } from './paths';
+import {
+  BUILDER_PATH,
+  BUILDER_START_PATH,
+  BUILDER_TICKET_ROUTE,
+  builderTicketPath,
+} from '@/lib/pages/paths/builder';
 
 // The Builder's pages: the Builder tickets in the sidebar by group, /builder replaced by the first
 // ticket that needs the member or the way to start one, and a Builder ticket's page — its header,

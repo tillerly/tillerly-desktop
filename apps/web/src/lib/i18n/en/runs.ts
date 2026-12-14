@@ -138,6 +138,14 @@ export const runs = {
     waiting: 'Waiting for your answer',
     answered: 'Answered: {{answer}} · {{at}}',
     answerInWork: 'Answer in Work',
+    // Where a failure is fixed, on Work and on the session's page; then Resume starts the ticket
+    // again.
+    fix: {
+      harness: 'Fix it on Settings › Harness',
+      runner: 'Fix it on Settings › Runner',
+      // An MCP server a session was given that did not load (D182): its credential is stored there.
+      connectors: 'Fix it on Settings › Connectors',
+    },
     // A failure, by its kind: what stopped the session, its Runner's words being the failure above.
     failure: {
       cancelled: 'It was cancelled.',

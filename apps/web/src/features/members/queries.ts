@@ -3,7 +3,7 @@ import { SLOW_MS } from '@/lib/query/cadences';
 import { useWrite } from '@/lib/query/use-write';
 import { getMe, listMembers, setMemberRole } from './api';
 import { heldBy, opensEntry, type EntitledEntry } from './entitlements';
-import { membersKeys, peopleWrites } from './keys';
+import { membersKeys } from '@/lib/query/keys/members';
 import { isMine, isOrganizationAdmin, managesTenant } from './roles';
 import type { OwnerView } from '@tillerly/contracts/tenancy/tenancy.types';
 
@@ -40,7 +40,7 @@ export const useManagesTenant = (): boolean => {
   return me !== undefined && managesTenant(me);
 };
 
-export const useSetMemberRole = () => useWrite(setMemberRole, peopleWrites());
+export const useSetMemberRole = () => useWrite(setMemberRole, ['people']);
 
 // Whether the person holds what an entry of the phase 2 needs (D185).
 export const useOpens = (entry: EntitledEntry): boolean => opensEntry(heldBy(useMe().data), entry);

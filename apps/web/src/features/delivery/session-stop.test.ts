@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { askedStop, failedStop } from '@/mocks/fixtures/delivery';
-import { FIX_PAGE_NAMES, FIX_PATHS, MARKS_DONE, stopKindOf } from './session-stop';
+import { MARKS_DONE, stopKindOf } from './session-stop';
 
 // What a human action is on Work (D159): an agent's ask, a stopped session's questions to answer or
 // answered, or a failure to fix — and whether Mark as done is offered.
@@ -22,16 +22,5 @@ describe('stopKindOf (D159)', () => {
 
     expect(kinds).toEqual(['none', 'asked', 'answered', 'failed']);
     expect(kinds.map((kind) => MARKS_DONE[kind])).toEqual([true, false, true, true]);
-  });
-});
-
-describe('FIX_PATHS and FIX_PAGE_NAMES (D182)', () => {
-  test('Given each page of Settings a failure is fixed on, when its link is read, then it goes to that page and says its name: MCP servers given that did not load to Settings › Connectors', () => {
-    expect(FIX_PATHS).toEqual({
-      harness: '/settings/harness',
-      runner: '/settings/runner',
-      connectors: '/settings/connectors',
-    });
-    expect(FIX_PAGE_NAMES.connectors).toBe('stop.fixConnectors');
   });
 });

@@ -12,7 +12,7 @@ import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import { handsOff } from '@/lib/desktop/desktop';
 import { tokenOfHash } from '@/lib/pages/link-token';
 import { PasswordHandOff } from './PasswordHandOff';
-import { ROOT_PATH } from '@/lib/pages/paths';
+import { ROOT_PATH } from '@/lib/pages/paths/frame';
 import type { PasswordLinkOfferView } from '@tillerly/contracts/password-links/password-links.types';
 import {
   EMPTY_LINK_PASSWORD,

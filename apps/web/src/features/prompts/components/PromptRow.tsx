@@ -7,7 +7,7 @@ import { LabelledBadge } from '@tillerly/ui/molecules/LabelledBadge';
 import { StatusGlyph } from '@tillerly/ui/molecules/StatusGlyph';
 import { SELECTED_ROW } from '@tillerly/ui/molecules/selection';
 import { ACTIVE_BADGE, duplicateNameOf, isActivePrompt, promptLineOf } from '../library';
-import { libraryPromptPath, promptsActorPath } from '../paths';
+import { libraryPromptPath, promptsActorPath } from '@/lib/pages/paths/prompts';
 import { useArchivePrompt } from '../queries';
 import { LIBRARY_ROW, ROW_LINE, ROW_LINK, ROW_META } from '../styles';
 import { useCreateAndOpen } from '../use-create-prompt';

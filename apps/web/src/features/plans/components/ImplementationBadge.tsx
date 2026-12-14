@@ -5,7 +5,7 @@ import type { ImplementationSnapshot } from '@tillerly/contracts/plans/plans.typ
 
 // Where a planned ticket is: before a resolver claims it, the plan's words; after, the ticket's.
 export const ImplementationBadge = ({ state, waitingFor }: ImplementationSnapshot) => {
-  const { t } = useTranslation(['plans', 'delivery']);
+  const { t } = useTranslation(['plans', 'tickets']);
   const badge = implementationBadgeOf({ state, waitingFor });
   return (
     <StatusBadge tone={badge.tone} live={badge.live}>

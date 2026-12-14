@@ -31,7 +31,7 @@ import { SidebarProvider } from '@tillerly/ui/atoms/sidebar';
 import { PromptsActorList } from './components/PromptsActorList';
 import { activateChoicesOf, newPromptNameOf, promptsShownOf, recentVersionsOf } from './library';
 import { PROMPT_PAGE, PROMPTS_ACTOR_PAGE } from './pages';
-import { PROMPT_ROUTE, PROMPTS_ACTOR_ROUTE } from './paths';
+import { PROMPT_ROUTE, PROMPTS_ACTOR_ROUTE } from '@/lib/pages/paths/prompts';
 
 // The Prompt Library over MSW, as the member drives it: the Resolver with no Custom prompt — the
 // Default prompt runs, both starts offered, its Core instructions folded —; Customize default

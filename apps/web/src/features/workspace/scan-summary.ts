@@ -1,5 +1,5 @@
 import type { RunnerAnswer } from '@tillerly/contracts/runners/runners.types';
-import { type RunnerReach, type RunnerSilence, silenceOf } from '@/features/runner';
+import { type RunnerReach, type RunnerSilence, silenceOf } from '@/features/my-runner';
 import type { GroupKey } from '@/lib/i18n/keys';
 import type {
   ScanFinding,

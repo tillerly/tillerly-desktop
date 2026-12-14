@@ -1,6 +1,6 @@
-import { HARNESS_PATH } from '@/features/harness';
-import { RUNNER_PATH } from '@/features/runner';
-import { PROJECTS_PATH } from '@/features/workspace';
+import { HARNESS_PATH } from '@/lib/pages/paths/harness';
+import { RUNNER_PATH } from '@/lib/pages/paths/runner';
+import { PROJECTS_PATH } from '@/lib/pages/paths/workspace';
 import type { HarnessView } from '@tillerly/contracts/harnesses/harnesses.types';
 import type { ProjectView } from '@tillerly/contracts/projects/projects.types';
 import type { RunnerView } from '@tillerly/contracts/runners/runners.types';

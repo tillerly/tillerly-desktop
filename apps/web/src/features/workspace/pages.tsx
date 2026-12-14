@@ -1,7 +1,7 @@
 import { pageOf, parsedPageOf } from '@/lib/pages/page';
 import { idRouteSchema } from '@/lib/pages/route-params';
 import { FirstProjectRedirect } from './components/FirstProjectRedirect';
-import { PROJECT_ROUTE, PROJECTS_PATH } from './paths';
+import { PROJECT_ROUTE, PROJECTS_PATH } from '@/lib/pages/paths/workspace';
 import { ProjectsPage } from './ProjectsPage';
 
 // Settings › Projects, the first section: the first start fills it first. It goes to the first

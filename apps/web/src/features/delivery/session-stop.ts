@@ -1,7 +1,4 @@
-import type { FixPage, SessionStopView } from '@tillerly/contracts/work/stops/stops.types';
-import type { ParseKeys } from 'i18next';
-import { RUNNER_SETTINGS_PATH } from '@tillerly/contracts/runners/runners.constants';
-import { ALERT_LINKS } from '@tillerly/contracts/overview/overview.constants';
+import type { SessionStopView } from '@tillerly/contracts/work/stops/stops.types';
 import type { HumanActionView } from '@tillerly/contracts/work/human-actions/human-actions.types';
 
 // A resolver's session that stopped, as Work shows it (D159): its questions to answer, the
@@ -34,19 +31,6 @@ export const MARKS_DONE: Record<StopKind, boolean> = {
   asked: false,
   answered: true,
   failed: true,
-};
-
-// Where a failure is fixed, and the page's name on its button.
-export const FIX_PATHS: Record<FixPage, string> = {
-  harness: ALERT_LINKS.harness,
-  runner: RUNNER_SETTINGS_PATH,
-  connectors: ALERT_LINKS.connectors,
-};
-
-export const FIX_PAGE_NAMES: Record<FixPage, ParseKeys<'delivery'>> = {
-  harness: 'stop.fixHarness',
-  runner: 'stop.fixRunner',
-  connectors: 'stop.fixConnectors',
 };
 
 // The questions of a stop, never none: the stop of an item that has one.

@@ -17,7 +17,7 @@ import { ConnectorDetail } from './components/ConnectorDetail';
 import { ConnectorList } from './components/ConnectorList';
 import { connectorEditsChanged, type ConnectorFormValues } from './connector-form';
 import { firstConnectorOf } from './connector-groups';
-import { CONNECTORS_PATH } from './paths';
+import { CONNECTORS_PATH } from '@/lib/pages/paths/connectors';
 import { useConnectors } from './queries';
 import type { ConnectorView } from '@tillerly/contracts/connectors/connectors.types';
 import { inShownTenant } from '@/lib/pages/tenant-paths';

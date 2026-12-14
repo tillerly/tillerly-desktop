@@ -4,7 +4,7 @@ import { useRef, useState, type ComponentType, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { toast } from 'sonner';
-import { builderTicketPath } from '@/features/builder';
+import { builderTicketPath } from '@/lib/pages/paths/builder';
 import { useIsMine } from '@/features/members';
 import { Button } from '@tillerly/ui/atoms/button';
 import {
@@ -15,7 +15,7 @@ import {
 } from '@tillerly/ui/atoms/dropdown-menu';
 import { ConfirmDialog } from '@tillerly/ui/molecules/ConfirmDialog';
 import { errorSentence } from '@/lib/http/error-sentence';
-import { PLANS_PATH } from '../paths';
+import { PLANS_PATH } from '@/lib/pages/paths/plans';
 import { isMenuEmpty, planMenuOf, type PlanRemoval } from '../plan-menu';
 import { useDeletePlan } from '../queries';
 import { ReassignDialog } from './ReassignDialog';

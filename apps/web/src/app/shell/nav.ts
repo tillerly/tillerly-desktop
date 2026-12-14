@@ -1,10 +1,10 @@
 import { SlidersHorizontalIcon, type LucideIcon } from 'lucide-react';
 import type { ParseKeys } from 'i18next';
 import type { Access } from '@/features/members';
-import { TEAMS_PATH } from '@/features/teams';
-import { WORK_PATH } from '@/features/delivery';
+import { TEAMS_PATH } from '@/lib/pages/paths/teams';
+import { WORK_PATH } from '@/lib/pages/paths/delivery';
 import { pagesIn, type NavBadge, type PageDescriptor } from '@/lib/pages/page';
-import { ROOT_PATH, SETTINGS_PATH } from '@/lib/pages/paths';
+import { ROOT_PATH, SETTINGS_PATH } from '@/lib/pages/paths/frame';
 import { PAGES } from '../pages';
 
 // The sidebar's navigation (D51, D138): its entries — the pages of the frame that have one, in the

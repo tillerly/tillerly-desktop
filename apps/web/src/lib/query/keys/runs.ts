@@ -1,5 +1,9 @@
 import { inTenant } from '@/lib/query/tenant-key';
-import type { ScopeQuery } from './run-scope';
+import type { ListRunsQuery } from '@tillerly/contracts/runs/views/views.types';
+
+// The sessions beside one, as the list asks GET /api/runs for them: those of a plan, a ticket or a
+// project's triages (RunScope, features/runs/run-scope.ts).
+export type ScopeQuery = Pick<ListRunsQuery, 'planId' | 'ticketKey' | 'projectId' | 'actorType'>;
 
 // The query keys of the sessions: all of them, their costs, the Agents of Work, the sessions beside
 // one, a session and its log.

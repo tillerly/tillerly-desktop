@@ -1,6 +1,6 @@
 import type { RunnerAnswer, MyRunnerView } from '@tillerly/contracts/runners/runners.types';
 import { FAST_MS } from '@/lib/query/cadences';
-import { cadenceOf, type RunnerCadence } from './pairing';
+import { cadenceOf, type RunnerCadence } from './presence';
 
 // What the dashboard asks the member's Runner — Check and Refresh of a harness, the listing
 // of their folder — is answered on its own: the API says whether its answer is awaited, by

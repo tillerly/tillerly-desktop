@@ -3,8 +3,8 @@ import { toast } from 'sonner';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { bodyOf } from '../human-action-ask';
-import { useResumeTicket } from '../queries';
-import { FixIt } from './FixIt';
+import { useResumeTicket } from '@/features/tickets';
+import { FixIt } from '@/features/runs';
 import { LinkedMessage } from './LinkedMessage';
 import type { HumanActionView } from '@tillerly/contracts/work/human-actions/human-actions.types';
 

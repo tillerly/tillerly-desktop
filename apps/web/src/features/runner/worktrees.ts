@@ -2,7 +2,7 @@ import type { WorktreeUnread } from '@tillerly/runner/protocol/worktrees/worktre
 import type { RunnerAnswer } from '@tillerly/contracts/runners/runners.types';
 import type { ParseKeys } from 'i18next';
 import { i18n } from '@/lib/i18n/i18n';
-import { answerOf, type RunnerReach, type RunnerSilence, silenceOf } from './answer';
+import { answerOf, type RunnerReach, type RunnerSilence, silenceOf } from '@/features/my-runner';
 import { itemsWhen } from '@/lib/optional';
 import type { WorktreesView, WorktreeView } from '@tillerly/contracts/worktrees/worktrees.types';
 

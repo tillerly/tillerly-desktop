@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CredentialForm, CredentialSummaryView } from '@/features/connectors';
+import { CredentialForm, CredentialSummaryView } from '@/features/credentials';
 import { HARNESS_KEY_SCHEME } from '../configuration';
 import { wordsOf } from '../guidance';
 import { useDeleteHarnessKey, useSaveHarnessKey } from '../queries';

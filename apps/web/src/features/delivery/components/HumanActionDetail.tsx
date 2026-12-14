@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { StartWorkflow, useBuilderTickets } from '@/features/builder';
-import { runPath } from '@/features/runs';
+import { runPath } from '@/lib/pages/paths/runs';
 import { useTicketUrlOf } from '@/features/workspace';
 import { useCopyText } from '@/lib/clipboard/use-copy-text';
 import { Button } from '@tillerly/ui/atoms/button';

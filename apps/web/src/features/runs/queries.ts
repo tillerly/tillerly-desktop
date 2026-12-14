@@ -1,14 +1,9 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { actorKeys } from '@/features/actors';
-import { deliveryKeys } from '@/features/delivery';
-import { overviewKeys } from '@/features/overview';
-import { planKeys } from '@/features/plans';
-import { builderKeys } from '@/features/builder';
 import { usePagedQuery } from '@/lib/query/use-paged-query';
 import { useWrite } from '@/lib/query/use-write';
 import { FAST_MS, LIVE_MS, SLOW_MS, WATCHED_MS } from '@/lib/query/cadences';
 import { cancelRun, getCostTotals, getRun, getRunLogs, listMyActiveRuns, listRuns } from './api';
-import { runKeys } from './keys';
+import { runKeys } from '@/lib/query/keys/runs';
 import type { RunScope } from './run-scope';
 import { LOG_PAGE_SIZE, readLinesAfter } from './run-log';
 import { isActive } from './run-status';
@@ -64,15 +59,7 @@ export const useScopeRuns = (scope: RunScope | null) =>
 
 // A session cancelled frees its slot, and whatever it worked on: a ticket, a planned ticket, a
 // plan's turn.
-export const useCancelRun = () =>
-  useWrite(cancelRun, [
-    runKeys.all,
-    actorKeys.all,
-    deliveryKeys.all,
-    builderKeys.projectTicketViews,
-    planKeys.all,
-    overviewKeys.all,
-  ]);
+export const useCancelRun = () => useWrite(cancelRun, ['session', 'ticket']);
 
 // What the viewer's agents do now, followed as the pages of Work are.
 export const useMyActiveRuns = () =>

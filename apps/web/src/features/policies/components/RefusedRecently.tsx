@@ -8,7 +8,7 @@ import type { ReactNode } from 'react';
 import { POLICY_REFUSALS_WINDOW_DAYS } from '@tillerly/contracts/policies/policies.constants';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { runPath } from '@/features/runs';
+import { runPath } from '@/lib/pages/paths/runs';
 import { Async } from '@tillerly/ui/organisms/Async';
 import { alsoForOf } from '../agent-tabs';
 import { toolPickOf, type RuleFormValues } from '../form';

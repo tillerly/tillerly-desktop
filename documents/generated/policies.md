@@ -10,7 +10,7 @@ The prose is in [the node](../policies.md).
 
 ## Where it lives
 
-115 files, each told by its own comment, kind or name.
+112 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -89,7 +89,6 @@ The prose is in [the node](../policies.md).
 | [`apps/web/src/features/permission-requests/components/RequestAsked.tsx`](../../apps/web/src/features/permission-requests/components/RequestAsked.tsx) | What a session asks, whole (D153, D154): a command, a tool and its arguments, a destination. |
 | [`apps/web/src/features/permission-requests/components/RunPermissionRequests.tsx`](../../apps/web/src/features/permission-requests/components/RunPermissionRequests.tsx) | A session's Permission requests on its page, answered or not (D154): the member's own — a teammate's session asked them nothing, and says so —. The heading always, so that a refusal to read them says what it is about. |
 | [`apps/web/src/features/permission-requests/index.ts`](../../apps/web/src/features/permission-requests/index.ts) | Re-exports: `PermissionRequestDialog`, `PermissionRequestsLine`, `PermissionRequestsProvider`, `RunPermissionRequests`. |
-| [`apps/web/src/features/permission-requests/keys.ts`](../../apps/web/src/features/permission-requests/keys.ts) | Every key of the Permission requests under one root in the tenant shown: an answer reads them all again — the pending ones and every session's. |
 | [`apps/web/src/features/permission-requests/put-aside.ts`](../../apps/web/src/features/permission-requests/put-aside.ts) | What Later put aside, shared by the dialog, which puts requests aside, and by the sidebar's line and a session's page, which bring them back. Kept in memory: a reload shows them again. |
 | [`apps/web/src/features/permission-requests/queries.ts`](../../apps/web/src/features/permission-requests/queries.ts) | The Permission requests: those waiting for the member on every page, a session's on its page, and an answer — Always also a rule of the member's Policy. |
 | [`apps/web/src/features/permission-requests/requests.ts`](../../apps/web/src/features/permission-requests/requests.ts) | The Permission requests as the dashboard shows them (D154): what waits, what the dialog shows once Later put some aside, what each kind asks and the answers it offers, the toast an answer leaves, and a request's state on its session's page. |
@@ -115,10 +114,8 @@ The prose is in [the node](../policies.md).
 | [`apps/web/src/features/policies/components/ToolPicker.tsx`](../../apps/web/src/features/policies/components/ToolPicker.tsx) | A connector's tools, read from its server now (D155): a checkbox each, the agent's own checked and locked; why its server could not be read, when it could not. |
 | [`apps/web/src/features/policies/components/ToolsSection.tsx`](../../apps/web/src/features/policies/components/ToolsSection.tsx) | The agent's tools, by MCP server: the code's and the member's together (D155), and Allow a tool. |
 | [`apps/web/src/features/policies/form.ts`](../../apps/web/src/features/policies/form.ts) | The forms of Policies (D153, D155): a rule's dialog — a command or a host —, a command secret's and the tool picker's, what each holds while it is filled, and its values read by the contract's own request schemas, a refusal named on the field it is about. |
-| [`apps/web/src/features/policies/index.ts`](../../apps/web/src/features/policies/index.ts) | Re-exports: `POLICIES_PATH`, `policiesKeys`, `POLICIES_PAGE`. |
-| [`apps/web/src/features/policies/keys.ts`](../../apps/web/src/features/policies/keys.ts) | Every key of the page under one root in the tenant shown. A write reads the Policy and what was refused again, never a connector's tools, which are read from its server, live. |
+| [`apps/web/src/features/policies/index.ts`](../../apps/web/src/features/policies/index.ts) | Re-exports: `POLICIES_PAGE`. |
 | [`apps/web/src/features/policies/pages.tsx`](../../apps/web/src/features/policies/pages.tsx) | Policies, in the sidebar after Outcomes (D153, D156). |
-| [`apps/web/src/features/policies/paths.ts`](../../apps/web/src/features/policies/paths.ts) | Policies, in the sidebar after Outcomes (D153, D156): what the member's sessions may do beyond the code's permissions. |
 | [`apps/web/src/features/policies/picker.ts`](../../apps/web/src/features/policies/picker.ts) | The tool picker (D155): a connector's tools, read from its server, each a checkbox — those the agent already has checked and locked —, every tool of a custom server, and what the page says when its server could not be read. |
 | [`apps/web/src/features/policies/queries.ts`](../../apps/web/src/features/policies/queries.ts) | The reads and writes of Policies (D155): the member's Policy, what an agent's sessions were refused, a connector's tools, and the rules and the command secrets added or removed. |
 | [`apps/web/src/features/policies/refusals.ts`](../../apps/web/src/features/policies/refusals.ts) | What an agent's recent sessions were refused that a rule can allow (D155), as the page says it, and the rule its Allow opens, filled. |

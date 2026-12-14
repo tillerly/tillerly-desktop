@@ -1,6 +1,7 @@
 import type { ActorType } from '@tillerly/contracts/actors/actors.types';
 import type { AddPolicyRuleBody } from '@tillerly/contracts/policies/policies.types';
 import { useQuery } from '@tanstack/react-query';
+import type { WriteEffect } from '@/lib/query/effects';
 import { useWrite } from '@/lib/query/use-write';
 import {
   addCommandSecret,
@@ -11,7 +12,7 @@ import {
   removeCommandSecret,
   removePolicyRule,
 } from './api';
-import { policiesKeys } from './keys';
+import { policiesKeys } from '@/lib/query/keys/policies';
 
 // The reads and writes of Policies (D155): the member's Policy, what an agent's sessions were
 // refused, a connector's tools, and the rules and the command secrets added or removed.
@@ -36,7 +37,7 @@ export const useConnectorTools = (connectorId: string) =>
   });
 
 // A line added or removed changes the Policy, and what is left to allow of what was refused.
-const writes = () => [policiesKeys.view, policiesKeys.refusals];
+const POLICY_WRITE: readonly WriteEffect[] = ['policies'];
 
 // Several tools of one connector, each its rule, one after the other: a refusal stops the rest.
 const addToolRules = async (bodies: readonly AddPolicyRuleBody[]): Promise<void> => {
@@ -48,12 +49,13 @@ const addToolRules = async (bodies: readonly AddPolicyRuleBody[]): Promise<void>
 // Those written before a refusal are kept: the Policy is read again, refused or not.
 const POLICY_READ_AGAIN = () => [policiesKeys.view];
 
-export const useAddPolicyRule = () => useWrite(addPolicyRule, writes());
+export const useAddPolicyRule = () => useWrite(addPolicyRule, POLICY_WRITE);
 
-export const useAddToolRules = () => useWrite(addToolRules, writes(), undefined, POLICY_READ_AGAIN);
+export const useAddToolRules = () =>
+  useWrite(addToolRules, POLICY_WRITE, undefined, POLICY_READ_AGAIN);
 
-export const useRemovePolicyRule = () => useWrite(removePolicyRule, writes());
+export const useRemovePolicyRule = () => useWrite(removePolicyRule, POLICY_WRITE);
 
-export const useAddCommandSecret = () => useWrite(addCommandSecret, writes());
+export const useAddCommandSecret = () => useWrite(addCommandSecret, POLICY_WRITE);
 
-export const useRemoveCommandSecret = () => useWrite(removeCommandSecret, writes());
+export const useRemoveCommandSecret = () => useWrite(removeCommandSecret, POLICY_WRITE);

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { isAwaiting, useRunnerAsk } from '@/features/runner';
+import { isAwaiting, useRunnerAsk } from '@/features/my-runner';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { StatusGlyph } from '@tillerly/ui/molecules/StatusGlyph';

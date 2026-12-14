@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { PROJECTS_PATH } from '@/features/workspace';
+import { PROJECTS_PATH } from '@/lib/pages/paths/workspace';
 import { FieldDescription } from '@tillerly/ui/atoms/field';
 import { linkClassName } from '@tillerly/ui/molecules/Link';
 import type { RepositoryOffer } from '../repositories';

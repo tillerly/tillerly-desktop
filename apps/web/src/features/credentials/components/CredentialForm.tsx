@@ -13,8 +13,8 @@ import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
 import {
   type CredentialFormValues,
   emptyCredentialForm,
-  FIELD_ISSUES,
-  type IssueField,
+  CREDENTIAL_ISSUES,
+  type CredentialIssueField,
   parseCredentialForm,
   SCHEME_INPUT_TYPE,
   SCHEME_INPUTS,
@@ -22,6 +22,7 @@ import {
 } from '../form';
 import type { SchemaFields } from '@tillerly/ui/lib/form/schema-field';
 import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
+import { withField } from '@/lib/form/use-edits';
 import { AUTH_SCHEME } from '../labels';
 import { SchemeInputField } from './SchemeInputField';
 
@@ -37,7 +38,7 @@ interface CredentialFormProps {
   expires?: boolean;
   busy: boolean;
   // The refusal of the save, shown beside the form.
-  error: unknown;
+  error: Error | null;
   onSubmit: (input: CredentialInputBody) => void;
   // Without it, there is no stored credential to go back to.
   onCancel?: () => void;
@@ -47,12 +48,12 @@ interface ExpiryFieldProps {
   shown: boolean;
   hint: string;
   value: string;
-  form: SchemaFields<IssueField>;
+  form: SchemaFields<CredentialIssueField>;
   onChange: (event: ChangeEvent<HTMLInputElement>) => void;
 }
 
 const ExpiryField = ({ shown, hint, value, form, onChange }: ExpiryFieldProps) => {
-  const { t } = useTranslation('connectors');
+  const { t } = useTranslation('credentials');
   if (!shown) {
     return null;
   }
@@ -100,11 +101,15 @@ export const CredentialForm = ({
   onSubmit: onSubmitBody,
   onCancel,
 }: CredentialFormProps) => {
-  const { t } = useTranslation('connectors');
+  const { t } = useTranslation('credentials');
   const [values, setValues] = useState<CredentialFormValues>(() =>
     emptyCredentialForm(defaultLabel),
   );
-  const form = useSchemaForm(() => parseCredentialForm(scheme, values), onSubmitBody, FIELD_ISSUES);
+  const form = useSchemaForm(
+    () => parseCredentialForm(scheme, values),
+    onSubmitBody,
+    CREDENTIAL_ISSUES,
+  );
   const inputLabels: Record<SchemeInput, string> = {
     username: usernameLabel ?? t('form.accountEmail'),
     secret: secretLabel ?? t(AUTH_SCHEME[scheme].secret),
@@ -113,7 +118,7 @@ export const CredentialForm = ({
 
   const set = (input: keyof CredentialFormValues) => (event: ChangeEvent<HTMLInputElement>) => {
     const { value } = event.target;
-    setValues((current) => ({ ...current, [input]: value }));
+    setValues((current) => withField(current, input, value));
   };
 
   return (

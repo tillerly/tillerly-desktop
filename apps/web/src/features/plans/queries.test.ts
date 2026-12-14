@@ -20,8 +20,9 @@ import {
 
 // What each write of Plans makes the dashboard read again, through `invalidatedBy`: a turn, a
 // publication or an implementation reads the plan, the sessions, the resolvers, the Builder's list
-// and the overview again; a delete the same but the deleted plan's own read; a ticket draft also
-// Work; an ADR or a term only the plans; a Reassign everything that moved with the plan.
+// and the overview again, and so does a plan's title; a delete the same but the deleted plan's own
+// read; a ticket draft also Work and the projects (a human action); an ADR or a term only the
+// plans; a Reassign everything that moved with the plan.
 
 const TICKET: TicketDraftBody = {
   projectId: 'project-checkout',
@@ -83,13 +84,13 @@ describe('the writes of the plans', () => {
     );
   });
 
-  test("Given a plan's title or epic changed, when the API took it, then the plan, the tickets of the projects and the sessions that name it are read again", async () => {
+  test("Given a plan's title or epic changed, when the API took it, then the plan, the tickets of the projects, the sessions that name it, the slots and the overview are read again", async () => {
     expect(
       await invalidatedBy(useUpdatePlan, {
         id: PROBED_PLAN,
         body: { title: 'Refunds at checkout' },
       }),
-    ).toEqual(['runs', 'projectTickets', 'plans', 'plan']);
+    ).toEqual(SESSION_READERS);
   });
 
   test('Given a plan reassigned, when the API took it, then everything that moved with it is read again: the plans, its Builder tickets, Work, the sessions, the slots and the overview', async () => {
@@ -120,9 +121,18 @@ describe('the writes of the plans', () => {
       () => invalidatedBy(useDeleteTicketDraft, { planId: PROBED_PLAN, id: 'ticket-1' }),
     ],
   ])(
-    'Given %s, when the API took it, then the plan, the tickets of the projects (its T<N>), Work and the overview (a human action) are read again',
+    'Given %s, when the API took it, then the plan, the tickets of the projects (its T<N>), Work, the projects and the overview (a human action) are read again',
     async (_write, run) => {
-      expect(await run()).toEqual(['delivery', 'projectTickets', 'plans', 'plan', 'overview']);
+      expect(await run()).toEqual([
+        'actors',
+        'delivery',
+        'projectTickets',
+        'plans',
+        'plan',
+        'overview',
+        'workspace',
+        'scan',
+      ]);
     },
   );
 

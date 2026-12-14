@@ -1,6 +1,6 @@
-import { builderTicketPath } from '@/features/builder';
-import { planPath } from '@/features/plans';
-import { runPath } from '@/features/runs';
+import { builderTicketPath } from '@/lib/pages/paths/builder';
+import { planPath } from '@/lib/pages/paths/plans';
+import { runPath } from '@/lib/pages/paths/runs';
 import { i18n } from '@/lib/i18n/i18n';
 import type { TeamsKey } from './labels';
 import type {

@@ -29,7 +29,11 @@ import { GlyphLines } from '@tillerly/ui/molecules/GlyphLines';
 import { Async } from '@tillerly/ui/organisms/Async';
 import { SELECTED_ENTRY } from '@tillerly/ui/molecules/selection';
 import { TICKET_STATUS } from '../labels';
-import { BUILDER_START_PATH, BUILDER_TICKET_ROUTE, builderTicketPath } from '../paths';
+import {
+  BUILDER_START_PATH,
+  BUILDER_TICKET_ROUTE,
+  builderTicketPath,
+} from '@/lib/pages/paths/builder';
 import { useBuilderTicketLists } from '../queries';
 import {
   groupHeadingOf,

@@ -16,7 +16,7 @@ import {
 } from '@tillerly/ui/atoms/dropdown-menu';
 import { ConfirmDialog } from '@tillerly/ui/molecules/ConfirmDialog';
 import { latestVersionOf } from '../library';
-import { promptPath } from '../paths';
+import { promptPath } from '@/lib/pages/paths/prompts';
 import { usePrompt } from '../queries';
 import { ActivateChoices } from './ActivateChoices';
 import { ActivateConfirm } from './ActivateConfirm';

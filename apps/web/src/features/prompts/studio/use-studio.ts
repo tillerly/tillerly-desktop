@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import { useLeaveGuard } from '@/lib/form/use-leave-guard';
 import { i18n } from '@/lib/i18n/i18n';
 import type { OutlineEdit } from '@tillerly/ui/organisms/section-outline';
-import { COMPARE_PARAM, MODE_PARAM, VERSION_PARAM } from '../paths';
+import { COMPARE_PARAM, MODE_PARAM, VERSION_PARAM } from '@/lib/pages/paths/prompts';
 import { useReadBlocks } from '../queries';
 import {
   draftExtensionsOf,

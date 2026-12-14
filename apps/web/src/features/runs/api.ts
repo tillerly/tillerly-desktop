@@ -8,7 +8,7 @@ import type {
   RunView,
 } from '@tillerly/contracts/runs/views/views.types';
 import { http, searchParams } from '@/lib/http/client';
-import type { ScopeQuery } from './run-scope';
+import type { ScopeQuery } from '@/lib/query/keys/runs';
 import type { Page } from '@tillerly/contracts/common/common.types';
 
 // One function per endpoint of the runs the dashboard reads, typed by the contract: a session, its

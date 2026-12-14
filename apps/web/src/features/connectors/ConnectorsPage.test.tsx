@@ -17,7 +17,7 @@ import { renderRoutes, pageInTenant } from '@/test/render';
 import { Toaster } from '@tillerly/ui/atoms/sonner';
 import { FirstConnectorRedirect } from './components/FirstConnectorRedirect';
 import { ConnectorsPage } from './ConnectorsPage';
-import { CONNECTOR_ROUTE, CONNECTORS_PATH } from './paths';
+import { CONNECTOR_ROUTE, CONNECTORS_PATH } from '@/lib/pages/paths/connectors';
 import type { ConnectorView } from '@tillerly/contracts/connectors/connectors.types';
 
 // Proves the Connectors page against MSW typed by the contract, at its two routes: where it goes

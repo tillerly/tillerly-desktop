@@ -11,11 +11,16 @@ import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
 import { urlFieldOf } from '../connector-card';
 import { credentialHelpOf, harnessHelpOf } from '../connector-help';
 import { inputHintsOf, type ConnectorFormValues } from '../connector-form';
-import { SCHEME_INPUT_TYPE, SCHEME_INPUTS, type IssueField, type SchemeInput } from '../form';
+import { type IssueField } from '../form';
 import { useHarnessAccount } from '../harness-account';
-import { AUTH_SCHEME } from '../labels';
 import { ConnectorHelp } from './ConnectorHelp';
-import { SchemeInputField } from './SchemeInputField';
+import {
+  AUTH_SCHEME,
+  SCHEME_INPUT_TYPE,
+  SCHEME_INPUTS,
+  SchemeInputField,
+  type SchemeInput,
+} from '@/features/credentials';
 
 // The fields of the connector chosen, in the detail pane, by how it authenticates (`FIELDS_OF`):
 // authorized in the harness, its help and server name; with a stored credential, its help, its
@@ -80,12 +85,12 @@ const UrlField = ({ connector, values, form, onChange }: ConnectorFieldsProps) =
 // A credential stored here: how to create it, its address, the inputs its scheme asks for — always
 // empty, the stored secret's last characters as the placeholder —, and its expiry.
 const CredentialFields = ({ connector, values, form, onChange }: ConnectorFieldsProps) => {
-  const { t } = useTranslation('connectors');
+  const { t } = useTranslation(['connectors', 'credentials']);
   const hints = inputHintsOf(connector.credential);
   const inputLabels: Record<SchemeInput, string> = {
-    username: t('form.accountEmail'),
-    secret: t(AUTH_SCHEME[connector.authScheme].secret),
-    applicationKey: t('form.applicationKey'),
+    username: t('credentials:form.accountEmail'),
+    secret: t(`credentials:${AUTH_SCHEME[connector.authScheme].secret}`),
+    applicationKey: t('credentials:form.applicationKey'),
   };
   return (
     <>
@@ -117,8 +122,8 @@ const CredentialFields = ({ connector, values, form, onChange }: ConnectorFields
       <SchemaField
         form={form}
         name="expiresAt"
-        label={t('form.expiresOn')}
-        description={t('form.expiryHint', { count: EXPIRING_WITHIN_DAYS })}
+        label={t('credentials:form.expiresOn')}
+        description={t('credentials:form.expiryHint', { count: EXPIRING_WITHIN_DAYS })}
       >
         {(control) => (
           <Input

@@ -3,6 +3,7 @@ import { actors } from './en/actors';
 import { builder } from './en/builder';
 import { common } from './en/common';
 import { connectors } from './en/connectors';
+import { credentials } from './en/credentials';
 import { delivery } from './en/delivery';
 import { desktopStart } from './en/desktopStart';
 import { desktopUpdate } from './en/desktopUpdate';
@@ -24,6 +25,7 @@ import { runner } from './en/runner';
 import { runs } from './en/runs';
 import { shell } from './en/shell';
 import { signIn } from './en/signIn';
+import { tickets } from './en/tickets';
 import { teams } from './en/teams';
 import { triage } from './en/triage';
 import { workspace } from './en/workspace';
@@ -48,11 +50,13 @@ export const en = {
   runs,
   workspace,
   connectors,
+  credentials,
   harness,
   runner,
   members,
   invitations,
   teams,
+  tickets,
   organizationSettings,
   signIn,
   registrations,

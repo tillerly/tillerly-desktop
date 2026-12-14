@@ -12,7 +12,7 @@ import {
 } from '@tillerly/ui/atoms/dropdown-menu';
 import { ScrollingDialogContent } from '@tillerly/ui/molecules/ScrollingDialogContent';
 import { siteTrackersOf } from '../form';
-import { connectorPath } from '../paths';
+import { connectorPath } from '@/lib/pages/paths/connectors';
 import { AddConnector } from './AddConnector';
 import { AddSite } from './AddSite';
 import { RichText } from './RichText';

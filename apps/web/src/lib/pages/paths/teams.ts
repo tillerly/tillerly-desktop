@@ -1,4 +1,4 @@
-import { SETTINGS_PATH } from '@/lib/pages/paths';
+import { SETTINGS_PATH } from '@/lib/pages/paths/frame';
 
 // The section of Settings where the organization's people are: its teams, members and invitations.
 export const TEAMS_PATH = `${SETTINGS_PATH}/teams`;

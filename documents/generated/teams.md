@@ -10,7 +10,7 @@ The prose is in [the node](../teams.md).
 
 ## Where it lives
 
-144 files, each told by its own comment, kind or name.
+134 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -62,17 +62,14 @@ The prose is in [the node](../teams.md).
 | [`apps/web/src/features/invitations/invitation-into.ts`](../../apps/web/src/features/invitations/invitation-into.ts) | What an invitation lets its person into, in words: its row's line, and the title and the sentence of the page its link opens, on the dashboard or handed to Tillerly Desktop (D115, D180). |
 | [`apps/web/src/features/invitations/inviter.ts`](../../apps/web/src/features/invitations/inviter.ts) | Who made an invitation, as its row says it: the member who invited, or a super admin for one the platform made, which has no inviter (D114). |
 | [`apps/web/src/features/invitations/join.ts`](../../apps/web/src/features/invitations/join.ts) | What an invitation's link asks and sends (D115): the way the page offers — choose a password, accept, sign in first —, the path a sign-in brings the person back to, the join parsed by the contract's schema first, and the state that says the person joined. |
-| [`apps/web/src/features/invitations/keys.ts`](../../apps/web/src/features/invitations/keys.ts) | The invitations, among the organization's people in the tenant shown: a write of one changes the others. |
 | [`apps/web/src/features/invitations/pages.tsx`](../../apps/web/src/features/invitations/pages.tsx) | The page an invitation's link opens, outside the frame: the person may be of no organization yet. |
-| [`apps/web/src/features/invitations/paths.ts`](../../apps/web/src/features/invitations/paths.ts) | The page an invitation's link opens, with the token after the #: the API writes the link. |
 | [`apps/web/src/features/invitations/queries.ts`](../../apps/web/src/features/invitations/queries.ts) | The reads and writes of the invitations: the open ones, one made with its link copied, revoked or its link copied again (D43), what a link offers, and joining, which changes who is asking. |
 | [`apps/web/src/features/invitations/roles.ts`](../../apps/web/src/features/invitations/roles.ts) | What an invitation of the member may name (D42, D50): the teams they manage, and the roles in the organization they may give. |
 | [`apps/web/src/features/members/access.ts`](../../apps/web/src/features/members/access.ts) | What a person may reach of the dashboard (D51): nothing but their invitation's link when they are of no organization; the organization's people when they are in no team; everything from a team. In their own tenant, `personal`: the work, all of it, with no team asked, and none of an organization's people (tenants.ts). |
 | [`apps/web/src/features/members/api.ts`](../../apps/web/src/features/members/api.ts) | One function per endpoint of the people, typed by the API's contract: who is asking (`GET /me`), the members of the organization, and a member's role. |
 | [`apps/web/src/features/members/components/AccessGate.tsx`](../../apps/web/src/features/members/components/AccessGate.tsx) | What stands for the dashboard when a person may not reach it (D51): a page for a person of no organization yet, one when who is asking could not be read, and a notice for a member of no team on a page of the work. |
 | [`apps/web/src/features/members/entitlements.ts`](../../apps/web/src/features/members/entitlements.ts) | What each entitlement opens of the dashboard (D185): the entries of the phase 2, each shown only to a person holding `online`, read from GET /api/me — the dashboard never knows where it runs, only what the person holds. Settings › Teams holds the organization's members and its invitations, so its entry opens them; the organization's settings are the phase 2's in an organization only — a person's own tenant's are theirs. |
-| [`apps/web/src/features/members/index.ts`](../../apps/web/src/features/members/index.ts) | Re-exports: `membersKeys`, `peopleWrites`, `heldBy`, `opensEntry`, `EntitledEntry`, `useIsMine`, `useOpens`, `useIsOrganizationAdmin`, `useManagesTenant`, `useMe`, `useMembers`, `useSetMemberRole`, `accessIn`, `defaultTenantOf`, `tenantOf`, `organizationNameOf`, `viewerAccessOf`, `isSignedOut`, `Access`, `KnownAccess`, `ViewerAccess`, `demotedOf`, `isOrganizationAdmin`, `isViewer`, `managesMember`, `managesTeam`, `mayDeactivate`, `mayInvite`, `ROLE_CHANGE_FROM`, `Demoted`, `Role`, `ORGANIZATION_ROLE`, `TEAM_ROLE`, `teamsLineOf`, `MeNotReadPage`, `NoOrganizationPage`, `NoTeamNotice`. |
-| [`apps/web/src/features/members/keys.ts`](../../apps/web/src/features/members/keys.ts) | The organization's people — the members, the teams, the invitations — under one prefix in the tenant shown, since a change of one changes the others (a member put in a team changes their teams). The teams and the invitations hang their keys under it too. |
+| [`apps/web/src/features/members/index.ts`](../../apps/web/src/features/members/index.ts) | Re-exports: `heldBy`, `opensEntry`, `EntitledEntry`, `useIsMine`, `useOpens`, `useIsOrganizationAdmin`, `useManagesTenant`, `useMe`, `useMembers`, `useSetMemberRole`, `accessIn`, `defaultTenantOf`, `tenantOf`, `organizationNameOf`, `viewerAccessOf`, `isSignedOut`, `Access`, `KnownAccess`, `ViewerAccess`, `demotedOf`, `isOrganizationAdmin`, `isViewer`, `managesMember`, `managesTeam`, `mayDeactivate`, `mayInvite`, `ROLE_CHANGE_FROM`, `Demoted`, `Role`, `ORGANIZATION_ROLE`, `TEAM_ROLE`, `teamsLineOf`, `MeNotReadPage`, `NoOrganizationPage`, `NoTeamNotice`. |
 | [`apps/web/src/features/members/labels.ts`](../../apps/web/src/features/members/labels.ts) | A role, in the organization or in a team: the teams and the invitations say them with these words. |
 | [`apps/web/src/features/members/queries.ts`](../../apps/web/src/features/members/queries.ts) | The reads of who is asking and of the organization's people, what the viewer may do derived from them — their work, an organization admin, who manages the tenant, an entry of the phase 2 (D185) —, and a change of a member's role. |
 | [`apps/web/src/features/members/roles.ts`](../../apps/web/src/features/members/roles.ts) | What each role lets the person do with the organization's people and the tenant shown (D50): an organization admin, who manages the tenant, a team or a member, who may invite or deactivate, whose the work is, and a change of role applied at once or asked first when it demotes. |
@@ -82,11 +79,9 @@ The prose is in [the node](../teams.md).
 | [`apps/web/src/features/organization-settings/api.ts`](../../apps/web/src/features/organization-settings/api.ts) | The two endpoints of Settings › Organization (D119), typed by the API's contract: the tenant's settings, and their change. |
 | [`apps/web/src/features/organization-settings/components/LogRetentionField.tsx`](../../apps/web/src/features/organization-settings/components/LogRetentionField.tsx) | An organization admin's log retention (D119): saved when chosen, and asked first when shorter. |
 | [`apps/web/src/features/organization-settings/components/LogRetentionRow.tsx`](../../apps/web/src/features/organization-settings/components/LogRetentionRow.tsx) | The log retention (D119), a setting row of Settings › Organization: what goes, what stays, and for how long. |
-| [`apps/web/src/features/organization-settings/index.ts`](../../apps/web/src/features/organization-settings/index.ts) | Re-exports: `ORGANIZATION_SETTINGS_PATH`, `ORGANIZATION_SETTINGS_PAGE`. |
-| [`apps/web/src/features/organization-settings/keys.ts`](../../apps/web/src/features/organization-settings/keys.ts) | The key of the settings of Settings › Organization, in the tenant shown: a switch of tenant never shows another tenant's rows. |
+| [`apps/web/src/features/organization-settings/index.ts`](../../apps/web/src/features/organization-settings/index.ts) | Re-exports: `ORGANIZATION_SETTINGS_PAGE`. |
 | [`apps/web/src/features/organization-settings/page-words.ts`](../../apps/web/src/features/organization-settings/page-words.ts) | The heading of Settings › Organization, by the kind of the tenant shown: an organization's names it, and says it holds for everyone there; a person's own says "Personal settings", for their own work alone. |
 | [`apps/web/src/features/organization-settings/pages.tsx`](../../apps/web/src/features/organization-settings/pages.tsx) | Settings › Organization (D119): the organization's settings, after its people. |
-| [`apps/web/src/features/organization-settings/paths.ts`](../../apps/web/src/features/organization-settings/paths.ts) | The section of Settings where what holds for everyone in the organization is set (D119). |
 | [`apps/web/src/features/organization-settings/queries.ts`](../../apps/web/src/features/organization-settings/queries.ts) | The settings of the tenant shown (D119): read when Settings › Organization opens, and a new log retention written. |
 | [`apps/web/src/features/organization-settings/retention.ts`](../../apps/web/src/features/organization-settings/retention.ts) | The log retention of Settings › Organization (D119): the choices its select offers, the body a choice sends, and the days a shorter one keeps, which it asks about first. |
 | [`apps/web/src/features/passwords/api.ts`](../../apps/web/src/features/passwords/api.ts) | The passwords, through the API: a password link read and used, the signed-in person's change of their own, and a password link made for a member. |
@@ -96,10 +91,8 @@ The prose is in [the node](../teams.md).
 | [`apps/web/src/features/passwords/components/PasswordLinkPage.tsx`](../../apps/web/src/features/passwords/components/PasswordLinkPage.tsx) | What a password link opens: the token after the #, which no server logs. Each link's token is a page of its own, on the two halves of Sign in (07-sign-in). On the hosted dashboard, outside Tillerly Desktop, the link is handed to the application (D180). |
 | [`apps/web/src/features/passwords/form.ts`](../../apps/web/src/features/passwords/form.ts) | What the password forms send, each parsed by the contract's own request schema first: a password set from a link, and Change password's current and new one; with the API's shortest password and the hours a link stays open. |
 | [`apps/web/src/features/passwords/index.ts`](../../apps/web/src/features/passwords/index.ts) | Re-exports: `ChangePasswordDialog`, `PasswordLinkDialog`, `useMakePasswordLink`, `PASSWORD_PAGE`. |
-| [`apps/web/src/features/passwords/keys.ts`](../../apps/web/src/features/passwords/keys.ts) | The password links: what one link is for, read by its token, kept in memory only, as the token. A password link is no tenant's: its keys have none. |
 | [`apps/web/src/features/passwords/pages.tsx`](../../apps/web/src/features/passwords/pages.tsx) | The page a password link opens, outside the frame: the person signs in by it. |
 | [`apps/web/src/features/passwords/password-link-making.ts`](../../apps/web/src/features/passwords/password-link-making.ts) | What the password link's dialog reads of the making of a link: an organization admin's for a member (useMakePasswordLink). Not an API shape: the part of a mutation's state the dialog shows. |
-| [`apps/web/src/features/passwords/paths.ts`](../../apps/web/src/features/passwords/paths.ts) | The page a password link opens, with the token after the #: the API writes the link. |
 | [`apps/web/src/features/passwords/queries.ts`](../../apps/web/src/features/passwords/queries.ts) | The passwords' reads and writes (D115): whose a password link is, a password set from it, Change password, and a link made for a member. |
 | [`apps/web/src/features/sign-in/api.ts`](../../apps/web/src/features/sign-in/api.ts) | The sign-in, through the API: signing in and signing out. |
 | [`apps/web/src/features/sign-in/components/CodeStepLinks.tsx`](../../apps/web/src/features/sign-in/components/CodeStepLinks.tsx) | The two ways out of a code's step: a new code to the same email, or back to the first step for another — "Send a new code · Use another email", as the wireframes have them. |
@@ -108,10 +101,9 @@ The prose is in [the node](../teams.md).
 | [`apps/web/src/features/sign-in/components/SignInPage.tsx`](../../apps/web/src/features/sign-in/components/SignInPage.tsx) | The sign-in page, `/sign-in` (D115): an email and a password, refused by the form or the API beside them, then the page the person was sent away from. |
 | [`apps/web/src/features/sign-in/components/SignOutButton.tsx`](../../apps/web/src/features/sign-in/components/SignOutButton.tsx) | The way out for a person the frame has nothing for (of no organization yet): signing out, then the sign-in page. |
 | [`apps/web/src/features/sign-in/form.ts`](../../apps/web/src/features/sign-in/form.ts) | What the sign-in form sends, accepted by the contract's own request schema first; and what its fields and a one-time code say when they are refused. |
-| [`apps/web/src/features/sign-in/index.ts`](../../apps/web/src/features/sign-in/index.ts) | Re-exports: `SIGN_IN_PATH`, `signInStateOf`, `PersonMenu`, `SignOutButton`, `OneTimeCodeField`, `CodeStepLinks`, `SIGN_IN_PAGE`. |
+| [`apps/web/src/features/sign-in/index.ts`](../../apps/web/src/features/sign-in/index.ts) | Re-exports: `signInStateOf`, `PersonMenu`, `SignOutButton`, `OneTimeCodeField`, `CodeStepLinks`, `SIGN_IN_PAGE`. |
 | [`apps/web/src/features/sign-in/next.ts`](../../apps/web/src/features/sign-in/next.ts) | Where a sign-in leads back to: the state the router carries to the sign-in (`signInStateOf`), and the page read back from it (`nextPathOf`), a path of the dashboard or the home. |
 | [`apps/web/src/features/sign-in/pages.tsx`](../../apps/web/src/features/sign-in/pages.tsx) | The page a person signs in on, outside the frame: they are nobody to it yet. |
-| [`apps/web/src/features/sign-in/paths.ts`](../../apps/web/src/features/sign-in/paths.ts) | The page a person signs in on, outside the frame (D115). |
 | [`apps/web/src/features/sign-in/queries.ts`](../../apps/web/src/features/sign-in/queries.ts) | Signing in or out changes who is asking, and so every read. |
 | [`apps/web/src/features/sign-in/use-sign-out.ts`](../../apps/web/src/features/sign-in/use-sign-out.ts) | Signing out, then the sign-in page: the way out of the frame and of the page of a person of no organization. Its pending state and its refusal are the caller's to show, beside the control. |
 | [`apps/web/src/features/teams/TeamsPage.tsx`](../../apps/web/src/features/teams/TeamsPage.tsx) | Settings › Teams (D53, D147): who is in which team, with which role, what they are doing, and who is still to join; the member of the URL beside them. Until the members are first read — or when that failed — the page says so under its title. |
@@ -135,14 +127,12 @@ The prose is in [the node](../teams.md).
 | [`apps/web/src/features/teams/components/TeamsPanes.tsx`](../../apps/web/src/features/teams/components/TeamsPanes.tsx) | The members — everyone, or one team's, the team in the URL — and the invitations in the main pane, the member chosen beside them, a sheet on a narrow window. A member the URL names who is not of the organization sends back to the page. |
 | [`apps/web/src/features/teams/deactivation.ts`](../../apps/web/src/features/teams/deactivation.ts) | What the dialog of Deactivate shows: what keeps the member (the API says whether it does), or what happens. |
 | [`apps/web/src/features/teams/form.ts`](../../apps/web/src/features/teams/form.ts) | A team's name, accepted by the contract's own request schema first. |
-| [`apps/web/src/features/teams/index.ts`](../../apps/web/src/features/teams/index.ts) | Re-exports: `TEAMS_PATH`, `useTeams`, `TEAM_MEMBER_PAGE`, `TEAMS_PAGE`. |
-| [`apps/web/src/features/teams/keys.ts`](../../apps/web/src/features/teams/keys.ts) | The teams, among the organization's people in the tenant shown: a write of one changes the others. |
+| [`apps/web/src/features/teams/index.ts`](../../apps/web/src/features/teams/index.ts) | Re-exports: `useTeams`, `TEAM_MEMBER_PAGE`, `TEAMS_PAGE`. |
 | [`apps/web/src/features/teams/labels.ts`](../../apps/web/src/features/teams/labels.ts) | The words of Settings › Teams a rule chooses, as keys of the teams bundle — a demotion's question, the role a row says, a member's Runner with its glyph — and the grid of the members' rows. |
 | [`apps/web/src/features/teams/member-detail.ts`](../../apps/web/src/features/teams/member-detail.ts) | The detail pane of Settings › Teams: the member it shows, whether the viewer changes their place in a team, the teams the viewer may put them in, and how many members are still there. |
 | [`apps/web/src/features/teams/member-facts.ts`](../../apps/web/src/features/teams/member-facts.ts) | What the member is doing (D147), in the order of the detail pane: their Runner, their projects enabled, their active Builder tickets, what their sessions cost in the last 7 days, when they were last active. |
 | [`apps/web/src/features/teams/member-rows.ts`](../../apps/web/src/features/teams/member-rows.ts) | What a member's row of Settings › Teams says beside their name: their role, where their Runner is, and what they are doing once the activity is read (D147). |
 | [`apps/web/src/features/teams/pages.tsx`](../../apps/web/src/features/teams/pages.tsx) | Settings › Teams: the organization's people, the one section a member of no team reaches (D51). No member is chosen: the first shown is. |
-| [`apps/web/src/features/teams/paths.ts`](../../apps/web/src/features/teams/paths.ts) | The section of Settings where the organization's people are: its teams, members and invitations. |
 | [`apps/web/src/features/teams/queries.ts`](../../apps/web/src/features/teams/queries.ts) | The reads and writes of Settings › Teams: the teams and what the members are doing (D147), a team made, renamed or its members changed, and a member's deactivation with what keeps it (D74). |
 | [`apps/web/src/features/teams/summary.ts`](../../apps/web/src/features/teams/summary.ts) | The header's line: the organization, its members still there and its teams — those once read. |
 | [`apps/web/src/features/teams/team-actions.ts`](../../apps/web/src/features/teams/team-actions.ts) | What the bar over the members offers for the team shown, in its order (D50): renamed by an organization admin, a member added by its manager. A team is made by an organization admin alone. |
@@ -161,7 +151,7 @@ The prose is in [the node](../teams.md).
 
 ## Tests
 
-24 specs, 161 tests.
+27 specs, 164 tests.
 
 - [`apps/admin/src/features/platform/OrganizationPage.test.tsx`](../../apps/admin/src/features/platform/OrganizationPage.test.tsx) — 10 tests. An organization's registry in the control panel, through the DOM with MSW typed by the contract: its title the way to it, its people, teams and open invitations counted, a new one's empty lists; an organization not there, the API's refusal under its title and no Invite; Invite (an admin by default on a new organization, the contract's body, the link shown, a refusal in the dialog); Copy link and the revocation on the platform's own invitation only; a password link for a person still there, made once, and its refusal.
   - An organization’s registry in the control panel — 10
@@ -180,6 +170,8 @@ The prose is in [the node](../teams.md).
   - The page an invitation opens (/join), for a person signed in — 4
   - The page an invitation opens (/join), before signing in (D115) — 7
   - The page an invitation opens, on the hosted dashboard outside Tillerly Desktop (D180) — 1
+- [`apps/web/src/features/invitations/queries.test.ts`](../../apps/web/src/features/invitations/queries.test.ts) — 1 test. What an invitation revoked makes the dashboard read again, through `invalidatedBy`: the people effect (D197) — the invitations under the people's prefix, and who is asking.
+  - the writes of the invitations — 1
 - [`apps/web/src/features/invitations/rules.test.ts`](../../apps/web/src/features/invitations/rules.test.ts) — 10 tests. The rules of the invitations, without a DOM: whom an invitation may bring in, by role (D42); its body with a team or none, a wrong email refused; the page that replaces a link once joined; who made one, a member or the platform (D114); what a link asks of the person (D115) — a password for an email with no account, a sign-in first for one with an account — and the sign-in told to come back to the link; the page's title and sentence.
   - Whom an invitation may bring in (D42) — 1
   - An invitation as the form sends it — 1
@@ -188,6 +180,8 @@ The prose is in [the node](../teams.md).
   - What a link asks of the person (D115) — 6
 - [`apps/web/src/features/members/entitlements.test.ts`](../../apps/web/src/features/members/entitlements.test.ts) — 3 tests. What each entitlement opens of the dashboard (D185): every entry of the phase 2 to a person holding `online`, none to the person of this machine holding `local` alone, and none while who is asking is not read.
   - the entries of the phase 2 — 3
+- [`apps/web/src/features/members/queries.test.ts`](../../apps/web/src/features/members/queries.test.ts) — 1 test. What a member's role changed makes the dashboard read again, through `invalidatedBy`: the people effect (D197) — the members, and who is asking, whose role it may be.
+  - the writes of the members — 1
 - [`apps/web/src/features/members/rules.test.ts`](../../apps/web/src/features/members/rules.test.ts) — 9 tests. The rules of the people, without a DOM: what a person reaches (D51) — of no organization, of no team, of a team, a super admin, or while who is asking is read or failed —; what each role does with the people (D50), a demotion asked first; a member's teams on one line; `isMine`; who changes and who deactivates a member (D74).
   - What a person reaches (D51) — 3
   - What each role does with the people (D50) — 2
@@ -218,6 +212,8 @@ The prose is in [the node](../teams.md).
   - Settings › Teams, the invitations (D42, D43) — 6
   - Settings › Teams, deactivating a member (D74) — 5
   - Settings › Teams, a password link for a member (D115) — 2
+- [`apps/web/src/features/teams/queries.test.ts`](../../apps/web/src/features/teams/queries.test.ts) — 1 test. What each write of the teams makes the dashboard read again, through `invalidatedBy`: the people effect (D197) — the members, the teams and the invitations, one prefix, and who is asking, whose role and teams may have changed —, and nothing of the work.
+  - the writes of the teams — 1
 - [`apps/web/src/features/teams/rules.test.ts`](../../apps/web/src/features/teams/rules.test.ts) — 13 tests. The rules of Settings › Teams, without a DOM: the team of the URL, the members it shows and the URL an option writes; the role a row says, a member's Runner and facts; the member chosen; the teams a member may be put in and the members a team lacks (never one deactivated); the header's line; the actions of the team shown by role; the kinds of live work that keep a member, and the dialog's state.
   - The filter by team — 3
   - A member's row and detail — 6

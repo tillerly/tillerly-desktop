@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { promptVersionPath } from '@/features/prompts';
+import { promptVersionPath } from '@/lib/pages/paths/prompts';
 import { dateTime, dollar, duration, relative } from '@tillerly/ui/lib/format/format';
 import { i18n } from '@/lib/i18n/i18n';
 import type { FactRow } from '@tillerly/ui/molecules/FactRows';

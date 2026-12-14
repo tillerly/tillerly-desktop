@@ -378,9 +378,9 @@ const RULES = [
     id: 'web-query-key',
     severity: 'must-fix',
     area: 'web',
-    unlessPath: /\/keys\.ts$/,
+    unlessPath: /\/lib\/query\/keys\//,
     test: /queryKey:\s*\[/,
-    message: 'every query key from the feature\'s key object (keys.ts), derived from its `all`',
+    message: 'every query key from the feature\'s key object (lib/query/keys/<feature>.ts), derived from its `all`',
   },
   {
     id: 'web-invalidate-all',

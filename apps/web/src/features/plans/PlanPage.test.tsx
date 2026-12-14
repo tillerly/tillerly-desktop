@@ -21,7 +21,7 @@ import {
   PROJECTS,
   SETTINGS,
 } from '@/mocks/fixtures/plans';
-import { planKeys } from './keys';
+import { planKeys } from '@/lib/query/keys/plans';
 import { PlanPage } from './PlanPage';
 import type { PlanDetailView, PlanRepositoryView } from '@tillerly/contracts/plans/plans.types';
 

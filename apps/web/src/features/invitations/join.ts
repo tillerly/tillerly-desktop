@@ -8,7 +8,7 @@ import { z } from 'zod';
 import type { ViewerAccess } from '@/features/members';
 import { parseWith, type FormResult } from '@tillerly/ui/lib/form/form';
 import type { FieldIssue } from '@tillerly/ui/lib/form/field-issues';
-import { JOIN_PATH } from './paths';
+import { JOIN_PATH } from '@/lib/pages/paths/invitations';
 
 // What an invitation's link asks and sends (D115): the way the page offers — choose a password,
 // accept, sign in first —, the path a sign-in brings the person back to, the join parsed by the

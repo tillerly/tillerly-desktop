@@ -33,7 +33,7 @@ import { LIVE_CLASS } from '@tillerly/ui/organisms/markdown-live';
 import { Toaster } from '@tillerly/ui/atoms/sonner';
 import { aWindowThatResizes, inAWideWindow } from '@/test/window';
 import { PROMPT_PAGE } from '../pages';
-import { PROMPT_ROUTE } from '../paths';
+import { PROMPT_ROUTE } from '@/lib/pages/paths/prompts';
 import { keepSidePanel } from './side-panel';
 import { DRAFT_AUTOSAVE_MS } from './studio';
 

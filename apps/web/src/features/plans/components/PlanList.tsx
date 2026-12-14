@@ -15,7 +15,7 @@ import { GlyphLines } from '@tillerly/ui/molecules/GlyphLines';
 import { Async } from '@tillerly/ui/organisms/Async';
 import { LoadMore } from '@tillerly/ui/organisms/LoadMore';
 import { SELECTED_ENTRY } from '@tillerly/ui/molecules/selection';
-import { NEW_PLAN_PATH, PLAN_ROUTE, PLANS_PATH, planPath } from '../paths';
+import { NEW_PLAN_PATH, PLAN_ROUTE, PLANS_PATH, planPath } from '@/lib/pages/paths/plans';
 import {
   GROUP_HEADING,
   planGlyphOf,

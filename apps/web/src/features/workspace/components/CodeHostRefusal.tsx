@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { CONNECTORS_PATH } from '@/features/connectors';
+import { CONNECTORS_PATH } from '@/lib/pages/paths/connectors';
 import { linkClassName } from '@tillerly/ui/molecules/Link';
 import { inShownTenant } from '@/lib/pages/tenant-paths';
 

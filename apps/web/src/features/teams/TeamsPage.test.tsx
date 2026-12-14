@@ -14,7 +14,7 @@ import { ezraInvitation } from '@/mocks/fixtures/invitations';
 import { activityViews } from '@/mocks/fixtures/member-activity';
 import { deactivatedMember, meView, memberViews } from '@/mocks/fixtures/members';
 import { developmentTeam, lendingTeam } from '@/mocks/fixtures/teams';
-import { TEAM_MEMBER_ROUTE, TEAMS_PATH } from './paths';
+import { TEAM_MEMBER_ROUTE, TEAMS_PATH } from '@/lib/pages/paths/teams';
 import { TeamsPage } from './TeamsPage';
 import type {
   DeactivationView,

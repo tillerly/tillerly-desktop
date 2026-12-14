@@ -5,7 +5,7 @@ import { Button } from '@tillerly/ui/atoms/button';
 import { Input } from '@tillerly/ui/atoms/input';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
-import { dayInputOf, FIELD_ISSUES, parseExpiryChange } from '../form';
+import { CREDENTIAL_ISSUES, dayInputOf, parseExpiryChange } from '../form';
 import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 
 interface ExpiryEditorProps {
@@ -18,12 +18,12 @@ interface ExpiryEditorProps {
 // The expiry of a stored credential, changed alone: an empty day removes it, a day the contract
 // refuses is said under the row.
 export const ExpiryEditor = ({ expiresAt, busy, onSave, onCancel }: ExpiryEditorProps) => {
-  const { t } = useTranslation(['connectors', UI_NAMESPACE]);
+  const { t } = useTranslation(['credentials', UI_NAMESPACE]);
   const [day, setDay] = useState(dayInputOf(expiresAt));
   const form = useSchemaForm(
     () => parseExpiryChange(day),
     (body) => onSave(body.expiresAt),
-    FIELD_ISSUES,
+    CREDENTIAL_ISSUES,
   );
 
   return (

@@ -1,24 +1,11 @@
-// The barrel of the plans feature: what the other features and app/ may import, leaf modules first
-// (keys, the paths and the labels before the hooks, the components and the pages, which import
-// other barrels). The runs and scope features link to a plan with planPath; workspace, delivery
-// and runs invalidate planKeys after their writes.
-export * from './keys';
-// The paths of the feature's pages: the router declares the same patterns.
-export { NEW_PLAN_PATH, PLANS_PATH, planPath } from './paths';
+// The barrel of the plans feature: what the other features and app/ may import. Its keys and its
+// paths are in lib/ (D197, D198): a link to a plan reads planPath there, a write states its effects.
 export * from './labels';
 export * from './queries';
 // A question answered with the recommendation picked, its options and Other: the planner's, and a
 // stopped session's on Work (D159).
 export { QuestionCard } from './components/QuestionCard';
-export {
-  answersOf,
-  NO_PICKS,
-  pickOf,
-  questionNumberOf,
-  withChoice,
-  withOwn,
-  type QuestionPicks,
-} from './questions';
+export { answersOf, NO_PICKS, pickOf, withChoice, withOwn, type QuestionPicks } from './questions';
 // Reassign, which the Builder offers for a ticket's plan.
 export { ReassignDialog } from './components/ReassignDialog';
 // The descriptors of the feature's pages, which app/pages.ts lists for the router, the sidebar and

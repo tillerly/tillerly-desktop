@@ -10,7 +10,7 @@ The prose is in [the node](../harness.md).
 
 ## Where it lives
 
-109 files, each told by its own comment, kind or name.
+107 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -113,11 +113,9 @@ The prose is in [the node](../harness.md).
 | [`apps/web/src/features/harness/form.ts`](../../apps/web/src/features/harness/form.ts) | The Harness page's controls parsed by the contract's request schemas before they are sent — the default model, the login, the CLI's path, a model's switch —: what the API would refuse with 400 REQUEST_REJECTED is said beside the field. |
 | [`apps/web/src/features/harness/guidance.ts`](../../apps/web/src/features/harness/guidance.ts) | The names a sentence of the page puts in for a harness (D105): its name as {{harness}}, and the names of its plug-in ({{account}}, {{keyVendor}}, {{apiKeyEnv}}, {{command}}, …). The bundle names no harness; this is the one place its names are handed to it. |
 | [`apps/web/src/features/harness/harness-card.ts`](../../apps/web/src/features/harness/harness-card.ts) | What a harness is, as a choice of the Harness row: the one the sessions run on, one that can be chosen instead, or one the service cannot run yet (no adapter, or not available). |
-| [`apps/web/src/features/harness/index.ts`](../../apps/web/src/features/harness/index.ts) | Re-exports: `* from ./keys`, `HARNESS_PATH`, `* from ./queries`, `HARNESS_PAGE`. |
-| [`apps/web/src/features/harness/keys.ts`](../../apps/web/src/features/harness/keys.ts) | The keys of the harness feature's reads: the harnesses and the plan usage of each. |
+| [`apps/web/src/features/harness/index.ts`](../../apps/web/src/features/harness/index.ts) | Re-exports: `* from ./queries`, `HARNESS_PAGE`. |
 | [`apps/web/src/features/harness/labels.ts`](../../apps/web/src/features/harness/labels.ts) | What the Harness page shows for each value of the contract: the readiness's glyph, and the keys of the bundle that name the ways a harness logs in, how its account logs in again and where the Runner looks for its CLI. |
 | [`apps/web/src/features/harness/pages.tsx`](../../apps/web/src/features/harness/pages.tsx) | The Harness page as the frame mounts it: a section of Settings, Settings › Harness, at its path. |
-| [`apps/web/src/features/harness/paths.ts`](../../apps/web/src/features/harness/paths.ts) | The path of the Harness page. The router (app/) declares the same pattern; the alerts of the API link to it (Fix it), so the API's link is the one owner and the page reads it. |
 | [`apps/web/src/features/harness/plan-usage.ts`](../../apps/web/src/features/harness/plan-usage.ts) | What the page offers for each outcome of a plan usage reading. The limits of a plan (ok), a failed reading (error) and one the Runner has not made yet (unread) can be read now; an API key has no plan, and an unsupported harness cannot tell, so reading again would answer the same. |
 | [`apps/web/src/features/harness/queries.ts`](../../apps/web/src/features/harness/queries.ts) | The harnesses and their plan usage as the dashboard reads them, polled while the API awaits the member's Runner, and each write — a harness chosen, Check, Refresh, the configuration, the API key, a model — with what it makes stale. |
 | [`apps/web/src/features/harness/runner-answer.ts`](../../apps/web/src/features/harness/runner-answer.ts) | The member's Runner's answer to Check and Refresh, as the page reads it: the harnesses' answer, and the note said under the buttons when the Runner cannot be asked or did not answer. |
@@ -126,7 +124,7 @@ The prose is in [the node](../harness.md).
 
 ## Tests
 
-32 specs, 184 tests.
+32 specs, 181 tests.
 
 - [`apps/api/test/harnesses/claude-harness-descriptor.spec.ts`](../../apps/api/test/harnesses/claude-harness-descriptor.spec.ts) — 4 tests. Claude Code as the API knows it, with no CLI: what a Runner's report of its servers says.
   - ClaudeHarnessDescriptor.serverStatusOf: a connector authorized in Claude Code, from the Runner's report — 3
@@ -203,8 +201,8 @@ The prose is in [the node](../harness.md).
   - canRefresh — 3
   - isNearLimit — 2
   - barValueOf — 1
-- [`apps/web/src/features/harness/queries.test.ts`](../../apps/web/src/features/harness/queries.test.ts) — 5 tests. What each write of the Harness page makes the dashboard read again, through `invalidatedBy`: a harness selected the agents and the connectors; a configuration the agents and the overview; a check or a refresh the harness only; the API key the harness and the overview; a model the agents.
-  - the writes of the harness — 5
+- [`apps/web/src/features/harness/queries.test.ts`](../../apps/web/src/features/harness/queries.test.ts) — 2 tests. What each write of the Harness page makes the dashboard read again, through `invalidatedBy`: a harness selected or configured, its API key saved or removed, a model changed — the harness effect (D197): the harness, the agents that name it, the connectors checked through it and the alerts; a check or a refresh the harness only, the Runner answering on its own.
+  - the writes of the harness — 2
 - [`apps/web/src/features/harness/runner-answer.test.ts`](../../apps/web/src/features/harness/runner-answer.test.ts) — 2 tests. The Runner's answer on the Harness page: the list awaits one while any harness does (`listAnswerOf`), and the note under Check and Refresh says why a Runner cannot be asked before whether it answered (`askNoteOf`).
   - listAnswerOf: the harnesses' answer — 1
   - the Runner asked from the Harness page — 1

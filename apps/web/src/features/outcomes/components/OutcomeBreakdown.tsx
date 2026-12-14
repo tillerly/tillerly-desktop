@@ -24,7 +24,7 @@ import {
   sortedRows,
 } from '../breakdown';
 import { figureOf, formatFigure } from '../metrics';
-import { outcomesPathOf } from '../paths';
+import { outcomesPathOf } from '@/lib/pages/paths/outcomes';
 import { paramsWithScope, type OutcomesSearch } from '../search';
 import type { OutcomesView } from '@tillerly/contracts/outcomes/outcomes.types';
 import { inShownTenant } from '@/lib/pages/tenant-paths';

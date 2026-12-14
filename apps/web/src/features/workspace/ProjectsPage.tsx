@@ -14,7 +14,7 @@ import { ProjectDetail } from './components/ProjectDetail';
 import { ProjectList } from './components/ProjectList';
 import { ProjectsSource } from './components/ProjectsSource';
 import { projectEditsChanged, type ProjectFormValues } from './form';
-import { PROJECTS_PATH } from './paths';
+import { PROJECTS_PATH } from '@/lib/pages/paths/workspace';
 import { isUnlisted } from '@/lib/pages/selection';
 import { selectedProjectOf } from './project-detail';
 import { useProjects, useSettings } from './queries';

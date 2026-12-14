@@ -10,7 +10,7 @@ import {
 } from '@tillerly/ui/atoms/empty';
 import { Async } from '@tillerly/ui/organisms/Async';
 import { Page } from '@tillerly/ui/templates/Page';
-import { BUILDER_START_PATH, builderTicketPath } from './paths';
+import { BUILDER_START_PATH, builderTicketPath } from '@/lib/pages/paths/builder';
 import { useBuilderTickets } from './queries';
 import { firstTicketOf } from './ticket-groups';
 import type { BuilderTicketView } from '@tillerly/contracts/builder/builder.types';

@@ -10,55 +10,39 @@ The prose is in [the node](../web-architecture.md).
 
 ## Where it lives
 
-46 files, each told by its own comment, kind or name.
+30 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
 | [`apps/web/components.json`](../../apps/web/components.json) | JSON: it holds no comment. |
-| [`apps/web/src/features/actors/index.ts`](../../apps/web/src/features/actors/index.ts) | Re-exports: `actorKeys`, `useActors`, `TicketsAtOnceRow`, `ResolverLimitRow`. |
-| [`apps/web/src/features/builder/index.ts`](../../apps/web/src/features/builder/index.ts) | Re-exports: `builderKeys`, `BUILDER_PATH`, `BUILDER_START_PATH`, `builderTicketPath`, `useBuilderTickets`, `inGroupOrder`, `StartWorkflow`, `TicketProgress`, `BuilderSidebar`, `BUILDER_PAGE`, `BUILDER_START_PAGE`, `BUILDER_START_TICKET_PAGE`, `BUILDER_TICKET_PAGE`. |
-| [`apps/web/src/features/builder/paths.ts`](../../apps/web/src/features/builder/paths.ts) | The pages of the builder feature: their routes for the router (app/), and their paths, built once here for every link to them. The Builder ticket shown is in the URL; Start Workflow has a path of its own, which the router ranks before a ticket's, and the ticket chosen on it is in its URL too. |
-| [`apps/web/src/features/connectors/index.ts`](../../apps/web/src/features/connectors/index.ts) | Re-exports: `* from ./keys`, `CONNECTORS_PATH`, `* from ./labels`, `* from ./queries`, `CredentialForm`, `CredentialSummaryView`, `CONNECTOR_PAGE`, `CONNECTORS_PAGE`. |
-| [`apps/web/src/features/connectors/paths.ts`](../../apps/web/src/features/connectors/paths.ts) | The page of the connectors feature: the page the API's alerts send the member to when a connector or its credential needs them. |
-| [`apps/web/src/features/delivery/index.ts`](../../apps/web/src/features/delivery/index.ts) | Re-exports: `* from ./keys`, `WORK_PATH`, `workActionPath`, `FixIt`, `TICKET_STATUS`, `* from ./queries`, `AgentList`, `AGENT_GLYPH`, `agentLineOf`, `agentRowsOf`, `AgentRow`, `WORK_ACTION_PAGE`, `WORK_PAGE`. |
-| [`apps/web/src/features/delivery/paths.ts`](../../apps/web/src/features/delivery/paths.ts) | The Work page, built once here for every link to it and for the router (app/); the API's alerts link to it too, so the API's link is the one owner. |
+| [`apps/web/src/features/actors/index.ts`](../../apps/web/src/features/actors/index.ts) | Re-exports: `useActors`, `TicketsAtOnceRow`, `ResolverLimitRow`. |
+| [`apps/web/src/features/builder/index.ts`](../../apps/web/src/features/builder/index.ts) | Re-exports: `useBuilderTickets`, `inGroupOrder`, `StartWorkflow`, `TicketProgress`, `BuilderSidebar`, `BUILDER_PAGE`, `BUILDER_START_PAGE`, `BUILDER_START_TICKET_PAGE`, `BUILDER_TICKET_PAGE`. |
+| [`apps/web/src/features/connectors/index.ts`](../../apps/web/src/features/connectors/index.ts) | Re-exports: `* from ./labels`, `* from ./queries`, `CONNECTOR_PAGE`, `CONNECTORS_PAGE`. |
+| [`apps/web/src/features/credentials/index.ts`](../../apps/web/src/features/credentials/index.ts) | Re-exports: `CredentialForm`, `CredentialSummaryView`, `SchemeInputField`, `CREDENTIAL_ISSUES`, `credentialBody`, `dayInputOf`, `SCHEME_INPUT_TYPE`, `SCHEME_INPUTS`, `CredentialIssueField`, `SchemeInput`, `AUTH_SCHEME`, `AUTH_SCHEME_OPTIONS`, `HEALTH`. |
+| [`apps/web/src/features/delivery/index.ts`](../../apps/web/src/features/delivery/index.ts) | Re-exports: `* from ./queries`, `AgentList`, `AGENT_GLYPH`, `agentLineOf`, `agentRowsOf`, `AgentRow`, `WORK_ACTION_PAGE`, `WORK_PAGE`. |
 | [`apps/web/src/features/desktop-start/index.ts`](../../apps/web/src/features/desktop-start/index.ts) | Re-exports: `StartGate`. |
 | [`apps/web/src/features/desktop-update/index.ts`](../../apps/web/src/features/desktop-update/index.ts) | Re-exports: `UpdateBanner`, `UpdateGate`. |
-| [`apps/web/src/features/harness/index.ts`](../../apps/web/src/features/harness/index.ts) | Re-exports: `* from ./keys`, `HARNESS_PATH`, `* from ./queries`, `HARNESS_PAGE`. |
-| [`apps/web/src/features/harness/paths.ts`](../../apps/web/src/features/harness/paths.ts) | The path of the Harness page. The router (app/) declares the same pattern; the alerts of the API link to it (Fix it), so the API's link is the one owner and the page reads it. |
+| [`apps/web/src/features/harness/index.ts`](../../apps/web/src/features/harness/index.ts) | Re-exports: `* from ./queries`, `HARNESS_PAGE`. |
 | [`apps/web/src/features/invitations/index.ts`](../../apps/web/src/features/invitations/index.ts) | Re-exports: `InvitationsSection`, `JOIN_PAGE`. |
-| [`apps/web/src/features/invitations/paths.ts`](../../apps/web/src/features/invitations/paths.ts) | The page an invitation's link opens, with the token after the #: the API writes the link. |
-| [`apps/web/src/features/members/index.ts`](../../apps/web/src/features/members/index.ts) | Re-exports: `membersKeys`, `peopleWrites`, `heldBy`, `opensEntry`, `EntitledEntry`, `useIsMine`, `useOpens`, `useIsOrganizationAdmin`, `useManagesTenant`, `useMe`, `useMembers`, `useSetMemberRole`, `accessIn`, `defaultTenantOf`, `tenantOf`, `organizationNameOf`, `viewerAccessOf`, `isSignedOut`, `Access`, `KnownAccess`, `ViewerAccess`, `demotedOf`, `isOrganizationAdmin`, `isViewer`, `managesMember`, `managesTeam`, `mayDeactivate`, `mayInvite`, `ROLE_CHANGE_FROM`, `Demoted`, `Role`, `ORGANIZATION_ROLE`, `TEAM_ROLE`, `teamsLineOf`, `MeNotReadPage`, `NoOrganizationPage`, `NoTeamNotice`. |
-| [`apps/web/src/features/organization-settings/index.ts`](../../apps/web/src/features/organization-settings/index.ts) | Re-exports: `ORGANIZATION_SETTINGS_PATH`, `ORGANIZATION_SETTINGS_PAGE`. |
-| [`apps/web/src/features/organization-settings/paths.ts`](../../apps/web/src/features/organization-settings/paths.ts) | The section of Settings where what holds for everyone in the organization is set (D119). |
+| [`apps/web/src/features/members/index.ts`](../../apps/web/src/features/members/index.ts) | Re-exports: `heldBy`, `opensEntry`, `EntitledEntry`, `useIsMine`, `useOpens`, `useIsOrganizationAdmin`, `useManagesTenant`, `useMe`, `useMembers`, `useSetMemberRole`, `accessIn`, `defaultTenantOf`, `tenantOf`, `organizationNameOf`, `viewerAccessOf`, `isSignedOut`, `Access`, `KnownAccess`, `ViewerAccess`, `demotedOf`, `isOrganizationAdmin`, `isViewer`, `managesMember`, `managesTeam`, `mayDeactivate`, `mayInvite`, `ROLE_CHANGE_FROM`, `Demoted`, `Role`, `ORGANIZATION_ROLE`, `TEAM_ROLE`, `teamsLineOf`, `MeNotReadPage`, `NoOrganizationPage`, `NoTeamNotice`. |
+| [`apps/web/src/features/my-runner/index.ts`](../../apps/web/src/features/my-runner/index.ts) | Re-exports: `MY_RUNNER_PATH`, `answerOf`, `isAwaiting`, `pollingOf`, `reachOf`, `RUNNER_ASKABLE`, `RunnerReach`, `RunnerSilence`, `silenceOf`, `cadenceOf`, `PRESENCE_GLYPH`, `presenceOf`, `RunnerCadence`, `RunnerPresence`, `useMyRunner`, `useRunnerAsk`. |
+| [`apps/web/src/features/organization-settings/index.ts`](../../apps/web/src/features/organization-settings/index.ts) | Re-exports: `ORGANIZATION_SETTINGS_PAGE`. |
 | [`apps/web/src/features/outcomes/index.ts`](../../apps/web/src/features/outcomes/index.ts) | Re-exports: `OUTCOMES_PAGE`. |
-| [`apps/web/src/features/outcomes/paths.ts`](../../apps/web/src/features/outcomes/paths.ts) | Outcomes, in the sidebar (D149): what the agents delivered, at what cost. |
-| [`apps/web/src/features/overview/index.ts`](../../apps/web/src/features/overview/index.ts) | Re-exports: `overviewKeys`, `ALERT_GLYPH`, `urgentAlertsOf`, `useAlerts`, `AlertList`. |
-| [`apps/web/src/features/password-resets/index.ts`](../../apps/web/src/features/password-resets/index.ts) | Re-exports: `PASSWORD_RESET_PATH`, `PASSWORD_RESET_PAGE`. |
-| [`apps/web/src/features/password-resets/paths.ts`](../../apps/web/src/features/password-resets/paths.ts) | The page a person resets a forgotten password on, outside every tenant. |
+| [`apps/web/src/features/overview/index.ts`](../../apps/web/src/features/overview/index.ts) | Re-exports: `ALERT_GLYPH`, `urgentAlertsOf`, `useAlerts`, `AlertList`. |
+| [`apps/web/src/features/password-resets/index.ts`](../../apps/web/src/features/password-resets/index.ts) | Re-exports: `PASSWORD_RESET_PAGE`. |
 | [`apps/web/src/features/passwords/index.ts`](../../apps/web/src/features/passwords/index.ts) | Re-exports: `ChangePasswordDialog`, `PasswordLinkDialog`, `useMakePasswordLink`, `PASSWORD_PAGE`. |
-| [`apps/web/src/features/passwords/paths.ts`](../../apps/web/src/features/passwords/paths.ts) | The page a password link opens, with the token after the #: the API writes the link. |
 | [`apps/web/src/features/permission-requests/index.ts`](../../apps/web/src/features/permission-requests/index.ts) | Re-exports: `PermissionRequestDialog`, `PermissionRequestsLine`, `PermissionRequestsProvider`, `RunPermissionRequests`. |
-| [`apps/web/src/features/plans/index.ts`](../../apps/web/src/features/plans/index.ts) | Re-exports: `* from ./keys`, `NEW_PLAN_PATH`, `PLANS_PATH`, `planPath`, `* from ./labels`, `* from ./queries`, `QuestionCard`, `answersOf`, `NO_PICKS`, `pickOf`, `questionNumberOf`, `withChoice`, `withOwn`, `QuestionPicks`, `ReassignDialog`, `NEW_PLAN_PAGE`, `PLAN_PAGE`, `PLANS_PAGE`, `PlanList`. |
-| [`apps/web/src/features/plans/paths.ts`](../../apps/web/src/features/plans/paths.ts) | The pages of the plans feature: their routes for the router (app/), and their paths, built once here for every link to them. |
-| [`apps/web/src/features/policies/index.ts`](../../apps/web/src/features/policies/index.ts) | Re-exports: `POLICIES_PATH`, `policiesKeys`, `POLICIES_PAGE`. |
-| [`apps/web/src/features/policies/paths.ts`](../../apps/web/src/features/policies/paths.ts) | Policies, in the sidebar after Outcomes (D153, D156): what the member's sessions may do beyond the code's permissions. |
-| [`apps/web/src/features/prompts/index.ts`](../../apps/web/src/features/prompts/index.ts) | Re-exports: `promptVersionPath`, `PromptsActorList`, `PROMPT_PAGE`, `PROMPTS_ACTOR_PAGE`, `PROMPTS_PAGE`. |
-| [`apps/web/src/features/prompts/paths.ts`](../../apps/web/src/features/prompts/paths.ts) | The routes of Prompts and the queries of their URLs (07-PROMPTS.md, Routes): an actor's Prompt Library, the Prompt Studio on a Custom prompt, and the version, comparison and mode it opens on. |
-| [`apps/web/src/features/registrations/index.ts`](../../apps/web/src/features/registrations/index.ts) | Re-exports: `REGISTER_PATH`, `REGISTER_PAGE`. |
-| [`apps/web/src/features/registrations/paths.ts`](../../apps/web/src/features/registrations/paths.ts) | The page a person registers on, outside every tenant: they are nobody to it yet. |
-| [`apps/web/src/features/runner/index.ts`](../../apps/web/src/features/runner/index.ts) | Re-exports: `* from ./keys`, `RUNNER_PATH`, `cadenceOf`, `RunnerCadence`, `PRESENCE_GLYPH`, `answerOf`, `isAwaiting`, `pollingOf`, `RunnerReach`, `RunnerSilence`, `silenceOf`, `useMyRunner`, `useRunnerAsk`, `RUNNER_PAGE`, `RUNNER_WORKTREE_PAGE`. |
-| [`apps/web/src/features/runner/paths.ts`](../../apps/web/src/features/runner/paths.ts) | The paths of Settings › Runner, which its pages declare: the Runner's own and a worktree's, and the parameter the link a Runner prints fills the code with — the API builds that link (D75). |
-| [`apps/web/src/features/runs/index.ts`](../../apps/web/src/features/runs/index.ts) | Re-exports: `runKeys`, `runPath`, `RUN_STATUS`, `logGoneOf`, `logTime`, `isActiveRun`, `runGlyphOf`, `SANDBOX_MODE`, `useMyActiveRuns`, `useRun`, `useRunLog`, `CostSummary`, `RunList`, `RUN_PAGE`. |
-| [`apps/web/src/features/runs/paths.ts`](../../apps/web/src/features/runs/paths.ts) | The router's pattern of a session's page, read inside the feature only (`pages.tsx`, `RunList`); `runPath`, the path every link to a session reads, is the barrel's. |
-| [`apps/web/src/features/sign-in/index.ts`](../../apps/web/src/features/sign-in/index.ts) | Re-exports: `SIGN_IN_PATH`, `signInStateOf`, `PersonMenu`, `SignOutButton`, `OneTimeCodeField`, `CodeStepLinks`, `SIGN_IN_PAGE`. |
-| [`apps/web/src/features/sign-in/paths.ts`](../../apps/web/src/features/sign-in/paths.ts) | The page a person signs in on, outside the frame (D115). |
-| [`apps/web/src/features/teams/index.ts`](../../apps/web/src/features/teams/index.ts) | Re-exports: `TEAMS_PATH`, `useTeams`, `TEAM_MEMBER_PAGE`, `TEAMS_PAGE`. |
-| [`apps/web/src/features/teams/paths.ts`](../../apps/web/src/features/teams/paths.ts) | The section of Settings where the organization's people are: its teams, members and invitations. |
-| [`apps/web/src/features/triage/index.ts`](../../apps/web/src/features/triage/index.ts) | Re-exports: `TRIAGE_PATH`, `TriageList`, `TRIAGE_PAGE`, `TRIAGE_RUN_PAGE`. |
-| [`apps/web/src/features/triage/paths.ts`](../../apps/web/src/features/triage/paths.ts) | The Triage page: the router declares the same path. |
-| [`apps/web/src/features/workspace/index.ts`](../../apps/web/src/features/workspace/index.ts) | Re-exports: `workspaceKeys`, `PROJECTS_PATH`, `useProjects`, `useSettings`, `useUpdateProject`, `useTicketUrlOf`, `BranchPicker`, `ProjectTicketRef`, `PROJECT_PAGE`, `PROJECTS_PAGE`. |
-| [`apps/web/src/features/workspace/paths.ts`](../../apps/web/src/features/workspace/paths.ts) | The path of the Projects page, the one page of this feature and a section of Settings. The router (app/) declares the same pattern; the API's alerts and the other features link to it. |
+| [`apps/web/src/features/plans/index.ts`](../../apps/web/src/features/plans/index.ts) | Re-exports: `* from ./labels`, `* from ./queries`, `QuestionCard`, `answersOf`, `NO_PICKS`, `pickOf`, `withChoice`, `withOwn`, `QuestionPicks`, `ReassignDialog`, `NEW_PLAN_PAGE`, `PLAN_PAGE`, `PLANS_PAGE`, `PlanList`. |
+| [`apps/web/src/features/policies/index.ts`](../../apps/web/src/features/policies/index.ts) | Re-exports: `POLICIES_PAGE`. |
+| [`apps/web/src/features/prompts/index.ts`](../../apps/web/src/features/prompts/index.ts) | Re-exports: `PromptsActorList`, `PROMPT_PAGE`, `PROMPTS_ACTOR_PAGE`, `PROMPTS_PAGE`. |
+| [`apps/web/src/features/registrations/index.ts`](../../apps/web/src/features/registrations/index.ts) | Re-exports: `REGISTER_PAGE`. |
+| [`apps/web/src/features/runner/index.ts`](../../apps/web/src/features/runner/index.ts) | Re-exports: `RUNNER_PAGE`, `RUNNER_WORKTREE_PAGE`. |
+| [`apps/web/src/features/runs/index.ts`](../../apps/web/src/features/runs/index.ts) | Re-exports: `RUN_STATUS`, `logGoneOf`, `logTime`, `isActiveRun`, `runGlyphOf`, `SANDBOX_MODE`, `useMyActiveRuns`, `useRun`, `useRunLog`, `CostSummary`, `RunList`, `RUN_PAGE`, `FixIt`. |
+| [`apps/web/src/features/sign-in/index.ts`](../../apps/web/src/features/sign-in/index.ts) | Re-exports: `signInStateOf`, `PersonMenu`, `SignOutButton`, `OneTimeCodeField`, `CodeStepLinks`, `SIGN_IN_PAGE`. |
+| [`apps/web/src/features/teams/index.ts`](../../apps/web/src/features/teams/index.ts) | Re-exports: `useTeams`, `TEAM_MEMBER_PAGE`, `TEAMS_PAGE`. |
+| [`apps/web/src/features/tickets/index.ts`](../../apps/web/src/features/tickets/index.ts) | Re-exports: `TICKETS_PATH`, `TICKET_STATUS`, `TICKET_RESUMED`, `useResumeTicket`. |
+| [`apps/web/src/features/triage/index.ts`](../../apps/web/src/features/triage/index.ts) | Re-exports: `TriageList`, `TRIAGE_PAGE`, `TRIAGE_RUN_PAGE`. |
+| [`apps/web/src/features/workspace/index.ts`](../../apps/web/src/features/workspace/index.ts) | Re-exports: `useProjects`, `useSettings`, `useUpdateProject`, `useTicketUrlOf`, `BranchPicker`, `ProjectTicketRef`, `PROJECT_PAGE`, `PROJECTS_PAGE`. |
 | [`apps/web/tsconfig.json`](../../apps/web/tsconfig.json) | JSON: it holds no comment. |
 
 ## Tests

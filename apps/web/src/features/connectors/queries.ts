@@ -1,8 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { actorKeys } from '@/features/actors';
-import { overviewKeys } from '@/features/overview';
-import { builderKeys } from '@/features/builder';
-import { workspaceKeys } from '@/features/workspace';
+import type { WriteEffect } from '@/lib/query/effects';
 import { useWrite } from '@/lib/query/use-write';
 import {
   checkConnector,
@@ -15,7 +12,7 @@ import {
   updateCredential,
 } from './api';
 import type { ConnectorSaves } from './connector-form';
-import { connectorKeys } from './keys';
+import { connectorKeys } from '@/lib/query/keys/connectors';
 
 // The reads and writes of the connectors: the list, never polled, and each write — a connector, its
 // credential, its test, its form saved part by part — reading again what it changes elsewhere.
@@ -26,23 +23,17 @@ export const useConnectors = () =>
 
 // A connector's health and its credential are alerts; the projects name the connectors they chose
 // by role; the Builder reads the tickets with the credential of the connector of each site.
-const connectorWrite = () => [
-  connectorKeys.all,
-  actorKeys.all,
-  overviewKeys.all,
-  builderKeys.projectTicketViews,
-  workspaceKeys.all,
-];
+const CONNECTOR_WRITE: readonly WriteEffect[] = ['connector'];
 
-export const useCreateConnector = () => useWrite(createConnector, connectorWrite());
+export const useCreateConnector = () => useWrite(createConnector, CONNECTOR_WRITE);
 
-export const useUpdateConnector = () => useWrite(updateConnector, connectorWrite());
+export const useUpdateConnector = () => useWrite(updateConnector, CONNECTOR_WRITE);
 
-export const useDeleteConnector = () => useWrite(deleteConnector, connectorWrite());
+export const useDeleteConnector = () => useWrite(deleteConnector, CONNECTOR_WRITE);
 
-export const useCheckConnector = () => useWrite(checkConnector, connectorWrite());
+export const useCheckConnector = () => useWrite(checkConnector, CONNECTOR_WRITE);
 
-export const useDeleteCredential = () => useWrite(deleteCredential, connectorWrite());
+export const useDeleteCredential = () => useWrite(deleteCredential, CONNECTOR_WRITE);
 
 // The parts of a connector's form that changed, written in order: the connector first — a
 // credential is tested on its new address —, then its credential stored or replaced, else its
@@ -59,4 +50,4 @@ const saveConnectorForm = async ({ id, saves }: { id: string; saves: ConnectorSa
   }
 };
 
-export const useSaveConnectorForm = () => useWrite(saveConnectorForm, connectorWrite());
+export const useSaveConnectorForm = () => useWrite(saveConnectorForm, CONNECTOR_WRITE);

@@ -8,6 +8,7 @@ describe('the writes of the sessions', () => {
   test('Given a session cancelled, when the API took it, then its slot and whatever it worked on are read again: a ticket, a plan', async () => {
     expect(await invalidatedBy(useCancelRun, 'run-1')).toEqual([
       'actors',
+      'builder',
       'runs',
       'delivery',
       'projectTickets',

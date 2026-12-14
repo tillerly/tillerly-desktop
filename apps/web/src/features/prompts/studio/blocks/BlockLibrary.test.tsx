@@ -25,7 +25,7 @@ import { server } from '@/mocks/server';
 import { renderRoutes } from '@/test/render';
 import { inAWideWindow } from '@/test/window';
 import { PROMPT_PAGE } from '../../pages';
-import { PROMPT_ROUTE } from '../../paths';
+import { PROMPT_ROUTE } from '@/lib/pages/paths/prompts';
 import { keepSidePanel } from '../side-panel';
 import type {
   PromptVersionView,

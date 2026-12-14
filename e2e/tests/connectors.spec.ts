@@ -143,3 +143,40 @@ test.describe('Settings › Connectors: a connector authorized in Claude Code is
     await expect(atlassian.getByLabel(/^Server name in/)).toHaveCount(0);
   });
 });
+
+// A repository of the fake Bitbucket, made a project whose Tickets are on the built-in Jira site.
+const ON_JIRA = 'acme/service-58';
+
+// How long the banner may take to say a credential is gone: less than its own poll (SLOW_MS, 15 s),
+// so that only the write's effect can read the alerts again in time (D197).
+const READ_AGAIN_MS = 5_000;
+
+test.describe("Settings › Connectors: a credential removed is said by the banner at once, the write's effect reading the alerts again (D197)", () => {
+  test.afterEach(async ({ page }) => {
+    await new StackApi(page).connectJira();
+  });
+
+  test('Given a project whose Tickets are on Jira, when the member removes the Jira credential on Settings › Connectors, then the banner says Jira is not connected within seconds, before the alerts are polled again', async ({
+    page,
+  }) => {
+    await signIn(page);
+    const api = new StackApi(page);
+    await api.connectBitbucket();
+    const [project] = await api.importRepositories([ON_JIRA]);
+    await api.ticketsOnJira(project.id, 'PAY');
+    await api.connectJira();
+    await page.goto('/settings/connectors');
+    const notConnected = page.getByRole('alert').filter({ hasText: 'Jira not connected' });
+    await expect(connectorRowOf(page, 'Jira')).toContainText('Connected');
+    await expect(notConnected).toHaveCount(0);
+
+    const detail = await chooseConnector(page, 'Jira');
+    await detail.getByRole('button', { name: 'Remove', exact: true }).click();
+    const ask = page.getByRole('alertdialog', { name: 'Remove Jira token?' });
+    await ask.getByRole('button', { name: 'Remove', exact: true }).click();
+
+    await expect(connectorRowOf(page, 'Jira')).toContainText('Not connected');
+    await expect(notConnected).toBeVisible({ timeout: READ_AGAIN_MS });
+    await expect(notConnected).toContainText('The agents need it: add its credential');
+  });
+});

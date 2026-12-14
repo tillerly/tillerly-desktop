@@ -1,10 +1,7 @@
-// The barrel of the workspace feature: what the other features and app/ may import, leaf modules
-// first (keys, the path and the labels before the hooks and the page, which import other barrels).
+// The barrel of the workspace feature: what the other features and app/ may import.
 // delivery, plans and triage read useTicketUrlOf (where a ticket of a project is on its tracker); plans,
 // triage and the settings' first start read useSettings and useProjects; builder reads BranchPicker, Start's
 // branch chosen as a project's base branch is (D136).
-export { workspaceKeys } from './keys';
-export { PROJECTS_PATH } from './paths';
 export { useProjects, useSettings, useUpdateProject } from './queries';
 export { useTicketUrlOf } from './use-ticket-url';
 export { BranchPicker } from './components/BranchPicker';

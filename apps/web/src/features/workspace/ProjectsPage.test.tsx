@@ -28,7 +28,7 @@ import { renderRoutes, pageInTenant } from '@/test/render';
 import { Toaster } from '@tillerly/ui/atoms/sonner';
 import { TooltipProvider } from '@tillerly/ui/atoms/tooltip';
 import { FirstProjectRedirect } from './components/FirstProjectRedirect';
-import { PROJECT_ROUTE, PROJECTS_PATH } from './paths';
+import { PROJECT_ROUTE, PROJECTS_PATH } from '@/lib/pages/paths/workspace';
 import { ProjectsPage } from './ProjectsPage';
 import {
   ATLASSIAN_DOCS,

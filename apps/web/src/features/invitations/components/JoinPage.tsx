@@ -4,7 +4,8 @@ import { useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { organizationNameOf, useMe, viewerAccessOf } from '@/features/members';
-import { SIGN_IN_PATH, signInStateOf } from '@/features/sign-in';
+import { signInStateOf } from '@/features/sign-in';
+import { SIGN_IN_PATH } from '@/lib/pages/paths/sign-in';
 import { Button } from '@tillerly/ui/atoms/button';
 import { FieldGroup } from '@tillerly/ui/atoms/field';
 import { Input } from '@tillerly/ui/atoms/input';
@@ -31,7 +32,7 @@ import {
 import { handsOff } from '@/lib/desktop/desktop';
 import { tokenOfHash } from '@/lib/pages/link-token';
 import { JoinHandOff } from './JoinHandOff';
-import { ROOT_PATH } from '@/lib/pages/paths';
+import { ROOT_PATH } from '@/lib/pages/paths/frame';
 import { offerSentenceOf, offerTitleOf } from '../invitation-into';
 import { useAcceptInvitation, useInvitationOffer, useJoinInvitation } from '../queries';
 import type { MeView } from '@tillerly/contracts/members/members.types';

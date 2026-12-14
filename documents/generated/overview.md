@@ -10,7 +10,7 @@ The prose is in [the node](../overview.md).
 
 ## Where it lives
 
-17 files, each told by its own comment, kind or name.
+16 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -27,8 +27,7 @@ The prose is in [the node](../overview.md).
 | [`apps/web/src/features/overview/alert-rules.ts`](../../apps/web/src/features/overview/alert-rules.ts) | Which alerts the dashboard shows, and how: what blocks the agents, an alert's key, and its level's glyph (D139). |
 | [`apps/web/src/features/overview/api.ts`](../../apps/web/src/features/overview/api.ts) | The alerts of the overview, typed by the API's contract. |
 | [`apps/web/src/features/overview/components/AlertList.tsx`](../../apps/web/src/features/overview/components/AlertList.tsx) | What the member must do for the agents to keep running, each a row across the page with the page where to do it (D138): its glyph, its title in bold, the API's message, and **Fix it →**. The title and the message are the API's: it names what is wrong and where. With none, nothing: not even the space of an empty list. |
-| [`apps/web/src/features/overview/index.ts`](../../apps/web/src/features/overview/index.ts) | Re-exports: `overviewKeys`, `ALERT_GLYPH`, `urgentAlertsOf`, `useAlerts`, `AlertList`. |
-| [`apps/web/src/features/overview/keys.ts`](../../apps/web/src/features/overview/keys.ts) | The keys of the alerts' read, in the tenant shown: a switch of tenant never shows another tenant's rows. |
+| [`apps/web/src/features/overview/index.ts`](../../apps/web/src/features/overview/index.ts) | Re-exports: `ALERT_GLYPH`, `urgentAlertsOf`, `useAlerts`, `AlertList`. |
 | [`apps/web/src/features/overview/queries.ts`](../../apps/web/src/features/overview/queries.ts) | What needs the member, on every page: read every 15 s, it moves with checks and settings. |
 | [`apps/web/src/lib/i18n/en/overview.ts`](../../apps/web/src/lib/i18n/en/overview.ts) | The words of the overview feature, in the first language: with no Overview page, only the alerts the banner shows above every page. |
 

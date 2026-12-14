@@ -2,7 +2,7 @@ import type { MemberView } from '@tillerly/contracts/members/members.types';
 import type { TeamView } from '@tillerly/contracts/teams/teams.types';
 import type { SegmentedOption } from '@tillerly/ui/molecules/Segmented';
 import { i18n } from '@/lib/i18n/i18n';
-import { TEAM_PARAM } from './paths';
+import { TEAM_PARAM } from '@/lib/pages/paths/teams';
 
 // The filter by team of Settings › Teams: every member or one team's, the team the URL names, the
 // members it shows, its options, and the URL's parameters when it changes.

@@ -3,7 +3,7 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useHarnesses } from '@/features/harness';
-import { useMyRunner } from '@/features/runner';
+import { useMyRunner } from '@/features/my-runner';
 import { useProjects, useSettings } from '@/features/workspace';
 import { count } from '@tillerly/ui/lib/format/format';
 import { cn } from '@tillerly/ui/lib/utils';

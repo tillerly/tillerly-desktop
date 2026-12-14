@@ -10,7 +10,7 @@ The prose is in [the node](../prompts-and-permissions.md).
 
 ## Where it lives
 
-163 files, each told by its own comment, kind or name.
+161 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -114,11 +114,9 @@ The prose is in [the node](../prompts-and-permissions.md).
 | [`apps/web/src/features/prompts/components/RenameField.tsx`](../../apps/web/src/features/prompts/components/RenameField.tsx) | Rename, in the row (07-PROMPTS.md, Row menu): Enter saves, Escape cancels. The field names itself and keeps its hint; a refused name is said under both. |
 | [`apps/web/src/features/prompts/components/RunsNow.tsx`](../../apps/web/src/features/prompts/components/RunsNow.tsx) | What the actor's sessions run now, in words (07-PROMPTS.md, Runs now). |
 | [`apps/web/src/features/prompts/form.ts`](../../apps/web/src/features/prompts/form.ts) | The forms of New prompt and Rename: what a new prompt may start from, the options the dialog offers, and what each sends, accepted by the contract's own schemas first. |
-| [`apps/web/src/features/prompts/index.ts`](../../apps/web/src/features/prompts/index.ts) | Re-exports: `promptVersionPath`, `PromptsActorList`, `PROMPT_PAGE`, `PROMPTS_ACTOR_PAGE`, `PROMPTS_PAGE`. |
-| [`apps/web/src/features/prompts/keys.ts`](../../apps/web/src/features/prompts/keys.ts) | The query keys of Prompts, in the tenant shown: the library and the prompts under one root, the library of blocks under its own, so that a write of one never reads the other again. |
+| [`apps/web/src/features/prompts/index.ts`](../../apps/web/src/features/prompts/index.ts) | Re-exports: `PromptsActorList`, `PROMPT_PAGE`, `PROMPTS_ACTOR_PAGE`, `PROMPTS_PAGE`. |
 | [`apps/web/src/features/prompts/library.ts`](../../apps/web/src/features/prompts/library.ts) | The Prompt Library of an actor (07-PROMPTS.md §1): which prompt its sessions run, the member's Custom prompts and the Default prompt — how each reads. |
 | [`apps/web/src/features/prompts/pages.tsx`](../../apps/web/src/features/prompts/pages.tsx) | The pages of Prompts: its entry, which opens on the first actor's Library, an actor's Prompt Library, and the Prompt Studio on a Custom prompt. |
-| [`apps/web/src/features/prompts/paths.ts`](../../apps/web/src/features/prompts/paths.ts) | The routes of Prompts and the queries of their URLs (07-PROMPTS.md, Routes): an actor's Prompt Library, the Prompt Studio on a Custom prompt, and the version, comparison and mode it opens on. |
 | [`apps/web/src/features/prompts/queries.ts`](../../apps/web/src/features/prompts/queries.ts) | The reads and writes of Prompts: the library, a prompt, its versions and revisions, the library of blocks — each read again after the writes that change it, never polled. |
 | [`apps/web/src/features/prompts/spike-fixtures/emoji-and-placeholders.md`](../../apps/web/src/features/prompts/spike-fixtures/emoji-and-placeholders.md) | Markdown read whole (a prompt’s text, a fixture): it holds no comment. |
 | [`apps/web/src/features/prompts/spike-fixtures/fences-and-tables.md`](../../apps/web/src/features/prompts/spike-fixtures/fences-and-tables.md) | Markdown read whole (a prompt’s text, a fixture): it holds no comment. |

@@ -10,7 +10,7 @@ The prose is in [the node](../plans.md).
 
 ## Where it lives
 
-141 files, each told by its own comment, kind or name.
+139 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -129,13 +129,11 @@ The prose is in [the node](../plans.md).
 | [`apps/web/src/features/plans/form/plan-settings.ts`](../../apps/web/src/features/plans/form/plan-settings.ts) | The plan's form on the Details tab (PATCH /plans/:id). The form holds only what the member changed: a field nobody touched follows the plan as it is read again. Its repositories are not the form's: each is added or taken out at once (below). |
 | [`apps/web/src/features/plans/form/ticket-draft.ts`](../../apps/web/src/features/plans/form/ticket-draft.ts) | A ticket draft (POST /plans/:id/tickets, PATCH …/tickets/:ticketId). The form holds only what the member changed; a published ticket keeps its repository and type. |
 | [`apps/web/src/features/plans/implementation.ts`](../../apps/web/src/features/plans/implementation.ts) | A planned ticket once published: the start it offers its plan's owner, whether a resolver started on it, and the badge of where its implementation is. |
-| [`apps/web/src/features/plans/index.ts`](../../apps/web/src/features/plans/index.ts) | Re-exports: `* from ./keys`, `NEW_PLAN_PATH`, `PLANS_PATH`, `planPath`, `* from ./labels`, `* from ./queries`, `QuestionCard`, `answersOf`, `NO_PICKS`, `pickOf`, `questionNumberOf`, `withChoice`, `withOwn`, `QuestionPicks`, `ReassignDialog`, `NEW_PLAN_PAGE`, `PLAN_PAGE`, `PLANS_PAGE`, `PlanList`. |
-| [`apps/web/src/features/plans/keys.ts`](../../apps/web/src/features/plans/keys.ts) | The query keys of Planning: the plans, their list, a plan, who can take it, and the open epics. |
+| [`apps/web/src/features/plans/index.ts`](../../apps/web/src/features/plans/index.ts) | Re-exports: `* from ./labels`, `* from ./queries`, `QuestionCard`, `answersOf`, `NO_PICKS`, `pickOf`, `withChoice`, `withOwn`, `QuestionPicks`, `ReassignDialog`, `NEW_PLAN_PAGE`, `PLAN_PAGE`, `PLANS_PAGE`, `PlanList`. |
 | [`apps/web/src/features/plans/labels.ts`](../../apps/web/src/features/plans/labels.ts) | The labels of Plans: the keys of its words and the badges' tones — implementation states, speakers, ticket types, priorities, the draft badges and the epic's hints and fixed choices. |
 | [`apps/web/src/features/plans/markdown-look.ts`](../../apps/web/src/features/plans/markdown-look.ts) | How each block of the planner's Markdown looks (the Markdown component renders markdown.ts's tree with it): the tags and the classes of the Typography page of shadcn/ui, in the theme's tokens. |
 | [`apps/web/src/features/plans/markdown.ts`](../../apps/web/src/features/plans/markdown.ts) | A small Markdown reader for the planner's answers and the drafts: fenced code, headings, tables, lists, paragraphs; inside them code spans, bold, italic, links and bare URLs. It answers a tree the Markdown component renders as React elements, never raw HTML, styled as the Typography page of shadcn/ui. A link is made only of an http or https URL: anything else stays text. |
 | [`apps/web/src/features/plans/pages.tsx`](../../apps/web/src/features/plans/pages.tsx) | The plans, in the sidebar: /plans opens the first that needs the member (D146). |
-| [`apps/web/src/features/plans/paths.ts`](../../apps/web/src/features/plans/paths.ts) | The pages of the plans feature: their routes for the router (app/), and their paths, built once here for every link to them. |
 | [`apps/web/src/features/plans/plan-epic.ts`](../../apps/web/src/features/plans/plan-epic.ts) | What a plan's page says and allows of its epic (CONTEXT.md, Epic) — an existing one, a new one created when it is published, or none: the header's words, the lock once a ticket is published, the field's hint and label. |
 | [`apps/web/src/features/plans/plan-groups.ts`](../../apps/web/src/features/plans/plan-groups.ts) | The plans of the sidebar: grouped by whose turn it is, each with its glyph and one line of state. |
 | [`apps/web/src/features/plans/plan-header.ts`](../../apps/web/src/features/plans/plan-header.ts) | What the header of a plan's page says beside its title: what the planner cost. Its repositories are the chips under the title. |
@@ -158,7 +156,7 @@ The prose is in [the node](../plans.md).
 
 ## Tests
 
-30 specs, 284 tests.
+30 specs, 283 tests.
 
 - [`apps/api/test/integration/plan-documentation.spec.ts`](../../apps/api/test/integration/plan-documentation.spec.ts) — 6 tests. The repository a plan publishes its ADRs and terms on, kept one of its repositories by every write, through PrismaPlanRepository on a migrated PostgreSQL database: the one chosen is stored; a change taking it out, or a write naming one the plan no longer has, leaves the plan to none in the same write; a change choosing it and one taking it out at once never leave it on a repository it does not have; a change keeping it keeps it; the project deleted leaves none (ON DELETE SET NULL).
   - The repository a plan publishes on, on a migrated PostgreSQL database — 6
@@ -257,11 +255,11 @@ The prose is in [the node](../plans.md).
   - the foot of the detail pane — 3
   - publishTitleOf — 2
   - Implement — 2
-- [`apps/web/src/features/plans/queries.test.ts`](../../apps/web/src/features/plans/queries.test.ts) — 6 tests. What each write of Plans makes the dashboard read again, through `invalidatedBy`: a turn, a publication or an implementation reads the plan, the sessions, the resolvers, the Builder's list and the overview again; a delete the same but the deleted plan's own read; a ticket draft also Work; an ADR or a term only the plans; a Reassign everything that moved with the plan.
+- [`apps/web/src/features/plans/queries.test.ts`](../../apps/web/src/features/plans/queries.test.ts) — 6 tests. What each write of Plans makes the dashboard read again, through `invalidatedBy`: a turn, a publication or an implementation reads the plan, the sessions, the resolvers, the Builder's list and the overview again, and so does a plan's title; a delete the same but the deleted plan's own read; a ticket draft also Work and the projects (a human action); an ADR or a term only the plans; a Reassign everything that moved with the plan.
   - the writes of the plans — 6
-- [`apps/web/src/features/plans/questions.test.ts`](../../apps/web/src/features/plans/questions.test.ts) — 15 tests. The planner's open questions without a DOM: only the open ones, locked while a turn runs, each choice's value; the answers picked — the recommendation preselected (D146), none on a colleague's plan, an option or an own answer trimmed in the order asked, a blank own answer or a pick of a question no longer open ignored, an own answer kept across choices; one question at a time; and the questions a turn announces.
+- [`apps/web/src/features/plans/questions.test.ts`](../../apps/web/src/features/plans/questions.test.ts) — 14 tests. The planner's open questions without a DOM: only the open ones, locked while a turn runs, each choice's value; the answers picked — the recommendation preselected (D146), none on a colleague's plan, an option or an own answer trimmed in the order asked, a blank own answer or a pick of a question no longer open ignored, an own answer kept across choices; one question at a time; and the questions a turn announces.
   - the open questions — 3
-  - the answers picked — 7
+  - the answers picked — 6
   - one question at a time — 2
   - the questions announced — 3
 - [`apps/web/src/features/plans/reassign.test.ts`](../../apps/web/src/features/plans/reassign.test.ts) — 4 tests. What the dialog of Reassign says (D59): what moves, each kind with some in the dialog's order; a lacking repository said and keeping a member from taking it, before an offline Runner, which does not; the member chosen kept while they can take it; why nobody can, by who asks.

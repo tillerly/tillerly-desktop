@@ -13,7 +13,7 @@ import { Page } from '@tillerly/ui/templates/Page';
 import { START_MODE, type StartMode } from './builder-start';
 import { StartTicketDetail } from './components/StartTicketDetail';
 import { StartTicketList } from './components/StartTicketList';
-import { BUILDER_PATH, BUILDER_START_PATH, builderTicketPath } from './paths';
+import { BUILDER_PATH, BUILDER_START_PATH, builderTicketPath } from '@/lib/pages/paths/builder';
 import { hasSprints } from './start-filter-options';
 import { chosenOf, listedOf, visibleOf } from './start-list';
 import { useProjectTickets } from './queries';

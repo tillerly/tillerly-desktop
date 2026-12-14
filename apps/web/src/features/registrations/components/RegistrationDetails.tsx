@@ -7,7 +7,7 @@ import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
 import { PasswordInput } from '@tillerly/ui/molecules/PasswordInput';
 import { AuthSplit } from '@tillerly/ui/templates/AuthSplit';
-import { SIGN_IN_PATH } from '@/features/sign-in';
+import { SIGN_IN_PATH } from '@/lib/pages/paths/sign-in';
 import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import {
   FIELD_ISSUES,

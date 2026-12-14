@@ -267,7 +267,7 @@ The Policy reaches into the code of other nodes, which keep those files:
 - **The Runner** ([runner](runner.md)): `apps/runner/src/sessions/local-runner.service.ts`, `egress/utils/egress-rules.utils.ts`, and Claude Code's settings and permissions (`harnesses/claude/utils/claude-settings.utils.ts`, `claude-permissions.utils.ts`).
 - **The Machine confirmations** (D160): `ConfirmationsModule` imports `ControlPlaneModule` for the credentials; `tillerly-runner policy confirm` is wired in `runner/main.ts`; the socket's writes are in `apps/runner/src/control/` ([runner](runner.md#the-control-socket-d157)); the window a Machine confirmation is asked in, and its section, are the [Runner app](runner-app.md)'s.
 - **A connector's tools** ([connectors](connectors.md)): `apps/api/src/connectors/probes/connector-tools.service.ts` and `utils/tool-listing.utils.ts`.
-- **The page**: `policiesKeys` is exported, for an answer's Always; the Permission requests on the dashboard are mounted by the frame (`app/shell/AppShell.tsx`, [app-shell](app-shell.md)) and the session's page (`features/runs/components/RunDetail.tsx`, [runs](runs.md)).
+- **The page**: `policiesKeys` is lib's ([`lib/query/keys/policies.ts`](../apps/web/src/lib/query/keys/policies.ts), D197), read again by an answer's Always through the effect `permissionRequests`; the Permission requests on the dashboard are mounted by the frame (`app/shell/AppShell.tsx`, [app-shell](app-shell.md)) and the session's page (`features/runs/components/RunDetail.tsx`, [runs](runs.md)).
 - **The Permission requests on the Runner** (D154): `ask_permission` in `ticket-tools/ticket-tools.server.ts`; the prompt read and answered by the harness (`HarnessAdapter.permissionReadingOf`, `permissionAnswerOf`, `harnesses/harnesses.validators.ts`, the Claude adapter, [harness](harness.md)); the proxy's hold (`egress/egress-proxy.server.ts`, `ASKED_REFUSALS`, `PERMISSION_CONNECT_HOLD_MS`, [prompts-and-permissions](prompts-and-permissions.md)); the outbox's kind `permission` and the event `permission-answered` (`connection/runner-events.service.ts`).
 - **The Permission requests on the API** (D154): `PermissionRequestsModule` imports `RunsModule`, `PoliciesModule` and `RunnersModule`; the Runners' channel, `apps/api/src/runs/remote-runner/runner-channel.service.ts` ([runs](runs.md#what-another-module-asks-of-the-runners-channel-d154)); the notification, `apps/api/src/notifications/` (`NotificationsListener`, `NotificationMapper.ofPermissionRequest`, `NotificationTitleUtils.ofPermissionRequest`); `RUN_REPORTS.permissions` and `RUNNER_EVENTS.permissionAnswered` of `runs/remote-runner/remote-runner.constants.ts`.
 
@@ -547,8 +547,8 @@ session (D51): the frame's tables `PERMISSION_DIALOG_OF` and `PERMISSION_LINE_OF
   for the session, always, Denied, Closed unanswered —, the target on a line of its own (the pane is
   narrow); under its heading always, so that a refusal to read them says what it is about: "Nothing
   asked of you." when it asked nothing, and on a teammate's session, which asks its own member.
-- **An answer** (`useAnswerPermissionRequest`) reads again every key of `permissionRequestsKeys` and
-  `policiesKeys` — Always adds a rule.
+- **An answer** (`useAnswerPermissionRequest`) states the effect `permissionRequests` (D197), which reads
+  again every key of `permissionRequestsKeys` and `policiesKeys` — Always adds a rule.
 
 ```mermaid
 sequenceDiagram

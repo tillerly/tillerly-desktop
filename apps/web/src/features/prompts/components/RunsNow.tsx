@@ -5,7 +5,7 @@ import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { linkClassName } from '@tillerly/ui/molecules/Link';
 import { StatusGlyph } from '@tillerly/ui/molecules/StatusGlyph';
 import { actorNameOf, runsGlyphOf } from '../library';
-import { promptPath } from '../paths';
+import { promptPath } from '@/lib/pages/paths/prompts';
 import { useBackToDefault } from '../queries';
 import { SECTION_HEADING } from '../styles';
 import type {

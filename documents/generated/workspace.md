@@ -10,7 +10,7 @@ The prose is in [the node](../workspace.md).
 
 ## Where it lives
 
-121 files, each told by its own comment, kind or name.
+119 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -118,11 +118,9 @@ The prose is in [the node](../workspace.md).
 | [`apps/web/src/features/workspace/connection-options.ts`](../../apps/web/src/features/workspace/connection-options.ts) | The connectors a project's select lists for a role: the ones the code integrates for it, each with its label and whether it still lacks a credential, and the hint of a role with none to choose. |
 | [`apps/web/src/features/workspace/form.ts`](../../apps/web/src/features/workspace/form.ts) | What the forms of the Projects page send, built from what the member typed and parsed by the contract's own request schema before it is sent: the form refuses what the API would refuse, and says so beside the field. |
 | [`apps/web/src/features/workspace/import-selection.ts`](../../apps/web/src/features/workspace/import-selection.ts) | What the import dialog lets the member check, and what it sends. |
-| [`apps/web/src/features/workspace/index.ts`](../../apps/web/src/features/workspace/index.ts) | Re-exports: `workspaceKeys`, `PROJECTS_PATH`, `useProjects`, `useSettings`, `useUpdateProject`, `useTicketUrlOf`, `BranchPicker`, `ProjectTicketRef`, `PROJECT_PAGE`, `PROJECTS_PAGE`. |
-| [`apps/web/src/features/workspace/keys.ts`](../../apps/web/src/features/workspace/keys.ts) | The keys of the workspace's reads, in the tenant shown: the settings, the projects and the folder's listing under one prefix; the code host's repositories and branches outside it. |
+| [`apps/web/src/features/workspace/index.ts`](../../apps/web/src/features/workspace/index.ts) | Re-exports: `useProjects`, `useSettings`, `useUpdateProject`, `useTicketUrlOf`, `BranchPicker`, `ProjectTicketRef`, `PROJECT_PAGE`, `PROJECTS_PAGE`. |
 | [`apps/web/src/features/workspace/labels.ts`](../../apps/web/src/features/workspace/labels.ts) | The words of Settings › Projects, by state: each cell of a project's row and how it reads, the source of the projects and the hint when there is none, the roles and their fields, the base branch's line, and the detail's state and place. |
 | [`apps/web/src/features/workspace/pages.tsx`](../../apps/web/src/features/workspace/pages.tsx) | Settings › Projects, the first section: the first start fills it first. It goes to the first project. |
-| [`apps/web/src/features/workspace/paths.ts`](../../apps/web/src/features/workspace/paths.ts) | The path of the Projects page, the one page of this feature and a section of Settings. The router (app/) declares the same pattern; the API's alerts and the other features link to it. |
 | [`apps/web/src/features/workspace/project-detail.ts`](../../apps/web/src/features/workspace/project-detail.ts) | The project of the detail pane of Settings › Projects: the one shown, and where it is — a clone of the member's folder, one that left it, or a repository of their code host (D83). |
 | [`apps/web/src/features/workspace/project-row.ts`](../../apps/web/src/features/workspace/project-row.ts) | What a project's row says in its Tickets, Documentation and Logs cells, and where the project is. |
 | [`apps/web/src/features/workspace/project-rows.ts`](../../apps/web/src/features/workspace/project-rows.ts) | The grid of the projects' rows and of their heads (design/dashboard/03-COMPONENTS.md, DataRows): the switch, the repository and its connector of each role side by side once the pane is wide enough; below it, each role under the name, its name before it. The columns are fixed, so that they line up. |

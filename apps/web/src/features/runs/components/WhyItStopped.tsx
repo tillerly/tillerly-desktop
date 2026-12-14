@@ -1,9 +1,9 @@
 import type { RunFailureKind } from '@tillerly/runner/protocol/runs/runs.types';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { FixIt, workActionPath } from '@/features/delivery';
-import { questionNumberOf } from '@/features/plans';
-import { dateTime } from '@tillerly/ui/lib/format/format';
+import { FixIt } from './FixIt';
+import { workActionPath } from '@/lib/pages/paths/delivery';
+import { dateTime, stepNumberOf } from '@tillerly/ui/lib/format/format';
 import { Button } from '@tillerly/ui/atoms/button';
 import { STOP_FAILURE } from '../why-it-stopped';
 import type { StopQuestionView, SessionStopView } from '@tillerly/contracts/work/stops/stops.types';
@@ -65,7 +65,7 @@ const Questions = ({ stop }: { stop: SessionStopView }) => {
       {stop.questions.map((question, index) => (
         <li key={question.id} className="flex flex-col gap-1">
           <p className="flex items-baseline gap-2 text-sm font-medium">
-            <span className="font-mono text-xs text-text-3">{questionNumberOf(index)}</span>
+            <span className="font-mono text-xs text-text-3">{stepNumberOf(index)}</span>
             {question.question}
           </p>
           <QuestionAnswer question={question} humanActionId={stop.humanActionId} />

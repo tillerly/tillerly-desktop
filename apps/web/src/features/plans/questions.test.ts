@@ -10,7 +10,6 @@ import {
   optionChoicesOf,
   OWN,
   pickOf,
-  questionNumberOf,
   questionStepOf,
   RECOMMENDED,
   UNPICKED,
@@ -87,10 +86,6 @@ describe('the answers picked', () => {
     const picks = withOwn(withChoice(NO_PICKS, copy.id, OWN), copy.id, '  ');
 
     expect(answersOf([copy], picks)).toEqual([]);
-  });
-
-  test('Given three open questions, when they are numbered, then 01, 02, 03', () => {
-    expect([0, 1, 2].map(questionNumberOf)).toEqual(['01', '02', '03']);
   });
 
   test('Given a pick of a question no longer open, when the answers are read, then it is ignored', () => {

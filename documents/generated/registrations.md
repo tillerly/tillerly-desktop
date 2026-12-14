@@ -10,7 +10,7 @@ The prose is in [the node](../registrations.md).
 
 ## Where it lives
 
-58 files, each told by its own comment, kind or name.
+56 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -56,18 +56,16 @@ The prose is in [the node](../registrations.md).
 | [`apps/web/src/features/password-resets/components/ResetCode.tsx`](../../apps/web/src/features/password-resets/components/ResetCode.tsx) | The second step of a reset: the code and the new password. It never says whether an account uses the email. Right, the API has ended every sign-in and begun one: the person goes in at once, to the tenant opened when the URL names none. |
 | [`apps/web/src/features/password-resets/components/ResetEmail.tsx`](../../apps/web/src/features/password-resets/components/ResetEmail.tsx) | The first step of a reset: the email a code is sent to. |
 | [`apps/web/src/features/password-resets/form.ts`](../../apps/web/src/features/password-resets/form.ts) | What a password reset sends, accepted by the contract's own request schemas first. |
-| [`apps/web/src/features/password-resets/index.ts`](../../apps/web/src/features/password-resets/index.ts) | Re-exports: `PASSWORD_RESET_PATH`, `PASSWORD_RESET_PAGE`. |
+| [`apps/web/src/features/password-resets/index.ts`](../../apps/web/src/features/password-resets/index.ts) | Re-exports: `PASSWORD_RESET_PAGE`. |
 | [`apps/web/src/features/password-resets/pages.tsx`](../../apps/web/src/features/password-resets/pages.tsx) | The page a person resets a forgotten password on, outside every tenant. |
-| [`apps/web/src/features/password-resets/paths.ts`](../../apps/web/src/features/password-resets/paths.ts) | The page a person resets a forgotten password on, outside every tenant. |
 | [`apps/web/src/features/password-resets/queries.ts`](../../apps/web/src/features/password-resets/queries.ts) | A password's reset by email: asked, then the new password set, which signs the person in. |
 | [`apps/web/src/features/registrations/api.ts`](../../apps/web/src/features/registrations/api.ts) | A registration, through the API: asked for an email, then verified by its code. |
 | [`apps/web/src/features/registrations/components/RegisterPage.tsx`](../../apps/web/src/features/registrations/components/RegisterPage.tsx) | Where a person registers (D174), on the two halves of the sign-in (AuthSplit), in two steps of one page: their name, email and password, then "Check your email" and the code. The values live in this page's state alone — the password above all —: a reload loses them, and the person registers again. |
 | [`apps/web/src/features/registrations/components/RegistrationCode.tsx`](../../apps/web/src/features/registrations/components/RegistrationCode.tsx) | The second step of a registration (D174): the code sent to the email, verified with the password it was asked with; right, the person's own tenant opens, on its home. Its refusal is the API's sentence; a new code is the same registration asked again, its refusal for too many sends the errors bundle's. |
 | [`apps/web/src/features/registrations/components/RegistrationDetails.tsx`](../../apps/web/src/features/registrations/components/RegistrationDetails.tsx) | The first step of a registration: a name, an email and a password, then the code is sent. |
 | [`apps/web/src/features/registrations/form.ts`](../../apps/web/src/features/registrations/form.ts) | What a registration sends, accepted by the contract's own request schemas first. The password stays in the page's state alone — the code's step sends it again —, never in the URL, the router's state or a storage: a reload loses it, and the person registers again. |
-| [`apps/web/src/features/registrations/index.ts`](../../apps/web/src/features/registrations/index.ts) | Re-exports: `REGISTER_PATH`, `REGISTER_PAGE`. |
+| [`apps/web/src/features/registrations/index.ts`](../../apps/web/src/features/registrations/index.ts) | Re-exports: `REGISTER_PAGE`. |
 | [`apps/web/src/features/registrations/pages.tsx`](../../apps/web/src/features/registrations/pages.tsx) | The page a person registers on, outside every tenant: they are nobody to it yet. |
-| [`apps/web/src/features/registrations/paths.ts`](../../apps/web/src/features/registrations/paths.ts) | The page a person registers on, outside every tenant: they are nobody to it yet. |
 | [`apps/web/src/features/registrations/queries.ts`](../../apps/web/src/features/registrations/queries.ts) | A registration: asked, then its code verified, which signs the person in. |
 | [`apps/web/src/lib/i18n/en/passwordResets.ts`](../../apps/web/src/lib/i18n/en/passwordResets.ts) | A password forgotten: two steps of one page, as the wireframes have them. The code's step never says whether an account uses the email. |
 | [`apps/web/src/lib/i18n/en/registrations.ts`](../../apps/web/src/lib/i18n/en/registrations.ts) | A person registers alone (D174): the two steps of one page, as the wireframes have them. An organization is a super admin's to make: it is never registered here. |

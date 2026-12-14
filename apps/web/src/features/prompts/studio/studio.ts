@@ -20,7 +20,7 @@ import type { SegmentedOption } from '@tillerly/ui/molecules/Segmented';
 import type { TrailCrumb } from '@tillerly/ui/molecules/Trail';
 import type { CursorPosition } from '@tillerly/ui/organisms/editor-text';
 import { actorNameOf, actorsNameOf, type PromptsKey } from '../library';
-import { libraryPromptPath, PROMPTS_PATH } from '../paths';
+import { libraryPromptPath, PROMPTS_PATH } from '@/lib/pages/paths/prompts';
 
 // The Prompt Studio (07-PROMPTS.md §2, D170): one Markdown text, five views of it, its draft saved
 // by itself, its versions saved and activated from its header.

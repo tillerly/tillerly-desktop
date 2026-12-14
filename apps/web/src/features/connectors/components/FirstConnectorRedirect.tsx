@@ -1,7 +1,7 @@
 import { Navigate } from 'react-router';
 import { ConnectorsPage } from '../ConnectorsPage';
 import { firstConnectorOf } from '../connector-groups';
-import { connectorPath } from '../paths';
+import { connectorPath } from '@/lib/pages/paths/connectors';
 import { useConnectors } from '../queries';
 import { inShownTenant } from '@/lib/pages/tenant-paths';
 

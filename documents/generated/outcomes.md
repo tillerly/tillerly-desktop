@@ -10,7 +10,7 @@ The prose is in [the node](../outcomes.md).
 
 ## Where it lives
 
-47 files, each told by its own comment, kind or name.
+45 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -48,11 +48,9 @@ The prose is in [the node](../outcomes.md).
 | [`apps/web/src/features/outcomes/components/TooltipFigure.tsx`](../../apps/web/src/features/outcomes/components/TooltipFigure.tsx) | A series' line in the chart's tooltip: its colour, its name and its figure, written as the tile writes it. |
 | [`apps/web/src/features/outcomes/figures.ts`](../../apps/web/src/features/outcomes/figures.ts) | What a tile of Outcomes says beyond its figure (its HINT, above), and whether the period shown is a quiet one, where nothing happened. |
 | [`apps/web/src/features/outcomes/index.ts`](../../apps/web/src/features/outcomes/index.ts) | Re-exports: `OUTCOMES_PAGE`. |
-| [`apps/web/src/features/outcomes/keys.ts`](../../apps/web/src/features/outcomes/keys.ts) | Outcomes' reads: one per scope, period, granularity and time zone asked, in the tenant shown. Nothing the dashboard writes invalidates them; they are read again on their cadence. |
 | [`apps/web/src/features/outcomes/labels.ts`](../../apps/web/src/features/outcomes/labels.ts) | The words of Outcomes' controls and figures, chosen by its rules and written by i18next. |
 | [`apps/web/src/features/outcomes/metrics.ts`](../../apps/web/src/features/outcomes/metrics.ts) | The figures of Outcomes, each a tile and a chart: what it reads of the API's figures, how it is written, and which way is better. |
 | [`apps/web/src/features/outcomes/pages.tsx`](../../apps/web/src/features/outcomes/pages.tsx) | Outcomes, in the sidebar after the Triage (D149): any scope the viewer reads, any days, in the URL. |
-| [`apps/web/src/features/outcomes/paths.ts`](../../apps/web/src/features/outcomes/paths.ts) | Outcomes, in the sidebar (D149): what the agents delivered, at what cost. |
 | [`apps/web/src/features/outcomes/periods.ts`](../../apps/web/src/features/outcomes/periods.ts) | The days Outcomes reads: calendar days of the viewer's time zone, written YYYY-MM-DD as the API takes them, and reckoned at UTC midnight so that no zone moves one to the day before. |
 | [`apps/web/src/features/outcomes/queries.ts`](../../apps/web/src/features/outcomes/queries.ts) | A scope's figures: sessions finish and tickets merge while the page is open. Another period keeps the figures shown until its own arrive, so that the page does not empty at each change. |
 | [`apps/web/src/features/outcomes/scopes.ts`](../../apps/web/src/features/outcomes/scopes.ts) | Whose figures the scope menu offers (the brief): the viewer's own; the organization and every team to an organization admin; to a team's admin, the teams they administer. A member is opened from a breakdown's row, and then named in the menu as the scope shown. |

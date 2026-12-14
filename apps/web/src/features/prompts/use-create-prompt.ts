@@ -1,6 +1,6 @@
 import type { CreatePromptBody } from '@tillerly/contracts/custom-prompts/custom-prompts.types';
 import { useNavigate } from 'react-router';
-import { promptPath } from './paths';
+import { promptPath } from '@/lib/pages/paths/prompts';
 import { useCreatePrompt } from './queries';
 import { inShownTenant } from '@/lib/pages/tenant-paths';
 

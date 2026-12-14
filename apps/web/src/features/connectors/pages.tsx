@@ -2,7 +2,7 @@ import { pageOf, parsedPageOf } from '@/lib/pages/page';
 import { idRouteSchema } from '@/lib/pages/route-params';
 import { FirstConnectorRedirect } from './components/FirstConnectorRedirect';
 import { ConnectorsPage } from './ConnectorsPage';
-import { CONNECTOR_ROUTE, CONNECTORS_PATH } from './paths';
+import { CONNECTOR_ROUTE, CONNECTORS_PATH } from '@/lib/pages/paths/connectors';
 
 // Settings › Connectors: it goes to the first connector that blocks runs, else the first.
 export const CONNECTORS_PAGE = pageOf(

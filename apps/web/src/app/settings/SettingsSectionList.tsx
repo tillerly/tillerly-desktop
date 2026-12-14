@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { NavLink, useLocation } from 'react-router';
 import { organizationNameOf, useMe, type Access } from '@/features/members';
 import { urgentAlertsOf, useAlerts } from '@/features/overview';
-import { SETTINGS_PATH } from '@/lib/pages/paths';
+import { SETTINGS_PATH } from '@/lib/pages/paths/frame';
 import {
   SidebarGroup,
   SidebarGroupContent,

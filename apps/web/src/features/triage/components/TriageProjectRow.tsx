@@ -2,7 +2,7 @@ import { EllipsisIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { runPath } from '@/features/runs';
+import { runPath } from '@/lib/pages/paths/runs';
 import { relative } from '@tillerly/ui/lib/format/format';
 import { viewOf, type KindProps, type KindViews } from '@/lib/kind-views';
 import { Button } from '@tillerly/ui/atoms/button';

@@ -1,10 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { actorKeys } from '@/features/actors';
-import { deliveryKeys } from '@/features/delivery';
-import { overviewKeys } from '@/features/overview';
-import { runKeys } from '@/features/runs';
-import { builderKeys } from '@/features/builder';
 import { LIVE_MS, READ_ON_OPEN, REMOTE_MS, WATCHED_MS } from '@/lib/query/cadences';
+import type { WriteEffect } from '@/lib/query/effects';
 import { usePagedQuery } from '@/lib/query/use-paged-query';
 import { useWrite } from '@/lib/query/use-write';
 import {
@@ -27,7 +23,7 @@ import {
   sendPlanMessage,
   updatePlan,
 } from './api';
-import { planKeys } from './keys';
+import { planKeys } from '@/lib/query/keys/plans';
 import type { PlanDetailView } from '@tillerly/contracts/plans/plans.types';
 
 // While the planner answers or the publisher publishes, the plan is read every WATCHED_MS.
@@ -69,59 +65,46 @@ export const usePlanAssignees = (id: string) =>
   });
 
 // An ADR or a domain term changes only the plan.
-const draftWrite = () => [planKeys.all];
+const DRAFT_WRITE: readonly WriteEffect[] = ['planDrafts'];
 
 // A ticket draft changes its plan and the Builder's list of the projects' tickets (the plan of a
-// ticket); saving a published ticket that lost a published blocker adds a human action (remove the link on the tracker),
-// which the Work page, the sidebar and the overview count.
-const ticketWrite = () => [
-  planKeys.all,
-  builderKeys.projectTicketViews,
-  deliveryKeys.all,
-  overviewKeys.all,
-];
+// ticket); saving a published ticket that lost a published blocker adds a human action (remove the
+// link on the tracker), which the Work page, the sidebar and the overview count.
+const TICKET_DRAFT_WRITE: readonly WriteEffect[] = ['plan', 'humanAction'];
 
-// The plan's title is read by the Builder's list of the projects' tickets (the plan of a ticket) and
-// by the sessions of the plan.
-const planWrite = () => [planKeys.all, builderKeys.projectTicketViews, runKeys.all];
+// A plan's write: its title is read by the Builder's list of the projects' tickets (the plan of a
+// ticket) and by the sessions of the plan; a turn of the planner, a publication or an
+// implementation is a session, so the resolvers, the runs and the overview move, and a published
+// ticket becomes "of a plan" on the Builder's list.
+const PLAN_WRITE: readonly WriteEffect[] = ['plan', 'session'];
 
-// A turn of the planner, a publication or an implementation is a session: the resolvers, the runs
-// and the overview move; a published ticket becomes "of a plan" on the Builder's list.
-const sessionWrite = () => [
-  planKeys.all,
-  runKeys.all,
-  actorKeys.all,
-  builderKeys.projectTicketViews,
-  overviewKeys.all,
-];
+export const useCreatePlan = () => useWrite(createPlan, PLAN_WRITE);
 
-export const useCreatePlan = () => useWrite(createPlan, sessionWrite());
-
-export const useUpdatePlan = () => useWrite(updatePlan, planWrite());
+export const useUpdatePlan = () => useWrite(updatePlan, PLAN_WRITE);
 
 // The deleted plan's own page is left, not read again.
 export const useDeletePlan = () =>
-  useWrite(deletePlan, sessionWrite(), (id: string) => [planKeys.detail(id)]);
+  useWrite(deletePlan, PLAN_WRITE, (id: string) => [planKeys.detail(id)]);
 
-export const useSendPlanMessage = () => useWrite(sendPlanMessage, sessionWrite());
+export const useSendPlanMessage = () => useWrite(sendPlanMessage, PLAN_WRITE);
 
-export const useSaveTicketDraft = () => useWrite(saveTicketDraft, ticketWrite());
+export const useSaveTicketDraft = () => useWrite(saveTicketDraft, TICKET_DRAFT_WRITE);
 
-export const useDeleteTicketDraft = () => useWrite(deleteTicketDraft, ticketWrite());
+export const useDeleteTicketDraft = () => useWrite(deleteTicketDraft, TICKET_DRAFT_WRITE);
 
-export const useSaveAdrDraft = () => useWrite(saveAdrDraft, draftWrite());
+export const useSaveAdrDraft = () => useWrite(saveAdrDraft, DRAFT_WRITE);
 
-export const useDeleteAdrDraft = () => useWrite(deleteAdrDraft, draftWrite());
+export const useDeleteAdrDraft = () => useWrite(deleteAdrDraft, DRAFT_WRITE);
 
-export const useSaveDomainTerm = () => useWrite(saveDomainTerm, draftWrite());
+export const useSaveDomainTerm = () => useWrite(saveDomainTerm, DRAFT_WRITE);
 
-export const useDeleteDomainTerm = () => useWrite(deleteDomainTerm, draftWrite());
+export const useDeleteDomainTerm = () => useWrite(deleteDomainTerm, DRAFT_WRITE);
 
-export const usePublishPlan = () => useWrite(publishPlan, sessionWrite());
+export const usePublishPlan = () => useWrite(publishPlan, PLAN_WRITE);
 
-export const useImplementPlan = () => useWrite(implementPlan, sessionWrite());
+export const useImplementPlan = () => useWrite(implementPlan, PLAN_WRITE);
 
-export const useImplementTicket = () => useWrite(implementTicket, sessionWrite());
+export const useImplementTicket = () => useWrite(implementTicket, PLAN_WRITE);
 
 // A Reassign moves the plan with everything open of it (D59): its Builder tickets, its resolvers'
 // tickets and human actions (Work, the sidebar, the overview), its queued sessions. Who can take it,
@@ -131,7 +114,7 @@ export const useImplementTicket = () => useWrite(implementTicket, sessionWrite()
 export const useReassignPlan = () =>
   useWrite(
     reassignPlan,
-    [planKeys.all, builderKeys.all, deliveryKeys.all, runKeys.all, actorKeys.all, overviewKeys.all],
+    ['session', 'ticket'],
     ({ id }: { id: string }) => [planKeys.assignees(id)],
     ({ id }: { id: string }) => [planKeys.assignees(id), planKeys.detail(id)],
   );

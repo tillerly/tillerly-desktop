@@ -1,10 +1,10 @@
 import type { ActorType, ActorView } from '@tillerly/contracts/actors/actors.types';
-import { runPath } from '@/features/runs';
+import { runPath } from '@/lib/pages/paths/runs';
 import { duration } from '@tillerly/ui/lib/format/format';
 import { i18n } from '@/lib/i18n/i18n';
 import type { GlyphState } from '@tillerly/ui/molecules/StatusGlyph';
 import { FIRST_RESOLVER_SLOT } from './human-action-author';
-import { workActionPath } from './paths';
+import { workActionPath } from '@/lib/pages/paths/delivery';
 import type { RunView } from '@tillerly/contracts/runs/views/views.types';
 import type { HumanActionView } from '@tillerly/contracts/work/human-actions/human-actions.types';
 

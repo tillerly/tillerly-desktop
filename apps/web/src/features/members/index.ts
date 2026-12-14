@@ -1,7 +1,6 @@
 // The barrel of the members feature: what app/ and the other people features may import. Who is
 // asking and what they reach (D51), the roles (D50), a member's role and teams, and the gates. The
 // members' tab is the teams feature's (Settings › Teams), which links their work.
-export { membersKeys, peopleWrites } from './keys';
 export { heldBy, opensEntry, type EntitledEntry } from './entitlements';
 export {
   useIsMine,

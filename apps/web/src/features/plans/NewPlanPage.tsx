@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import { Page } from '@tillerly/ui/templates/Page';
 import { NewPlanForm } from './components/NewPlanForm';
 import { isFirstPlan } from './plan-groups';
-import { PLANS_PATH } from './paths';
+import { PLANS_PATH } from '@/lib/pages/paths/plans';
 import { usePlans } from './queries';
 import { inShownTenant } from '@/lib/pages/tenant-paths';
 

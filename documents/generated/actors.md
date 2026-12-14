@@ -10,7 +10,7 @@ The prose is in [the node](../actors.md).
 
 ## Where it lives
 
-32 files, each told by its own comment, kind or name.
+31 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -41,8 +41,7 @@ The prose is in [the node](../actors.md).
 | [`apps/web/src/features/actors/components/TicketsAtOnceRow.tsx`](../../apps/web/src/features/actors/components/TicketsAtOnceRow.tsx) | Tickets worked at once, a row of Settings › Harness: the member's resolvers. |
 | [`apps/web/src/features/actors/components/test-resolvers.ts`](../../apps/web/src/features/actors/components/test-resolvers.ts) | The resolver the actors' rows are tested on, and the API mocked to record what each of its routes is sent: the member's tickets at once and the organization's limit. |
 | [`apps/web/src/features/actors/form.ts`](../../apps/web/src/features/actors/form.ts) | What the actors' rows send: the member's tickets at once and the organization's limit, at least one each, and the resolvers a lowering turns off, for the confirmation that names them. |
-| [`apps/web/src/features/actors/index.ts`](../../apps/web/src/features/actors/index.ts) | Re-exports: `actorKeys`, `useActors`, `TicketsAtOnceRow`, `ResolverLimitRow`. |
-| [`apps/web/src/features/actors/keys.ts`](../../apps/web/src/features/actors/keys.ts) | The actors' query keys: all of them, and their list. |
+| [`apps/web/src/features/actors/index.ts`](../../apps/web/src/features/actors/index.ts) | Re-exports: `useActors`, `TicketsAtOnceRow`, `ResolverLimitRow`. |
 | [`apps/web/src/features/actors/queries.ts`](../../apps/web/src/features/actors/queries.ts) | The actors' server state: their list, and the writes of the member's tickets at once and of the organization's limit, after which the sessions, the tickets and the alerts are read again. |
 | [`apps/web/src/features/actors/use-lowering-confirm.ts`](../../apps/web/src/features/actors/use-lowering-confirm.ts) | A number of resolvers chosen: more is sent at once, fewer waits for the dialog's answer, which names the resolvers turned off. |
 | [`apps/web/src/lib/i18n/en/actors.ts`](../../apps/web/src/lib/i18n/en/actors.ts) | The words of the actors feature, in the first language. There is no Agents page (the agents are the code's); only how many tickets the resolvers work at once is chosen: each member their own on Settings › Harness (D58), up to the organization's limit, which its admins set on Settings › Organization (D72). |
@@ -66,5 +65,5 @@ The prose is in [the node](../actors.md).
   - A member's own resolvers, a row of Settings › Harness (D58) — 4
 - [`apps/web/src/features/actors/form.test.ts`](../../apps/web/src/features/actors/form.test.ts) — 2 tests. The resolvers' rules, without a DOM: a number chosen is the body the contract takes; a lowering names the resolvers it turns off, the same number or more asks nothing.
   - the resolvers — 2
-- [`apps/web/src/features/actors/queries.test.ts`](../../apps/web/src/features/actors/queries.test.ts) — 1 test. What each write of the actors makes the dashboard read again (`invalidatedBy`): either number saved, the organization's limit or the member's own, reads again the agents, the sessions, the tickets and the alerts.
+- [`apps/web/src/features/actors/queries.test.ts`](../../apps/web/src/features/actors/queries.test.ts) — 1 test. What each write of the actors makes the dashboard read again (`invalidatedBy`): either number saved, the organization's limit or the member's own, reads again the agents, the sessions, the open human actions, the projects that count them and the alerts (a session and a human action, D197).
   - the writes of the agents — 1

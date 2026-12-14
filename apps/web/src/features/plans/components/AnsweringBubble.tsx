@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { runPath } from '@/features/runs';
+import { runPath } from '@/lib/pages/paths/runs';
 import { Bubble, BubbleContent } from '@tillerly/ui/atoms/bubble';
 import { Message, MessageContent } from '@tillerly/ui/atoms/message';
 import { MessageScrollerItem } from '@tillerly/ui/atoms/message-scroller';

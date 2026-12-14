@@ -84,15 +84,15 @@ describe('implementationBadgeOf', () => {
   test("Given a claimed ticket, when it is badged, then it has Delivery's words, and merged is done and fine", () => {
     expect(implementationBadgeOf({ state: 'pr_open', waitingFor: [] })).toMatchObject({
       tone: 'ok',
-      label: 'delivery:ticketStatus.pr_open',
+      label: 'tickets:status.pr_open',
     });
     expect(implementationBadgeOf({ state: 'merged', waitingFor: [] })).toMatchObject({
       tone: 'ok',
-      label: 'delivery:ticketStatus.merged',
+      label: 'tickets:status.merged',
     });
     expect(implementationBadgeOf({ state: 'declined', waitingFor: [] })).toMatchObject({
       tone: 'neutral',
-      label: 'delivery:ticketStatus.declined',
+      label: 'tickets:status.declined',
     });
   });
 });

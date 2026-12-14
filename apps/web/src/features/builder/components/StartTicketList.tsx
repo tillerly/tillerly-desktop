@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { UI_NAMESPACE } from '@tillerly/ui/i18n/resources';
 import { Link } from 'react-router';
-import { PROJECTS_PATH } from '@/features/workspace';
+import { PROJECTS_PATH } from '@/lib/pages/paths/workspace';
 import { Button } from '@tillerly/ui/atoms/button';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@tillerly/ui/atoms/input-group';
 import { EmptyState } from '@tillerly/ui/molecules/EmptyState';

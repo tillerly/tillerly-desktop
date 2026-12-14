@@ -1,7 +1,7 @@
 import { Navigate } from 'react-router';
 import { Async } from '@tillerly/ui/organisms/Async';
 import { firstPlanOf } from './plan-groups';
-import { NEW_PLAN_PATH, planPath } from './paths';
+import { NEW_PLAN_PATH, planPath } from '@/lib/pages/paths/plans';
 import { usePlans } from './queries';
 import type { PlanSummaryView } from '@tillerly/contracts/plans/plans.types';
 import { inShownTenant } from '@/lib/pages/tenant-paths';

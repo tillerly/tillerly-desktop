@@ -87,6 +87,11 @@ How the tree is walked:
   what reads a value counts what asserts it, not the files its words appear in:
   "17 test files read the sentences" was a grep of their words, and two asserted
   them.
+- **An option that moves code between modules names what moves with it** — its
+  words in the bundle, its tests, its suppressions — and what in the same file
+  does not: read each file whole before offering the move. A component moved to
+  a feature of its own took its words into a bundle of its own, and of a file
+  offered whole only two tables went: the build found both.
 - **An end-to-end proof offered names the path to its state.** An option that
   adds an end-to-end test says how the stack reaches the state it proves, read in
   the stack's fixtures before the option is offered: what the fakes can do, and
@@ -197,7 +202,10 @@ stays in the plan.
    hit says what the ledger says, or is corrected: a "proposed" or "to be
    decided" now decided, a step's status, a line of the task list, another plan
    restating the same decision, a node mentioning it — in the words a public
-   document may say (above). With more than a dozen hits
+   document may say (above). Grep `.claude/skills/` too, for the shapes the
+   decision changes (a file a feature holds, a rule of its barrel), and propose
+   their change with the alignment: the skills restate the shape of the code,
+   and the user approves their change. With more than a dozen hits
    across nodes, give groups of documents to agents (`Agent`,
    `general-purpose`), each with the ledger, and verify what they changed.
 2. **Every reference resolves**: each D-number cited exists in `CONTEXT.md`,

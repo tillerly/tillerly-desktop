@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useChangeOfPerson } from '@/lib/query/use-change-of-person';
 import { changePassword, lookupPasswordLink, memberPasswordLink, usePasswordLink } from './api';
-import { passwordLinksKeys } from './keys';
+import { passwordLinksKeys } from '@/lib/query/keys/passwords';
 
 // The passwords' reads and writes (D115): whose a password link is, a password set from it, Change
 // password, and a link made for a member.

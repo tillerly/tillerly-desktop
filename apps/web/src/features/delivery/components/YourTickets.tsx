@@ -1,13 +1,8 @@
 import { ArrowRightIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import {
-  BUILDER_PATH,
-  BUILDER_START_PATH,
-  builderTicketPath,
-  TicketProgress,
-  useBuilderTickets,
-} from '@/features/builder';
+import { TicketProgress, useBuilderTickets } from '@/features/builder';
+import { BUILDER_PATH, BUILDER_START_PATH, builderTicketPath } from '@/lib/pages/paths/builder';
 import { useIsMine } from '@/features/members';
 import { cn } from '@tillerly/ui/lib/utils';
 import { Button } from '@tillerly/ui/atoms/button';

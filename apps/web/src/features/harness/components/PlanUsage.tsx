@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { answerOf, isAwaiting, useRunnerAsk } from '@/features/runner';
+import { answerOf, isAwaiting, useRunnerAsk } from '@/features/my-runner';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { Async } from '@tillerly/ui/organisms/Async';
 import { wordsOf } from '../guidance';

@@ -10,7 +10,7 @@ The prose is in [the node](../app-shell.md).
 
 ## Where it lives
 
-73 files, each told by its own comment, kind or name.
+92 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -82,7 +82,26 @@ The prose is in [the node](../app-shell.md).
 | [`apps/web/src/lib/pages/control-panel.ts`](../../apps/web/src/lib/pages/control-panel.ts) | Where the control panel is, at the dashboard's origin (D178): another application, which the dashboard's Vite forwards there and the dashboard reaches by a navigation of the whole page, never by its router. Written once, read by vite.config.ts too: this module imports nothing. |
 | [`apps/web/src/lib/pages/link-token.ts`](../../apps/web/src/lib/pages/link-token.ts) | The token of a link the API writes — an invitation's (`/join#<token>`), a password link's (`/password#<token>`): what follows the #, which no server logs; none when it is empty. |
 | [`apps/web/src/lib/pages/page.ts`](../../apps/web/src/lib/pages/page.ts) | A page of a feature, as the frame mounts it: its path, where the frame puts it, its entry in the sidebar or among the sections of Settings, and what renders there. Each feature's barrel exports the descriptors of its pages, and app/pages.ts lists them once: the router, the sidebar and Settings all read that list, so a page cannot be routed and not offered, or the reverse. |
-| [`apps/web/src/lib/pages/paths.ts`](../../apps/web/src/lib/pages/paths.ts) | The paths of the frame, which no feature owns: the root, which opens on what the person reaches, and Settings, the one entry of the sidebar for what is set once, whose sections are the pages of their features under it. The API's alerts link to Settings, so its link is the one owner. |
+| [`apps/web/src/lib/pages/paths/builder.ts`](../../apps/web/src/lib/pages/paths/builder.ts) | The pages of the builder feature: their routes for the router (app/), and their paths, built once here for every link to them. The Builder ticket shown is in the URL; Start Workflow has a path of its own, which the router ranks before a ticket's, and the ticket chosen on it is in its URL too. |
+| [`apps/web/src/lib/pages/paths/connectors.ts`](../../apps/web/src/lib/pages/paths/connectors.ts) | The page of the connectors feature: the page the API's alerts send the member to when a connector or its credential needs them. |
+| [`apps/web/src/lib/pages/paths/delivery.ts`](../../apps/web/src/lib/pages/paths/delivery.ts) | The Work page, built once here for every link to it and for the router (app/); the API's alerts link to it too, so the API's link is the one owner. |
+| [`apps/web/src/lib/pages/paths/frame.ts`](../../apps/web/src/lib/pages/paths/frame.ts) | The paths of the frame, which no feature owns: the root, which opens on what the person reaches, and Settings, the one entry of the sidebar for what is set once, whose sections are the pages of their features under it. The API's alerts link to Settings, so its link is the one owner. |
+| [`apps/web/src/lib/pages/paths/harness.ts`](../../apps/web/src/lib/pages/paths/harness.ts) | The path of the Harness page. The router (app/) declares the same pattern; the alerts of the API link to it (Fix it), so the API's link is the one owner and the page reads it. |
+| [`apps/web/src/lib/pages/paths/invitations.ts`](../../apps/web/src/lib/pages/paths/invitations.ts) | The page an invitation's link opens, with the token after the #: the API writes the link. |
+| [`apps/web/src/lib/pages/paths/organization-settings.ts`](../../apps/web/src/lib/pages/paths/organization-settings.ts) | The section of Settings where what holds for everyone in the organization is set (D119). |
+| [`apps/web/src/lib/pages/paths/outcomes.ts`](../../apps/web/src/lib/pages/paths/outcomes.ts) | Outcomes, in the sidebar (D149): what the agents delivered, at what cost. |
+| [`apps/web/src/lib/pages/paths/password-resets.ts`](../../apps/web/src/lib/pages/paths/password-resets.ts) | The page a person resets a forgotten password on, outside every tenant. |
+| [`apps/web/src/lib/pages/paths/passwords.ts`](../../apps/web/src/lib/pages/paths/passwords.ts) | The page a password link opens, with the token after the #: the API writes the link. |
+| [`apps/web/src/lib/pages/paths/plans.ts`](../../apps/web/src/lib/pages/paths/plans.ts) | The pages of the plans feature: their routes for the router (app/), and their paths, built once here for every link to them. |
+| [`apps/web/src/lib/pages/paths/policies.ts`](../../apps/web/src/lib/pages/paths/policies.ts) | Policies, in the sidebar after Outcomes (D153, D156): what the member's sessions may do beyond the code's permissions. |
+| [`apps/web/src/lib/pages/paths/prompts.ts`](../../apps/web/src/lib/pages/paths/prompts.ts) | The routes of Prompts and the queries of their URLs (07-PROMPTS.md, Routes): an actor's Prompt Library, the Prompt Studio on a Custom prompt, and the version, comparison and mode it opens on. |
+| [`apps/web/src/lib/pages/paths/registrations.ts`](../../apps/web/src/lib/pages/paths/registrations.ts) | The page a person registers on, outside every tenant: they are nobody to it yet. |
+| [`apps/web/src/lib/pages/paths/runner.ts`](../../apps/web/src/lib/pages/paths/runner.ts) | The paths of Settings › Runner, which its pages declare: the Runner's own and a worktree's, and the parameter the link a Runner prints fills the code with — the API builds that link (D75). |
+| [`apps/web/src/lib/pages/paths/runs.ts`](../../apps/web/src/lib/pages/paths/runs.ts) | The router's pattern of a session's page, read by the runs feature only (`pages.tsx`, `RunList`); `runPath`, below, is what every link to a session reads. |
+| [`apps/web/src/lib/pages/paths/sign-in.ts`](../../apps/web/src/lib/pages/paths/sign-in.ts) | The page a person signs in on, outside the frame (D115). |
+| [`apps/web/src/lib/pages/paths/teams.ts`](../../apps/web/src/lib/pages/paths/teams.ts) | The section of Settings where the organization's people are: its teams, members and invitations. |
+| [`apps/web/src/lib/pages/paths/triage.ts`](../../apps/web/src/lib/pages/paths/triage.ts) | The Triage page: the router declares the same path. |
+| [`apps/web/src/lib/pages/paths/workspace.ts`](../../apps/web/src/lib/pages/paths/workspace.ts) | The path of the Projects page, the one page of this feature and a section of Settings. The router (app/) declares the same pattern; the API's alerts and the other features link to it. |
 | [`apps/web/src/lib/pages/route-params.ts`](../../apps/web/src/lib/pages/route-params.ts) | The parameters of the routes that have some, parsed once here with the API's own param schemas: a page below receives them typed, and a wrong URL answers "Page not found" instead of showing another page. |
 | [`apps/web/src/lib/pages/selection.ts`](../../apps/web/src/lib/pages/selection.ts) | The record a detail pane shows: the one the URL names, else none — while the list is read too —; the screen says which is shown without one. |
 | [`apps/web/src/lib/pages/tenant-paths.ts`](../../apps/web/src/lib/pages/tenant-paths.ts) | Every page of the frame is a tenant's (D174): /t/<tenantId>/<page>. A feature writes its paths as they were, /runs/<id>; a link reads them in the tenant shown (inShownTenant), a match in the tenant's route (inTenantRoute), and what a page is is read without its tenant (pagePathOf). |

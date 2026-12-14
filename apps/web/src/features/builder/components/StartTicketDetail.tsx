@@ -1,15 +1,15 @@
 import type { ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { planPath } from '@/features/plans';
-import { PROJECTS_PATH } from '@/features/workspace';
+import { planPath } from '@/lib/pages/paths/plans';
+import { PROJECTS_PATH } from '@/lib/pages/paths/workspace';
 import { ticketUrl } from '@/lib/external-links';
 import { viewOf, type KindProps, type KindViews } from '@/lib/kind-views';
 import { Button } from '@tillerly/ui/atoms/button';
 import { EmptyState } from '@tillerly/ui/molecules/EmptyState';
 import { ExternalLink } from '@tillerly/ui/molecules/Link';
 import { builderStartOf, type BuilderStart } from '../builder-start';
-import { builderTicketPath } from '../paths';
+import { builderTicketPath } from '@/lib/pages/paths/builder';
 import { BLOCKED, blockedValuesOf, ticketFactsOf, type BlockedLink } from '../start-detail';
 import type { StartedHandler } from '../use-start-form';
 import { StartTicketForm } from './StartTicketForm';

@@ -8,7 +8,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { useIsMine } from '@/features/members';
-import { runPath } from '@/features/runs';
+import { runPath } from '@/lib/pages/paths/runs';
 import { useMediaQuery } from '@/lib/layout/use-media-query';
 import { cn } from '@tillerly/ui/lib/utils';
 import { Button } from '@tillerly/ui/atoms/button';

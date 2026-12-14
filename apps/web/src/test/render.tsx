@@ -7,7 +7,7 @@ import { ErrorSentenceContext } from '@tillerly/ui/molecules/error-sentence';
 import { createQueryClient } from '@/app/query-client';
 import { errorSentence } from '@/lib/http/error-sentence';
 import { showTenant } from '@/lib/http/tenant';
-import { membersKeys } from '@/features/members';
+import { membersKeys } from '@/lib/query/keys/members';
 import { inShownTenant, patternInShownTenant, tenantPathOf } from '@/lib/pages/tenant-paths';
 import { TENANT_OF_THE_TESTS } from '@/mocks/handlers';
 import { DASHBOARD_TENANT_PREFIX } from '@tillerly/contracts/tenants/tenants.constants';

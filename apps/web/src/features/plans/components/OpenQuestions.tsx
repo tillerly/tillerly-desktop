@@ -1,10 +1,10 @@
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
+import { stepNumberOf } from '@tillerly/ui/lib/format/format';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@tillerly/ui/atoms/button';
 import {
   openIdsOf,
-  questionNumberOf,
   QUESTIONS_LOCK,
   questionStepOf,
   type QuestionPick,
@@ -78,7 +78,7 @@ const QuestionSteps = ({ open, pickOf, lock, onChoose, onWrite }: OpenQuestionsP
       <QuestionCard
         key={question.id}
         question={question}
-        number={questionNumberOf(step.index)}
+        number={stepNumberOf(step.index)}
         pick={pickOf(question.id)}
         locked={locked}
         onChoose={(choice) => onChoose(question.id, choice)}

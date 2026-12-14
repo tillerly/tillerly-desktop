@@ -6,7 +6,7 @@ import { SELECTED_ROW } from '@tillerly/ui/molecules/selection';
 import { connectorStateOf, STATE_GLYPH, stateValuesOf } from '../connector-state';
 import { useHarnessAccount } from '../harness-account';
 import { STATE_LABEL } from '../labels';
-import { connectorPath } from '../paths';
+import { connectorPath } from '@/lib/pages/paths/connectors';
 import type { ConnectorView } from '@tillerly/contracts/connectors/connectors.types';
 import { inShownTenant } from '@/lib/pages/tenant-paths';
 

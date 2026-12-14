@@ -29,7 +29,7 @@ import { renderRoutes } from '@/test/render';
 import { Toaster } from '@tillerly/ui/atoms/sonner';
 import { inAWideWindow } from '@/test/window';
 import { PROMPT_PAGE } from '../../pages';
-import { PROMPT_ROUTE } from '../../paths';
+import { PROMPT_ROUTE } from '@/lib/pages/paths/prompts';
 import { keepSidePanel } from '../side-panel';
 
 // The Version History of the Prompt Studio over MSW: the draft, the versions newest first with the

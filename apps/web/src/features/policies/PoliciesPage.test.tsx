@@ -26,7 +26,7 @@ import { renderPage } from '@/test/render';
 import { PoliciesPage } from './PoliciesPage';
 import { agentTabOf, agentTabsOf } from './agent-tabs';
 import { parseToolPick, toolPickOf } from './form';
-import { POLICIES_PATH } from './paths';
+import { POLICIES_PATH } from '@/lib/pages/paths/policies';
 import { pickerLinesOf } from './picker';
 import { refusalSeedOf } from './refusals';
 import { serversOf } from './servers';

@@ -10,7 +10,7 @@ The prose is in [the node](../delivery.md).
 
 ## Where it lives
 
-75 files, each told by its own comment, kind or name.
+76 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -63,7 +63,6 @@ The prose is in [the node](../delivery.md).
 | [`apps/web/src/features/delivery/api.ts`](../../apps/web/src/features/delivery/api.ts) | Work's calls to the API, one function per endpoint: a ticket read, corrected, resumed or no longer tracked; the human actions open, done one page at a time, answered, done and reopened. |
 | [`apps/web/src/features/delivery/components/AgentList.tsx`](../../apps/web/src/features/delivery/components/AgentList.tsx) | The Agents in the sidebar while Work is open (CONTEXT.md): one row per slot of the member's Runner, what it does now, a link to its session. |
 | [`apps/web/src/features/delivery/components/AnsweredQuestions.tsx`](../../apps/web/src/features/delivery/components/AnsweredQuestions.tsx) | The questions of a session that stopped, answered: each with the member's answer (D159). |
-| [`apps/web/src/features/delivery/components/FixIt.tsx`](../../apps/web/src/features/delivery/components/FixIt.tsx) | The page of Settings that fixes a session's failure (D159), on Work and on the session's page; none for a timeout or another failure. |
 | [`apps/web/src/features/delivery/components/HumanActionDetail.tsx`](../../apps/web/src/features/delivery/components/HumanActionDetail.tsx) | The human action chosen on Work: what it is about, its title, what it asks — the card of who asks with its one primary action, or a stopped session's questions or failure (D159) —, its facts, and Mark as done. |
 | [`apps/web/src/features/delivery/components/HumanActionRow.tsx`](../../apps/web/src/features/delivery/components/HumanActionRow.tsx) | One human action of Work's lists: its glyph, its title — the first line of its message —, the ticket and who asks, and how long ago; a link that shows it in the detail pane. A done one is struck through. |
 | [`apps/web/src/features/delivery/components/LinkedMessage.tsx`](../../apps/web/src/features/delivery/components/LinkedMessage.tsx) | A message an agent wrote, its URLs clickable. |
@@ -71,28 +70,30 @@ The prose is in [the node](../delivery.md).
 | [`apps/web/src/features/delivery/components/StopQuestions.tsx`](../../apps/web/src/features/delivery/components/StopQuestions.tsx) | The questions of a session that stopped (D159): each with its recommendation picked, its other answers and Other, answered together; Answer and resume sends them and resumes the ticket. |
 | [`apps/web/src/features/delivery/components/TicketMenu.tsx`](../../apps/web/src/features/delivery/components/TicketMenu.tsx) | The rare actions on the resolvers' ticket, out of its row: correct its status when the agents got it wrong (sent at once), and stop tracking it, which asks first. Its status is read when the menu opens. The row owns both writes: a refusal is said under its menu. |
 | [`apps/web/src/features/delivery/components/YourTickets.tsx`](../../apps/web/src/features/delivery/components/YourTickets.tsx) | The member's own active Builder tickets on Work, in the order of the Builder's groups — what needs them first —, each with its Steps; and the way to the Builder's. |
-| [`apps/web/src/features/delivery/delivery-filters.ts`](../../apps/web/src/features/delivery/delivery-filters.ts) | Whose open human actions: an actor's slot, or every one. |
 | [`apps/web/src/features/delivery/form.ts`](../../apps/web/src/features/delivery/form.ts) | A correction of a ticket's status from Work's row menu: the statuses its select offers, and the body it sends, read by the contract's schema. |
 | [`apps/web/src/features/delivery/human-action-ask.ts`](../../apps/web/src/features/delivery/human-action-ask.ts) | What a human action asks, as Work shows it: its title and the rest of its message, its one primary action, and who asks. |
 | [`apps/web/src/features/delivery/human-action-author.ts`](../../apps/web/src/features/delivery/human-action-author.ts) | Who added a human action, as its line says it. |
 | [`apps/web/src/features/delivery/human-action-facts.ts`](../../apps/web/src/features/delivery/human-action-facts.ts) | The facts of a human action on Work's detail pane: its project, its ticket and its pull request when it names them, each linked where it lives, and when it was added. |
 | [`apps/web/src/features/delivery/human-action-start.ts`](../../apps/web/src/features/delivery/human-action-start.ts) | What an item's Start offers: its ticket, the one project it starts in, and its new branch. |
-| [`apps/web/src/features/delivery/index.ts`](../../apps/web/src/features/delivery/index.ts) | Re-exports: `* from ./keys`, `WORK_PATH`, `workActionPath`, `FixIt`, `TICKET_STATUS`, `* from ./queries`, `AgentList`, `AGENT_GLYPH`, `agentLineOf`, `agentRowsOf`, `AgentRow`, `WORK_ACTION_PAGE`, `WORK_PAGE`. |
-| [`apps/web/src/features/delivery/keys.ts`](../../apps/web/src/features/delivery/keys.ts) | The keys of Work's reads, in the tenant shown: a resolvers' ticket, and the open and the done human actions. |
-| [`apps/web/src/features/delivery/labels.ts`](../../apps/web/src/features/delivery/labels.ts) | The labels of the delivery feature: the tone and the word of each ticket status, everywhere, and who added a human action. |
+| [`apps/web/src/features/delivery/index.ts`](../../apps/web/src/features/delivery/index.ts) | Re-exports: `* from ./queries`, `AgentList`, `AGENT_GLYPH`, `agentLineOf`, `agentRowsOf`, `AgentRow`, `WORK_ACTION_PAGE`, `WORK_PAGE`. |
+| [`apps/web/src/features/delivery/labels.ts`](../../apps/web/src/features/delivery/labels.ts) | The labels of the delivery feature: who added a human action. A ticket's status is the tickets feature's (TICKET_STATUS). Who added a human action; a resolver's label names its slot. |
 | [`apps/web/src/features/delivery/message-parts.ts`](../../apps/web/src/features/delivery/message-parts.ts) | A message of a human action as its text and its http(s) URLs, in their order: what Work shows as links (a part is a URL by `isHttpUrl`). |
 | [`apps/web/src/features/delivery/pages.tsx`](../../apps/web/src/features/delivery/pages.tsx) | Work: the home, first in the sidebar, with the count of the open human actions beside it. It shows the first open human action. |
-| [`apps/web/src/features/delivery/paths.ts`](../../apps/web/src/features/delivery/paths.ts) | The Work page, built once here for every link to it and for the router (app/); the API's alerts link to it too, so the API's link is the one owner. |
 | [`apps/web/src/features/delivery/queries.ts`](../../apps/web/src/features/delivery/queries.ts) | The reads and writes of Work: the open and the done human actions, one answered or marked done, and a resolvers' ticket read while its menu is open, corrected, resumed or no longer tracked. |
 | [`apps/web/src/features/delivery/session-stop.ts`](../../apps/web/src/features/delivery/session-stop.ts) | A resolver's session that stopped, as Work shows it (D159): its questions to answer, the questions answered, or the failure to fix. Any other human action is asked as before. |
 | [`apps/web/src/features/delivery/work-selection.ts`](../../apps/web/src/features/delivery/work-selection.ts) | What Work's detail pane shows: the human action chosen, and the summary of the ticket it is about when the Builder holds it. |
 | [`apps/web/src/features/delivery/your-tickets.ts`](../../apps/web/src/features/delivery/your-tickets.ts) | Your tickets on Work: the member's own active Builder tickets, in the order of the Builder's groups — Needs you, Working, Waiting on others —, a colleague's left to the Builder. |
+| [`apps/web/src/features/tickets/api.ts`](../../apps/web/src/features/tickets/api.ts) | The tickets' path of the API, which Work's calls on a ticket read too (features/delivery/api.ts). |
+| [`apps/web/src/features/tickets/index.ts`](../../apps/web/src/features/tickets/index.ts) | Re-exports: `TICKETS_PATH`, `TICKET_STATUS`, `TICKET_RESUMED`, `useResumeTicket`. |
+| [`apps/web/src/features/tickets/labels.ts`](../../apps/web/src/features/tickets/labels.ts) | The tone and the word of each status of a ticket a resolver holds, one tone everywhere (CONTEXT.md, Dashboard): Work's row menu names the statuses with it, and the Plans build their implementation state on top of it. |
+| [`apps/web/src/features/tickets/queries.ts`](../../apps/web/src/features/tickets/queries.ts) | A ticket's write that queues a resolver session: the ticket where it shows, the projects that count it, and the sessions (D197). Resume, and the answers to a stopped session's questions. |
 | [`apps/web/src/lib/i18n/en/delivery.ts`](../../apps/web/src/lib/i18n/en/delivery.ts) | The words of the delivery feature, in the first language. They are the terms of CONTEXT.md. |
+| [`apps/web/src/lib/i18n/en/tickets.ts`](../../apps/web/src/lib/i18n/en/tickets.ts) | The words of the tickets feature, in the first language: the status of a ticket a resolver holds, with one tone everywhere (CONTEXT.md, Dashboard) — on Work, on a plan, on the Builder. |
 | [`e2e/tests/support/session-stops.ts`](../../e2e/tests/support/session-stops.ts) | The stopped sessions of the end-to-end tests (D159), written in the stack's database: a resolver's session that stopped with its questions or failed, the ticket resumed meanwhile, and the answers and the follow-ups a stop left. |
 
 ## Tests
 
-23 specs, 97 tests.
+24 specs, 96 tests.
 
 - [`apps/api/test/integration/session-stops.spec.ts`](../../apps/api/test/integration/session-stops.spec.ts) — 8 tests. A resolver's session that stops asks its member, not the ticket (D159), on the service started whole over a migrated PostgreSQL database: ask_questions makes the ticket wait and the human action hold its questions; the answers, through POST /api/tenants/:tenantId/human-actions/:id/answers, are written once and resume the ticket; a failed session asks its member, but for a cancel and an interruption; the run's page says why it stopped.
   - A resolver’s session that stops asks its member (D159), on the service started whole — 8
@@ -133,15 +134,16 @@ The prose is in [the node](../delivery.md).
   - startOf: which items start their ticket from Work — 2
 - [`apps/web/src/features/delivery/message-parts.test.ts`](../../apps/web/src/features/delivery/message-parts.test.ts) — 4 tests. The links of a human action's message: a URL in the middle a part of its own between the text, a message that is only a URL one link with no empty text, the same URL twice each with its own position, and a `javascript:` address kept as text.
   - the links of a message — 4
-- [`apps/web/src/features/delivery/queries.test.ts`](../../apps/web/src/features/delivery/queries.test.ts) — 3 tests. What each write of Work makes the dashboard read again, through `invalidatedBy`: a ticket's status changed or removed — its slot, its Builder ticket, the tickets of the projects, the plans, the overview and the projects —; a ticket resumed, the sessions too; a human action ticked, only Work, the slots, the overview and the projects.
-  - the writes of Work — 3
-- [`apps/web/src/features/delivery/session-stop.test.ts`](../../apps/web/src/features/delivery/session-stop.test.ts) — 2 tests. What a human action is on Work (D159): an agent's ask, a stopped session's questions to answer or answered, or a failure to fix — and whether Mark as done is offered.
+- [`apps/web/src/features/delivery/queries.test.ts`](../../apps/web/src/features/delivery/queries.test.ts) — 2 tests. What each write of Work makes the dashboard read again, through `invalidatedBy`: a ticket's status changed or removed — its slot, its Builder ticket, the tickets of the projects, the plans, the overview and the projects —; a human action ticked, only Work, the slots, the overview and the projects.
+  - the writes of Work — 2
+- [`apps/web/src/features/delivery/session-stop.test.ts`](../../apps/web/src/features/delivery/session-stop.test.ts) — 1 test. What a human action is on Work (D159): an agent's ask, a stopped session's questions to answer or answered, or a failure to fix — and whether Mark as done is offered.
   - stopKindOf (D159) — 1
-  - FIX_PATHS and FIX_PAGE_NAMES (D182) — 1
 - [`apps/web/src/features/delivery/work-selection.test.ts`](../../apps/web/src/features/delivery/work-selection.test.ts) — 5 tests. The human action Work's detail shows: the one of the URL among the open ones, or the done ones while shown; else the first open one; none while nothing waits or the list is not read; and its ticket's summary when the Builder holds it in the same project.
   - the human action Work shows — 5
 - [`apps/web/src/features/delivery/your-tickets.test.ts`](../../apps/web/src/features/delivery/your-tickets.test.ts) — 1 test. Your tickets on Work: of the Builder's active tickets, the member's own, in the order of the Builder's groups, what needs them first.
   - Your tickets on Work — 1
+- [`apps/web/src/features/tickets/queries.test.ts`](../../apps/web/src/features/tickets/queries.test.ts) — 1 test. What Resume makes the dashboard read again, through `invalidatedBy`: a ticket's write that queues a resolver session — the ticket where it shows, the projects that count it, and the sessions.
+  - the writes of a ticket — 1
 - [`apps/web/src/lib/external-links.test.ts`](../../apps/web/src/lib/external-links.test.ts) — 4 tests. `ticketUrl`, a ticket's key in its tracker's page: whole in a single slot (Jira's), URL-encoded; each part a key pattern captures in its own slot (GitHub's), a key it does not match unlinked; a part that is a project's path of groups kept a path, each segment encoded (GitLab's); no page or no key, no link.
   - ticketUrl — 4
 - [`e2e/tests/session-stops.spec.ts`](../../e2e/tests/session-stops.spec.ts) — 3 tests. A resolver's session that stopped, end to end (D159), seeded in the stack's database (the stack runs no Runner): answered on Work — the answers kept in order and one follow-up queued —; refused `TICKET_NOT_WAITING` once its ticket was resumed meanwhile, nothing kept nor queued; and a session that failed because an MCP server it was given did not load (D182), whose Fix it leads to Settings › Connectors.

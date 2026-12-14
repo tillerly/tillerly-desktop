@@ -5,7 +5,7 @@ import { Page } from '@tillerly/ui/templates/Page';
 import { LibraryPanes } from './components/LibraryPanes';
 import { LibraryPending } from './components/LibraryPending';
 import { actorNameOf } from './library';
-import { PROMPT_PARAM } from './paths';
+import { PROMPT_PARAM } from '@/lib/pages/paths/prompts';
 import { useLibrary } from './queries';
 
 interface PromptLibraryProps {

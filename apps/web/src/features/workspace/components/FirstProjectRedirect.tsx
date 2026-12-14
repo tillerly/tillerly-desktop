@@ -1,5 +1,5 @@
 import { Navigate } from 'react-router';
-import { projectPath } from '../paths';
+import { projectPath } from '@/lib/pages/paths/workspace';
 import { ProjectsPage } from '../ProjectsPage';
 import { useProjects } from '../queries';
 import { inShownTenant } from '@/lib/pages/tenant-paths';

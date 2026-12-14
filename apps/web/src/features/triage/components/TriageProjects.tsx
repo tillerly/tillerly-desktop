@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { PROJECTS_PATH, useProjects } from '@/features/workspace';
+import { useProjects } from '@/features/workspace';
+import { PROJECTS_PATH } from '@/lib/pages/paths/workspace';
 import { EmptyState } from '@tillerly/ui/molecules/EmptyState';
 import { linkClassName } from '@tillerly/ui/molecules/Link';
 import { Async } from '@tillerly/ui/organisms/Async';

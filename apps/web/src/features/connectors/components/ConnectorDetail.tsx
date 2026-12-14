@@ -25,7 +25,7 @@ import {
 import { FIELD_ISSUES } from '../form';
 import { blockOf } from '../connector-state';
 import { BLOCK_LABEL, GROUP_LABEL, PRIMARY_LABEL } from '../labels';
-import { CONNECTORS_PATH } from '../paths';
+import { CONNECTORS_PATH } from '@/lib/pages/paths/connectors';
 import {
   useCheckConnector,
   useDeleteConnector,
@@ -73,7 +73,7 @@ const RemoveCredential = ({
   connector: ConnectorView;
   onDone: () => void;
 }) => {
-  const { t } = useTranslation('connectors');
+  const { t } = useTranslation(['connectors', 'credentials']);
   const remove = useDeleteCredential();
   if (connector.credential === null) {
     return null;
@@ -84,13 +84,13 @@ const RemoveCredential = ({
         variant="link"
         className="px-0 text-text-2"
         busy={remove.isPending}
-        title={t('summary.removeTitle', { label: connector.credential.label })}
-        description={t('summary.removeDescription')}
-        confirmLabel={t('summary.removeConfirm')}
+        title={t('credentials:summary.removeTitle', { label: connector.credential.label })}
+        description={t('credentials:summary.removeDescription')}
+        confirmLabel={t('credentials:summary.removeConfirm')}
         destructive
         onConfirm={() => void remove.mutateAsync(connector.id).then(onDone, () => undefined)}
       >
-        {t('summary.remove')}
+        {t('credentials:summary.remove')}
       </ConfirmButton>
       <ErrorNotice error={remove.error} />
     </>

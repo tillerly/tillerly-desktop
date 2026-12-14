@@ -6,7 +6,7 @@ import { verifyRegistrationBodySchema } from '@tillerly/contracts/registrations/
 import { apiUrl, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
 import { renderRoutes } from '@/test/render';
-import { REGISTER_PATH } from '../paths';
+import { REGISTER_PATH } from '@/lib/pages/paths/registrations';
 import { RegisterPage } from './RegisterPage';
 
 // A person registers on its page (D174): name, email and password, then the code, whose right one

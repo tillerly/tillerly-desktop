@@ -17,7 +17,3 @@ export const runnerKeys = {
     return inTenant(['runners', 'worktrees']);
   },
 };
-
-// What a pairing or a revocation changes of the Runner's reads: the person's, and the worktrees of
-// the tenant shown.
-export const runnerWrites = (): readonly QueryKey[] => [runnerKeys.all, runnerKeys.worktrees];

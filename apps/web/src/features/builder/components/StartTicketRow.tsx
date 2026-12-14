@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { cn } from '@tillerly/ui/lib/utils';
 import { SELECTED_ROW } from '@tillerly/ui/molecules/selection';
 import { builderStartOf } from '../builder-start';
-import { builderStartTicketPath } from '../paths';
+import { builderStartTicketPath } from '@/lib/pages/paths/builder';
 import { blockedLabelOf } from '../start-detail';
 import { repositoryNameOf, sprintNameOf } from '../start-list';
 import type {

@@ -42,8 +42,8 @@ export interface PageDescriptor extends PageSpec {
   render: (params: RouteParams) => ReactElement | null;
 }
 
-// A page whose path has no parameter. Rendered when the route matches, never at module load: the
-// barrels are circular.
+// A page whose path has no parameter, rendered when the route matches: a function, as a page with
+// parameters (parsedPageOf) is, so that every descriptor renders the same way.
 export const pageOf = (spec: PageSpec, render: () => ReactElement): PageDescriptor => ({
   ...spec,
   render: () => render(),

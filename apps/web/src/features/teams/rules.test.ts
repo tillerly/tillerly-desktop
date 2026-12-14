@@ -6,7 +6,7 @@ import { deactivationStateOf, liveWorkGroupsOf } from './deactivation';
 import { memberFactsOf } from './member-facts';
 import { chosenMemberOf, membersStillThereOf, teamsToJoinOf } from './member-detail';
 import { activityOf, roleWordOf, runnerStateOf } from './member-rows';
-import { teamMemberPath } from './paths';
+import { teamMemberPath } from '@/lib/pages/paths/teams';
 import { teamsSummaryOf } from './summary';
 import { teamActionsOf } from './team-actions';
 import { filteredParamsOf, filterTeamOf, membersShownOf, teamFilterOptionsOf } from './team-filter';

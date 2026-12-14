@@ -5,11 +5,10 @@ import type {
 } from '@tillerly/contracts/work/work.types';
 import type { AnswerQuestionsBody } from '@tillerly/contracts/work/stops/stops.types';
 import { http, searchParams } from '@/lib/http/client';
-import type { OpenHumanActionsFilter } from './delivery-filters';
+import { TICKETS_PATH } from '@/features/tickets';
+import type { OpenHumanActionsFilter } from '@/lib/query/keys/delivery';
 import type { HumanActionView } from '@tillerly/contracts/work/human-actions/human-actions.types';
 import type { Page } from '@tillerly/contracts/common/common.types';
-
-const TICKETS_PATH = '/tickets';
 
 const HUMAN_ACTIONS_PATH = '/human-actions';
 
@@ -23,9 +22,6 @@ export const listDoneHumanActions = (before: string | undefined) =>
 
 export const updateTicket = ({ id, body }: { id: string; body: UserTicketPatchBody }) =>
   http.patch<TicketView>(`${TICKETS_PATH}/${id}`, body);
-
-// A resolver session on a ticket that waits for the human, now.
-export const resumeTicket = (id: string) => http.post<ResumeResult>(`${TICKETS_PATH}/${id}/resume`);
 
 export const deleteTicket = (id: string) => http.delete<void>(`${TICKETS_PATH}/${id}`);
 

@@ -2,7 +2,7 @@ import { MapIcon } from 'lucide-react';
 import { pageOf, parsedPageOf } from '@/lib/pages/page';
 import { idRouteSchema } from '@/lib/pages/route-params';
 import { NewPlanPage } from './NewPlanPage';
-import { NEW_PLAN_PATH, PLAN_ROUTE, PLANS_PATH } from './paths';
+import { NEW_PLAN_PATH, PLAN_ROUTE, PLANS_PATH } from '@/lib/pages/paths/plans';
 import { PlanPage } from './PlanPage';
 import { PlansPage } from './PlansPage';
 

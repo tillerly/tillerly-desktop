@@ -16,7 +16,7 @@ import {
 import { ConfirmDialog } from '@tillerly/ui/molecules/ConfirmDialog';
 import { errorSentence } from '@/lib/http/error-sentence';
 import { CANCEL_DESCRIPTION, REASSIGN_ACTION } from '../labels';
-import { BUILDER_PATH } from '../paths';
+import { BUILDER_PATH } from '@/lib/pages/paths/builder';
 import { useCancelBuilderTicket } from '../queries';
 import { isCancellable, reassignedPlanOf } from '../ticket-list';
 import { focusBackTo } from '@tillerly/ui/molecules/focus-back';

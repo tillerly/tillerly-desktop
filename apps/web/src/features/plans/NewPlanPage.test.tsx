@@ -9,7 +9,7 @@ import { http, HttpResponse } from 'msw';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
 import { apiUrl, get, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
-import { PROJECTS_PATH } from '@/features/workspace';
+import { PROJECTS_PATH } from '@/lib/pages/paths/workspace';
 import { renderPage, pageInTenant } from '@/test/render';
 import { ATLASSIAN_DOCS } from '@/mocks/fixtures/workspace';
 import { meView } from '@/mocks/fixtures/members';

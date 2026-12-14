@@ -1,16 +1,10 @@
-import type { ListRunsQuery, RunView } from '@tillerly/contracts/runs/views/views.types';
+import type { RunView } from '@tillerly/contracts/runs/views/views.types';
+import type { ScopeQuery } from '@/lib/query/keys/runs';
 import type { RunsKey } from './labels';
 
 // The sessions the sidebar lists beside one: those of its plan — a plan's turns, its publishing and
 // the resolvers of its tickets —, else those of its ticket, else, for a triage, the project's
-// triages; none for a session of none of them.
-
-// The sessions the sidebar lists beside one: those of its plan, else of its ticket, else its
-// project's triages, with the heading of each; none for a session of none of them.
-//
-// What the list asks GET /api/runs for.
-export type ScopeQuery = Pick<ListRunsQuery, 'planId' | 'ticketKey' | 'projectId' | 'actorType'>;
-
+// triages, with the heading of each; none for a session of none of them.
 export interface RunScope {
   kind: 'plan' | 'ticket' | 'triages';
   // What the heading names: the plan's title, the ticket's key, the project's name.

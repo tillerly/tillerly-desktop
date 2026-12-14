@@ -1917,11 +1917,6 @@
       "count": 3
     }
   },
-  "apps/web/src/features/connectors/components/CredentialForm.tsx": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "apps/web/src/features/connectors/connector-form.ts": {
     "sonarjs/cognitive-complexity": {
       "count": 1
@@ -1940,11 +1935,6 @@
       "count": 1
     }
   },
-  "apps/web/src/features/connectors/credential-summary.test.ts": {
-    "no-restricted-syntax": {
-      "count": 4
-    }
-  },
   "apps/web/src/features/delivery/WorkPage.test.tsx": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 3
@@ -1961,11 +1951,6 @@
     }
   },
   "apps/web/src/features/delivery/message-parts.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "apps/web/src/features/delivery/queries.test.ts": {
     "no-restricted-syntax": {
       "count": 1
     }
@@ -2022,11 +2007,6 @@
   },
   "apps/web/src/features/overview/alert-rules.test.ts": {
     "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "apps/web/src/features/permission-requests/keys.ts": {
-    "sonarjs/no-duplicate-string": {
       "count": 1
     }
   },
@@ -2093,11 +2073,6 @@
       "count": 1
     }
   },
-  "apps/web/src/features/plans/labels.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "apps/web/src/features/plans/markdown.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 5
@@ -2160,11 +2135,6 @@
     }
   },
   "apps/web/src/features/prompts/studio/studio.ts": {
-    "sonarjs/no-duplicate-string": {
-      "count": 1
-    }
-  },
-  "apps/web/src/features/runner/api.ts": {
     "sonarjs/no-duplicate-string": {
       "count": 1
     }

@@ -5,7 +5,7 @@ import { describe, expect, test } from 'vitest';
 import { apiUrl, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
 import { renderRoutes, outsideEveryTenant } from '@/test/render';
-import { SIGN_IN_PATH } from '../paths';
+import { SIGN_IN_PATH } from '@/lib/pages/paths/sign-in';
 import { SignInPage } from './SignInPage';
 
 // SignInPage (/sign-in, D115), driven against the API's answers mocked: a sign-in that opens the

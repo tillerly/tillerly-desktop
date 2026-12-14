@@ -1,6 +1,6 @@
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { RUNNER_PATH } from '@/features/runner';
+import { RUNNER_PATH } from '@/lib/pages/paths/runner';
 import { linkClassName } from '@tillerly/ui/molecules/Link';
 import type { ScanNote as ScanNoteKey } from '../scan-summary';
 import { inShownTenant } from '@/lib/pages/tenant-paths';

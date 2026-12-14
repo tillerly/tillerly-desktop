@@ -17,20 +17,22 @@ apps/web/src/
                         nav-badges.ts, NavBadgeCount, AlertBanner, ModeToggle, themes.ts
     settings/           SettingsLayout, sections.ts, labels.ts, FirstSectionRedirect,
                         FirstStartChecklist, first-start.ts
-  features/<feature>/   index.ts (the barrel), api.ts, keys.ts, queries.ts, paths.ts, pages.tsx,
-                        labels.ts, <Page>.tsx, <topic>.ts rules (+ <topic>.test.ts), form.ts
-                        (or form/, one module per body), components/
+  features/<feature>/   index.ts (the barrel), api.ts, queries.ts, pages.tsx, labels.ts,
+                        <Page>.tsx, <topic>.ts rules (+ <topic>.test.ts), form.ts (or form/, one
+                        module per body), components/
   lib/
     http/               client.ts: the one fetch, ApiError, searchParams; error-sentence.ts: how a
                         failure reads, given to the package's ErrorNotice (ErrorSentenceContext)
-    query/              cadences.ts, use-paged-query.ts, use-write.ts
+    query/              cadences.ts, use-paged-query.ts, use-write.ts, effects.ts (what a write
+                        changed, and what each effect reads again, D197), keys/ (every feature's
+                        key object)
     i18n/               i18next, the typed resources, keys.ts (GroupKey), en/ (one bundle per
                         namespace; a large one spreads the group files of its folder, en/plans/)
     form/               what only the dashboard's forms use (the schema-checked form is the
                         package's, D191): form.ts, bounds.ts (itemsOf), use-edits.ts,
                         use-leave-guard.ts, use-debounced-value.ts, code-steps.ts
-    pages/              page.ts (a page's descriptor), paths.ts (the root, Settings),
-                        route-params.ts
+    pages/              page.ts (a page's descriptor), paths/ (every feature's paths, frame.ts the
+                        root and Settings, D198), route-params.ts
     clipboard/          use-copy-text.ts: a text handed to the package's copyText, on a click
     external-links.ts   the key of a ticket written into the page the API answered for its site
     http-url.ts         whether a text is an http(s) URL: the one shape made a link
@@ -60,7 +62,7 @@ packages/ui/src/        @tillerly/ui, the interface's package (D178), imported a
 | Folder | Node |
 | --- | --- |
 | [`app/`](../apps/web/src/app/) | [app-shell](app-shell.md); [`query-client.ts`](../apps/web/src/app/query-client.ts) is [server-state](server-state.md)'s, [`badge-tones.test.ts`](../apps/web/src/app/badge-tones.test.ts) [design-system](design-system.md)'s |
-| [`features/`](../apps/web/src/features/) | the feature nodes below; each feature's `api.ts` follows [api-boundary](api-boundary.md), its `keys.ts` and `queries.ts` [server-state](server-state.md) |
+| [`features/`](../apps/web/src/features/) | the feature nodes below; each feature's `api.ts` follows [api-boundary](api-boundary.md), its `queries.ts` and its key object in `lib/query/keys/` [server-state](server-state.md) |
 | [`@tillerly/ui`](../packages/ui/src/), [`lib/i18n/`](../apps/web/src/lib/i18n/), [`lib/external-links.ts`](../apps/web/src/lib/external-links.ts), [`lib/http-url.ts`](../apps/web/src/lib/http-url.ts), [`lib/kind-views.ts`](../apps/web/src/lib/kind-views.ts) | [design-system](design-system.md) |
 | [`lib/pages/`](../apps/web/src/lib/pages/), [`app/pages.ts`](../apps/web/src/app/pages.ts), `features/*/pages.tsx` | [app-shell](app-shell.md) |
 | [`lib/http/`](../apps/web/src/lib/http/), [`lib/form/`](../apps/web/src/lib/form/), [`lib/clipboard/`](../apps/web/src/lib/clipboard/) | [api-boundary](api-boundary.md) |
@@ -85,6 +87,9 @@ A feature folder is named after its graph node, so that the node of a folder is 
 | [`workspace`](../apps/web/src/features/workspace/) | `/settings/projects` | [workspace](workspace.md) |
 | [`connectors`](../apps/web/src/features/connectors/) | `/settings/connectors` | [connectors](connectors.md) |
 | [`runner`](../apps/web/src/features/runner/) | `/settings/runner` | [runner](runner.md) |
+| [`my-runner`](../apps/web/src/features/my-runner/) | none: what the pages read of the member's Runner — its presence, a question asked of it whose answer is awaited (`useMyRunner`, `useRunnerAsk`) | [runner](runner.md) |
+| [`credentials`](../apps/web/src/features/credentials/) | none: a credential's form and summary, on `/settings/connectors` and `/settings/harness` | [connectors](connectors.md) |
+| [`tickets`](../apps/web/src/features/tickets/) | none: a ticket's status and Resume, on Work, the Builder and the plans | [delivery](delivery.md) |
 | [`harness`](../apps/web/src/features/harness/) | `/settings/harness` | [harness](harness.md) |
 | [`teams`](../apps/web/src/features/teams/) | `/settings/teams` | [teams](teams.md) |
 | [`members`](../apps/web/src/features/members/) | none: who is asking (`useMe`), what the viewer reaches (the shell's gate), the Members tab of `/settings/teams` | [teams](teams.md) |
@@ -95,15 +100,13 @@ A feature folder is named after its graph node, so that the node of a folder is 
 
 `plans` rather than `planning`: it is the node id, the route, the sidebar label and the API module (`apps/api/src/plans/`); decision row "The Planning feature of the dashboard is `features/plans`" ([CONTEXT.md](../CONTEXT.md#decisions)).
 
-Every feature has the files it needs from this list, named the same, so an unfamiliar one is read in the same order (every one has `index.ts`, `api.ts`, `keys.ts` and `queries.ts`, but `sign-in`, which reads nothing and so has no `keys.ts`; `actors`, `members` and `overview` have no page, so no `paths.ts`):
+Every feature has the files it needs from this list, named the same, so an unfamiliar one is read in the same order. Its key object and its paths are not among them: they are in `lib/`, below every feature, so that no feature imports another for a key or a link (D197, D198) — the keys in [`lib/query/keys/<feature>.ts`](../apps/web/src/lib/query/keys/) ([server-state](server-state.md)), the paths of its pages in [`lib/pages/paths/<feature>.ts`](../apps/web/src/lib/pages/paths/) ([app-shell](app-shell.md)):
 
 | File | Holds | Rule |
 | --- | --- | --- |
-| `index.ts` | the barrel: what other features and `app/` may import | leaf modules first (keys, paths, labels), then the hooks, the components and the page, which import other barrels |
+| `index.ts` | the barrel: what other features and `app/` may import | the only way in from another feature (D198); its exports in any order, the barrels being acyclic |
 | `api.ts` | one function per endpoint, typed by the contract | the only place a path of the API is written ([api-boundary](api-boundary.md)) |
-| `keys.ts` | the feature's key object, every key under one root (`runKeys.all` = `['runs']`) | a key is never written at a hook ([server-state](server-state.md)) |
-| `queries.ts` | the reads and the writes, with their cadence and what each write invalidates | |
-| `paths.ts` | the paths of the feature's own pages (`WORK_PATH`, `runPath(id)`) and the route patterns of those with parameters (`RUN_ROUTE`, `PLAN_ROUTE`); a path the API's links name is the API's constant (`ALERT_LINKS`, `RUNNER_SETTINGS_PATH`, `JOIN_PATH`), the root and Settings `lib/pages/paths.ts`'s | a path another feature or `app/` links to is exported through the barrel: every link asks the feature that owns the page; a route pattern only the feature's `pages.tsx` reads stays inside it |
+| `queries.ts` | the reads and the writes, with their cadence and each write's effects | a write states effects (`lib/query/effects.ts`), never another feature's keys ([server-state](server-state.md)) |
 | `pages.tsx` | the descriptors of the feature's pages (`WORK_PAGE`, `PLAN_PAGE`…): path, place, entry in the sidebar or among the sections of Settings, what renders ([app-shell](app-shell.md)) | exported through the barrel, last; `app/pages.ts` lists them once, for the router, the sidebar and Settings |
 | `labels.ts` | the label tables of the feature's closed sets: a tone and an i18n **key** per value | exhaustive `Record`s; the component renders the key |
 | `<topic>.ts` | a rule, a table or a derivation a screen reads | no JSX, a unit test beside it |
@@ -119,33 +122,14 @@ One way: `app → features → @tillerly/ui (organisms → molecules → atoms �
 | `app/` | features through their barrels, `ui/`, `lib/`, `@tillerly/contracts` (types) | `pages.ts` (every page's descriptor), read by `Router`, `nav.ts` and `settings/sections.ts`, `AppShell`, `access-context.ts`, `ReachableOutlet`, `AlertBanner`, `nav-badges`, `settings/first-start.ts`, the tests |
 | `features/a/` | another feature **only through its barrel** (`@/features/b`), `ui/`, `lib/`, `@tillerly/contracts`, the Runner's protocol | no import reaches into another feature's files |
 | `@tillerly/ui` | itself and packages | it imports no application — no `features/`, `app/`, `lib/`, `@tillerly/contracts` or protocol (`npm run boundaries`, D178): what it needs of an application is given, a prop, a callback or `ErrorSentenceContext` |
-| `lib/` | `lib/`, `@tillerly/ui`, `@tillerly/contracts` (types, a schema and constants) | nothing in `lib/` imports `features/` or the protocol; `http/client.ts` takes `ErrorAnswer` from `@tillerly/contracts/common/common.types`, `http/error-sentence.ts` the package's `ErrorSentence`, `query/use-paged-query.ts` `Page`, `external-links.ts`, `pages/paths.ts` (`ALERT_LINKS`) and `pages/route-params.ts` (`idParamSchema`) from `@tillerly/contracts` |
+| `lib/` | `lib/`, `@tillerly/ui`, `@tillerly/contracts` (types, a schema and constants) | nothing in `lib/` imports `features/` or the protocol; `http/client.ts` takes `ErrorAnswer` from `@tillerly/contracts/common/common.types`, `http/error-sentence.ts` the package's `ErrorSentence`, `query/use-paged-query.ts` `Page`, `external-links.ts`, `pages/paths/frame.ts` (`ALERT_LINKS`) and `pages/route-params.ts` (`idParamSchema`) from `@tillerly/contracts` |
 | the package's `atoms/` | other atoms, `hooks/use-mobile`, packages | 36 of the 38 import `cn` from the `cn` package directly (`collapsible` and `sonner` use none); none imports `@/lib/utils` |
 
-What each feature takes from another, read from the import lines:
+### Between features (D198)
 
-| Feature | From other barrels |
-| --- | --- |
-| `overview` | none |
-| `members` | none |
-| `actors` | `members` (`useIsOrganizationAdmin`); keys of `runs`, `delivery`, `overview` |
-| `delivery` | `builder` (`StartWorkflow`, `useBuilderTickets`, `BUILDER_PATH`, `builderTicketPath`), `workspace` (`useTicketUrlOf`), `plans` (`planPath`; and, D159, `QuestionCard`, `answersOf`, `NO_PICKS`, `pickOf`, `questionNumberOf`, `withChoice`, `withOwn`, `QuestionPicks` — a stopped session's questions answered as the planner's are), `runs` (`runPath`); keys of `actors`, `builder`, `plans`, `runs`, `workspace`, `overview` |
-| `builder` | `plans` (`ReassignDialog`, `planPath`), `delivery` (`useResumeTicket`, `WORK_PATH`), `members` (`useIsMine`), `runs` (`runPath`, `useRun`, `useRunLog`, `RUN_STATUS`, `logTime`, `logGoneOf`, `isActiveRun`, `SANDBOX_MODE` — a ticket's stream and Run tab; `useMyActiveRuns` — Start Workflow's free slots), `actors` (`useActors`, the same), `connectors` (`CONNECTORS_PATH`), `workspace` (`PROJECTS_PATH`, `BranchPicker` — Start's branch, D136); keys of `actors`, `delivery`, `plans`, `runs`, `overview` |
-| `plans` | `workspace` (`useProjects`, `useTicketUrlOf`, `ProjectTicketRef`, `PROJECTS_PATH`), `delivery` (`TICKET_STATUS`), `builder` (`builderTicketPath`), `members` (`useIsMine`, `useIsOrganizationAdmin`), `runs` (`runPath`); keys of `actors`, `builder`, `delivery`, `runs`, `overview` |
-| `runs` | `plans` (`planPath`, `PLANS_PATH`), `builder` (`BUILDER_PATH`), `triage` (`TRIAGE_PATH`) — the breadcrumb of a session's page, `run-crumbs.ts` —, `members` (`useIsMine`); for **Why it stopped** (D159), `delivery` (`FixIt`, `workActionPath`) and `plans` (`questionNumberOf`); keys of `actors`, `builder`, `delivery`, `plans`, `overview` |
-| `triage` | `workspace` (`useProjects`, `useUpdateProject`, `useTicketUrlOf`), `runs` (`RUN_STATUS`, `runGlyphOf`, `runPath`), `members` (`useIsMine`); keys of `actors`, `runs`, `workspace`, `overview` |
-| `workspace` | `connectors` (`useConnectors`, `CONNECTORS_PATH`), `runner` (`useRunnerAsk`, `answerOf`, `pollingOf`, `isAwaiting`); keys of `actors`, `builder`, `connectors`, `overview` |
-| `connectors` | keys of `actors`, `builder`, `overview`, `workspace` |
-| `runner` | `delivery` (`agentRowsOf`, `agentLineOf`, `AGENT_GLYPH`, `useOpenHumanActions`: the slots), `actors` (`useActors`), `runs` (`useMyActiveRuns`), `builder` (`builderTicketPath`: a worktree's ticket); keys of `runs`, `overview` |
-| `harness` | `connectors` (`CredentialForm`, `CredentialSummaryView`), `actors` (`TicketsAtOnceRow`: the member's resolvers), `runner` (`useMyRunner`, `useRunnerAsk`, `answerOf`, `cadenceOf`, `RUNNER_PATH`), `runs` (`CostSummary`); keys of `actors`, `connectors`, `overview` |
-| `teams` | `members` (`useMe`, `useMembers`, `useSetMemberRole`, `organizationNameOf`, the role rules and labels — `mayDeactivate`, `managesTeam`, `ROLE_CHANGE_FROM` among them —, `PEOPLE_WRITES`), `invitations` (`InvitationsSection`), `passwords` (`PasswordLinkDialog`, `useMakePasswordLink`), `runner` (`PRESENCE_GLYPH`), `builder`, `plans`, `runs` (the paths the Deactivate dialog links) |
-| `invitations` | `members` (`useMe`, the role rules and labels, `PEOPLE_WRITES`), `sign-in` (`SIGN_IN_PATH`, `signInStateOf`: the Join page's way to sign in) |
-| `sign-in` | `members` (`useMe`), `passwords` (`ChangePasswordDialog`) |
-| `passwords` | none |
-| `organization-settings` | `members` (`useMe`, `organizationNameOf`, `useIsOrganizationAdmin`), `actors` (`ResolverLimitRow`: the organization's limit of tickets at once) |
-| `app/` | every page's descriptor from its barrel (`WORK_PAGE`, `PLAN_PAGE`…), and the paths it redirects to (`WORK_PATH`, `TEAMS_PATH`); `overview` (`AlertList`, `urgentAlertsOf`, `useAlerts`), `delivery` (`useOpenHumanActions`), `members` (`useMe`, `viewerAccessOf`, `KnownAccess`, `MeNotReadPage`, `NoOrganizationPage`, `NoTeamNotice`; `isSignedOut` and `membersKeys` in `query-client.ts`), `builder` (`BuilderSidebar`, in the sidebar), `runs` (`RunList`, the sessions beside the one shown, in the sidebar under `/runs/:id`), `sign-in` (`PersonMenu`, `SignOutButton`, `SIGN_IN_PATH`, `signInStateOf`, `SIGN_IN_PAGE`), `passwords` (`PASSWORD_PAGE`) `workspace` (`useProjects`, `useSettings`), `harness` (`useHarnesses`), `runner` (`useMyRunner`) |
+The features are in one declared order, `FEATURE_LAYERS` of [`eslint.config.mjs`](../eslint.config.mjs), from the bottom: a feature imports only the features of the layers below it, and only through their barrel. ESLint refuses the rest — an import of a feature above or beside, or into another feature's files, and of a feature the order does not list — with `no-restricted-imports`, one zone per feature generated from the order (`FEATURE_ZONES`). What a feature needs of a feature above it moves down to where its concept lives: the key objects to `lib/query/keys/` (D197), the paths of the pages to `lib/pages/paths/`, a credential's form and summary to `credentials`, a ticket's status and Resume to `tickets`, what the pages read of the member's Runner to `my-runner`, a session's stop and the page that fixes it (`FixIt`) to `runs`.
 
-Most of these edges are **key objects**: a write invalidates the keys of the features it changes ([server-state](server-state.md)). They make the barrels circular — `actors ⇄ runs`, `delivery ⇄ runs`, `runs ⇄ plans`, `runs ⇄ builder`, `runs ⇄ triage`, `plans ⇄ builder`, `delivery ⇄ builder`, … — which is safe only as long as no key is read while a module loads: the invalidation lists are built when the hook runs (actors' `RESOLVERS_CHANGE` is the one built at module load: see Gotchas), and each barrel exports its leaf modules first.
+So the barrels are acyclic: their exports need no order, and a module of one may read another's export at its load. A key object still may not be read there — it is in the tenant shown, read when a write or a read is made ([server-state](server-state.md#gotchas)).
 
 ## The aliases
 
@@ -214,14 +198,14 @@ Not set: `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `baseUrl`.
 
 ## Enforcing the direction
 
-ESLint ([`eslint.config.mjs`](../eslint.config.mjs), `npm run lint`, in `verify`) holds the no-spread rule, `no-explicit-any`, `no-nested-ternary` and the contracts' imports; the direction inside the dashboard is not among its rules yet, and the edge between the packages is held by `npm run boundaries` ([`scripts/check-boundaries.mjs`](../scripts/check-boundaries.mjs), in `verify`): `apps/web/src` never imports the Runner but its protocol. Prettier formats it ([`.prettierrc`](../.prettierrc): single quotes, trailing commas, width 100; checked by `npm run verify`, `ui/atoms` left out by [`.prettierignore`](../.prettierignore)).
+ESLint ([`eslint.config.mjs`](../eslint.config.mjs), `npm run lint`, in `verify`) holds the no-spread rule, `no-explicit-any`, `no-nested-ternary`, the contracts' imports and the order of the features (D198, above); the rest of the direction inside the dashboard is not among its rules yet, and the edge between the packages is held by `npm run boundaries` ([`scripts/check-boundaries.mjs`](../scripts/check-boundaries.mjs), in `verify`): `apps/web/src` never imports the Runner but its protocol. Prettier formats it ([`.prettierrc`](../.prettierrc): single quotes, trailing commas, width 100; checked by `npm run verify`, `ui/atoms` left out by [`.prettierignore`](../.prettierignore)).
 
 | Rule | Holds |
 | --- | --- |
-| zones of `import/no-restricted-paths` or `eslint-plugin-boundaries`: `ui/**` may not import `features/**`, `app/**`, `@tillerly/contracts/**`; `lib/**` may not import `ui/**`, `features/**`; `features/a/**` may import `features/b` only (the barrel); nothing imports `app/**` | the one-way direction, barrels |
+| zones of `no-restricted-imports`: `ui/**` may not import `features/**`, `app/**`, `@tillerly/contracts/**`; `lib/**` may not import `ui/**`, `features/**`; nothing imports `app/**` (between features, held: `FEATURE_ZONES`) | the one-way direction |
 | `@typescript-eslint/consistent-type-imports`, and `no-restricted-imports` on `@tillerly/contracts/*` allowing values only from `*.validators` and `*.constants` | contracts are type-only |
 | `no-restricted-globals` for `fetch` outside `lib/http/**` | the one boundary |
-| `no-restricted-syntax` on palette classes (`(text\|bg\|border\|ring)-(red\|amber\|emerald\|sky\|zinc…)-\d+`) and on `queryKey: [` outside `keys.ts` | theme only; key objects |
+| `no-restricted-syntax` on palette classes (`(text\|bg\|border\|ring)-(red\|amber\|emerald\|sky\|zinc…)-\d+`) and on `queryKey: [` outside `lib/query/keys/` | theme only; key objects |
 | `no-nested-ternary`, `react/no-danger` | the no-ternary rule; no raw HTML |
 | `ui/atoms/**` excluded from lint (Prettier already leaves it out), and a check that regenerating them changes nothing | vendored primitives stay unedited |
 
@@ -229,13 +213,12 @@ ESLint ([`eslint.config.mjs`](../eslint.config.mjs), `npm run lint`, in `verify`
 
 - **The aliases are declared three times**, in `tsconfig.json` `paths`, `vite.config.ts` and `vitest.config.ts`. Changing one without the others typechecks and fails at bundle or test time, or the reverse.
 - **`components.json` decides where the CLI writes.** A primitive moved by hand without changing `aliases.ui` is recreated at the old place by the next `npx shadcn add`, with imports between primitives pointing there.
-- **The barrels are circular.** A key object read at module level in a `queries.ts` (`const INVALIDATES = [runKeys.all]` outside a function) is `undefined` or a TDZ error in whichever barrel loads second. Build invalidation lists inside the hook, and keep a barrel's leaf exports first. `RESOLVERS_CHANGE` ([`features/actors/queries.ts`](../apps/web/src/features/actors/queries.ts)) reads the keys of `runs`, `delivery` and `overview` at module level: it holds because each of those barrels exports its `keys.ts` first. `SECTION` of [`features/runs/run-crumbs.ts`](../apps/web/src/features/runs/run-crumbs.ts) reads `BUILDER_PATH`, `PLANS_PATH` and `TRIAGE_PATH` at module level the same way: it holds because the builder, plans and triage barrels export their `paths.ts` right after their keys, before any module that imports `runs`.
 - **Node types are global in browser code.** `types: ["vite/client", "node"]` serves the configs, but it also lets `process.env.X` typecheck in a component, where it is `undefined` at run time (only `import.meta.env.VITE_*` exists in the browser).
 
 ## Against the standards
 
-- **ESLint does not hold the direction yet** — none of the zones of the table above is among its rules → the rules table above.
-- **No spread, anywhere** (react-frontend "The no-spread rule") — files of `apps/web/src`, its tests included and `ui/atoms/` left out, still spread props, query options and fixtures (`{ ...current, [input]: value }` in [`CredentialForm.tsx`](../apps/web/src/features/connectors/components/CredentialForm.tsx), `{ ...credential, status: 'error' }` in its tests), held as suppressions of [`eslint-suppressions.json`](../eslint-suppressions.json) → each written whole, or by a builder that takes what differs.
+- **ESLint does not hold the direction yet** — of the zones of the table above, only the order of the features is among its rules (D198) → the rules table above.
+- **No spread, anywhere** (react-frontend "The no-spread rule") — files of `apps/web/src`, its tests included and `ui/atoms/` left out, still spread props, query options and fixtures (`{ ...spec, render }` in [`lib/pages/page.ts`](../apps/web/src/lib/pages/page.ts)), held as suppressions of [`eslint-suppressions.json`](../eslint-suppressions.json) → each written whole, or by a builder that takes what differs.
 
 ## Tests
 

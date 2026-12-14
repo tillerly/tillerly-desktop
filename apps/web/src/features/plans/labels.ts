@@ -4,9 +4,8 @@ import type {
   Priority,
   ImplementationState,
 } from '@tillerly/contracts/plans/plans.types';
-import type { TicketStatus } from '@tillerly/contracts/work/work.types';
 import type { ParseKeys } from 'i18next';
-import { TICKET_STATUS } from '@/features/delivery';
+import { TICKET_STATUS } from '@/features/tickets';
 import type { Tone, ToneLabel } from '@tillerly/ui/molecules/status-tones';
 import type { EpicMode } from './form/epic';
 import type { GroupKey } from '@/lib/i18n/keys';
@@ -18,32 +17,25 @@ import type { GroupKey } from '@/lib/i18n/keys';
 // its blockers and a changed draft are `needs-you`, a ticket ready or queued `waiting`.
 export type PlansKey = ParseKeys<'plans'>;
 
-// The words of an implementation state: the plan's, or Delivery's ticket statuses after a resolver
-// claimed the ticket. Rendered with useTranslation(['plans', 'delivery']).
+// The words of an implementation state: the plan's, or a ticket's status after a resolver claimed
+// the ticket. Rendered with useTranslation(['plans', 'tickets']).
 export type ImplementationKey =
-  | `plans:${GroupKey<'plans', 'implementation'>}`
-  | `delivery:${Extract<ParseKeys<'delivery'>, `ticketStatus.${string}`>}`;
+  `plans:${GroupKey<'plans', 'implementation'>}` | `tickets:${GroupKey<'tickets', 'status'>}`;
 
 export interface ImplementationLabel {
   tone: Tone;
   label: ImplementationKey;
 }
 
-type DeliveryStatusLabels = Record<TicketStatus, ImplementationLabel>;
-
-// Delivery's table, its keys named with their namespace: the one cast, here, on the template
-// literal Object.entries cannot keep.
-const inDeliveryNamespace = (table: typeof TICKET_STATUS): DeliveryStatusLabels =>
-  Object.fromEntries(
-    Object.entries(table).map(([status, { tone, label }]) => [
-      status,
-      { tone, label: `delivery:${label}` },
-    ]),
-  ) as DeliveryStatusLabels;
+// A ticket's status as an implementation state: its tone, its word named with its namespace.
+const ticketStatusLabel = (status: keyof typeof TICKET_STATUS): ImplementationLabel => ({
+  tone: TICKET_STATUS[status].tone,
+  label: `tickets:${TICKET_STATUS[status].label}`,
+});
 
 // Where a planned ticket is (CONTEXT.md, Implementation state): a draft, published and waiting for
 // its blockers, ready, in a session, not claimed by the session that had it; then the status of the
-// ticket a resolver claimed, with Delivery's tone and words. Published is ok, as a published plan is.
+// ticket a resolver claimed, with its tone and words (TICKET_STATUS). Published is ok, as a published plan is.
 // Waiting names its blockers (implementation.ts).
 export const IMPLEMENTATION_STATE: Record<ImplementationState, ImplementationLabel> = {
   draft: { tone: 'neutral', label: 'plans:implementation.draft' },
@@ -53,7 +45,13 @@ export const IMPLEMENTATION_STATE: Record<ImplementationState, ImplementationLab
   queued: { tone: 'waiting', label: 'plans:implementation.queued' },
   running: { tone: 'accent', label: 'plans:implementation.running' },
   failed: { tone: 'err', label: 'plans:implementation.failed' },
-  ...inDeliveryNamespace(TICKET_STATUS),
+  in_progress: ticketStatusLabel('in_progress'),
+  pushed: ticketStatusLabel('pushed'),
+  pr_open: ticketStatusLabel('pr_open'),
+  needs_human: ticketStatusLabel('needs_human'),
+  merged: ticketStatusLabel('merged'),
+  declined: ticketStatusLabel('declined'),
+  cancelled: ticketStatusLabel('cancelled'),
 };
 
 // Who wrote a message of the conversation.

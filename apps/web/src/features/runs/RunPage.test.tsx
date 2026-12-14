@@ -21,7 +21,7 @@ import { server } from '@/mocks/server';
 import { renderPage, renderRoutes, pageInTenant } from '@/test/render';
 import { SidebarProvider } from '@tillerly/ui/atoms/sidebar';
 import { RunList } from './components/RunList';
-import { RUN_ROUTE, runPath } from './paths';
+import { RUN_ROUTE, runPath } from '@/lib/pages/paths/runs';
 import { RunPage } from './RunPage';
 import type { Page } from '@tillerly/contracts/common/common.types';
 

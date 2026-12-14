@@ -6,24 +6,33 @@ import type { CredentialSummary } from '@tillerly/contracts/credentials/credenti
 // when refused, an outline one when it works, and its details line, tested or not.
 const NOW = Date.parse('2026-10-01T10:00:00Z');
 
-const credential: CredentialSummary = {
+// A stored credential, tested and valid: the fields each test changes given, every other written.
+const credentialWith = ({
+  expiresAt = '2027-03-31T23:59:59.999Z',
+  expiry = { state: 'ok', daysLeft: 182 },
+  status = 'ok',
+  statusMessage = 'Can read the pull requests of acme/acme-loan-checkout-web',
+  validatedAt = '2026-10-01T07:00:00Z',
+}: Partial<CredentialSummary> = {}): CredentialSummary => ({
   id: 'cred-bitbucket',
   label: 'Bitbucket token',
   username: 'you@acme.com',
   hint: '••••9f2a',
-  expiresAt: '2027-03-31T23:59:59.999Z',
-  expiry: { state: 'ok', daysLeft: 182 },
-  status: 'ok',
-  statusMessage: 'Can read the pull requests of acme/acme-loan-checkout-web',
-  validatedAt: '2026-10-01T07:00:00Z',
+  expiresAt,
+  expiry,
+  status,
+  statusMessage,
+  validatedAt,
   updatedAt: '2026-10-01T07:00:00Z',
-};
+});
+
+const credential = credentialWith();
 
 describe('replaceActionOf', () => {
   test('Given an expiring or an expired credential, when its action is chosen, then it is a filled Renew', () => {
     expect([
-      replaceActionOf({ ...credential, expiry: { state: 'expiring', daysLeft: 6 } }),
-      replaceActionOf({ ...credential, expiry: { state: 'expired', daysLeft: -2 } }),
+      replaceActionOf(credentialWith({ expiry: { state: 'expiring', daysLeft: 6 } })),
+      replaceActionOf(credentialWith({ expiry: { state: 'expired', daysLeft: -2 } })),
     ]).toEqual([
       { label: 'summary.renew', variant: 'default' },
       { label: 'summary.renew', variant: 'default' },
@@ -31,7 +40,7 @@ describe('replaceActionOf', () => {
   });
 
   test('Given a valid credential the service refused, when its action is chosen, then it is a filled Replace', () => {
-    expect(replaceActionOf({ ...credential, status: 'error' })).toEqual({
+    expect(replaceActionOf(credentialWith({ status: 'error' }))).toEqual({
       label: 'summary.replace',
       variant: 'default',
     });
@@ -52,7 +61,7 @@ describe('credentialDetails', () => {
   test('Given an untested credential with no expiry, when its details are read, then they advise setting one, and nothing else', () => {
     expect(
       credentialDetails(
-        { ...credential, expiresAt: null, statusMessage: null, validatedAt: null },
+        credentialWith({ expiresAt: null, statusMessage: null, validatedAt: null }),
         NOW,
       ),
     ).toBe('No expiry date: set it to be warned before it expires.');

@@ -52,11 +52,6 @@ export const delivery = {
     answering: 'Answering…',
     resumes: 'Answered: {{key}} resumes',
     answer: 'Answered: {{answer}}',
-    // Where a failure is fixed; then Resume starts the ticket again.
-    fixHarness: 'Fix it on Settings › Harness',
-    fixRunner: 'Fix it on Settings › Runner',
-    // An MCP server a session was given that did not load (D182): its credential is stored there.
-    fixConnectors: 'Fix it on Settings › Connectors',
     resume: 'Resume',
     resumed: '{{key}} resumes',
   },
@@ -95,16 +90,5 @@ export const delivery = {
       description: 'Its sessions stay in the history. Nothing changes on its tracker.',
       confirm: 'Stop tracking',
     },
-  },
-  // CONTEXT.md, Ticket status. "pushed" waits for the human to open the PR, and says so.
-  ticketStatus: {
-    in_progress: 'In progress',
-    pushed: 'Pushed · open the PR',
-    pr_open: 'PR open',
-    needs_human: 'Needs you',
-    merged: 'Merged',
-    declined: 'Declined',
-    // Cancelled in the Builder: its sessions stopped, its branch and pull request left as they were.
-    cancelled: 'Cancelled',
   },
 } as const;

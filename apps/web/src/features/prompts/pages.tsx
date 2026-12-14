@@ -3,7 +3,12 @@ import { Navigate } from 'react-router';
 import { pageOf, parsedPageOf } from '@/lib/pages/page';
 import { promptActorRouteSchema, promptRouteSchema } from '@/lib/pages/route-params';
 import { FIRST_ACTOR } from './library';
-import { PROMPT_ROUTE, PROMPTS_ACTOR_ROUTE, PROMPTS_PATH, promptsActorPath } from './paths';
+import {
+  PROMPT_ROUTE,
+  PROMPTS_ACTOR_ROUTE,
+  PROMPTS_PATH,
+  promptsActorPath,
+} from '@/lib/pages/paths/prompts';
 import { PromptLibrary } from './PromptLibrary';
 import { StudioPage } from './studio/StudioPage';
 import { inShownTenant } from '@/lib/pages/tenant-paths';

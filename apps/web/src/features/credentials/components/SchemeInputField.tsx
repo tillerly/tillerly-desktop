@@ -2,13 +2,13 @@ import type { ComponentType, ReactNode } from 'react';
 import { FormField } from '@tillerly/ui/molecules/FormField';
 import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
 import type { SchemaControl, SchemaFields } from '@tillerly/ui/lib/form/schema-field';
-import type { IssueField, SchemeInput, SchemeInputSpec } from '../form';
+import type { CredentialIssueField, SchemeInput, SchemeInputSpec } from '../form';
 
 interface SchemeInputFieldProps {
   spec: SchemeInputSpec;
   label: string;
   description?: string;
-  form: SchemaFields<IssueField>;
+  form: SchemaFields<CredentialIssueField>;
   // The input, given what ties it to its label, its description and its refusal.
   children: (control: SchemaControl) => ReactNode;
 }

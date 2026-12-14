@@ -1,7 +1,8 @@
 import type { ReactElement } from 'react';
 import { Navigate, useLocation } from 'react-router';
 import { MeNotReadPage, useMe, viewerAccessOf, type KnownAccess } from '@/features/members';
-import { SIGN_IN_PATH, signInStateOf } from '@/features/sign-in';
+import { signInStateOf } from '@/features/sign-in';
+import { SIGN_IN_PATH } from '@/lib/pages/paths/sign-in';
 import { Loading } from '@tillerly/ui/molecules/Loading';
 
 // Who is asking, read before the members' frame is drawn: nothing is shown, read or redirected before

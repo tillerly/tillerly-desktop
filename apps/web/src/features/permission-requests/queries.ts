@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import { policiesKeys } from '@/features/policies';
 import { LIVE_MS } from '@/lib/query/cadences';
 import { useWrite } from '@/lib/query/use-write';
 import {
@@ -7,7 +6,7 @@ import {
   listPendingPermissionRequests,
   listRunPermissionRequests,
 } from './api';
-import { permissionRequestsKeys } from './keys';
+import { permissionRequestsKeys } from '@/lib/query/keys/permission-requests';
 
 // The Permission requests: those waiting for the member on every page, a session's on its page, and
 // an answer — Always also a rule of the member's Policy.
@@ -29,11 +28,9 @@ export const useRunPermissionRequests = (runId: string, live: boolean) =>
   });
 
 // An answer changes the requests — the pending ones and its session's —, and Always a rule of the
-// member's Policy, with what Policies says was refused.
-const answerWrites = () => [permissionRequestsKeys.all, policiesKeys.all];
-
+// member's Policy, with what Policies says was refused: the permissionRequests effect.
 // Refused — answered elsewhere, its session ended —: what waits is read again, so the dialog moves on.
 const PENDING_READ_AGAIN = () => [permissionRequestsKeys.pending];
 
 export const useAnswerPermissionRequest = () =>
-  useWrite(answerPermissionRequest, answerWrites(), undefined, PENDING_READ_AGAIN);
+  useWrite(answerPermissionRequest, ['permissionRequests'], undefined, PENDING_READ_AGAIN);

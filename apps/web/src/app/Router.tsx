@@ -1,6 +1,6 @@
 import { createBrowserRouter, RouterProvider, type RouteObject } from 'react-router';
 import { pagesIn, type PageDescriptor } from '@/lib/pages/page';
-import { ROOT_PATH, SETTINGS_PATH } from '@/lib/pages/paths';
+import { ROOT_PATH, SETTINGS_PATH } from '@/lib/pages/paths/frame';
 import { TENANT_ROUTE } from '@/lib/pages/tenant-paths';
 import { PAGES } from './pages';
 import { FirstSectionRedirect } from './settings/FirstSectionRedirect';

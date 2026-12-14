@@ -1,7 +1,7 @@
 import { ScanSearchIcon } from 'lucide-react';
 import { pageOf, parsedPageOf } from '@/lib/pages/page';
 import { idRouteSchema } from '@/lib/pages/route-params';
-import { TRIAGE_PATH, TRIAGE_RUN_ROUTE } from './paths';
+import { TRIAGE_PATH, TRIAGE_RUN_ROUTE } from '@/lib/pages/paths/triage';
 import { TriagePage } from './TriagePage';
 
 // The Triage page, in the sidebar: the triage finds the bugs the Builder starts. It shows the newest

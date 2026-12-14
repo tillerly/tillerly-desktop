@@ -1,7 +1,8 @@
 import { ArrowRightIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { runPath, useRun } from '@/features/runs';
+import { useRun } from '@/features/runs';
+import { runPath } from '@/lib/pages/paths/runs';
 import { cn } from '@tillerly/ui/lib/utils';
 import { linkClassName } from '@tillerly/ui/molecules/Link';
 import { Async } from '@tillerly/ui/organisms/Async';

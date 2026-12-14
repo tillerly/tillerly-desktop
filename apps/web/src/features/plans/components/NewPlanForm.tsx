@@ -10,7 +10,7 @@ import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
 import { useEdits } from '@/lib/form/use-edits';
 import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import { EMPTY_NEW_PLAN, NEW_PLAN_ISSUES, parseNewPlan } from '../form/new-plan';
-import { planPath } from '../paths';
+import { planPath } from '@/lib/pages/paths/plans';
 import { useCreatePlan } from '../queries';
 import { toggled } from '../repositories';
 import { CancelButton } from './CancelButton';

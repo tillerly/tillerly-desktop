@@ -13,7 +13,7 @@ import {
   MEMBER_RUNNER,
 } from '../labels';
 import { roleWordOf, runnerStateOf } from '../member-rows';
-import { teamMemberPath } from '../paths';
+import { teamMemberPath } from '@/lib/pages/paths/teams';
 import { MemberAvatar } from './MemberAvatar';
 import type { MemberActivityView } from '@tillerly/contracts/member-activity/member-activity.types';
 import type { MeView, MemberView } from '@tillerly/contracts/members/members.types';

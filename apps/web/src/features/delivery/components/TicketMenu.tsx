@@ -15,7 +15,7 @@ import {
 import { ConfirmDialog } from '@tillerly/ui/molecules/ConfirmDialog';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { statusCorrectionOf, TICKET_STATUS_OPTIONS } from '../form';
-import { TICKET_STATUS } from '../labels';
+import { TICKET_STATUS } from '@/features/tickets';
 import { useDeleteTicket, useTicket, useUpdateTicket } from '../queries';
 
 interface TicketMenuProps {
@@ -28,7 +28,7 @@ interface TicketMenuProps {
 // it wrong (sent at once), and stop tracking it, which asks first. Its status is read when the menu
 // opens. The row owns both writes: a refusal is said under its menu.
 export const TicketMenu = ({ id, ticketKey }: TicketMenuProps) => {
-  const { t } = useTranslation('delivery');
+  const { t } = useTranslation(['delivery', 'tickets']);
   const [opened, setOpened] = useState(false);
   const ticket = useTicket(id, opened);
   const update = useUpdateTicket();
@@ -56,7 +56,7 @@ export const TicketMenu = ({ id, ticketKey }: TicketMenuProps) => {
           >
             {TICKET_STATUS_OPTIONS.map((status) => (
               <DropdownMenuRadioItem key={status} value={status} disabled={!ticket.data}>
-                {t(TICKET_STATUS[status].label)}
+                {t(`tickets:${TICKET_STATUS[status].label}`)}
               </DropdownMenuRadioItem>
             ))}
           </DropdownMenuRadioGroup>

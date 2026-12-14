@@ -366,10 +366,10 @@ review. They are not style preferences: every one is silent.
 | The shape | Why it goes wrong | Write instead |
 |---|---|---|
 | `query.data ?? []` | Pending, failed and empty become one silent nothing | `Async`, or name which of the three it is |
-| `queryKey: ['runs', id]` written at the hook | A key written twice is a key that drifts; invalidating one that exists nowhere is not an error | the feature's key object in `keys.ts`, every key derived from its `all` (`runKeys.detail(id)`) |
+| `queryKey: ['runs', id]` written at the hook | A key written twice is a key that drifts; invalidating one that exists nowhere is not an error | the feature's key object in `lib/query/keys/<feature>.ts`, every key derived from its `all` (`runKeys.detail(id)`) |
 | a route added to the router, or an entry to the sidebar, by hand | A page routed and not offered, or offered and not routed | its descriptor in the feature's `pages.tsx` (`pageOf`, `parsedPageOf`), one line of `PAGES` (`app/pages.ts`) |
 | `{ jira: …, bitbucket: … }`, `if (harness === 'claude')` in the web | A new vendor or harness edits the dashboard, and the words say Claude whatever the harness | the view's `guidance`, from the API's catalogue |
-| every mutation invalidating `[[]]` — the whole cache | A write's effect is never stated, so nobody can tell what a write changes, and every poll restarts | invalidate the prefixes the write can change, declared in the node |
+| every mutation invalidating `[[]]` — the whole cache | A write's effect is never stated, so nobody can tell what a write changes, and every poll restarts | state the write's effects (`lib/query/effects.ts`), each reading again the prefixes its row names |
 | `isActorType(params.type) ? params.type : 'resolver'` | A wrong URL shows the wrong page instead of saying it is wrong | parse the params once, at the route, and render *not found* |
 | `error instanceof Error ? error.message : String(error)` in a component | Every component re-decides what an error is | `ErrorNotice`, fed by `ApiError` from `lib/http` |
 | a status-to-label table in `components/` | Domain vocabulary in the design system; `ui/` starts knowing the domain | the table in its feature, returning keys; the tone in a molecule |
@@ -575,7 +575,7 @@ ones you actually checked:
 - [ ] no spread and no destructuring rest, in the sources or the tests
 - [ ] nothing on the "Traps" list above was introduced
 - [ ] every query key comes from a key object, derived from its `all`; every
-      write states what it invalidates
+      write states its effects, never another feature's keys
 - [ ] a new page is a descriptor in its feature's `pages.tsx` and one line of
       `PAGES`; no vendor or harness is named in the web
 - [ ] loading, empty, error and stale states exist and were looked at, not just

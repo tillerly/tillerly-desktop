@@ -13,7 +13,7 @@ import { GlyphLines } from '@tillerly/ui/molecules/GlyphLines';
 import { SELECTED_ENTRY } from '@tillerly/ui/molecules/selection';
 import { Async } from '@tillerly/ui/organisms/Async';
 import { LoadMore } from '@tillerly/ui/organisms/LoadMore';
-import { RUN_ROUTE, runPath } from '../paths';
+import { RUN_ROUTE, runPath } from '@/lib/pages/paths/runs';
 import { useRun, useScopeRuns } from '../queries';
 import { runRowLineOf } from '../run-facts';
 import { runScopeOf, SCOPE_HEADING, type RunScope } from '../run-scope';

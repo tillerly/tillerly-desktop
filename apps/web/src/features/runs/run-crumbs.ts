@@ -1,7 +1,7 @@
 import type { ActorType } from '@tillerly/contracts/actors/actors.types';
-import { BUILDER_PATH } from '@/features/builder';
-import { PLANS_PATH, planPath } from '@/features/plans';
-import { TRIAGE_PATH } from '@/features/triage';
+import { BUILDER_PATH } from '@/lib/pages/paths/builder';
+import { PLANS_PATH, planPath } from '@/lib/pages/paths/plans';
+import { TRIAGE_PATH } from '@/lib/pages/paths/triage';
 import { i18n } from '@/lib/i18n/i18n';
 import type { TrailCrumb } from '@tillerly/ui/molecules/Trail';
 import { subjectOf } from './run-facts';

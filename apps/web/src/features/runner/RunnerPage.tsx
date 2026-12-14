@@ -4,8 +4,8 @@ import { Async } from '@tillerly/ui/organisms/Async';
 import { PanesAsync } from '@tillerly/ui/organisms/PanesAsync';
 import { Page } from '@tillerly/ui/templates/Page';
 import { RunnerScreen } from './components/RunnerScreen';
-import { CODE_PARAM } from './paths';
-import { useMyRunner } from './queries';
+import { CODE_PARAM } from '@/lib/pages/paths/runner';
+import { useMyRunner } from '@/features/my-runner';
 
 // Settings › Runner (D54, D75): the member's own Runner, the worktree of the URL beside it. The
 // link a Runner prints opens it with its code filled in; once paired, the code leaves the URL. Until

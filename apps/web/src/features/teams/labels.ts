@@ -1,6 +1,6 @@
 import type { ParseKeys } from 'i18next';
 import type { Demoted } from '@/features/members';
-import { PRESENCE_GLYPH } from '@/features/runner';
+import { PRESENCE_GLYPH } from '@/features/my-runner';
 import type { GroupKey } from '@/lib/i18n/keys';
 import type { GlyphState } from '@tillerly/ui/molecules/StatusGlyph';
 import type { MemberRoleWord, MemberRunnerState } from './member-rows';

@@ -2,7 +2,7 @@ import { ChartColumnIcon } from 'lucide-react';
 import { lazy, Suspense } from 'react';
 import { pageOf } from '@/lib/pages/page';
 import { Loading } from '@tillerly/ui/molecules/Loading';
-import { OUTCOMES_PATH } from './paths';
+import { OUTCOMES_PATH } from '@/lib/pages/paths/outcomes';
 
 // The page is loaded when it is opened: its charts (recharts) and its calendar are its own (D152).
 const OutcomesPage = lazy(() =>

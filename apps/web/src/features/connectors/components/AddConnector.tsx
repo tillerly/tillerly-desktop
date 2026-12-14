@@ -18,7 +18,7 @@ import {
 } from '../form';
 import { useEdits } from '@/lib/form/use-edits';
 import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
-import { AUTH_SCHEME, AUTH_SCHEME_OPTIONS } from '../labels';
+import { AUTH_SCHEME, AUTH_SCHEME_OPTIONS } from '@/features/credentials';
 import { useCreateConnector } from '../queries';
 
 type TextField = keyof Omit<NewConnectorValues, 'authScheme'>;
@@ -26,7 +26,7 @@ type TextField = keyof Omit<NewConnectorValues, 'authScheme'>;
 // A custom MCP server: any remote one over HTTP, with a credential stored here — in the dialog of the
 // header's Add a connector, which shows the new one once added.
 export const AddConnector = ({ onAdded }: { onAdded: (connector: ConnectorView) => void }) => {
-  const { t } = useTranslation('connectors');
+  const { t } = useTranslation(['connectors', 'credentials']);
   const create = useCreateConnector();
   const { edits: values, edit, reset } = useEdits(EMPTY_NEW_CONNECTOR);
   const form = useSchemaForm(
@@ -102,7 +102,7 @@ export const AddConnector = ({ onAdded }: { onAdded: (connector: ConnectorView) 
             >
               {AUTH_SCHEME_OPTIONS.map((scheme) => (
                 <NativeSelectOption key={scheme} value={scheme}>
-                  {t(AUTH_SCHEME[scheme].option)}
+                  {t(`credentials:${AUTH_SCHEME[scheme].option}`)}
                 </NativeSelectOption>
               ))}
             </NativeSelect>

@@ -1,5 +1,5 @@
 import { useMatch } from 'react-router';
-import { BUILDER_PATH, BUILDER_START_PATH } from '../paths';
+import { BUILDER_PATH, BUILDER_START_PATH } from '@/lib/pages/paths/builder';
 import { BuilderTicketList } from './BuilderTicketList';
 import { StartFilters } from './StartFilters';
 import { patternInShownTenant } from '@/lib/pages/tenant-paths';

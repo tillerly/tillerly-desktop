@@ -5,7 +5,7 @@ import type {
 } from '@tillerly/contracts/credentials/credentials.types';
 import { day, relative } from '@tillerly/ui/lib/format/format';
 import { i18n } from '@/lib/i18n/i18n';
-import type { ConnectorsKey } from './labels';
+import type { CredentialsKey } from './labels';
 
 // What the summary of a stored credential says and offers.
 
@@ -23,7 +23,7 @@ const RENEWS: Record<ExpiryState, boolean> = {
 //
 // The action offered on a stored credential: its words, and whether it is filled.
 export interface ReplaceAction {
-  label: ConnectorsKey;
+  label: CredentialsKey;
   // Filled when the credential needs the member: expired, expiring or refused.
   variant: 'default' | 'outline';
 }
@@ -50,12 +50,12 @@ export const credentialDetails = (
 ): string =>
   [
     credential.expiresAt === null
-      ? i18n.t('connectors:summary.noExpiryDate')
-      : i18n.t('connectors:summary.expiresOn', { day: day(credential.expiresAt) }),
+      ? i18n.t('credentials:summary.noExpiryDate')
+      : i18n.t('credentials:summary.expiresOn', { day: day(credential.expiresAt) }),
     credential.statusMessage,
     credential.validatedAt === null
       ? null
-      : i18n.t('connectors:summary.tested', { when: relative(credential.validatedAt, now) }),
+      : i18n.t('credentials:summary.tested', { when: relative(credential.validatedAt, now) }),
   ]
     .filter((fact): fact is string => Boolean(fact))
-    .join(i18n.t('connectors:factSeparator'));
+    .join(i18n.t('credentials:factSeparator'));

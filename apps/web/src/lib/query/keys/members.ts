@@ -20,6 +20,3 @@ export const membersKeys = {
     return inTenant(['people', 'members']);
   },
 };
-
-// What every write of the people changes: all of them, and who is asking (their role, their teams).
-export const peopleWrites = (): readonly QueryKey[] => [peopleKeys.all, membersKeys.me];

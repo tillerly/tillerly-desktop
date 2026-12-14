@@ -12,7 +12,7 @@ import { SidebarProvider } from '@tillerly/ui/atoms/sidebar';
 import { Toaster } from '@tillerly/ui/atoms/sonner';
 import { DATADOG_LOGS, JIRA_TICKETS, projectView } from '@/mocks/fixtures/workspace';
 import { TriageList } from './components/TriageList';
-import { TRIAGE_PATH, TRIAGE_RUN_ROUTE, triagePath } from './paths';
+import { TRIAGE_PATH, TRIAGE_RUN_ROUTE, triagePath } from '@/lib/pages/paths/triage';
 import { TriagePage } from './TriagePage';
 import type { Page as ApiPage } from '@tillerly/contracts/common/common.types';
 import type { TriageRunView } from '@tillerly/contracts/runs/views/views.types';

@@ -1,7 +1,7 @@
 import type { PlanTicketView } from '@tillerly/contracts/plans/plans.types';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { runPath } from '@/features/runs';
+import { runPath } from '@/lib/pages/paths/runs';
 import { ExternalLink, linkClassName } from '@tillerly/ui/molecules/Link';
 import { cn } from '@tillerly/ui/lib/utils';
 import { inShownTenant } from '@/lib/pages/tenant-paths';

@@ -114,6 +114,55 @@ const APPLICATIONS_IMPORT_NO_ERROR_CLASS = {
     },
   ],
 };
+// The features of the dashboard, in their declared order from the bottom (D198): a feature imports
+// only the features of the layers below it, and only through their barrel. Two features that import
+// each other made the barrels circular — held only by the order of their exports, and broken by the
+// first key or path read at a module's load —, so what one needs of a feature above it moves down to
+// where its concept lives. A feature not listed here can be imported by none.
+const FEATURE_LAYERS = [
+  [
+    'credentials',
+    'desktop-start',
+    'members',
+    'my-runner',
+    'overview',
+    'passwords',
+    'permission-requests',
+    'prompts',
+    'tickets',
+  ],
+  ['actors', 'desktop-update', 'runs', 'sign-in'],
+  ['harness', 'invitations', 'organization-settings', 'password-resets', 'registrations'],
+  ['connectors', 'teams'],
+  ['outcomes', 'policies', 'workspace'],
+  ['plans'],
+  ['builder'],
+  ['delivery', 'triage'],
+  ['runner'],
+];
+const FEATURE_ZONES = FEATURE_LAYERS.flatMap((layer, depth) => {
+  const below = FEATURE_LAYERS.slice(0, depth).flat();
+  return layer.map((feature) => ({
+    files: [`apps/web/src/features/${feature}/**/*.{ts,tsx}`],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: APPLICATIONS_IMPORT_NO_ERROR_CLASS.patterns.concat([
+            {
+              group: ['@/features/*'].concat(below.map((name) => `!@/features/${name}`)),
+              message: `${feature} imports only the features of the layers below it (FEATURE_LAYERS, D198): move what it needs down to where its concept lives.`,
+            },
+            {
+              group: ['@/features/*/**'],
+              message: 'Another feature is read through its barrel only, @/features/<name> (D198).',
+            },
+          ]),
+        },
+      ],
+    },
+  }));
+});
 const SILENT_HANDLER = ':matches(ArrowFunctionExpression, FunctionExpression)[params.length=0]';
 const SILENT_CATCH_HANDLERS = [
   `CallExpression[callee.property.name='catch'] > ${SILENT_HANDLER}`,
@@ -187,15 +236,18 @@ const WINDOW_LOCATION = [
     message: 'Leave the application through replaceWholePage of lib/pages/whole-page.ts.',
   },
 ];
+// A key read inside a function is read when the function is called, not at the module's load: a
+// table of functions over the keys (lib/query/effects.ts) reads them when a write runs.
+const READ_WHEN_CALLED = ':not(:function MemberExpression)';
 const KEYS_AT_MODULE_LOAD = [
   'Program > VariableDeclaration > VariableDeclarator',
   'Program > ExportNamedDeclaration > VariableDeclaration > VariableDeclarator',
 ].flatMap((declarator) =>
   [
     `${declarator} > MemberExpression[object.name=/Keys$/]`,
-    `${declarator} > ArrayExpression MemberExpression[object.name=/Keys$/]`,
-    `${declarator} > CallExpression MemberExpression[object.name=/Keys$/]`,
-    `${declarator} > ObjectExpression MemberExpression[object.name=/Keys$/]`,
+    `${declarator} > ArrayExpression MemberExpression[object.name=/Keys$/]${READ_WHEN_CALLED}`,
+    `${declarator} > CallExpression MemberExpression[object.name=/Keys$/]${READ_WHEN_CALLED}`,
+    `${declarator} > ObjectExpression MemberExpression[object.name=/Keys$/]${READ_WHEN_CALLED}`,
   ].map((selector) => ({
     selector,
     message:
@@ -290,6 +342,7 @@ export default tseslint.config(
     files: ['apps/web/src/**/*.{ts,tsx}', 'apps/admin/src/**/*.{ts,tsx}'],
     rules: { 'no-restricted-imports': ['error', APPLICATIONS_IMPORT_NO_ERROR_CLASS] },
   },
+  FEATURE_ZONES,
   {
     files: ['apps/api/src/providers/**/*.ts'],
     ignores: ['**/*.validators.ts'],

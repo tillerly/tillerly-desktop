@@ -130,7 +130,7 @@ export const percent = (ratio: number, locale = currentLocale()): string =>
 export const count = (value: number, locale = currentLocale()): string =>
   new Intl.NumberFormat(locale).format(value);
 
-// "01", "02"…: the number of a step, as the design writes it.
+// "01", "02"…: the number of a step or a question, as the design writes it.
 export const stepNumberOf = (index: number): string => String(index + 1).padStart(2, '0');
 
 // Names in a sentence, in the current language: "a, b and c".

@@ -96,7 +96,7 @@ The prose is in [the node](../testing.md).
 
 ## Tests
 
-115 specs, 804 tests.
+115 specs, 805 tests.
 
 - [`apps/api/test/budget/statement-budget.spec.ts`](../../apps/api/test/budget/statement-budget.spec.ts) — 8 tests. The statement budget (D122): what the hottest requests send PostgreSQL, counted on the service as main.ts starts it, so that a statement per row of a list — an N+1 — fails here before a load test measures it. A request is called once to warm what it reads once per process, then counted.
   - The statement budget of the hottest requests (D122), on the service started whole — 8
@@ -330,9 +330,10 @@ The prose is in [the node](../testing.md).
 - [`e2e/tests/buildkite.spec.ts`](../../e2e/tests/buildkite.spec.ts) — 2 tests. Buildkite as a CI provider (D163): a red build of a pipeline that names its repository by its host's SSH endpoint is the ticket's — its CI failed, Fix the build offered, the session it queues prepared with no Buildkite MCP server —; and one connector reads the builds and the logs, its help asking for both scopes.
   - Buildkite: a red build of a pipeline that names its repository by its host’s SSH endpoint — 1
   - Buildkite: one connector for its builds and its logs (D163) — 1
-- [`e2e/tests/connectors.spec.ts`](../../e2e/tests/connectors.spec.ts) — 4 tests. Proves Settings › Connectors in the browser: a code host's token refused, then accepted and shown by its last characters only, a secret typed over it replacing it, and a change asked before it is left; and a connector authorized in Claude Code read against what its sessions load (D182) — a server of `claude mcp add` refused, the claude.ai connector connected.
+- [`e2e/tests/connectors.spec.ts`](../../e2e/tests/connectors.spec.ts) — 5 tests. Proves Settings › Connectors in the browser: a code host's token refused, then accepted and shown by its last characters only, a secret typed over it replacing it, and a change asked before it is left; and a connector authorized in Claude Code read against what its sessions load (D182) — a server of `claude mcp add` refused, the claude.ai connector connected.
   - Settings › Connectors: a credential stored and tested in the detail pane, its changes asked before they are left (D31, D99) — 3
   - Settings › Connectors: a connector authorized in Claude Code is read against what its sessions load (D182) — 1
+  - Settings › Connectors: a credential removed is said by the banner at once, the write's effect reading the alerts again (D197) — 1
 - [`e2e/tests/custom-prompts.spec.ts`](../../e2e/tests/custom-prompts.spec.ts) — 5 tests. `/api/prompts` driven as the dashboard calls it, by the development seed's person signed in: the library of four actors, each Default's instructions opening on the actor's role; a Resolver prompt from the default, its revision read back; a draft saved, a stale one refused `DRAFT_CHANGED`; a version with an unknown placeholder refused; versions 1 and 2, 1 restored as 3; version 2 activated and marked, refused under the Planner, its archive refused `PROMPT_IS_ACTIVE`; back to the default, archived, out of the library, still read; a blank Publisher prompt renamed; a blank name, a draft too long and an unknown actor refused `REQUEST_REJECTED`; three resolver sessions seeded with the prompt their start recorded (`seedPromptedSession`), `GET /api/runs/:id` answering each one's prompt; and the blocks — the library, search, block, duplicate, change, refusals and deletion, then the platform's token creating, moving and deleting a built-in block, the person's library following each, the person refused the platform's route.
   - /api/prompts: a member’s Custom prompts, their drafts, versions and active ones — 3
   - /api/prompt-blocks: the library of blocks, built in and the member’s own — 2

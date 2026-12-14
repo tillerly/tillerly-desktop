@@ -9,7 +9,7 @@ import {
   BUILDER_START_PATH,
   BUILDER_START_TICKET_ROUTE,
   BUILDER_TICKET_ROUTE,
-} from './paths';
+} from '@/lib/pages/paths/builder';
 
 // The pages of the Builder: /builder, which opens on the first ticket that needs the member, Start
 // Workflow with or without a ticket chosen (D138), and a Builder ticket's page.

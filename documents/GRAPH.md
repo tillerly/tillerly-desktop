@@ -146,7 +146,7 @@ background loop — to the node that owns it.
 | features/<feature>/api.ts — the endpoints a feature calls, and the contract types of each | [api-boundary](api-boundary.md) |
 | every page — what polls and how often (LIVE_MS, SLOW_MS, REMOTE_MS) | [server-state](server-state.md) |
 | Load more — the paged lists (the tickets and the done human actions of Work, the past triages, the repositories to import) | [server-state](server-state.md) |
-| any button that writes — useWrite: the key prefixes read again once it succeeds | [server-state](server-state.md) |
+| any button that writes — useWrite: the effects it states (lib/query/effects.ts), the reads they make the dashboard read again once it succeeds | [server-state](server-state.md) |
 | status badges on every page — the tone of a state (StatusBadge); its words are the feature's label table | [design-system](design-system.md) |
 | a confirmation dialog — ConfirmButton | [design-system](design-system.md) |
 | loading, empty, failed and stale — Async, the four states of a query decided once | [design-system](design-system.md) |

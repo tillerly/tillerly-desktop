@@ -10,7 +10,7 @@ import type { QueryState } from '@tillerly/ui/organisms/Async';
 import type { SegmentedOption } from '@tillerly/ui/molecules/Segmented';
 import type { CompareLayout, CompareWords } from '@tillerly/ui/organisms/text-compare';
 import { revisionLineOf, type PromptsKey } from '../../library';
-import { COMPARE_PARAM, VERSION_PARAM } from '../../paths';
+import { COMPARE_PARAM, VERSION_PARAM } from '@/lib/pages/paths/prompts';
 import { nextVersionNumberOf, versionBandOf } from '../studio';
 
 // The Version History of the Prompt Studio (07-PROMPTS.md, Version History): the draft, the

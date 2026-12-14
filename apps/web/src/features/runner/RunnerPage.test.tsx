@@ -17,7 +17,7 @@ import { apiUrl, get, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
 import { renderRoutes, pageInTenant } from '@/test/render';
 import { TooltipProvider } from '@tillerly/ui/atoms/tooltip';
-import { RUNNER_PATH, RUNNER_WORKTREE_ROUTE } from './paths';
+import { RUNNER_PATH, RUNNER_WORKTREE_ROUTE } from '@/lib/pages/paths/runner';
 import { RunnerPage } from './RunnerPage';
 import type { MeView } from '@tillerly/contracts/members/members.types';
 import type { MyRunnerView } from '@tillerly/contracts/runners/runners.types';

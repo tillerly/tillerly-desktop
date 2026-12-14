@@ -6,7 +6,7 @@ import { usePasswordResetBodySchema } from '@tillerly/contracts/password-resets/
 import { apiUrl, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
 import { renderRoutes, outsideEveryTenant } from '@/test/render';
-import { PASSWORD_RESET_PATH } from '../paths';
+import { PASSWORD_RESET_PATH } from '@/lib/pages/paths/password-resets';
 import { PasswordResetPage } from './PasswordResetPage';
 
 // A password forgotten, on its page: the code sent and used with a new password — never saying

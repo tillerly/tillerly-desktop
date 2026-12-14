@@ -5,7 +5,7 @@ import { cn } from '@tillerly/ui/lib/utils';
 import { StatusGlyph } from '@tillerly/ui/molecules/StatusGlyph';
 import { SELECTED_ROW } from '@tillerly/ui/molecules/selection';
 import { askerOf, titleOf } from '../human-action-ask';
-import { workActionPath } from '../paths';
+import { workActionPath } from '@/lib/pages/paths/delivery';
 import type { HumanActionView } from '@tillerly/contracts/work/human-actions/human-actions.types';
 import { inShownTenant } from '@/lib/pages/tenant-paths';
 

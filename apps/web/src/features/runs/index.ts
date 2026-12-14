@@ -1,8 +1,4 @@
-// The barrel of the runs feature: what the other features and app/ may import, leaf modules first
-// (keys and labels before the hooks, the components and the page, which import other barrels).
-export { runKeys } from './keys';
-// The path of a session's page: the router declares the same pattern.
-export { runPath } from './paths';
+// The barrel of the runs feature: what the other features and app/ may import.
 export { RUN_STATUS } from './labels';
 // How a session's log, status and sandbox read, for a page that shows a session of its own (the
 // stream of a Builder ticket).
@@ -17,3 +13,5 @@ export { RunList } from './components/RunList';
 // The descriptors of the feature's pages, which app/pages.ts lists for the router, the sidebar and
 // Settings.
 export { RUN_PAGE } from './pages';
+// The page of Settings that fixes a session's failure, on Work too (D159).
+export { FixIt } from './components/FixIt';

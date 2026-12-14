@@ -10,7 +10,7 @@ The prose is in [the node](../runner.md).
 
 ## Where it lives
 
-278 files, each told by its own comment, kind or name.
+280 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -256,9 +256,13 @@ The prose is in [the node](../runner.md).
 | [`apps/runner/test/service/api/api-service-fixtures.ts`](../../apps/runner/test/service/api/api-service-fixtures.ts) | The bench of the API's service's specs on a real PostgreSQL (D184), told above: its machine, keychain and supervisor built as the module builds it. First, this machine's PostgreSQL binaries. |
 | [`apps/runner/test/service/service-host.ts`](../../apps/runner/test/service/service-host.ts) | The machine a command of the service runs in, as a test states it: a Runner installed, a terminal holding a secret the service must not record. |
 | [`apps/runner/test/sessions/local-runner-fixtures.ts`](../../apps/runner/test/sessions/local-runner-fixtures.ts) | The harness of the Runner's session tests: ScriptHarnessAdapter, a Node script that prints the lines a test chose, what its parser makes of each line, and its account's usage. |
+| [`apps/web/src/features/my-runner/answer.ts`](../../apps/web/src/features/my-runner/answer.ts) | What a page knows of the member's Runner's answers to what it asks it — Check, Refresh, a listing: how often the read an answer lands in is read again, whether a button spins, whether the Runner can be asked, and why it gives no answer now. |
+| [`apps/web/src/features/my-runner/api.ts`](../../apps/web/src/features/my-runner/api.ts) | The person's Runner, the same in every tenant of theirs (D175): out of the tenant's routes. Settings › Runner pairs and revokes it at the same path (features/runner/api.ts). |
+| [`apps/web/src/features/my-runner/index.ts`](../../apps/web/src/features/my-runner/index.ts) | Re-exports: `MY_RUNNER_PATH`, `answerOf`, `isAwaiting`, `pollingOf`, `reachOf`, `RUNNER_ASKABLE`, `RunnerReach`, `RunnerSilence`, `silenceOf`, `cadenceOf`, `PRESENCE_GLYPH`, `presenceOf`, `RunnerCadence`, `RunnerPresence`, `useMyRunner`, `useRunnerAsk`. |
+| [`apps/web/src/features/my-runner/presence.ts`](../../apps/web/src/features/my-runner/presence.ts) | The presence of the member's Runner, as every page reads it. |
+| [`apps/web/src/features/my-runner/queries.ts`](../../apps/web/src/features/my-runner/queries.ts) | The member's Runner, read at its CADENCE: Settings › Runner, the status line of the sidebar, and every page that asks it something. |
 | [`apps/web/src/features/runner/RunnerPage.tsx`](../../apps/web/src/features/runner/RunnerPage.tsx) | Settings › Runner (D54, D75): the member's own Runner, the worktree of the URL beside it. The link a Runner prints opens it with its code filled in; once paired, the code leaves the URL. Until the Runner is first read — or when that failed — the page says so under its title: whether its panes are drawn depends on it. |
-| [`apps/web/src/features/runner/answer.ts`](../../apps/web/src/features/runner/answer.ts) | What a page knows of the member's Runner's answers to what it asks it — Check, Refresh, a listing: how often the read an answer lands in is read again, whether a button spins, whether the Runner can be asked, and why it gives no answer now. |
-| [`apps/web/src/features/runner/api.ts`](../../apps/web/src/features/runner/api.ts) | The requests of Settings › Runner: the person's Runner read, the Runner asking with a code, its pairing and its revocation; the worktrees of the member's Runner read, listed again, one deleted. |
+| [`apps/web/src/features/runner/api.ts`](../../apps/web/src/features/runner/api.ts) | The requests of Settings › Runner: the Runner asking with a code, the person's Runner paired and revoked (its read is my-runner's); the worktrees of the member's Runner read, listed again, one deleted. |
 | [`apps/web/src/features/runner/components/AskingRunner.tsx`](../../apps/web/src/features/runner/components/AskingRunner.tsx) | The Runner asking with the code typed, before Pair this Runner (D77): by the name it gives itself and when it asked. Nothing while the code is not whole. |
 | [`apps/web/src/features/runner/components/BrowserPairing.tsx`](../../apps/web/src/features/runner/components/BrowserPairing.tsx) | No Runner paired, in a browser (D187): the machine pairs itself once the person signs in to Tillerly Desktop there. |
 | [`apps/web/src/features/runner/components/DesktopPairing.tsx`](../../apps/web/src/features/runner/components/DesktopPairing.tsx) | No Runner paired, in Tillerly Desktop (D180): the application pairs this machine by itself once the person is signed in; This machine says where it is. |
@@ -280,13 +284,11 @@ The prose is in [the node](../runner.md).
 | [`apps/web/src/features/runner/components/WorktreeDetail.tsx`](../../apps/web/src/features/runner/components/WorktreeDetail.tsx) | The worktree chosen, in the detail pane: its ticket and path, its facts, whether it is safe to delete, Open the ticket and Delete the worktree. |
 | [`apps/web/src/features/runner/components/WorktreeList.tsx`](../../apps/web/src/features/runner/components/WorktreeList.tsx) | The worktrees of the member's Runner (D84), as it last listed them: Refresh asks it to list them again, and spins until it answered. |
 | [`apps/web/src/features/runner/components/WorktreeRow.tsx`](../../apps/web/src/features/runner/components/WorktreeRow.tsx) | A worktree: where it is, its branch, its state in one word; a link that shows it in the detail pane, the one shown marked. |
-| [`apps/web/src/features/runner/index.ts`](../../apps/web/src/features/runner/index.ts) | Re-exports: `* from ./keys`, `RUNNER_PATH`, `cadenceOf`, `RunnerCadence`, `PRESENCE_GLYPH`, `answerOf`, `isAwaiting`, `pollingOf`, `RunnerReach`, `RunnerSilence`, `silenceOf`, `useMyRunner`, `useRunnerAsk`, `RUNNER_PAGE`, `RUNNER_WORKTREE_PAGE`. |
-| [`apps/web/src/features/runner/keys.ts`](../../apps/web/src/features/runner/keys.ts) | The query keys of Settings › Runner, every one under `all`: the person's Runner, the Runner asking with a code, and the worktrees of the tenant shown. |
-| [`apps/web/src/features/runner/labels.ts`](../../apps/web/src/features/runner/labels.ts) | The words and glyphs of Settings › Runner, by state: a Runner's presence — its word and its glyph (D139) — and a worktree's state in one word. |
+| [`apps/web/src/features/runner/index.ts`](../../apps/web/src/features/runner/index.ts) | Re-exports: `RUNNER_PAGE`, `RUNNER_WORKTREE_PAGE`. |
+| [`apps/web/src/features/runner/labels.ts`](../../apps/web/src/features/runner/labels.ts) | The words of Settings › Runner, by state: a Runner's presence — its glyph is my-runner's (PRESENCE_GLYPH, D139) — and a worktree's state in one word. |
 | [`apps/web/src/features/runner/pages.tsx`](../../apps/web/src/features/runner/pages.tsx) | The pages of Settings › Runner as the router declares them: the Runner's own, and the same page with a worktree chosen in its URL. |
-| [`apps/web/src/features/runner/pairing.ts`](../../apps/web/src/features/runner/pairing.ts) | The rules of Settings › Runner over the member's Runner and its pairing: its presence, what the page warns of, the pace it is read at, the Runner asking with the code typed (D77) and whether it can be paired, when Pair another machine opens, and what a pairing sends. |
-| [`apps/web/src/features/runner/paths.ts`](../../apps/web/src/features/runner/paths.ts) | The paths of Settings › Runner, which its pages declare: the Runner's own and a worktree's, and the parameter the link a Runner prints fills the code with — the API builds that link (D75). |
-| [`apps/web/src/features/runner/queries.ts`](../../apps/web/src/features/runner/queries.ts) | The reads and writes of Settings › Runner: the person's Runner read at its CADENCE, the Runner asking with a code, pairing and revoking, the worktrees with Refresh and Delete, and whether the Runner can be asked now (useRunnerAsk). |
+| [`apps/web/src/features/runner/pairing.ts`](../../apps/web/src/features/runner/pairing.ts) | The rules of Settings › Runner over the member's Runner and its pairing (its presence and the pace it is read at are my-runner's): what the page warns of, the Runner asking with the code typed (D77) and whether it can be paired, when Pair another machine opens, and what a pairing sends. |
+| [`apps/web/src/features/runner/queries.ts`](../../apps/web/src/features/runner/queries.ts) | The Runner asking with the code typed (D77): read once the code is whole, never polled — when it asked does not change, and the page says how long ago from it —, read again when the page comes back into view, and never answered from a cache: the member decides on what asks now. |
 | [`apps/web/src/features/runner/slots.ts`](../../apps/web/src/features/runner/slots.ts) | The figures of the member's Runner beside its name: its resolvers busy out of all of them, and the member's sessions queued. |
 | [`apps/web/src/features/runner/worktree-detail.ts`](../../apps/web/src/features/runner/worktree-detail.ts) | A worktree as Settings › Runner shows it: its state in one word on its row, where it is from its repository's folder of tickets on, and in its detail pane its facts and whether it is safe to delete. |
 | [`apps/web/src/features/runner/worktrees.ts`](../../apps/web/src/features/runner/worktrees.ts) | What the worktrees of the member's Runner read on Settings › Runner (D84): a worktree's state and what its deletion loses, its deletion awaited or failed, the Runner's last listing failed or not answered, the note under the list and the empty table. |
@@ -295,7 +297,7 @@ The prose is in [the node](../runner.md).
 
 ## Tests
 
-81 specs, 586 tests.
+82 specs, 587 tests.
 
 - [`apps/api/test/common/kept-alive-stream.spec.ts`](../../apps/api/test/common/kept-alive-stream.spec.ts) — 3 tests. `KeptAliveStreamUtils` (D194), the skeleton of the Runner's stream and of its app's: its first events, then what is pushed, the comment between them every keepaliveMs; closed once, by this side's end or by its subscriber leaving.
   - KeptAliveStreamUtils: a stream kept alive until either side closes it — 3
@@ -497,22 +499,24 @@ The prose is in [the node](../runner.md).
 - [`apps/runner/test/worktrees/worktree-listing.spec.ts`](../../apps/runner/test/worktrees/worktree-listing.spec.ts) — 17 tests. WorktreeListingService with its two strategies over a real code host on disk, the member's clone and a ticket's repository of each layout (D84): what is listed, what a session put there never run nor followed, and a deletion by id.
   - WorktreeListingService: the Runner's worktrees, on its machine (D84) — 15
   - WorktreeListingService.sendable: what of a listing the API takes — 2
+- [`apps/web/src/features/my-runner/answer.test.ts`](../../apps/web/src/features/my-runner/answer.test.ts) — 4 tests. The Runner's answers on a page: pollingOf reads every FAST_MS while an answer is awaited and spins the button while one is on its way; silenceOf says why the Runner gives no answer, in each page's words; a Runner whose read has not answered or failed is not known, and asked all the same.
+  - pollingOf: a read the Runner's answer lands in — 2
+  - silenceOf: why the Runner gives no answer now, which each page says in its words — 1
+  - the Runner asked from a page — 1
+- [`apps/web/src/features/my-runner/presence.test.ts`](../../apps/web/src/features/my-runner/presence.test.ts) — 2 tests. The presence of the member's Runner (Connecting for one never seen) and the pace it is read at.
+  - A Runner's presence, and how often the page reads it — 2
 - [`apps/web/src/features/runner/RunnerPage.test.tsx`](../../apps/web/src/features/runner/RunnerPage.test.tsx) — 31 tests. Settings › Runner as the app routes it, over a mocked API: with no Runner, the code form, who asks with a code and pairing it; a Runner online, offline or outdated, Revoke and Pair another machine; the worktrees listed, chosen in the URL, refreshed and deleted; and the page in Tillerly Desktop (D180), where no command of npm is ever shown (D187).
   - Settings › Runner, with no Runner paired — 8
   - Settings › Runner, with a Runner paired — 9
   - Settings › Runner, the worktrees of the member's Runner (D84) — 10
   - Settings › Runner in Tillerly Desktop (D180) — 4
-- [`apps/web/src/features/runner/answer.test.ts`](../../apps/web/src/features/runner/answer.test.ts) — 4 tests. The Runner's answers on a page: pollingOf reads every FAST_MS while an answer is awaited and spins the button while one is on its way; silenceOf says why the Runner gives no answer, in each page's words; a Runner whose read has not answered or failed is not known, and asked all the same.
-  - pollingOf: a read the Runner's answer lands in — 2
-  - silenceOf: why the Runner gives no answer now, which each page says in its words — 1
-  - the Runner asked from a page — 1
-- [`apps/web/src/features/runner/pairing.test.ts`](../../apps/web/src/features/runner/pairing.test.ts) — 8 tests. The rules of pairing on Settings › Runner: a Runner's presence (Connecting for one never seen) and how often the page reads it; what the page warns of under it (D117); the Runner asking with the code typed and when it may be paired (D77); where Pair another machine opens; and whether Pair this Runner replaces a Runner.
-  - A Runner's presence, and how often the page reads it — 2
+- [`apps/web/src/features/runner/pairing.test.ts`](../../apps/web/src/features/runner/pairing.test.ts) — 6 tests. The rules of pairing on Settings › Runner: what the page warns of under it (D117); the Runner asking with the code typed and when it may be paired (D77); where Pair another machine opens; and whether Pair this Runner replaces a Runner.
   - What the page warns of under the Runner (D117) — 1
   - The Runner asking with the code typed (D77) — 3
   - Pair another machine under the detail pane — 1
   - What Pair this Runner sends — 1
-- [`apps/web/src/features/runner/queries.test.ts`](../../apps/web/src/features/runner/queries.test.ts) — 2 tests. What Refresh and Delete of the worktrees read again: the worktrees alone when the API took them, the Runner and the worktrees when it refused them.
+- [`apps/web/src/features/runner/queries.test.ts`](../../apps/web/src/features/runner/queries.test.ts) — 3 tests. What Refresh and Delete of the worktrees read again: the worktrees alone when the API took them, the Runner and the worktrees when it refused them. A pairing or a revocation, the runner effect (D197): the Runner, its worktrees, the sessions it ends and the alerts.
+  - the member's Runner paired or revoked — 1
   - the writes of the member's Runner's worktrees — 2
 - [`apps/web/src/features/runner/slots.test.ts`](../../apps/web/src/features/runner/slots.test.ts) — 1 test. The figures beside the Runner's name: the resolvers busy out of all of them — running, waiting for the member or with a session queued — and the member's sessions queued.
   - slotCountsOf — 1

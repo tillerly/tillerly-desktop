@@ -1,8 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { actorKeys } from '@/features/actors';
-import { connectorKeys } from '@/features/connectors';
-import { answerOf, pollingOf } from '@/features/runner';
-import { overviewKeys } from '@/features/overview';
+import { answerOf, pollingOf } from '@/features/my-runner';
 import { REMOTE_MS } from '@/lib/query/cadences';
 import { useWrite } from '@/lib/query/use-write';
 import {
@@ -17,7 +14,7 @@ import {
   updateModel,
 } from './api';
 import { selectedHarnessOf } from './harness-card';
-import { harnessKeys } from './keys';
+import { harnessKeys } from '@/lib/query/keys/harness';
 import { listAnswerOf } from './runner-answer';
 
 // The harnesses and their plan usage as the dashboard reads them, polled while the API awaits the
@@ -50,28 +47,24 @@ export const useHarnessUsage = (id: string) =>
 
 // Refresh asks the member's Runner to read the usage: its reading arrives on its own, and
 // the usage is read again until the API says it is not awaited.
-export const useRefreshHarnessUsage = () => useWrite(refreshHarnessUsage, [harnessKeys.all]);
+export const useRefreshHarnessUsage = () => useWrite(refreshHarnessUsage, ['harnessRead']);
 
 // The harness the sessions run on: the agents show its models, the harness-mode connectors are
 // checked through it.
-export const useSelectHarness = () =>
-  useWrite(selectHarness, [harnessKeys.all, actorKeys.all, connectorKeys.all, overviewKeys.all]);
+export const useSelectHarness = () => useWrite(selectHarness, ['harness']);
 
 // Check asks the member's Runner to check the harness: its report arrives on its own,
 // and the harness is read again until the API says it is not awaited. The ask changes nothing else.
-export const useCheckHarness = () => useWrite(checkHarness, [harnessKeys.all]);
+export const useCheckHarness = () => useWrite(checkHarness, ['harnessRead']);
 
 // A change of the CLI or the login asks the Runner too; the readiness reaches the agents and the
 // alerts.
-export const useUpdateHarness = () =>
-  useWrite(updateHarnessConfiguration, [harnessKeys.all, actorKeys.all, overviewKeys.all]);
+export const useUpdateHarness = () => useWrite(updateHarnessConfiguration, ['harness']);
 
 // The API key is a credential: its expiry is an alert, and the API judges it at once.
-export const useSaveHarnessKey = () =>
-  useWrite(saveHarnessKey, [harnessKeys.all, overviewKeys.all]);
+export const useSaveHarnessKey = () => useWrite(saveHarnessKey, ['harness']);
 
-export const useDeleteHarnessKey = () =>
-  useWrite(deleteHarnessKey, [harnessKeys.all, overviewKeys.all]);
+export const useDeleteHarnessKey = () => useWrite(deleteHarnessKey, ['harness']);
 
 // A model chosen changes the harness's models and the actors that name it.
-export const useUpdateModel = () => useWrite(updateModel, [harnessKeys.all, actorKeys.all]);
+export const useUpdateModel = () => useWrite(updateModel, ['harness']);

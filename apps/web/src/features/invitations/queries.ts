@@ -1,6 +1,5 @@
 import type { CreateInvitationBody } from '@tillerly/contracts/invitations/invitations.types';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { peopleWrites } from '@/features/members';
 import { copyText } from '@tillerly/ui/lib/clipboard/clipboard';
 import { SLOW_MS } from '@/lib/query/cadences';
 import { useChangeOfPerson } from '@/lib/query/use-change-of-person';
@@ -15,7 +14,7 @@ import {
   revokeInvitation,
 } from './api';
 import type { InvitationMade } from './form';
-import { invitationsKeys } from './keys';
+import { invitationsKeys } from '@/lib/query/keys/invitations';
 
 // The reads and writes of the invitations: the open ones, one made with its link copied, revoked or
 // its link copied again (D43), what a link offers, and joining, which changes who is asking.
@@ -40,9 +39,9 @@ const inviteAndCopy = async (body: CreateInvitationBody): Promise<InvitationMade
   return { created: await created, copied: await copied };
 };
 
-export const useInviteAndCopy = () => useWrite(inviteAndCopy, peopleWrites());
+export const useInviteAndCopy = () => useWrite(inviteAndCopy, ['people']);
 
-export const useRevokeInvitation = () => useWrite(revokeInvitation, peopleWrites());
+export const useRevokeInvitation = () => useWrite(revokeInvitation, ['people']);
 
 // Joining makes the person a member: every read was of a person of no organization (who they are
 // among them, read before the page asked anything), so none is kept — the page waits for who they

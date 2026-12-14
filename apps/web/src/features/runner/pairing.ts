@@ -11,21 +11,15 @@ import type {
 } from '@tillerly/contracts/runners/runners.types';
 import type { ComponentType } from 'react';
 import type { DashboardClient } from '@/lib/desktop/desktop';
+import { presenceOf } from '@/features/my-runner';
 
-// The rules of Settings › Runner over the member's Runner and its pairing: its presence, what the
-// page warns of, the pace it is read at, the Runner asking with the code typed (D77) and whether it
+// The rules of Settings › Runner over the member's Runner and its pairing (its presence and the pace
+// it is read at are my-runner's): what the page warns of, the Runner asking with the code typed (D77) and whether it
 // can be paired, when Pair another machine opens, and what a pairing sends.
 //
-// Online; connecting — paired, never seen, within the API's RUNNER_CONNECTING_MS of its pairing —;
-// or offline, its person's sessions waiting for it. The API says which (RunnerView.state), by the
-// rule its waiting sessions' alert reads: the page never derives it.
-export type RunnerPresence = RunnerView['state'];
-
 // What a page shows of how this machine is paired or started, by where the dashboard runs (D180,
 // D187): in a browser, that Tillerly Desktop does it; in the application, This machine besides.
 export type HelpByClient = Readonly<Record<DashboardClient, ComponentType>>;
-
-export const presenceOf = (runner: RunnerView): RunnerPresence => runner.state;
 
 // What the page warns of under the Runner: refused at its last hello for a wire older than the API
 // accepts (D117) — it ended, and waits to be updated —, or offline, its member's sessions waiting.
@@ -38,12 +32,6 @@ export const runnerNoticeOf = (runner: RunnerView): RunnerNotice | null => {
   }
   return presenceOf(runner) === 'offline' ? 'offline' : null;
 };
-
-// What the page's reading pace depends on: the Runner's presence, or no Runner.
-export type RunnerCadence = RunnerPresence | 'none';
-
-export const cadenceOf = (runner: RunnerView | null): RunnerCadence =>
-  runner === null ? 'none' : presenceOf(runner);
 
 // Whether a code as typed has all its characters, what the API reads it without aside: only then is
 // the Runner asking with it looked for, and the API says whether it is one.

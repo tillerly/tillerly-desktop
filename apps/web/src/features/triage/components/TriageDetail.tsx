@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { useIsMine } from '@/features/members';
-import { runPath } from '@/features/runs';
+import { runPath } from '@/lib/pages/paths/runs';
 import { useProjects } from '@/features/workspace';
 import { FactRows } from '@tillerly/ui/molecules/FactRows';
 import { linkClassName } from '@tillerly/ui/molecules/Link';

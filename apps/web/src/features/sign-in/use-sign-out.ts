@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router';
-import { SIGN_IN_PATH } from './paths';
+import { SIGN_IN_PATH } from '@/lib/pages/paths/sign-in';
 import { useSignOut } from './queries';
 
 // Signing out, then the sign-in page: the way out of the frame and of the page of a person of no

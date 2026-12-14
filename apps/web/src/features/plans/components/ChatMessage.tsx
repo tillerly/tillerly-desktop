@@ -2,7 +2,7 @@ import type { PlanMessageView } from '@tillerly/contracts/plans/plans.types';
 import type { OwnerView } from '@tillerly/contracts/tenancy/tenancy.types';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { runPath } from '@/features/runs';
+import { runPath } from '@/lib/pages/paths/runs';
 import { linkClassName } from '@tillerly/ui/molecules/Link';
 import { dateTime } from '@tillerly/ui/lib/format/format';
 import { cn } from '@tillerly/ui/lib/utils';
