@@ -4,7 +4,7 @@
 
 > **Owns** the workflow MCP server at `/mcp`: its transport, the check of the run token and of the Runner that relays it (D94), every tool each actor role may call with its arguments, answers and refusals, and the shape of a tool's answer (the Runner's own copy included).
 > **Depends on** [runs](../runs.md), [delivery](../delivery.md), [plans](../plans.md), [plan-publishing-and-implementation](../plan-publishing-and-implementation.md), [connectors](../connectors.md), [prompts-and-permissions](../prompts-and-permissions.md), [security](../security.md), [workspace](../workspace.md), [runner](../runner.md), [providers](../providers.md), [tenancy](../tenancy.md), [triage](../triage.md).
-> **Depended on by** [delivery](../delivery.md), [plans](../plans.md), [plan-publishing-and-implementation](../plan-publishing-and-implementation.md), [security](../security.md), [fake-control-plane](../fake-control-plane.md).
+> **Depended on by** [delivery](../delivery.md), [plans](../plans.md), [plan-publishing-and-implementation](../plan-publishing-and-implementation.md), [security](../security.md).
 
 The prose is in [the node](../workflow-mcp.md).
 

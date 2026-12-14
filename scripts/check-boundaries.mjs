@@ -16,11 +16,6 @@
  *                      (@tillerly/ui), the API's contracts (@tillerly/contracts) and the Runner's
  *                      protocol — never the dashboard, whose copies it holds on purpose
  *   packages/ui/src    no application: the interface's package is given what it needs (D178)
- *   apps/fake-control-plane   the fake control plane (D172): the API's contracts
- *                      (@tillerly/contracts/*) and the Runner's protocol alone — no API, no Runner, no
- *                      application; its contracts are published with the dashboard's (contracts.mjs);
- *                      its tests, besides, the rest of the Runner through @runner/* (a real Runner
- *                      run in their process)
  *   e2e                nothing of any package but the API's contracts: the end-to-end tests see the
  *                      service as the browser does, over HTTP (D131), and parse its answers with the
  *                      contracts' schemas (D177)
@@ -131,26 +126,6 @@ const RULES = [
       ADMIN_PACKAGE,
       CONTRACTS_ALIAS,
     ],
-  },
-  {
-    // The fake control plane (D172), its sources: of another package, only the API's contracts
-    // and the Runner's protocol — never the API, the Runner, an application nor the interface's
-    // package; it leaves with the public repository.
-    from: 'apps/fake-control-plane/src',
-    never: ['apps/', 'packages/'],
-    but: ['apps/fake-control-plane/'],
-    aliases: ['@/', '@api/', '@runner/', '@tillerly/contracts/providers/'],
-    only: { scope: '@tillerly/', prefixes: [CONTRACTS_ALIAS, PROTOCOL_ALIAS] },
-  },
-  {
-    // Its tests, the same, and the rest of the Runner through `@runner/*`: the test that runs a real
-    // Runner on the fake builds the Runner's own classes in its process (as the API's tests may, to
-    // run the two together). Never by a relative path.
-    from: 'apps/fake-control-plane/test',
-    never: ['apps/', 'packages/'],
-    but: ['apps/fake-control-plane/'],
-    aliases: ['@/', '@api/', '@tillerly/contracts/providers/'],
-    only: { scope: '@tillerly/', prefixes: [CONTRACTS_ALIAS, PROTOCOL_ALIAS] },
   },
   {
     from: 'e2e',

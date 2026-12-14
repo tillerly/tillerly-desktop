@@ -7,9 +7,9 @@ NestJS service; `apps/runner`, the Runner, the process on a member's machine (D9
 React dashboard; `packages/ui`, `@tillerly/ui`, the interface's package the dashboard installs
 ([design-system](design-system.md#the-interfaces-package-d178)); and `apps/admin`, `@tillerly/admin`,
 the control panel's application, which installs it too and is served under `/admin` at the
-dashboard's origin (D178, [admin](admin.md)). Two workspaces are no package of the product: `e2e/`,
-the end-to-end tests (D131, [testing](testing.md#the-end-to-end-tests)), and
-`apps/fake-control-plane`, the fake control plane (D172). **The Runner stands alone**: it imports
+dashboard's origin (D178, [admin](admin.md)). One workspace is no package of the product: `e2e/`,
+the end-to-end tests (D131, [testing](testing.md#the-end-to-end-tests)). A contributor develops
+against the API itself, `npm run dev` (D172). **The Runner stands alone**: it imports
 nothing of another package of the repository, and is meant to be published with the dashboard
 (D172). What the API and
 the Runner must agree on — the wire of `/api/runner`: the job, the hello, the stream's events and the
@@ -79,10 +79,9 @@ is one of each ([harness](harness.md)).
 
 | Package | Path | Module system | Role |
 | --- | --- | --- | --- |
-| `tillerly` (private) | [`package.json`](../package.json) | — | Declares the workspaces `packages/ui`, `apps/runner`, `apps/api`, `apps/web`, `apps/admin`, `apps/fake-control-plane` and `e2e`, `engines.node: ">=22"`, the devDependencies `concurrently` 10.0.5 and `prettier` 3.9.9, and the scripts below |
+| `tillerly` (private) | [`package.json`](../package.json) | — | Declares the workspaces `packages/ui`, `apps/runner`, `apps/api`, `apps/web`, `apps/admin` and `e2e`, `engines.node: ">=22"`, the devDependencies `concurrently` 10.0.5 and `prettier` 3.9.9, and the scripts below |
 | `@tillerly/api` (private) | [`apps/api/package.json`](../apps/api/package.json) | CommonJS (no `"type"`) | `@tillerly/runner` 0.1.0 (the workspace link, for its protocol), NestJS 12, `@nestjs/throttler` 6.7.1 (the rate limits, D97), Prisma 7 + `@prisma/adapter-pg` 7.10.0 (and `pg`, its dependency; D109), `@modelcontextprotocol/sdk`, zod 4; dev: Nest CLI, Prisma CLI, TypeScript 6.0.3, Vitest 5.0.3, `tsx`, `@nestjs/testing` 12.1.2 (D121) |
 | `@tillerly/runner` (private, D187: Tillerly Desktop's part, published on its own to no registry; [below](#the-runners-package-d117)) | [`apps/runner/package.json`](../apps/runner/package.json) | CommonJS (no `"type"`) | `@nestjs/common`, `@nestjs/core`, `@nestjs/schedule`, `@modelcontextprotocol/sdk`, `reflect-metadata`, `rxjs`, zod 4, and for the [Runner app](runner-app.md) (D157) `electron` 45.4.1 and `i18next` 26.4.2 — no package of the repository, no Prisma, no database; dev: TypeScript 6.0.3, Vitest 5.0.3, esbuild 0.28.2 (its bundle), and the app's window, bundled by Vite, at the dashboard's versions: Vite 8.3.1, `@vitejs/plugin-react`, React 19.3.0, `react-i18next`, Tailwind 4.3.3 (`@tailwindcss/vite`, `tw-animate-css`), `radix-ui`, `class-variance-authority`, `cn`, `lucide-react`, `shadcn` (its `tailwind.css`), `@fontsource-variable/geist`. Its `exports` open one door, `./protocol/*`: `@tillerly/runner/protocol/<folder>/<file>` is `dist/protocol/<folder>/<file>.js`, its types `dist/protocol/<folder>/<file>.d.ts`; Node refuses any other path of the package (`ERR_PACKAGE_PATH_NOT_EXPORTED`). Its `bin` is `tillerly-runner` (`bundle/main.js`, the shebang of `src/runner/main.ts` kept), its `files` the `bundle` alone, no `publishConfig`, its `engines.node` `>=22.12` (the CommonJS that can `require()` NestJS 12's ESM) and its `os` `darwin` and `linux` (npm refuses it on Windows); [`package.spec.ts`](../apps/runner/test/runner/package.spec.ts) holds the manifest to it — private, with no `publishConfig` —, its name, its command and Node to the protocol's `RUNNER_PACKAGE`, `RUNNER_BIN` and `RUNNER_NODE_MIN` (beside `RUNNER_SERVICE_INSTALL`, which the Runner's refusals say) |
-| `@tillerly/fake-control-plane` (private, D172) | [`apps/fake-control-plane/package.json`](../apps/fake-control-plane/package.json) | CommonJS (no `"type"`) | zod 4 alone; dev: TypeScript 6.0.3, Vitest 5.0.3, `tsx` 4.23.15 (the API's, which runs `npm run fake` from its sources with the aliases of its `tsconfig.json`), `@types/node`. Scripts `fake`, `typecheck`, `test`; its tests in `npm test` and its typecheck in `npm run typecheck` ([fake-control-plane](fake-control-plane.md)) |
 | `@tillerly/e2e` (private, D131) | [`e2e/package.json`](../e2e/package.json) | CommonJS (no `"type"`) | dev only: `@playwright/test` 1.64.1, `pg` 8.23.1 (its database made again at each run), TypeScript 6.0.3; scripts `e2e` (`playwright test`) and `typecheck`. It imports no package of the repository ([below](#the-package-boundaries-check)) |
 | `@tillerly/ui` (private, D178) | [`packages/ui/package.json`](../packages/ui/package.json) | ESM (`"type": "module"`) | As `peerDependencies`, React and React DOM 19, i18next and react-i18next, react-router 8 — the applications' own, also its `devDependencies` for its tests —; as `dependencies`, the shadcn/ui runtime (`radix-ui`, `class-variance-authority`, `cn`, `lucide-react`, `cmdk`, `sonner`, `next-themes`, `@shadcn/react`, `react-resizable-panels`, `react-day-picker`, `recharts`), CodeMirror and Lezer (the editor's organisms), `react-markdown` + `remark-gfm`, Tailwind 4 and the theme's CSS (`tw-animate-css`, `shadcn`, the Geist fonts), at the dashboard's versions; dev: TypeScript, Vitest, jsdom, Testing Library. No `exports`, nothing built: an application reads its sources through the alias `@tillerly/ui/*`, as it reads the Runner's protocol; scripts `typecheck` and `test` |
 | `@tillerly/web` (private) | [`apps/web/package.json`](../apps/web/package.json) | ESM (`"type": "module"`) | `@tillerly/ui` 0.1.0 (the workspace link), React 19, react-router 8, TanStack Query 5, i18next 26 + react-i18next 17, zod 4 (the contract's validators), Tailwind CSS 4, shadcn/ui runtime; dev: Vite 8.3.1, TypeScript 6.0.3, Vitest 5.0.3, jsdom, Testing Library, MSW 3 |
@@ -95,7 +94,7 @@ Every version in the five `package.json` files is exact (no `^` or `~`). One `pa
 
 [`.gitignore`](../.gitignore) keeps out `**/node_modules/**`, `dist/`, `*.tsbuildinfo`,
 `apps/api/src/generated/`, `.env`, `.DS_Store`, `coverage/`, `apps/runner/bundle/`,
-`apps/runner/release/`, `apps/runner/e2e/.results/` (the desktop's specs' results), `*.local.md` (a
+`apps/runner/release/`, `*.local.md` (a
 contributor's own notes, which the repository never names), `apps/api/.published-runners/` and
 `apps/api/.published-desktops/` (the published versions' protocols and contracts out of their tags,
 D137, D177) and `/dashboard-leads/` (a contributor's own tool kept beside the repository: no
@@ -130,8 +129,7 @@ beyond either:
 - `npm test` and `npm run build` are sequential (`&&`): a failing suite, or a failing build, skips the
   next.
 - `npm run e2e` builds into `e2e/.stack/` and starts on 4191, 4192 and 4194, the vendors faked on 4193 —
-  never `apps/*/dist`, 4100 or 5173 ([testing](testing.md#the-end-to-end-tests)); `npm run
-  e2e:desktop` needs no e2e lock: every port is its own ([runner-app](runner-app.md#tests)).
+  never `apps/*/dist`, 4100 or 5173 ([testing](testing.md#the-end-to-end-tests)).
 - `npm run db:up` hands Docker Compose `TILLERLY_DATABASE_PASSWORD` alone, from the shell or
   `apps/api/.env`; `db:down` is `docker compose down`, the volume kept ([persistence](persistence.md)).
 
@@ -344,7 +342,8 @@ browser ─► http://localhost:5173  (Vite, HMR)       (no dashboard: D106, the
 - **ESLint holds the rules a machine can read** (D165): `eslint` 10.15.0,
   `typescript-eslint` 8.74.0 and `eslint-plugin-sonarjs` 4.2.2, root devDependencies, configured in
   [`eslint.config.mjs`](../eslint.config.mjs) for every package's `src/` and `test/`, for `e2e/` and
-  for the Runner's window (`apps/runner/window/src/`) — not the vendored primitives (`packages/ui/src/atoms/`,
+  the programs the end-to-end tests start by their path (the `.mts` of `e2e/vendors/` and
+  `apps/runner/e2e/support/`), for the Runner's window (`apps/runner/window/src/`) — not the vendored primitives (`packages/ui/src/atoms/`,
   `apps/runner/window/src/ui/atoms/`), the generated client, `dist/`. `npm run lint` runs it, typed
   (`projectService`), in about twenty seconds, and `npm run verify` runs it after the format check.
   Each rule is there because a defect of its kind was written and a review found it, and its comment
@@ -358,14 +357,14 @@ browser ─► http://localhost:5173  (Vite, HMR)       (no dashboard: D106, the
   | `no-restricted-syntax`, the unchecked cut | `slice` or `substring` at an `indexOf`: -1 cuts in silence |
   | `no-restricted-syntax`, the silent catch (`NO_SILENT_CATCH`) | a `.catch(...)`, or the second handler of a `.then(ok, handler)`, whose handler takes no argument and answers an empty value — `[]`, `null`, `false`, `undefined` or an empty block: "I could not look" read as "there is nothing", and a security check built on it fails open in silence ("A security check never fails open in silence", `standards-review`). The failure expected is read with a schema — the Runner's `FileFailureUtils.absentOr`, a path not there — and any other is thrown |
   | `no-restricted-syntax`, a parameter typed by an object literal (`NAMED_PARAMETER_TYPES`), in the sources and the tests | a shape with no name — a database's refusal typed `(error: { code?: string })` where pg names it `DatabaseError`; a destructured parameter is not read by it. Every site has a named shape — an interface beside its test, a type the code already has (`CiLogTail`, `NewFollowUp`, `DomainError`), `FakeJiraSearch` of the fake vendors, `StringLength` and `StringMaxLength` of the forms' bounds —, and none is suppressed |
-  | `no-restricted-syntax`, a table's entry cast (`CASES_CAST_ONCE`) | a handler read from a table by its key and cast to the union — `this.outcomes[scan.outcome] as (…) => ScanView` —; every form, `as`, `as unknown as`, an alias of the function's type, the angle brackets. The one place of each package that casts is exempt, its other rules restated: the fake's `CasesUtils`, the dashboard's `viewOf` (`lib/kind-views.ts`) |
+  | `no-restricted-syntax`, a table's entry cast (`CASES_CAST_ONCE`) | a handler read from a table by its key and cast to the union — `this.outcomes[scan.outcome] as (…) => ScanView` —; every form, `as`, `as unknown as`, an alias of the function's type, the angle brackets. The one place that casts is exempt, its other rules restated: the dashboard's `viewOf` (`lib/kind-views.ts`) |
   | `no-restricted-syntax`, more than four parameters | a parameter object not yet named; a constructor is left out (its collaborators are injected), and a test's table of cases |
   | `no-restricted-syntax`, in `apps/api/src/providers/` but its `*.validators.ts` | `?? []` and `?? ''` — a vendor's missing field is settled in its schema —, and an empty text passed in a call's object to fit a signature |
   | `no-restricted-properties`, the scanner alone (`NO_BARE_SCANNER`), in every script the lint reads, its JavaScript included | `ts.createScanner`: run without the grammar it takes JSX text and a template's text after a substitution for code, so the comments it reports are wrong both ways; the syntax tree's `getLeadingCommentRanges` and `getTrailingCommentRanges` give them |
   | `@typescript-eslint/no-unnecessary-condition` | a `??` or a `?.` on what is never missing |
   | `@typescript-eslint/no-explicit-any`, `no-non-null-assertion`, `no-floating-promises` | the typing rules of the standards, and a promise nobody awaits |
   | `no-restricted-syntax`, in `apps/api/src`: an interface named `…View` | a view the API answers declared as an interface: it is a zod schema of the module's validators, its type `z.infer` of it (D177: an interface can be parsed by no test) |
-  | `no-restricted-syntax`, in the `*.interface.ts` and `*.types.ts` (but `prisma/`) of the API, the Runner and the fake control plane: a type alias in an interface file, an interface in a types file | one kind per file (nestjs-backend) |
+  | `no-restricted-syntax`, in the `*.interface.ts` and `*.types.ts` (but `prisma/`) of the API and the Runner: a type alias in an interface file, an interface in a types file | one kind per file (nestjs-backend) |
   | `no-restricted-imports`, in the API's `*.validators`, `*.types`, `*.interface` and `*.constants` but `*-internal.*`, `prisma/`, `config/` and `providers/` | a contract importing the `DomainError` class, a port, the server's configuration, Nest, Prisma or its generated client: each would reach the dashboard through the contract (D177) |
   | `no-restricted-imports`, in `apps/web/src` and `apps/admin/src`: `@tillerly/contracts/**/*.errors` | an error class's type read for its code (`PairingCodeRefused['code']`): the code is a constant of the contract (D177) |
   | `no-restricted-syntax`, in the API's `*.constants.ts`: a `z` call, a `…SchemaOf` factory, any method of a schema (`.extend`, `.array`, `.merge`, `.refine`, a parse…), by its name or a namespace's | a schema built in a constants file: a schema is named in its module's validators |
@@ -407,7 +406,6 @@ otherwise, and runs from any directory.
 | `apps/web/src` | `@tillerly/contracts/*`, `@tillerly/runner/protocol/*`, `@tillerly/ui/*` | `apps/runner/`, `apps/api/` by a relative path (the contracts come in by their alias alone, whose closure is checked), `apps/admin/`, `packages/` by a relative path, `@runner/`, `@api/` (the alias before D177), `@tillerly/contracts/providers/`, `@tillerly/admin`, any other path of `@tillerly/runner` | the dashboard reads the API's contracts, the protocol and the interface's package, never the Runner, a provider nor the control panel (D178) |
 | `apps/admin/src` | its own folders, `@tillerly/ui/*`, `@tillerly/contracts/*`, `@tillerly/runner/protocol/*`, npm packages | any other `@tillerly/*` name (`only`: the three prefixes), `@api/`, `@runner/`, `@tillerly/web`, any relative path out of `apps/admin/` | the control panel imports of the other packages only the interface's, the API's contracts and the protocol (D178), and what it reaches through the contracts' alias is held to [the contracts' closure](#the-contracts-d177), as the dashboard's is: an import of the dashboard by its name or by a path, of `@api/` or of `@tillerly/runner` is refused |
 | `packages/ui/src` | itself, npm packages | `apps/`, `@/`, `@api/`, `@runner/`, `@tillerly/runner`, `@tillerly/web`, `@tillerly/admin`, `@tillerly/contracts/` | the interface's package imports no application: it is given what it needs (D178): `@/features/prompts` is refused |
-| `apps/fake-control-plane` (D172; its tests also `@runner/*`: a real Runner run in their process) | npm packages, itself, `@tillerly/contracts/*`, `@tillerly/runner/protocol/*` | `apps/` and `packages/` by a relative path, `@/`, `@api/`, `@runner/` (in `src/`), `@tillerly/contracts/providers/`, any other name of `@tillerly/` | the fake control plane speaks the API's contracts and the Runner's protocol, and nothing else of the repository ([fake-control-plane](fake-control-plane.md)): an import of `apps/api/src/main`, of `@tillerly/ui` or of `@runner/` in `src/` is refused |
 | `e2e` (but `.stack/` and `node_modules/`) | npm packages, itself, `@tillerly/contracts/*`, `scripts/` | `apps/`, `packages/`, `@/`, `@api/`, `@runner/`, `@tillerly/runner` and its protocol, `@tillerly/contracts/providers/` | the end-to-end tests see the service as the browser does, over HTTP (D131), and parse its answers with the contracts' schemas (D177): an import of `apps/api/src/main` or of the protocol is refused |
 
 **Inside a package: the domain and the vendors** (D130, [providers](providers.md#the-hexagon-d130)). The same
@@ -458,8 +456,8 @@ in its own `prompts/` ([providers](providers.md#the-hexagon-d130)). So `Use Jira
 reads every import of `@tillerly/contracts/<path>` under some folders, and follows each file
 it names through its imports — `import type` included, as the dashboard's typecheck reads them —: that
 closure is the contracts. Its seeds are read in two lists. **The checked closure**
-(`CHECKED_SEED_FOLDERS`: `apps/web/src`, `e2e/`, `apps/fake-control-plane/` and `apps/admin/src`) is what `npm run boundaries`
-holds; **the published closure** (`PUBLISHED_SEED_FOLDERS`: `apps/web/src`, `e2e/` and `apps/fake-control-plane/`, which the public repository holds beside the dashboard — [fake-control-plane](fake-control-plane.md)) is what
+(`CHECKED_SEED_FOLDERS`: `apps/web/src`, `e2e/` and `apps/admin/src`) is what `npm run boundaries`
+holds; **the published closure** (`PUBLISHED_SEED_FOLDERS`: `apps/web/src` and `e2e/`) is what
 [the export](#the-export) writes, so that the control panel's contracts — those of `/api/platform`
 — are held to the same rule and never published (D178). Each file of the checked closure must be a
 module's `*.validators.ts`, `*.types.ts`, `*.interface.ts`, `*.errors.ts` or `*.constants.ts` under
@@ -502,7 +500,7 @@ dashboard tells apart are constants (`PAIRING_CODE_REFUSED`, `DRAFT_CHANGED`,
 
 `npm run contracts:export -- <folder>` runs [`scripts/export-contracts.mjs`](../scripts/export-contracts.mjs):
 into an empty folder — it refuses another, never removing what it did not write —, it writes each file
-of the published closure — what the dashboard, the fake control plane and the end-to-end tests
+of the published closure — what the dashboard and the end-to-end tests
 reach, never what only the control panel does (D178) — at its module's path (`actors/actors.types.ts`), its
 imports of the Runner's protocol written as imports of the protocol's package, `@tillerly/protocol/<path>`
 ([`protocol-imports.mjs`](../scripts/protocol-imports.mjs)), a `package.json` — `@tillerly/contracts`,
@@ -535,8 +533,8 @@ comment — "the platform role", "the platform API answers on" — names no rout
 
 ```mermaid
 flowchart LR
-    CHECKED["the checked closure: apps/web/src, e2e/, apps/fake-control-plane/, apps/admin/src"] -- "refusals?" --> STOP["refused, named: nothing written"]
-    CLOSURE["the published closure: apps/web/src, e2e/ and apps/fake-control-plane/<br/>(scripts/contracts.mjs, never apps/admin/src)"] -- "a file named platform*,<br/>or naming /api/platform, PLATFORM_PATH?" --> STOP
+    CHECKED["the checked closure: apps/web/src, e2e/, apps/admin/src"] -- "refusals?" --> STOP["refused, named: nothing written"]
+    CLOSURE["the published closure: apps/web/src and e2e/<br/>(scripts/contracts.mjs, never apps/admin/src)"] -- "a file named platform*,<br/>or naming /api/platform, PLATFORM_PATH?" --> STOP
     CLOSURE -- "contracts only, none of the platform's" --> COPY["each file at its module's path<br/>@tillerly/runner/protocol/* written @tillerly/protocol/*"]
     COPY --> PKG["&lt;folder&gt;: @tillerly/contracts<br/>package.json: @tillerly/protocol at the Runner's version, zod a peer"]
     PKG -. "once @tillerly/protocol is published" .-> INSTALL["npm install; tsc -p ."]
@@ -585,7 +583,7 @@ and `npm run e2e` runs them.
 | The graph | `GRAPH.md` not linking `generated/graph.md`, where the counts, the diagram and the table of the nodes are |
 | Links | in every `documents/*.md`, `documents/generated/*.md` and `guides/*.md`, a relative link pointing outside the repository, at what never goes public (named as text instead: the public repository does not have it), at a missing file, or at a heading of a `.md` file that does not exist — the first of these, in that order (`LINK_REFUSALS`). Fenced code blocks are skipped; links with a scheme or starting with `#` are not checked |
 | Guides | a `guides/*.md` that `guides/README.md` does not link, or no `guides/README.md` while `guides/` exists. What a guide says is not checked against the code: a change that alters a flow updates its guide (`CLAUDE.md`) |
-| Coverage | a file under `apps/api/src`, `apps/api/test`, `apps/api/prisma`, `apps/api/prompts`, `apps/runner/src`, `apps/runner/test`, `apps/web/src`, `apps/admin/src`, `packages/ui/src`, `e2e` or the fake control plane's that no node's `code` claims (except `apps/api/src/generated/`, `e2e/.stack/`, `e2e/node_modules/` and `.DS_Store`) |
+| Coverage | a file under `apps/api/src`, `apps/api/test`, `apps/api/prisma`, `apps/api/prompts`, `apps/runner/src`, `apps/runner/test`, `apps/web/src`, `apps/admin/src`, `packages/ui/src` or `e2e` that no node's `code` claims (except `apps/api/src/generated/`, `e2e/.stack/`, `e2e/node_modules/` and `.DS_Store`) |
 | Generated (D190) | a file of `documents/generated/` that is not what `npm run docs:write` would write now, or one it would not write; a file a node claims with no row, or a spec with no opening comment, named with why (the first twenty; `npm run docs:write -- --list` gives them all); a script of `package.json` with no sentence in `scripts/commands.json`, or a sentence for no script |
 | Alignment (`--changed` only) | a changed file whose owning nodes all stayed unchanged — a node moved when its prose did, or its generated file. "Changed" is `git diff --name-only HEAD` plus the untracked files git does not ignore, and with `TILLERLY_CHANGES_BASE` the commits since that branch ([`changed-paths.mjs`](../scripts/changed-paths.mjs), as the end-to-end check reads them) |
 
@@ -861,6 +859,9 @@ sequenceDiagram
 
 ## Gotchas
 
+- **A workspace removed stays in the lockfile**: `npm install` drops its link and its name from the root's
+  `workspaces`, but keeps its folder's entry under `packages`, marked `"extraneous": true`, and `npm prune`
+  keeps it too. Delete that entry by hand, then run `npm install` again: it does not come back.
 - **`check-dco.mjs` reads the repository it is run in, the other checks the repository they are
   in.** `check-documents.mjs`, `check-e2e.mjs` and `check-public-text.mjs` resolve the root from their
   own path, since they check this tree; `check-dco.mjs` asks git in the working directory, since

@@ -54,8 +54,6 @@ const COVERED = [
   'apps/admin/src',
   'packages/ui/src',
   'e2e',
-  'apps/fake-control-plane/src',
-  'apps/fake-control-plane/test',
 ];
 const problems = [];
 const fail = (message) => problems.push(message);

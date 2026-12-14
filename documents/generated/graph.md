@@ -2,7 +2,7 @@
 
 # The graph, as graph.json declares it
 
-40 nodes, 301 edges.
+39 nodes, 295 edges.
 
 ```mermaid
 flowchart TD
@@ -52,7 +52,6 @@ flowchart TD
   subgraph operations["Operations"]
     buildAndTooling["Build and tooling"]
     testing["Testing"]
-    fakeControlPlane["Fake control plane"]
   end
   overview --> runs
   overview --> harness
@@ -346,12 +345,6 @@ flowchart TD
   registrations --> connectors
   registrations --> testing
   tenancy --> registrations
-  fakeControlPlane --> apiBoundary
-  fakeControlPlane --> runner
-  fakeControlPlane --> workflowMcp
-  fakeControlPlane --> tenancy
-  fakeControlPlane --> testing
-  fakeControlPlane --> buildAndTooling
   teams --> runnerApp
   registrations --> teams
   registrations --> apiBoundary
@@ -394,7 +387,6 @@ flowchart TD
   click policies "../policies.md"
   click runnerApp "../runner-app.md"
   click registrations "../registrations.md"
-  click fakeControlPlane "../fake-control-plane.md"
 ```
 
 ## The nodes
@@ -457,4 +449,3 @@ flowchart TD
 | --- | --- | --- |
 | [Build and tooling](../build-and-tooling.md) | the npm workspaces and their scripts, the Node version, the TypeScript, Nest CLI and Vite configuration of the apps, the Runner's protocol export, the releases by tag (D126), the formatting and the lint's configuration, the package boundaries check, the documents check and what is generated of the documents (`npm run docs:write`, D190), the public text's check, the community's files (the licence, the notice, how to contribute and report) and the checks of a pull request (the gate, the end-to-end tests, the sign-offs). | `package.json`, `.nvmrc`, `.prettierrc`, `.prettierignore`, … |
 | [Testing](../testing.md) | how the code is tested: the Vitest configuration of the API, the Runner and the dashboard, the layout and style of `apps/api/test` and `apps/runner/test`, the integration tests on a PostgreSQL database of their own, the dashboard's tests beside its code with jsdom, Testing Library and MSW, the end-to-end tests of `e2e/` (D131) — Playwright on a stack of their own, the vendors faked —, the answers both kinds of test parse (D177), what each suite covers and what has no test. | `api/vitest.config.mts`, `scripts/vitest-shared.mjs`, `scripts/vitest-shared.d.mts`, `web/vitest.config.ts`, … |
-| [Fake control plane](../fake-control-plane.md) | `apps/fake-control-plane` (`@tillerly/fake-control-plane`, D172): the control plane a contributor develops Tillerly Desktop, the dashboard and the Runner against, with no API and no database — TypeScript on `node:http`, its acme world in memory, every row of `ANSWERS` and the Runner's whole wire answered, every request parsed by its contract and every answer by its schema, the `/mcp` relay answered with examples, a `/_control` for its tests — and its tests in `npm run verify`. | `fake-control-plane/` |

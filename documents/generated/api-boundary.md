@@ -4,7 +4,7 @@
 
 > **Owns** the one HTTP client of the dashboard (`lib/http/client.ts`: `fetch`, `ApiError`, `searchParams`) and the tenant a request is sent in (`lib/http/tenant.ts`), the features' `api.ts` (one function per endpoint, typed by the API's contract files), how a refusal becomes a sentence on screen, the form helpers of `lib/form` that validate a body with the contract's own schema before it is sent, and the one way text reaches the clipboard (`lib/clipboard`).
 > **Depends on** [http-edge](../http-edge.md), [api-architecture](../api-architecture.md), [web-architecture](../web-architecture.md).
-> **Depended on by** [prompts-and-permissions](../prompts-and-permissions.md), [server-state](../server-state.md), [design-system](../design-system.md), [testing](../testing.md), [teams](../teams.md), [outcomes](../outcomes.md), [policies](../policies.md), [fake-control-plane](../fake-control-plane.md), [registrations](../registrations.md).
+> **Depended on by** [prompts-and-permissions](../prompts-and-permissions.md), [server-state](../server-state.md), [design-system](../design-system.md), [testing](../testing.md), [teams](../teams.md), [outcomes](../outcomes.md), [policies](../policies.md), [registrations](../registrations.md).
 
 The prose is in [the node](../api-boundary.md).
 

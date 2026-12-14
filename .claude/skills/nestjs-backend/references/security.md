@@ -95,10 +95,8 @@ request has happened. With DNS rebinding the page can also read answers.
   run token alone opens nothing: never accept one without its Runner's.
 - **Any local server a real Runner trusts holds the same policy** — a `Host` of
   loopback only, no cross-site request, JSON bodies only —, a fake or a tool as
-  much as the API. The fake control plane (`apps/fake-control-plane`) holds it
-  (`LocalAccessUtils`, `http/utils/local-access.utils.ts`): without it, a page's
-  cross-site `POST`, or a DNS-rebound one, could call its `/_control/jobs` and
-  start a session on the member's paired Runner, on a clone of the page's
+  much as the API: without it, a page's cross-site `POST`, or a DNS-rebound one,
+  could ask it to send the member's paired Runner a job, on a clone of the page's
   choosing. "It is only a fake" is not a threat model when what trusts it is
   real.
 

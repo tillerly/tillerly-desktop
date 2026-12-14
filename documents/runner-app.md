@@ -171,7 +171,7 @@ its Runner by itself ([above](#tillerly-desktops-shell-d180)) and shows the API'
 dashboard's window.
 
 - **Which control plane** ([`AppSettingsService`](../apps/runner/src/runner-app/app-settings.service.ts),
-  a table, the first source that holds): `--url` (development, the fake control plane, the tests); **this
+  a table, the first source that holds): `--url` (development, the tests); **this
   machine** — the application installed always, and, not installed, when an API's service kept its URL in
   the data folder (`<dataDir>/api/endpoint.json`: the end-to-end tests' local stack) —; the release's
   `release.json` ("your organization", the phase 2's, hidden: an installed application does not read
@@ -670,11 +670,10 @@ update in the dashboard, read through the bridge (`lib/desktop`: `followUpdate`,
   downloading, ready or failed (`BANNER`, `bannerOf`), with Download, Try again, Restart to update and
   Later — which hides that version until the next start, a newer one showing it again.
 
-The words are `desktopUpdate`'s. The 426 is proven through Electron against the fake control plane,
-and the banner against a feed the test serves, by the application's own specs
-(`apps/runner/e2e/tillerly-desktop.spec.ts`); the banner's every state in a browser with the
-bridge played by the test (`desktop-update.spec.ts`). The application's own specs run with
-`npm run e2e:desktop`, their results in `apps/runner/e2e/.results/`, which git ignores.
+The words are `desktopUpdate`'s. The 426's screen is proven through Electron against a stand-in of
+the fake vendors that refuses every request of the application under its minimum, and the banner
+against the feed they serve (`tillerly-desktop.spec.ts`, `npm run e2e`); the banner's every state in
+a browser with the bridge played by the test (`desktop-update.spec.ts`).
 
 ## At login, and after Quit
 
@@ -960,7 +959,7 @@ the login items of an application not installed.
 
 ## Tests
 
-The Runner app's own specs run with the Runner's (`apps/runner/test/runner-app/`, Vitest, `npm test -w @tillerly/runner`), over its ports kept in memory, a real Unix socket or a local HTTP server; the application whole runs through Electron in the end-to-end tests against the stack's API (`runner-app.spec.ts`, `tillerly-desktop.spec.ts`, `local-edition.spec.ts`, `npm run e2e`), and in its own specs against the fake control plane (`apps/runner/e2e/`, `npm run e2e:desktop`), which prove the 426's screen with no API. `runner-app.spec.ts` opens This machine through the bridge (`thisMachineOf`), and pairs as a Runner in a terminal is, its code typed on Settings › Runner in the browser.
+The Runner app's own specs run with the Runner's (`apps/runner/test/runner-app/`, Vitest, `npm test -w @tillerly/runner`), over its ports kept in memory, a real Unix socket or a local HTTP server; the application whole runs through Electron in the end-to-end tests against the stack's API (`runner-app.spec.ts`, `tillerly-desktop.spec.ts`, `local-edition.spec.ts`, `npm run e2e`) — the 426's screen against a stand-in of the fake vendors, the stack's API having no minimum. `runner-app.spec.ts` opens This machine through the bridge (`thisMachineOf`), and pairs as a Runner in a terminal is, its code typed on Settings › Runner in the browser.
 
 Beside them, of other nodes: the protocol's notification mutes in [`notification-mutes.spec.ts`](../apps/runner/test/protocol/notification-mutes.spec.ts) — a Permission request, the summary or an unknown kind among the mutes refused, a kind twice kept once, a notification with no count read as null, a count of 0 refused —; and the isolation audit tries the three doors of the notifications too, the mutes each party's own ([tenancy](tenancy.md#the-doors)).
 

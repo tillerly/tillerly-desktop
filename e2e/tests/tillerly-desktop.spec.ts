@@ -3,7 +3,8 @@ import { existsSync, mkdtempSync, statSync } from 'node:fs';
 import { hostname } from 'node:os';
 import { join } from 'node:path';
 import type { ElectronApplication, Page } from '@playwright/test';
-import { API_URL, DEVELOPER } from '../stack/stack.constants';
+import { API_URL, DEVELOPER, VENDORS_URL } from '../stack/stack.constants';
+import { FAKE_DESKTOP_LATEST, OUTDATED_CONTROL_PLANE_PATH } from '../vendors/vendors.constants';
 import {
   answerQuestions,
   askedBy,
@@ -26,8 +27,10 @@ import { forgetDeveloperRunner, seedDeveloperRunner } from './support/runners';
 // Tillerly Desktop's shell (D180), driven through Electron as a person would: the dashboard
 // in the application's window on its own scheme, its /api forwarded by the main process with the
 // desktop sign-in's token, This machine opened from it, links from outside, the pairing approved by
-// itself. Its home and data folder are the test's, its Runner the fake of e2e/vendors, its keychain
-// Electron's mock: neither the member's Runner nor their Keychain is touched.
+// itself; a newer version offered at the top of the dashboard, and the screen of a version the control
+// plane no longer supports (D173, D181), against a stand-in of the fake vendors. Its home and data
+// folder are the test's, its Runner the fake of e2e/vendors, its keychain Electron's mock: neither the
+// member's Runner nor their Keychain is touched.
 // Against the API (D175): the Tillerly-Client exemption from the Origin rule (a request of the
 // main process carries Sec-Fetch-Site: none and no Origin), Tillerly-Sign-In-Token on the routes that
 // begin a sign-in, the bearer read, PUT /api/runners/mine out of the tenant and its 409
@@ -50,12 +53,21 @@ const signInHere = async (dashboard: Page): Promise<void> => {
 
 const signInFile = (home: string): string => join(dataDirOf(home), 'runner', 'sign-in.json');
 
-// The application on a machine never paired, its desktop's edges stubbed.
-const started = async (home: string): Promise<ElectronApplication> => {
-  const app = await launchRunnerApp(home, API_URL, process.execPath, DASHBOARD_VIDEO_SIZE);
+// The application on a machine never paired, its desktop's edges stubbed: its control plane the
+// stack's API, or the one given.
+const started = async (home: string, controlPlane = API_URL): Promise<ElectronApplication> => {
+  const app = await launchRunnerApp(home, controlPlane, process.execPath, DASHBOARD_VIDEO_SIZE);
   await stubDesktop(app);
   return app;
 };
+
+// The control plane that no longer supports the Tillerly Desktop under test: the fake vendors'
+// stand-in, its minimum the version the feed offers.
+const OUTDATED_CONTROL_PLANE = `${VENDORS_URL}${OUTDATED_CONTROL_PLANE_PATH}`;
+// What the update screen says of the version the application is and the one it needs.
+const NO_LONGER_SUPPORTED = new RegExp(
+  `^This version \\(\\d+\\.\\d+\\.\\d+\\) is no longer supported\\. Version ${FAKE_DESKTOP_LATEST.replaceAll('.', '\\.')} or newer is needed\\.$`,
+);
 
 test.describe('Tillerly Desktop: the dashboard in the application (D180)', () => {
   test.beforeEach(async () => {
@@ -173,6 +185,50 @@ test.describe('Tillerly Desktop: the dashboard in the application (D180)', () =>
       // Signing out ends the sign-in: its token is forgotten with its file.
       await dashboard.evaluate(() => fetch('/api/sign-in', { method: 'DELETE' }));
       await expect.poll(() => existsSync(signInFile(home))).toBe(false);
+    } finally {
+      await app.close();
+      stopFakeService(home);
+      removeHome(home);
+    }
+  });
+
+  test('Given a newer Tillerly Desktop on the feed, when the member has signed in in the window, then the dashboard says it is available at its top, with Download and Later; Later hides it (D181)', async () => {
+    const home = mkdtempSync('/tmp/tl-e2e-desktop-');
+    const app = await started(home);
+    try {
+      const dashboard = await dashboardOf(app);
+      await dashboard.waitForURL(`${DASHBOARD_ORIGIN}/sign-in`);
+      await signInHere(dashboard);
+
+      // The feed read by the main process's updater, told to the dashboard through its preload.
+      const available = `Tillerly ${FAKE_DESKTOP_LATEST} is available.`;
+      const banner = dashboard.getByRole('status').filter({ hasText: available });
+      await expect(banner).toBeVisible();
+      await expect(banner.getByRole('button', { name: 'Download' })).toBeVisible();
+      await banner.getByRole('button', { name: 'Later' }).click();
+      await expect(dashboard.getByText(available)).toHaveCount(0);
+    } finally {
+      await app.close();
+      stopFakeService(home);
+      removeHome(home);
+    }
+  });
+
+  test('Given a control plane that supports Tillerly Desktop 99.0.0 or newer, when Tillerly Desktop opens, then its first request is refused 426 and the update screen takes the dashboard’s place — no sign-in page —, naming the version it is and the one it needs, with Update now (D173)', async () => {
+    const home = mkdtempSync('/tmp/tl-e2e-desktop-');
+    const app = await started(home, OUTDATED_CONTROL_PLANE);
+    try {
+      const dashboard = await dashboardOf(app);
+
+      await expect(
+        dashboard.getByRole('heading', { name: 'Update Tillerly to keep working' }),
+      ).toBeVisible();
+      await expect(dashboard.getByText(NO_LONGER_SUPPORTED)).toBeVisible();
+      await expect(dashboard.getByRole('button', { name: 'Update now' })).toBeVisible();
+      await expect(
+        dashboard.getByText('Your sessions keep running on this machine until you update.'),
+      ).toBeVisible();
+      await expect(dashboard.getByRole('textbox', { name: 'Email' })).toHaveCount(0);
     } finally {
       await app.close();
       stopFakeService(home);

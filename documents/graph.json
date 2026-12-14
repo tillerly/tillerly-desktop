@@ -1282,16 +1282,6 @@
         "apps/web/src/lib/i18n/en/registrations.ts",
         "apps/web/src/lib/i18n/en/passwordResets.ts"
       ]
-    },
-    {
-      "id": "fake-control-plane",
-      "title": "Fake control plane",
-      "kind": "operations",
-      "owns": "`apps/fake-control-plane` (`@tillerly/fake-control-plane`, D172): the control plane a contributor develops Tillerly Desktop, the dashboard and the Runner against, with no API and no database — TypeScript on `node:http`, its acme world in memory, every row of `ANSWERS` and the Runner's whole wire answered, every request parsed by its contract and every answer by its schema, the `/mcp` relay answered with examples, a `/_control` for its tests — and its tests in `npm run verify`.",
-      "path": "documents/fake-control-plane.md",
-      "code": [
-        "apps/fake-control-plane/"
-      ]
     }
   ],
   "edges": [
@@ -3046,42 +3036,6 @@
       "to": "registrations",
       "type": "depends-on",
       "why": "a person's own tenant is made at a registration's code, and the isolation audit's secrets try the five doors"
-    },
-    {
-      "from": "fake-control-plane",
-      "to": "api-boundary",
-      "type": "depends-on",
-      "why": "its routes are the rows of ANSWERS, each request parsed by the contract's schema and each answer by the row's"
-    },
-    {
-      "from": "fake-control-plane",
-      "to": "runner",
-      "type": "depends-on",
-      "why": "it speaks the protocol: RUNNER_ROUTES, the pairing, the job, the reports, the streams, the notifications"
-    },
-    {
-      "from": "fake-control-plane",
-      "to": "workflow-mcp",
-      "type": "depends-on",
-      "why": "its /mcp relay answers the workflow tools of each actor, their arguments parsed by the API's shapes"
-    },
-    {
-      "from": "fake-control-plane",
-      "to": "tenancy",
-      "type": "depends-on",
-      "why": "its sign-in is the API's — the cookie and the desktop's headers — and a route under /api/tenants/:tenantId answers in that tenant"
-    },
-    {
-      "from": "fake-control-plane",
-      "to": "testing",
-      "type": "depends-on",
-      "why": "its tests run in npm test, beside the API's and the Runner's"
-    },
-    {
-      "from": "fake-control-plane",
-      "to": "build-and-tooling",
-      "type": "depends-on",
-      "why": "npm run boundaries allows it the contracts and the protocol alone, and the contracts' export publishes what it imports"
     },
     {
       "from": "teams",

@@ -4,7 +4,7 @@
 
 > **Owns** the npm workspaces and their scripts, the Node version, the TypeScript, Nest CLI and Vite configuration of the apps, the Runner's protocol export, the releases by tag (D126), the formatting and the lint's configuration, the package boundaries check, the documents check and what is generated of the documents (`npm run docs:write`, D190), the public text's check, the community's files (the licence, the notice, how to contribute and report) and the checks of a pull request (the gate, the end-to-end tests, the sign-offs).
 > **Depends on** [configuration-and-bootstrap](../configuration-and-bootstrap.md), [persistence](../persistence.md), [api-architecture](../api-architecture.md), [testing](../testing.md), [runner](../runner.md).
-> **Depended on by** [web-architecture](../web-architecture.md), [testing](../testing.md), [runner-app](../runner-app.md), [admin](../admin.md), [fake-control-plane](../fake-control-plane.md).
+> **Depended on by** [web-architecture](../web-architecture.md), [testing](../testing.md), [runner-app](../runner-app.md), [admin](../admin.md).
 
 The prose is in [the node](../build-and-tooling.md).
 

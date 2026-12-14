@@ -82,7 +82,11 @@ npx eslint <the files of the change> --rule '{"sonarjs/cognitive-complexity":["e
 
 The first applies [`eslint.config.mjs`](../../../eslint.config.mjs): the change
 passes it, and a suppression its fix made useless is pruned (`npm run
-lint:prune`). The second ranks every function of the change by how hard it is
+lint:prune`). **Every file the change adds or moves is named to it**, and ESLint's
+"File ignored because no matching configuration was supplied" is a finding: no
+rule reads that file. The programs the end-to-end tests start by their path
+(`e2e/vendors/fake-runner.mts`, `local-api-bench.mts`) were read by none, their
+extension outside every glob, until one was moved and named. The second ranks every function of the change by how hard it is
 to follow: read the highest whole, even under the limit — accumulators re-decided
 after each step, a `?.` or a `??` on what a schema could settle, a branch a
 table would name. On `scripts/`, which the configuration lints without the

@@ -2,7 +2,7 @@
   "name": "tillerly",
   "version": "0.0.0",
   "private": true,
-  "description": "Tillerly: AI agents doing engineering work on the person's own machine, in their own repositories — the API, the Runner and Tillerly Desktop, the dashboard, the control panel, and a fake control plane to develop against.",
+  "description": "Tillerly: AI agents doing engineering work on the person's own machine, in their own repositories — the API, the Runner and Tillerly Desktop, the dashboard and the control panel.",
   "license": "Apache-2.0",
   "workspaces": [
     "packages/ui",
@@ -10,7 +10,6 @@
     "apps/api",
     "apps/web",
     "apps/admin",
-    "apps/fake-control-plane",
     "e2e"
   ],
   "engines": {
@@ -23,11 +22,10 @@
     "runner:build": "npm run bundle -w @tillerly/runner",
     "package": "npm run package -w @tillerly/runner",
     "start": "concurrently -n api,runner -c blue,green \"npm run start -w @tillerly/api\" \"npm run start -w @tillerly/runner\"",
-    "test": "npm run test -w @tillerly/api && npm run test -w @tillerly/runner && npm run test -w @tillerly/ui && npm run test -w @tillerly/web && npm run test -w @tillerly/admin && npm run test -w @tillerly/fake-control-plane",
+    "test": "npm run test -w @tillerly/api && npm run test -w @tillerly/runner && npm run test -w @tillerly/ui && npm run test -w @tillerly/web && npm run test -w @tillerly/admin",
     "e2e": "npm run db:up && npm run e2e -w @tillerly/e2e --",
-    "e2e:desktop": "npm run e2e -w @tillerly/runner",
     "e2e:changed": "node scripts/check-e2e.mjs",
-    "typecheck": "npm run typecheck -w @tillerly/runner && npm run typecheck -w @tillerly/api && npm run typecheck -w @tillerly/ui && npm run typecheck -w @tillerly/web && npm run typecheck -w @tillerly/admin && npm run typecheck -w @tillerly/fake-control-plane && npm run typecheck -w @tillerly/e2e",
+    "typecheck": "npm run typecheck -w @tillerly/runner && npm run typecheck -w @tillerly/api && npm run typecheck -w @tillerly/ui && npm run typecheck -w @tillerly/web && npm run typecheck -w @tillerly/admin && npm run typecheck -w @tillerly/e2e",
     "boundaries": "node scripts/check-boundaries.mjs",
     "contracts:export": "node scripts/export-contracts.mjs",
     "db:up": "node scripts/database.mjs up",

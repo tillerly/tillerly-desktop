@@ -15,8 +15,6 @@ apps/runner/bundle/
 apps/runner/release/
 # What npm run package stages outside the archive by architecture: PostgreSQL, the schema engine.
 apps/runner/stage/
-# What the desktop's end-to-end specs write: their results, videos and report.
-apps/runner/e2e/.results/
 # The end-to-end tests' stack: the API compiled, the dashboard built, logs, report.
 e2e/.stack/
 # The protocol and the contracts of each published version, taken out of its tag by the tests.

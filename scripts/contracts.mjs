@@ -41,10 +41,9 @@ const NEVER_CONTRACTS = [
   { folder: `${CONTRACTS_SOURCE}config/`, what: "the server's configuration" },
   { folder: `${CONTRACTS_SOURCE}providers/`, what: "a vendor's adapter (D130)" },
 ];
-// Where the seeds are read: for the export, the dashboard's sources, the end-to-end tests and the fake
-// control plane, which the public repository holds beside them (D172); for the check, the
-// control panel's sources too, which the export never reads.
-export const PUBLISHED_SEED_FOLDERS = ['apps/web/src', 'e2e', 'apps/fake-control-plane'];
+// Where the seeds are read: for the export, the dashboard's sources and the end-to-end tests; for the
+// check, the control panel's sources too, which the export never reads.
+export const PUBLISHED_SEED_FOLDERS = ['apps/web/src', 'e2e'];
 export const CHECKED_SEED_FOLDERS = PUBLISHED_SEED_FOLDERS.concat(['apps/admin/src']);
 // What a walk of the sources never enters: the packages, Prisma's generated client, and what the
 // end-to-end tests' stack built (e2e/.stack).

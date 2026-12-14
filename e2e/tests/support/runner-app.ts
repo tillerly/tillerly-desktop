@@ -19,9 +19,8 @@ import type {
 // builds (global-setup.ts) — started by its path, never imported (D131) —, driving the fake Runner of
 // e2e/vendors instead of the Runner's command.
 const APP_MAIN = resolve(ROOT, 'apps', 'runner', 'bundle', 'app', 'main.js');
-// The Runner's own end-to-end specs drive the same fake, against the fake control plane: it lives
-// beside them, the one copy both suites start by its path.
-const FAKE_RUNNER = resolve(ROOT, 'apps', 'runner', 'e2e', 'support', 'fake-runner.mts');
+// The fake Runner, beside the other stand-ins of e2e/vendors, started by its path.
+const FAKE_RUNNER = resolve(ROOT, 'e2e', 'vendors', 'fake-runner.mts');
 // The Runner's command as npm installs it: the bundle's, which starts the app with tillerly-runner app.
 const RUNNER_MAIN = resolve(ROOT, 'apps', 'runner', 'bundle', 'main.js');
 // The feed of Tillerly Desktop's updates the app reads (--update-feed): the fake vendors'.

@@ -13,7 +13,7 @@ import type { AppOptions, ControlPlaneSource } from './runner-app.types';
 import { appSettingsSchema } from './runner-app.validators';
 
 // The control plane Tillerly Desktop signs in to and pairs its Runner with (D180, D184), the first
-// source that holds: --url — development, the fake control plane, the
+// source that holds: --url — development, the
 // tests —; this machine's API — the application installed always, and, not installed, when an API's
 // service kept its URL in the data folder (<dataDir>/api/endpoint.json: the end-to-end tests' local
 // stack) —, whose URL is known once it answers (LocalApiService); the release's (bundle/app/release.json,

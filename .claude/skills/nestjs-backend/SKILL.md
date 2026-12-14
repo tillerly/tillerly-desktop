@@ -1011,9 +1011,8 @@ ones you actually checked:
       asserts its values
 - [ ] a constructor or a port gained a parameter: `new X(` grepped in every
       package before the gate, not only the one it lives in — the API's
-      integration tests (`runner-link.spec.ts`) and the fake control plane's
-      support (`real-runner.ts`) build the Runner's `LocalRunner` by hand, and
-      only the whole typecheck finds them
+      integration tests (`runner-link.spec.ts`) build the Runner's
+      `LocalRunner`, and only the whole typecheck finds them
 - [ ] `npm run lint` passes, and a suppression the change made useless is
       pruned (`npm run lint:prune`, D165)
 - [ ] a background loop extends `PeriodicJob` — `TenantPeriodicJob` when it

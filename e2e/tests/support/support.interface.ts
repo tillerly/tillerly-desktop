@@ -425,7 +425,7 @@ export interface FakeRunnerSession {
   tickets: string[];
 }
 
-// What the fake Runner keeps of its service (apps/runner/e2e/support/fake-runner.mts).
+// What the fake Runner keeps of its service (e2e/vendors/fake-runner.mts).
 export interface FakeRunnerState {
   installed: boolean;
   enabled: boolean;

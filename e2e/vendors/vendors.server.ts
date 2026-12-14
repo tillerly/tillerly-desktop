@@ -9,12 +9,16 @@ import {
   BITBUCKET_PATH,
   BUILDKITE_PATH,
   CONTROL_PATH,
+  DESKTOP_CLIENT_HEADER,
+  DESKTOP_CLIENT_PREFIX,
   FAKE_DESKTOP_LATEST,
   GITHUB_PATH,
   GITLAB_GRAPHQL_PATH,
   GITLAB_MCP_PATH,
   GITLAB_PATH,
   JIRA_PATH,
+  OUTDATED_CONTROL_PLANE_PATH,
+  UPDATE_REQUIRED,
   UPDATES_PATH,
 } from './vendors.constants';
 import type {
@@ -79,6 +83,36 @@ const answerMcp = (
     (message) => send(response, gitlab.answerMcp(message, request.headers.authorization)),
     (error: unknown) => send(response, { status: 400, body: { error: String(error) } }),
   );
+};
+
+// The version a request of Tillerly Desktop's main process names (`Tillerly-Client: desktop/<version>`),
+// or null for a request that names none.
+const desktopVersionOf = (request: IncomingMessage): string | null => {
+  const client = request.headers[DESKTOP_CLIENT_HEADER];
+  return typeof client === 'string' && client.startsWith(DESKTOP_CLIENT_PREFIX)
+    ? client.slice(DESKTOP_CLIENT_PREFIX.length)
+    : null;
+};
+
+// The control plane that no longer supports the Tillerly Desktop under test
+// (OUTDATED_CONTROL_PLANE_PATH): a request naming a Tillerly Desktop is refused 426 UPDATE_REQUIRED
+// with the version it named and the minimum, in the words of the API's desktopVersionMiddleware; a
+// request naming none is no request of the application under test, refused 404.
+const answerOutdated = (request: IncomingMessage, response: ServerResponse): void => {
+  const version = desktopVersionOf(request);
+  if (version === null) {
+    send(response, { status: 404, body: { error: 'No Tillerly Desktop named' } });
+    return;
+  }
+  send(response, {
+    status: UPDATE_REQUIRED.status,
+    body: {
+      code: UPDATE_REQUIRED.code,
+      message: `Tillerly Desktop ${version} is no longer supported: update it to ${FAKE_DESKTOP_LATEST} or newer`,
+      version,
+      minimum: FAKE_DESKTOP_LATEST,
+    },
+  });
 };
 
 export const startVendors = (port: number): Promise<VendorsServer> => {
@@ -168,6 +202,10 @@ export const startVendors = (port: number): Promise<VendorsServer> => {
     if (url.pathname.startsWith(UPDATES_PATH)) {
       response.writeHead(200, { 'Content-Type': 'text/yaml' });
       response.end(FEED_YAML);
+      return;
+    }
+    if (url.pathname.startsWith(OUTDATED_CONTROL_PLANE_PATH)) {
+      answerOutdated(request, response);
       return;
     }
     if (url.pathname.startsWith(BUILDKITE_PATH)) {

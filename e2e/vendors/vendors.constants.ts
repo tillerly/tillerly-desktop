@@ -202,3 +202,15 @@ export const CONTROL_PATH = '/_control';
 // says as its version —, so the app offers to download it; the spec never downloads it.
 export const UPDATES_PATH = '/updates';
 export const FAKE_DESKTOP_LATEST = '99.0.0';
+
+// A control plane that no longer supports the Tillerly Desktop under test (D173, D181): the
+// stack's API never answers a 426 (no version of the application is released, so it has no
+// minimum), so a spec points the application's --url at this path of the fake vendors' server,
+// which refuses every /api request of a Tillerly Desktop as the API's minimum would — its minimum
+// the version the feed offers. Its words are the protocol's, which the end-to-end tests may not
+// import (`npm run boundaries`): DESKTOP_HEADERS.client, DESKTOP_CLIENT_PREFIX,
+// DESKTOP_UPDATE_REQUIRED and its status.
+export const OUTDATED_CONTROL_PLANE_PATH = '/outdated-control-plane';
+export const DESKTOP_CLIENT_HEADER = 'tillerly-client';
+export const DESKTOP_CLIENT_PREFIX = 'desktop/';
+export const UPDATE_REQUIRED = { status: 426, code: 'UPDATE_REQUIRED' } as const;

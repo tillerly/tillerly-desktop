@@ -158,7 +158,6 @@ background loop — to the node that owns it.
 | npm run verify — the format check, the typecheck, the boundaries check (`npm run boundaries`: what each package may import of the others, and no vendor's or harness's name in the domain's code), the tests of the API, the Runner and the dashboard, and the documents check (`docs:changed`) | [build-and-tooling](build-and-tooling.md) |
 | apps/api/tsconfig.json, tsconfig.build.json + nest-cli.json — the incremental build information kept inside dist/, which `nest build`'s deleteOutDir removes with it (`npm run dev` compiles with `tsc` and never cleans dist/) | [build-and-tooling](build-and-tooling.md) |
 | npm test — vitest run in apps/api, then in apps/runner, then in apps/web | [testing](testing.md) |
-| npm run fake -w @tillerly/fake-control-plane — the fake control plane on 127.0.0.1:4180, the example person printed; the dashboard's Vite reaches it with TILLERLY_PORT=4180, a Runner with --url | [fake-control-plane](fake-control-plane.md) |
 | npm run e2e — Playwright over the API and the dashboard started on their own database and ports, the vendors faked (D131) | [testing](testing.md#the-end-to-end-tests) |
 | apps/api/test/ — the API specs, one folder per module | [testing](testing.md) |
 | apps/web/src/**/*.test.ts(x) — the dashboard's tests, beside the module or screen they test | [testing](testing.md) |

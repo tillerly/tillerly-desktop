@@ -5,7 +5,6 @@
 apps/runner/bundle/
 apps/runner/release/
 apps/runner/stage/
-apps/runner/e2e/.results/
 package-lock.json
 # Generated.
 apps/api/src/generated/

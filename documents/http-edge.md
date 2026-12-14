@@ -232,10 +232,10 @@ supported. [`desktopVersionMiddleware`](../apps/api/src/desktop-versions/desktop
 the second middleware of `setUpEdge` after the local access policy, answers any request of an older
 one `426` with the protocol's `updateRequiredAnswerSchema` — `{ code: 'UPDATE_REQUIRED', message,
 minimum }` —, on any route, before the routes and the body parser; the dashboard shows the update
-screen for it ([runner-app](runner-app.md)). The fake control plane answers the same once a test
-sets its minimum (`POST /_control/desktop-minimum`, [fake-control-plane](fake-control-plane.md)):
-the API's constant stays its releases' alone, so the screen is proven against the fake, the rule by
-the tests below.
+screen for it ([runner-app](runner-app.md)). The API's constant stays its releases' alone, so the
+end-to-end tests prove the screen through Electron against a stand-in of the fake vendors that
+answers the same (`OUTDATED_CONTROL_PLANE_PATH`, [testing](testing.md#the-end-to-end-tests)), and
+the rule by the tests below.
 
 ## Gotchas
 

@@ -148,7 +148,7 @@ const NAMED_PARAMETER_TYPES = {
 const CASES_CAST_ONCE = {
   selector: ':matches(TSAsExpression, TSTypeAssertion) > MemberExpression[computed=true]',
   message:
-    "A table's entry cast: read a table of cases through CasesUtils.handle (the fake) or viewOf (the dashboard), the one place that casts.",
+    "A table's entry cast: read a table of cases through viewOf (the dashboard), the one place that casts.",
 };
 const SOURCE_SYNTAX_BUT_CASES = [
   NO_SPREAD,
@@ -206,8 +206,8 @@ const TYPESCRIPT_FILES = [
   'apps/*/src/**/*.{ts,tsx}',
   'apps/*/test/**/*.{ts,tsx}',
   'packages/*/src/**/*.{ts,tsx}',
-  'e2e/**/*.ts',
-  'apps/*/e2e/**/*.ts',
+  'e2e/**/*.{ts,mts}',
+  'apps/runner/e2e/**/*.mts',
   'apps/runner/window/src/**/*.{ts,tsx}',
 ];
 const JAVASCRIPT_FILES = ['**/*.{js,mjs,cjs}'];
@@ -393,13 +393,13 @@ export default tseslint.config(
     },
   },
   {
-    files: ['apps/runner/src/**/*.interface.ts', 'apps/fake-control-plane/src/**/*.interface.ts'],
+    files: ['apps/runner/src/**/*.interface.ts'],
     rules: {
       'no-restricted-syntax': ['error'].concat(SOURCE_SYNTAX, TYPES_IN_TYPES),
     },
   },
   {
-    files: ['apps/runner/src/**/*.types.ts', 'apps/fake-control-plane/src/**/*.types.ts'],
+    files: ['apps/runner/src/**/*.types.ts'],
     rules: {
       'no-restricted-syntax': ['error'].concat(SOURCE_SYNTAX, INTERFACES_IN_INTERFACE_FILES),
     },
@@ -409,8 +409,8 @@ export default tseslint.config(
       'apps/*/test/**/*.{ts,tsx}',
       'apps/*/src/**/*.test.{ts,tsx}',
       'packages/*/src/**/*.test.{ts,tsx}',
-      'e2e/**/*.ts',
-      'apps/*/e2e/**/*.ts',
+      'e2e/**/*.{ts,mts}',
+      'apps/runner/e2e/**/*.mts',
     ],
     rules: {
       'sonarjs/cognitive-complexity': 'off',
@@ -418,10 +418,6 @@ export default tseslint.config(
       'sonarjs/no-duplicate-string': 'off',
       'no-restricted-syntax': ['error'].concat(NO_SPREAD, NO_UNCHECKED_CUT, NAMED_PARAMETER_TYPES),
     },
-  },
-  {
-    files: ['apps/fake-control-plane/src/common/utils/cases.utils.ts'],
-    rules: { 'no-restricted-syntax': ['error'].concat(SOURCE_SYNTAX_BUT_CASES) },
   },
   {
     files: ['apps/web/src/lib/kind-views.ts'],

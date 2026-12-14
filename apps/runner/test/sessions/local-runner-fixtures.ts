@@ -448,7 +448,7 @@ export const sessionPreparationOf = (parts: RunnerSessionParts): SessionPreparat
   );
 
 // LocalRunner as SessionsModule builds it, over the parts a test gives: the one wiring of a Runner's
-// sessions, which the Runner's tests, the fake control plane's and the API's share.
+// sessions, which the Runner's tests and the API's share.
 export const localRunnerOf = (parts: RunnerSessionParts): LocalRunner =>
   new LocalRunner(
     sessionPreparationOf(parts),
