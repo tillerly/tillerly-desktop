@@ -2,14 +2,12 @@ import 'reflect-metadata';
 import { join } from 'node:path';
 import { userInfo } from 'node:os';
 import { vi } from 'vitest';
-import { CommandSecretsService } from '@runner/src/sessions/command-secrets.service';
 import { MachineConfirmationsService } from '@runner/src/confirmations/machine-confirmations.service';
 import { ConfirmationLinesUtils } from '@runner/src/confirmations/utils/confirmation-lines.utils';
 import { MachineKeyService } from '@runner/src/confirmations/machine-key.service';
 import { PermissionRequestsService } from '@runner/src/permissions/permission-requests.service';
 import { OutsideCommandsUtils } from '@runner/src/permissions/utils/outside-commands.utils';
 import { PermissionAsksUtils } from '@runner/src/permissions/utils/permission-asks.utils';
-import { RedactionUtils } from '@runner/src/sessions/utils/redaction.utils';
 import { ErrorUtils as RunnerErrorUtils } from '@runner/src/common/utils/error.utils';
 import { JsonFileService } from '@runner/src/common/json-file.service';
 import { RunnerExitService } from '@runner/src/common/runner-exit.service';
@@ -22,7 +20,6 @@ import { CheckoutLayoutUtils } from '@runner/src/projects/utils/checkout-layout.
 import { CheckoutPlaceholdersUtils } from '@runner/src/projects/utils/checkout-placeholders.utils';
 import { CloneFinderUtils } from '@runner/src/projects/utils/clone-finder.utils';
 import { GitRemoteUtils } from '@runner/src/projects/utils/git-remote.utils';
-import { CloneRemotesUtils } from '@runner/src/projects/utils/clone-remotes.utils';
 import { MachineSettingsService } from '@runner/src/machine-settings/machine-settings.service';
 import { MachineSettingsUtils } from '@runner/src/machine-settings/utils/machine-settings.utils';
 import { LocalSecretsUtils } from '@runner/src/projects/utils/local-secrets.utils';
@@ -49,26 +46,12 @@ import { PauseUtils } from '@runner/src/common/utils/pause.utils';
 import { ReconnectUtils } from '@runner/src/connection/utils/reconnect.utils';
 import { JobReadingUtils } from '@runner/src/connection/utils/job-reading.utils';
 import { SseParserUtils } from '@runner/src/control-plane/utils/sse-parser.utils';
-import { LocalRunner } from '@runner/src/sessions/local-runner.service';
-import { HarnessProcessService } from '@runner/src/sessions/harness-process.service';
-import { RunFilesService } from '@runner/src/sessions/run-files.service';
-import { JobSpecUtils } from '@runner/src/sessions/utils/job-spec.utils';
 import { RunningSessionsService } from '@runner/src/ticket-tools/running-sessions.service';
 import type { TicketToolsServer } from '@runner/src/ticket-tools/ticket-tools.server';
-import { NamedFilesUtils } from '@runner/src/sessions/utils/named-files.utils';
-import { EgressService } from '@runner/src/egress/egress.service';
-import { EgressProxyServer } from '@runner/src/egress/egress-proxy.server';
-import { NetUpstream } from '@runner/src/egress/net/net-upstream.adapter';
-import { DestinationsUtils } from '@runner/src/egress/utils/destinations.utils';
-import { EgressRulesUtils } from '@runner/src/egress/utils/egress-rules.utils';
-import { ProxyTargetUtils } from '@runner/src/egress/utils/proxy-target.utils';
-import { RunSandboxUtils } from '@runner/src/sessions/utils/run-sandbox.utils';
 import { RealPathUtils } from '@runner/src/projects/utils/real-path.utils';
 import { ServedClonesUtils } from '@runner/src/projects/utils/served-clones.utils';
 import { WorktreeFoldersUtils } from '@runner/src/projects/utils/worktree-folders.utils';
 import { PathContainmentUtils } from '@runner/src/common/utils/path-containment.utils';
-import { PrivateFolderUtils } from '@runner/src/common/utils/private-folder.utils';
-import { WorktreeDenialsUtils } from '@runner/src/sessions/utils/worktree-denials.utils';
 import { CloneTurnsService } from '@runner/src/projects/clone-turns.service';
 import { TicketRepositoryUtils } from '@runner/src/projects/utils/ticket-repository.utils';
 import { RunnerWorktreesService } from '@runner/src/worktrees/runner-worktrees.service';
@@ -77,20 +60,11 @@ import { TicketWorktreeStrategy } from '@runner/src/worktrees/ticket-worktree.st
 import { AutoResolverWorktreeStrategy } from '@runner/src/worktrees/auto-resolver-worktree.strategy';
 import { WorktreeGitUtils } from '@runner/src/worktrees/utils/worktree-git.utils';
 import { WorktreePlacesUtils } from '@runner/src/worktrees/utils/worktree-places.utils';
-import { NodePathUtils } from '@runner/src/sessions/utils/node-path.utils';
-import { PromptRendererUtils } from '@runner/src/sessions/utils/prompt-renderer.utils';
-import { RunEnvironmentUtils } from '@runner/src/sessions/utils/run-environment.utils';
-import { RunOutcomeUtils } from '@runner/src/sessions/utils/run-outcome.utils';
 import { EnvironmentUtils } from '@runner/src/common/utils/environment.utils';
 import { BearerUtils } from '@runner/src/common/utils/bearer.utils';
 import { OptionalUtils } from '@runner/src/common/utils/optional.utils';
-import { CacheHintsUtils } from '@runner/src/sessions/utils/cache-hints.utils';
-import { CaselessGlobUtils } from '@runner/src/sessions/utils/caseless-glob.utils';
-import { BoundedWalkUtils } from '@runner/src/sessions/utils/bounded-walk.utils';
-import { WorkingFolderLinksUtils } from '@runner/src/sessions/utils/working-folder-links.utils';
-import { SessionBusUtils } from '@runner/src/sessions/utils/session-bus.utils';
 import {
-  memberPolicyUtils,
+  localRunnerOf,
   RUNNER_RELAY_URL,
   RUNNER_TOOLS_URL,
   ScriptHarnessAdapter,
@@ -138,8 +112,6 @@ class QuickPause extends PauseUtils {
 const quickPause = new QuickPause();
 const errors = (): RunnerErrorUtils => new RunnerErrorUtils();
 const realPaths = (): RealPathUtils => new RealPathUtils(new FileFailureUtils());
-const environment = (): RunEnvironmentUtils =>
-  new RunEnvironmentUtils(new NodePathUtils(), new EnvironmentUtils());
 
 // A real Runner started against the fake's URL in the test's process, its own classes built as
 // `RunnerModule` builds them over its script harness: the code it printed to be paired, and its
@@ -181,11 +153,11 @@ export const startRealRunner = (
     new MachineSettingsUtils(),
   );
   const binaries = new ConfiguredHarnessBinaries(machineSettings, registry);
-  const local = new LocalRunner(
+  const local = localRunnerOf({
     config,
     registry,
     binaries,
-    new FolderCheckout(
+    checkout: new FolderCheckout(
       new ApiRepositoriesFolder(client),
       scanner(),
       new CloneFinderUtils(remotes),
@@ -197,42 +169,14 @@ export const startRealRunner = (
       ),
       new LocalSecretsUtils(git),
     ),
-    new RunSandboxUtils(new PathContainmentUtils(), new CaselessGlobUtils()),
-    new WorktreeDenialsUtils(
-      new ApiRepositoriesFolder(client),
-      servedClones,
-      realPaths(),
-      new FileFailureUtils(),
-    ),
-    new JobSpecUtils(new PromptRendererUtils(), new BearerUtils()),
-    new HarnessProcessService(
-      processes,
-      environment(),
-      new RunOutcomeUtils(),
-      new RedactionUtils(),
-      new CacheHintsUtils(),
-    ),
-    new RunFilesService(config, new PathContainmentUtils(), new PrivateFolderUtils()),
+    repositories: new ApiRepositoriesFolder(client),
     processes,
     sessions,
-    { toolsUrl: () => RUNNER_TOOLS_URL, relayUrl: () => RUNNER_RELAY_URL } as TicketToolsServer,
-    new NamedFilesUtils(new BoundedWalkUtils(new OptionalUtils())),
-    new OptionalUtils(),
-    new EgressService(
-      config,
-      new EgressProxyServer(
-        new ProxyTargetUtils(),
-        new EgressRulesUtils(),
-        new DestinationsUtils(),
-        new NetUpstream(),
-        errors(),
-      ),
-      new DestinationsUtils(),
-      errors(),
-    ),
-    memberPolicyUtils(),
-    new CommandSecretsService(processes, environment(), memberPolicyUtils()),
-    new MachineConfirmationsService(
+    toolsServer: {
+      toolsUrl: () => RUNNER_TOOLS_URL,
+      relayUrl: () => RUNNER_RELAY_URL,
+    } as TicketToolsServer,
+    confirmations: new MachineConfirmationsService(
       config,
       new JsonFileService(),
       credentials,
@@ -240,17 +184,9 @@ export const startRealRunner = (
       new OptionalUtils(),
       new MachineKeyService(config, new ConfirmationLinesUtils()),
     ),
-    new RunOutcomeUtils(),
     permissions,
-    new CloneRemotesUtils(git, remotes),
     machineSettings,
-    new WorkingFolderLinksUtils(
-      new BoundedWalkUtils(new OptionalUtils()),
-      new PathContainmentUtils(),
-      new FileFailureUtils(),
-    ),
-    new SessionBusUtils(),
-  );
+  });
   const harnesses = new RunnerHarnessesService(
     client,
     registry,

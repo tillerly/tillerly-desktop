@@ -3,11 +3,13 @@ import { expect, test } from './support/answers';
 import { signIn, StackApi } from './support/stack-api';
 import type { ProjectRow } from './support/support.interface';
 import { logsOnDatadog, pastTriagesOf, seedTriage, TRIAGE } from './support/triage';
+import { DISPATCH_PASS_MS, disabledProjectWaitOf, RUNNER_WAIT } from './support/runs';
 import { inATenant } from './support/tenant-pages';
 
 // Triage: a project's schedule saved as it is chosen, a triage's bugs with Start, the window from
-// the row's menu, New triage queuing one that cannot be deleted while it waits, and an ended triage
-// deleted after asking.
+// the row's menu, New triage queuing one that cannot be deleted while it waits — its session waiting
+// for a Runner once its target is built, or for its project once disabled (D193) —, and an ended
+// triage deleted after asking.
 
 // A repository no other spec imports: the triages of this test are on its project.
 const REPOSITORY = 'acme/service-57';
@@ -27,6 +29,8 @@ test.describe('Triage: the schedule of a project, a triage’s bugs, Delete and 
       triage: { everyHours: null, maxWindowHours: 24 },
     });
     await logsOnDatadog(api, imported.id);
+    // Where a triage files its bugs: without it, its session waits for the connector (D193).
+    await api.ticketsOnJira(imported.id, 'ACME');
     const triageId = randomUUID();
     await seedTriage({ id: triageId, projectId: imported.id, bugs: ['ACME-571', 'ACME-572'] });
 
@@ -94,6 +98,14 @@ test.describe('Triage: the schedule of a project, a triage’s bugs, Delete and 
     await expect(detail.getByRole('button', { name: 'Delete this triage' })).toBeDisabled();
     await expect(detail.getByText('Stop it on its session to delete it.')).toBeVisible();
     const queuedId = (await queued.getAttribute('href'))?.split('/').at(-1) ?? '';
+    // Its session waits for its member's Runner: its target — the project's rules, what a triage reads,
+    // its repository, its prompt — was built (D193). Disabled, its project's rule is why it waits.
+    await page.goto(`/runs/${queuedId}`);
+    await expect(page.getByText(RUNNER_WAIT)).toBeVisible();
+    await api.write('PATCH', `/projects/${imported.id}`, { enabled: false });
+    await expect(page.getByText(disabledProjectWaitOf(imported.name))).toBeVisible({
+      timeout: DISPATCH_PASS_MS,
+    });
     await api.write('POST', `/runs/${queuedId}/cancel`, {});
 
     // The triage that ended, deleted after asking: it leaves the list.

@@ -217,6 +217,15 @@ read past its first case, and the rules of the review step (`listenedOf`,
 `newestOf`, `outcomeOf`) were tested only through it. Each now has its cases in
 the util's spec, built with `new`, and each inverted fails there.
 
+**An inversion proves only what it runs, and a removal only what was made.** An
+inversion that does not compile runs no test: its silence says nothing, so read
+that the spec ran and failed on the rule's own assertion. **A test that asserts
+something is gone first makes it exist**: the session's preparation spec
+asserted a run's files removed after a refusal, and stayed green with the
+removal inverted, because no start had written a file. The start now writes
+`mcp.json` into the run's folder, the refusal test reads the TMPDIR it made, and
+each inverted fails.
+
 **A failure that does not come back is a finding until its cause is named**,
 never flakiness to run again: an `ENOENT` in the copy's staging folder, seen
 once and let go, came back as eight tests failed in the gate — a Runner of the
@@ -241,7 +250,10 @@ No nits. A preference no home states is not reported.
 2. Record each gap in its node.
 3. Put each **Ask** to the user (`AskUserQuestion` when the session is
    interactive), and do not call the change done while one is open.
-4. Run the scan again on the files you touched, then `npm run verify` (whose
+4. Run the scan again on the files you touched, then `npx prettier --check` on
+   every file of the change — a script that edits a file after it was
+   formatted undoes the format, and `verify` stops on it minutes later —, then
+   `npm run verify` (whose
    `e2e:changed` refuses a change of the API or the dashboard with no end-to-end
    spec changed), then `npm run e2e` (D131). **A new end-to-end fixture, or a
    change to one every spec uses, is tried on one spec first**

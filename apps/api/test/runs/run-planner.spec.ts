@@ -48,6 +48,10 @@ import { NO_GUIDE, OWNER_IN_NO_TEAM } from '../../src/runs/planning/planning.con
 import { SessionReadinessService } from '../../src/runs/planning/session-readiness.service';
 import { SessionTargetPartsService } from '../../src/runs/planning/session-target-parts.service';
 import { ProjectSessionTargetService } from '../../src/runs/planning/project-session-target.service';
+import { ProjectPromptService } from '../../src/runs/planning/project-prompt.service';
+import { ProjectWorkspaceService } from '../../src/runs/planning/project-workspace.service';
+import { ResolverTargetStrategy } from '../../src/runs/planning/strategies/resolver-target.strategy';
+import { TriageTargetStrategy } from '../../src/runs/planning/strategies/triage-target.strategy';
 import { PlannerSessionTargetService } from '../../src/runs/planning/planner-session-target.service';
 import { PublisherSessionTargetService } from '../../src/runs/planning/publisher-session-target.service';
 import { OnceUtils } from '../../src/runs/planning/utils/once.utils';
@@ -409,6 +413,68 @@ let buildkitePresence: VendorConnectorPresence | null = BUILDKITE_CONFIGURED;
 // The segment of a branch the project's tracker makes of a key: Jira's, the key as it is.
 let branchSegmentOf = (key: string) => JiraClient.prototype.branchSegmentOf(key);
 
+// What a triage's and a resolver's target read in these tests: the stand-ins a test gives.
+interface ProjectTargetReads {
+  planWork: RunPlanWorkRepository;
+  views: RunViewsRepository;
+  codeHosts: CodeHostsService;
+  projectMapper: ProjectMapper;
+  projects: ProjectsService;
+  tickets: TicketsService;
+  parts: SessionTargetPartsService;
+  checkoutPlaceholders: CheckoutPlaceholdersUtils;
+  renderer: PromptRendererUtils;
+  ticketFields: NewTicketFieldsUtils;
+  blocked: BlockedUtils;
+  triageSchedules: TriageScheduleQueriesService;
+}
+
+// A triage's and a resolver's target as RunsModule builds it (D193), over the reads a test gives: the
+// project's rules, a strategy by session kind, the project's workspace and its prompt.
+const projectTargetsOver = (reads: ProjectTargetReads): ProjectSessionTargetService => {
+  const trackers = new TicketTrackersService(
+    [
+      // The segment of a branch and the key of the prompts' examples are Jira's own.
+      {
+        kind: 'jira',
+        keyExample: JIRA_KEY_EXAMPLE,
+        branchSegmentOf: (key: string) => branchSegmentOf(key),
+      } as unknown as TicketTracker,
+    ],
+    new TrackerSitesUtils(new SiteUrlUtils()),
+  );
+  const selections = new TicketSelectionUtils(ciProviders());
+  return new ProjectSessionTargetService(
+    new ProjectTargetRulesUtils(reads.blocked),
+    trackers,
+    reads.projectMapper,
+    new ProjectWorkspaceService(
+      reads.projects,
+      reads.tickets,
+      reads.parts,
+      new SessionTicketsUtils(new TicketBranchUtils()),
+    ),
+    new ProjectPromptService(
+      reads.renderer,
+      reads.parts,
+      reads.codeHosts,
+      trackers,
+      reads.ticketFields,
+      selections,
+      new DocumentationPagesUtils(),
+      reads.checkoutPlaceholders,
+    ),
+    selections,
+    new OptionalUtils(),
+    new TriageTargetStrategy(
+      reads.views,
+      reads.triageSchedules,
+      new TriageWindowUtils(new DateFormatUtils()),
+    ),
+    new ResolverTargetStrategy(reads.planWork, new ResolverTicketUtils()),
+  );
+};
+
 // The plan a planner turn talks about, as Planning's tables hold it now.
 let plannerTurnNow: () => PlannerTurn = PLANNER_TURN;
 
@@ -512,13 +578,13 @@ const plannerOver = (
     promptTemplates,
     sessionTools,
   );
-  const projectTargets = new ProjectSessionTargetService(
+  const projectTargets = projectTargetsOver({
     planWork,
     views,
     codeHosts,
     projectMapper,
     projects,
-    {
+    tickets: {
       forResolver: (_owner: OwnerRef, projectId: string, slot: number) => {
         ticketsReadFor.push({ projectId, slot });
         return Promise.resolve({ open: openTickets, recentlyClosed: [] });
@@ -527,32 +593,15 @@ const plannerOver = (
     parts,
     checkoutPlaceholders,
     renderer,
-    new DocumentationPagesUtils(),
-    new TicketSelectionUtils(ciProviders()),
-    new SessionTicketsUtils(new TicketBranchUtils()),
-    new OptionalUtils(),
-    new TicketTrackersService(
-      [
-        // The segment of a branch and the key of the prompts' examples are Jira's own.
-        {
-          kind: 'jira',
-          keyExample: JIRA_KEY_EXAMPLE,
-          branchSegmentOf: (key: string) => branchSegmentOf(key),
-        } as unknown as TicketTracker,
-      ],
-      new TrackerSitesUtils(new SiteUrlUtils()),
-    ),
     ticketFields,
-    new ProjectTargetRulesUtils(blocked),
-    new ResolverTicketUtils(),
-    new TriageWindowUtils(new DateFormatUtils()),
-    {
+    blocked,
+    triageSchedules: {
       triageWindowOf: (owner: OwnerRef, projectId: string) => {
         windowOf.push({ owner, projectId });
         return Promise.resolve(windowHours);
       },
     } as unknown as TriageScheduleQueriesService,
-  );
+  });
   const readiness = new SessionReadinessService(
     projectTargets,
     new PlannerSessionTargetService(

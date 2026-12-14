@@ -78,6 +78,12 @@ How the tree is walked:
   the ones it made moot, and say so in one line.
 - **Never ask what can be read.** When an answer needs the code, read it, and
   say you are checking.
+- **A number in an option is counted, never estimated.** A count written into
+  an option — the collaborators a part will hold, the lines a file keeps, the
+  calls a step makes — becomes a decision once chosen: count it in the code
+  before writing it. A session's preparation split into parts "of at most eight
+  collaborators" was an estimate, and its confinement counted ten once built:
+  the build stopped on a question the grilling should have answered.
 - **Never re-litigate.** A recorded decision is reopened only when the user
   reopens it, or when the code contradicts it — then ask explicitly, citing both.
 - **Push back before recording.** An answer that breaks a standing constraint of

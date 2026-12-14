@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { chmod, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
@@ -16,14 +16,12 @@ import {
   localRunnerOver,
   machineConfirmationsOver,
   RUNNER_RELAY_URL,
+  resolverJobOf,
   RUNNER_TOOLS_URL,
   ScriptHarnessAdapter,
 } from './local-runner-fixtures';
 import { permissionsOver } from '../permissions/permission-fixtures';
-import { FolderNotPrivate, FolderNotUnderRoot } from '../../src/common/common.errors';
-import { LinkToUnreadFile } from '../../src/sessions/sessions.errors';
 import { RUN_TMP_PREFIX } from '../../src/sessions/sessions.constants';
-import { OutsideImportsApproved } from '../../src/harnesses/claude/claude.errors';
 
 // LocalRunner running a job in this process: its working area released whatever happens, its
 // harness started in the repository its checkout found with its sandbox, tools and MCP servers
@@ -365,86 +363,6 @@ describe('LocalRunner.run: a job, run in this process', () => {
     expect(sessions.of('run-token')).toBeNull();
   });
 
-  test("Given a job whose actor's commands are confined, when it runs, then the harness gets the sandbox of this machine — its slot's tickets, its run's TMPDIR and the caches writable, never the home — and one table of rules with its tickets' configuration, hooks and commondir and the other slots' tickets unwritable; and no sandbox for a job that is not, its rules all the same", async () => {
-    const adapter = new ScriptHarnessAdapter("console.log('result')");
-
-    await runnerOf(adapter).run(
-      { ...jobOf(), policy: { ...jobOf().policy, shell: 'confined' } },
-      recorder().report,
-    );
-    await runnerOf(adapter).run({ ...jobOf(), runId: 'run-2' }, recorder().report);
-
-    const writable = adapter.specs[0]?.sandbox?.writable ?? [];
-    expect(writable.slice(0, 2)).toStrictEqual([
-      join(base, 'repos', 'checkout.tickets', 'slot-1'),
-      join(`${join(base, 'data')}-tmp`, `${RUN_TMP_PREFIX}run-1`),
-    ]);
-    expect(writable).toContain(join(homedir(), '.npm', '_cacache'));
-    expect(writable).not.toContain(join(homedir(), '.npm'));
-    expect(writable).not.toContain(homedir());
-    // The code hosts, whatever the job's hosts say.
-    expect(adapter.specs[0]?.sandbox?.unreachable).toEqual(
-      expect.arrayContaining(['github.com', 'gitlab.com', 'bitbucket.org', 'ssh.github.com']),
-    );
-    // Its harness's own login, never read.
-    expect(adapter.specs[0]?.denials).toContainEqual({
-      access: 'read',
-      scope: 'path',
-      target: join(homedir(), '.script', 'login.json'),
-    });
-    expect(adapter.specs[0]?.denials).toEqual(
-      expect.arrayContaining(
-        [
-          { access: 'read', scope: 'path', target: join(homedir(), '.ssh') },
-          { access: 'read', scope: 'path', target: join(homedir(), '.aws') },
-        ]
-          .concat(
-            ['config', 'hooks', 'commondir'].map((name) => ({
-              access: 'write',
-              scope: 'path',
-              target: join(base, 'repos', 'checkout.tickets', 'slot-1', '.git-data', 'PAY-1', name),
-            })),
-          )
-          .concat({
-            access: 'write',
-            scope: 'path',
-            target: join(base, 'repos', 'checkout.tickets', 'slot-2'),
-          }),
-      ),
-    );
-    expect(adapter.specs[1]?.sandbox).toBeNull();
-    expect(adapter.specs[1]?.denials).toContainEqual({
-      access: 'read',
-      scope: 'path',
-      target: join(homedir(), '.ssh'),
-    });
-  });
-
-  test("Given a job whose project cannot be checked out on this machine, when it is run, then it rejects by the project's name and starts no harness", async () => {
-    const adapter = new ScriptHarnessAdapter("console.log('result')");
-    const elsewhere: RunJob = {
-      ...jobOf(),
-      workspace: {
-        kind: 'worktrees',
-        source: 'folder',
-        project: {
-          id: 'project-1',
-          name: 'checkout',
-          remoteUrl: 'git@bitbucket.org:acme/x.git',
-          cloneUrl: null,
-          baseBranch: null,
-        },
-        slot: 1,
-        tickets: [],
-      },
-    };
-
-    await expect(runnerOf(adapter).run(elsewhere, recorder().report)).rejects.toThrow(
-      'checkout cannot be checked out on this machine: it is not in the repositories folder',
-    );
-    expect(adapter.specs).toEqual([]);
-  });
-
   test('Given a harness that loads an MCP server the session is not given and nothing hid, when it starts, then it is stopped before its agent works and started again with that server hidden, and only the second session is the run’s', async () => {
     const adapter = new ScriptHarnessAdapter(
       "console.log('init-gmail'); setTimeout(() => console.log('result'), 10000)",
@@ -580,59 +498,15 @@ describe('LocalRunner.run: a job, run in this process', () => {
     });
   });
 
-  test('Given a job of a harness the service does not know, when it is run, then it rejects', async () => {
-    const runner = runnerOf(new ScriptHarnessAdapter(''));
+  test('Given a job its preparation refuses, when it runs, then it rejects with the refusal, starts no harness, and no longer holds the job (D193)', async () => {
+    const adapter = new ScriptHarnessAdapter("console.log('result')");
+    const runner = runnerOf(adapter);
 
     await expect(
-      runner.run({ ...jobOf(), harnessKey: 'codex' }, recorder().report),
+      runner.run(resolverJobOf({ harnessKey: 'codex' }), recorder().report),
     ).rejects.toThrow('codex');
-  });
-
-  test('Given a job whose run id the protocol did not hold, when it climbs out of the runs, then it is refused before its harness, and the folder above the runs is left whole (D176)', async () => {
-    const adapter = new ScriptHarnessAdapter('');
-    const job = jobOf();
-    job.runId = '..';
-    await mkdir(runsDir(), { recursive: true });
-
-    await expect(runnerOf(adapter).run(job, recorder().report)).rejects.toThrow(FolderNotUnderRoot);
     expect(adapter.specs).toStrictEqual([]);
-    expect(existsSync(runsDir())).toBe(true);
-  });
-
-  test('Given a repository whose docs/setup.md is a link to its .env, when its job runs, then it is refused naming the link, before its harness is prepared: a CLAUDE.md importing it would load the secret (D176)', async () => {
-    // given
-    const adapter = new ScriptHarnessAdapter("console.log('result')");
-    await writeFile(join(project.path, '.env'), 'TOKEN=decoy');
-    await mkdir(join(project.path, 'docs'));
-    await symlink(join(project.path, '.env'), join(project.path, 'docs', 'setup.md'));
-
-    // when
-    const run = runnerOf(adapter).run(jobOf(), recorder().report);
-
-    // then
-    await expect(run).rejects.toThrow(LinkToUnreadFile);
-    await expect(run).rejects.toThrow(join(project.path, 'docs', 'setup.md'));
-    expect(adapter.specs).toStrictEqual([]);
-  });
-
-  test("Given a harness whose own state refuses the session's folders, when its job runs, then it is refused before its harness is prepared (D176)", async () => {
-    const adapter = new ScriptHarnessAdapter("console.log('result')");
-    adapter.startRefusal = new OutsideImportsApproved(project.path, '/home/acme/.claude.json');
-
-    await expect(runnerOf(adapter).run(jobOf(), recorder().report)).rejects.toThrow(
-      OutsideImportsApproved,
-    );
-    expect(adapter.specs).toStrictEqual([]);
-  });
-
-  test('Given a repository whose link lands on a file it may read, when its job runs, then its harness starts', async () => {
-    const adapter = new ScriptHarnessAdapter("console.log('result')");
-    await writeFile(join(project.path, 'README.md'), '# checkout');
-    await symlink(join(project.path, 'README.md'), join(project.path, 'CLAUDE.md'));
-
-    await runnerOf(adapter).run(jobOf(), recorder().report);
-
-    expect(adapter.specs).toHaveLength(1);
+    expect(runner.cancel('run-1')).toBe(false);
   });
 });
 
@@ -759,18 +633,6 @@ describe('LocalRunner.removeFilesNotHeld: the files a killed Runner left behind'
 
     expect(await runnerOf(new ScriptHarnessAdapter('')).removeFilesNotHeld()).toEqual([]);
     expect(existsSync(join(tmp, `${RUN_TMP_PREFIX}run-open`))).toBe(true);
-  });
-
-  test("Given a run's TMPDIR made first, open to others, when its job runs, then it is refused before its harness", async () => {
-    const adapter = new ScriptHarnessAdapter("console.log('result')");
-    const tmp = `${join(base, 'data')}-tmp`;
-    await mkdir(join(tmp, `${RUN_TMP_PREFIX}run-1`), { recursive: true });
-    await chmod(join(tmp, `${RUN_TMP_PREFIX}run-1`), 0o777);
-
-    await expect(runnerOf(adapter).run(jobOf(), recorder().report)).rejects.toThrow(
-      FolderNotPrivate,
-    );
-    expect(adapter.specs).toStrictEqual([]);
   });
 
   test("Given private folders of the temporary folder another tool named tillerly-, or the runs' prefix with no id after it, when they are swept, then each is left: only a run's folder is taken for one", async () => {

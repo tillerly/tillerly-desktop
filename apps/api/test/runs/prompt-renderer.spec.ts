@@ -60,3 +60,26 @@ describe('PromptRendererUtils.placeholdersOf', () => {
     );
   });
 });
+
+describe('PromptRendererUtils.variablesOf', () => {
+  const renderer = new PromptRendererUtils();
+
+  test('Given a session’s guides, its own variables and the paths left for its Runner, when they are joined, then each name is there once, a later set’s value over an earlier one’s', () => {
+    expect(
+      renderer.variablesOf([
+        { ticketsGuide: 'the guide', repoName: 'from the guides' },
+        { repoName: 'checkout', resolverNumber: 2 },
+        { repoPath: '{{repoPath}}' },
+      ]),
+    ).toStrictEqual({
+      ticketsGuide: 'the guide',
+      repoName: 'checkout',
+      resolverNumber: 2,
+      repoPath: '{{repoPath}}',
+    });
+  });
+
+  test('Given no set, when they are joined, then there is no variable', () => {
+    expect(renderer.variablesOf([])).toStrictEqual({});
+  });
+});

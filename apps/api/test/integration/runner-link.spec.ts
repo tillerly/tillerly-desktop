@@ -1,11 +1,9 @@
-import { CommandSecretsService } from '@runner/src/sessions/command-secrets.service';
 import { MachineConfirmationsService } from '@runner/src/confirmations/machine-confirmations.service';
 import { ConfirmationLinesUtils } from '@runner/src/confirmations/utils/confirmation-lines.utils';
 import { MachineKeyService } from '@runner/src/confirmations/machine-key.service';
 import { PermissionRequestsService } from '@runner/src/permissions/permission-requests.service';
 import { OutsideCommandsUtils } from '@runner/src/permissions/utils/outside-commands.utils';
 import { PermissionAsksUtils } from '@runner/src/permissions/utils/permission-asks.utils';
-import { RedactionUtils } from '@runner/src/sessions/utils/redaction.utils';
 import 'reflect-metadata';
 import { Logger, Module, type INestApplication } from '@nestjs/common';
 import { APP_FILTER, NestFactory } from '@nestjs/core';
@@ -52,7 +50,6 @@ import { CheckoutLayoutUtils } from '@runner/src/projects/utils/checkout-layout.
 import { CheckoutPlaceholdersUtils } from '@runner/src/projects/utils/checkout-placeholders.utils';
 import { CloneFinderUtils } from '@runner/src/projects/utils/clone-finder.utils';
 import { GitRemoteUtils } from '@runner/src/projects/utils/git-remote.utils';
-import { CloneRemotesUtils } from '@runner/src/projects/utils/clone-remotes.utils';
 import { MachineSettingsService } from '@runner/src/machine-settings/machine-settings.service';
 import { MachineSettingsUtils } from '@runner/src/machine-settings/utils/machine-settings.utils';
 import { LocalSecretsUtils } from '@runner/src/projects/utils/local-secrets.utils';
@@ -91,30 +88,16 @@ import { ReconnectUtils } from '@runner/src/connection/utils/reconnect.utils';
 import { JobReadingUtils } from '@runner/src/connection/utils/job-reading.utils';
 import { FORGOTTEN_BECAUSE } from '@runner/src/connection/connection.constants';
 import { SseParserUtils } from '@runner/src/control-plane/utils/sse-parser.utils';
-import { LocalRunner } from '@runner/src/sessions/local-runner.service';
-import { HarnessProcessService } from '@runner/src/sessions/harness-process.service';
-import { RunFilesService } from '@runner/src/sessions/run-files.service';
-import { JobSpecUtils } from '@runner/src/sessions/utils/job-spec.utils';
 import { RemoteRunner } from '../../src/runs/remote-runner/remote-runner.adapter';
 import { RunFollowersService } from '../../src/runs/remote-runner/run-followers.service';
 import { RunnerConfigurationService } from '../../src/runs/remote-runner/runner-configuration.service';
 import { remoteRunnerOver } from '../runs/remote-runner-fixtures';
 import { RunningSessionsService } from '@runner/src/ticket-tools/running-sessions.service';
 import type { TicketToolsServer } from '@runner/src/ticket-tools/ticket-tools.server';
-import { NamedFilesUtils } from '@runner/src/sessions/utils/named-files.utils';
-import { EgressService } from '@runner/src/egress/egress.service';
-import { EgressProxyServer } from '@runner/src/egress/egress-proxy.server';
-import { NetUpstream } from '@runner/src/egress/net/net-upstream.adapter';
-import { DestinationsUtils } from '@runner/src/egress/utils/destinations.utils';
-import { EgressRulesUtils } from '@runner/src/egress/utils/egress-rules.utils';
-import { ProxyTargetUtils } from '@runner/src/egress/utils/proxy-target.utils';
-import { RunSandboxUtils } from '@runner/src/sessions/utils/run-sandbox.utils';
 import { RealPathUtils } from '@runner/src/projects/utils/real-path.utils';
 import { ServedClonesUtils } from '@runner/src/projects/utils/served-clones.utils';
 import { WorktreeFoldersUtils } from '@runner/src/projects/utils/worktree-folders.utils';
 import { PathContainmentUtils } from '@runner/src/common/utils/path-containment.utils';
-import { PrivateFolderUtils } from '@runner/src/common/utils/private-folder.utils';
-import { WorktreeDenialsUtils } from '@runner/src/sessions/utils/worktree-denials.utils';
 import { RunnerController } from '../../src/runs/remote-runner/runner.controller';
 import { CloneTurnsService } from '@runner/src/projects/clone-turns.service';
 import { TicketRepositoryUtils } from '@runner/src/projects/utils/ticket-repository.utils';
@@ -135,13 +118,9 @@ import type {
   RunLogLine,
   RunnerResult,
 } from '@tillerly/runner/protocol/runs/runs.interface';
-import { NodePathUtils } from '@runner/src/sessions/utils/node-path.utils';
-import { PromptRendererUtils } from '@runner/src/sessions/utils/prompt-renderer.utils';
-import { RunEnvironmentUtils } from '@runner/src/sessions/utils/run-environment.utils';
-import { RunOutcomeUtils } from '@runner/src/sessions/utils/run-outcome.utils';
 import type { SettingsService } from '../../src/settings/settings.service';
 import {
-  memberPolicyUtils,
+  localRunnerOf,
   RUNNER_RELAY_URL,
   RUNNER_TOOLS_URL,
   SCRIPT_USAGE,
@@ -153,11 +132,6 @@ import { EnvironmentUtils } from '@runner/src/common/utils/environment.utils';
 import { BearerUtils } from '../../src/common/utils/bearer.utils';
 import { BearerUtils as RunnerBearerUtils } from '@runner/src/common/utils/bearer.utils';
 import { OptionalUtils } from '@runner/src/common/utils/optional.utils';
-import { CacheHintsUtils } from '@runner/src/sessions/utils/cache-hints.utils';
-import { CaselessGlobUtils } from '@runner/src/sessions/utils/caseless-glob.utils';
-import { BoundedWalkUtils } from '@runner/src/sessions/utils/bounded-walk.utils';
-import { WorkingFolderLinksUtils } from '@runner/src/sessions/utils/working-folder-links.utils';
-import { SessionBusUtils } from '@runner/src/sessions/utils/session-bus.utils';
 
 // The real Runner process and the API over a real HTTP port and a migrated PostgreSQL database: a
 // job handed over and its lines and result back, a cancel, a stream that drops, an API or a Runner
@@ -517,11 +491,11 @@ const startRunner = (
     new MachineSettingsUtils(),
   );
   const binaries = new ConfiguredHarnessBinaries(machineSettings, registry);
-  const local = new LocalRunner(
-    runnerConfig,
+  const local = localRunnerOf({
+    config: runnerConfig,
     registry,
     binaries,
-    new FolderCheckout(
+    checkout: new FolderCheckout(
       new ApiRepositoriesFolder(client),
       new RepositoryScannerUtils(
         git,
@@ -537,47 +511,15 @@ const startRunner = (
       ),
       new LocalSecretsUtils(git),
     ),
-    new RunSandboxUtils(new PathContainmentUtils(), new CaselessGlobUtils()),
-    new WorktreeDenialsUtils(
-      new ApiRepositoriesFolder(client),
-      servedClones,
-      new RealPathUtils(new FileFailureUtils()),
-      new FileFailureUtils(),
-    ),
-    new JobSpecUtils(new PromptRendererUtils(), new RunnerBearerUtils()),
-    new HarnessProcessService(
-      processes,
-      new RunEnvironmentUtils(new NodePathUtils(), new EnvironmentUtils()),
-      new RunOutcomeUtils(),
-      new RedactionUtils(),
-      new CacheHintsUtils(),
-    ),
-    new RunFilesService(runnerConfig, new PathContainmentUtils(), new PrivateFolderUtils()),
+    repositories: new ApiRepositoriesFolder(client),
     processes,
     sessions,
-    { toolsUrl: () => RUNNER_TOOLS_URL, relayUrl: () => RUNNER_RELAY_URL } as TicketToolsServer,
-    new NamedFilesUtils(new BoundedWalkUtils(new OptionalUtils())),
-    new OptionalUtils(),
-    new EgressService(
-      runnerConfig,
-      new EgressProxyServer(
-        new ProxyTargetUtils(),
-        new EgressRulesUtils(),
-        new DestinationsUtils(),
-        new NetUpstream(),
-        new RunnerErrorUtils(),
-      ),
-      new DestinationsUtils(),
-      new RunnerErrorUtils(),
-    ),
-    memberPolicyUtils(),
-    new CommandSecretsService(
-      processes,
-      new RunEnvironmentUtils(new NodePathUtils(), new EnvironmentUtils()),
-      memberPolicyUtils(),
-    ),
+    toolsServer: {
+      toolsUrl: () => RUNNER_TOOLS_URL,
+      relayUrl: () => RUNNER_RELAY_URL,
+    } as TicketToolsServer,
     // No job of these tests runs a command outside the sandbox: nothing to confirm (D160).
-    new MachineConfirmationsService(
+    confirmations: new MachineConfirmationsService(
       runnerConfig,
       new JsonFileService(),
       credentials,
@@ -585,17 +527,9 @@ const startRunner = (
       new OptionalUtils(),
       new MachineKeyService(runnerConfig, new ConfirmationLinesUtils()),
     ),
-    new RunOutcomeUtils(),
     permissions,
-    new CloneRemotesUtils(git, remotes),
     machineSettings,
-    new WorkingFolderLinksUtils(
-      new BoundedWalkUtils(new OptionalUtils()),
-      new PathContainmentUtils(),
-      new FileFailureUtils(),
-    ),
-    new SessionBusUtils(),
-  );
+  });
   const harnesses = new RunnerHarnessesService(
     client,
     registry,

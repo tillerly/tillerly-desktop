@@ -102,7 +102,7 @@ classDiagram
   PrismaTriageScheduleRepository --|> TriageScheduleRepository
   PrismaTriageScheduleRepository --> TriageScheduleMapper
   SchedulerService ..> TriageScheduleQueriesService : runs
-  ProjectSessionTargetService ..> TriageScheduleQueriesService : runs
+  TriageTargetStrategy ..> TriageScheduleQueriesService : runs
   DeactivationService ..> TriageScheduleQueriesService : tenancy
   ProjectMapper ..> TriageScheduleMapper : workspace
   ProjectsService ..> ScheduleUtils : workspace

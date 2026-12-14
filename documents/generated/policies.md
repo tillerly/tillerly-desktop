@@ -10,7 +10,7 @@ The prose is in [the node](../policies.md).
 
 ## Where it lives
 
-114 files, each told by its own comment, kind or name.
+115 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -77,6 +77,7 @@ The prose is in [the node](../policies.md).
 | [`apps/runner/src/protocol/policies/policies.types.ts`](../../apps/runner/src/protocol/policies/policies.types.ts) | Types: `PolicyDestination`, `CommandSecret`, `MemberGrants`, `ProgramKind`, `PermissionKind`, `PermissionAnswer`, `PermissionAsked`, `PermissionAnswered`. |
 | [`apps/runner/src/protocol/policies/policies.validators.ts`](../../apps/runner/src/protocol/policies/policies.validators.ts) | Schemas: `programKindSchema`, `policyCommandSchema`, `policyDestinationSchema`, `commandSecretSchema`, `memberGrantsSchema`, `permissionKindSchema`, `permissionAnswerSchema`, `permissionAskedSchema`, `permissionAnsweredSchema`. |
 | [`apps/runner/src/sessions/command-secrets.service.ts`](../../apps/runner/src/sessions/command-secrets.service.ts) | The command secrets of a session (D153): each command run by the Runner, outside the sandbox, before the harness — never through a shell, in the member's home, with the Runner's environment less its own secrets —, its output the value of its variable. A command that fails, prints nothing or is stopped ends the run before the harness starts, naming its variable and never its output. |
+| [`apps/runner/src/sessions/session-grants.service.ts`](../../apps/runner/src/sessions/session-grants.service.ts) | What a session runs outside its sandbox, granted for as long as it runs (D193): what its machine confirmed of its member's Policy, asked of the Runner app before anything leaves the sandbox (D160) — a command refused stays in it, a command secret refused ends the run —; its command secrets, run before its harness, their values in its environment and each named in its log by its variable only (D153); and its Permission requests, from then until it ends (D154). |
 | [`apps/runner/src/sessions/sessions.errors.ts`](../../apps/runner/src/sessions/sessions.errors.ts) | Refusals: `MemberPolicyRefused`, `CommandSecretFailed`, `ProtectedFolderAdded`, `LinkToUnreadFile`, `LinkToOutsideFolder`, `AllowedLinkInCache`, `UnlistedWorkingFolder`. |
 | [`apps/runner/src/sessions/utils/member-policy.utils.ts`](../../apps/runner/src/sessions/utils/member-policy.utils.ts) | The code's fixed limits on a member's Policy, checked again by the Runner on every job (D153), whatever the API sent: no command it runs outside the sandbox — a rule's or a command secret's — is git, a shell or what runs other code (OutsideCommandsUtils, which a session's Permission request of a command meets too, D154), and no command secret sets a variable that changes how a program starts. The first that holds is the refusal; null: none. |
 | [`apps/runner/src/sessions/utils/redaction.utils.ts`](../../apps/runner/src/sessions/utils/redaction.utils.ts) | What a session's log never says (D153): the value of each of its command secrets, written as its variable wherever it appears — a line the harness printed, its detail, the last line of its errors, its summary, the commands it was denied, a Permission request's target and detail. A value shorter than REDACTED_MIN_CHARS is left: it would hide ordinary words. A value is found as it is and as JSON escapes it (a quote, a backslash, a control character): a tool's arguments, a line of stream-json, carry it escaped. |
@@ -131,7 +132,7 @@ The prose is in [the node](../policies.md).
 
 ## Tests
 
-16 specs, 168 tests.
+17 specs, 171 tests.
 
 - [`apps/api/test/integration/permission-requests.spec.ts`](../../apps/api/test/integration/permission-requests.spec.ts) — 31 tests. The Permission requests (D154) on the service started whole over a migrated PostgreSQL database: a request posted by the member's Runner for a run it holds, stored once by its id, one pending by run, kind and target; answered on the dashboard once, for the session, always — a rule of their Policy for the run's agent, in the same transaction — or deny, once, only while pending and its run running; closed with its run (RunFinished); the answer pushed to a Runner that said it asks (PERMISSION_REQUESTS_CAPABILITY) and sent again at its hello; the Runner app told.
   - A Permission request asked (D154) — 3
@@ -173,6 +174,8 @@ The prose is in [the node](../policies.md).
 - [`apps/runner/test/sessions/member-policy.spec.ts`](../../apps/runner/test/sessions/member-policy.spec.ts) — 12 tests. A member's Policy on the Runner (D153): the code's fixed limits checked again whatever the job says, each command secret run before the harness into its environment, and its value never in the log; only what the machine confirmed runs outside the sandbox (D160).
   - LocalRunner: a member's Policy (D153) — 9
   - MemberPolicyUtils, OutsideCommandsUtils and RedactionUtils — 3
+- [`apps/runner/test/sessions/session-grants.spec.ts`](../../apps/runner/test/sessions/session-grants.spec.ts) — 3 tests. What a session runs outside its sandbox (D193): what its machine confirmed of its member's Policy (D160), its command secrets' values known before its Permission requests open (D153, D154), and those requests forgotten once its harness is over, whatever ended it.
+  - SessionGrantsService.within: what a session runs outside its sandbox (D193) — 3
 - [`apps/web/src/features/permission-requests/PermissionRequestDialog.test.tsx`](../../apps/web/src/features/permission-requests/PermissionRequestDialog.test.tsx) — 7 tests. Proves the Permission request dialog in the frame (D154): a command shown whole with the warning and the machine's confirmation, a tool whose Always is not offered, Later and the sidebar's line bringing requests back, a new request reopening it, a request answered elsewhere, an answer refused as already given, and nothing shown when nothing waits.
   - The Permission request dialog (D154) — 7
 - [`apps/web/src/features/permission-requests/requests.test.ts`](../../apps/web/src/features/permission-requests/requests.test.ts) — 5 tests. Proves the rules of the Permission requests on the dashboard (D154): what the dialog shows once Later put one aside, a session's line, the answers offered, the toast after each answer, and a request's state on its session's page.

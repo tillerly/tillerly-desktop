@@ -1,5 +1,7 @@
 import type { TicketTracker } from '../../connectors/trackers/ticket-tracker.port';
-import type { ProjectRecord } from '../../projects/projects.interface';
+import type { ProjectConnection, ProjectRecord } from '../../projects/projects.interface';
+import type { CheckoutRequest } from '@tillerly/runner/protocol/projects/projects.types';
+import type { PromptTemplate } from './planning.interface';
 import type { TicketRecord } from '../../work/work.interface';
 import type { PlannableRun } from '../runs.interface';
 import type { TargetTicket } from '../runs.types';
@@ -28,4 +30,18 @@ export interface SessionTicketsInput {
   tracker: TicketTracker | null;
   // The project's base branch, which no ticket of the job is on (D136).
   baseBranch: string | null;
+}
+
+// What a triage's or a resolver's prompt is filled from (ProjectPromptService, D193): its run and
+// project, its template, the ticket it works on, its project's tracker, the workspace its job carries,
+// the errors it reads, and the connectors it reaches.
+export interface ProjectPromptInput {
+  run: PlannableRun;
+  project: ProjectRecord;
+  template: PromptTemplate;
+  target: TargetTicket | null;
+  tracker: TicketTracker | null;
+  workspace: CheckoutRequest;
+  triageWindow: string;
+  connections: readonly ProjectConnection[];
 }

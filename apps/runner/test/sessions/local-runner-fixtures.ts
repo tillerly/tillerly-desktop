@@ -7,13 +7,15 @@ import { MachineConfirmationsService } from '../../src/confirmations/machine-con
 import { ConfirmationLinesUtils } from '../../src/confirmations/utils/confirmation-lines.utils';
 import { MachineKeyService } from '../../src/confirmations/machine-key.service';
 import { RunnerCredentialsUtils } from '../../src/control-plane/utils/runner-credentials.utils';
-import { writeFileSync } from 'node:fs';
 import { MemberPolicyUtils } from '../../src/sessions/utils/member-policy.utils';
 import { CacheHintsUtils } from '../../src/sessions/utils/cache-hints.utils';
 import { RedactionUtils } from '../../src/sessions/utils/redaction.utils';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import type { RunnerConfig } from '../../src/config/config.interface';
+import type { RunJob } from '../../src/protocol/runs/runs.interface';
+import type { MemberGrants } from '../../src/protocol/policies/policies.types';
+import type { ActiveJob, JobOutput } from '../../src/sessions/sessions.interface';
 import { HarnessAdapter } from '../../src/harnesses/harness.port';
 import { HarnessBinaries } from '../../src/harnesses/harness-binaries.port';
 import { HarnessAdapters } from '../../src/harnesses/harness-adapters';
@@ -35,6 +37,7 @@ import { OutsideCommandsUtils } from '../../src/permissions/utils/outside-comman
 import type { PermissionRequestsService } from '../../src/permissions/permission-requests.service';
 import { permissionsOver } from '../permissions/permission-fixtures';
 import type {
+  AgentPolicy,
   HarnessEvent,
   HarnessServer,
   HarnessUsageReading,
@@ -56,6 +59,11 @@ import { LocalSecretsUtils } from '../../src/projects/utils/local-secrets.utils'
 import { ManagedCloneUtils } from '../../src/projects/utils/managed-clone.utils';
 import { RepositoryScannerUtils } from '../../src/projects/utils/repository-scanner.utils';
 import { LocalRunner } from '../../src/sessions/local-runner.service';
+import { SandboxPlaceService } from '../../src/sessions/sandbox-place.service';
+import { SessionConfinementService } from '../../src/sessions/session-confinement.service';
+import { SessionGrantsService } from '../../src/sessions/session-grants.service';
+import { SessionPreparationService } from '../../src/sessions/session-preparation.service';
+import type { ProcessUtils } from '../../src/common/utils/process.utils';
 import { HarnessProcessService } from '../../src/sessions/harness-process.service';
 import { RunFilesService } from '../../src/sessions/run-files.service';
 import { JobSpecUtils } from '../../src/sessions/utils/job-spec.utils';
@@ -346,9 +354,150 @@ export const cloneCheckoutOver = ({
     new RealPathUtils(new FileFailureUtils()),
   );
 
-// LocalRunner, as the Runner process runs a job, over a harness that is a script and the clones of a
-// repositories folder.
-export const localRunnerOver = ({
+// The parts of a Runner's sessions that differ from one test to another (D193): its configuration,
+// its harnesses and where their CLIs are, its checkout and the folder of its repositories, its
+// processes, the sessions its tools answer, its tools' server, its machine's confirmations, its
+// Permission requests and its machine's settings. Everything else is built as SessionsModule builds it.
+export interface RunnerSessionParts {
+  config: RunnerConfig;
+  registry: HarnessAdapters;
+  binaries: HarnessBinaries;
+  checkout: Checkout;
+  repositories: RepositoriesFolder;
+  processes: ProcessUtils;
+  sessions: RunningSessionsService;
+  toolsServer: TicketToolsServer;
+  confirmations: MachineConfirmationsService;
+  permissions: PermissionRequestsService;
+  machineSettings: MachineSettingsService;
+}
+
+// What a session runs outside its sandbox (D160, D153, D154), as SessionsModule builds it.
+export const sessionGrantsOf = (
+  parts: Pick<RunnerSessionParts, 'processes' | 'confirmations' | 'permissions'>,
+): SessionGrantsService =>
+  new SessionGrantsService(
+    parts.confirmations,
+    new CommandSecretsService(
+      parts.processes,
+      new RunEnvironmentUtils(new NodePathUtils(), new EnvironmentUtils()),
+      memberPolicyUtils(),
+    ),
+    parts.permissions,
+    jobSpecUtils(),
+  );
+
+// The place of a session's sandbox on this machine, as SessionsModule builds it.
+export const sandboxPlaceOf = (
+  parts: Pick<RunnerSessionParts, 'config' | 'processes' | 'repositories' | 'machineSettings'>,
+): SandboxPlaceService =>
+  new SandboxPlaceService(
+    parts.config,
+    parts.machineSettings,
+    new SessionBusUtils(),
+    new WorktreeDenialsUtils(
+      parts.repositories,
+      new ServedClonesUtils(
+        parts.config,
+        new RepositoryScannerUtils(
+          gitUtils(parts.processes),
+          new RealPathUtils(new FileFailureUtils()),
+          new OptionalUtils(),
+        ),
+        new WorktreeFoldersUtils(),
+        new RealPathUtils(new FileFailureUtils()),
+        new OptionalUtils(),
+        new FileFailureUtils(),
+      ),
+      new RealPathUtils(new FileFailureUtils()),
+      new FileFailureUtils(),
+    ),
+    new NamedFilesUtils(new BoundedWalkUtils(new OptionalUtils())),
+    new OptionalUtils(),
+  );
+
+// The confinement of a session (D133, D176), its proxy on this machine's network, as SessionsModule
+// builds it.
+export const sessionConfinementOf = (
+  parts: Pick<RunnerSessionParts, 'config' | 'processes' | 'repositories' | 'machineSettings'>,
+): SessionConfinementService =>
+  new SessionConfinementService(
+    parts.config,
+    egressService(parts.config),
+    new CloneRemotesUtils(gitUtils(parts.processes), new GitRemoteUtils()),
+    runSandboxUtils(),
+    sandboxPlaceOf(parts),
+    new WorkingFolderLinksUtils(
+      new BoundedWalkUtils(new OptionalUtils()),
+      new PathContainmentUtils(),
+      new FileFailureUtils(),
+    ),
+  );
+
+// The preparation of a session (D193), as SessionsModule builds it.
+export const sessionPreparationOf = (parts: RunnerSessionParts): SessionPreparationService =>
+  new SessionPreparationService(
+    parts.registry,
+    parts.binaries,
+    memberPolicyUtils(),
+    runFilesOf(parts.config),
+    parts.checkout,
+    parts.sessions,
+    sessionGrantsOf(parts),
+    sessionConfinementOf(parts),
+  );
+
+// LocalRunner as SessionsModule builds it, over the parts a test gives: the one wiring of a Runner's
+// sessions, which the Runner's tests, the fake control plane's and the API's share.
+export const localRunnerOf = (parts: RunnerSessionParts): LocalRunner =>
+  new LocalRunner(
+    sessionPreparationOf(parts),
+    jobSpecUtils(),
+    new HarnessProcessService(
+      parts.processes,
+      new RunEnvironmentUtils(new NodePathUtils(), new EnvironmentUtils()),
+      new RunOutcomeUtils(),
+      new RedactionUtils(),
+      new CacheHintsUtils(),
+    ),
+    runFilesOf(parts.config),
+    parts.processes,
+    parts.toolsServer,
+    new RunOutcomeUtils(),
+  );
+
+// The sandbox's rules of a session, as SessionsModule builds them.
+export const runSandboxUtils = (): RunSandboxUtils =>
+  new RunSandboxUtils(new PathContainmentUtils(), new CaselessGlobUtils());
+
+// A job's spec, its prompt rendered, as SessionsModule builds it.
+const jobSpecUtils = (): JobSpecUtils =>
+  new JobSpecUtils(new PromptRendererUtils(), new BearerUtils());
+
+// The files of the runs under this configuration's data folder.
+const runFilesOf = (config: RunnerConfig): RunFilesService =>
+  new RunFilesService(config, new PathContainmentUtils(), new PrivateFolderUtils());
+
+// A Runner's configuration on a data folder of a test's, as much of it as its sessions read.
+export const sessionConfigOf = (dataDir: string): RunnerConfig =>
+  ({
+    runsDir: `${dataDir}/runs`,
+    plansDir: `${dataDir}/plans`,
+    tmpDir: `${dataDir}-tmp`,
+    machineSettingsPath: `${dataDir}/runner/settings.json`,
+    uid: userInfo().uid,
+    clonesDir: `${dataDir}-clones`,
+    dataDir,
+    localApiUrl: EGRESS_CONFIG.localApiUrl,
+    // A sandbox that reads the names: a test of LocalRunner never walks the home (NamedFilesUtils).
+    platform: 'darwin',
+    serviceApiDir: null,
+    environment: {},
+  }) as RunnerConfig;
+
+// The parts of a Runner's sessions over a harness that is a script and the clones of a repositories
+// folder, no Runner app and no API reached, but for what a test gives.
+export const sessionPartsOver = ({
   adapter,
   reposRoot,
   dataDir,
@@ -367,83 +516,122 @@ export const localRunnerOver = ({
   confirmations?: MachineConfirmationsService;
   // Its sessions' Permission requests (D154): by default, an API never reached.
   permissions?: PermissionRequestsService;
-}) => {
-  const config = {
-    runsDir: `${dataDir}/runs`,
-    plansDir: `${dataDir}/plans`,
-    tmpDir: `${dataDir}-tmp`,
-    machineSettingsPath: `${dataDir}/runner/settings.json`,
-    uid: userInfo().uid,
-    clonesDir: `${dataDir}-clones`,
-    dataDir,
-    // A sandbox that reads the names: a test of LocalRunner never walks the home (NamedFilesUtils).
-    platform: 'darwin',
-    serviceApiDir: null,
-    environment: {},
-  } as RunnerConfig;
+}): RunnerSessionParts => {
+  const config = sessionConfigOf(dataDir);
   const registry = new HarnessAdapters([adapter]);
-  const processes = processUtils();
-  return new LocalRunner(
+  return {
     config,
     registry,
-    new DetectedBinaries(registry),
-    checkout ??
+    binaries: new DetectedBinaries(registry),
+    checkout:
+      checkout ??
       new SourceCheckout(
         folderCheckoutOver({ reposRoot, plansDir: config.plansDir }),
         cloneCheckoutOver({ clonesDir: config.clonesDir, plansDir: config.plansDir }),
       ),
-    new RunSandboxUtils(new PathContainmentUtils(), new CaselessGlobUtils()),
-    new WorktreeDenialsUtils(
-      { path: () => Promise.resolve(reposRoot) } as RepositoriesFolder,
-      new ServedClonesUtils(
-        config,
-        new RepositoryScannerUtils(
-          gitUtils(),
-          new RealPathUtils(new FileFailureUtils()),
-          new OptionalUtils(),
-        ),
-        new WorktreeFoldersUtils(),
-        new RealPathUtils(new FileFailureUtils()),
-        new OptionalUtils(),
-        new FileFailureUtils(),
-      ),
-      new RealPathUtils(new FileFailureUtils()),
-      new FileFailureUtils(),
-    ),
-    new JobSpecUtils(new PromptRendererUtils(), new BearerUtils()),
-    new HarnessProcessService(
-      processes,
-      new RunEnvironmentUtils(new NodePathUtils(), new EnvironmentUtils()),
-      new RunOutcomeUtils(),
-      new RedactionUtils(),
-      new CacheHintsUtils(),
-    ),
-    new RunFilesService(config, new PathContainmentUtils(), new PrivateFolderUtils()),
-    processes,
+    repositories: new FixedFolder(reposRoot),
+    processes: processUtils(),
     sessions,
-    RUNNER_TOOLS_AT,
-    new NamedFilesUtils(new BoundedWalkUtils(new OptionalUtils())),
-    new OptionalUtils(),
-    egressService(),
-    memberPolicyUtils(),
-    new CommandSecretsService(
-      processes,
-      new RunEnvironmentUtils(new NodePathUtils(), new EnvironmentUtils()),
-      memberPolicyUtils(),
-    ),
+    toolsServer: RUNNER_TOOLS_AT,
     confirmations,
-    new RunOutcomeUtils(),
     permissions,
-    new CloneRemotesUtils(gitUtils(), new GitRemoteUtils()),
-    new MachineSettingsService(config, new JsonFileService(), new MachineSettingsUtils()),
-    new WorkingFolderLinksUtils(
-      new BoundedWalkUtils(new OptionalUtils()),
-      new PathContainmentUtils(),
-      new FileFailureUtils(),
+    machineSettings: new MachineSettingsService(
+      config,
+      new JsonFileService(),
+      new MachineSettingsUtils(),
     ),
-    new SessionBusUtils(),
-  );
+  };
 };
+
+// LocalRunner, as the Runner process runs a job, over a harness that is a script and the clones of a
+// repositories folder.
+export const localRunnerOver = (over: Parameters<typeof sessionPartsOver>[0]): LocalRunner =>
+  localRunnerOf(sessionPartsOver(over));
+
+// The remote of the checkout the sessions' tests work on, as the Runner's checkout finds its clone.
+export const CHECKOUT_REMOTE = 'git@bitbucket.org:acme/checkout.git';
+
+// An agent's policy that runs no command and reads only.
+export const READ_ONLY_POLICY: AgentPolicy = {
+  files: 'read',
+  shell: 'none',
+  git: { access: 'none' },
+  mcp: [],
+};
+
+// A resolver's policy whose commands are confined (D133).
+export const CONFINED_POLICY: AgentPolicy = {
+  files: 'edit_worktrees',
+  shell: 'confined',
+  git: { access: 'none' },
+  mcp: [],
+};
+
+// A member's Policy that gives nothing (D153).
+export const NO_GRANTS: MemberGrants = { commands: [], destinations: [], secrets: [] };
+
+// A resolver's job on the checkout, slot 1 with one ticket: it names its project, never a path of
+// this machine. Its run, harness, project's remote and policies as a test gives them.
+export const resolverJobOf = ({
+  runId = 'run-1',
+  harnessKey = 'script',
+  remoteUrl = CHECKOUT_REMOTE,
+  policy = READ_ONLY_POLICY,
+  memberPolicy = NO_GRANTS,
+}: {
+  runId?: string;
+  harnessKey?: string;
+  remoteUrl?: string;
+  policy?: AgentPolicy;
+  memberPolicy?: MemberGrants;
+} = {}): RunJob => ({
+  runId,
+  harnessKey,
+  model: 'sonnet',
+  timeoutMs: 60_000,
+  prompt: 'Work in {{repoPath}}, one worktree per ticket in {{worktreesDir}}',
+  policy,
+  resumeSessionId: null,
+  workspace: {
+    kind: 'worktrees',
+    source: 'folder',
+    project: {
+      id: 'project-1',
+      name: 'checkout',
+      remoteUrl,
+      cloneUrl: remoteUrl,
+      baseBranch: 'main',
+    },
+    slot: 1,
+    tickets: [{ key: 'PAY-1', branch: 'fix/PAY-1' }],
+  },
+  unreachableHosts: ['bitbucket.org', '*.bitbucket.org'],
+  memberPolicy,
+  secrets: { harnessApiKey: 'sk-test', mcpServers: {}, runToken: 'run-token' },
+  logSeq: 3,
+  tenant: { id: 'tenant-acme', name: 'Acme' },
+});
+
+// A job just held, as LocalRunner holds it: nothing spawned, nothing stopped.
+export const activeJobOf = (): ActiveJob => ({
+  child: null,
+  stopReason: null,
+  stopping: new AbortController(),
+  ended: Promise.resolve(),
+  waitedMs: 0,
+});
+
+// What a job's harness has printed before it starts: nothing, its lines numbered after logSeq.
+export const jobOutputOf = (logSeq: number): JobOutput => ({
+  result: null,
+  lastStderr: '',
+  sessionId: null,
+  seq: logSeq,
+  unknownServers: [],
+  missingServers: [],
+  secretValues: {},
+  hintedCaches: [],
+});
 
 // The Machine confirmations of a machine paired already (D160), in its data folder: none confirmed yet.
 export const machineConfirmationsOver = (dataDir: string): MachineConfirmationsService => {
@@ -479,9 +667,9 @@ export const memberPolicyUtils = (): MemberPolicyUtils =>
 export const EGRESS_CONFIG = { localApiUrl: 'http://127.0.0.1:4100' } as RunnerConfig;
 
 // The Runner's egress on this machine's network, as the Runner builds it (D133).
-export const egressService = (): EgressService =>
+export const egressService = (config: RunnerConfig = EGRESS_CONFIG): EgressService =>
   new EgressService(
-    EGRESS_CONFIG,
+    config,
     new EgressProxyServer(
       new ProxyTargetUtils(),
       new EgressRulesUtils(),

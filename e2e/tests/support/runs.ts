@@ -140,6 +140,19 @@ export const blocksOf = (runId: string): Promise<SessionBlock[]> =>
     return rows.map((row) => ({ code: row.code, withReason: row.withReason }));
   });
 
+// Why a queued session waits once its target is built (D193): its member's Runner, not paired or
+// offline, as the API words it (RunnerWaitUtils) — the target's rules come before the Runner's.
+export const RUNNER_WAIT =
+  /has no Runner paired: pair one on Settings › Runner|Runner \(.+\) is offline: start it on that machine/;
+
+// Why a session on a disabled project waits, as the project's rules word it.
+export const disabledProjectWaitOf = (name: string): string =>
+  `${name} is disabled: enable it on Settings › Projects, or cancel this run`;
+
+// How long a queued session's wait takes to follow a change of its project: the scheduler's pass
+// (30 s) prepares every queued session again, and the session's page reads it at its next poll.
+export const DISPATCH_PASS_MS = 45_000;
+
 // Sessions of the member that succeeded some days ago, each with what it cost: what Outcomes reads
 // of the spend, split by the agent of each.
 export const seedFinishedSessions = (sessions: SeededFinishedSession[]): Promise<void> =>

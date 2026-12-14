@@ -4,16 +4,20 @@ import type { FileDenialScope } from '../harnesses/harnesses.types';
 import type {
   HarnessAdapterShape,
   HarnessInvocation,
+  HarnessPermissionPrompt,
   FileDenial,
   HarnessSandbox,
 } from '../harnesses/harnesses.interface';
+import type { DestinationAnswer } from '../egress/egress.interface';
+import type { MachineSettings } from '../machine-settings/machine-settings.types';
+import type { SandboxReport } from '../protocol/sandbox/sandbox.types';
 import type {
   AgentPolicy,
   HarnessEvent,
   LoadedServer,
 } from '../protocol/harnesses/harnesses.types';
 import type { TicketPlace, WorkingArea } from '../projects/projects.interface';
-import type { LogEntry, RunJob, RunReporter } from '../protocol/runs/runs.interface';
+import type { LogEntry, RunFailure, RunJob, RunReporter } from '../protocol/runs/runs.interface';
 import type { LogKind, ResultEvent, StopReason } from '../protocol/runs/runs.types';
 import type { MemberGrants } from '../protocol/policies/policies.types';
 import type { DomainError } from '../common/domain-error';
@@ -244,37 +248,115 @@ export interface JobAttempt extends Omit<JobProcess, 'invocation'> {
   prepare: () => Promise<HarnessInvocation>;
 }
 
-// A job held, its harness and the CLI of it here, and the working area its checkout resolved: what
-// runs once the area is there.
-export interface JobInArea {
+// A job about to be prepared (SessionPreparationService.within, D193), and where what its preparation
+// says goes.
+export interface SessionPreparationInput {
   job: RunJob;
-  report: RunReporter;
   active: ActiveJob;
+  // What its harness prints, gathered: its command secrets' values are written there before anything
+  // of the session can ask.
+  output: JobOutput;
+  // A line of the run's log.
+  tell: (message: string) => void;
+  // A text of the session redacted of its command secrets, as what leaves the Runner is (D154).
+  redact: (text: string) => string;
+}
+
+// A job's harness, its CLI here, the working area its checkout resolved and its private folders: what
+// is resolved before what it is granted.
+export interface ResolvedJob {
   adapter: HarnessAdapterShape;
   binaryPath: string;
   area: WorkingArea;
+  filesDir: string;
+  tmpDir: string;
+}
+
+// What the harness starts with once its session is prepared: everything its invocation is built
+// from, at each attempt.
+export interface PreparedSession {
+  adapter: HarnessAdapterShape;
+  binaryPath: string;
+  area: WorkingArea;
+  sandbox: HarnessSandbox | null;
+  // Its one table of rules (RunSandboxUtils.denialsOf).
+  denials: FileDenial[];
   // The run's private folder (RunFilesService.dirOf), one folder under <dataDir>/runs (D176).
   filesDir: string;
   // The run's TMPDIR (RunFilesService.tmpDirOf).
   tmpDir: string;
+  // The variables the machine's settings pass beside the allowlist.
+  machineVariables: readonly string[];
 }
 
-// A job in its working area, its harness, and where what it prints goes: what starts its harness in
-// its sandbox.
-export interface JobInSandbox {
+// A job held and prepared, and where what its harness prints goes: what each start of its harness is
+// built from (LocalRunner).
+export interface PreparedJob {
   job: RunJob;
-  area: WorkingArea;
-  // What its machine lets it run outside the sandbox (D160): the job's commands it confirmed.
-  outsideCommands: readonly string[];
-  adapter: HarnessAdapterShape;
-  binaryPath: string;
   report: RunReporter;
   output: JobOutput;
   active: ActiveJob;
-  filesDir: string;
+  prepared: PreparedSession;
+}
+
+// What a prepared session ended with: its harness's failure, if any, and what its proxy counted.
+export interface PreparedOutcome {
+  failure: RunFailure | null;
+  sandbox: SandboxReport;
+}
+
+// A job in its working area, about to be granted what runs outside its sandbox (SessionGrantsService).
+export interface SessionGrantsInput {
+  job: RunJob;
+  area: WorkingArea;
+  active: ActiveJob;
+  output: JobOutput;
+  tell: (message: string) => void;
+  redact: (text: string) => string;
+  // Its harness's permission prompt, which its Permission requests answer (D154).
+  prompt: HarnessPermissionPrompt;
+}
+
+// What a session is granted outside its sandbox while it runs: the commands its machine confirmed
+// (D160), whether it asks its member beyond its job (D154), and how its proxy asks for a destination.
+export interface SessionGrants {
+  outsideCommands: readonly string[];
+  asks: boolean;
+  askDestination: (destination: string, hold: AbortSignal) => Promise<DestinationAnswer>;
+}
+
+// A job granted what runs outside its sandbox, about to be confined (SessionConfinementService).
+export interface SessionConfinementInput {
+  job: RunJob;
+  area: WorkingArea;
+  adapter: HarnessAdapterShape;
   tmpDir: string;
-  // Its job's hosts, the code hosts and its clones' remotes'.
+  grants: SessionGrants;
+  tell: (message: string) => void;
+}
+
+// A session confined: its sandbox, its one table of rules, and the variables its machine passes.
+export interface SessionConfinement {
+  sandbox: HarnessSandbox | null;
+  denials: FileDenial[];
+  machineVariables: readonly string[];
+}
+
+// What a session's sandbox is built around (SandboxPlaceService): its area, its harness's own login,
+// its TMPDIR, the hosts it never reaches, its proxy's port and the commands it runs outside.
+export interface SandboxPlaceInput {
+  area: WorkingArea;
+  adapter: Pick<HarnessAdapterShape, 'homeNoRead'>;
+  tmpDir: string;
   unreachableHosts: readonly string[];
+  proxyPort: number | null;
+  outsideCommands: readonly string[];
+}
+
+// The place of a session's sandbox, and the machine's settings it was read with.
+export interface SandboxPlaceRead {
+  place: SandboxPlace;
+  machine: MachineSettings;
 }
 
 // A job, the working area its checkout resolved on this machine, and its harness's CLI here.

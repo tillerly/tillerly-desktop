@@ -11,6 +11,10 @@ import { TicketToolsModule } from '../ticket-tools/ticket-tools.module';
 import { HarnessProcessService } from './harness-process.service';
 import { CommandSecretsService } from './command-secrets.service';
 import { LocalRunner } from './local-runner.service';
+import { SandboxPlaceService } from './sandbox-place.service';
+import { SessionConfinementService } from './session-confinement.service';
+import { SessionGrantsService } from './session-grants.service';
+import { SessionPreparationService } from './session-preparation.service';
 import { MemberPolicyUtils } from './utils/member-policy.utils';
 import { RedactionUtils } from './utils/redaction.utils';
 import { CacheHintsUtils } from './utils/cache-hints.utils';
@@ -26,9 +30,9 @@ import { WorktreeDenialsUtils } from './utils/worktree-denials.utils';
 import { BoundedWalkUtils } from './utils/bounded-walk.utils';
 import { WorkingFolderLinksUtils } from './utils/working-folder-links.utils';
 
-// What runs a job on this machine: the harness in its working area (the checkout of the projects),
-// its process group, its environment and its sandbox with its egress, its files, and its session held
-// for the tools.
+// What runs a job on this machine: its preparation (D193) — its working area (the checkout of the
+// projects), what it runs outside its sandbox, its sandbox with its egress, its files, its session held
+// for the tools — then the harness in its process group, with its environment.
 @Module({
   imports: [
     ConfirmationsModule,
@@ -41,6 +45,10 @@ import { WorkingFolderLinksUtils } from './utils/working-folder-links.utils';
   ],
   providers: [
     LocalRunner,
+    SessionPreparationService,
+    SessionGrantsService,
+    SessionConfinementService,
+    SandboxPlaceService,
     CommandSecretsService,
     HarnessProcessService,
     MemberPolicyUtils,

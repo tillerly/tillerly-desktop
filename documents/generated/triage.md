@@ -83,5 +83,5 @@ The prose is in [the node](../triage.md).
   - the projects of the page — 2
   - the schedule of a row — 6
   - the triages run — 8
-- [`e2e/tests/triage.spec.ts`](../../e2e/tests/triage.spec.ts) — 1 test. Triage: a project's schedule saved as it is chosen, a triage's bugs with Start, the window from the row's menu, New triage queuing one that cannot be deleted while it waits, and an ended triage deleted after asking.
+- [`e2e/tests/triage.spec.ts`](../../e2e/tests/triage.spec.ts) — 1 test. Triage: a project's schedule saved as it is chosen, a triage's bugs with Start, the window from the row's menu, New triage queuing one that cannot be deleted while it waits — its session waiting for a Runner once its target is built, or for its project once disabled (D193) —, and an ended triage deleted after asking.
   - Triage: the schedule of a project, a triage’s bugs, Delete and New triage — 1

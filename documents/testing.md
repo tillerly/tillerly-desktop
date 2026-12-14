@@ -318,6 +318,7 @@ sequenceDiagram
 
 ## Gotchas
 
+- **A session's wait names its target before its Runner.** The stack runs no Runner, so a queued triage or resolver session waits for one — but only once its target is built: the project's rules come first (`ProjectTargetRulesUtils`, [runs](runs.md#preparation-the-run-planner)), and a project with no Tickets connector waits for the connector. An end-to-end spec that reads "has no Runner paired" links the project's Tickets first (`StackApi.ticketsOnJira`), and undoes it when the project is shared by other tests of its file (`builder-ticket.spec.ts`); a change of the project after the session is queued shows at the scheduler's next pass (`DISPATCH_PASS_MS`).
 - **A fake vendor keeps a print of a credential, never the credential.** The fake code hosts record each read of the open pull requests for a spec to count (`OpenReads`, [`open-reads.ts`](../e2e/vendors/open-reads.ts)), and what tells two members apart is a SHA-256 prefix of the `Authorization` header: the header itself, answered on a control route, would be a secret leaving its use, a fake's token included.
 - **Vitest's jsdom may hold a key with nothing in it.** `window.matchMedia` is a key of the window there, its value `undefined`: a stand-in written when the key is missing (`Reflect.has`) is never written, and every page with a toast fails on `matchMedia is not a function`. [`jsdom-gaps.ts`](../packages/ui/src/test/jsdom-gaps.ts) asks whether the value is missing.
 - **`StackApi` writes a route of the work under the member's organization's tenant**

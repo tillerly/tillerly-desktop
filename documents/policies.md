@@ -55,7 +55,7 @@ sequenceDiagram
   participant P as RunPlannerService (API)
   participant Q as PolicyQueriesService
   participant C as RunConnectorsService
-  participant R as LocalRunner (Runner)
+  participant R as SessionPreparationService (Runner, D193)
   participant M as MachineConfirmationsService
   participant S as CommandSecretsService
   participant E as EgressService
@@ -86,7 +86,7 @@ sequenceDiagram
   `member_policy` (`RUN_CAPABILITY_NEEDS`), so an older Runner's run is refused before it is handed
   over (`RUNNER_LACKS_CAPABILITY`). Tools need none: they are grants of the policy, which any Runner
   reads.
-- **The Runner** (`LocalRunner.runHeld`, `runIn`): the fixed limits checked first, a job past them never
+- **The Runner** (`SessionPreparationService.within`, then `SessionGrantsService.within` and `SessionConfinementService.within`, D193): the fixed limits checked first, a job past them never
   starts (`MEMBER_POLICY_REFUSED`). Then what its machine confirmed of the Policy
   (`MachineConfirmationsService.grantsOf`, [below](#the-machine-confirmations-d160)): a command not
   confirmed stays in the sandbox, a command secret not confirmed ends the run before its harness. Then
@@ -135,7 +135,7 @@ API does not reach, is what stops it.
   asked again, once: migrating them would trust the value being fixed. Nothing of a
   refusal is kept: a line refused is asked again at the next job. The writes of one process run
   one after the other (`MachineConfirmationsService.write`), so two jobs confirmed at once are both kept.
-- **Asked before the harness** (`LocalRunner.runIn`, after the working area, before the command
+- **Asked before the harness** (`SessionGrantsService.within`, after the working area, before the command
   secrets): `grantsOf` takes the job's lines its machine has not confirmed and answers them by **a table
   of ways**, the first that holds — nothing unconfirmed: granted, nothing asked; a [Runner app](runner-app.md)
   watching the control socket (`GET /watch`, which `ControlServer` tells through `watching`): asked —;
@@ -172,7 +172,7 @@ API does not reach, is what stops it.
 ```mermaid
 sequenceDiagram
   participant API
-  participant R as LocalRunner
+  participant R as SessionGrantsService (Runner, D193)
   participant M as MachineConfirmationsService
   participant F as confirmations.json
   participant C as ControlServer (control.sock)

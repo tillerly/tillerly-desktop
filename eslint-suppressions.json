@@ -631,14 +631,6 @@
       "count": 1
     }
   },
-  "apps/api/src/runs/planning/project-session-target.service.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "apps/api/src/runs/planning/publisher-session-target.service.ts": {
     "no-restricted-syntax": {
       "count": 3
@@ -1698,9 +1690,6 @@
     }
   },
   "apps/runner/src/sessions/local-runner.service.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 2
-    },
     "no-restricted-syntax": {
       "count": 1
     }
@@ -1708,6 +1697,16 @@
   "apps/runner/src/sessions/run-files.service.ts": {
     "no-restricted-syntax": {
       "count": 5
+    }
+  },
+  "apps/runner/src/sessions/sandbox-place.service.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/sessions/session-preparation.service.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
     }
   },
   "apps/runner/src/sessions/utils/prompt-renderer.utils.ts": {
@@ -1856,14 +1855,9 @@
       "count": 1
     }
   },
-  "apps/runner/test/sessions/local-runner-fixtures.ts": {
-    "no-duplicate-imports": {
-      "count": 1
-    }
-  },
   "apps/runner/test/sessions/local-runner.spec.ts": {
     "no-restricted-syntax": {
-      "count": 10
+      "count": 5
     }
   },
   "apps/runner/test/ticket-tools/ticket-tools-server.spec.ts": {

@@ -12,6 +12,12 @@ const PLACEHOLDER = new RegExp(PROMPT_PLACEHOLDER_PATTERN, 'g');
 // with too, so that what is shown, checked and filled never disagree.
 @Injectable()
 export class PromptRendererUtils {
+  // The variables of several sets as one, in their order: a name a later set gives is the later set's
+  // (a session's guides, then its own variables, then the paths left for its Runner).
+  variablesOf(sets: readonly RenderInput['variables'][]): RenderInput['variables'] {
+    return Object.fromEntries(sets.flatMap((set) => Object.entries(set)));
+  }
+
   // Fills the {{name}} placeholders of a prompt. An unknown or empty value is reported as missing,
   // so a run never starts with a half-filled prompt.
   render({ template, variables }: RenderInput): RenderedPrompt {

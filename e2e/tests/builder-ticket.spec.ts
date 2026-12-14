@@ -1,7 +1,13 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/answers';
 import { seedBuilderTicket, TICKET_PAGE } from './support/builder';
-import { seedSessionLog } from './support/runs';
+import {
+  DISPATCH_PASS_MS,
+  disabledProjectWaitOf,
+  queuedFollowUpOf,
+  RUNNER_WAIT,
+  seedSessionLog,
+} from './support/runs';
 import { seedTicket } from './support/tickets';
 import { fakeVendors, signIn, StackApi } from './support/stack-api';
 import type { PlanRow, ProjectRow, SeededStep } from './support/support.interface';
@@ -202,6 +208,25 @@ test.describe('The page of a Builder ticket', () => {
 
     await expect(page.getByText(`A resolver session on ${key} is queued`)).toBeVisible();
     await expect(main.getByRole('button', { name: 'Read the comments' })).toHaveCount(0);
+
+    // Its session waits for its member's Runner: its target — the project's rules, the ticket it
+    // follows up, its worktrees, its prompt — was built (D193). Disabled, its project's rule is why.
+    // Its project's Tickets, which its target asks first: linked for this test alone, the project
+    // being the file's.
+    const api = new StackApi(page);
+    await api.ticketsOnJira(project.id, 'ACME');
+    const sessionId = (await queuedFollowUpOf(key)) ?? '';
+    await page.goto(`/runs/${sessionId}`);
+    await expect(page.getByText(RUNNER_WAIT)).toBeVisible({ timeout: DISPATCH_PASS_MS });
+    await api.write('PATCH', `/projects/${project.id}`, { enabled: false });
+    await expect(page.getByText(disabledProjectWaitOf(project.name))).toBeVisible({
+      timeout: DISPATCH_PASS_MS,
+    });
+    await api.write('POST', `/runs/${sessionId}/cancel`, {});
+    await api.write('PATCH', `/projects/${project.id}`, {
+      enabled: true,
+      connectors: { tickets: null },
+    });
   });
 
   test('Given a ticket of the member a resolver works on, when they open its menu, then Reassign… opens the dialog of its plan, focus back on the menu once dismissed; and Cancel the ticket… asks first, then takes it out of the Builder', async ({

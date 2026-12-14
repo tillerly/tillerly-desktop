@@ -223,14 +223,14 @@ database having none.
 
 | Field | Value | Injected into |
 | --- | --- | --- |
-| `dataDir` | `resolveDataDir()` | `RunnerHarnessesService` (the working directory of `readUsage`, `claude -p /usage`), `LocalRunner` (the session's sandbox keeps it out of reach); `runner/main.ts` logs it |
-| `runsDir` | `<dataDir>/runs` | `LocalRunner` (`runs/<runId>` as the run's files directory, [runs](runs.md)) |
+| `dataDir` | `resolveDataDir()` | `RunnerHarnessesService` (the working directory of `readUsage`, `claude -p /usage`), `SandboxPlaceService` (the session's sandbox keeps it out of reach); `runner/main.ts` logs it |
+| `runsDir` | `<dataDir>/runs` | `SessionPreparationService`, through `RunFilesService` (`runs/<runId>` as the run's files directory, [runs](runs.md)) |
 | `plansDir` | `<dataDir>/plans` | `CheckoutLayoutUtils` (`plans/<planId>`, the working directory of the planner and publisher sessions of a plan, [workspace](workspace.md#checkouts)) |
 | `clonesDir` | `<dataDir>-clones` | `CloneCheckout` and `ServedClonesUtils`: its own clones of a member's projects of the code host, `<host>/<owner>/<repository>`, and their worktrees beside them (D83) — beside the data directory, which a confined session cannot read ([workspace](workspace.md#checkouts)) |
 | `credentialsPath` | `<dataDir>/runner/credentials.json` | `RunnerCredentialsUtils`: written once its member approved its pairing, read before every request, removed when the Runner is revoked ([runner](runner.md#pairing-d54-d75)) |
 | `journalPath` | `<dataDir>/runner/journal.json` | `RunnerJournalService` ([runner](runner.md)) |
 | `unlistedServersPath` | `<dataDir>/runner/unlisted-servers.json` | `ClaudeServerListService` ([harness](harness.md)) |
-| `environment` | `process.env`, read once | `LocalRunner`, which hands it to its harness's start check (`HarnessStartInput.environment`): Claude Code's adapter finds its configuration folder by it (`CLAUDE_CONFIG_DIR`, [harness](harness.md#gotchas)) |
+| `environment` | `process.env`, read once | `SessionConfinementService`, which hands it to its harness's start check (`HarnessStartInput.environment`): Claude Code's adapter finds its configuration folder by it (`CLAUDE_CONFIG_DIR`, [harness](harness.md#gotchas)) |
 | `controlSocketPath` | `<dataDir>/runner/control.sock` | `ControlServer`: the Unix socket the Runner app reads the Runner's state on, its folder made `0700` (D157, [runner](runner.md#the-control-socket-d157)) |
 | `confirmationsPath` | `<dataDir>/runner/confirmations.json` | `MachineConfirmationsService`: what this machine confirmed its member's Policy may run outside the sandbox, read before every job, `0600`, under the pairing it was confirmed in (D160, [policies](policies.md#the-machine-confirmations-d160)) |
 | `localApiUrl` | `http://<LOCAL_HOST>:<resolvePort()>` | `runner/main.ts`: the control plane a Runner started with no `--url` asks to be paired by |
@@ -260,7 +260,7 @@ installation and `npm run dev` run at once: other folders, other services' label
 | `runs/<runId>/settings.json`, `mcp.json` | the permissions and the MCP servers (with credentials and the run token) of a session while it runs | `ClaudeHarnessAdapter.prepare` in the Runner process (directory `0o700`, files `0o600`); removed in `LocalRunner.run`'s `finally`, which the Runner's shutdown waits for | `runs/` observed `drwx------` |
 | `runner/journal.json` | the runs the Runner process holds, with their run tokens, and its reports the API has not taken yet ([runner](runner.md)) | `RunnerJournalService` through `JsonFileService.write` (directory `0o700`; a file beside it renamed over it); written while reports come in and when the Runner stops | `0600` |
 | `runner/unlisted-servers.json` | the MCP servers sessions met that `claude mcp list` does not name, by binary ([harness](harness.md)) | `ClaudeServerListService.remember`, through `JsonFileService.write` | `0600` |
-| `plans/<planId>/` | the working directory of the planner and publisher sessions of a plan | `LocalRunner.run` in the Runner process (the `ensureDirs` of the working area its checkout resolved, `mkdir` with no mode) | the default |
+| `plans/<planId>/` | the working directory of the planner and publisher sessions of a plan | `SessionPreparationService.within` in the Runner process (the `ensureDirs` of the working area its checkout resolved, `mkdir` with no mode) | the default |
 
 The resolvers' worktrees (`../<repository>.auto-resolver/`) are next to each repository, outside the data directory (the checkout's, [workspace](workspace.md#checkouts)).
 

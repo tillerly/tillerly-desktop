@@ -23,6 +23,10 @@ import { NewTicketFieldsUtils } from './utils/new-ticket-fields.utils';
 // planning/: whether a queued run can start, and the job it becomes.
 import { PlannerSessionTargetService } from './planning/planner-session-target.service';
 import { ProjectSessionTargetService } from './planning/project-session-target.service';
+import { ProjectPromptService } from './planning/project-prompt.service';
+import { ProjectWorkspaceService } from './planning/project-workspace.service';
+import { ResolverTargetStrategy } from './planning/strategies/resolver-target.strategy';
+import { TriageTargetStrategy } from './planning/strategies/triage-target.strategy';
 import { PromptTemplatesService } from './planning/prompt-templates.service';
 import { PublisherSessionTargetService } from './planning/publisher-session-target.service';
 import { RunPlannerService } from './planning/run-planner.service';
@@ -144,6 +148,10 @@ const UTILS = [
     PromptTemplatesService,
     SessionTargetPartsService,
     ProjectSessionTargetService,
+    ProjectPromptService,
+    ProjectWorkspaceService,
+    TriageTargetStrategy,
+    ResolverTargetStrategy,
     PlannerSessionTargetService,
     PublisherSessionTargetService,
     SessionReadinessService,
