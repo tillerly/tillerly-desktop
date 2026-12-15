@@ -251,7 +251,7 @@ held as This machine's window is, and more:
   keychain's item is not reached that way (`safeStorage` is not there in Node's mode). The user's to
   weigh: the alternative is a Node brought beside the binary.
 - **Linux checks an update by its sha512 over HTTPS alone**:
-  whoever can publish a GitHub Release of `tillerly/tillerly` can ship an AppImage. macOS installs only
+  whoever can publish a GitHub Release of `tillerly/tillerly-desktop` can ship an AppImage. macOS installs only
   an application signed by the same identity.
 
 ## Against the standards

@@ -20,7 +20,7 @@ export const DESKTOP_NAME = 'tillerly.desktop';
 export const LINK_SCHEME = 'tillerly';
 
 // The feed of the updates: the public repository's GitHub Releases.
-export const UPDATE_FEED = { provider: 'github', owner: 'tillerly', repo: 'tillerly' };
+export const UPDATE_FEED = { provider: 'github', owner: 'tillerly', repo: 'tillerly-desktop' };
 
 // Where the installers land, inside the package and ignored by git.
 export const OUTPUT_DIR = 'release';

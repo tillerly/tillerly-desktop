@@ -836,7 +836,7 @@ stateDiagram-v2
     failed --> [*]: start-failure.json written, exit 0
 ```
 
-- **preparing**: the API's folder and the backups' (0700); a PostgreSQL of this cluster left running by a service killed hard stopped (its `postmaster.pid` naming this cluster); **the socket's folder** (`SocketFolderUtils`) — macOS `getconf DARWIN_USER_TEMP_DIR` + `tillerly`, Linux `$XDG_RUNTIME_DIR/tillerly` —, made 0700 and refused unless a folder, not a link, of this user, mode 0700, its socket's path at most 103 bytes (a Unix socket's limit, which a long home folder alone comes near in the application's folder); **the port**: `endpoint.json`'s, else a free one on `127.0.0.1` chosen now, kept for good — the application's Runner's credentials name it —, and written again at every start with the version of the application starting it (`API_SERVICE_VERSION`), `{ "url": "http://127.0.0.1:<port>", "version": "0.5.1" }` (an addition: an older file reads `version: null`), so that the application restarts a service that runs an older version of it.
+- **preparing**: the API's folder and the backups' (0700); a PostgreSQL of this cluster left running by a service killed hard stopped (its `postmaster.pid` naming this cluster); **the socket's folder** (`SocketFolderUtils`) — macOS `getconf DARWIN_USER_TEMP_DIR` + `tillerly`, Linux `$XDG_RUNTIME_DIR/tillerly` —, made 0700 and refused unless a folder, not a link, of this user, mode 0700, its socket's path at most 103 bytes (a Unix socket's limit, which a long home folder alone comes near in the application's folder); **the port**: `endpoint.json`'s, else a free one on `127.0.0.1` chosen now, kept for good — the application's Runner's credentials name it —, and written again at every start with the version of the application starting it (`API_SERVICE_VERSION`), `{ "url": "http://127.0.0.1:<port>", "version": "0.1.0" }` (an addition: an older file reads `version: null`), so that the application restarts a service that runs an older version of it.
 - **initializing** ([`ClusterUtils`](../apps/desktop/src/service/api/utils/cluster.utils.ts)): `initdb` into `api/postgres.init` with an empty environment (`LC_*` C) and `INITDB_ARGUMENTS` — the role `tillerly`, UTF-8, **ICU's root collation** (`--locale-provider=icu --icu-locale=und`: the same order on macOS and Linux), `--auth-local=peer --auth-host=reject`; then `pg_hba.conf` (`local all tillerly,tillerly_api peer map=tillerly`: the socket only, by peer, **no password**) and `pg_ident.conf` (the system's user, quoted, mapped to each role); then, by PostgreSQL in single-user mode (no client is bundled; `CLUSTER_STATEMENTS`), on the database `postgres` the database `tillerly` and **the API's own role `tillerly_api`** (`LOGIN`, not a superuser), and on `tillerly` the rights it gets on whatever `tillerly` makes there — `ALTER DEFAULT PRIVILEGES FOR ROLE tillerly IN SCHEMA public` granting `SELECT, INSERT, UPDATE, DELETE` on the tables and `USAGE, SELECT` on the sequences (a database's own, hence a second run on it); then renamed `api/postgres`, mode 0700. `tillerly` keeps the migrations and owns every table; the API connects as `tillerly_api` (its `LOCAL_DATABASE_USER`), so that an SQL injection in it cannot drop or alter a table, `COPY … TO PROGRAM` nor `ALTER SYSTEM` — a process run as the person's user can still reach `tillerly` by peer. A cluster made by an older application has no `tillerly_api` and is never upgraded: its API fails to start, as `api`.
 - **checking**: the bundle's migrations (the folders of `prisma/migrations`) against `api/migrations.json`, which only a successful `migrate deploy` writes: those pending, and those applied the bundle does not know — **an older application never runs on a newer database**, refused before PostgreSQL starts.
 - **backing_up**: with PostgreSQL stopped — it is started only after —, the cluster's folder and `migrations.json` copied to `backups/<YYYY-MM-DD-HHmmss-SSS>` (local time, to the millisecond: two copies taken in one second are two folders, never one merged over the other), the last three kept (`BACKUPS_KEPT`, `BackupsUtils`). Once per pending set: a start that follows a failed migration restores instead.
@@ -850,7 +850,7 @@ stateDiagram-v2
 
 ## Update (D181)
 
-Tillerly Desktop updates itself. Its feed — the GitHub Releases of `tillerly/tillerly` written into
+Tillerly Desktop updates itself. Its feed — the GitHub Releases of `tillerly/tillerly-desktop` written into
 `app-update.yml`, or `--update-feed <url>`, taken only by an application not installed (development's
 and the tests') — is asked at the start and once a day
 ([`AppUpdatesService`](../apps/desktop/src/app/app-updates.service.ts), behind the port
@@ -880,7 +880,7 @@ Updating stops them." [Update anyway] [Wait] (`AppActionsService`: the question 
 since the view reads the update's state) —; then the application quits and installs. At its next start,
 installed, a service whose Runner tells another version on the control socket than the application's is
 restarted once on the new binary — the Runner's version is its own package's, which a release holds
-equal to the application's (both 0.5.1, the tag checked against both) — (`AppServiceFollowService`, `ServiceFollowUtils.restartsOf`).
+equal to the application's (both 0.1.0, the tag checked against both) — (`AppServiceFollowService`, `ServiceFollowUtils.restartsOf`).
 
 | What          | Where                                                                                                                                                                                                                                                                           |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -948,7 +948,7 @@ The application is its bundles (`bundle/`, [below](#its-bundles-d200)) and this 
 module unpacked beside the archive (`ASAR_UNPACKED`), with which the main process reads the local
 secret; the Runner is `app.asar/bundle/runner/main.js`, which Electron's own binary runs as Node
 (`ELECTRON_RUN_AS_NODE=1`: `--version` through it answers the Runner's package's version).
-The feed the application updates from, `tillerly/tillerly` on GitHub, is written into
+The feed the application updates from, `tillerly/tillerly-desktop` on GitHub, is written into
 `Resources/app-update.yml`. The build is told `publish: never`: nothing leaves the machine. Its
 version is this package's.
 
@@ -1016,7 +1016,7 @@ and esbuild bundles each program from there with two aliases
 ([build-and-tooling](build-and-tooling.md#tillerly-desktops-package-d200)). The scripts of
 `apps/desktop`: `build` (tsc), `bundle` and its parts `bundle:desktop`, `bundle:window`,
 `bundle:runner`, `bundle:dashboard`, `bundle:api`, `app` (`electron .` on the bundle, `main`
-`bundle/desktop/main.js`), `app:dev`, `package`, `typecheck` and `test`. Its version (0.5.1) is the
+`bundle/desktop/main.js`), `app:dev`, `package`, `typecheck` and `test`. Its version (0.1.0) is the
 application's, which `packageVersionOf` reads from `@tillerly/desktop`'s `package.json`; the Runner's
 package keeps its own, which its hello tells.
 

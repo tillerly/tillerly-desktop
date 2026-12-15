@@ -558,7 +558,7 @@ describe('Tillerly Desktop’s update', () => {
   test('Given a feed that refuses with the whole response in its message, when it is read, then only the message’s first line is logged — never its headers nor its cookies', async () => {
     const warned = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
     updater.checkRefusal = new Error(
-      '404 \n"method: GET url: https://github.com/tillerly/tillerly/releases.atom\n\nHeaders: {\n  "set-cookie": ["_gh_sess=abc"]\n}',
+      '404 \n"method: GET url: https://github.com/tillerly/tillerly-desktop/releases.atom\n\nHeaders: {\n  "set-cookie": ["_gh_sess=abc"]\n}',
     );
 
     await update.check();

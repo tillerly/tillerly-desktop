@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
+import { z } from 'zod';
 import { ROOT, VENDORS_URL } from '../../stack/stack.constants';
 import { UPDATES_PATH } from '../../vendors/vendors.constants';
 import type {
@@ -44,6 +45,12 @@ export const DASHBOARD_VIDEO_SIZE = { width: 1280, height: 800 } as const;
 const MOCK_KEYCHAIN = '--use-mock-keychain';
 // The dashboard's origin in the application's window (D180), and This machine's, a file.
 export const DASHBOARD_ORIGIN = 'tillerly-app://dashboard';
+
+// The version of the Tillerly Desktop under test, its package's: the one a release's tag names
+// (D181) and the one the application tells the API it is.
+export const DESKTOP_VERSION = z
+  .object({ version: z.string() })
+  .parse(JSON.parse(readFileSync(join(ROOT, 'apps', 'desktop', 'package.json'), 'utf8'))).version;
 const THIS_MACHINE_SCHEME = 'file:';
 
 // Playwright's own default for a window's theme, named: the specs film the app light unless a test

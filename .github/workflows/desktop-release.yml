@@ -1,9 +1,10 @@
 # Tillerly Desktop's release (D181): on a tag desktop-v<version> of the public
 # repository, the same recipe as on a developer's machine — npm run package — on macOS (both
-# architectures in one build: one latest-mac.yml names them both) and on Linux (the AppImage),
-# then everything it wrote uploaded to the tag's GitHub Release, which is the feed electron-updater
-# reads. Its secrets are the repository's owner's to set: without them the build is unsigned, and
-# says so.
+# architectures in one build: one latest-mac.yml names them both), then everything it wrote uploaded
+# to the tag's GitHub Release, which is the feed electron-updater reads. Linux's AppImage is built by
+# the same recipe on a Linux machine, and is not released yet: its row comes back to the matrix once
+# it is tried there. Its secrets are the repository's owner's to set: without them the build is
+# unsigned, and says so.
 name: Tillerly Desktop release
 
 on:
@@ -22,8 +23,6 @@ jobs:
         include:
           - os: macos-14
             archs: arm64,x64
-          - os: ubuntu-24.04
-            archs: x64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -41,6 +40,19 @@ jobs:
           test "desktop-v$(node -p "require('./apps/runner/package.json').version")" = "$GITHUB_REF_NAME"
       - run: npm test -w @tillerly/runner
       - run: npm test -w @tillerly/desktop
+      # notarytool reads the App Store Connect key from a file, the secret holding the .p8's text:
+      # written into the runner's temporary folder, readable by its user alone, and named by
+      # APPLE_API_KEY for the steps after. No secret, no file: the build is then not notarized.
+      - name: The App Store Connect key, as a file
+        shell: bash
+        env:
+          APPLE_API_KEY_TEXT: ${{ secrets.APPLE_API_KEY }}
+        run: |
+          if [ -n "$APPLE_API_KEY_TEXT" ]; then
+            key="$RUNNER_TEMP/app-store-connect.p8"
+            (umask 077 && printf '%s\n' "$APPLE_API_KEY_TEXT" > "$key")
+            echo "APPLE_API_KEY=$key" >> "$GITHUB_ENV"
+          fi
       - name: npm run package
         run: npm run package -- --arch ${{ matrix.archs }}
         env:
@@ -49,7 +61,6 @@ jobs:
           # macOS's signing identity and the App Store Connect key that notarizes it.
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
-          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
           APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
       - uses: actions/upload-artifact@v4
@@ -58,7 +69,6 @@ jobs:
           path: |
             apps/desktop/release/*.dmg
             apps/desktop/release/*.zip
-            apps/desktop/release/*.AppImage
             apps/desktop/release/*.blockmap
             apps/desktop/release/latest*.yml
           if-no-files-found: error

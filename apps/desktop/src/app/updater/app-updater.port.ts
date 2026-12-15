@@ -2,7 +2,7 @@ import type { Observable } from 'rxjs';
 import type { UpdaterEvent } from '../runner-app.types';
 
 // What updates Tillerly Desktop (D171): electron-updater on the application's feed — GitHub's
-// Releases of tillerly/tillerly, or a feed of the tests' (--update-feed) —, behind a port so that
+// Releases of tillerly/tillerly-desktop, or a feed of the tests' (--update-feed) —, behind a port so that
 // what the application decides is tested without it. Nothing downloads until asked, nothing
 // installs until a restart is.
 export abstract class AppUpdater {

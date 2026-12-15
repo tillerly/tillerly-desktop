@@ -23,14 +23,16 @@ Tillerly Desktop runs on **macOS** and on **Linux** (not on Windows: the agents'
 - **Claude Code**, the `claude` CLI, installed and logged in: the harness your agents run in, with your Claude login or an API key;
 - **git**, logged in to your code host over SSH — the key you push with: the Runner clones and pushes with it.
 
-**No installer is published yet.** Build one from a checkout of this repository, with Node 22.12 or later (`.nvmrc` pins 24):
+**On macOS**, download the DMG of your Mac — `arm64` for Apple silicon, `x64` for Intel — from the [releases](https://github.com/tillerly/tillerly-desktop/releases/latest), open it and drag **Tillerly** into Applications. It is signed and notarized, and it updates itself: a newer version is offered in its window, downloaded when you ask and installed when you restart it.
+
+**On Linux**, no installer is released yet: build one from a checkout of this repository, with Node 22.12 or later (`.nvmrc` pins 24):
 
 ```bash
 npm install
 npm run package
 ```
 
-`npm run package` writes Tillerly Desktop's installer for the machine it runs on into `apps/desktop/release/`: a DMG on macOS, an AppImage on Linux. It is unsigned unless `CSC_LINK` or `CSC_NAME` is set: an unsigned build runs only on the machine that built it, and does not update itself.
+`npm run package` writes Tillerly Desktop's installer for the machine it runs on into `apps/desktop/release/`: an AppImage on Linux, a DMG on macOS. It is unsigned unless `CSC_LINK` or `CSC_NAME` is set: an unsigned build runs only on the machine that built it, and does not update itself.
 
 **Its first start.** Tillerly Desktop starts **on this machine**: it installs and starts its own API — a service of your user with its own PostgreSQL, everything in **the application's folder** (macOS `~/Library/Application Support/Tillerly`, Linux `$XDG_DATA_HOME/tillerly`, else `~/.local/share/tillerly`) —, says _Starting Tillerly…_ while it starts, then signs you in by itself — no password: one person per machine, the system's user — and pairs its Runner, which it installs as a service of your user too. The API's keys are made at that first start and kept in the system's keychain (Keychain on macOS, the Secret Service on Linux). The API listens on `127.0.0.1` only, on a port chosen at the first start, and its PostgreSQL on a Unix socket only, never on the network.
 

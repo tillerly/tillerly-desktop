@@ -1,6 +1,6 @@
 {
   "name": "@tillerly/desktop",
-  "version": "0.5.1",
+  "version": "0.1.0",
   "private": true,
   "description": "Tillerly Desktop: the application a person installs \u2014 its main process, This machine's window, the services of the user it writes for the Runner and the API, and its installer (D200).",
   "main": "bundle/desktop/main.js",

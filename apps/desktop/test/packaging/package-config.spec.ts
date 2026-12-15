@@ -70,12 +70,16 @@ describe('Tillerly Desktop’s build', () => {
     );
   });
 
-  test('Given any build, when it is configured, then it registers tillerly:// and names the feed tillerly/tillerly on GitHub', () => {
+  test('Given any build, when it is configured, then it registers tillerly:// and names the feed tillerly/tillerly-desktop on GitHub', () => {
     const { config } = packageConfigOf('darwin', ['x64'], ENVIRONMENTS.none, DIST);
 
     expect(config.protocols).toEqual([{ name: 'Tillerly', schemes: [LINK_SCHEME] }]);
     expect(config.publish).toEqual([UPDATE_FEED]);
-    expect(UPDATE_FEED).toEqual({ provider: 'github', owner: 'tillerly', repo: 'tillerly' });
+    expect(UPDATE_FEED).toEqual({
+      provider: 'github',
+      owner: 'tillerly',
+      repo: 'tillerly-desktop',
+    });
     expect(config.extraMetadata.main).toBe('bundle/desktop/main.js');
     expect(config.extraMetadata.desktopName).toBe('tillerly.desktop');
   });

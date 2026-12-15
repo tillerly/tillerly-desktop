@@ -5,7 +5,7 @@ import { APP_OPTIONS } from '../runner-app.constants';
 import type { AppOptions, UpdaterEvent } from '../runner-app.types';
 import { AppUpdater } from './app-updater.port';
 
-// electron-updater (D181): installed, the feed its build wrote (app-update.yml: tillerly/tillerly on
+// electron-updater (D181): installed, the feed its build wrote (app-update.yml: tillerly/tillerly-desktop on
 // GitHub); not installed, the --update-feed it was given, development's or the tests', and none
 // otherwise — electron-updater skips a check of an application not installed. It downloads only when
 // asked and installs only at Restart to update: never at a quit by itself. Its log is not

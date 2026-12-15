@@ -13,6 +13,7 @@ import {
   DASHBOARD_ORIGIN,
   DASHBOARD_VIDEO_SIZE,
   dashboardOf,
+  DESKTOP_VERSION,
   dataDirOf,
   launchRunnerApp,
   openedBy,
@@ -64,9 +65,12 @@ const started = async (home: string, controlPlane = API_URL): Promise<ElectronAp
 // The control plane that no longer supports the Tillerly Desktop under test: the fake vendors'
 // stand-in, its minimum the version the feed offers.
 const OUTDATED_CONTROL_PLANE = `${VENDORS_URL}${OUTDATED_CONTROL_PLANE_PATH}`;
-// What the update screen says of the version the application is and the one it needs.
+// A version as a regular expression reads it: its dots literal.
+const literalOf = (version: string): string => version.replaceAll('.', '\\.');
+// What the update screen says of the version the application is — its package's, exactly — and the
+// one it needs.
 const NO_LONGER_SUPPORTED = new RegExp(
-  `^This version \\(\\d+\\.\\d+\\.\\d+\\) is no longer supported\\. Version ${FAKE_DESKTOP_LATEST.replaceAll('.', '\\.')} or newer is needed\\.$`,
+  `^This version \\(${literalOf(DESKTOP_VERSION)}\\) is no longer supported\\. Version ${literalOf(FAKE_DESKTOP_LATEST)} or newer is needed\\.$`,
 );
 
 test.describe('Tillerly Desktop: the dashboard in the application (D180)', () => {
