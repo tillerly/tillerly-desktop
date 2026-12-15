@@ -478,6 +478,9 @@ const jobSpecUtils = (): JobSpecUtils =>
 const runFilesOf = (config: RunnerConfig): RunFilesService =>
   new RunFilesService(config, new PathContainmentUtils(), new PrivateFolderUtils());
 
+// The application a test's Runner runs within: none, Node itself runs it (D203).
+const NO_APPLICATION: readonly string[] = [];
+
 // A Runner's configuration on a data folder of a test's, as much of it as its sessions read.
 export const sessionConfigOf = (dataDir: string): RunnerConfig =>
   ({
@@ -492,6 +495,7 @@ export const sessionConfigOf = (dataDir: string): RunnerConfig =>
     // A sandbox that reads the names: a test of LocalRunner never walks the home (NamedFilesUtils).
     platform: 'darwin',
     serviceApiDir: null,
+    applicationPaths: NO_APPLICATION,
     environment: {},
   }) as RunnerConfig;
 

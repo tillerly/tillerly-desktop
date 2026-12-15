@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { serviceApiDirOf } from '../../src/config/runner-config';
+import { applicationPathsOf, serviceApiDirOf } from '../../src/config/runner-config';
 // `serviceApiDirOf` (D113): the API of a checkout found from the Runner's build and from its
 // sources, none for a Runner installed on its own — each case on a checkout made in a temporary
 // folder, never this repository, so that they pass outside it too (D172).
@@ -51,4 +51,42 @@ describe("serviceApiDirOf: the service's API beside the Runner (D113)", () => {
     // then
     expect(dir).toBe(join(base, 'apps', 'api'));
   });
+});
+
+// `applicationPathsOf` (D203): the application a Runner runs within, which no session reads — the
+// outermost `.app` its binary is in, the AppImage that started it, nothing for Node itself.
+describe('applicationPathsOf: the application no session reads (D203)', () => {
+  test.each([
+    [
+      'Tillerly installed on macOS',
+      '/Applications/Tillerly.app/Contents/MacOS/Tillerly',
+      undefined,
+      ['/Applications/Tillerly.app'],
+    ],
+    [
+      'a helper of the bundle, the outermost .app named',
+      '/Applications/Tillerly.app/Contents/Frameworks/Tillerly Helper.app/Contents/MacOS/Tillerly Helper',
+      undefined,
+      ['/Applications/Tillerly.app'],
+    ],
+    [
+      "Electron's in a checkout",
+      '/repo/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron',
+      undefined,
+      ['/repo/node_modules/electron/dist/Electron.app'],
+    ],
+    [
+      'the AppImage on Linux',
+      '/tmp/.mount_TillerXyz/tillerly',
+      '/home/dev/Applications/Tillerly.AppImage',
+      ['/home/dev/Applications/Tillerly.AppImage'],
+    ],
+    ['Node itself', '/usr/local/bin/node', undefined, []],
+    ['Node with an empty APPIMAGE', '/usr/local/bin/node', '', []],
+  ] as const)(
+    'Given %s, when its paths are read, then they are those',
+    (_case, execPath, appImage, paths) => {
+      expect(applicationPathsOf(execPath, appImage)).toEqual(paths);
+    },
+  );
 });

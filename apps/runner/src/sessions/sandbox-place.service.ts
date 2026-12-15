@@ -51,6 +51,7 @@ export class SandboxPlaceService {
         harnessNoRead: adapter.homeNoRead,
         clones: area.clones,
         localSecrets: area.localSecrets,
+        applicationPaths: this.config.applicationPaths,
         tickets: area.tickets,
         otherSlotsTickets: area.otherSlotsTickets,
         otherWorktrees: await this.denials.of(area.paths.worktreesDir ?? null),

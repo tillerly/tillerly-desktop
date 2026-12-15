@@ -175,6 +175,7 @@ export class RunSandboxUtils {
       place.machineNoRead,
       place.sessionBus,
       place.localSecrets,
+      place.applicationPaths,
       place.namedFiles.noRead,
     );
   }

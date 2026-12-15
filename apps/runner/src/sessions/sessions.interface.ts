@@ -69,6 +69,9 @@ export interface SandboxPlace {
   harnessNoRead: readonly string[];
   clones: readonly string[];
   localSecrets: readonly string[];
+  // The application the Runner runs within, which a session never reads (D203): its signed binary,
+  // run as Node, would read what the keychain trusts it with.
+  applicationPaths: readonly string[];
   // The repositories of the session's tickets, whose configuration and hooks it never writes (D86).
   tickets: readonly TicketPlace[];
   // The folders of the tickets of its project's other slots, which it never writes (D86).

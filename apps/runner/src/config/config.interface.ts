@@ -54,6 +54,9 @@ export interface RunnerConfig {
   // The API of the Tillerly checkout it runs from (npm run dev, npm run runner), whose
   // `.env` holds the service's secrets; null for a Runner installed on its own.
   serviceApiDir: string | null;
+  // The application it runs within, which no session reads (D203): its `.app` bundle on macOS, its
+  // AppImage on Linux; none when Node itself runs it (applicationPathsOf).
+  applicationPaths: readonly string[];
   // Its package's version, which its hello says (D117).
   version: string;
   // The Runner's own environment, read once: what a harness's start reads its configuration folder

@@ -243,6 +243,7 @@ const runnerConfigIn = (dir: string): RunnerConfig =>
     platform: 'darwin',
     edition: 'development',
     serviceApiDir: null,
+    applicationPaths: [],
     version: '0.1.0',
     environment: {},
   }) satisfies RunnerConfig;

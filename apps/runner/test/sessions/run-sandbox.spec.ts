@@ -44,6 +44,7 @@ const place: SandboxPlace = {
   harnessNoRead: ['.claude/.credentials.json'],
   clones: ['/repos/checkout'],
   localSecrets: ['/repos/checkout/.env', '/repos/checkout/.mcp.json'],
+  applicationPaths: ['/Applications/Tillerly.app'],
   tickets: [
     {
       key: 'PAY-1',
@@ -107,6 +108,8 @@ const NO_READ: FileDenial[] = rows('read', 'path', [
       '/run/user/1000/keyring',
       '/repos/checkout/.env',
       '/repos/checkout/.mcp.json',
+      // The application the Runner runs within (D203): its binary, run as Node, is the keychain's.
+      '/Applications/Tillerly.app',
       '/home/dev/projects/tillerly/apps/api/.env',
       '/home/dev/shop/.env.local',
     ]),

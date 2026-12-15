@@ -3,7 +3,7 @@ import { tmpdir, userInfo } from 'node:os';
 import { dirname, join, parse } from 'node:path';
 import { RUNNER_FILES } from '../protocol/control/control.constants';
 import { RUNNER_PACKAGE } from '../protocol/runners/runners.constants';
-import { LOCAL_HOST } from './config.constants';
+import { APP_BUNDLE_SUFFIX, LOCAL_HOST } from './config.constants';
 import { runnerPackageSchema } from './config.validators';
 import { editionOf, resolveDataDir, resolvePort } from './environment';
 import type { RunnerConfig } from './config.interface';
@@ -47,6 +47,21 @@ export const packageVersionOf = (from: string): string => {
   throw new Error(`No package.json of ${RUNNER_PACKAGE} above ${from}`);
 };
 
+// The application a Runner runs within (D203), which no session of its reads: the `.app` bundle its
+// binary is in on macOS — Tillerly's installed, Electron's in a checkout —, and the AppImage on Linux
+// that started it; none for a Runner Node itself runs. Its signed binary run as Node by a session
+// would read what macOS's keychain trusts that binary with.
+export const applicationPathsOf = (execPath: string, appImage: string | undefined): string[] => {
+  const { root } = parse(execPath);
+  const bundles: string[] = [];
+  for (let dir = dirname(execPath); dir !== root; dir = dirname(dir)) {
+    if (dir.endsWith(APP_BUNDLE_SUFFIX)) {
+      bundles.push(dir);
+    }
+  }
+  return bundles.slice(-1).concat(appImage === undefined || appImage === '' ? [] : [appImage]);
+};
+
 export const loadRunnerConfig = (): RunnerConfig => {
   const dataDir = resolveDataDir();
   return {
@@ -67,6 +82,7 @@ export const loadRunnerConfig = (): RunnerConfig => {
     localApiUrl: `http://${LOCAL_HOST}:${resolvePort()}`,
     platform: process.platform,
     serviceApiDir: serviceApiDirOf(__dirname),
+    applicationPaths: applicationPathsOf(process.execPath, process.env.APPIMAGE),
     version: packageVersionOf(__dirname),
     environment: process.env,
   };

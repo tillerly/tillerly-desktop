@@ -36,7 +36,7 @@ The prose is in [the node](../configuration-and-bootstrap.md).
 | [`apps/api/src/config/utils/keychain-secrets.utils.ts`](../../apps/api/src/config/utils/keychain-secrets.utils.ts) | The API's secrets on a person's machine (D184), read from the system's keychain inside its process — never from its environment, which `ps eww` shows to every process of the user. A secret missing is made at the first start, with random bytes, and written there: the service may then start before the application was ever opened — and its database's URL, which holds no secret. Never logged, never in an error. |
 | [`apps/api/src/config/utils/local-instance.utils.ts`](../../apps/api/src/config/utils/local-instance.utils.ts) | The instance's fact (D185), read here and nowhere else: an API that has a local secret is the one on a person's machine (TILLERLY_SECRETS=keychain). There POST /api/sign-ins/local answers, and the routes of the phase 2 with no user yet are refused; a hosted API has none, and serves them. |
 | [`apps/api/test/config/keychain-doubles.ts`](../../apps/api/test/config/keychain-doubles.ts) | A keychain held in memory: the items it is given, and every one written, in order. |
-| [`apps/runner/src/config/config.constants.ts`](../../apps/runner/src/config/config.constants.ts) | Constants: `LOCAL_HOST`, `DEFAULT_PORT`, `RUNNER_CONFIG`, `RUNNER_START_OPTIONS`, `DATA_DIR_VARIABLE`, `DEVELOPMENT_DATA_DIR`, `APPLICATION_ARCHIVE`, `APPLICATION_FOLDERS`. |
+| [`apps/runner/src/config/config.constants.ts`](../../apps/runner/src/config/config.constants.ts) | Constants: `LOCAL_HOST`, `DEFAULT_PORT`, `RUNNER_CONFIG`, `RUNNER_START_OPTIONS`, `DATA_DIR_VARIABLE`, `DEVELOPMENT_DATA_DIR`, `APPLICATION_ARCHIVE`, `APPLICATION_FOLDERS`, `APP_BUNDLE_SUFFIX`. |
 | [`apps/runner/src/config/config.interface.ts`](../../apps/runner/src/config/config.interface.ts) | Interfaces: `DataDirFacts`, `RunnerConfig`, `RunnerStartOptions`. |
 | [`apps/runner/src/config/config.module.ts`](../../apps/runner/src/config/config.module.ts) | The Runner's configuration, for every part of it: its folders and files (RUNNER_CONFIG, from the environment), and how its process was started (RUNNER_START_OPTIONS, from its arguments). |
 | [`apps/runner/src/config/config.types.ts`](../../apps/runner/src/config/config.types.ts) | Types: `RunnerMode`, `RunnerEdition`, `ApplicationFolderOf`. |
@@ -46,7 +46,7 @@ The prose is in [the node](../configuration-and-bootstrap.md).
 
 ## Tests
 
-6 specs, 76 tests.
+6 specs, 77 tests.
 
 - [`apps/api/test/config/app-config.spec.ts`](../../apps/api/test/config/app-config.spec.ts) — 62 tests. loadAppConfig over the variables of each environment: the development user, the public URL, the trusted proxy and the dashboard's ports, the keys, the platform token, the database and its pool, the rate limits, the development password, the sign-in's cookie and the mailer — what refuses to start, naming its variable —; and on a person's machine the secrets from the keychain (D184), made at the first start, the environment's never read.
   - loadAppConfig, the environment — 8
@@ -68,8 +68,9 @@ The prose is in [the node](../configuration-and-bootstrap.md).
 - [`apps/api/test/config/test-keychain.spec.ts`](../../apps/api/test/config/test-keychain.spec.ts) — 2 tests. The end-to-end tests' keychain: chosen only when the environment names its file and no Electron runs the process — the installed API is always run by Electron's binary —, and kept in a 0600 file under the items' own names, which Tillerly Desktop's main process reads too.
   - KeychainChoiceUtils — 1
   - FileKeychain — 1
-- [`apps/runner/test/config/runner-config.spec.ts`](../../apps/runner/test/config/runner-config.spec.ts) — 3 tests. `serviceApiDirOf` (D113): the API of a checkout found from the Runner's build and from its sources, none for a Runner installed on its own — each case on a checkout made in a temporary folder, never this repository, so that they pass outside it too (D172).
+- [`apps/runner/test/config/runner-config.spec.ts`](../../apps/runner/test/config/runner-config.spec.ts) — 4 tests. `serviceApiDirOf` (D113): the API of a checkout found from the Runner's build and from its sources, none for a Runner installed on its own — each case on a checkout made in a temporary folder, never this repository, so that they pass outside it too (D172).
   - serviceApiDirOf: the service's API beside the Runner (D113) — 3
+  - applicationPathsOf: the application no session reads (D203) — 1
 - [`apps/runner/test/config/runner-edition.spec.ts`](../../apps/runner/test/config/runner-edition.spec.ts) — 2 tests. Where the Runner keeps its files, by the edition it runs in: development's ~/.tillerly, the application's own folder — so that one installation and npm run dev run at once.
   - The Runner's edition and its folder — 2
 - [`apps/runner/test/config/runner-version.spec.ts`](../../apps/runner/test/config/runner-version.spec.ts) — 3 tests. The Runner's own version, which its hello says (D117): its `package.json`'s from its sources, the one above a folder deep in the package npm installed, and another package's passed over.

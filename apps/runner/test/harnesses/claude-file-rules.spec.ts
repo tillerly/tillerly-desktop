@@ -27,6 +27,7 @@ const place: SandboxPlace = {
   harnessNoRead: ['.claude/.credentials.json'],
   clones: ['/repos/checkout'],
   localSecrets: ['/repos/checkout/.env.local'],
+  applicationPaths: ['/Applications/Tillerly.app'],
   tickets: [
     {
       key: 'PAY-1',

@@ -29,3 +29,7 @@ export const APPLICATION_FOLDERS: Readonly<Record<string, ApplicationFolderOf>> 
   linux: (homeDir, environment) =>
     join(environment.XDG_DATA_HOME ?? join(homeDir, '.local', 'share'), 'tillerly'),
 };
+
+// The suffix of a macOS application's bundle: the folder a binary of Tillerly's, or of Electron's in
+// a checkout, runs from (D203).
+export const APP_BUNDLE_SUFFIX = '.app';
