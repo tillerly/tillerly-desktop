@@ -1,8 +1,8 @@
 import { CircleAlertIcon, CopyIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { AppFailure } from '@desktop/app/runner-app.interface';
-import { Alert, AlertDescription, AlertTitle } from '@/ui/atoms/alert';
-import { Button } from '@/ui/atoms/button';
+import { Alert, AlertDescription, AlertTitle } from '@tillerly/ui/atoms/alert';
+import { Button } from '@tillerly/ui/atoms/button';
 
 // A command of the Runner refused: what it said, and the command to try in a terminal.
 export const FailureNotice = ({ failure }: { failure: AppFailure | null }) => {

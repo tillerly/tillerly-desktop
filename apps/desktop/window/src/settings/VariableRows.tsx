@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { Badge } from '@/ui/atoms/badge';
-import { Button } from '@/ui/atoms/button';
+import { Badge } from '@tillerly/ui/atoms/badge';
+import { Button } from '@tillerly/ui/atoms/button';
 import { ROW_ACTION_LABEL, ROW_ACTION_NAMED, ROW_ACTIONS, ROW_STATUS_LABEL } from './environment';
 import type { RowAction, VariableRow } from './settings.types';
 

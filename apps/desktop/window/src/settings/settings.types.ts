@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import type { Button } from '@/ui/atoms/button';
+import type { Button } from '@tillerly/ui/atoms/button';
 
 export type ButtonProps = ComponentProps<typeof Button>;
 

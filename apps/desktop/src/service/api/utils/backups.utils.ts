@@ -35,7 +35,9 @@ export class BackupsUtils {
     await this.copyWhenThere(join(backup, MIGRATIONS_FILE), paths.migrationsFile);
   }
 
-  // When, as the person reads it in their folder: `2026-12-05-101203`, local time.
+  // When, as the person reads it in their folder: `2026-12-05-101203-042`, local time to the
+  // millisecond — two copies taken in the same second are two folders, never one merged over the
+  // other —, sorting as they were taken.
   nameOf(now: Date): string {
     const two = (value: number): string => String(value).padStart(2, '0');
     return [
@@ -43,6 +45,7 @@ export class BackupsUtils {
       two(now.getMonth() + 1),
       two(now.getDate()),
       `${two(now.getHours())}${two(now.getMinutes())}${two(now.getSeconds())}`,
+      String(now.getMilliseconds()).padStart(3, '0'),
     ].join('-');
   }
 

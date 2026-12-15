@@ -50,7 +50,7 @@ packages/ui/src/        @tillerly/ui, the interface's package (D178), imported a
   organisms/            page pieces, still domain-free (Async, ColumnHeads + columns.ts, DetailPanes,
                         LoadMore, PanesAsync, Section; the Prompt Studio's CodeEditor + code-editor-theme.ts,
                         MarkdownPreview + markdown-preview.ts, SectionOutline + section-outline.ts)
-  templates/            Page, AuthSplit
+  templates/            Themed, Page, AuthSplit
   i18n/                 its words, namespace ui (en.ts, resources.ts)
   lib/                  utils.ts (cn), format/ (money, durations, dates, counts, in the current
                         locale; units.ts), layout/layout-storage.ts, form/ (the schema-checked form:

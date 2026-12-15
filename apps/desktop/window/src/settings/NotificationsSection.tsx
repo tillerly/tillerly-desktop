@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import type { MutableNotificationKind } from '@tillerly/contracts/notifications/notifications.types';
 import type { MutesView } from '@desktop/app/runner-app.interface';
 import type { MutesProblem } from '@desktop/app/runner-app.types';
-import { Checkbox } from '@/ui/atoms/checkbox';
-import { Label } from '@/ui/atoms/label';
+import { Checkbox } from '@tillerly/ui/atoms/checkbox';
+import { Label } from '@tillerly/ui/atoms/label';
 import { canChange, isMutedBy, isShown, NOTIFICATION_KINDS } from './notifications';
 import { Section } from './Section';
 

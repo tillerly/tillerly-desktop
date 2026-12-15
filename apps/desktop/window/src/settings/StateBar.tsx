@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { AppView } from '@desktop/app/runner-app.interface';
-import { cn } from '@/lib/utils';
-import { Button } from '@/ui/atoms/button';
+import { cn } from '@tillerly/ui/lib/utils';
+import { Button } from '@tillerly/ui/atoms/button';
 import { ACTION_VARIANT, DOT } from './state';
 
 // Where the Runner is, the sessions it runs, and its actions: Stop or Start, Restart,

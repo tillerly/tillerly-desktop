@@ -229,10 +229,14 @@ describe("The start's helpers", () => {
     expect(sockets.refusalOf(variant({ socketPath: `/${'x'.repeat(102)}` }))).toBeNull();
   });
 
-  test('Given copies taken one after the other, when a new one is taken, then they are named by when, and all but the last three are removed', () => {
+  test('Given copies taken one after the other, when a new one is taken, then they are named by when to the millisecond — two in one second apart, in the order taken —, and all but the last three are removed', () => {
     const backups = new BackupsUtils();
 
-    expect(backups.nameOf(new Date(2026, 11, 5, 10, 12, 3))).toBe('2026-12-05-101203');
+    expect(backups.nameOf(new Date(2026, 11, 5, 10, 12, 3, 42))).toBe('2026-12-05-101203-042');
+    const first = backups.nameOf(new Date(2026, 11, 5, 10, 12, 3, 998));
+    const second = backups.nameOf(new Date(2026, 11, 5, 10, 12, 3, 999));
+    expect(first).not.toBe(second);
+    expect([second, first].sort()).toEqual([first, second]);
     expect(
       backups.beyondKept(['2026-12-04-1', '2026-12-01-1', '2026-12-03-1', '2026-12-02-1']),
     ).toEqual(['2026-12-01-1']);

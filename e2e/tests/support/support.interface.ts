@@ -12,6 +12,7 @@ import type {
   TenantKind,
   OrganizationRole,
   StartFailureKindName,
+  SystemTheme,
 } from './support.types';
 import type { ChildProcess } from 'node:child_process';
 
@@ -656,4 +657,11 @@ export interface ReportedRunRow {
 export interface SeededRunningSession {
   id: string;
   runToken: string;
+}
+
+// How a test films and themes the app it starts: its video's size, and the theme its windows are given
+// — one the test names, or none, the system's (nativeTheme) then reaching them.
+export interface AppLook {
+  video: { width: number; height: number };
+  colorScheme: SystemTheme | null;
 }

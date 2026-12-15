@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/ui/atoms/button';
+import { Button } from '@tillerly/ui/atoms/button';
 import {
   Dialog,
   DialogContent,
@@ -8,9 +8,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/ui/atoms/dialog';
-import { Input } from '@/ui/atoms/input';
-import { Label } from '@/ui/atoms/label';
+} from '@tillerly/ui/atoms/dialog';
+import { Input } from '@tillerly/ui/atoms/input';
+import { Label } from '@tillerly/ui/atoms/label';
 import { isSettableValue, NAME_REFUSAL_LABEL } from './environment';
 import { dialogWordsOf, nameOf, refusalOf } from './variable-dialog';
 import type { NameRefusal, VariableRow, VariableTarget } from './settings.types';

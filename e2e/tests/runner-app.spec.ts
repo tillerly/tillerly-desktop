@@ -9,6 +9,7 @@ import {
   askedBy,
   commandsOf,
   confirmationsOf,
+  launchFollowingSystem,
   launchRunnerApp,
   dataDirOf,
   notifiedButSummaryBy,
@@ -16,6 +17,7 @@ import {
   removeHome,
   runSessions,
   seedPairedRunner,
+  setSystemTheme,
   appsGiven,
   stopAppsGiven,
   stopFakeService,
@@ -57,6 +59,9 @@ const CONFIRMED_NONE = 'No command confirmed: each is asked at the first session
 // Another control plane, typed with the app's command while the app runs: nothing is asked of it. Its
 // address is this run's own, so that only an app given it is ever stopped.
 const OTHER_CONTROL_PLANE = `https://tillerly-${Date.now()}.acme.example`;
+// A card of This machine in each theme: the palette's card surface, light and dark (D148).
+const CARD_LIGHT = 'rgb(255, 255, 255)';
+const CARD_DARK = 'rgb(26, 29, 31)';
 
 // The Runner app (D157), driven as its member would: This machine, the window of Tillerly
 // Desktop the Runner's bundle holds (D180), on a home and a data folder of the test's, its Runner the
@@ -269,6 +274,38 @@ test.describe('The Runner app: the Runner from the menu bar (D157)', () => {
 
       await expect(confirmed.getByText(CONFIRMED_NONE)).toBeVisible();
       expect(confirmationsOf(home).confirmed).toEqual([]);
+    } finally {
+      await app.close();
+      stopFakeService(home);
+      removeHome(home);
+    }
+  });
+
+  test('Given a paired machine, when the system turns dark and light again, then This machine follows it: the interface’s dark palette on its root and its cards, then the light one (D148, D200)', async () => {
+    const home = mkdtempSync('/tmp/tl-e2e-app-');
+    seedPairedRunner(home, API_URL);
+    const app = await launchFollowingSystem(home, API_URL);
+    try {
+      await stubDesktop(app);
+      await setSystemTheme(app, 'light');
+      const window = await thisMachineOf(app);
+      await expect(window.getByRole('status')).toContainText(`Online · ${hostname()}`, {
+        timeout: PAIRED_MS,
+      });
+      const root = window.locator('html');
+      const confirmed = window.getByRole('region', { name: 'Confirmed on this machine' });
+      await expect(root).not.toHaveClass(/\bdark\b/);
+      await expect(confirmed).toHaveCSS('background-color', CARD_LIGHT);
+
+      await setSystemTheme(app, 'dark');
+
+      await expect(root).toHaveClass(/\bdark\b/);
+      await expect(confirmed).toHaveCSS('background-color', CARD_DARK);
+
+      await setSystemTheme(app, 'light');
+
+      await expect(root).not.toHaveClass(/\bdark\b/);
+      await expect(confirmed).toHaveCSS('background-color', CARD_LIGHT);
     } finally {
       await app.close();
       stopFakeService(home);

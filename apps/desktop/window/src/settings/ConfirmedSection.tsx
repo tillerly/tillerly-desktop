@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { ConfirmedLine } from '@tillerly/runner/protocol/control/control.types';
-import { Badge } from '@/ui/atoms/badge';
-import { Button } from '@/ui/atoms/button';
+import { Badge } from '@tillerly/ui/atoms/badge';
+import { Button } from '@tillerly/ui/atoms/button';
 import { LINE_KIND_LABEL, lineKindOf } from '@/confirmations/lines';
 import { LineText } from '@/confirmations/LineText';
 import { Section } from './Section';

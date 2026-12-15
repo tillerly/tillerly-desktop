@@ -193,7 +193,7 @@ they do not settle one question several ways:
 - **an agent's scratch files carry its own prefix**: the session's scratchpad is shared, and two
   agents writing one name overwrite each other's file;
 - **a brief names every path that is never edited** — the vendored primitives
-  (`packages/ui/src/atoms/`, `apps/desktop/window/src/ui/atoms/`) and the committed migrations
+  (`packages/ui/src/atoms/`) and the committed migrations
   (`apps/api/prisma/migrations/`): an agent sweeping a folder edits what it was not told is closed;
 - **the lead runs `verify` and `npm run e2e` once the agents are done**, never while they work: the
   capacity tests (`apps/api/test/capacity/`) measure what the service answers on a free machine, and

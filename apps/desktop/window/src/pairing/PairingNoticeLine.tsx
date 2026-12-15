@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { SignInView } from '@desktop/app/runner-app.interface';
-import { Alert, AlertDescription } from '@/ui/atoms/alert';
-import { Button } from '@/ui/atoms/button';
+import { Alert, AlertDescription } from '@tillerly/ui/atoms/alert';
+import { Button } from '@tillerly/ui/atoms/button';
 import { NOTICE_ACTION, NOTICE_CALL, NOTICE_LABEL, type NoticeAction } from './pairing';
 
 // What the pairing says now that the application approves it by itself (D180): sign in first, the

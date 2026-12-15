@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { AppView } from '@desktop/app/runner-app.interface';
-import { Button } from '@/ui/atoms/button';
+import { Button } from '@tillerly/ui/atoms/button';
 
 // The code the Runner was given — asked for first —, while the application approves it by itself
 // (D180); the pairing cancelled.

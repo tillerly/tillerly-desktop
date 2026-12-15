@@ -7,6 +7,7 @@ import { promisify } from 'node:util';
 import { ROOT, VENDORS_URL } from '../../stack/stack.constants';
 import { UPDATES_PATH } from '../../vendors/vendors.constants';
 import type {
+  AppLook,
   AskedQuestion,
   ConfirmationAskedOfMachine,
   FakeRunnerConfirmations,
@@ -15,6 +16,7 @@ import type {
   FakeRunnerState,
   ShownNotification,
 } from './support.interface';
+import type { SystemTheme } from './support.types';
 
 // Tillerly Desktop as its bundles hold it (D157, D200): its main process in the desktop's bundle,
 // which the stack builds (global-setup.ts) — started by its path, never imported (D131) —, driving the
@@ -44,15 +46,19 @@ const MOCK_KEYCHAIN = '--use-mock-keychain';
 export const DASHBOARD_ORIGIN = 'tillerly-app://dashboard';
 const THIS_MACHINE_SCHEME = 'file:';
 
+// Playwright's own default for a window's theme, named: the specs film the app light unless a test
+// lets the system's theme reach it.
+const FILMED_THEME = 'light';
+
 // The app started on a home and a data folder of the test's, so that its login agent and launchers
 // are written there, never in the member's; its control plane the stack's API; its feed of updates
 // the fake vendors' one; the Node that runs its Runner the one given — the test's own, or the one of
-// nodeWithFakeNpm. Filmed into the test's folder.
-export const launchRunnerApp = (
+// nodeWithFakeNpm. Filmed into the test's folder, at the size and in the theme of its look.
+const launchOf = (
   home: string,
   controlPlane: string,
   node: string,
-  video: { width: number; height: number } = APP_VIDEO_SIZE,
+  look: AppLook,
 ): Promise<ElectronApplication> =>
   _electron.launch({
     args: [APP_MAIN, '--url', controlPlane, '--update-feed', UPDATE_FEED, MOCK_KEYCHAIN],
@@ -64,8 +70,25 @@ export const launchRunnerApp = (
       TILLERLY_TEST_RUNNER_NODE: node,
       TILLERLY_TEST_RUNNER_SCRIPT: FAKE_RUNNER,
     },
-    recordVideo: { dir: test.info().outputDir, size: video },
+    recordVideo: { dir: test.info().outputDir, size: look.video },
+    colorScheme: look.colorScheme,
   });
+
+// The app as most specs start it: filmed light, at This machine's size or the one given.
+export const launchRunnerApp = (
+  home: string,
+  controlPlane: string,
+  node: string,
+  video: { width: number; height: number } = APP_VIDEO_SIZE,
+): Promise<ElectronApplication> =>
+  launchOf(home, controlPlane, node, { video, colorScheme: FILMED_THEME });
+
+// The app with no theme of Playwright's: its windows follow the system's, which setSystemTheme sets.
+export const launchFollowingSystem = (
+  home: string,
+  controlPlane: string,
+): Promise<ElectronApplication> =>
+  launchOf(home, controlPlane, process.execPath, { video: APP_VIDEO_SIZE, colorScheme: null });
 
 // The app started on this machine's API: no --url, its data folder the local stack's application's
 // folder, where the API's service keeps endpoint.json; the local secret read from the end-to-end
@@ -183,6 +206,13 @@ export const stopAppsGiven = (controlPlane: string): void => {
     // None left: pkill found no process.
   }
 };
+
+// The system's theme as Electron gives it to every window of the app (prefers-color-scheme), set in
+// its main process as the person's system would.
+export const setSystemTheme = (app: ElectronApplication, theme: SystemTheme): Promise<void> =>
+  app.evaluate(({ nativeTheme }, source) => {
+    nativeTheme.themeSource = source;
+  }, theme);
 
 // The desktop's edges the test cannot drive, replaced in the app's main process: the browser it opens
 // (the links kept for the test), and the questions it asks (kept, and confirmed).

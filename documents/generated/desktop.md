@@ -10,7 +10,7 @@ The prose is in [the node](../desktop.md).
 
 ## Where it lives
 
-317 files, each told by its own comment, kind or name.
+306 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -259,7 +259,6 @@ The prose is in [the node](../desktop.md).
 | [`apps/desktop/tsconfig.build.json`](../../apps/desktop/tsconfig.build.json) | JSON: it holds no comment. |
 | [`apps/desktop/tsconfig.json`](../../apps/desktop/tsconfig.json) | JSON: it holds no comment. |
 | [`apps/desktop/vitest.config.mts`](../../apps/desktop/vitest.config.mts) | Tillerly Desktop's tests (D200): its main process, its services and its packaging. They read the Runner's protocol and the API's contracts as the desktop's build does, by their sources. |
-| [`apps/desktop/window/components.json`](../../apps/desktop/window/components.json) | JSON: it holds no comment. |
 | [`apps/desktop/window/index.html`](../../apps/desktop/window/index.html) | This machine's window (D157): the page Vite builds into bundle/window. |
 | [`apps/desktop/window/src/app/App.tsx`](../../apps/desktop/window/src/app/App.tsx) | The Runner app's window: nothing until the first view, then its screen. |
 | [`apps/desktop/window/src/app/screens.ts`](../../apps/desktop/window/src/app/screens.ts) | What the window shows by the view's screen (SCREEN_OF): the pairing, Settings of this machine, or a job waiting for its machine's confirmation, over either (D160). |
@@ -272,8 +271,7 @@ The prose is in [the node](../desktop.md).
 | [`apps/desktop/window/src/lib/format.ts`](../../apps/desktop/window/src/lib/format.ts) | A day, in the window's language: when the machine was paired. |
 | [`apps/desktop/window/src/lib/global.d.ts`](../../apps/desktop/window/src/lib/global.d.ts) | The window's global, `window.runnerApp`: what its preload gives it. |
 | [`apps/desktop/window/src/lib/i18n.ts`](../../apps/desktop/window/src/lib/i18n.ts) | The window's i18next, its words the Runner app's one bundle. |
-| [`apps/desktop/window/src/lib/utils.ts`](../../apps/desktop/window/src/lib/utils.ts) | `cn`, the class names joined as the window's shadcn/ui primitives ask (the package `cn`). |
-| [`apps/desktop/window/src/main.tsx`](../../apps/desktop/window/src/main.tsx) | The entry of This machine's window: its styles and words, then `App` rendered into its root. |
+| [`apps/desktop/window/src/main.tsx`](../../apps/desktop/window/src/main.tsx) | The entry of This machine's window: the interface's theme and the window's words, then `App` rendered into its root inside the interface's theme, which sets `.dark` from the system's theme as the dashboard's does. |
 | [`apps/desktop/window/src/pairing/PairingCode.tsx`](../../apps/desktop/window/src/pairing/PairingCode.tsx) | The code the Runner was given — asked for first —, while the application approves it by itself (D180); the pairing cancelled. |
 | [`apps/desktop/window/src/pairing/PairingForm.tsx`](../../apps/desktop/window/src/pairing/PairingForm.tsx) | The machine's name, then Pair. The control plane is the release's (D180): never typed here. |
 | [`apps/desktop/window/src/pairing/PairingNoticeLine.tsx`](../../apps/desktop/window/src/pairing/PairingNoticeLine.tsx) | What the pairing says now that the application approves it by itself (D180): sign in first, the pairing under way, the person's sessions kept on their other machine, or a refusal — with the action each offers. |
@@ -299,17 +297,8 @@ The prose is in [the node](../desktop.md).
 | [`apps/desktop/window/src/settings/state.ts`](../../apps/desktop/window/src/settings/state.ts) | The state bar of Settings of this machine: its dot by the tray's mark, and the look of each of its buttons, the Runner's actions and Tillerly Desktop's update. |
 | [`apps/desktop/window/src/settings/use-edits.ts`](../../apps/desktop/window/src/settings/use-edits.ts) | The changes typed until Save, kept on screen while the Runner saves them — the variables its service then records replace them, so a row never goes and comes back —, and kept too when the member did not confirm the save; a value typed leaves the window once, in the save. |
 | [`apps/desktop/window/src/settings/variable-dialog.ts`](../../apps/desktop/window/src/settings/variable-dialog.ts) | The rules of the dialog that adds or changes a variable of the sessions' environment: its words by what it does, the name it writes, and the name's refusal when one is typed. |
-| [`apps/desktop/window/src/ui/atoms/alert.tsx`](../../apps/desktop/window/src/ui/atoms/alert.tsx) | shadcn/ui primitive `alert`, vendored. |
-| [`apps/desktop/window/src/ui/atoms/badge.tsx`](../../apps/desktop/window/src/ui/atoms/badge.tsx) | shadcn/ui primitive `badge`, vendored. |
-| [`apps/desktop/window/src/ui/atoms/button.tsx`](../../apps/desktop/window/src/ui/atoms/button.tsx) | shadcn/ui primitive `button`, vendored. |
-| [`apps/desktop/window/src/ui/atoms/checkbox.tsx`](../../apps/desktop/window/src/ui/atoms/checkbox.tsx) | shadcn/ui primitive `checkbox`, vendored. |
-| [`apps/desktop/window/src/ui/atoms/dialog.tsx`](../../apps/desktop/window/src/ui/atoms/dialog.tsx) | shadcn/ui primitive `dialog`, vendored. |
-| [`apps/desktop/window/src/ui/atoms/input.tsx`](../../apps/desktop/window/src/ui/atoms/input.tsx) | shadcn/ui primitive `input`, vendored. |
-| [`apps/desktop/window/src/ui/atoms/label.tsx`](../../apps/desktop/window/src/ui/atoms/label.tsx) | shadcn/ui primitive `label`, vendored. |
-| [`apps/desktop/window/src/ui/atoms/separator.tsx`](../../apps/desktop/window/src/ui/atoms/separator.tsx) | shadcn/ui primitive `separator`, vendored. |
-| [`apps/desktop/window/src/ui/global.css`](../../apps/desktop/window/src/ui/global.css) | The styles of This machine's window: Tailwind, shadcn/ui's theme, Geist, and the dashboard's palette copied (D148). |
 | [`apps/desktop/window/tsconfig.json`](../../apps/desktop/window/tsconfig.json) | JSON: it holds no comment. |
-| [`apps/desktop/window/vite.config.mts`](../../apps/desktop/window/vite.config.mts) | This machine's window (D157), built into Tillerly Desktop's bundles beside its main process (bundle/window), loaded from a file: its paths are relative. It reads the app's contract, its words and a few schemas from the desktop's sources (@desktop) and the Runner's protocol: never a service, nothing of Node. |
+| [`apps/desktop/window/vite.config.mts`](../../apps/desktop/window/vite.config.mts) | This machine's window (D157), built into Tillerly Desktop's bundles beside its main process (bundle/window), loaded from a file: its paths are relative. It reads the app's contract, its words and a few schemas from the desktop's sources (@desktop), the Runner's protocol and its primitives and theme from the interface's package (@tillerly/ui): never a service, nothing of Node. |
 | [`apps/web/src/features/desktop-start/components/SignInRefusedScreen.tsx`](../../apps/web/src/features/desktop-start/components/SignInRefusedScreen.tsx) | In place of the dashboard once this machine's API answered but did not sign the person in with the local secret: its title, what failed and its first line, Try again — the sign-in asked again — and Copy the details, and nothing else. The column of the failed start's screen. |
 | [`apps/web/src/features/desktop-start/components/StartActions.tsx`](../../apps/web/src/features/desktop-start/components/StartActions.tsx) | The actions of a start that did not end ready (a failed start, a refused sign-in): Try again, the primary one — the application knows what it tries again —, and Copy the details, the details given; a copy that failed said beside them. |
 | [`apps/web/src/features/desktop-start/components/StartFailedScreen.tsx`](../../apps/web/src/features/desktop-start/components/StartFailedScreen.tsx) | In place of the dashboard once this machine's API failed to start: it answers "why can't I use Tillerly, and what do I do?" — first that the data is safe when a copy was kept, then the first line of what failed, the copy with Show the copy, Try again (the copy put back and the migration tried again) and Copy the details; to go back, the two steps, in a disclosure. No restore in one click. |
@@ -334,7 +323,7 @@ The prose is in [the node](../desktop.md).
 
 ## Tests
 
-63 specs, 398 tests.
+63 specs, 399 tests.
 
 - [`apps/api/test/integration/notifications.spec.ts`](../../apps/api/test/integration/notifications.spec.ts) — 15 tests. What waits for a member, told to their Runner app (D158), on the service started whole over a migrated PostgreSQL database: GET /api/runner/notifications opened with the Runner's token, a notification for a human action opened (a stopped session's first question its title), a build failed and a pull request opened on a ticket of theirs, another actor's session that failed — and none for a passed build, a resolver's failed session (its human action says it), another member's, a kind the member muted (D161), or a stream with no Runner's token; a stream that opens begins with the count of what waits (waiting, D161), and the member's mutes are read and written with the Runner's token. A Runner revoked has its stream closed.
   - The Runner app’s notifications (D158), on the service started whole — 15
@@ -496,7 +485,7 @@ The prose is in [the node](../desktop.md).
   - The failed start’s screen — 1
 - [`e2e/tests/notifications.spec.ts`](../../e2e/tests/notifications.spec.ts) — 2 tests. The Runner app's notifications (D158) as the API sends them, with no app: the member pairs a `FakeRunner` on Settings › Runner, which opens the stream with its token; a human action written with its `HumanActionOpened` is told at the outbox's next pass — exactly `human_action`, the ticket, its first line, its link on Work, no count —, and the link opens the item on Work. And the summary (D161): a human action open before the stream opens, which begins with `waiting`, Work as its link; `human_action` muted on the API, a stream opened again says nothing.
   - The Runner app’s notifications: what waits for the member, told to their machine (D158) — 2
-- [`e2e/tests/runner-app.spec.ts`](../../e2e/tests/runner-app.spec.ts) — 3 tests. The Runner app (D157) driven through This machine, the window of Tillerly Desktop (D180), on a home of the test's own over the fake Runner: a machine paired and its code approved on Settings › Runner, its service installed and online; a command secret confirmed on this machine (D160); and another control plane typed with the app's command, which starts no second app.
-  - The Runner app: the Runner from the menu bar (D157) — 3
+- [`e2e/tests/runner-app.spec.ts`](../../e2e/tests/runner-app.spec.ts) — 4 tests. The Runner app (D157) driven through This machine, the window of Tillerly Desktop (D180), on a home of the test's own over the fake Runner: a machine paired and its code approved on Settings › Runner, its service installed and online; a command secret confirmed on this machine (D160); and another control plane typed with the app's command, which starts no second app.
+  - The Runner app: the Runner from the menu bar (D157) — 4
 - [`e2e/tests/tillerly-desktop.spec.ts`](../../e2e/tests/tillerly-desktop.spec.ts) — 5 tests. Tillerly Desktop's shell (D180), driven through Electron as a person would: the dashboard in the application's window on its own scheme, its /api forwarded by the main process with the desktop sign-in's token, This machine opened from it, links from outside, the pairing approved by itself; a newer version offered at the top of the dashboard, and the screen of a version the control plane no longer supports (D173, D181), against a stand-in of the fake vendors. Its home and data folder are the test's, its Runner the fake of e2e/vendors, its keychain Electron's mock: neither the member's Runner nor their Keychain is touched. Against the API (D175): the Tillerly-Client exemption from the Origin rule (a request of the main process carries Sec-Fetch-Site: none and no Origin), Tillerly-Sign-In-Token on the routes that begin a sign-in, the bearer read, PUT /api/runners/mine out of the tenant and its 409 RUNNER_ON_ANOTHER_MACHINE. A page a vendor's link names, which the application hands to the browser.
   - Tillerly Desktop: the dashboard in the application (D180) — 5

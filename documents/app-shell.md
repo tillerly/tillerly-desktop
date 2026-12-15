@@ -13,8 +13,9 @@ The shell is what the member sees around every page of the [dashboard](../CONTEX
 ```
 StrictMode
 └─ Providers                     app/Providers.tsx
-   └─ ThemeProvider (next-themes)  attribute="class", defaultTheme="system", enableSystem,
-      │                            disableTransitionOnChange, scriptProps={{ type: 'application/json' }}
+   └─ Themed (@tillerly/ui)     next-themes' ThemeProvider: attribute="class", defaultTheme="system",
+      │                            enableSystem, disableTransitionOnChange,
+      │                            scriptProps={{ type: 'application/json' }}
       └─ QueryClientProvider       client = useState(createQueryClient) (server-state)
          └─ TooltipProvider        (vendored: delayDuration 0)
             ├─ StartGate           this machine's API started (desktop)
@@ -28,9 +29,9 @@ in place of every page while this machine's API starts or once its start failed 
 before its start is known —; then `UpdateGate`, under the minimum version. In a browser both let the
 pages through.
 
-**The next-themes script.** next-themes renders an inline `<script>` that sets the theme class before the first paint, for server rendering. In this client-rendered app React inserts that script and the browser never runs it, and React 19 warns about a `<script>` it renders. `scriptProps={{ type: 'application/json' }}` makes it a data block: no execution, no warning (the comment in [`Providers.tsx`](../apps/web/src/app/Providers.tsx) says so). Its work is done instead by [`public/theme.js`](../apps/web/public/theme.js), loaded by `index.html` before the module: it reads what next-themes stores (`localStorage` `theme`: `light`, `dark` or `system`, system by default, a refused storage read as none) and sets the class and `color-scheme` next-themes would, so a page opened in the dark theme never flashes white before React mounts (`sign-in.spec.ts` opens a page with the dashboard's scripts held back and reads its theme); next-themes then owns the class.
+**The next-themes script.** next-themes renders an inline `<script>` that sets the theme class before the first paint, for server rendering. In this client-rendered app React inserts that script and the browser never runs it, and React 19 warns about a `<script>` it renders. `scriptProps={{ type: 'application/json' }}` makes it a data block: no execution, no warning (the comment in [`Themed.tsx`](../packages/ui/src/templates/Themed.tsx) says so). Its work is done instead by [`public/theme.js`](../apps/web/public/theme.js), loaded by `index.html` before the module: it reads what next-themes stores (`localStorage` `theme`: `light`, `dark` or `system`, system by default, a refused storage read as none) and sets the class and `color-scheme` next-themes would, so a page opened in the dark theme never flashes white before React mounts (`sign-in.spec.ts` opens a page with the dashboard's scripts held back and reads its theme); next-themes then owns the class.
 
-**The theme.** `attribute="class"` puts `light` or `dark` on `<html>`; [`global.css`](../packages/ui/src/global.css) keys `dark:` on `.dark` ([design-system](design-system.md)). `defaultTheme="system"` with `enableSystem` follows the OS until the human picks, as CONTEXT.md decides. next-themes keeps the choice in `localStorage` under its default key (no `storageKey` is set). `disableTransitionOnChange` suspends CSS transitions while the class changes.
+**The theme.** [`Themed`](../packages/ui/src/templates/Themed.tsx), the interface's package's — the control panel and This machine's window of Tillerly Desktop wear the same ([desktop](desktop.md#the-window)) —: `attribute="class"` puts `light` or `dark` on `<html>`; [`global.css`](../packages/ui/src/global.css) keys `dark:` on `.dark` ([design-system](design-system.md)). `defaultTheme="system"` with `enableSystem` follows the OS until the human picks, as CONTEXT.md decides. next-themes keeps the choice in `localStorage` under its default key (no `storageKey` is set). `disableTransitionOnChange` suspends CSS transitions while the class changes.
 
 **The Toaster** ([`ui/atoms/sonner.tsx`](../packages/ui/src/atoms/sonner.tsx), vendored) passes `useTheme().theme` to sonner (including `system`), uses the Lucide icons and the popover colours. Many writes confirm with `toast.success(...)` (a triage or a ticket's session queued, a ticket started, resumed or cancelled on the Builder, a Reassign, a project, a schedule or a plan's settings saved, an import, an invitation copied or revoked, a team made or changed); a failure is never a toast, it is the `ErrorNotice` beside the control ([server-state](server-state.md)).
 

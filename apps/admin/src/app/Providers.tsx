@@ -1,8 +1,8 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { ThemeProvider } from 'next-themes';
 import { useState, type ReactNode } from 'react';
 import { Toaster } from '@tillerly/ui/atoms/sonner';
 import { TooltipProvider } from '@tillerly/ui/atoms/tooltip';
+import { Themed } from '@tillerly/ui/templates/Themed';
 import { ErrorSentenceContext } from '@tillerly/ui/molecules/error-sentence';
 import { errorSentence } from '@/lib/http/error-sentence';
 import { createQueryClient } from './query-client';
@@ -13,15 +13,7 @@ import { createQueryClient } from './query-client';
 export const Providers = ({ children }: { children: ReactNode }) => {
   const [client] = useState(createQueryClient);
   return (
-    // The script of next-themes serves server rendering only: rendered by the client it never
-    // runs, and as a data block React does not warn about it.
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="system"
-      enableSystem
-      disableTransitionOnChange
-      scriptProps={{ type: 'application/json' }}
-    >
+    <Themed>
       <QueryClientProvider client={client}>
         <ErrorSentenceContext value={errorSentence}>
           <TooltipProvider>
@@ -30,6 +22,6 @@ export const Providers = ({ children }: { children: ReactNode }) => {
           </TooltipProvider>
         </ErrorSentenceContext>
       </QueryClientProvider>
-    </ThemeProvider>
+    </Themed>
   );
 };

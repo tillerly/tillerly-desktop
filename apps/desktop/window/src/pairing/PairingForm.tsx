@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { AppView } from '@desktop/app/runner-app.interface';
-import { Button } from '@/ui/atoms/button';
+import { Button } from '@tillerly/ui/atoms/button';
 
 // The machine's name, then Pair. The control plane is the release's (D180): never typed here.
 export const PairingForm = ({ view }: { view: AppView }) => {

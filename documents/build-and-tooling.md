@@ -387,8 +387,8 @@ browser ─► http://localhost:5173  (Vite, HMR)       (no dashboard: D106, the
   `typescript-eslint` 8.74.0 and `eslint-plugin-sonarjs` 4.2.2, root devDependencies, configured in
   [`eslint.config.mjs`](../eslint.config.mjs) for every package's `src/` and `test/`, for `e2e/` and
   the programs the end-to-end tests start by their path (the `.mts` of `e2e/vendors/` and
-  `apps/desktop/e2e/support/`), for This machine's window (`apps/desktop/window/src/`) — not the vendored primitives (`packages/ui/src/atoms/`,
-  `apps/desktop/window/src/ui/atoms/`), the generated client, `dist/`, a package's `bundle/`. `npm run lint` runs it, typed
+  `apps/desktop/e2e/support/`), for This machine's window (`apps/desktop/window/src/`) — not the vendored primitives (`packages/ui/src/atoms/`), the
+  generated client, `dist/`, a package's `bundle/`. `npm run lint` runs it, typed
   (`projectService`), with an 8 GB heap, and `npm run verify` runs it after the format check.
   Each rule is there because a defect of its kind was written and a review found it, and its comment
   in the configuration says which:

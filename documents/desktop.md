@@ -18,16 +18,16 @@ and runs no session. The Runner is never published on its own (D187): the applic
 bundle. From a checkout, `npm run app -w @tillerly/desktop` bundles it and starts it
 (`npm run app:dev -w @tillerly/desktop` against `npm run dev`, [below](#tillerly-desktops-shell-d180)).
 
-| Folder of `apps/desktop` | What it holds |
-| --- | --- |
-| `src/app/` | the main process — Electron's entry (`main.ts`), its Nest context (`RunnerAppModule`), its services, ports and adapters, the preloads |
-| `src/service/` | the services of the user it writes — the Runner's and the API's, launchd and systemd ([below](#the-services-it-writes-d78-d157)) — and the API's supervisor, the API's service's program ([below](#the-applications-api-service-d184)) |
-| `src/bridge/` | the bridge to the dashboard's page (`@tillerly/desktop/bridge/*`, zod only): the one part of the package the dashboard imports |
-| `src/common/`, `src/config/`, `src/control-plane/` | its own copies of the Runner's generic code, trimmed to what it calls, tested beside it (`test/common/`, `test/config/`, `test/control-plane/`) |
-| `window/` | This machine's window (React, Vite), its aliases `@desktop/*` |
-| `scripts/` | its bundles (`bundle-desktop.mjs`, `copy-bundle.mjs`), the release's control plane (`write-release.mjs`), the installer (`package.mjs`, `package-config.mjs`), the API staged (`stage-api.mjs`, `api-staging.mjs`), the icons (`draw-icons.mjs`) |
-| `e2e/support/` | the end-to-end tests' local stack (`local-api-bench.mts`) |
-| `assets/`, `test/` | its icons; its specs (Vitest) |
+| Folder of `apps/desktop`                           | What it holds                                                                                                                                                                                                                                    |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/app/`                                         | the main process — Electron's entry (`main.ts`), its Nest context (`RunnerAppModule`), its services, ports and adapters, the preloads                                                                                                            |
+| `src/service/`                                     | the services of the user it writes — the Runner's and the API's, launchd and systemd ([below](#the-services-it-writes-d78-d157)) — and the API's supervisor, the API's service's program ([below](#the-applications-api-service-d184))           |
+| `src/bridge/`                                      | the bridge to the dashboard's page (`@tillerly/desktop/bridge/*`, zod only): the one part of the package the dashboard imports                                                                                                                   |
+| `src/common/`, `src/config/`, `src/control-plane/` | its own copies of the Runner's generic code, trimmed to what it calls, tested beside it (`test/common/`, `test/config/`, `test/control-plane/`)                                                                                                  |
+| `window/`                                          | This machine's window (React, Vite), its aliases `@desktop/*`                                                                                                                                                                                    |
+| `scripts/`                                         | its bundles (`bundle-desktop.mjs`, `copy-bundle.mjs`), the release's control plane (`write-release.mjs`), the installer (`package.mjs`, `package-config.mjs`), the API staged (`stage-api.mjs`, `api-staging.mjs`), the icons (`draw-icons.mjs`) |
+| `e2e/support/`                                     | the end-to-end tests' local stack (`local-api-bench.mts`)                                                                                                                                                                                        |
+| `assets/`, `test/`                                 | its icons; its specs (Vitest)                                                                                                                                                                                                                    |
 
 It drives the Runner's **pairing through the Runner's own command**, the Runner in a terminal's mode
 — the application's binary run as Node on `<bundles>/runner/main.js --url … --no-browser`
@@ -347,14 +347,14 @@ sessions (`AppView.lines`, written once by `AppWordsUtils`). The service is read
 (`ServiceReportService.refresh`, coalesced), so an older read never lands after a newer one. Its
 **phase**, the first that holds:
 
-| Holds | Phase |
-| --- | --- |
-| a pairing the app leads whose Runner is online | `starting` (the service is installed next, with nothing between) |
-| a command of the app under way | its own: `starting`, `stopping`, `restarting`, `updating`, `saving`, `pairing`, `unpairing` |
-| a Runner on the socket | what it tells: `online`, `connecting`, `offline`, `not_paired`, `revoked` |
-| a service with no pairing | `not_paired` |
-| a service not installed, or stopped until start (D157) | `stopped` |
-| else (enabled, its Runner not on the socket yet; the service not read yet) | `connecting` |
+| Holds                                                                      | Phase                                                                                       |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| a pairing the app leads whose Runner is online                             | `starting` (the service is installed next, with nothing between)                            |
+| a command of the app under way                                             | its own: `starting`, `stopping`, `restarting`, `updating`, `saving`, `pairing`, `unpairing` |
+| a Runner on the socket                                                     | what it tells: `online`, `connecting`, `offline`, `not_paired`, `revoked`                   |
+| a service with no pairing                                                  | `not_paired`                                                                                |
+| a service not installed, or stopped until start (D157)                     | `stopped`                                                                                   |
+| else (enabled, its Runner not on the socket yet; the service not read yet) | `connecting`                                                                                |
 
 By phase (tables of [`runner-app.constants.ts`](../apps/desktop/src/app/runner-app.constants.ts)): the
 window's screen (`SCREEN_OF`: the pairing for `not_paired`, `revoked`, `pairing`; over any of them
@@ -391,14 +391,17 @@ only — the channels in [`ipc.constants.ts`](../apps/desktop/src/app/ipc.consta
 imports nothing. Each call's payload is read with its schema in the main process (`AppIpcService`,
 [`runner-app.validators.ts`](../apps/desktop/src/app/runner-app.validators.ts)), and only its
 window's calls are answered. React 19 in [`apps/desktop/window/`](../apps/desktop/window/src/main.tsx),
-built by Vite into `bundle/window`; its primitives a copy of shadcn's, written by its CLI into
-`window/src/ui/atoms/` (its own `components.json`) and never edited; its words the app's one i18next
-bundle ([`i18n/en/app.ts`](../apps/desktop/src/app/i18n/en/app.ts)), which the menu reads too;
-its palette a copy of the dashboard's (D148), the system's theme.
+built by Vite into `bundle/window`; it wears the interface's package as the dashboard does (D178,
+D200, [design-system](design-system.md#the-interfaces-package-d178)) — its primitives, `cn` and its theme,
+`@tillerly/ui/global.css`, read from the package's sources by the alias `@tillerly/ui` of its
+`vite.config.mts` and `tsconfig.json`: the dashboard's palette (D148), Geist and Geist Mono —, its
+`.dark` set by the package's `Themed` (`next-themes`) from the system's theme, which Electron gives its windows
+(`prefers-color-scheme`); its words the app's one i18next bundle
+([`i18n/en/app.ts`](../apps/desktop/src/app/i18n/en/app.ts)), which the menu reads too.
 
 - **The pairing** (D180): the machine's name, then **Pair** — the control plane is the release's
   or `--url`'s, never typed: the app starts the Runner in a terminal's mode (`--url …
-  --no-browser`), its child; the socket says the code, which the window shows, and the application
+--no-browser`), its child; the socket says the code, which the window shows, and the application
   approves it by itself once the person is signed in ([above](#tillerly-desktops-shell-d180)) —
   a Runner in a terminal has its code approved on Settings › Runner in a browser; once approved the Runner
   is online, the app stops it as Ctrl+C would and installs the service (the service starts
@@ -462,7 +465,7 @@ socket, and never writes what the machine confirmed itself.
   once — asked again at the next session that needs it —; none: "No command confirmed: each is asked at
   the first session that needs it." The lines are the state's `confirmed` (`AppView.confirmed`).
 - **The answer and a removal** go through the main process: the window's `answerConfirmation({ id,
-  confirmed })` and `forgetConfirmation(id)`, on the channels `runner-app:confirmation` and
+confirmed })` and `forgetConfirmation(id)`, on the channels `runner-app:confirmation` and
   `runner-app:forget-confirmation` ([`ipc.constants.ts`](../apps/desktop/src/app/ipc.constants.ts)),
   read by the Runner's `confirmationAnswerSchema` and `confirmedLineSchema`'s id in `AppIpcService`;
   `AppConfirmationsService.answer` and `forget` write them on the socket — `RunnerSocket.answer` and
@@ -577,14 +580,14 @@ Without a token, `401`, as every route of the Runner. A GET that writes nothing.
 the tables of [`notifications.constants.ts`](../apps/api/src/notifications/notifications.constants.ts),
 the shapes of `NotificationMapper`):
 
-| Fact | Kind | To | Title | Link |
-| --- | --- | --- | --- | --- |
-| `HumanActionOpened` (the outbox), the item still open when read (`HumanActionsService.viewOf`) — a resolver's session that stopped or failed among them (D159) | `human_action` | the item's member | the stop's first question, else the first line of its message, cut to 200 with `CUT_MARKER` (`NotificationTitleUtils`); null when it says nothing | `<dashboardUrl>/work/<id>` |
-| `BuildChanged` to `failed` (`BUILD_STATES_TOLD`) | `build_failed` | the ticket's owner, the ticket found by the event's subject key and project (`TicketQueriesService.findByKey`) | null | `<dashboardUrl>/work` |
-| `TicketStatusChanged` to `pr_open` (`TICKET_STATUSES_TOLD`) | `pull_request_opened` | the ticket's owner, found the same way | null | `<dashboardUrl>/work` |
-| The dispatch's run end, failed (`RunEventsService.onFinished`: it names the member, the outbox's `RunFinished` does not), of a triage, a planner or a publisher (`FAILED_SESSIONS_TOLD`) | `session_failed` | the session's owner | null | `<dashboardUrl>/runs/<runId>` |
-| `PermissionRequestAsked` (the outbox), the request still pending and its run running (D154) | `permission_request` | the run's member | what it asks, cut as above | `<dashboardUrl>/runs/<runId>` |
-| A stream of the member's that opens, when something waits (D161): their open human actions — unless they muted `human_action` — and their Permission requests pending on a running run (`NotificationMutesUtils.waitingOf`) | `waiting`, with its `count` | that stream alone, never the member's other machines' | null | `<dashboardUrl>/work` |
+| Fact                                                                                                                                                                                                                        | Kind                        | To                                                                                                             | Title                                                                                                                                             | Link                          |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| `HumanActionOpened` (the outbox), the item still open when read (`HumanActionsService.viewOf`) — a resolver's session that stopped or failed among them (D159)                                                              | `human_action`              | the item's member                                                                                              | the stop's first question, else the first line of its message, cut to 200 with `CUT_MARKER` (`NotificationTitleUtils`); null when it says nothing | `<dashboardUrl>/work/<id>`    |
+| `BuildChanged` to `failed` (`BUILD_STATES_TOLD`)                                                                                                                                                                            | `build_failed`              | the ticket's owner, the ticket found by the event's subject key and project (`TicketQueriesService.findByKey`) | null                                                                                                                                              | `<dashboardUrl>/work`         |
+| `TicketStatusChanged` to `pr_open` (`TICKET_STATUSES_TOLD`)                                                                                                                                                                 | `pull_request_opened`       | the ticket's owner, found the same way                                                                         | null                                                                                                                                              | `<dashboardUrl>/work`         |
+| The dispatch's run end, failed (`RunEventsService.onFinished`: it names the member, the outbox's `RunFinished` does not), of a triage, a planner or a publisher (`FAILED_SESSIONS_TOLD`)                                    | `session_failed`            | the session's owner                                                                                            | null                                                                                                                                              | `<dashboardUrl>/runs/<runId>` |
+| `PermissionRequestAsked` (the outbox), the request still pending and its run running (D154)                                                                                                                                 | `permission_request`        | the run's member                                                                                               | what it asks, cut as above                                                                                                                        | `<dashboardUrl>/runs/<runId>` |
+| A stream of the member's that opens, when something waits (D161): their open human actions — unless they muted `human_action` — and their Permission requests pending on a running run (`NotificationMutesUtils.waitingOf`) | `waiting`, with its `count` | that stream alone, never the member's other machines'                                                          | null                                                                                                                                              | `<dashboardUrl>/work`         |
 
 A resolver's failed session is not told as `session_failed`: it is a human action of its member
 (D159), told as one. An item done or gone, or a ticket not found, before the listener reads
@@ -692,21 +695,21 @@ terminal: there is no `status`, no `uninstall`, no `--env` at install.
   and `launchd.validators.ts`, [`systemd.constants.ts`](../apps/desktop/src/service/systemd/systemd.constants.ts)).
   Its file says "Written by Tillerly Desktop, which writes it again: a change by hand is lost.":
 
-| | macOS: [`LaunchdServiceManager`](../apps/desktop/src/service/launchd/launchd-service-manager.adapter.ts) | Linux: [`SystemdServiceManager`](../apps/desktop/src/service/systemd/systemd-service-manager.adapter.ts) |
-| --- | --- | --- |
-| its file | `~/Library/LaunchAgents/<label>.plist` ([`LaunchdPlistUtils`](../apps/desktop/src/service/utils/launchd-plist.utils.ts), XML escaped) | `~/.config/systemd/user/<unit>` ([`SystemdUnitUtils`](../apps/desktop/src/service/utils/systemd-unit.utils.ts): each word quoted, `\`, `"` and a newline escaped, `%` doubled, and `$` doubled in `ExecStart` only — `Environment=` expands no variable) |
-| restarted | `KeepAlive` `SuccessfulExit` false: an end with an error or a signal, not 0 | `Restart=on-failure`, after 5 s |
-| install | the file, `launchctl bootout gui/<uid>/<label>`, `enable` (a service stopped until start is installed enabled), `bootstrap gui/<uid> <file>` (asked again while launchd still stops the one before, 10 × 500 ms), then waits until it runs (20 × 250 ms) | the unit, `systemctl --user daemon-reload`, `enable`, `restart` |
-| uninstall (the port's) | `bootout`, the file removed | `disable --now`, the unit removed, `daemon-reload` |
-| the former name's (D124) | `ai-triage-workflow.runner` (`LAUNCHD_FORMER_LABEL`): booted out and its file removed | `ai-triage-runner.service` (`SYSTEMD_FORMER_UNIT`): disabled, removed, `daemon-reload` |
-| running | `launchctl print`: `state = running` | `systemctl --user is-active`: `active` |
-| its variables, read back | `plutil -convert json` | the unit's `Environment=` lines |
-| logs | `~/Library/Logs/…` (Console.app), not rotated | the journal: `journalctl --user -u <unit>` |
-| with nobody logged in | — | only with lingering on, which install leaves as it is |
-| stop (D157) | `launchctl disable`, then `bootout`: launchd keeps it disabled over a restart of the machine; `bootout` returns while the Runner still stops its sessions (`state = SIGTERMed`), so stop waits until launchd let it go (40 × 250 ms) | `systemctl --user disable --now` |
-| start (D157) | `enable`, then `kickstart` when loaded — it may have ended, not paired —, else `bootstrap`; waits until it runs | `enable --now` |
-| restart (D157) | `enable`, then `kickstart -k` when loaded (its process stopped first), else `bootstrap` | `enable`, `restart` |
-| enabled | `launchctl print-disabled gui/<uid>`: `"<label>" => disabled` (`=> true` before macOS 13) is not | `systemctl --user is-enabled`: `enabled` |
+|                          | macOS: [`LaunchdServiceManager`](../apps/desktop/src/service/launchd/launchd-service-manager.adapter.ts)                                                                                                                                                 | Linux: [`SystemdServiceManager`](../apps/desktop/src/service/systemd/systemd-service-manager.adapter.ts)                                                                                                                                                 |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| its file                 | `~/Library/LaunchAgents/<label>.plist` ([`LaunchdPlistUtils`](../apps/desktop/src/service/utils/launchd-plist.utils.ts), XML escaped)                                                                                                                    | `~/.config/systemd/user/<unit>` ([`SystemdUnitUtils`](../apps/desktop/src/service/utils/systemd-unit.utils.ts): each word quoted, `\`, `"` and a newline escaped, `%` doubled, and `$` doubled in `ExecStart` only — `Environment=` expands no variable) |
+| restarted                | `KeepAlive` `SuccessfulExit` false: an end with an error or a signal, not 0                                                                                                                                                                              | `Restart=on-failure`, after 5 s                                                                                                                                                                                                                          |
+| install                  | the file, `launchctl bootout gui/<uid>/<label>`, `enable` (a service stopped until start is installed enabled), `bootstrap gui/<uid> <file>` (asked again while launchd still stops the one before, 10 × 500 ms), then waits until it runs (20 × 250 ms) | the unit, `systemctl --user daemon-reload`, `enable`, `restart`                                                                                                                                                                                          |
+| uninstall (the port's)   | `bootout`, the file removed                                                                                                                                                                                                                              | `disable --now`, the unit removed, `daemon-reload`                                                                                                                                                                                                       |
+| the former name's (D124) | `ai-triage-workflow.runner` (`LAUNCHD_FORMER_LABEL`): booted out and its file removed                                                                                                                                                                    | `ai-triage-runner.service` (`SYSTEMD_FORMER_UNIT`): disabled, removed, `daemon-reload`                                                                                                                                                                   |
+| running                  | `launchctl print`: `state = running`                                                                                                                                                                                                                     | `systemctl --user is-active`: `active`                                                                                                                                                                                                                   |
+| its variables, read back | `plutil -convert json`                                                                                                                                                                                                                                   | the unit's `Environment=` lines                                                                                                                                                                                                                          |
+| logs                     | `~/Library/Logs/…` (Console.app), not rotated                                                                                                                                                                                                            | the journal: `journalctl --user -u <unit>`                                                                                                                                                                                                               |
+| with nobody logged in    | —                                                                                                                                                                                                                                                        | only with lingering on, which install leaves as it is                                                                                                                                                                                                    |
+| stop (D157)              | `launchctl disable`, then `bootout`: launchd keeps it disabled over a restart of the machine; `bootout` returns while the Runner still stops its sessions (`state = SIGTERMed`), so stop waits until launchd let it go (40 × 250 ms)                     | `systemctl --user disable --now`                                                                                                                                                                                                                         |
+| start (D157)             | `enable`, then `kickstart` when loaded — it may have ended, not paired —, else `bootstrap`; waits until it runs                                                                                                                                          | `enable --now`                                                                                                                                                                                                                                           |
+| restart (D157)           | `enable`, then `kickstart -k` when loaded (its process stopped first), else `bootstrap`                                                                                                                                                                  | `enable`, `restart`                                                                                                                                                                                                                                      |
+| enabled                  | `launchctl print-disabled gui/<uid>`: `"<label>" => disabled` (`=> true` before macOS 13) is not                                                                                                                                                         | `systemctl --user is-enabled`: `enabled`                                                                                                                                                                                                                 |
 
 - **Its edition's labels**: the services the modules name (`ServiceIdentity`, the token
   `SERVICE_IDENTITY`, provided to the managers by [`ServiceManagersModule.of`](../apps/desktop/src/service/service-managers.module.ts)):
@@ -716,13 +719,13 @@ terminal: there is no `status`, no `uninstall`, no `--env` at install.
   (`editionOf`: a folder named `app.asar` on its path, [configuration-and-bootstrap](configuration-and-bootstrap.md)),
   else in development's. Development and an installation run at once:
 
-| | development's Runner | the application's Runner | the application's API |
-| --- | --- | --- | --- |
-| launchd | `tillerly.runner`, `~/Library/Logs/tillerly-runner.log` | `app.tillerly.desktop.runner`, `~/Library/Logs/Tillerly/runner.log` | `app.tillerly.desktop.api`, `~/Library/Logs/Tillerly/api.log` |
-| systemd | `tillerly-runner.service` | `tillerly-desktop-runner.service` | `tillerly-desktop-api.service` (`Description=Tillerly API`) |
-| its data | `~/.tillerly` | the application's folder | the application's folder's `api/` |
-| a former name (D124) | retired | none | none |
-| its program | `<binary> <bundles>/runner/main.js --service` (an AppImage: `--runner-service`) | the same | `<binary> <bundles>/desktop/api-service.js` (an AppImage: `--api-service`) |
+|                      | development's Runner                                                            | the application's Runner                                            | the application's API                                                      |
+| -------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| launchd              | `tillerly.runner`, `~/Library/Logs/tillerly-runner.log`                         | `app.tillerly.desktop.runner`, `~/Library/Logs/Tillerly/runner.log` | `app.tillerly.desktop.api`, `~/Library/Logs/Tillerly/api.log`              |
+| systemd              | `tillerly-runner.service`                                                       | `tillerly-desktop-runner.service`                                   | `tillerly-desktop-api.service` (`Description=Tillerly API`)                |
+| its data             | `~/.tillerly`                                                                   | the application's folder                                            | the application's folder's `api/`                                          |
+| a former name (D124) | retired                                                                         | none                                                                | none                                                                       |
+| its program          | `<binary> <bundles>/runner/main.js --service` (an AppImage: `--runner-service`) | the same                                                            | `<binary> <bundles>/desktop/api-service.js` (an AppImage: `--api-service`) |
 
 - **Stopped until start** (D157): `stop` stops it and keeps it stopped, at login too, its file and its
   pairing kept — the service disabled, not uninstalled —, and its sessions stop as Ctrl+C stops them;
@@ -792,7 +795,7 @@ Runner's data.
   `ApiCommandsModule`): `install`, `start` and `restart` (`ApiStep`), and `report()`, which the main
   process calls in process (`ServiceCommands.api`, `apiReport`). Install is refused outside the
   application's edition (`API_SERVICE_OUTSIDE_APPLICATION`: development runs its API with `npm run
-  dev`); it records `PATH` and `LANG` when set, Electron's variable and `TILLERLY_DATA_DIR` (the
+dev`); it records `PATH` and `LANG` when set, Electron's variable and `TILLERLY_DATA_DIR` (the
   application's folder) — no `env`. The report, `apiServiceReportSchema`: the service, its log, the
   API's URL (`endpoint.json`), what its start waits for (`start-waiting.json`, `waiting`: the keychain,
   and why; none from a service of before) and the last start's failure (`start-failure.json`).
@@ -836,7 +839,7 @@ stateDiagram-v2
 - **preparing**: the API's folder and the backups' (0700); a PostgreSQL of this cluster left running by a service killed hard stopped (its `postmaster.pid` naming this cluster); **the socket's folder** (`SocketFolderUtils`) — macOS `getconf DARWIN_USER_TEMP_DIR` + `tillerly`, Linux `$XDG_RUNTIME_DIR/tillerly` —, made 0700 and refused unless a folder, not a link, of this user, mode 0700, its socket's path at most 103 bytes (a Unix socket's limit, which a long home folder alone comes near in the application's folder); **the port**: `endpoint.json`'s, else a free one on `127.0.0.1` chosen now, kept for good — the application's Runner's credentials name it —, and written again at every start with the version of the application starting it (`API_SERVICE_VERSION`), `{ "url": "http://127.0.0.1:<port>", "version": "0.5.1" }` (an addition: an older file reads `version: null`), so that the application restarts a service that runs an older version of it.
 - **initializing** ([`ClusterUtils`](../apps/desktop/src/service/api/utils/cluster.utils.ts)): `initdb` into `api/postgres.init` with an empty environment (`LC_*` C) and `INITDB_ARGUMENTS` — the role `tillerly`, UTF-8, **ICU's root collation** (`--locale-provider=icu --icu-locale=und`: the same order on macOS and Linux), `--auth-local=peer --auth-host=reject`; then `pg_hba.conf` (`local all tillerly,tillerly_api peer map=tillerly`: the socket only, by peer, **no password**) and `pg_ident.conf` (the system's user, quoted, mapped to each role); then, by PostgreSQL in single-user mode (no client is bundled; `CLUSTER_STATEMENTS`), on the database `postgres` the database `tillerly` and **the API's own role `tillerly_api`** (`LOGIN`, not a superuser), and on `tillerly` the rights it gets on whatever `tillerly` makes there — `ALTER DEFAULT PRIVILEGES FOR ROLE tillerly IN SCHEMA public` granting `SELECT, INSERT, UPDATE, DELETE` on the tables and `USAGE, SELECT` on the sequences (a database's own, hence a second run on it); then renamed `api/postgres`, mode 0700. `tillerly` keeps the migrations and owns every table; the API connects as `tillerly_api` (its `LOCAL_DATABASE_USER`), so that an SQL injection in it cannot drop or alter a table, `COPY … TO PROGRAM` nor `ALTER SYSTEM` — a process run as the person's user can still reach `tillerly` by peer. A cluster made by an older application has no `tillerly_api` and is never upgraded: its API fails to start, as `api`.
 - **checking**: the bundle's migrations (the folders of `prisma/migrations`) against `api/migrations.json`, which only a successful `migrate deploy` writes: those pending, and those applied the bundle does not know — **an older application never runs on a newer database**, refused before PostgreSQL starts.
-- **backing_up**: with PostgreSQL stopped — it is started only after —, the cluster's folder and `migrations.json` copied to `backups/<YYYY-MM-DD-HHmmss>` (local time), the last three kept (`BACKUPS_KEPT`, `BackupsUtils`). Once per pending set: a start that follows a failed migration restores instead.
+- **backing_up**: with PostgreSQL stopped — it is started only after —, the cluster's folder and `migrations.json` copied to `backups/<YYYY-MM-DD-HHmmss-SSS>` (local time, to the millisecond: two copies taken in one second are two folders, never one merged over the other), the last three kept (`BACKUPS_KEPT`, `BackupsUtils`). Once per pending set: a start that follows a failed migration restores instead.
 - **restoring**: the copy the failed start's `start-failure.json` names put back over the cluster, then the same migration tried again — the API never ran in between, so nothing is lost. Never a restore to an older version. A first migration that failed on a cluster just made has no copy: the cluster, holding no data, is made again (`preparing → initializing`).
 - **postgres_starting**: `postgres` itself as the child — never `pg_ctl`'s daemon — on the cluster, `-k <socket folder> -p 5432 -c listen_addresses= -c unix_socket_permissions=0700` (**no TCP**), ready once `postmaster.pid`'s last line says `ready` (60 s at most); stopped by a fast shutdown (SIGINT).
 - **migrating**: the bundled Prisma CLI run as Node by the same binary, `migrate deploy --config <prisma>/prisma.config.mjs` (the installer's [`api-prisma.config.mjs`](../apps/desktop/scripts/api-prisma.config.mjs): `postgresql://tillerly@localhost/tillerly?host=<socket folder>`), given `PRISMA_SCHEMA_ENGINE_BINARY` (the engine outside the archive), the socket, and `CHECKPOINT_DISABLE` and `PRISMA_HIDE_UPDATE_MESSAGE` — the CLI asks the network nothing. A failure's first line is the migration Prisma names and the database's error (`Migration 20261205… failed: ERROR: …`, `MigrationsUtils.firstLineOf`).
@@ -879,10 +882,10 @@ installed, a service whose Runner tells another version on the control socket th
 restarted once on the new binary — the Runner's version is its own package's, which a release holds
 equal to the application's (both 0.5.1, the tag checked against both) — (`AppServiceFollowService`, `ServiceFollowUtils.restartsOf`).
 
-| What | Where |
-| --- | --- |
-| This machine | its state bar's line (`lines.update`: "Tillerly 0.9.1 is available." / "Downloading Tillerly 0.9.1… 58%" / "Tillerly 0.9.1 is ready." / "The download did not finish.") and its actions `download_update`, `retry_update`, `restart_to_update` (`UPDATE_OFFERED`), the menu too |
-| the dashboard | the bridge's `onUpdate`, `downloadUpdate`, `restartToUpdate` (`dashboard-preload.ts`), its state the bridge's `desktopUpdateSchema` (`src/bridge/`, `@tillerly/desktop/bridge/*`), which the dashboard reads too |
+| What          | Where                                                                                                                                                                                                                                                                           |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| This machine  | its state bar's line (`lines.update`: "Tillerly 0.9.1 is available." / "Downloading Tillerly 0.9.1… 58%" / "Tillerly 0.9.1 is ready." / "The download did not finish.") and its actions `download_update`, `retry_update`, `restart_to_update` (`UPDATE_OFFERED`), the menu too |
+| the dashboard | the bridge's `onUpdate`, `downloadUpdate`, `restartToUpdate` (`dashboard-preload.ts`), its state the bridge's `desktopUpdateSchema` (`src/bridge/`, `@tillerly/desktop/bridge/*`), which the dashboard reads too                                                                |
 
 ## The update on the dashboard (D173)
 
@@ -913,10 +916,10 @@ again when they are there (`AppLoginService`, `LoginItems`, one per platform): t
 and the main process's bundle that run it now, `[binary, <bundles>/desktop/main.js, --login]`, and an
 Electron moved since would leave them starting nothing.
 
-| | macOS (`LaunchdLoginItems`) | Linux (`XdgLoginItems`) |
-| --- | --- | --- |
-| at login | `~/Library/LaunchAgents/tillerly.runner-app.plist`: the binary on `desktop/main.js` with `--login`, `RunAtLoad`, no `KeepAlive`, the Aqua session only — written, not loaded: the application runs already | `~/.config/autostart/tillerly-runner-app.desktop` |
-| after Quit | `~/Applications/Tillerly Runner.app`: an `Info.plist`, a script running the binary on `desktop/main.js`, the helm's `icon.icns` — Spotlight and Launchpad find it | `~/.local/share/applications/tillerly-runner.desktop`, the helm's `icon.png` |
+|            | macOS (`LaunchdLoginItems`)                                                                                                                                                                                | Linux (`XdgLoginItems`)                                                      |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| at login   | `~/Library/LaunchAgents/tillerly.runner-app.plist`: the binary on `desktop/main.js` with `--login`, `RunAtLoad`, no `KeepAlive`, the Aqua session only — written, not loaded: the application runs already | `~/.config/autostart/tillerly-runner-app.desktop`                            |
+| after Quit | `~/Applications/Tillerly Runner.app`: an `Info.plist`, a script running the binary on `desktop/main.js`, the helm's `icon.icns` — Spotlight and Launchpad find it                                          | `~/.local/share/applications/tillerly-runner.desktop`, the helm's `icon.png` |
 
 Each runs the binary and the bundle that run the application now, with the variables a service records
 (PATH, LANG, NODE_EXTRA_CA_CERTS, the data folder): started at login by launchd, the app would
@@ -933,12 +936,12 @@ this machine's architecture alone is given the Electron npm installed, once it w
 (`electronDistOf`): Electron downloads its binary at its first use, not at install, so after a bare
 `npm ci` — a release's runner — electron-builder downloads it.
 
-| | macOS | Linux |
-| --- | --- | --- |
-| the installer | a DMG per architecture, `Tillerly-<version>-<arch>.dmg`, and a zip of each, which an update installs from; both architectures in one build (`--arch arm64,x64`), one `latest-mac.yml` naming them | the AppImage alone, `latest-linux.yml` |
-| its identity | `app.tillerly.desktop`, named *Tillerly* | its binary `tillerly`, its desktop entry |
-| `tillerly://` | `CFBundleURLTypes` in `Info.plist` | `MimeType=x-scheme-handler/tillerly` in its desktop entry |
-| signed | with `CSC_LINK` or `CSC_NAME`, notarized with `APPLE_API_KEY`, `APPLE_API_KEY_ID` and `APPLE_API_ISSUER`; never with an identity the keychain merely holds (`identity: null` otherwise) | — |
+|               | macOS                                                                                                                                                                                             | Linux                                                     |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| the installer | a DMG per architecture, `Tillerly-<version>-<arch>.dmg`, and a zip of each, which an update installs from; both architectures in one build (`--arch arm64,x64`), one `latest-mac.yml` naming them | the AppImage alone, `latest-linux.yml`                    |
+| its identity  | `app.tillerly.desktop`, named _Tillerly_                                                                                                                                                          | its binary `tillerly`, its desktop entry                  |
+| `tillerly://` | `CFBundleURLTypes` in `Info.plist`                                                                                                                                                                | `MimeType=x-scheme-handler/tillerly` in its desktop entry |
+| signed        | with `CSC_LINK` or `CSC_NAME`, notarized with `APPLE_API_KEY`, `APPLE_API_KEY_ID` and `APPLE_API_ISSUER`; never with an identity the keychain merely holds (`identity: null` otherwise)           | —                                                         |
 
 The application is its bundles (`bundle/`, [below](#its-bundles-d200)) and this package's
 `dependencies`, in `Resources/app.asar` — `@napi-rs/keyring` among them (D186), its native
@@ -955,14 +958,14 @@ Prisma's schema engine, which the API's service runs
 `npm run bundle:api`, then [`package.mjs`](../apps/desktop/scripts/package.mjs), which stages by
 architecture before electron-builder runs ([`api-staging.mjs`](../apps/desktop/scripts/api-staging.mjs)):
 
-| What | Where in the application | How |
-| --- | --- | --- |
-| the API's bundle | `app.asar/bundle/api/dist/app/main.js` | `bundle:api`: the Runner built (its protocol), then the API's own script, `npm run bundle -w @tillerly/api` — the API compiled by `tsc` into `apps/api/bundle/tsc` (never `apps/api/dist`, which `npm run dev`'s API watches), then esbuild with `--packages=external` and the Runner's protocol bundled in (`--alias:@tillerly/runner/protocol=../runner/dist/protocol`: inside the archive no package `@tillerly/runner` is there to resolve it) into `apps/api/bundle/dist/app/main.js` —, copied by [`stage-api.mjs`](../apps/desktop/scripts/stage-api.mjs): two folders under `bundle/api`, as the API's code is under `apps/api`, so that it finds its prompts |
-| its prompts | `app.asar/bundle/api/prompts`, `src/providers/<vendor>/prompts` | `stage-api.mjs` |
-| its dependencies and the Prisma CLI | `app.asar/bundle/api/node_modules` (197 packages, 66 MB) | copied from the installed tree at the paths Node resolves them by: the API's dependencies (`@prisma/client` cut to PostgreSQL's runtime) and the CLI staged to what `migrate deploy` loads (`PRISMA_CLI_ROOTS`, its parts, `@prisma/dev` without its embedded database, the build without the query compilers and Studio); types, maps and markdown removed, licences kept; a native module (`*.node`, `@napi-rs/keyring`) unpacked |
-| the schema, migrations and Prisma's configuration | `app.asar.unpacked/bundle/api/prisma` | unpacked: the schema engine reads them from the disk; the configuration is [`api-prisma.config.mjs`](../apps/desktop/scripts/api-prisma.config.mjs) |
-| PostgreSQL 18.6 | `Resources/postgres` | `stage/<os>-<arch>/postgres`, by electron-builder's `extraResources`, from `@embedded-postgres/<platform>` (optional dependencies of this package, kept out of the archive): macOS's binaries are universal and each dylib is there three times — thinned with `lipo` to the architecture, the dylibs the programs and modules load (`otool -L`, transitively) kept once, their other names symlinks; Linux's shared libraries but ecpg's and pgtypes'; PL/pgSQL, the snowball dictionaries, the encoding conversions; `share/` without the other extensions. **321 MB → 66 MB unpacked on macOS arm64 (123 MB → 25 MB compressed); Linux x64 60 MB → 57 MB** |
-| Prisma's schema engine | `Resources/prisma/schema-engine` (24 MB) | `stage/<os>-<arch>/prisma`: the one npm installed for this machine's architecture, else downloaded by Prisma's own fetcher (a macOS build of both architectures) |
+| What                                              | Where in the application                                        | How                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| the API's bundle                                  | `app.asar/bundle/api/dist/app/main.js`                          | `bundle:api`: the Runner built (its protocol), then the API's own script, `npm run bundle -w @tillerly/api` — the API compiled by `tsc` into `apps/api/bundle/tsc` (never `apps/api/dist`, which `npm run dev`'s API watches), then esbuild with `--packages=external` and the Runner's protocol bundled in (`--alias:@tillerly/runner/protocol=../runner/dist/protocol`: inside the archive no package `@tillerly/runner` is there to resolve it) into `apps/api/bundle/dist/app/main.js` —, copied by [`stage-api.mjs`](../apps/desktop/scripts/stage-api.mjs): two folders under `bundle/api`, as the API's code is under `apps/api`, so that it finds its prompts |
+| its prompts                                       | `app.asar/bundle/api/prompts`, `src/providers/<vendor>/prompts` | `stage-api.mjs`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| its dependencies and the Prisma CLI               | `app.asar/bundle/api/node_modules` (197 packages, 66 MB)        | copied from the installed tree at the paths Node resolves them by: the API's dependencies (`@prisma/client` cut to PostgreSQL's runtime) and the CLI staged to what `migrate deploy` loads (`PRISMA_CLI_ROOTS`, its parts, `@prisma/dev` without its embedded database, the build without the query compilers and Studio); types, maps and markdown removed, licences kept; a native module (`*.node`, `@napi-rs/keyring`) unpacked                                                                                                                                                                                                                                   |
+| the schema, migrations and Prisma's configuration | `app.asar.unpacked/bundle/api/prisma`                           | unpacked: the schema engine reads them from the disk; the configuration is [`api-prisma.config.mjs`](../apps/desktop/scripts/api-prisma.config.mjs)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| PostgreSQL 18.6                                   | `Resources/postgres`                                            | `stage/<os>-<arch>/postgres`, by electron-builder's `extraResources`, from `@embedded-postgres/<platform>` (optional dependencies of this package, kept out of the archive): macOS's binaries are universal and each dylib is there three times — thinned with `lipo` to the architecture, the dylibs the programs and modules load (`otool -L`, transitively) kept once, their other names symlinks; Linux's shared libraries but ecpg's and pgtypes'; PL/pgSQL, the snowball dictionaries, the encoding conversions; `share/` without the other extensions. **321 MB → 66 MB unpacked on macOS arm64 (123 MB → 25 MB compressed); Linux x64 60 MB → 57 MB**         |
+| Prisma's schema engine                            | `Resources/prisma/schema-engine` (24 MB)                        | `stage/<os>-<arch>/prisma`: the one npm installed for this machine's architecture, else downloaded by Prisma's own fetcher (a macOS build of both architectures)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 Every binary there is signed with the application when the signing identity is set (electron-builder signs
 every Mach-O of the bundle). On macOS arm64, unsigned, the DMG is **179 MB, of which the local
@@ -983,10 +986,10 @@ run as Node on `runner/main.js --service` or on `desktop/api-service.js`, passin
 running is written again (`AppServiceFollowService`, `ServiceFollowUtils`: `env`, no variable changed), so
 that an application moved runs from where it is now; a running one keeps its sessions.
 
-| At login and after Quit, installed | macOS (`ElectronLoginItems`) | Linux (`AppImageLoginItems`) |
-| --- | --- | --- |
-| at login | Electron's own login item (`app.setLoginItemSettings`): the application opens; `wasOpenedAtLogin` stands for `--login` | `~/.config/autostart/tillerly.desktop`: the AppImage with `--login` |
-| after Quit | the application where it was installed: nothing written | `~/.local/share/applications/tillerly.desktop`: the AppImage with `%u`, `MimeType=x-scheme-handler/tillerly`, made the links' handler (`app.setAsDefaultProtocolClient`); its icon copied to `~/.local/share/icons/hicolor/512x512/apps/tillerly.png` |
+| At login and after Quit, installed | macOS (`ElectronLoginItems`)                                                                                           | Linux (`AppImageLoginItems`)                                                                                                                                                                                                                          |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| at login                           | Electron's own login item (`app.setLoginItemSettings`): the application opens; `wasOpenedAtLogin` stands for `--login` | `~/.config/autostart/tillerly.desktop`: the AppImage with `--login`                                                                                                                                                                                   |
+| after Quit                         | the application where it was installed: nothing written                                                                | `~/.local/share/applications/tillerly.desktop`: the AppImage with `%u`, `MimeType=x-scheme-handler/tillerly`, made the links' handler (`app.setAsDefaultProtocolClient`); its icon copied to `~/.local/share/icons/hicolor/512x512/apps/tillerly.png` |
 
 `LoginItemsRegistry.of(platform, packaged)` picks them. Nothing removes them: the login items of an
 application started from the repository stay until they are deleted by hand.
@@ -996,15 +999,15 @@ application started from the repository stay until they are deleted by hand.
 `npm run bundle -w @tillerly/desktop` (`npm run desktop:build` at the root) builds
 `apps/desktop/bundle/`, three programs and what they show:
 
-| Bundle | What it is | Made by |
-| --- | --- | --- |
-| `runner/main.js` | the Runner's own bundle | `npm run bundle -w @tillerly/runner`, copied (`bundle:runner`, [`copy-bundle.mjs`](../apps/desktop/scripts/copy-bundle.mjs)) |
-| `desktop/main.js`, `desktop/preload.js`, `desktop/dashboard-preload.js`, `desktop/release.json` | the main process, its two preloads, the release's control plane | `bundle:desktop` ([`bundle-desktop.mjs`](../apps/desktop/scripts/bundle-desktop.mjs), after `tsc`; `write-release.mjs`) |
-| `desktop/api-service.js` | the API's supervisor, the API's service's program (`src/service/api/main.ts`) | `bundle:desktop` |
-| `window/` | This machine's window | `bundle:window` (Vite) |
-| `dashboard/` | the dashboard it shows | `npm run build -w @tillerly/web`, copied (`bundle:dashboard`) |
-| `assets/` | its icons | `bundle:desktop` |
-| `api/` | the API as the installer carries it | `bundle:api` (above) — apart from `bundle`, as `npm run package` and the end-to-end stack ask it |
+| Bundle                                                                                          | What it is                                                                    | Made by                                                                                                                      |
+| ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `runner/main.js`                                                                                | the Runner's own bundle                                                       | `npm run bundle -w @tillerly/runner`, copied (`bundle:runner`, [`copy-bundle.mjs`](../apps/desktop/scripts/copy-bundle.mjs)) |
+| `desktop/main.js`, `desktop/preload.js`, `desktop/dashboard-preload.js`, `desktop/release.json` | the main process, its two preloads, the release's control plane               | `bundle:desktop` ([`bundle-desktop.mjs`](../apps/desktop/scripts/bundle-desktop.mjs), after `tsc`; `write-release.mjs`)      |
+| `desktop/api-service.js`                                                                        | the API's supervisor, the API's service's program (`src/service/api/main.ts`) | `bundle:desktop`                                                                                                             |
+| `window/`                                                                                       | This machine's window                                                         | `bundle:window` (Vite)                                                                                                       |
+| `dashboard/`                                                                                    | the dashboard it shows                                                        | `npm run build -w @tillerly/web`, copied (`bundle:dashboard`)                                                                |
+| `assets/`                                                                                       | its icons                                                                     | `bundle:desktop`                                                                                                             |
+| `api/`                                                                                          | the API as the installer carries it                                           | `bundle:api` (above) — apart from `bundle`, as `npm run package` and the end-to-end stack ask it                             |
 
 The desktop compiles with `tsc` (`rootDir: ..`, `paths` for `@tillerly/contracts/*` and
 `@tillerly/runner/protocol/*`), so the contracts' and the protocol's closure it imports is emitted
@@ -1136,7 +1139,7 @@ package keeps its own, which its hello tells.
 - **The application runs from its bundles only.** Its main process, in `bundle/desktop/`, finds its
   window (`../window`), the Runner (`../runner/main.js`), the API's supervisor (`api-service.js`
   beside it) and its icons (`../assets`) in the folder of its bundles: `npm run app -w
-  @tillerly/desktop` bundles and starts it.
+@tillerly/desktop` bundles and starts it.
 - **The tests' Runner's commands are `service` or `api` and a verb.** `CommandServiceCommands` puts
   `service` or `api` in front of the verb it is given (`TEST_RUNNER_COMMANDS`); the e2e's fake Runner
   refuses a verb the services do not have.
@@ -1167,7 +1170,7 @@ package keeps its own, which its hello tells.
   "Waiting to start" alone. Naming the agent is a field added to the job — the protocol and the API —,
   left until a member needs it.
 - **A line confirmed from a terminal shows in Confirmed on this machine late.** `tillerly-runner policy
-  confirm` writes the Runner's file from its own process; the Runner tells its socket at its next
+confirm` writes the Runner's file from its own process; the Runner tells its socket at its next
   change only ([policies](policies.md#gotchas)).
 - **The window has one `status`, the state bar's.** The e2e reads the state by
   `getByRole('status')`, so a second `role="status"` breaks `runner-app.spec.ts`: the Notifications'
@@ -1175,11 +1178,14 @@ package keeps its own, which its hello tells.
   being a status of its own.
 - **A Linux with no notification daemon shows nothing**: `Notification.isSupported()` is false there,
   and `notify` returns.
-- **`window/src/ui/atoms/checkbox.tsx` was not written by the CLI in the window's folder.** shadcn's
-  CLI does not run there non-interactively: the folder has no `package.json`, and it asks to set up
-  a project. It is the CLI's output for the dashboard (`packages/ui/src/atoms/checkbox.tsx`, the
-  `radix-nova` style) copied, without `'use client'` (its `components.json` says `rsc: false`). Against
-  the window's rule — its primitives written by its CLI — until the CLI runs in that folder (below).
+- **The end-to-end tests film the window light unless a test lets the system's theme in.** Playwright's
+  Electron emulates `prefers-color-scheme: light` by default, over `nativeTheme`: a test that sets the
+  system's theme (`setSystemTheme`) starts the app with `launchFollowingSystem`, whose `colorScheme` is
+  `null`.
+- **The window's bundle carries a stub of `node:path`.** It imports `runner-app.validators.ts`, whose
+  `DATA_DIR_VARIABLE` comes through `service.constants.ts` from `config/config.constants.ts`, which
+  imports `join`: Vite externalizes the module for the browser and says so at every build; the window
+  never calls it.
 
 ## Against the standards
 
@@ -1188,9 +1194,6 @@ package keeps its own, which its hello tells.
   `runner-app.interface.ts`, `runner-app.errors.ts`, the window's channels `runner-app:*`, the login
   items' `tillerly.runner-app` and `Tillerly Runner.app` —, a rename left for a mechanical step of its
   own.
-- **This machine's window is not on `@tillerly/ui` yet** (D200's last step): it holds eight atoms
-  identical to `@tillerly/ui`'s (`window/src/ui/atoms/`) and a copy of the dashboard's palette, a change
-  of which is made in both.
 - **Its generic code is a copy of the Runner's** (D96, D200): `src/common/`, `src/config/` and
   `src/control-plane/` (`RunnerConfig`, `RunnerCredentialsUtils`, `SseParserUtils`,
   `RunnerConsoleLogger`…), trimmed to what it calls and tested beside it — each package's own copy, by
@@ -1223,9 +1226,9 @@ package keeps its own, which its hello tells.
 - **A job answered elsewhere closes without saying so** (D160): a job the Runner no longer lists (the
   session ended meanwhile) closes with no line; an answer not taken while the job still waits is said
   and offered again → a line of the window's state for a job gone.
-- **A primitive copied, not generated** (the gotcha above): `checkbox.tsx` of the window is the
-  dashboard's CLI output copied → generated by shadcn's CLI in `apps/desktop/window/` once it runs
-  there (a `package.json` for the window, or the CLI's flags that skip its set-up).
+- **The window reaches a constant of the configuration through a module that imports Node** (the
+  gotcha above) → `DATA_DIR_VARIABLE` in a file of constants that imports nothing, read by
+  `config.constants.ts` and the window alike.
 
 ## Tests
 

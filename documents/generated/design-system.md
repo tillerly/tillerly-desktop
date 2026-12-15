@@ -10,7 +10,7 @@ The prose is in [the node](../design-system.md).
 
 ## Where it lives
 
-142 files, each told by its own comment, kind or name.
+143 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -151,6 +151,7 @@ The prose is in [the node](../design-system.md).
 | [`packages/ui/src/organisms/text-compare.ts`](../../packages/ui/src/organisms/text-compare.ts) | Two texts compared by @codemirror/merge (design/dashboard/07-PROMPTS.md, Compare): side by side, or in one column, both read-only — neither view ever writes a text it is given. |
 | [`packages/ui/src/templates/AuthSplit.tsx`](../../packages/ui/src/templates/AuthSplit.tsx) | A page outside the frame, for a person the dashboard knows nothing of yet (design/dashboard 07-sign-in): the product on one half, the page's title, what it asks and its form on the other — one column under 760 px. |
 | [`packages/ui/src/templates/Page.tsx`](../../packages/ui/src/templates/Page.tsx) | Every page of the main pane (D138, design/dashboard/01-PRINCIPLES.md §1): a header of 52 px with the title on the left and the page's actions on the right, then what the page is for and its content in a pane padded by 24 px. |
+| [`packages/ui/src/templates/Themed.tsx`](../../packages/ui/src/templates/Themed.tsx) | The theme every application wears, outermost: `.dark` on the root from the system's theme unless the person picks one (the dashboard's and the control panel's toggle), no transition while it changes. The script of next-themes serves server rendering only: rendered by the client it never runs, as a data block React does not warn about, and a policy that runs no inline script (This machine's) is kept. |
 | [`packages/ui/src/test/editor-texts.ts`](../../packages/ui/src/test/editor-texts.ts) | What the tests of the editor read a text by, which no page calls: the editor's changes applied to a string, and the text an editor opened on a text gives back. |
 | [`packages/ui/src/test/jsdom-gaps.ts`](../../packages/ui/src/test/jsdom-gaps.ts) | What jsdom lacks, stood in for every test of the package and of both applications (D191), imported first by each setup: the zone pinned, no colour scheme, no ResizeObserver, nothing to scroll into view, and a Range with no measures. Each is written only when jsdom has none, so a test that stubs one keeps its own. |
 | [`packages/ui/src/test/setup.ts`](../../packages/ui/src/test/setup.ts) | The setup of the package's own tests, run alone: its own words only, the zone pinned. |

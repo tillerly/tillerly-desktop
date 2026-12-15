@@ -43,3 +43,6 @@ export type StartFailureKindName = 'migration' | 'postgres' | 'api';
 
 // The local PostgreSQL's two roles: the migrations', the API's.
 export type LocalDatabaseRole = 'tillerly' | 'tillerly_api';
+
+// The system's theme Electron gives its windows (nativeTheme.themeSource), set by a test.
+export type SystemTheme = 'dark' | 'light';

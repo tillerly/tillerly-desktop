@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { AppView } from '@desktop/app/runner-app.interface';
-import { Button } from '@/ui/atoms/button';
+import { Button } from '@tillerly/ui/atoms/button';
 import { pairedLineOf, sinceLineOf } from './machine';
 import { Section } from './Section';
 

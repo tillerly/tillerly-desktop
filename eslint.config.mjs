@@ -296,7 +296,6 @@ export default tseslint.config(
       'apps/desktop/release/**',
       'apps/desktop/stage/**',
       'packages/ui/src/atoms/**',
-      'apps/desktop/window/src/ui/atoms/**',
       'design/**',
       '.claude/worktrees/**',
     ],

@@ -125,7 +125,17 @@ How the tree is walked:
   read in the service that chooses what the page asks too, not only in the
   fixtures: a code host with no credential was offered as refused on the import,
   while the import offers only the code hosts that have one
-  (`CodeHostsService.importChoices`), so its refusal never showed there.
+  (`CodeHostsService.importChoices`), so its refusal never showed there. And it
+  is read in the test runner's own defaults: This machine's dark theme was
+  offered as proven by setting the system's (`nativeTheme.themeSource`), while
+  Playwright's Electron emulates `prefers-color-scheme: light` over it unless
+  the app is started with `colorScheme: null` — found by the first run.
+- **An option that repeats a shape the code holds twice names it the third
+  copy.** "As the dashboard and the control panel do" is a third copy of what
+  they each wrote: the option says so, and offers the shared one beside it. The
+  theme's provider of This machine's window was offered as `next-themes`, as the
+  two applications, and became one template of the interface's package only
+  when its code was written.
 - **Never re-litigate.** A recorded decision is reopened only when the user
   reopens it, or when the code contradicts it — then ask explicitly, citing both.
 - **Push back before recording.** An answer that breaks a standing constraint of

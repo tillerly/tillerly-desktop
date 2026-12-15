@@ -2,7 +2,7 @@ import { PlusIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AppView } from '@desktop/app/runner-app.interface';
-import { Button } from '@/ui/atoms/button';
+import { Button } from '@tillerly/ui/atoms/button';
 import { rowsOf, withEdit, withoutEdit } from './environment';
 import type { RowAction, VariableTarget } from './settings.types';
 import { Section } from './Section';

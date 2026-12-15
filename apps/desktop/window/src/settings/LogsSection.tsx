@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/ui/atoms/button';
+import { Button } from '@tillerly/ui/atoms/button';
 import { Section } from './Section';
 
 // Logs: where the service writes the Runner's, opened in the application the system opens them
