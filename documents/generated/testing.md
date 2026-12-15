@@ -96,7 +96,7 @@ The prose is in [the node](../testing.md).
 
 ## Tests
 
-115 specs, 805 tests.
+116 specs, 813 tests.
 
 - [`apps/api/test/budget/statement-budget.spec.ts`](../../apps/api/test/budget/statement-budget.spec.ts) — 8 tests. The statement budget (D122): what the hottest requests send PostgreSQL, counted on the service as main.ts starts it, so that a statement per row of a list — an N+1 — fails here before a load test measures it. A request is called once to warm what it reads once per process, then counted.
   - The statement budget of the hottest requests (D122), on the service started whole — 8
@@ -155,10 +155,10 @@ The prose is in [the node](../testing.md).
   - The catalogue of harnesses and models the bootstrap ensures, on a migrated PostgreSQL database — 1
 - [`apps/api/test/integration/health.spec.ts`](../../apps/api/test/integration/health.spec.ts) — 3 tests. GET /api/health over HTTP (D125): what a check from outside reads — the status and its body — with the database answering, refusing, and silent.
   - GET /api/health over HTTP (D125) — 3
-- [`apps/api/test/integration/invitations.spec.ts`](../../apps/api/test/integration/invitations.spec.ts) — 25 tests. The invitations on a migrated PostgreSQL database: who invites whom (D37, D42) and the refusals — `INVITEE_ROLE_KEPT`, `ALREADY_A_MEMBER`, `ALREADY_INVITED` —; who sees an invitation, copies its link and revokes it (D43); accepting one, into a team or an organization, the refusals, one accepted twice at once, a team that cannot be joined writing nothing, and a joiner given at once the connectors every member has; a link's offer read before signing in, joining with a name and a password, `ACCOUNT_EXISTS`, `PASSWORD_IS_EMAIL`, and two joins of one link at once (D115).
+- [`apps/api/test/integration/invitations.spec.ts`](../../apps/api/test/integration/invitations.spec.ts) — 26 tests. The invitations on a migrated PostgreSQL database: who invites whom (D37, D42) and the refusals — `INVITEE_ROLE_KEPT`, `ALREADY_A_MEMBER`, `ALREADY_INVITED` —; who sees an invitation, copies its link and revokes it (D43); accepting one, into a team or an organization, the refusals, one accepted twice at once, a team that cannot be joined writing nothing, and a joiner given at once the connectors every member has; a link's offer read before signing in, joining with a name and a password, `ACCOUNT_EXISTS`, `PASSWORD_IS_EMAIL`, and two joins of one link at once (D115).
   - Who invites whom (D37, D42), on a migrated PostgreSQL database — 8
   - Who sees an invitation, copies its link and revokes it (D43) — 3
-  - Accepting an invitation (D42) — 7
+  - Accepting an invitation (D42) — 8
   - An invitation's link before signing in (D115), on a migrated PostgreSQL database — 7
 - [`apps/api/test/integration/lists.spec.ts`](../../apps/api/test/integration/lists.spec.ts) — 3 tests. The four lists that were JSON in a column and are rows (D111), each read back in the order it was written; the harness's servers are member-settings.spec.ts's.
   - The lists of the model, as rows (D111) — 3
@@ -189,6 +189,8 @@ The prose is in [the node](../testing.md).
 - [`apps/api/test/integration/passwords.spec.ts`](../../apps/api/test/integration/passwords.spec.ts) — 12 tests. The password links (D115) on a migrated PostgreSQL database: made by an organization admin, kept as an HMAC, one per person, used once — two uses at once set one password —, ending every earlier sign-in, open 24 hours, refused for oneself, a deactivated member or a member of another organization; and Change password, which keeps the browser that changed it signed in, ends the others, and refuses a wrong current password (`CURRENT_PASSWORD_WRONG`) or the email.
   - Password links (D115), on a migrated PostgreSQL database — 9
   - Changing a password signed in, on a migrated PostgreSQL database — 3
+- [`apps/api/test/integration/people.spec.ts`](../../apps/api/test/integration/people.spec.ts) — 7 tests. Where a person is born (D199), on a migrated PostgreSQL database: the user, their entitlement and their own tenant with its member and its settings, in one unit of work of its own or a part of the caller's; an email taken makes nobody; the tests' createPerson writes the same rows.
+  - A person born, on a migrated PostgreSQL database — 7
 - [`apps/api/test/integration/permission-requests.spec.ts`](../../apps/api/test/integration/permission-requests.spec.ts) — 31 tests. The Permission requests (D154) on the service started whole over a migrated PostgreSQL database: a request posted by the member's Runner for a run it holds, stored once by its id, one pending by run, kind and target; answered on the dashboard once, for the session, always — a rule of their Policy for the run's agent, in the same transaction — or deny, once, only while pending and its run running; closed with its run (RunFinished); the answer pushed to a Runner that said it asks (PERMISSION_REQUESTS_CAPABILITY) and sent again at its hello; the Runner app told.
   - A Permission request asked (D154) — 3
   - A Permission request answered — 9
@@ -392,7 +394,7 @@ The prose is in [the node](../testing.md).
   - Prompts: the Prompt Studio — 8
 - [`e2e/tests/prompts.spec.ts`](../../e2e/tests/prompts.spec.ts) — 3 tests. Prompts in the browser: from the sidebar to the Triage's Library, the four actors, the Resolver's empty Library and its Default prompt, Customize default opening the Studio, the Library with `?prompt=` listing it with no version, a version saved through the API then activated and confirmed (Runs now, Active, the sidebar's line), Archive refused on the prompt that runs, Back to the default, Archive; an unknown actor's Page not found; three seeded sessions whose Prompt fact says "Careful resolver v1" — a link opening that version read-only in the Studio —, "Custom (first version)" and "Default".
   - Prompts: the Prompt Library of each actor — 3
-- [`e2e/tests/registrations.spec.ts`](../../e2e/tests/registrations.spec.ts) — 4 tests. A person's own way in (D174): they register with a code sent to their email, are refused an organization of their own — a super admin's to make, for now —, forget their password and choose another with a new code, then sign in with it. The pages drive them as the person would; the codes are read from development's Mailpit, each test's recipients its own.
+- [`e2e/tests/registrations.spec.ts`](../../e2e/tests/registrations.spec.ts) — 4 tests. A person's own way in (D174): they register with a code sent to their email — born online with their own tenant and its settings (D199) —, are refused an organization of their own — a super admin's to make, for now —, forget their password and choose another with a new code, then sign in with it. The pages drive them as the person would; the codes are read from development's Mailpit, each test's recipients its own.
   - A person’s own way in — 4
 - [`e2e/tests/run-refused.spec.ts`](../../e2e/tests/run-refused.spec.ts) — 2 tests. The run page of a session whose Runner refused its job (D137), seeded with the error the API writes from the Runner's `not_started`: Failed, what the Runner could not read and that Tillerly Desktop is to be updated, with no command of npm (D187); and Settings › Runner over the member's Runner seeded by its last hello, removed after the test: one of version 1 too old and stopped, saying to update Tillerly Desktop there, one of version 2 not.
   - The run page: a job its Runner could not read (D137) — 1

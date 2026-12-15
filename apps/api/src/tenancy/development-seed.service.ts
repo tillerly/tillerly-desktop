@@ -5,13 +5,10 @@ import type { AppEnvironment } from '../config/config.types';
 import { MembersService } from '../members/members.service';
 import { TenantSettingsService } from '../tenant-settings/tenant-settings.service';
 import { OrganizationsService } from '../organizations/organizations.service';
-import { Transactions } from '../prisma/transactions';
 import { TeamsService } from '../teams/teams.service';
-import { TenantsService } from '../tenants/tenants.service';
 import { DEVELOPMENT_SEED } from './tenancy.constants';
 import { UsersService } from '../users/users.service';
-import { EntitlementsService } from '../entitlements/entitlements.service';
-import { ENTITLEMENT_GIVER } from '../entitlements/entitlements.constants';
+import { PeopleService } from '../people/people.service';
 
 // The development seed (D33, D34): one organization with its settings (D119), one team and its
 // person, admin of both — and their own tenant and `online` (D185), made with them at the first
@@ -36,9 +33,7 @@ export class DevelopmentSeedService {
     private readonly teams: TeamsService,
     private readonly users: UsersService,
     private readonly members: MembersService,
-    private readonly tenants: TenantsService,
-    private readonly entitlements: EntitlementsService,
-    private readonly transactions: Transactions,
+    private readonly people: PeopleService,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
@@ -56,13 +51,9 @@ export class DevelopmentSeedService {
       organizationId: seed.organizationId,
       name: seed.teamName,
     });
-    // The seed's person, their own tenant and `online` together: PostgreSQL finds the tenant at
-    // commit, and the person is never without the organization's routes (D185).
-    await this.transactions.run(async () => {
-      await this.users.ensureDeveloper({ id: seed.userId, email });
-      await this.tenants.ensurePersonal(seed.userId);
-      await this.entitlements.give(seed.userId, ENTITLEMENT_GIVER.development_seed);
-    });
+    // The seed's person, their own tenant and `online`, born together (D199): the person is never
+    // without the organization's routes (D185).
+    await this.people.ensureDeveloper({ id: seed.userId, email });
     await this.users.setPassword(seed.userId, password);
     const created = await this.members.ensure({
       id: seed.memberId,

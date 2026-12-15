@@ -228,7 +228,18 @@ something is gone first makes it exist**: the session's preparation spec
 asserted a run's files removed after a refusal, and stayed green with the
 removal inverted, because no start had written a file. The start now writes
 `mcp.json` into the run's folder, the refusal test reads the TMPDIR it made, and
-each inverted fails.
+each inverted fails. **An inversion that removes the only use of a parameter
+does not compile** (`noUnusedParameters`): the end-to-end stack stops before
+its first test. Replace the line with a use that writes nothing
+(`await Promise.resolve(givenBy);`), and read in the stack's log that the spec
+ran.
+
+**An idempotent write is proven from a state where it is missing.** A write
+that does nothing when its row is there — an `ON CONFLICT DO NOTHING`, an
+`ensure` — is invisible to a test whose fixture already holds the row: an
+invitation accepted by a person the fixture made with their entitlement stayed
+green with the acceptance's gift removed. The test deletes the row first, or
+starts from a person made without it, and only then asserts it written.
 
 **A failure that does not come back is a finding until its cause is named**,
 never flakiness to run again: an `ENOENT` in the copy's staging folder, seen
@@ -251,7 +262,11 @@ No nits. A preference no home states is not reported.
 
 1. Fix every blocker and must-fix that is mechanical and inside what was asked.
    The fix follows the standards too — it is code of this change.
-2. Record each gap in its node.
+2. Record each gap in its node. A suppression pruned (`npm run lint:prune`)
+   changes `eslint-suppressions.json`, which the `build-and-tooling` node owns:
+   its gap of the pruned suppressions moves with it, and `npm run
+   docs:changed` runs right after the prune, in the same turn — otherwise the
+   Stop hook asks for it once the work looks done.
 3. Put each **Ask** to the user (`AskUserQuestion` when the session is
    interactive), and do not call the change done while one is open.
 4. Run the scan again on the files you touched, then `npx prettier --check` on

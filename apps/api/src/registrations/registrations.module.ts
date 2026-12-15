@@ -1,24 +1,17 @@
 import { Module } from '@nestjs/common';
-import { EntitlementsModule } from '../entitlements/entitlements.module';
 import { MailerModule } from '../mailer/mailer.module';
 import { OneTimeCodesModule } from '../one-time-codes/one-time-codes.module';
+import { PeopleModule } from '../people/people.module';
 import { SignInsModule } from '../sign-ins/sign-ins.module';
-import { TenantsModule } from '../tenants/tenants.module';
 import { UsersModule } from '../users/users.module';
 import { RegistrationsController } from './registrations.controller';
 import { RegistrationsService } from './registrations.service';
 
-// The registrations (D174): their codes are the one-time codes' (D189). The connectors are global
+// The registrations (D174): their codes are the one-time codes' (D189), the person they make
+// PeopleModule's (D199). The connectors are global
 // (ConnectorsModule.forPlugins).
 @Module({
-  imports: [
-    OneTimeCodesModule,
-    UsersModule,
-    TenantsModule,
-    SignInsModule,
-    MailerModule,
-    EntitlementsModule,
-  ],
+  imports: [OneTimeCodesModule, UsersModule, PeopleModule, SignInsModule, MailerModule],
   controllers: [RegistrationsController],
   providers: [RegistrationsService],
 })

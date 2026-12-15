@@ -1,16 +1,21 @@
 import type { APIResponse, Page, Response } from '@playwright/test';
+import { ENTITLEMENT } from '@tillerly/contracts/entitlements/entitlements.constants';
+import type { MeView } from '@tillerly/contracts/members/members.types';
+import type { TenantSettingsView } from '@tillerly/contracts/tenant-settings/tenant-settings.types';
 import { DASHBOARD_URL, DEVELOPER } from '../stack/stack.constants';
 import { expect, test } from './support/answers';
 import { codeIn, mailCountOf, mailTo, recipientOf } from './support/mailbox';
 import { StackApi } from './support/stack-api';
 import type { MeRow } from './support/support.interface';
 
-// A person's own way in (D174): they register with a code sent to their email, are refused an
-// organization of their own — a super admin's to make, for now —, forget their password and choose
+// A person's own way in (D174): they register with a code sent to their email — born online with their
+// own tenant and its settings (D199) —, are refused an organization of their own — a super admin's to make, for now —, forget their password and choose
 // another with a new code, then sign in with it. The pages drive them as the person would; the codes
 // are read from development's Mailpit, each test's recipients its own.
 
 const PASSWORD = 'a password of the registrations';
+// A tenant's log retention when nobody changed it: the column's default (`@default(30)`).
+const DEFAULT_LOG_RETENTION_DAYS = 30;
 const NEW_PASSWORD = 'a new password of the registrations';
 
 // A request of the dashboard's before any sign-in, or signed in by the page's cookie: a write carries
@@ -54,6 +59,12 @@ test.describe('A person’s own way in', () => {
     const tenantId = tenants[0]?.id ?? '';
     expect(tenants).toEqual([{ id: tenantId, kind: 'personal', name: null, role: null }]);
     expect(new URL(page.url()).pathname).toBe(`/t/${tenantId}/work`);
+
+    // Born whole (D199): online by their registration, their own tenant with its settings.
+    expect((await api.get<MeView>('/me')).entitlements).toEqual([ENTITLEMENT.online]);
+    expect(
+      (await api.get<TenantSettingsView>(`/tenants/${tenantId}/settings`)).logRetentionDays,
+    ).toBe(DEFAULT_LOG_RETENTION_DAYS);
 
     // No organization of their own: the route is gone, and they stay in their own tenant alone.
     const organization = await postFrom(page, '/organizations', {

@@ -772,6 +772,8 @@
       "code": [
         "apps/api/src/tenancy/",
         "apps/api/src/tenants/",
+        "apps/api/src/people/",
+        "apps/api/test/integration/people.spec.ts",
         "apps/api/src/organizations/",
         "apps/api/src/users/",
         "apps/api/src/members/",
@@ -3001,7 +3003,7 @@
       "from": "registrations",
       "to": "tenancy",
       "type": "depends-on",
-      "why": "a registration makes the user and their own tenant (UsersService.create, TenantsService.makePersonal) and a sign-in (SignInsService.begin); a reset sets the password and ends the sign-ins"
+      "why": "a registration makes the person — the user, online, their own tenant — (PeopleService.make, D199) and a sign-in (SignInsService.begin); a reset sets the password and ends the sign-ins"
     },
     {
       "from": "registrations",

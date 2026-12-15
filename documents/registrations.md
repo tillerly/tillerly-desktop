@@ -66,7 +66,7 @@ sequenceDiagram
     P->>API: POST /api/registrations/verify {email, code, password}
     API->>DB: one more try, counted first, while under five (one UPDATE that locks the row)
     alt the code right, in time, with the password registered
-        API->>DB: one transaction: the registration deleted, the user, their tenant, its member and settings
+        API->>DB: one transaction: the registration deleted, the person born — the user, online, their tenant, its member and settings (PeopleService.make, D199)
         API->>DB: the start's defaults for the member (ConnectorsService.welcome)
         API-->>P: 200 {tenantId}, the sign-in's cookie
     else wrong

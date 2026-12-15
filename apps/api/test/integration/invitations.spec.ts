@@ -85,7 +85,7 @@ const invitationsWith = (teams: TeamsService) =>
     usersOver(db.prisma, transactions),
     new InvitationMapper(),
     transactions,
-    tenancyOver(db.prisma, transactions).tenants,
+    tenancyOver(db.prisma, transactions).people,
     connectorDefaults,
     signInsOver(db),
     entitlementsOver(db.prisma, transactions),
@@ -399,6 +399,40 @@ describe('Accepting an invitation (D42)', () => {
       organizationRole: 'member',
       teams: [{ teamId: DEVELOPMENT_SEED.teamId, role: 'member' }],
     });
+  });
+
+  test('Given a user who holds no online, when they accept an invitation, then the acceptance gives it (D185); a user online already keeps it as first given', async () => {
+    const userId = await addUser(db.prisma, 'iris@example.com');
+    await db.prisma.userEntitlement.deleteMany({ where: { userId } });
+    const heldBy = () =>
+      db.prisma.userEntitlement.findMany({
+        where: { userId },
+        select: { entitlement: true, givenBy: true },
+      });
+    const { url } = await invite(developer, {
+      email: 'iris@example.com',
+      organizationRole: 'member',
+      teamId: DEVELOPMENT_SEED.teamId,
+      teamRole: 'member',
+    });
+
+    await invitations.accept({ userId }, { token: tokenOf(url) });
+
+    expect(await heldBy()).toEqual([{ entitlement: 'online', givenBy: 'invitation' }]);
+    const online = await addUser(db.prisma, 'jude@example.com');
+    const second = await invite(developer, {
+      email: 'jude@example.com',
+      organizationRole: 'member',
+      teamId: DEVELOPMENT_SEED.teamId,
+      teamRole: 'member',
+    });
+    await invitations.accept({ userId: online }, { token: tokenOf(second.url) });
+    expect(
+      await db.prisma.userEntitlement.findMany({
+        where: { userId: online },
+        select: { entitlement: true, givenBy: true },
+      }),
+    ).toEqual([{ entitlement: 'online', givenBy: 'registration' }]);
   });
 
   test('Given an invitation into another organization, when a person of no organization it names accepts it, then they become its member with its role, and are given at once the connectors every member has', async () => {

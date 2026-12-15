@@ -4,14 +4,11 @@ import { APP_CONFIG } from '../../config/app-config';
 import type { AppConfig } from '../../config/config.interface';
 import { LocalInstanceUtils } from '../../config/utils/local-instance.utils';
 import { ConnectorsService } from '../../connectors/connectors.service';
-import { ENTITLEMENT_GIVER } from '../../entitlements/entitlements.constants';
 import { EntitlementsService } from '../../entitlements/entitlements.service';
-import { Transactions } from '../../prisma/transactions';
+import { PeopleService } from '../../people/people.service';
 import { AuthFailuresService } from '../../rate-limit/auth-failures.service';
 import { FAILURE_KINDS } from '../../rate-limit/rate-limit.constants';
 import { ClientAddressUtils } from '../../rate-limit/utils/client-address.utils';
-import { TenantsService } from '../../tenants/tenants.service';
-import { UsersService } from '../../users/users.service';
 import type { IssuedSignIn } from '../sign-ins.interface';
 import { SignInsService } from '../sign-ins.service';
 import type { SignInClient } from '../sign-ins.types';
@@ -31,15 +28,13 @@ export class LocalSignInsService {
   constructor(
     private readonly instance: LocalInstanceUtils,
     private readonly secrets: LocalSecretUtils,
-    private readonly people: LocalPersonUtils,
+    private readonly localPerson: LocalPersonUtils,
     private readonly failures: AuthFailuresService,
     private readonly clients: ClientAddressUtils,
-    private readonly users: UsersService,
-    private readonly tenants: TenantsService,
+    private readonly people: PeopleService,
     private readonly entitlements: EntitlementsService,
     private readonly connectors: ConnectorsService,
     private readonly signIns: SignInsService,
-    private readonly transactions: Transactions,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
@@ -67,20 +62,14 @@ export class LocalSignInsService {
     return (await this.entitlements.localPerson()) ?? this.made();
   }
 
-  // The person, their own tenant and `local`, together (PostgreSQL finds the tenant at commit);
-  // then what the start gives every member. Two first calls at once make one person: the second's
-  // user collides on the email, or its `local` on user_entitlements_one_local_person, and its unit of
-  // work is undone.
+  // The person, their own tenant and `local`, born together (D199); then what the start gives every
+  // member. Two first calls at once make one person: the second's user collides on the email, or its
+  // `local` on user_entitlements_one_local_person, and its unit of work is undone.
   private async made(): Promise<string> {
-    const person = this.people.person();
-    const { userId, owner } = await this.transactions.run(async () => {
-      const created = assertFound(
-        await this.users.createLocalPerson(person),
-        () => new LocalPersonTaken(),
-      );
-      await this.entitlements.give(created, ENTITLEMENT_GIVER.first_start);
-      return { userId: created, owner: await this.tenants.makePersonal(created) };
-    });
+    const { userId, owner } = assertFound(
+      await this.people.makeLocal(this.localPerson.person()),
+      () => new LocalPersonTaken(),
+    );
     await this.connectors.welcome([owner]);
     return userId;
   }

@@ -22,6 +22,7 @@ import { ConcurrencyGate } from '../../src/common/concurrency-gate';
 import { PrismaService } from '../../src/prisma/prisma.service';
 import { PrismaTransactions } from '../../src/prisma/prisma-transactions';
 import { TransactionPauseUtils } from '../../src/prisma/utils/transaction-pause.utils';
+import { PeopleService } from '../../src/people/people.service';
 import { DevelopmentSeedService } from '../../src/tenancy/development-seed.service';
 import { MemberMapper } from '../../src/members/member.mapper';
 import { MembersService } from '../../src/members/members.service';
@@ -175,7 +176,8 @@ export const developer: OwnerRef = {
 // The seed's member as a request signed in as them carries them (the member guard): an organization
 // admin, and admin of the seed's Development team.
 export const developerMember: CurrentMember = {
-  ...developer,
+  tenantId: developer.tenantId,
+  memberId: developer.memberId,
   userId: DEVELOPMENT_SEED.userId,
   tenantKind: 'organization',
   organizationRole: 'admin',
@@ -185,7 +187,8 @@ export const developerMember: CurrentMember = {
 // Another member as a request signed in as them carries them, in no team: they read the work, and may
 // reassign none of it.
 export const signedInAs = (owner: OwnerRef): CurrentMember => ({
-  ...owner,
+  tenantId: owner.tenantId,
+  memberId: owner.memberId,
   tenantKind: 'organization',
   userId: `user-of-${owner.memberId}`,
   organizationRole: 'member',
@@ -221,6 +224,7 @@ export interface TestTenancy {
   teams: TeamsService;
   organizations: OrganizationsService;
   tenants: TenantsService;
+  people: PeopleService;
 }
 
 // The services of the Tenancy context over the real repositories, as TenancyModule wires them, on the
@@ -255,22 +259,26 @@ export const tenancyOver = (
     new PrismaOrganizationRepository(prisma, transactions, new OrganizationMapper()),
     tenants,
   );
+  const people = new PeopleService(
+    users,
+    entitlementsOver(prisma, transactions),
+    tenants,
+    transactions,
+  );
   const seed = new DevelopmentSeedService(
     organizations,
     tenantSettingsOver(prisma, transactions),
     teams,
     users,
     members,
-    tenants,
-    entitlementsOver(prisma, transactions),
-    transactions,
+    people,
     {
       environment: 'development',
       devUserEmail: 'developer@localhost',
       devPassword: TEST_DEV_PASSWORD,
     } as AppConfig,
   );
-  return { seed, users, members, teams, organizations, tenants };
+  return { seed, users, members, teams, organizations, tenants, people };
 };
 
 // The organizations' settings over the real repository (D119), on the transactions given.

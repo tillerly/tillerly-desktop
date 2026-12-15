@@ -12,7 +12,7 @@ import { MembersService } from '../members/members.service';
 import { TeamsService } from '../teams/teams.service';
 import { UsersService } from '../users/users.service';
 import { Transactions } from '../prisma/transactions';
-import { TenantsService } from '../tenants/tenants.service';
+import { PeopleService } from '../people/people.service';
 import { InvitationMapper } from './invitation.mapper';
 import { InvitationRepository } from './invitation.repository';
 import { INVITATION_TTL_MS, JOIN_PATH } from './invitations.constants';
@@ -63,7 +63,7 @@ export class InvitationsService {
     private readonly users: UsersService,
     private readonly mapper: InvitationMapper,
     private readonly transactions: Transactions,
-    private readonly tenants: TenantsService,
+    private readonly people: PeopleService,
     private readonly connectors: ConnectorsService,
     private readonly signIns: SignInsService,
     private readonly entitlements: EntitlementsService,
@@ -169,10 +169,10 @@ export class InvitationsService {
   }
 
   // A person with no account joins from the invitation's link (D115): with the name and the password
-  // they chose, in one transaction, the user of the invitation's email, the invitation accepted, its
-  // member and its team — an email that has an account already is refused, and that person signs in
-  // to accept. The password is hashed before, so that no transaction waits for scrypt. Then what the
-  // start gives every member, and their first sign-in.
+  // they chose, in one transaction, the person of the invitation's email, born online with their own
+  // tenant (D199), the invitation accepted, its member and its team — an email that has an account
+  // already is refused, and that person signs in to accept. The password is hashed before, so that no
+  // transaction waits for scrypt. Then what the start gives every member, and their first sign-in.
   async join(
     { token, name, password }: JoinInvitationBody,
     client: SignInClient,
@@ -186,16 +186,17 @@ export class InvitationsService {
     assertNoRefusal(this.users.passwordRefusalOf(invitation.email, password));
     const passwordHash = await this.users.hashOf(password);
     const { userId, personal, memberId } = await this.transactions.run(async () => {
-      const created = assertFound(
-        await this.users.create({ email: invitation.email, name, passwordHash }),
+      const born = assertFound(
+        await this.people.make(
+          { email: invitation.email, name, passwordHash },
+          ENTITLEMENT_GIVER.invitation,
+        ),
         () => new AccountExists(),
       );
-      // Their own tenant with them, always: the organization's work is not theirs alone.
-      const personal = await this.tenants.makePersonal(created);
       return {
-        userId: created,
-        personal,
-        memberId: await this.admit(invitation, created, at),
+        userId: born.userId,
+        personal: born.owner,
+        memberId: await this.admit(invitation, born.userId, at),
       };
     });
     await this.connectors.welcome([personal, { tenantId: invitation.organizationId, memberId }]);
@@ -207,8 +208,8 @@ export class InvitationsService {
 
   // The user signed in accepts an invitation sent to their email, while it is open: in one
   // transaction, the invitation marked accepted, the member it makes and its team, each written by
-  // its own family — an accepted invitation never lacks its membership, and one no longer open
-  // writes nothing. Then what the start gives every member (BootstrapService), so a new member has
+  // its own family, and the user online (held already, left as it was given) — an accepted
+  // invitation never lacks its membership, and one no longer open writes nothing. Then what the start gives every member (BootstrapService), so a new member has
   // their folder and connectors at once: each adds only what is missing, and a failure there is made
   // good by the next start. The user may be a member of no organization yet: one who signed in, then
   // opened their link (D115). A member of another organization is refused: one organization per
@@ -230,14 +231,21 @@ export class InvitationsService {
         organizationId: (await this.members.currentOfUser(user.userId))?.tenantId ?? null,
       }),
     );
-    const memberId = await this.transactions.run(() => this.admit(invitation, user.userId, at));
+    const memberId = await this.transactions.run(() => this.accepted(invitation, user.userId, at));
     await this.connectors.welcome([{ tenantId: invitation.organizationId, memberId }]);
     return this.acceptedOf(invitation);
   }
 
-  // Inside the unit of work of an acceptance: the invitation marked accepted while it is open, the
-  // user's member with its role, its team with the team's role, and the user online — held
-  // already, left as it was given; the member's id.
+  // Inside the unit of work of an acceptance by a user already there: what admits them, and the
+  // user online. A person who joins was born online (D199).
+  private async accepted(invitation: InvitationRecord, userId: string, at: Date): Promise<string> {
+    const memberId = await this.admit(invitation, userId, at);
+    await this.entitlements.give(userId, ENTITLEMENT_GIVER.invitation);
+    return memberId;
+  }
+
+  // Inside the unit of work of a join or an acceptance: the invitation marked accepted while it is
+  // open, the user's member with its role, its team with the team's role; the member's id.
   private async admit(invitation: InvitationRecord, userId: string, at: Date): Promise<string> {
     assertAffected(
       await this.invitations.markAccepted(invitation.id, at),
@@ -251,7 +259,6 @@ export class InvitationsService {
     for (const membership of this.mapper.toTeamMemberships(invitation, admitted)) {
       await this.teams.ensureMember(membership);
     }
-    await this.entitlements.give(userId, ENTITLEMENT_GIVER.invitation);
     return admitted;
   }
 
@@ -271,7 +278,12 @@ export class InvitationsService {
     const invitation =
       (await this.invitations.create(
         {
-          ...draft,
+          organizationId: draft.organizationId,
+          email: draft.email,
+          organizationRole: draft.organizationRole,
+          teamId: draft.teamId,
+          teamRole: draft.teamRole,
+          invitedById: draft.invitedById,
           tokenHash: hash,
           tokenEncrypted: this.crypto.encrypt(token),
           expiresAt: new Date(at.getTime() + INVITATION_TTL_MS),

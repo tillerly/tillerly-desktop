@@ -1005,7 +1005,9 @@ sequenceDiagram
   Jira's lists, its search's optional token left; the order of the dashboard's features (D198) left
   none in the files it moved, whose suppressions, keyed by path, did not follow them — the credential's
   form, its summary's test, the Permission requests' keys —, and replaced the spread of the ticket
-  statuses into the Plans' implementation states.
+  statuses into the Plans' implementation states; the person's birth (D199) took the spreads out of
+  an invitation's draft and of three helpers of the API's integration tests (the members signed in
+  as, an organization listed).
 - **Node range looser than the stack** (`SKILL.md`, "NestJS 12 is ESM-only … Node ≥ 22.12") — root
   `engines.node` is `>=22`, and Vitest, Prisma and Vite declare 22.12 → `engines.node` that matches
   the toolchain (`^22.12.0 || >=24`).

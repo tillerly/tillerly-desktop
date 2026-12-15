@@ -3,7 +3,6 @@ import { assertFound, assertNoRefusal } from '../common/assert';
 import type { AfterAnswer } from '../common/common.interface';
 import { ConnectorsService } from '../connectors/connectors.service';
 import { ENTITLEMENT_GIVER } from '../entitlements/entitlements.constants';
-import { EntitlementsService } from '../entitlements/entitlements.service';
 import { Mailer } from '../mailer/mailer.port';
 import { MailsUtils } from '../mailer/utils/mails.utils';
 import { RegistrationCodeRefused } from '../one-time-codes/one-time-codes.errors';
@@ -12,13 +11,14 @@ import type {
   RegistrationDetails,
 } from '../one-time-codes/one-time-codes.interface';
 import { OneTimeCodesService } from '../one-time-codes/one-time-codes.service';
+import type { BornPerson } from '../people/people.interface';
+import { PeopleService } from '../people/people.service';
 import { CodeSendsService } from '../rate-limit/code-sends.service';
 import { SignInsService } from '../sign-ins/sign-ins.service';
 import type { SignInClient } from '../sign-ins/sign-ins.types';
-import { TenantsService } from '../tenants/tenants.service';
 import { UsersService } from '../users/users.service';
 import { REGISTRATION_NOT_SENT } from './registrations.constants';
-import type { MadeRegistration, VerifiedRegistration } from './registrations.interface';
+import type { VerifiedRegistration } from './registrations.interface';
 import type {
   RegistrationBody,
   RegistrationWay,
@@ -41,9 +41,8 @@ export class RegistrationsService {
   constructor(
     private readonly codes: OneTimeCodesService,
     private readonly users: UsersService,
-    private readonly tenants: TenantsService,
+    private readonly people: PeopleService,
     private readonly signIns: SignInsService,
-    private readonly entitlements: EntitlementsService,
     private readonly connectors: ConnectorsService,
     private readonly sends: CodeSendsService,
     private readonly mailer: Mailer,
@@ -79,21 +78,17 @@ export class RegistrationsService {
     return { view: { tenantId: owner.tenantId }, signIn: await this.signIns.begin(userId, client) };
   }
 
-  // In the code's transaction: the user, online, and their own tenant.
-  private async make(open: OpenOneTimeCode): Promise<MadeRegistration> {
+  // In the code's transaction: the person, online, and their own tenant (D199). An account made
+  // meanwhile with the email, by an invitation's join: the code is no use.
+  private async make(open: OpenOneTimeCode): Promise<BornPerson> {
     const details = this.detailsOf(open);
-    // An account made meanwhile with the email, by an invitation's join: the code is no use.
-    const userId = assertFound(
-      await this.users.create({
-        email: open.email,
-        name: details.name,
-        passwordHash: details.passwordHash,
-      }),
+    return assertFound(
+      await this.people.make(
+        { email: open.email, name: details.name, passwordHash: details.passwordHash },
+        ENTITLEMENT_GIVER.registration,
+      ),
       () => new RegistrationCodeRefused(),
     );
-    // A person who registers is online.
-    await this.entitlements.give(userId, ENTITLEMENT_GIVER.registration);
-    return { userId, owner: await this.tenants.makePersonal(userId) };
   }
 
   // A registration's code carries its details, held by one_time_codes_details_by_purpose.

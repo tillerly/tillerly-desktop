@@ -8,13 +8,7 @@ import type { OrganizationsService } from '../../src/organizations/organizations
 import { DEVELOPMENT_SEED } from '../../src/tenancy/tenancy.constants';
 import type { AppConfig } from '../../src/config/config.interface';
 import { TEST_DEV_PASSWORD } from '../common/test-config';
-import {
-  entitlementsOver,
-  migratedDatabase,
-  tenancyOver,
-  type TestDatabase,
-  type TestTenancy,
-} from './database';
+import { migratedDatabase, tenancyOver, type TestDatabase, type TestTenancy } from './database';
 
 // The tenancy on a migrated PostgreSQL database: the development seed — its person admin of its
 // organization and team, signing in with `TILLERLY_DEV_PASSWORD`, nothing doubled at the next
@@ -102,9 +96,7 @@ describe('The development seed, on a migrated PostgreSQL database', () => {
       tenancy.teams,
       tenancy.users,
       tenancy.members,
-      tenancy.tenants,
-      entitlementsOver(db.prisma, db.transactions),
-      db.transactions,
+      tenancy.people,
       { environment: 'production', devUserEmail: 'a@example.com', devPassword: '' } as AppConfig,
     );
 

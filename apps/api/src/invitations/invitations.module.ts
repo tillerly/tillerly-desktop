@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { EntitlementsModule } from '../entitlements/entitlements.module';
-import { TenantsModule } from '../tenants/tenants.module';
+import { PeopleModule } from '../people/people.module';
 import { MembersModule } from '../members/members.module';
 import { TeamsModule } from '../teams/teams.module';
 import { SignInsModule } from '../sign-ins/sign-ins.module';
@@ -22,7 +22,7 @@ import { InvitationTokenUtils } from './utils/invitation-token.utils';
     TeamsModule,
     UsersModule,
     SignInsModule,
-    TenantsModule,
+    PeopleModule,
     EntitlementsModule,
   ],
   controllers: [InvitationsController, InvitationLinksController],

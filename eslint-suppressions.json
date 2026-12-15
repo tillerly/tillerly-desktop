@@ -222,11 +222,6 @@
       "count": 7
     }
   },
-  "apps/api/src/invitations/invitations.service.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "apps/api/src/mcp/mcp.validators.ts": {
     "no-restricted-syntax": {
       "count": 2
@@ -973,7 +968,7 @@
   },
   "apps/api/test/integration/database.ts": {
     "no-restricted-syntax": {
-      "count": 3
+      "count": 1
     }
   },
   "apps/api/test/integration/deactivation.spec.ts": {
@@ -1050,11 +1045,6 @@
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 2
     },
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "apps/api/test/integration/platform.spec.ts": {
     "no-restricted-syntax": {
       "count": 1
     }

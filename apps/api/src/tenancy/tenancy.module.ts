@@ -1,5 +1,5 @@
 import { Global, Module } from '@nestjs/common';
-import { TenantsModule } from '../tenants/tenants.module';
+import { PeopleModule } from '../people/people.module';
 import { APP_GUARD } from '@nestjs/core';
 import { DevelopmentSeedService } from './development-seed.service';
 import { Identity } from './identity.port';
@@ -17,7 +17,7 @@ import { OwnerUtils } from './utils/owner.utils';
 import { OwnershipUtils } from './utils/ownership.utils';
 
 // Who is asking, and whose a row is (the Tenancy context): the identity port, its adapter over the
-// sign-ins (D115), the development seed over the organizations, users, members and teams modules, the
+// sign-ins (D115), the development seed over the organizations, users, members and teams modules and the people (D199), the
 // owner every context writes, and the rule that only the owner changes their work (D68).
 // Global: every route is guarded, and every context writes its owner. The member guard is a
 // members' file, registered here because it asks the identity port, which needs MembersModule; the
@@ -31,7 +31,7 @@ import { OwnershipUtils } from './utils/ownership.utils';
     MembersModule,
     TeamsModule,
     SignInsModule,
-    TenantsModule,
+    PeopleModule,
     EntitlementsModule,
   ],
   providers: [

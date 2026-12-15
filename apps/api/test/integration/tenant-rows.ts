@@ -16,9 +16,10 @@ export interface CreatedRow {
   id: string;
 }
 
-// A person, as PostgreSQL wants every user but a super admin: the user, their own tenant
-// and their member in it, in one transaction — users_have_a_personal_tenant checks at its commit —, and
-// online, as a person who registered is (D185).
+// A person, as PostgreSQL wants every user but a super admin: the user, their own tenant, their member
+// in it and its settings, in one transaction — users_have_a_personal_tenant checks at its commit —, and
+// online, as a person who registered is (D185): the rows PeopleService.make writes (D199), which
+// people.spec.ts compares.
 export const createPerson = (
   prisma: PrismaClient,
   user: Prisma.UserCreateInput,
@@ -26,7 +27,11 @@ export const createPerson = (
   prisma.$transaction(async (tx) => {
     const created = await tx.user.create({ data: user, select: { id: true } });
     await tx.tenant.create({
-      data: { kind: TENANT_KIND.personal, members: { create: { userId: created.id } } },
+      data: {
+        kind: TENANT_KIND.personal,
+        members: { create: { userId: created.id } },
+        settings: { create: {} },
+      },
     });
     await tx.userEntitlement.create({
       data: {

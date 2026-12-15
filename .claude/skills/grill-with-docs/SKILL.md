@@ -87,6 +87,11 @@ How the tree is walked:
   what reads a value counts what asserts it, not the files its words appear in:
   "17 test files read the sentences" was a grep of their words, and two asserted
   them.
+- **An interface offered names what each caller reads of its answer.** An
+  option that gives several methods one shape of answer is read against every
+  caller first: a unit of work offered as three methods that each answer the
+  person made, while one caller — the development seed — reads nothing of it,
+  answered `void` once built, a deviation the grilling should have decided.
 - **An option that moves code between modules names what moves with it** — its
   words in the bundle, its tests, its suppressions — and what in the same file
   does not: read each file whole before offering the move. A component moved to

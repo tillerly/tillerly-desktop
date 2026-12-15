@@ -57,7 +57,7 @@ const platformOver = (database: TestDatabase, tenantSettings?: TenantSettingsSer
     new PrismaErrorsUtils(),
     new TransactionPauseUtils(),
   );
-  const { members, teams, tenants } = tenancyOver(database.prisma, transactions);
+  const { members, teams, tenants, people } = tenancyOver(database.prisma, transactions);
   const invitationsService = new InvitationsService(
     new PrismaInvitationRepository(
       database.prisma,
@@ -73,7 +73,7 @@ const platformOver = (database: TestDatabase, tenantSettings?: TenantSettingsSer
     usersOver(database.prisma, transactions),
     new InvitationMapper(),
     transactions,
-    tenants,
+    people,
     { welcome: () => Promise.resolve() } as unknown as ConnectorsService,
     signInsOver(database),
     entitlementsOver(database.prisma, transactions),
@@ -127,7 +127,9 @@ describe('The organizations of the platform (D114), on a migrated PostgreSQL dat
     expect(acme).toMatchObject({ name: 'Acme' });
     const listed = await platform.listOrganizations();
     expect(listed.find(({ id }) => id === acme.id)).toEqual({
-      ...acme,
+      id: acme.id,
+      name: acme.name,
+      createdAt: acme.createdAt,
       admins: 0,
       members: 0,
       teams: 0,
