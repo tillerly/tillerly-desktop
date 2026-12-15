@@ -136,6 +136,11 @@ How the tree is walked:
   theme's provider of This machine's window was offered as `next-themes`, as the
   two applications, and became one template of the interface's package only
   when its code was written.
+- **A lint rule offered starts from the scan's rule of the same defect.** The standards' scan
+  (`standards-review/scan.mjs`) may already state the guarantee a rule is offered for: read it first,
+  and offer its whole pattern. The rule of Prisma's generated client was offered from the import
+  strings counted, while the scan's `be-prisma-outside` refused `PrismaService` too: the review found
+  what the grilling should have offered.
 - **Never re-litigate.** A recorded decision is reopened only when the user
   reopens it, or when the code contradicts it — then ask explicitly, citing both.
 - **Push back before recording.** An answer that breaks a standing constraint of

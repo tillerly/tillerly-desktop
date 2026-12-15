@@ -86,6 +86,22 @@ const CONTRACTS_IMPORT_NO_CLASS = {
     },
   ],
 };
+// A Prisma type in a service, a controller or a util is a row of the database crossing the
+// repository's seam: the abstract repository speaks the contract's types, its Prisma implementation
+// and the mapper, which owns the select, are the only readers of the generated client (D201). A module
+// wires its repositories, so it names the Prisma classes, and only them.
+const GENERATED_CLIENT_STAYS = {
+  group: ['**/generated/prisma', '**/generated/prisma/**', '@prisma/*'],
+  message:
+    "Prisma's client is read only in a module's prisma/ folder and by its mapper: everything else reads the repository's contract types (D201).",
+};
+const PRISMA_CLASSES_STAY = {
+  group: ['**/prisma/prisma.service', '**/prisma/prisma-*'],
+  message:
+    "PrismaService and a Prisma repository are named only in a prisma/ folder, a mapper's row types and a module's wiring: a service injects the abstract repository (D201).",
+};
+const PRISMA_STAYS_IN_ITS_FOLDERS = { patterns: [GENERATED_CLIENT_STAYS, PRISMA_CLASSES_STAY] };
+const MODULES_WIRE_PRISMA = { patterns: [GENERATED_CLIENT_STAYS] };
 const SCHEMA_IN_CONSTANTS_MESSAGE =
   "A schema is declared in the module's validators, never in a constants file.";
 const NO_SCHEMA_IN_CONSTANTS = [
@@ -199,8 +215,24 @@ const CASES_CAST_ONCE = {
   message:
     "A table's entry cast: read a table of cases through viewOf (the dashboard), the one place that casts.",
 };
+// The two forms of an import `no-restricted-imports` does not read — a dynamic `import()` and a type's
+// `typeof import()` — would carry Prisma's client past PRISMA_STAYS_IN_ITS_FOLDERS: it is imported
+// statically, where it is read (D201).
+const PRISMA_LOADED_STATICALLY_MESSAGE =
+  "Prisma's client is imported statically, in a module's prisma/ folder or its mapper (D201).";
+const PRISMA_LOADED_STATICALLY = [
+  {
+    selector: 'ImportExpression[source.value=/generated\\/prisma|^@prisma\\//]',
+    message: PRISMA_LOADED_STATICALLY_MESSAGE,
+  },
+  {
+    selector: 'TSImportType[argument.literal.value=/generated\\/prisma|^@prisma\\//]',
+    message: PRISMA_LOADED_STATICALLY_MESSAGE,
+  },
+];
 const SOURCE_SYNTAX_BUT_CASES = [
   NO_SPREAD,
+  PRISMA_LOADED_STATICALLY,
   NO_UNCHECKED_CUT,
   MAX_PARAMS,
   NO_SILENT_CATCH,
@@ -327,6 +359,18 @@ export default tseslint.config(
     rules: {
       'no-restricted-syntax': ['error'].concat(SOURCE_SYNTAX, VIEWS_ARE_SCHEMAS),
     },
+  },
+  // Before the contracts' block, which matches some of the same files: a flat configuration keeps the
+  // options of the last block for a file, and the contracts' own refuse the generated client too.
+  {
+    files: ['apps/api/src/**/*.ts'],
+    ignores: ['**/prisma/**', '**/*.mapper.ts', 'apps/api/src/generated/**'],
+    rules: { 'no-restricted-imports': ['error', PRISMA_STAYS_IN_ITS_FOLDERS] },
+  },
+  {
+    files: ['apps/api/src/**/*.module.ts'],
+    ignores: ['**/prisma/**'],
+    rules: { 'no-restricted-imports': ['error', MODULES_WIRE_PRISMA] },
   },
   {
     files: ['apps/api/src/**/*.{validators,types,interface,constants}.ts'],

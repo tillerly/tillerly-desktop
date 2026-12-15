@@ -112,7 +112,9 @@ refuses a session that moved code without its node.
    one — except a port at the edge of the process, where the other side is a
    vendor, a transport or another process (`ControlPlane`, `Runner`,
    `Identity`): there one adapter is enough, because the core must not know the
-   other side and tests stand a double in its place.
+   other side and tests stand a double in its place. An abstract repository is
+   not a hypothetical seam either: it is its module's interface, read without
+   Prisma, and stays with its one adapter (D201).
 10. **Every file has one kind, and its suffix says which.** Zod schemas live in
     `*.validators.ts`, every `interface` in `*.interface.ts`, every `type` in
     `*.types.ts`, every helper in `utils/*.utils.ts` as an injectable class,
