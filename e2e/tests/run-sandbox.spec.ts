@@ -8,6 +8,9 @@ import { signIn } from './support/stack-api';
 // them.
 
 const SESSION_ID = 'e2e-sandbox-session';
+const CLOSED_SESSION_ID = 'e2e-sandbox-closed-session';
+// The rule of a host the network's closure refused (D202), as the run page says it.
+const NOT_ALLOWED = 'not a registry nor a destination of your Policy';
 
 // The sandbox of a session (D133), in its page's details: what its Runner reported of where its
 // commands went.
@@ -41,6 +44,36 @@ test.describe('The run page: the sandbox a session ran in (D133)', () => {
     await expect(details.getByRole('button', { name: 'Hide the destinations' })).toBeVisible();
     const pane = await details.boundingBox();
     const refusal = await details.getByText('the loopback is out of reach').boundingBox();
+    expect(refusal).not.toBeNull();
+    expect(pane).not.toBeNull();
+    expect((refusal?.x ?? 0) + (refusal?.width ?? 0)).toBeLessThanOrEqual(
+      (pane?.x ?? 0) + (pane?.width ?? 0),
+    );
+  });
+
+  test('Given a confined session whose proxy refused a host by the network’s closure, when the member opens its page, then that host is listed first with its rule, read whole inside the pane, and a registry passed (D202)', async ({
+    page,
+  }) => {
+    await signIn(page);
+    await seedConfinedSession({
+      id: CLOSED_SESSION_ID,
+      harnessVersion: '2.1.280 (Claude Code)',
+      destinations: [
+        { host: 'registry.npmjs.org', port: 443, connections: 40, refused: null },
+        { host: 'nexus.acme.test', port: 443, connections: 1, refused: 'not_allowed' },
+      ],
+      otherDestinations: 0,
+    });
+
+    await page.goto(`/runs/${CLOSED_SESSION_ID}`);
+
+    const details = page.getByRole('complementary', { name: 'Session' });
+    const rows = details.getByRole('row');
+    await expect(rows.nth(1)).toContainText('nexus.acme.test:443');
+    await expect(rows.nth(1)).toContainText(NOT_ALLOWED);
+    await expect(rows.nth(2)).toContainText('registry.npmjs.org:443');
+    const pane = await details.boundingBox();
+    const refusal = await details.getByText(NOT_ALLOWED).boundingBox();
     expect(refusal).not.toBeNull();
     expect(pane).not.toBeNull();
     expect((refusal?.x ?? 0) + (refusal?.width ?? 0)).toBeLessThanOrEqual(

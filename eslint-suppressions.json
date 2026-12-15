@@ -1553,11 +1553,6 @@
       "count": 1
     }
   },
-  "apps/runner/src/egress/egress-proxy.server.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "apps/runner/src/egress/utils/proxy-target.utils.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1

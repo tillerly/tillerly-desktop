@@ -43,8 +43,10 @@ export const policies = {
     },
     destination: {
       title: 'Network',
+      // Beyond the public registries every session reaches (D202): a company's own registry, a
+      // test database on this machine.
       description:
-        'A host and a port of this machine its commands may reach, such as a test database.',
+        "A host and a port its commands may reach beyond the public registries: your company's registry, a test database on this machine.",
       empty: 'None: only what the code allows.',
       add: 'Allow a host',
     },
@@ -96,7 +98,7 @@ export const policies = {
     chooseConnector: 'Choose a connector',
     toolHint: "The tool's name as its server calls it.",
     host: 'Host',
-    hostHint: 'As your commands ask for it: localhost or 127.0.0.1.',
+    hostHint: 'As your commands ask for it: nexus.acme.com, *.acme.com, localhost or 127.0.0.1.',
     port: 'Port',
     variable: 'Variable',
     variableHint: 'In capitals, such as GCP_TOKEN.',

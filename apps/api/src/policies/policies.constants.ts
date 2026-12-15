@@ -77,6 +77,10 @@ export const POLICY_REFUSALS_MAX = 50;
 // are the newest actionable ones (the window and the distinct names bound the rows anyway).
 export const POLICY_REFUSALS_READ_MAX = 500;
 
-// The refusals of the Runner's proxy a destination's rule lifts: the loopback only. A code host's or
-// the control plane's name (unreachable_host) and a link-local address no rule opens (D133).
-export const ACTIONABLE_DESTINATION_REFUSALS: readonly DestinationRefusal[] = ['loopback'];
+// The refusals of the Runner's proxy a destination's rule lifts: the loopback, and a host the network's
+// closure refuses (D202). A code host's or the control plane's name (unreachable_host) and a link-local
+// address no rule opens (D133).
+export const ACTIONABLE_DESTINATION_REFUSALS: readonly DestinationRefusal[] = [
+  'loopback',
+  'not_allowed',
+];

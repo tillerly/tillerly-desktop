@@ -146,7 +146,7 @@ export interface SeededDestination {
   host: string;
   port: number;
   connections: number;
-  refused: 'unreachable_host' | 'loopback' | 'link_local' | null;
+  refused: 'unreachable_host' | 'loopback' | 'link_local' | 'not_allowed' | null;
 }
 
 // A resolver's session of the member that ended in its sandbox, put in the stack's database by a

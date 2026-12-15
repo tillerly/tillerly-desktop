@@ -5,6 +5,7 @@ import type { ActorType } from '../../src/actors/actors.types';
 import { CryptoService } from '../../src/common/crypto.service';
 import { DateFormatUtils } from '../../src/common/utils/date-format.utils';
 import { ErrorUtils } from '../../src/common/utils/error.utils';
+import { ACTIONABLE_DESTINATION_REFUSALS } from '../../src/policies/policies.constants';
 import { JsonUtils } from '../../src/common/utils/json.utils';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { SecretBoxUtils } from '../../src/common/utils/secret-box.utils';
@@ -57,7 +58,7 @@ const repository = () => new PrismaRunRefusalRepository(db.prisma, new RunRefusa
 const queryOf = (agent: ActorType, limit = 50): RunRefusalsQuery => ({
   agent,
   since: SINCE,
-  refusals: ['loopback'],
+  refusals: ACTIONABLE_DESTINATION_REFUSALS,
   exceptPort: API_PORT,
   limit,
 });
@@ -173,6 +174,7 @@ beforeAll(async () => {
       { host: '169.254.169.254', port: 80, refused: 'link_local' },
       { host: 'localhost', port: API_PORT, refused: 'loopback' },
       { host: 'registry.npmjs.org', port: 443, refused: null },
+      { host: 'nexus.acme.test', port: 443, refused: 'not_allowed' },
     ],
   });
   newestPostgres = await sessionOf({
@@ -235,7 +237,7 @@ describe("What a member's sessions of one agent were refused, on PostgreSQL (D15
     ]);
   });
 
-  test("Given hosts refused on the loopback, by name, as link-local, and on the API's port, when they are read, then only the loopback's on another port are, the newest first", async () => {
+  test("Given hosts refused on the loopback, by name, as link-local, on the API's port and by the network's closure, when they are read, then the loopback's on another port and the closure's are, the newest first (D202)", async () => {
     const refusals = await repository().of(developer, queryOf('resolver'));
 
     expect(refusals.hosts).toStrictEqual([
@@ -252,6 +254,13 @@ describe("What a member's sessions of one agent were refused, on PostgreSQL (D15
         runs: 2,
         lastAt: minutesBefore(50).toISOString(),
         lastRunId: newestPostgres,
+      },
+      {
+        host: 'nexus.acme.test',
+        port: 443,
+        runs: 1,
+        lastAt: minutesBefore(100).toISOString(),
+        lastRunId: newestDenial,
       },
     ]);
   });

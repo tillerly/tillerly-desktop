@@ -97,9 +97,10 @@ sequenceDiagram
   the harness's environment (`RunEnvironmentUtils`, which also gives the command its environment: the
   Runner's less its own secrets); every line of the log, the last error line, the result's summary and
   the commands it was denied write each value as its variable (`RedactionUtils`, values of
-  `REDACTED_MIN_CHARS` or more). The destinations go to the session's proxy, which lifts its loopback refusal for their host and
-  port (`EgressRulesUtils.refusalOfAddress`), never on the local API's port, never a link-local
-  address's — no confirmation guards a destination: the proxy's checks are its guard. The commands
+  `REDACTED_MIN_CHARS` or more). The destinations go to the session's proxy, which lets their host and port through the network's
+  closure (`EgressRulesUtils.refusalOfReach`, D202: every host but the public registries is refused
+  otherwise) and lifts its loopback refusal for them (`refusalOfAddress`), never on the local API's
+  port, never a link-local address's — no confirmation guards a destination: the proxy's checks are its guard. The commands
   confirmed reach the harness's sandbox (`JobInSandbox.outsideCommands`, then
   `HarnessSandbox.outsideCommands`).
 - **The Claude adapter** writes each command as `sandbox.excludedCommands` (the command alone, Claude
@@ -253,7 +254,8 @@ with the count of the member's lines for it. A tab says whether its agent runs c
   it has one (`source: 'integration'`), and why (`miss`).
 - `GET /api/policies/refusals?agent=` (`PolicyRefusalsService`): its agent's sessions of the member of the last
   `POLICY_REFUSALS_WINDOW_DAYS`, read by `RunRefusalsModule` ([runs](runs.md)) in two statements — the
-  tools its harness denied, the hosts its proxy refused as `loopback`, never on the API's port —; a denied
+  tools its harness denied, the hosts its proxy refused as `loopback` or `not_allowed` (the closure, D202;
+  `ACTIONABLE_DESTINATION_REFUSALS`), never on the API's port —; a denied
   tool kept when it is one of a connector of the member's (`ConnectorNamesUtils.toolOf`, its harness's
   naming, the longest server's name winning) and a valid tool name, a host when it is a valid
   destination; each dropped when a rule of the agent's allows it already. `Bash` names no command: a

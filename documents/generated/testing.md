@@ -97,7 +97,7 @@ The prose is in [the node](../testing.md).
 
 ## Tests
 
-116 specs, 813 tests.
+116 specs, 814 tests.
 
 - [`apps/api/test/budget/statement-budget.spec.ts`](../../apps/api/test/budget/statement-budget.spec.ts) — 8 tests. The statement budget (D122): what the hottest requests send PostgreSQL, counted on the service as main.ts starts it, so that a statement per row of a list — an N+1 — fails here before a load test measures it. A request is called once to warm what it reads once per process, then counted.
   - The statement budget of the hottest requests (D122), on the service started whole — 8
@@ -400,8 +400,8 @@ The prose is in [the node](../testing.md).
 - [`e2e/tests/run-refused.spec.ts`](../../e2e/tests/run-refused.spec.ts) — 2 tests. The run page of a session whose Runner refused its job (D137), seeded with the error the API writes from the Runner's `not_started`: Failed, what the Runner could not read and that Tillerly Desktop is to be updated, with no command of npm (D187); and Settings › Runner over the member's Runner seeded by its last hello, removed after the test: one of version 1 too old and stopped, saying to update Tillerly Desktop there, one of version 2 not.
   - The run page: a job its Runner could not read (D137) — 1
   - Settings › Runner: a Runner published before D137 — 1
-- [`e2e/tests/run-sandbox.spec.ts`](../../e2e/tests/run-sandbox.spec.ts) — 2 tests. The sandbox of a session in its page's details pane (D133), on a confined session seeded in the database with its destinations (the stack runs no Runner): Confined, the harness's version, hosts logged and content never, the refused destination first with its rule, the table open and its rule read whole inside the pane; one refused nothing, its destinations behind a button that opens them.
-  - The run page: the sandbox a session ran in (D133) — 2
+- [`e2e/tests/run-sandbox.spec.ts`](../../e2e/tests/run-sandbox.spec.ts) — 3 tests. The sandbox of a session in its page's details pane (D133), on a confined session seeded in the database with its destinations (the stack runs no Runner): Confined, the harness's version, hosts logged and content never, the refused destination first with its rule, the table open and its rule read whole inside the pane; one refused nothing, its destinations behind a button that opens them.
+  - The run page: the sandbox a session ran in (D133) — 3
 - [`e2e/tests/run.spec.ts`](../../e2e/tests/run.spec.ts) — 1 test. A session's page, opened on a planner's turn that waits for a Runner: its header leading to its plan and its glyph, the plan's sessions in the sidebar, why it waits told once, its log's filter in the URL, its details beside it, and Cancel, which asks first.
   - The run page: the sessions of a plan, the log, the details and Cancel — 1
 - [`e2e/tests/runner-app.spec.ts`](../../e2e/tests/runner-app.spec.ts) — 4 tests. The Runner app (D157) driven through This machine, the window of Tillerly Desktop (D180), on a home of the test's own over the fake Runner: a machine paired and its code approved on Settings › Runner, its service installed and online; a command secret confirmed on this machine (D160); and another control plane typed with the app's command, which starts no second app.

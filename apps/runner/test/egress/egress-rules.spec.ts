@@ -81,4 +81,22 @@ describe('EgressRulesUtils: what the Runner’s proxy refuses (D133)', () => {
       expect(rules.refusalOfAddress({ address, family }, askingFor(host, port))).toBe(refusal);
     },
   );
+
+  // The network's closure (D202): a registry of the list on 443, a name below one of its `*.`, a
+  // destination of the Policy on its port, and what is none of them.
+  test.each([
+    ['registry.npmjs.org', 443, null],
+    ['objects.githubusercontent.com', 443, null],
+    ['githubusercontent.com', 443, 'not_allowed'],
+    ['registry.npmjs.org', 80, 'not_allowed'],
+    ['nexus.internal.acme.test', 8080, null],
+    ['nexus.internal.acme.test', 443, 'not_allowed'],
+    ['github.com', 443, 'not_allowed'],
+    ['203.0.113.7', 443, 'not_allowed'],
+    ['elsewhere.test', 443, 'not_allowed'],
+  ] as const)('Given %s:%d, when the closure checks it, then it is %s', (host, port, refusal) => {
+    const { allowed } = askingFor(host, port);
+
+    expect(rules.refusalOfReach({ host, port, allowed })).toBe(refusal);
+  });
 });

@@ -193,6 +193,8 @@ export const runs = {
       unreachable_host: 'a session never reaches this host',
       loopback: 'the loopback is out of reach',
       link_local: 'a link-local address, where a cloud serves its metadata',
+      // Neither a registry the Runner opens to every session nor a destination of the Policy (D202).
+      not_allowed: 'not a registry nor a destination of your Policy',
     },
   },
 } as const;

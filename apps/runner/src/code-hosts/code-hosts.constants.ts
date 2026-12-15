@@ -9,3 +9,11 @@ export const CODE_HOSTS_UNREACHABLE: readonly string[] = [
   'altssh.gitlab.com',
   'api.github.com',
 ];
+
+// A code host's anonymous downloads, which every confined session reaches as a registry (D202): an
+// archive of a public repository, a file of one, a release's asset. Named one by one, never the code
+// host's own name, which reads and writes code with a login.
+export const CODE_HOST_DOWNLOADS: readonly string[] = [
+  'codeload.github.com',
+  '*.githubusercontent.com',
+];

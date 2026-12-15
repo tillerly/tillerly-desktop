@@ -39,6 +39,7 @@ export const DESTINATION_REFUSAL: Record<DestinationRefusal, RunsKey> = {
   unreachable_host: 'sandbox.refusal.unreachable_host',
   loopback: 'sandbox.refusal.loopback',
   link_local: 'sandbox.refusal.link_local',
+  not_allowed: 'sandbox.refusal.not_allowed',
 };
 
 // The columns of the destinations, in order; DestinationRow renders its cells in the same.

@@ -6,8 +6,14 @@ import { DESTINATION_HOST_MAX, RUN_DESTINATIONS_MAX, SANDBOX_COUNT_MAX } from '.
 export const sandboxModeSchema = z.enum(['none', 'read_only', 'confined']);
 
 // Why the Runner's proxy refused a destination: a host a confined session never reaches by name (a
-// code host's, the control plane's), or an address of the loopback or a link-local one.
-export const destinationRefusalSchema = z.enum(['unreachable_host', 'loopback', 'link_local']);
+// code host's, the control plane's), an address of the loopback or a link-local one, or a host that is
+// neither a registry every session reaches nor a destination of the member's Policy (D202).
+export const destinationRefusalSchema = z.enum([
+  'unreachable_host',
+  'loopback',
+  'link_local',
+  'not_allowed',
+]);
 
 // A host and a port a confined session's commands asked the proxy for: never what was sent.
 export const destinationSchema = z.object({

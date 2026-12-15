@@ -1043,7 +1043,8 @@ sequenceDiagram
   form, its summary's test, the Permission requests' keys —, and replaced the spread of the ticket
   statuses into the Plans' implementation states; the person's birth (D199) took the spreads out of
   an invitation's draft and of three helpers of the API's integration tests (the members signed in
-  as, an organization listed).
+  as, an organization listed); the network's closure (D202) left none in the Runner's proxy, whose
+  admission it split into the lookup and the address's check.
 - **Node range looser than the stack** (`SKILL.md`, "NestJS 12 is ESM-only … Node ≥ 22.12") — root
   `engines.node` is `>=22`, and Vitest, Prisma and Vite declare 22.12 → `engines.node` that matches
   the toolchain (`^22.12.0 || >=24`).

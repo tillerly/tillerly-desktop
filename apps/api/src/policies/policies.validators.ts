@@ -197,7 +197,8 @@ export const toolRefusalViewSchema = policyRefusalBaseSchema.extend({
   tool: z.string(),
 });
 
-// A host on the loopback the Runner's proxy refused.
+// A host the Runner's proxy refused that a destination rule lifts: on the loopback, or by the
+// network's closure (D202).
 export const hostRefusalViewSchema = policyRefusalBaseSchema.extend({
   kind: z.literal('destination'),
   host: z.string(),

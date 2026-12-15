@@ -36,6 +36,8 @@ import { ProxyTargetUtils } from '../../src/egress/utils/proxy-target.utils';
 // reaches stands behind an address it does not.
 class TableUpstream extends Upstream {
   readonly connected: string[] = [];
+  // Every name the proxy looked up, in order: a refused one never is (D202).
+  readonly looked: string[] = [];
 
   constructor(
     private readonly table: Readonly<Record<string, ResolvedAddress>>,
@@ -46,6 +48,7 @@ class TableUpstream extends Upstream {
 
   // An address is its own, as the machine's resolver answers it.
   resolve(host: string): Promise<ResolvedAddress> {
+    this.looked.push(host);
     const resolved = isIP(host) === 0 ? this.table[host] : { address: host, family: isIP(host) };
     return resolved ? Promise.resolve(resolved) : Promise.reject(new Error('ENOTFOUND'));
   }
@@ -72,10 +75,22 @@ class TableUpstream extends Upstream {
 const TABLE: Record<string, ResolvedAddress> = {
   'registry.test': { address: '203.0.113.10', family: 4 },
   localhost: { address: '127.0.0.1', family: 4 },
-  'rebind.test': { address: '127.0.0.1', family: 4 },
+  'registry.yarnpkg.com': { address: '127.0.0.1', family: 4 },
   'metadata.test': { address: '169.254.169.254', family: 4 },
+  'registry.npmjs.org': { address: '203.0.113.20', family: 4 },
+  'objects.githubusercontent.com': { address: '203.0.113.21', family: 4 },
+  'elsewhere.test': { address: '203.0.113.30', family: 4 },
 };
 const UNREACHABLE = ['bitbucket.org', '*.bitbucket.org'];
+// The member's Policy of the sessions below: registry.test, on the ports the tests ask it on (D202).
+const POLICY_DESTINATIONS = [
+  { host: 'registry.test', port: 443 },
+  { host: 'registry.test', port: 80 },
+  { host: 'metadata.test', port: 5432 },
+  { host: 'nowhere.test', port: 443 },
+];
+const NOT_ALLOWED_RULE =
+  "this host is not a registry a session reaches, nor a destination of the member's Policy: add it on Policies";
 
 let upstreamServer: Server;
 let received: string[];
@@ -135,7 +150,7 @@ const open = (asking: DestinationAsking = NOT_ASKING) =>
     runId: 'run-1',
     mode: 'confined',
     unreachableHosts: UNREACHABLE,
-    allowedDestinations: [],
+    allowedDestinations: POLICY_DESTINATIONS,
     onRefused: (message) => told.push(message),
     asking,
   });
@@ -239,38 +254,50 @@ describe('EgressService: the Runner’s proxy of a confined session (D133)', () 
   );
 
   test.each([
-    ['a host of the code host', 'bitbucket.org', 'a session never reaches this host'],
-    ['the loopback by its name', 'localhost', 'the loopback is out of reach of a session'],
+    ['a host of the code host', 'bitbucket.org', 5432, 'a session never reaches this host'],
+    ['the loopback by its name, no destination naming it', 'localhost', 5432, NOT_ALLOWED_RULE],
+    ['the loopback by its address, no destination naming it', '127.0.0.1', 5432, NOT_ALLOWED_RULE],
     [
-      'a name resolving to the loopback',
-      'rebind.test',
+      'a registry whose name resolves to the loopback',
+      'registry.yarnpkg.com',
+      443,
       'the loopback is out of reach of a session',
     ],
-    ['the loopback by its address', '127.0.0.1', 'the loopback is out of reach of a session'],
     [
-      'the cloud’s metadata',
+      'the cloud’s metadata, a destination of the Policy though',
       'metadata.test',
+      5432,
       'a link-local address (where a cloud serves its metadata) is out of reach of a session',
     ],
-  ])(
+  ] as const)(
     'Given a CONNECT to %s, when it is asked, then it is refused 403 with its rule, nothing is connected, and the refusal is told once in the log',
-    async (_case, host, rule) => {
+    async (_case, host, hostPort, rule) => {
       const { port } = await open();
 
-      const first = await exchange(port ?? 0, `CONNECT ${host}:5432 HTTP/1.1\r\n\r\n`);
-      await exchange(port ?? 0, `CONNECT ${host}:5432 HTTP/1.1\r\n\r\n`);
+      const first = await exchange(port ?? 0, `CONNECT ${host}:${hostPort} HTTP/1.1\r\n\r\n`);
+      await exchange(port ?? 0, `CONNECT ${host}:${hostPort} HTTP/1.1\r\n\r\n`);
 
       expect(first).toMatch(/^HTTP\/1\.1 403 Forbidden\r\n/);
       expect(first.endsWith(`Refused by the Runner: ${rule}`)).toBe(true);
       expect(upstream.connected).toEqual([]);
-      expect(told).toEqual([`Refused by the Runner: ${host}:5432 — ${rule}`]);
+      expect(told).toEqual([`Refused by the Runner: ${host}:${hostPort} — ${rule}`]);
       const report = await egress.close('run-1');
       expect(report.destinations).toEqual([
-        expect.objectContaining({ host, port: 5432, connections: 2 }),
+        expect.objectContaining({ host, port: hostPort, connections: 2 }),
       ]);
       expect(report.destinations[0].refused).not.toBeNull();
     },
   );
+
+  test('Given a host the network’s closure refuses, when a session asks for it, then its name is never looked up: no DNS server hears what a session put in it (D202)', async () => {
+    const { port } = await open();
+
+    await exchange(port ?? 0, 'CONNECT the-secret.elsewhere.test:443 HTTP/1.1\r\n\r\n');
+    await exchange(port ?? 0, 'CONNECT registry.npmjs.org:443 HTTP/1.1\r\n\r\nA');
+
+    expect(upstream.looked).toEqual(['registry.npmjs.org']);
+    await egress.close('run-1');
+  });
 
   test('Given a SOCKS greeting, when it arrives, then the connection is closed and the refusal told once', async () => {
     const { port } = await open();
@@ -281,6 +308,36 @@ describe('EgressService: the Runner’s proxy of a confined session (D133)', () 
     expect(told).toEqual([
       "Refused by the Runner: a SOCKS connection — the Runner's proxy speaks HTTP only",
     ]);
+    await egress.close('run-1');
+  });
+
+  test('Given a host that is no registry and no destination of the Policy, when a session that asks nothing connects to it, then it is refused 403 with its rule, told once, and counted refused not_allowed (D202)', async () => {
+    const { port } = await open();
+
+    const answer = await exchange(port ?? 0, 'CONNECT elsewhere.test:443 HTTP/1.1\r\n\r\n');
+
+    expect(answer).toMatch(/^HTTP\/1\.1 403 Forbidden\r\n/);
+    expect(upstream.connected).toEqual([]);
+    expect(told).toEqual([`Refused by the Runner: elsewhere.test:443 — ${NOT_ALLOWED_RULE}`]);
+    expect((await egress.close('run-1')).destinations).toEqual([
+      expect.objectContaining({ host: 'elsewhere.test', port: 443, refused: 'not_allowed' }),
+    ]);
+  });
+
+  test('Given a registry of the list, when a session connects to it on 443 — a name below a `*.` of the list too —, then the tunnel opens; on another port it is refused not_allowed (D202)', async () => {
+    const { port } = await open();
+
+    const npm = await exchange(port ?? 0, 'CONNECT registry.npmjs.org:443 HTTP/1.1\r\n\r\nA');
+    const github = await exchange(
+      port ?? 0,
+      'CONNECT objects.githubusercontent.com:443 HTTP/1.1\r\n\r\nB',
+    );
+    const plain = await exchange(port ?? 0, 'CONNECT registry.npmjs.org:80 HTTP/1.1\r\n\r\n');
+
+    expect(npm).toBe('HTTP/1.1 200 Connection Established\r\n\r\necho:A');
+    expect(github).toBe('HTTP/1.1 200 Connection Established\r\n\r\necho:B');
+    expect(plain).toMatch(/^HTTP\/1\.1 403 Forbidden\r\n/);
+    expect(upstream.connected).toEqual(['203.0.113.20:443', '203.0.113.21:443']);
     await egress.close('run-1');
   });
 
@@ -369,6 +426,26 @@ describe('EgressService: a destination asked of the member while the proxy holds
     await egress.close('run-1');
   });
 
+  test('Given a host the network’s closure refuses, when its member allows it once while the proxy holds it, then the tunnel opens to it, the request naming it as host:port (D202)', async () => {
+    const { permissions, held } = asking();
+    const { port } = await open({ asks: true, holdMs: 5_000, ask: held.ask });
+
+    const answer = exchange(port ?? 0, 'CONNECT elsewhere.test:443 HTTP/1.1\r\n\r\nX');
+    await until(() => permissions.asked().length === 1);
+    const [request] = permissions.asked();
+    permissions.requests.answered({ runId: 'run-1', requestId: request.id, answer: 'once' });
+
+    expect(await answer).toBe('HTTP/1.1 200 Connection Established\r\n\r\necho:X');
+    expect(request).toEqual({
+      id: request.id,
+      kind: 'destination',
+      target: 'elsewhere.test:443',
+      detail: null,
+    });
+    expect(upstream.connected).toEqual(['203.0.113.30:443']);
+    await egress.close('run-1');
+  });
+
   test('Given a CONNECT to the loopback nobody answers, when the hold is over, then it is refused 403 saying to try again, the request stays pending, and once the member answers once the next attempt passes — and the one after asks again', async () => {
     const { permissions, held } = asking();
     const { port } = await open(held);
@@ -419,14 +496,10 @@ describe('EgressService: a destination asked of the member while the proxy holds
   });
 
   test.each([
+    ['the local API’s port, which no rule opens', 'localhost:4100', NOT_ALLOWED_RULE],
     [
-      'the local API’s port, which no rule opens',
-      'localhost:4100',
-      'the loopback is out of reach of a session',
-    ],
-    [
-      'the cloud’s metadata',
-      'metadata.test:80',
+      'the cloud’s metadata, a destination of the Policy though',
+      'metadata.test:5432',
       'a link-local address (where a cloud serves its metadata) is out of reach of a session',
     ],
     ['a host of the code host', 'bitbucket.org:443', 'a session never reaches this host'],

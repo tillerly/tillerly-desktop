@@ -360,8 +360,11 @@ A resolver runs the repository's own checks, whatever they are, so no list of al
 describe it. Instead its commands run in the harness's **sandbox**: they may write in its
 worktrees, the temporary folder and the home, where every toolchain keeps its caches — never in the
 data folder, the SSH keys, git's configuration or any `.git` — and read all but the data folder, the
-SSH keys and the files a git login keeps its credentials in. The network stays open, because each
-company's checks reach different registries, but it goes through **a proxy of the Runner's, one per
+SSH keys and the files a git login keeps its credentials in. The network is **closed** (D202): a
+session reaches the public registries — npm, PyPI, Maven and Gradle, Go, Rust, RubyGems, the containers,
+a code host's anonymous downloads — and the hosts its member's Policy names, such as the company's own
+registry; any other host is asked of the member while the session waits, as a command is, and Always
+writes it into the Policy. All of it goes through **a proxy of the Runner's, one per
 session** (D133): the proxy refuses the code hosts — every one the service has an
 adapter for, whichever the project's is (D87) — and the control plane, by their names, and the
 loopback and the cloud's metadata, by the address it resolved — the loopback but for a host and a port its member's Policy names, never the service's port (D153); it answers the agent with the rule

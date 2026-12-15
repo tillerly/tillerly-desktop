@@ -1,3 +1,4 @@
+import { CODE_HOST_DOWNLOADS } from '../code-hosts/code-hosts.constants';
 import { RUN_DESTINATIONS_MAX } from '../protocol/sandbox/sandbox.constants';
 import type { DestinationRefusal } from '../protocol/sandbox/sandbox.types';
 import type { AddressRange } from './egress.interface';
@@ -38,22 +39,61 @@ export const LINK_LOCAL_RANGES: readonly AddressRange[] = [
   { address: 'fe80::', prefix: 10, family: 'ipv6' },
 ];
 
+// The registries every confined session reaches (D202), on REGISTRY_PORT: the public registries of the
+// usual ecosystems and the containers', then a code host's anonymous downloads (CODE_HOST_DOWNLOADS,
+// where the Runner names its code hosts; their hosts with a login stay unreachable, D87). Every other
+// host is a destination of the member's Policy, or asked of them. A name as a destination rule writes
+// it: the host itself, `*.host` for every name below it.
+export const REGISTRY_HOSTS: readonly string[] = [
+  // npm
+  'registry.npmjs.org',
+  'registry.yarnpkg.com',
+  'nodejs.org',
+  // PyPI
+  'pypi.org',
+  'files.pythonhosted.org',
+  // Maven and Gradle
+  'repo.maven.apache.org',
+  'repo1.maven.org',
+  'plugins.gradle.org',
+  'services.gradle.org',
+  // Go
+  'proxy.golang.org',
+  'sum.golang.org',
+  // Rust
+  'crates.io',
+  'index.crates.io',
+  'static.crates.io',
+  // RubyGems
+  'rubygems.org',
+  'index.rubygems.org',
+  // Containers
+  'registry-1.docker.io',
+  'auth.docker.io',
+  'production.cloudflare.docker.com',
+  'ghcr.io',
+].concat(CODE_HOST_DOWNLOADS);
+export const REGISTRY_PORT = 443;
+
 // The rule a refusal names, to the agent (the answer's body) and in the run's log.
 export const REFUSAL_RULES: Record<DestinationRefusal, string> = {
   unreachable_host: 'a session never reaches this host',
   loopback: 'the loopback is out of reach of a session',
   link_local:
     'a link-local address (where a cloud serves its metadata) is out of reach of a session',
+  not_allowed:
+    "this host is not a registry a session reaches, nor a destination of the member's Policy: add it on Policies",
 };
 export const REFUSED_PREFIX = 'Refused by the Runner';
 
 // The refusals a session's member may lift by answering a Permission request (D154): the
-// loopback's, as a destination rule does (D153) — never on a port no rule opens; a host never reached
-// and a link-local address are asked of nobody.
+// loopback's, as a destination rule does (D153), and a host the network's closure refuses (D202) —
+// never on a port no rule opens; a host never reached and a link-local address are asked of nobody.
 export const ASKED_REFUSALS: Readonly<Record<DestinationRefusal, boolean>> = {
   unreachable_host: false,
   loopback: true,
   link_local: false,
+  not_allowed: true,
 };
 
 // How long the proxy holds a CONNECT, or a plain request, to a destination it asked a session's member

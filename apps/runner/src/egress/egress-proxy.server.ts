@@ -22,7 +22,13 @@ import {
   SOCKS_REFUSED,
   TUNNEL_OPEN,
 } from './egress.constants';
-import type { EgressSession, HttpTarget, ProxyTarget, ResolvedAddress } from './egress.interface';
+import type {
+  AddressAdmission,
+  EgressSession,
+  HttpTarget,
+  ProxyTarget,
+  ResolvedAddress,
+} from './egress.interface';
 import type { ClientRejection, ClientRejectionHandler, ProxyReply } from './egress.types';
 import { Upstream } from './upstream.port';
 import { DestinationsUtils } from './utils/destinations.utils';
@@ -32,11 +38,12 @@ import { ProxyTargetUtils } from './utils/proxy-target.utils';
 // The proxy of one confined session (D133): an HTTP server of node:http on 127.0.0.1 at a port the
 // system picks, which Claude Code's sandbox — or any harness's — lets its commands out to and nowhere
 // else. node:http reads each request's head (never more than HEAD_MAX_BYTES, never longer than
-// HEAD_TIMEOUT_MS); the proxy refuses a host by its name, resolves it, refuses its address, then
-// connects to that address: a tunnel of bytes for CONNECT, never opened; a plain HTTP request
+// HEAD_TIMEOUT_MS); the proxy refuses a host by its name, resolves it, refuses its address, refuses a
+// host that is neither a registry nor a destination of the Policy (D202), then connects to that address: a tunnel of bytes for CONNECT, never opened; a plain HTTP request
 // sent on in origin form, each request of a connection checked on its own. Each request is a
 // destination counted; each refusal answered 403 with its rule and told once in the run's log. A
-// refusal its member may lift (the loopback, on a port no rule closes) is asked of them first (D154):
+// refusal its member may lift (the loopback, or a host the network's closure refuses, on a port no rule
+// closes) is asked of them first (D154):
 // the request held up to its hold, connected once allowed, else refused 403 in words that say
 // to try again — the Permission request staying pending, its answer applying to the next attempt. A
 // SOCKS greeting is closed, told once.
@@ -193,8 +200,10 @@ export class EgressProxyServer {
     request.pipe(outgoing);
   }
 
-  // A request's destination checked and counted: refused by its name, then resolved, then refused by
-  // its address — each refusal answered —, else the address to connect to.
+  // A request's destination checked and counted: refused by its name, then by the network's closure
+  // (D202) — both before any lookup, so that a name a session chose never reaches a DNS server unless
+  // it may be reached —, then resolved, then refused by its address — each refusal answered, the
+  // closure's and the loopback's asked of the member first —, else the address to connect to.
   private async admit(
     session: EgressSession,
     target: ProxyTarget,
@@ -208,9 +217,29 @@ export class EgressProxyServer {
       this.refuse(session, target, byName, reply);
       return null;
     }
-    let resolved: ResolvedAddress;
+    const byReach = this.rules.refusalOfReach({
+      host: target.host,
+      port: target.port,
+      allowed: session.allowedDestinations,
+    });
+    if (byReach && !(await this.askedOrRefused(session, target, byReach, reply))) {
+      return null;
+    }
+    const resolved = await this.resolvedOrAnswered(session, target, reply);
+    return (
+      resolved &&
+      this.admittedAddress(session, target, { resolved, justAllowed: byReach !== null, reply })
+    );
+  }
+
+  // The address a host resolves to, or null once the client is answered that it could not be.
+  private async resolvedOrAnswered(
+    session: EgressSession,
+    target: ProxyTarget,
+    reply: ProxyReply,
+  ): Promise<ResolvedAddress | null> {
     try {
-      resolved = await this.upstream.resolve(target.host);
+      return await this.upstream.resolve(target.host);
     } catch (error: unknown) {
       this.visit(session, target, null);
       reply(
@@ -219,27 +248,40 @@ export class EgressProxyServer {
       );
       return null;
     }
+  }
+
+  // The address resolved, refused by its range unless a rule lifts it. A host its member has just
+  // allowed is not asked again for its address: the answer lifts the loopback's refusal as a
+  // destination of the Policy would, a link-local address's never.
+  private async admittedAddress(
+    session: EgressSession,
+    target: ProxyTarget,
+    { resolved, justAllowed, reply }: AddressAdmission,
+  ): Promise<ResolvedAddress | null> {
+    const lifting = justAllowed
+      ? session.allowedDestinations.concat({ host: target.host, port: target.port })
+      : session.allowedDestinations;
     const byAddress = this.rules.refusalOfAddress(resolved, {
       host: target.host,
       port: target.port,
-      allowed: session.allowedDestinations,
+      allowed: lifting,
       closedPorts: session.closedPorts,
     });
-    if (byAddress) {
-      return this.askedOrRefused(session, target, resolved, byAddress, reply);
+    if (byAddress && !(await this.askedOrRefused(session, target, byAddress, reply))) {
+      return null;
     }
     this.visit(session, target, null);
     return resolved;
   }
 
-  // A refusal its member may lift, asked of them while the request is held; another refused.
+  // A refusal its member may lift, asked of them while the request is held: whether they allowed it.
+  // Another refused at once.
   private async askedOrRefused(
     session: EgressSession,
     target: ProxyTarget,
-    resolved: ResolvedAddress,
     refusal: DestinationRefusal,
     reply: ProxyReply,
-  ): Promise<ResolvedAddress | null> {
+  ): Promise<boolean> {
     const asked = {
       port: target.port,
       closedPorts: session.closedPorts,
@@ -247,7 +289,7 @@ export class EgressProxyServer {
     };
     if (!this.rules.asks(refusal, asked)) {
       this.refuse(session, target, refusal, reply);
-      return null;
+      return false;
     }
     const destination = `${target.host}:${target.port}`;
     const answer = await session.asking
@@ -258,10 +300,9 @@ export class EgressProxyServer {
       this.visit(session, target, refusal);
       this.tell(session, text);
       reply(ANSWER_STATUS.refused, text);
-      return null;
+      return false;
     }
-    this.visit(session, target, null);
-    return resolved;
+    return true;
   }
 
   private refuse(

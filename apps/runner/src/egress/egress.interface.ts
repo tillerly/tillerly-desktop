@@ -1,6 +1,6 @@
 import type { BlockList, Server, Socket } from 'node:net';
 import type { DestinationRefusal, SandboxMode } from '../protocol/sandbox/sandbox.types';
-import type { AddressFamily } from './egress.types';
+import type { AddressFamily, ProxyReply } from './egress.types';
 import type { PolicyDestination } from '../protocol/policies/policies.types';
 
 // A range of addresses no session reaches: its first address, its prefix length and its family.
@@ -146,4 +146,21 @@ export interface DestinationAllowance {
   port: number;
   allowed: readonly PolicyDestination[];
   closedPorts: readonly number[];
+}
+
+// Whether a confined session reaches a host by its name (D202): the host and the port asked for, and
+// the destinations the session's Policy lets through.
+export interface ReachFacts {
+  host: string;
+  port: number;
+  allowed: readonly PolicyDestination[];
+}
+
+// What the proxy checks of an address it resolved (D133, D202): the address, whether its member has
+// just allowed the host — which lifts the loopback's refusal as a destination would —, and how the
+// client is answered.
+export interface AddressAdmission {
+  resolved: ResolvedAddress;
+  justAllowed: boolean;
+  reply: ProxyReply;
 }

@@ -15,7 +15,8 @@ import type { ConnectorView } from '../../connectors/connectors.types';
 
 // What an agent's sessions were refused that a rule of the member's can allow (D155): a tool the
 // harness denied, on the server of one of their connectors — named as the harness names it, the longest
-// server's name winning —, and a host on the loopback their Runner's proxy refused. What no rule could
+// server's name winning —, and a host their Runner's proxy refused on the loopback or by the network's
+// closure (D202). What no rule could
 // name, or a rule already allows, is left out.
 @Injectable()
 export class PolicyRefusalsUtils {
