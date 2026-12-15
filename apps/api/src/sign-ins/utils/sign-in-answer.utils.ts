@@ -1,8 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Response } from 'express';
 import type { SignInCookie } from '../../config/config.interface';
-import { DESKTOP_HEADERS } from '@tillerly/runner/protocol/desktop/desktop.constants';
-import { NO_STORE } from '../sign-ins.constants';
+import { DESKTOP_HEADERS, NO_STORE } from '../sign-ins.constants';
 import type { IssuedSignIn } from '../sign-ins.interface';
 import type { SignInKind } from '../sign-ins.types';
 import { SignInCookieUtils } from './sign-in-cookie.utils';

@@ -4,7 +4,7 @@
 
 > **Owns** the Projects page and the API behind it: each member's projects (D48) — the repositories of their folder, or imported from their code host (D66), one per repository —, their scanning by the member's Runner, their git remote and base branch (detected, or chosen by its member, D120), the repository rule of a ticket (D132), where a run works on them (the checkout and the tickets' repositories, on the Runner), their enabled flag, their connectors by role (Tickets with its filter, Documentation with its two pages, Logs), the member's triage schedule as a project shows and sets it, Follow comments, and each member's settings and their person's (`members_settings`, `user_settings`).
 > **Depends on** [configuration-and-bootstrap](../configuration-and-bootstrap.md), [runs](../runs.md), [prompts-and-permissions](../prompts-and-permissions.md), [persistence](../persistence.md), [server-state](../server-state.md), [providers](../providers.md), [tenancy](../tenancy.md), [runner](../runner.md), [triage](../triage.md), [design-system](../design-system.md).
-> **Depended on by** [overview](../overview.md), [actors](../actors.md), [runs](../runs.md), [prompts-and-permissions](../prompts-and-permissions.md), [delivery](../delivery.md), [pull-request-follow-up](../pull-request-follow-up.md), [plans](../plans.md), [workflow-mcp](../workflow-mcp.md), [providers](../providers.md), [builder](../builder.md), [runner](../runner.md), [triage](../triage.md), [tenancy](../tenancy.md), [reassign](../reassign.md), [app-shell](../app-shell.md), [runner-app](../runner-app.md).
+> **Depended on by** [overview](../overview.md), [actors](../actors.md), [runs](../runs.md), [prompts-and-permissions](../prompts-and-permissions.md), [delivery](../delivery.md), [pull-request-follow-up](../pull-request-follow-up.md), [plans](../plans.md), [workflow-mcp](../workflow-mcp.md), [providers](../providers.md), [builder](../builder.md), [runner](../runner.md), [triage](../triage.md), [tenancy](../tenancy.md), [reassign](../reassign.md), [app-shell](../app-shell.md), [desktop](../desktop.md).
 
 The prose is in [the node](../workspace.md).
 
@@ -136,7 +136,7 @@ The prose is in [the node](../workspace.md).
 
 ## Tests
 
-37 specs, 273 tests.
+36 specs, 270 tests.
 
 - [`apps/api/test/integration/project-connectors.spec.ts`](../../apps/api/test/integration/project-connectors.spec.ts) — 14 tests. A project's connectors by role, written by `PrismaProjectRepository.change` on a migrated PostgreSQL database: the three roles stored and read back, a role removed and one left out; a triage turned on without logs refused with nothing of the change written, logs removed under any member's triage on refused, and two such changes at once never leaving a triage on without logs; a connector in use kept by its foreign key; the `CHECK`s of `project_connectors` (a project key on Tickets alone, the two pages on Documentation alone); a window stored that is not offered read as the default.
   - The connectors of a project by role, on a migrated PostgreSQL database — 14
@@ -199,8 +199,6 @@ The prose is in [the node](../workspace.md).
   - The checkout a job carries, as the Runner parses it before git sees any of it (D83) — 6
 - [`apps/runner/test/protocol/ids.spec.ts`](../../apps/runner/test/protocol/ids.spec.ts) — 2 tests. idSchema, the ids the Runner makes a folder of (D176): one folder's name is accepted; empty, a path, a climb, a dot or a dash first, a capital, a space, a dot inside or over 64 characters is refused.
   - idSchema: an id that names a folder of the Runner machine — 2
-- [`apps/runner/test/protocol/notification-mutes.spec.ts`](../../apps/runner/test/protocol/notification-mutes.spec.ts) — 3 tests. The member's mutes on the wire (D161): only the kinds a member mutes, each once; and a notification of an API before D161, with no count, read as one with none.
-  - The notification mutes and the summary on the wire (D161) — 3
 - [`apps/web/src/features/workspace/ProjectsPage.test.tsx`](../../apps/web/src/features/workspace/ProjectsPage.test.tsx) — 27 tests. The Projects page through the DOM, at its two routes, with MSW typed by the contract (jsdom's window narrow: the detail a sheet): the rows with their base branch, connectors by role and what needs the member, the redirect to the first project, no repository, the reads failing and a failed poll; the project chosen and its form — saved whole, discarded, kept by a closed sheet and asked before leaving, a base branch chosen from a later page, a field or the API refusing —; the folder saved and listed by the member's Runner, its answer awaited, landed, failed or never given; where the projects come from, and the import from one code host or another, its search and its refusal.
   - ProjectsPage — 21
   - ProjectsPage: where the member's projects come from — 6

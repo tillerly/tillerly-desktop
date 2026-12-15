@@ -147,6 +147,14 @@ a package, a command, a tag — is grepped in `.claude/skills/` and `CLAUDE.md` 
 the documents and the end-to-end tests: the skills restate the procedures that name it, and a removal
 swept through the rest left a skill making a release tag of the removed package a decision.
 
+**A command removed takes with it what only it called.** A command, a route or an entry point
+deleted leaves behind the code it was the only caller of, and the compiler says nothing: an export
+nobody imports is not an error. Each function, method, constant and port the removed code called is
+grepped for its other callers, and what has none goes with it, its tests included: the Runner's
+terminal commands of the services, once Tillerly Desktop ran them in its own process, left behind
+the login items' removal, the uninstall, the human status lines and the Runner's own copy of the
+service's host, each found by reading, none by a tool.
+
 **After a codemod, every insertion point is read.** A script that writes or moves declarations is
 proven by the typecheck and the tests on what it writes, not on where it puts it: one that turns the
 contract's interfaces into zod schemas (`*.validators.ts`, their types inferred, D177) can prove every

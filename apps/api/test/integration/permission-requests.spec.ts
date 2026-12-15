@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
-import { NOTIFICATION_EVENT } from '@tillerly/runner/protocol/notifications/notifications.constants';
-import { notificationSchema } from '@tillerly/runner/protocol/notifications/notifications.validators';
+import { NOTIFICATION_EVENT } from '../../src/notifications/notifications.constants';
+import { notificationSchema } from '../../src/notifications/notifications.validators';
 import {
   JOB_DESTINATIONS_MAX,
   PERMISSION_REQUESTS_CAPABILITY,

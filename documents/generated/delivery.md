@@ -4,7 +4,7 @@
 
 > **Owns** the Delivery tickets and human actions — their statuses, claims, corrections by the member, their move with a Reassign, and what a resolver's session that stopped or failed asks its member (D159) —, the module `apps/api/src/work/` that holds them and their routes (its builds and pull request sync aside), and the Work page that shows them.
 > **Depends on** [runs](../runs.md), [workflow-mcp](../workflow-mcp.md), [pull-request-follow-up](../pull-request-follow-up.md), [actors](../actors.md), [persistence](../persistence.md), [http-edge](../http-edge.md), [server-state](../server-state.md), [design-system](../design-system.md), [workspace](../workspace.md), [domain-events](../domain-events.md), [tenancy](../tenancy.md), [builder](../builder.md).
-> **Depended on by** [overview](../overview.md), [runs](../runs.md), [pull-request-follow-up](../pull-request-follow-up.md), [plans](../plans.md), [plan-publishing-and-implementation](../plan-publishing-and-implementation.md), [workflow-mcp](../workflow-mcp.md), [app-shell](../app-shell.md), [builder](../builder.md), [tenancy](../tenancy.md), [reassign](../reassign.md), [runner](../runner.md), [outcomes](../outcomes.md), [runner-app](../runner-app.md).
+> **Depended on by** [overview](../overview.md), [runs](../runs.md), [pull-request-follow-up](../pull-request-follow-up.md), [plans](../plans.md), [plan-publishing-and-implementation](../plan-publishing-and-implementation.md), [workflow-mcp](../workflow-mcp.md), [app-shell](../app-shell.md), [builder](../builder.md), [tenancy](../tenancy.md), [reassign](../reassign.md), [runner](../runner.md), [outcomes](../outcomes.md), [desktop](../desktop.md).
 
 The prose is in [the node](../delivery.md).
 

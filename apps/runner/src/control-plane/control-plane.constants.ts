@@ -1,4 +1,3 @@
-import { RUNNER_BIN, RUNNER_SERVICE_INSTALL } from '../protocol/runners/runners.constants';
 import type { BrowserFacts, PostAnswer } from './control-plane.interface';
 
 // The status of a request refused for how often its address asked or failed (the API's rate limits).
@@ -11,7 +10,8 @@ export const PAIRING_ENDING_REFUSALS: ReadonlySet<string> = new Set(['PAIRING_EX
 
 // What a Runner started by its service says when it has no credentials — never paired, or revoked —,
 // and ends: under the service nobody reads a code nor opens a browser.
-export const NOT_PAIRED_UNDER_SERVICE = `Not paired, and started by its service, where nobody can approve a code: pair it in a terminal (${RUNNER_BIN} --url <control plane>), then run ${RUNNER_SERVICE_INSTALL} again`;
+export const NOT_PAIRED_UNDER_SERVICE =
+  'Not paired, and started by its service, where nobody can approve a code: Tillerly Desktop pairs it (This machine › Pair again…)';
 
 // A report the API could not take (it is restarting, or failed) is sent again after this long, while
 // the stream stays open.

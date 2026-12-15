@@ -8,7 +8,7 @@ import { BeforeSignIn } from '../members/before-sign-in.decorator';
 import { SignInClientOf } from '../sign-ins/sign-in-client.decorator';
 import type { SignInClient } from '../sign-ins/sign-ins.types';
 import { SignInAnswerUtils } from '../sign-ins/utils/sign-in-answer.utils';
-import { PASSWORD_RESETS_PATH } from './password-resets.constants';
+import { PASSWORD_RESET_ROUTES, PASSWORD_RESETS_PATH } from './password-resets.constants';
 import { PasswordResetsService } from './password-resets.service';
 import type { PasswordResetBody, UsePasswordResetBody } from './password-resets.types';
 import { passwordResetBodySchema, usePasswordResetBodySchema } from './password-resets.validators';
@@ -40,7 +40,7 @@ export class PasswordResetsController {
 
   // The new password set, the person signed in: the sign-in's token in its cookie, or in Tillerly
   // Desktop's header.
-  @Post('use')
+  @Post(PASSWORD_RESET_ROUTES.use)
   @HttpCode(200)
   @BeforeSignIn()
   async use(

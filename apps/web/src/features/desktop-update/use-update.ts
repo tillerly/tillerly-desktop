@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import type { DesktopUpdate } from '@tillerly/runner/protocol/desktop/bridge/bridge.types';
+import type { DesktopUpdate } from '@tillerly/desktop/bridge/bridge.types';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { followUpdate, NO_DESKTOP_UPDATE } from '@/lib/desktop/desktop';
 import type { UpdateRequiredError } from '@/lib/http/client';

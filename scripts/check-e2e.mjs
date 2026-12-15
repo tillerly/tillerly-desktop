@@ -28,6 +28,7 @@ const WATCHED = [
   'apps/api/prisma/',
   'apps/web/src/',
   'apps/admin/src/',
+  'apps/desktop/src/',
   'packages/ui/src/',
 ];
 // What is under them and no behaviour: generated, or a package's own tests.

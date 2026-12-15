@@ -95,3 +95,7 @@ export const RUNNER_CONNECTED: Record<RunnerLinkPhase, boolean> = {
   greeted: false,
   arrived: true,
 };
+
+// A person's Runner (D175): /api/runners/mine, read, approved by its pairing code and revoked.
+export const RUNNERS_PATH = 'runners';
+export const MY_RUNNER = 'mine';

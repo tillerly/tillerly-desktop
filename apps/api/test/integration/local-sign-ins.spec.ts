@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { DESKTOP_HEADERS } from '@tillerly/runner/protocol/desktop/desktop.constants';
+import { DESKTOP_HEADERS } from '../../src/sign-ins/sign-ins.constants';
 import { meViewSchema } from '../../src/members/members.validators';
 import { LocalPersonUtils } from '../../src/sign-ins/local/utils/local-person.utils';
 import { tenantSettingsViewSchema } from '../../src/tenant-settings/tenant-settings.validators';

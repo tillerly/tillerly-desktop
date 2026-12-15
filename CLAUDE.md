@@ -6,7 +6,11 @@ schedules AI agents and runs no CLI, `apps/runner` is the Runner, the NestJS
 process on a member's machine that runs their sessions — it stands alone, imports
 nothing of another package, and owns the **protocol** (`apps/runner/src/protocol/`,
 zod and types only: the wire between the two), the one part of it the API and the
-dashboard import (D96); generic code is each package's own copy —, and
+dashboard import (D96); generic code is each package's own copy —, `apps/desktop`
+is Tillerly Desktop (D200): the application that carries the Runner and the API in one installer, its
+shell, its window, the services it installs and the bridge it gives the dashboard, a client of the
+API's contracts and of the protocol like the dashboard, speaking to the Runner through its control
+socket, and
 `apps/web` is the React 19 + Vite 8 + shadcn/ui dashboard, which the API never serves (D106), `apps/admin`
 the control panel, the super admin's app served under `/admin` at the dashboard's origin, and
 `packages/ui` (`@tillerly/ui`) the interface both install (D178). Who may import whom is checked by
@@ -80,7 +84,7 @@ document just to satisfy the check.
 for any non-trivial work and for any review — **before the first edit**, never after the code is
 written:
 
-- [`.claude/skills/nestjs-backend/`](.claude/skills/nestjs-backend/SKILL.md) — `apps/api`, `apps/runner`
+- [`.claude/skills/nestjs-backend/`](.claude/skills/nestjs-backend/SKILL.md) — `apps/api`, `apps/runner`, `apps/desktop`
 - [`.claude/skills/react-frontend/`](.claude/skills/react-frontend/SKILL.md) — `apps/web`
 
 Both end every change the same way: when the code is written, they invoke
@@ -98,7 +102,7 @@ Never justify a shape by "the file next to it does it".
 
 The rules a review rejects a change for, before any other:
 
-| `apps/api`, `apps/runner` | `apps/web` |
+| `apps/api`, `apps/runner`, `apps/desktop` | `apps/web` |
 |---|---|
 | **No branching logic in services** — tables, assertions, strategies | **A file renders or decides**, never both |
 | **PostgreSQL holds the invariants** — no read-then-write to protect one | **A repeated value gets a name**, and an API bound is imported from the contract |
@@ -147,7 +151,7 @@ test** (`e2e/tests/*.spec.ts`, D131): the flow it passes through, driven as
 the person using it would in the browser — no exception, a refactor strengthens the
 test of the flow it touches. `npm run e2e:changed`, in `verify` and in the
 Stop hook of `.claude/settings.json`, refuses a change of `apps/api/src`,
-`apps/api/prisma`, `apps/web/src`, `apps/admin/src` or `packages/ui/src` with no spec changed; the review reads
+`apps/api/prisma`, `apps/web/src`, `apps/admin/src`, `apps/desktop/src` or `packages/ui/src` with no spec changed; the review reads
 what the spec proves (`standards-review`). Then `npm run e2e`, apart from
 `verify`, on a stack of its own beside `npm run dev`. It films every test:
 **the videos are watched**, frame by frame, against the design and what the
@@ -189,7 +193,7 @@ they do not settle one question several ways:
 - **an agent's scratch files carry its own prefix**: the session's scratchpad is shared, and two
   agents writing one name overwrite each other's file;
 - **a brief names every path that is never edited** — the vendored primitives
-  (`packages/ui/src/atoms/`, `apps/runner/window/src/ui/atoms/`) and the committed migrations
+  (`packages/ui/src/atoms/`, `apps/desktop/window/src/ui/atoms/`) and the committed migrations
   (`apps/api/prisma/migrations/`): an agent sweeping a folder edits what it was not told is closed;
 - **the lead runs `verify` and `npm run e2e` once the agents are done**, never while they work: the
   capacity tests (`apps/api/test/capacity/`) measure what the service answers on a free machine, and

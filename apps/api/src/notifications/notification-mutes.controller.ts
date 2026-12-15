@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Put, UseGuards } from '@nestjs/common';
-import type { NotificationMutes } from '@tillerly/runner/protocol/notifications/notifications.types';
-import { notificationMutesSchema } from '@tillerly/runner/protocol/notifications/notifications.validators';
+import type { NotificationMutes } from './notifications.types';
+import { notificationMutesSchema } from './notifications.validators';
 import {
   RUNNER_PATH,
   RUNNER_ROUTES,

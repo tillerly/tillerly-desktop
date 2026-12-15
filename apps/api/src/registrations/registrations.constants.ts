@@ -4,3 +4,6 @@ export const REGISTRATION_NOT_SENT = "A registration's email was not sent: the p
 
 // Where the registrations are.
 export const REGISTRATIONS_PATH = 'registrations';
+
+// The routes under REGISTRATIONS_PATH: the code's check, which begins a sign-in (D175).
+export const REGISTRATION_ROUTES = { verify: 'verify' } as const;

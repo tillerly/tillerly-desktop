@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { DESKTOP_CLIENT_PREFIX } from '@tillerly/runner/protocol/desktop/desktop.constants';
-import { desktopClientSchema } from '@tillerly/runner/protocol/desktop/desktop.validators';
+import { DESKTOP_CLIENT_PREFIX } from '../../sign-ins/sign-ins.constants';
+import { desktopClientSchema } from '../../sign-ins/sign-ins.validators';
 import { DAY_MS } from '../../common/common.constants';
 import { DESKTOP_SUPPORT_DAYS } from '../desktop-versions.constants';
 import type { DesktopRelease } from '../desktop-versions.interface';

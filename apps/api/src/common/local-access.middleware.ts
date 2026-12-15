@@ -2,7 +2,7 @@ import { Logger } from '@nestjs/common';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { LocalAccessPolicy, RequestFacts } from './common.interface';
 import { refusalOf } from './local-access';
-import { DESKTOP_HEADERS } from '@tillerly/runner/protocol/desktop/desktop.constants';
+import { DESKTOP_HEADERS } from '../sign-ins/sign-ins.constants';
 
 const firstOf = (value: string | string[] | undefined): string | undefined =>
   Array.isArray(value) ? value[0] : value;

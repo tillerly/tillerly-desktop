@@ -38,6 +38,11 @@ page leads to both.
 All before any sign-in but the last, so the tight throttler counts each call by its address (D97,
 `@BeforeSignIn()`), and the codes sent are counted by email (below).
 
+Each controller is declared with the paths its module's constants name (`REGISTRATIONS_PATH` and
+`REGISTRATION_ROUTES.verify`, `PASSWORD_RESETS_PATH` and `PASSWORD_RESET_ROUTES.use`), which Tillerly
+Desktop builds its sign-in routes from — `verify` and `use` begin a desktop sign-in
+([tenancy](tenancy.md#the-desktop-sign-in-d175), D200).
+
 | Route | Body | Answer | Refusals |
 | --- | --- | --- | --- |
 | `POST /api/registrations` | `{ email, name, password }` (D115's rules) | `202`, no body, at once | `400 PASSWORD_IS_EMAIL`, `400 REQUEST_REJECTED`, `429 TOO_MANY_CODES_SENT` with `Retry-After` |

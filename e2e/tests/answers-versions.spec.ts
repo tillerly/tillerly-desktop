@@ -15,13 +15,14 @@ const reader = answersReader({
 });
 
 test.describe('A published version of the dashboard, HEAD in a tag’s place', () => {
-  test('Given HEAD as the one published version, when an answer is read, then its table is today’s routes, and an answer missing a field is refused by both versions', async () => {
+  test('Given HEAD as the one published version, when an answer is read, then each route of its table is one of today’s, and an answer missing a field is refused by both versions', async () => {
     const published = await reader.published();
 
     expect(published.map(({ version }) => version)).toStrictEqual(['HEAD']);
-    expect(Object.keys(published[0]?.answers ?? {}).sort()).toStrictEqual(
-      Object.keys(ANSWERS).sort(),
-    );
+    // A table changes by addition only (D173): today's may hold more until its change is committed.
+    const routes = Object.keys(published[0]?.answers ?? {});
+    expect(routes.length).toBeGreaterThan(0);
+    expect(routes.filter((route) => !Object.keys(ANSWERS).includes(route))).toStrictEqual([]);
     const misread = await reader.misreadOf('GET /api/me', {
       status: 200,
       json: true,

@@ -3,6 +3,7 @@ import type { FailureStrictness } from '../rate-limit/rate-limit.types';
 import type { UserKind } from '../users/users.types';
 import type { SignInLife } from './sign-ins.interface';
 import type { SignInClient } from './sign-ins.types';
+import { RUNNER_NAME_MAX } from '@tillerly/runner/protocol/runners/runners.constants';
 
 // The route a person signs in and out at: /api/sign-in.
 export const SIGN_IN_PATH = 'sign-in';
@@ -44,3 +45,29 @@ export const NO_STORE = 'no-store';
 
 // The token's hash, as sign_ins.token_hash keeps it.
 export const SIGN_IN_HASH_ENCODING = 'base64url';
+
+// The desktop sign-in's headers (D175), the wire between Tillerly Desktop's main process and the
+// API: in lower case, as Node reads them. The main process says `Tillerly-Client: desktop/<version>` on
+// every request, and `Tillerly-Device-Name` on the routes that begin a sign-in; those answer the
+// sign-in's token in `Tillerly-Sign-In-Token`, never in a cookie, and the main process strips that
+// header from every answer before the window reads it. The token goes back as `Authorization: Bearer`.
+export const DESKTOP_HEADERS = {
+  client: 'tillerly-client',
+  deviceName: 'tillerly-device-name',
+  signInToken: 'tillerly-sign-in-token',
+} as const;
+
+// What `Tillerly-Client` says before the application's version (the API reads the version against
+// its minimum).
+export const DESKTOP_CLIENT_PREFIX = 'desktop/';
+
+// The longest version a `Tillerly-Client` may name.
+export const DESKTOP_VERSION_MAX = 50;
+
+// `desktop/<version>`: a version of letters, digits, dots, pluses and dashes, as semver writes one.
+export const DESKTOP_CLIENT = new RegExp(
+  `^${DESKTOP_CLIENT_PREFIX}[0-9A-Za-z][0-9A-Za-z.+-]{0,${DESKTOP_VERSION_MAX - 1}}$`,
+);
+
+// The machine a desktop sign-in is of, as a Runner names its own (RUNNER_NAME_MAX).
+export const DEVICE_NAME_MAX = RUNNER_NAME_MAX;

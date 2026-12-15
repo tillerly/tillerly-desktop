@@ -161,7 +161,7 @@ Runner runs at once).
 A Runner started in a terminal stops when the terminal closes, and the member's sessions wait. A
 member can make it (D78) **a service of their user**, which the machine starts at every
 login with no terminal: a launchd agent on macOS, a unit of `systemd --user` on Linux. Tillerly
-Desktop installs it; from a terminal, `tillerly-runner service install` does. When the Runner is
+Desktop writes it and drives it itself (D200); the Runner has no command of its service. When the Runner is
 offline, Settings › Runner says to open Tillerly Desktop on that machine (D187): the Runner is never
 published on its own, so the page gives no command of npm.
 
@@ -169,32 +169,32 @@ Three choices shape it:
 
 - **Installed, not borrowed.** The service starts what Tillerly Desktop installed — its own binary,
   run as Node —, never a copy that may vanish; the application writes it again when it has moved.
-- **Paired first, in a terminal.** Under the service nobody reads a code and no browser opens. So the
-  service is installed only for a Runner already paired, and a Runner revoked while it runs as a
+- **Paired first.** Under the service nobody reads a code and no browser opens. So the
+  service is installed only for a Runner already paired — Tillerly Desktop pairs it, then installs it —, and a Runner revoked while it runs as a
   service does not ask for a new code: it writes why in its log and stops, and the machine leaves it
   stopped until its member pairs it again.
-- **Only what it needs from the member's terminal.** The service records the few variables the Runner
-  needs (where Node and the harness are, the data folder, the network's own authority), and those the
-  member names one by one — never the whole environment, whose tokens would sit in a file in clear.
+- **Only what it needs.** The service records the few variables the Runner
+  needs (where the binary and the harness are, the data folder, the network's own authority), and those the
+  member names one by one in This machine — never the whole environment, whose tokens would sit in a file in clear.
   The file is the member's only.
 
 The service is stopped and started without being uninstalled (D157):
-`tillerly-runner service stop` keeps it stopped — at the next login too — until `service start`,
-and `service restart` starts it again. And the Runner tells its machine where it is — connected or
+**Stop** keeps it stopped — at the next login too — until **Start**, and **Restart** starts it
+again. And the Runner tells its machine where it is — connected or
 not, the sessions it runs, the code of a pairing it asks for — on a socket of its data folder only
 its user can open.
 
-That is what the **Runner app** reads ([runner-app](../documents/runner-app.md)):
-an icon in the menu bar — the tray on Linux — of the same package, `tillerly-runner app`, so that
-nobody types a command. It pairs the machine itself — the Runner it starts asks for a
+That is what the **Tillerly Desktop** reads ([desktop](../documents/desktop.md)):
+an icon in the menu bar — the tray on Linux —, a package of its own beside the Runner's (D200), so
+that nobody types a command. It pairs the machine itself — the Runner it starts asks for a
 code, the browser opens on Settings › Runner, the member approves it — and then installs the
 service (it is Tillerly Desktop's shell, D180: the dashboard is its own window,
 and once the member is signed in there the application approves the code itself, no browser opened,
 asking first whether the sessions move here when their Runner runs on another machine — see
-[runner-app](../documents/runner-app.md#tillerly-desktops-shell-d180)); from then on Stop, Start, Restart and Update are in its menu, asked first while sessions run,
-and Settings of this machine holds the variables the sessions get, by name. It never touches launchd or
-systemd itself: it runs the Runner's own commands, so one place knows the service. And it is not the
-Runner: quitting it leaves the Runner running.
+[desktop](../documents/desktop.md#tillerly-desktops-shell-d180)); from then on Stop, Start, Restart and Update are in its menu, asked first while sessions run,
+and Settings of this machine holds the variables the sessions get, by name. It writes and drives the
+services itself, in its main process — one place, its own, knows launchd and systemd —, and runs the
+Runner's own command only to pair it. And it is not the Runner: quitting it leaves the Runner running.
 
 In the local edition (D184, D185), Tillerly Desktop installed starts on **this
 machine's API**, a second service beside the Runner's with its own PostgreSQL: it installs that service
@@ -204,7 +204,7 @@ pairs its Runner as above. When the API cannot start — a migration of an updat
 that does not start —, the window says so instead: that the data is safe, the first line of what failed,
 the copy taken before the migration, and **Try again**; and when the API does not sign the person in
 with the machine's secret, it says that too, with **Try again**. Nothing of the hosted service of the phase 2 is
-offered there: no teams, no invitations, no sign-out ([runner-app](../documents/runner-app.md#this-machines-api)).
+offered there: no teams, no invitations, no sign-out ([desktop](../documents/desktop.md#this-machines-api)).
 
 The app also **tells its member what waits for them** (D158), as the system's
 notifications — the Runner stopped or not, since the app stays on. It opens a stream of its own on the
@@ -218,30 +218,30 @@ muted until the member turns it on —, and the service keeps the mutes for the 
 never muted: a session waits for its answer. It is live only: what happened while the app was off is
 not told again, but when the app's stream opens the service sends one summary, "3 things wait for
 you" — the member's open human actions (unless muted) and their Permission requests —, and Work is
-where they wait ([runner-app](../documents/runner-app.md#notifications-d158)).
+where they wait ([desktop](../documents/desktop.md#notifications-d158)).
 
 **The machine has the last word on what leaves the sandbox** (D160). A member's
 Policy may let commands out of the sandbox, and give command secrets whose commands run outside it;
 the service sends them in the job, so a service that was compromised could send others. The Runner
 therefore runs outside the sandbox only what **its machine confirmed**: before a session starts, a
-command or a command secret this machine has not confirmed is asked of the Runner app, whose window
+command or a command secret this machine has not confirmed is asked of Tillerly Desktop, whose window
 **Confirm on this machine** opens by itself, in front, naming the ticket waiting and each command
 whole. Confirm, and the machine keeps it — Settings of this machine lists it under **Confirmed on this
 machine**, where Remove has it asked again —; Refuse, and the command stays in the sandbox for that
 session (a command secret refused, the session does not start), asked again next time. The session
-waits for the answer within its own timeout. A machine with no Runner app refuses at once, and the
+waits for the answer within its own timeout. A machine with no Tillerly Desktop refuses at once, and the
 session's log names the command to confirm it from a terminal, `tillerly-runner policy confirm`. The
 answer travels on the Runner's socket, which only the member's user opens and no session reaches: an
 agent cannot confirm its own command. What a machine confirmed belongs to its pairing; paired again,
 it asks again ([policies](../documents/policies.md#the-machine-confirmations-d160),
-[runner-app](../documents/runner-app.md#machine-confirmations-d160)).
+[desktop](../documents/desktop.md#machine-confirmations-d160)).
 
 ```mermaid
 sequenceDiagram
     autonumber
     participant S as Tillerly (the service)
     participant R as Runner
-    participant A as Runner app
+    participant A as Tillerly Desktop
     participant M as Member
     S->>R: a job, with the commands its member's Policy lets out
     R->>R: confirmed on this machine already? then it starts
@@ -257,7 +257,7 @@ sequenceDiagram
 sequenceDiagram
     autonumber
     participant S as Tillerly (the service)
-    participant A as Runner app
+    participant A as Tillerly Desktop
     participant M as Member
     A->>S: opens its stream, with the Runner's token
     alt something waits for the member
@@ -273,16 +273,16 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-    I["Tillerly Desktop installed"] --> P["tillerly-runner --url …<br/>paired on Settings › Runner, then Ctrl+C"]
-    P --> S["tillerly-runner service install"]
+    I["Tillerly Desktop installed"] --> P["its Runner paired<br/>(the code approved once signed in), then stopped"]
+    P --> S["Tillerly Desktop installs the service<br/>(in its main process)"]
     S --> L["launchd / systemd --user<br/>start it now and at every login"]
     L --> R["Runner connected:<br/>sessions run"]
     R -- "crashes" --> L
     R -- "revoked: says why, stops" --> X["stopped until paired again"]
     X --> P
-    R -- "service stop" --> Z["stopped, at login too"]
-    Z -- "service start" --> L
-    A["Runner app<br/>tillerly-runner app"] -. "pairs it, then service install" .-> S
+    R -- "Stop" --> Z["stopped, at login too"]
+    Z -- "Start" --> L
+    A["Tillerly Desktop<br/>its menu and This machine"] -. "pairs it, then installs the service" .-> S
     A -. "Stop · Start · Restart · Update" .-> L
     R -. "its state, control.sock" .-> A
     A -. "Confirm on this machine (D160)" .-> R
@@ -440,7 +440,7 @@ again. Online, a confined session's commands cannot reach the service's host at 
 
 - **Windows**, and the Runner's service tried on a Linux machine.
 - **Phase 3**: a Runner in a container, for an organization that allows an API key (D12).
-- **The Runner app's open questions**: a Stop that waits for the sessions to end, the machine
+- **Tillerly Desktop's open questions**: a Stop that waits for the sessions to end, the machine
   renamed.
 
 ## Further reading

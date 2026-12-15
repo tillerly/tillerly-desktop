@@ -1,4 +1,4 @@
-import type { MutableNotificationKind } from '@tillerly/runner/protocol/notifications/notifications.types';
+import type { MutableNotificationKind } from '../notifications/notifications.types';
 import { PROJECTS_SOURCES } from '@tillerly/runner/protocol/settings/settings.constants';
 
 // A member who never chose: their folder, the one source before a member could choose.

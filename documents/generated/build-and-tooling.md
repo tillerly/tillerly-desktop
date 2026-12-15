@@ -2,15 +2,15 @@
 
 # Build and tooling: what the code declares
 
-> **Owns** the npm workspaces and their scripts, the Node version, the TypeScript, Nest CLI and Vite configuration of the apps, the Runner's protocol export, the releases by tag (D126), the formatting and the lint's configuration, the package boundaries check, the documents check and what is generated of the documents (`npm run docs:write`, D190), the public text's check, the community's files (the licence, the notice, how to contribute and report) and the checks of a pull request (the gate, the end-to-end tests, the sign-offs).
+> **Owns** the npm workspaces and their scripts, the Node version, the TypeScript, Nest CLI and Vite configuration of the apps, the Runner's protocol export, Tillerly Desktop's package and how it compiles the contracts' closure (D200), the releases by tag (D126), the formatting and the lint's configuration, the package boundaries check, the documents check and what is generated of the documents (`npm run docs:write`, D190), the public text's check, the community's files (the licence, the notice, how to contribute and report) and the checks of a pull request (the gate, the end-to-end tests, the sign-offs).
 > **Depends on** [configuration-and-bootstrap](../configuration-and-bootstrap.md), [persistence](../persistence.md), [api-architecture](../api-architecture.md), [testing](../testing.md), [runner](../runner.md).
-> **Depended on by** [web-architecture](../web-architecture.md), [testing](../testing.md), [runner-app](../runner-app.md), [admin](../admin.md).
+> **Depended on by** [web-architecture](../web-architecture.md), [testing](../testing.md), [desktop](../desktop.md), [admin](../admin.md).
 
 The prose is in [the node](../build-and-tooling.md).
 
 ## Where it lives
 
-54 files, each told by its own comment, kind or name.
+60 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -31,6 +31,12 @@ The prose is in [the node](../build-and-tooling.md).
 | [`apps/api/scripts/check-build-output.mjs`](../../apps/api/scripts/check-build-output.mjs) | Fails the build when a source file has no compiled output. `nest build` deletes dist/ first; a TypeScript build info kept outside it could claim files are built whose output is gone, and the build would succeed while emitting nothing for them. Run after every build: node scripts/check-build-output.mjs [--dist <dir>] |
 | [`apps/api/tsconfig.build.json`](../../apps/api/tsconfig.build.json) | JSON: it holds no comment. |
 | [`apps/api/tsconfig.json`](../../apps/api/tsconfig.json) | JSON: it holds no comment. |
+| [`apps/desktop/package.json`](../../apps/desktop/package.json) | JSON: it holds no comment. |
+| [`apps/desktop/scripts/bundle-desktop.mjs`](../../apps/desktop/scripts/bundle-desktop.mjs) | npm run bundle:desktop (D200): Tillerly Desktop's programs, from its build (tsc's dist/, whose rootDir is apps/ so that the API's contracts and the Runner's protocol it reads are compiled beside it, D200), bundled by esbuild into bundle/desktop — the main process, its two preloads and the API's supervisor, which the API's service runs —, the contracts and the protocol bundled in by their aliases; then its icons into bundle/assets and the release's control plane beside the main process. |
+| [`apps/desktop/scripts/copy-bundle.mjs`](../../apps/desktop/scripts/copy-bundle.mjs) | What Tillerly Desktop carries of another package, once that package has built it with its own script (D200): the Runner's bundle (npm run bundle -w @tillerly/runner) as bundle/runner/main.js, and the dashboard's build (npm run build -w @tillerly/web) as bundle/dashboard. |
+| [`apps/desktop/tsconfig.build.json`](../../apps/desktop/tsconfig.build.json) | JSON: it holds no comment. |
+| [`apps/desktop/tsconfig.json`](../../apps/desktop/tsconfig.json) | JSON: it holds no comment. |
+| [`apps/desktop/vitest.config.mts`](../../apps/desktop/vitest.config.mts) | Tillerly Desktop's tests (D200): its main process, its services and its packaging. They read the Runner's protocol and the API's contracts as the desktop's build does, by their sources. |
 | [`apps/runner/package.json`](../../apps/runner/package.json) | JSON: it holds no comment. |
 | [`apps/runner/scripts/wait-for-api.mjs`](../../apps/runner/scripts/wait-for-api.mjs) | Waits until the API listens on 127.0.0.1:<TILLERLY_PORT>, then exits: the Runner's dev, the repository's Runner started by hand beside npm run dev (which builds and watches it, and starts no Runner), runs node dist/runner/main.js after it, so that its first request finds the API. The Runner is not watched: once loaded, a restart of the API does not touch it. |
 | [`apps/runner/tsconfig.build.json`](../../apps/runner/tsconfig.build.json) | JSON: it holds no comment. |
@@ -44,7 +50,7 @@ The prose is in [the node](../build-and-tooling.md).
 | [`package.json`](../../package.json) | JSON: it holds no comment. |
 | [`scripts/changed-paths.d.mts`](../../scripts/changed-paths.d.mts) | Declarations: `CHANGES_BASE`, `changedPathsOf`, `changedPathsFrom`. |
 | [`scripts/changed-paths.mjs`](../../scripts/changed-paths.mjs) | The paths a change moved, for the checks that follow it: `docs:changed` (check-documents.mjs) and `e2e:changed` (check-e2e.mjs). On a machine, the working tree against HEAD, and the untracked files. In a pull request's CI, whose working tree is the commit under test and holds no change of its own, the commits since the base branch too: TILLERLY_CHANGES_BASE names that branch (`TILLERLY_CHANGES_BASE=origin/main npm run verify`, .github/workflows/verify.yml), and git's merge base with it is where the change starts. |
-| [`scripts/check-boundaries.mjs`](../../scripts/check-boundaries.mjs) | Keeps the packages apart: what each one may import of the others (D96). |
+| [`scripts/check-boundaries.mjs`](../../scripts/check-boundaries.mjs) | Keeps the packages apart: what each one may import of the others (D96, D200), read in every folder of each — its sources, its tests, its scripts, its window and its end-to-end support. |
 | [`scripts/check-dco.mjs`](../../scripts/check-dco.mjs) | The Developer Certificate of Origin's check of a pull request (CONTRIBUTING.md): every commit between the base and the head, merges aside, signed off by its author (dco.mjs). |
 | [`scripts/check-documents.mjs`](../../scripts/check-documents.mjs) | Keeps `documents/` honest, and the links of `guides/`. |
 | [`scripts/check-e2e.mjs`](../../scripts/check-e2e.mjs) | Every change to the API, the dashboard, the control panel or the interface's package they install writes or changes an end-to-end test (D131; the last two since D178): a file changed in the working tree under the folders below — and in a pull request's CI, every file changed since the base branch TILLERLY_CHANGES_BASE names (changed-paths.mjs) — needs a spec of e2e/tests/ changed or added beside it. |

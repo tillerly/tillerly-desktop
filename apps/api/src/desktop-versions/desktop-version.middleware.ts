@@ -1,10 +1,10 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { DESKTOP_HEADERS } from '../sign-ins/sign-ins.constants';
 import {
-  DESKTOP_HEADERS,
   DESKTOP_UPDATE_REQUIRED,
   DESKTOP_UPDATE_REQUIRED_STATUS,
-} from '@tillerly/runner/protocol/desktop/desktop.constants';
-import type { UpdateRequiredAnswer } from '@tillerly/runner/protocol/desktop/desktop.types';
+} from './desktop-versions.constants';
+import type { UpdateRequiredAnswer } from './desktop-versions.types';
 import type { DesktopRelease } from './desktop-versions.interface';
 import { DesktopVersionsUtils } from './utils/desktop-versions.utils';
 

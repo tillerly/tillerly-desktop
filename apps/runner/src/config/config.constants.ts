@@ -9,12 +9,9 @@ export const LOCAL_HOST = '127.0.0.1';
 export const DEFAULT_PORT = 4100;
 
 // The tokens of what this process was configured with: its configuration (RunnerConfig), the options
-// it was started with (RunnerStartOptions), and the machine and the process a command runs in
-// (RunnerHost), provided to the commands of the service only (ServiceModule): a Runner holds no copy of
-// its environment.
+// it was started with (RunnerStartOptions).
 export const RUNNER_CONFIG = Symbol('RUNNER_CONFIG');
 export const RUNNER_START_OPTIONS = Symbol('RUNNER_START_OPTIONS');
-export const RUNNER_HOST = Symbol('RUNNER_HOST');
 
 // Where the Runner keeps its files, by the variable that names the folder (TILLERLY_DATA_DIR), else by
 // its edition: development's folder under the home, the application's below.

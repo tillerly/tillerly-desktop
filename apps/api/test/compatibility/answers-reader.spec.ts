@@ -135,13 +135,15 @@ describe('A published version read through the reader, HEAD in a tag’s place',
     tags: () => ['HEAD'],
   });
 
-  test('Given HEAD as the one published version, when its table is read, then it names the routes of today’s', async () => {
+  // A table changes by addition only (D173): every route HEAD's names is one of today's, which may
+  // hold more until the change that adds them is committed.
+  test('Given HEAD as the one published version, when its table is read, then each route it names is one of today’s', async () => {
     const published = await reader.published();
+    const routes = Object.keys(published[0]?.answers ?? {});
 
     expect(published.map(({ version }) => version)).toStrictEqual(['HEAD']);
-    expect(Object.keys(published[0]?.answers ?? {}).sort()).toStrictEqual(
-      Object.keys(ANSWERS).sort(),
-    );
+    expect(routes.length).toBeGreaterThan(0);
+    expect(routes.filter((route) => !Object.keys(ANSWERS).includes(route))).toStrictEqual([]);
   }, 60_000);
 
   test('Given an answer missing a field, when it is read, then today’s dashboard and HEAD’s each refuse it', async () => {

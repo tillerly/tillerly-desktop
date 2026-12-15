@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { Notification } from '@tillerly/runner/protocol/notifications/notifications.types';
+import type { Notification, WorkNotification } from './notifications.types';
 import { APP_CONFIG } from '../config/app-config';
 import type { AppConfig } from '../config/config.interface';
 import type { PermissionRequestRecord } from '../permission-requests/permission-requests.interface';
@@ -10,7 +10,6 @@ import { NOTIFICATION_PAGES } from './notifications.constants';
 import { NotificationTitleUtils } from './utils/notification-title.utils';
 import type { HumanActionView } from '../work/human-actions/human-actions.types';
 import type { WorkTenant } from '@tillerly/runner/protocol/tenants/tenants.types';
-import type { WorkNotification } from './notifications.types';
 
 // A notification of the Runner app as the protocol states it (D158): its kind, the ticket's
 // key, a title, the dashboard's page it opens and whose work it is — never the words, which the

@@ -100,6 +100,9 @@ export default defineConfig({
       '@tillerly/runner/protocol': fileURLToPath(
         new URL('../runner/src/protocol', import.meta.url),
       ),
+      // Tillerly Desktop's bridge (D200): what its main process tells the dashboard's window of its
+      // update and its start, read from the desktop's sources.
+      '@tillerly/desktop/bridge': fileURLToPath(new URL('../desktop/src/bridge', import.meta.url)),
       // The interface's package (D178), read from its sources: the atoms, molecules, organisms and
       // templates, their words and the theme.
       '@tillerly/ui': fileURLToPath(new URL('../../packages/ui/src', import.meta.url)),

@@ -32,11 +32,15 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # The tag names the version the package says: a release of another version is refused.
-      - name: The tag and the package agree
+      # The tag names the version both packages say — the application's and the Runner's it carries,
+      # which its hello reports: a release of another version is refused.
+      - name: The tag and the packages agree
         shell: bash
-        run: test "desktop-v$(node -p "require('./apps/runner/package.json').version")" = "$GITHUB_REF_NAME"
+        run: |
+          test "desktop-v$(node -p "require('./apps/desktop/package.json').version")" = "$GITHUB_REF_NAME"
+          test "desktop-v$(node -p "require('./apps/runner/package.json').version")" = "$GITHUB_REF_NAME"
       - run: npm test -w @tillerly/runner
+      - run: npm test -w @tillerly/desktop
       - name: npm run package
         run: npm run package -- --arch ${{ matrix.archs }}
         env:
@@ -52,11 +56,11 @@ jobs:
         with:
           name: release-${{ matrix.os }}
           path: |
-            apps/runner/release/*.dmg
-            apps/runner/release/*.zip
-            apps/runner/release/*.AppImage
-            apps/runner/release/*.blockmap
-            apps/runner/release/latest*.yml
+            apps/desktop/release/*.dmg
+            apps/desktop/release/*.zip
+            apps/desktop/release/*.AppImage
+            apps/desktop/release/*.blockmap
+            apps/desktop/release/latest*.yml
           if-no-files-found: error
 
   release:

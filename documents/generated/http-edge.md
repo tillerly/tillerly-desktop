@@ -4,13 +4,13 @@
 
 > **Owns** how a request reaches the API and how it is answered: `main.ts` and `setUpEdge` (`edge.ts`: host, port, the proxy it trusts, the `/api` prefix with `/mcp` outside it, the shutdown hooks; no dashboard, D106), the rate limits — by route, the tokenless routes, the rejected tokens, the wrong passwords and the codes sent to an email (`rate-limit/`, D97) —, `ZodValidationPipe`, the exception filter and the `{ code, message }` bodies on the wire, the cursor pages of `PaginationUtils`, `GET /api/health` (`health/`, D125), and the `426 UPDATE_REQUIRED` of a Tillerly Desktop under the minimum (`desktop-versions/`, D173).
 > **Depends on** [api-architecture](../api-architecture.md), [configuration-and-bootstrap](../configuration-and-bootstrap.md), [tenancy](../tenancy.md).
-> **Depended on by** [delivery](../delivery.md), [security](../security.md), [api-boundary](../api-boundary.md), [server-state](../server-state.md), [builder](../builder.md), [runner](../runner.md), [tenancy](../tenancy.md), [registrations](../registrations.md).
+> **Depended on by** [delivery](../delivery.md), [security](../security.md), [api-boundary](../api-boundary.md), [server-state](../server-state.md), [builder](../builder.md), [runner](../runner.md), [tenancy](../tenancy.md), [registrations](../registrations.md), [desktop](../desktop.md).
 
 The prose is in [the node](../http-edge.md).
 
 ## Where it lives
 
-29 files, each told by its own comment, kind or name.
+31 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -20,8 +20,10 @@ The prose is in [the node](../http-edge.md).
 | [`apps/api/src/common/pipes/zod-validation.pipe.ts`](../../apps/api/src/common/pipes/zod-validation.pipe.ts) | The edge of every route: a body, a query or a param leaves it parsed, or not at all. |
 | [`apps/api/src/common/utils/pagination.utils.ts`](../../apps/api/src/common/utils/pagination.utils.ts) | The cursor pages of the Pages policy: a page names its last item, and the next one starts after it — in SQL, by the Prisma arguments of a page and the page cut from its rows, or over a list already in memory. |
 | [`apps/api/src/desktop-versions/desktop-version.middleware.ts`](../../apps/api/src/desktop-versions/desktop-version.middleware.ts) | A Tillerly Desktop under the minimum (D173), at the edge, after the local access policy and before any route: any request whose `Tillerly-Client` names a version older than the minimum at that moment is answered 426 UPDATE_REQUIRED with the minimum, which the dashboard turns into the update screen; every other request goes on. Plain Node types, so that it runs under Express and under a bare http server in the tests; the releases and the clock given, the API's own being DESKTOP_RELEASES and the time of the request. |
-| [`apps/api/src/desktop-versions/desktop-versions.constants.ts`](../../apps/api/src/desktop-versions/desktop-versions.constants.ts) | Constants: `DESKTOP_RELEASES`, `DESKTOP_SUPPORT_DAYS`. |
+| [`apps/api/src/desktop-versions/desktop-versions.constants.ts`](../../apps/api/src/desktop-versions/desktop-versions.constants.ts) | Constants: `DESKTOP_RELEASES`, `DESKTOP_SUPPORT_DAYS`, `DESKTOP_UPDATE_REQUIRED`, `DESKTOP_UPDATE_REQUIRED_STATUS`. |
 | [`apps/api/src/desktop-versions/desktop-versions.interface.ts`](../../apps/api/src/desktop-versions/desktop-versions.interface.ts) | Interfaces: `DesktopRelease`. |
+| [`apps/api/src/desktop-versions/desktop-versions.types.ts`](../../apps/api/src/desktop-versions/desktop-versions.types.ts) | Types: `UpdateRequiredAnswer`. |
+| [`apps/api/src/desktop-versions/desktop-versions.validators.ts`](../../apps/api/src/desktop-versions/desktop-versions.validators.ts) | Schemas: `updateRequiredAnswerSchema`. |
 | [`apps/api/src/desktop-versions/utils/desktop-versions.utils.ts`](../../apps/api/src/desktop-versions/utils/desktop-versions.utils.ts) | The versions of Tillerly Desktop the API supports (D173): a version stays supported for DESKTOP_SUPPORT_DAYS after a newer one is released; the minimum is the oldest still supported, none while no version is released. A version is read as major.minor.patch, what follows a - or a + left out. |
 | [`apps/api/src/health/health.constants.ts`](../../apps/api/src/health/health.constants.ts) | Constants: `HEALTH_PATH`, `DATABASE_ANSWER_TIMEOUT_MS`, `SERVICE_HEALTH`, `SERVICE_STATUS_HTTP`. |
 | [`apps/api/src/health/health.controller.ts`](../../apps/api/src/health/health.controller.ts) | Whether the service and its database answer (D125), for a check from outside: no sign-in and no token, counted by the tight throttler of the routes reached without one (D97). Nothing is decided but the database's answer, so the controller asks the repository. |

@@ -4,7 +4,7 @@
 
 > **Owns** the look, the words and the shared building blocks of the dashboard and the control panel: `@tillerly/ui` (`packages/ui`, D178) — the theme (`global.css`), the vendored shadcn/ui primitives (`atoms/`) and the sidebar's hook, the domain-free molecules, organisms and page templates, the badge tones, the package's own words and how a failure reads (`ErrorSentenceContext`), the prompt editor's engine, the formatters, `cn` and the layout's storage —; and of the dashboard, its i18next with its typed English bundles, its link, kind-view and optional helpers, and what a layout reads of the browser.
 > **Depends on** [web-architecture](../web-architecture.md), [api-boundary](../api-boundary.md).
-> **Depended on by** [actors](../actors.md), [prompts-and-permissions](../prompts-and-permissions.md), [harness](../harness.md), [delivery](../delivery.md), [app-shell](../app-shell.md), [builder](../builder.md), [triage](../triage.md), [teams](../teams.md), [reassign](../reassign.md), [workspace](../workspace.md), [connectors](../connectors.md), [runner](../runner.md), [outcomes](../outcomes.md), [policies](../policies.md), [runner-app](../runner-app.md), [admin](../admin.md).
+> **Depended on by** [actors](../actors.md), [prompts-and-permissions](../prompts-and-permissions.md), [harness](../harness.md), [delivery](../delivery.md), [app-shell](../app-shell.md), [builder](../builder.md), [triage](../triage.md), [teams](../teams.md), [reassign](../reassign.md), [workspace](../workspace.md), [connectors](../connectors.md), [runner](../runner.md), [outcomes](../outcomes.md), [policies](../policies.md), [desktop](../desktop.md), [admin](../admin.md).
 
 The prose is in [the node](../design-system.md).
 

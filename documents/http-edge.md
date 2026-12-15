@@ -230,9 +230,12 @@ release, written at each release of the server, which is released first (D126), 
 until the first: no version is under a minimum yet. A version newer than the server knows is
 supported. [`desktopVersionMiddleware`](../apps/api/src/desktop-versions/desktop-version.middleware.ts),
 the second middleware of `setUpEdge` after the local access policy, answers any request of an older
-one `426` with the protocol's `updateRequiredAnswerSchema` — `{ code: 'UPDATE_REQUIRED', message,
-minimum }` —, on any route, before the routes and the body parser; the dashboard shows the update
-screen for it ([runner-app](runner-app.md)). The API's constant stays its releases' alone, so the
+one `426` with `updateRequiredAnswerSchema` — `{ code: 'UPDATE_REQUIRED', message,
+minimum }` —, the module's own contract (`desktop-versions.validators.ts`, `.types.ts`'s
+`UpdateRequiredAnswer`, `DESKTOP_UPDATE_REQUIRED` and `DESKTOP_UPDATE_REQUIRED_STATUS` of
+`.constants.ts`), which the dashboard's `lib/http/client.ts` reads as `@tillerly/contracts/desktop-versions/*`
+and Tillerly Desktop imports (D200), on any route, before the routes and the body parser; the dashboard shows the update
+screen for it ([desktop](desktop.md)). The API's constant stays its releases' alone, so the
 end-to-end tests prove the screen through Electron against a stand-in of the fake vendors that
 answers the same (`OUTDATED_CONTROL_PLANE_PATH`, [testing](testing.md#the-end-to-end-tests)), and
 the rule by the tests below.

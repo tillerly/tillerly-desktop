@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import { NOTIFICATION_TITLE_MAX } from '@tillerly/runner/protocol/notifications/notifications.constants';
+import {
+  NOTIFICATION_FRESH_MS,
+  NOTIFICATION_TITLE_MAX,
+} from '../../src/notifications/notifications.constants';
 import type { StoredDomainEvent } from '../../src/domain-events/domain-events.interface';
-import { NOTIFICATION_FRESH_MS } from '../../src/notifications/notifications.constants';
 import { NotificationMutesUtils } from '../../src/notifications/utils/notification-mutes.utils';
 import { NotificationTitleUtils } from '../../src/notifications/utils/notification-title.utils';
 import { ToldEventsUtils } from '../../src/notifications/utils/told-events.utils';

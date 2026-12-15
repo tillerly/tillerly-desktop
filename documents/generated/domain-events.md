@@ -4,7 +4,7 @@
 
 > **Owns** the outbox: the `domain_events` table, the catalog of domain events and their payloads, how a producer appends an event in the transaction of its fact (`PrismaDomainEventWriter`), how `DomainEventsService` delivers the events to their listeners — after a commit, at start and every minute — until each is handled, and the reads of the events a ticket's timeline and the outcomes make.
 > **Depends on** [persistence](../persistence.md), [tenancy](../tenancy.md).
-> **Depended on by** [background-work](../background-work.md), [delivery](../delivery.md), [runs](../runs.md), [plan-publishing-and-implementation](../plan-publishing-and-implementation.md), [pull-request-follow-up](../pull-request-follow-up.md), [builder](../builder.md), [reassign](../reassign.md), [outcomes](../outcomes.md), [runner-app](../runner-app.md).
+> **Depended on by** [background-work](../background-work.md), [delivery](../delivery.md), [runs](../runs.md), [plan-publishing-and-implementation](../plan-publishing-and-implementation.md), [pull-request-follow-up](../pull-request-follow-up.md), [builder](../builder.md), [reassign](../reassign.md), [outcomes](../outcomes.md), [desktop](../desktop.md).
 
 The prose is in [the node](../domain-events.md).
 

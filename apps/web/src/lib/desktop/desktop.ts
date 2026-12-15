@@ -1,7 +1,4 @@
-import type {
-  DesktopStart,
-  DesktopUpdate,
-} from '@tillerly/runner/protocol/desktop/bridge/bridge.types';
+import type { DesktopStart, DesktopUpdate } from '@tillerly/desktop/bridge/bridge.types';
 
 // Tillerly Desktop, as the dashboard knows it (D180): the bridge its window exposes,
 // window.tillerlyDesktop, read here alone — This machine opened, its update followed, downloaded and
@@ -9,7 +6,7 @@ import type {
 // shown (D184). Its presence says the dashboard runs in the application; in a
 // browser — development, the end-to-end specs, the super admin's — it is absent. The bridge is frozen
 // and grows by addition only; the application declares the same
-// (apps/runner/src/runner-app/ipc.constants.ts, runner-app.interface.ts).
+// (apps/desktop/src/app/ipc.constants.ts, runner-app.interface.ts).
 export const DESKTOP_BRIDGE = 'tillerlyDesktop';
 
 export interface TillerlyDesktopBridge {

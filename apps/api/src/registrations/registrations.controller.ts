@@ -8,7 +8,7 @@ import { BeforeSignIn } from '../members/before-sign-in.decorator';
 import { SignInClientOf } from '../sign-ins/sign-in-client.decorator';
 import type { SignInClient } from '../sign-ins/sign-ins.types';
 import { SignInAnswerUtils } from '../sign-ins/utils/sign-in-answer.utils';
-import { REGISTRATIONS_PATH } from './registrations.constants';
+import { REGISTRATION_ROUTES, REGISTRATIONS_PATH } from './registrations.constants';
 import { RegistrationsService } from './registrations.service';
 import type {
   RegistrationBody,
@@ -44,7 +44,7 @@ export class RegistrationsController {
   }
 
   // The person is signed in: the sign-in's token in its cookie, or in Tillerly Desktop's header.
-  @Post('verify')
+  @Post(REGISTRATION_ROUTES.verify)
   @HttpCode(200)
   @BeforeSignIn()
   async verify(

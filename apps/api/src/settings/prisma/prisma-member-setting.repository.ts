@@ -5,7 +5,7 @@ import { MemberSettingRepository } from '../member-setting.repository';
 import { SettingMapper, userMutesSelect, workspaceSelect } from '../setting.mapper';
 import { ACTIVE_RUN_STATUSES } from '../../runs/runs.constants';
 import type { ResolverSlotsChange } from '../settings.interface';
-import type { NotificationMutes } from '@tillerly/runner/protocol/notifications/notifications.types';
+import type { NotificationMutes } from '../../notifications/notifications.types';
 import type { ProjectsSource } from '@tillerly/runner/protocol/settings/settings.types';
 import type { WorkspaceUpdate, WorkspaceSettings } from '../settings.types';
 import type { OwnerRef, TenantRef } from '../../tenancy/tenancy.interface';

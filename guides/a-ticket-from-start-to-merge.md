@@ -247,7 +247,7 @@ asks again. A resolver's session that failed — its harness did not start, a ti
 refused — is an item of Work too, with **Fix it** to the page of Settings that fixes it and
 **Resume**; one the member cancelled, or that its Runner's stop interrupted, is not. The session's
 page ends with **Why it stopped**. The member does not have to be watching the dashboard to learn
-it: their [Runner app](../documents/runner-app.md#notifications-d158) shows a notification, "ACME-143
+it: their [Tillerly Desktop](../documents/desktop.md#notifications-d158) shows a notification, "ACME-143
 needs you" with the first question, whose click opens the item on Work (D158) — as it does for a
 build that failed and a pull request opened on their tickets. The **answer listener** reads the ticket's comments on the tracker
 only while its pull request is open, so a decision written there reaches the resolver (D82): the
@@ -265,7 +265,7 @@ sequenceDiagram
     else its session failed
         S->>S: an item saying why, and where it is fixed
     end
-    S-->>D: Needs you on Work, and a notification of their Runner app (D158)
+    S-->>D: Needs you on Work, and a notification of their Tillerly Desktop (D158)
     alt questions
         D->>S: Answer and resume (the recommendation picked, or Other)
         S->>R: a resumption that reads the answers

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * The Runner the Runner app's spec drives (runner-app.spec.ts, D157): the app runs it as it runs
- * tillerly-runner, by its path (TILLERLY_RUNNER_SCRIPT), so the spec touches neither launchd nor
- * systemd nor the machine's own Runner. It keeps what a service would be in <data dir>/fake-runner.json,
+ * The Runner the specs through Electron drive (runner-app.spec.ts, D157): Tillerly Desktop, not
+ * installed, runs it by its path (TILLERLY_TEST_RUNNER_SCRIPT, D200) for its pairing and its services'
+ * commands, so the spec touches neither launchd nor systemd nor the machine's own Runner. It keeps what a service would be in <data dir>/fake-runner.json,
  * and every command the app ran in fake-runner-commands.jsonl — the names of the variables it was
  * given a value for, never the value.
  *
@@ -331,9 +331,7 @@ const service = async (
   if (command === 'stop') {
     write(withService(read(), false, read().variables));
     stopServing();
-    process.stdout.write(
-      'Stopped: it stays stopped, at login too, until tillerly-runner service start.\n',
-    );
+    process.stdout.write('Stopped: it stays stopped, at login too, until it is started.\n');
     return;
   }
   const variables = read()

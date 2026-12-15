@@ -1,6 +1,6 @@
 import type { ErrorAnswer } from '@tillerly/contracts/common/common.types';
-import { DESKTOP_UPDATE_REQUIRED } from '@tillerly/runner/protocol/desktop/desktop.constants';
-import type { UpdateRequiredAnswer } from '@tillerly/runner/protocol/desktop/desktop.types';
+import { DESKTOP_UPDATE_REQUIRED } from '@tillerly/contracts/desktop-versions/desktop-versions.constants';
+import type { UpdateRequiredAnswer } from '@tillerly/contracts/desktop-versions/desktop-versions.types';
 import { requestPathOf } from './tenant';
 
 // The dashboard's one HTTP client (D178): every request to the API, in the tenant it shows, its

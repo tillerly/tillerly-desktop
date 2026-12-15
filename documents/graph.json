@@ -592,7 +592,9 @@
         "apps/api/test/rate-limit/",
         "apps/api/src/health/",
         "apps/api/src/desktop-versions/",
-        "apps/api/test/desktop-versions/"
+        "apps/api/test/desktop-versions/",
+        "apps/api/src/desktop-versions/desktop-versions.validators.ts",
+        "apps/api/src/desktop-versions/desktop-versions.types.ts"
       ]
     },
     {
@@ -663,16 +665,17 @@
         "apps/api/test/common/bearer.spec.ts",
         "apps/api/test/common/secret-token.spec.ts",
         "apps/api/src/common/utils/identity-request.utils.ts",
-        "apps/runner/src/protocol/desktop/desktop.constants.ts",
-        "apps/runner/src/protocol/desktop/desktop.validators.ts",
-        "apps/runner/src/protocol/desktop/desktop.types.ts"
+        "apps/api/src/sign-ins/sign-ins.constants.ts",
+        "apps/api/src/sign-ins/sign-ins.validators.ts",
+        "apps/api/src/desktop-versions/desktop-versions.validators.ts",
+        "apps/api/src/desktop-versions/desktop-versions.constants.ts"
       ]
     },
     {
       "id": "runner",
       "title": "Runner",
       "kind": "cross-cutting",
-      "owns": "the people's Runners and their link to the API — a Runner is a person's (D175), serving every tenant of theirs —: the Runner process that runs a person's sessions on their machine (`apps/runner`) with its pairing and credentials, its service of the user and the application's API's service (D78, D184), its control socket (D157), its connection (the stream of events, the hello, the reports and their outbox, the reconnection, its revocation), what it reports of the harnesses on its machine and of the plan usage, the tools it serves its sessions, their Permission requests and its relay of the workflow MCP server (D86, D154, D94); the protocol under `/api/runner` (endpoints, SSE events, bodies — their schemas in the Runner's protocol, `apps/runner/src/protocol/`, which the API and the dashboard import —, the pairing, the token guard); the Runners' rows (the API's `src/runners/`: the pairings Runners ask for, tokens, revocation, presence, why a member's sessions wait); Settings › Runner; the worktrees of each person's Runner (`src/worktrees/` of the API and of the Runner: listed by the Runner, kept in memory, deleted by their owner, D84); and the API's side of the link, `RemoteRunner`, bound to the `Runner` port: one stream per person, jobs pushed to their owner's Runner, outcomes followed, runs waiting for a Runner whose stream closed, runs followed again after a restart of the API.",
+      "owns": "the people's Runners and their link to the API — a Runner is a person's (D175), serving every tenant of theirs —: the Runner process that runs a person's sessions on their machine (`apps/runner`) with its pairing and credentials, what it does under the service of the user Tillerly Desktop writes (D78, D200), its control socket (D157), its connection (the stream of events, the hello, the reports and their outbox, the reconnection, its revocation), what it reports of the harnesses on its machine and of the plan usage, the tools it serves its sessions, their Permission requests and its relay of the workflow MCP server (D86, D154, D94); the protocol under `/api/runner` (endpoints, SSE events, bodies — their schemas in the Runner's protocol, `apps/runner/src/protocol/`, which the API and the dashboard import —, the pairing, the token guard); the Runners' rows (the API's `src/runners/`: the pairings Runners ask for, tokens, revocation, presence, why a member's sessions wait); Settings › Runner; the worktrees of each person's Runner (`src/worktrees/` of the API and of the Runner: listed by the Runner, kept in memory, deleted by their owner, D84); and the API's side of the link, `RemoteRunner`, bound to the `Runner` port: one stream per person, jobs pushed to their owner's Runner, outcomes followed, runs waiting for a Runner whose stream closed, runs followed again after a restart of the API.",
       "path": "documents/runner.md",
       "code": [
         "apps/runner/src/runner/",
@@ -733,8 +736,6 @@
         "apps/runner/test/common/pause.spec.ts",
         "apps/runner/test/common/pause-fixtures.ts",
         "apps/runner/test/common/ttl-cache.spec.ts",
-        "apps/runner/src/service/",
-        "apps/runner/test/service/",
         "apps/runner/src/control/",
         "apps/runner/src/protocol/control/",
         "apps/runner/test/control/",
@@ -816,7 +817,9 @@
         "apps/api/src/entitlements/",
         "apps/api/test/entitlements/",
         "apps/api/test/integration/local-sign-ins.spec.ts",
-        "apps/api/test/integration/online-routes.spec.ts"
+        "apps/api/test/integration/online-routes.spec.ts",
+        "apps/api/src/sign-ins/sign-ins.constants.ts",
+        "apps/api/src/sign-ins/sign-ins.validators.ts"
       ]
     },
     {
@@ -1029,7 +1032,7 @@
       "id": "build-and-tooling",
       "title": "Build and tooling",
       "kind": "operations",
-      "owns": "the npm workspaces and their scripts, the Node version, the TypeScript, Nest CLI and Vite configuration of the apps, the Runner's protocol export, the releases by tag (D126), the formatting and the lint's configuration, the package boundaries check, the documents check and what is generated of the documents (`npm run docs:write`, D190), the public text's check, the community's files (the licence, the notice, how to contribute and report) and the checks of a pull request (the gate, the end-to-end tests, the sign-offs).",
+      "owns": "the npm workspaces and their scripts, the Node version, the TypeScript, Nest CLI and Vite configuration of the apps, the Runner's protocol export, Tillerly Desktop's package and how it compiles the contracts' closure (D200), the releases by tag (D126), the formatting and the lint's configuration, the package boundaries check, the documents check and what is generated of the documents (`npm run docs:write`, D190), the public text's check, the community's files (the licence, the notice, how to contribute and report) and the checks of a pull request (the gate, the end-to-end tests, the sign-offs).",
       "path": "documents/build-and-tooling.md",
       "code": [
         "package.json",
@@ -1086,14 +1089,20 @@
         "scripts/contracts.mjs",
         "scripts/protocol-imports.mjs",
         "scripts/published-contracts.mjs",
-        "scripts/published-contracts.d.mts"
+        "scripts/published-contracts.d.mts",
+        "apps/desktop/package.json",
+        "apps/desktop/tsconfig.json",
+        "apps/desktop/tsconfig.build.json",
+        "apps/desktop/vitest.config.mts",
+        "apps/desktop/scripts/bundle-desktop.mjs",
+        "apps/desktop/scripts/copy-bundle.mjs"
       ]
     },
     {
       "id": "testing",
       "title": "Testing",
       "kind": "operations",
-      "owns": "how the code is tested: the Vitest configuration of the API, the Runner and the dashboard, the layout and style of `apps/api/test` and `apps/runner/test`, the integration tests on a PostgreSQL database of their own, the dashboard's tests beside its code with jsdom, Testing Library and MSW, the end-to-end tests of `e2e/` (D131) — Playwright on a stack of their own, the vendors faked —, the answers both kinds of test parse (D177), what each suite covers and what has no test.",
+      "owns": "how the code is tested: the Vitest configuration of the API, the Runner, Tillerly Desktop and the dashboard, the layout and style of `apps/api/test` and `apps/runner/test`, the integration tests on a PostgreSQL database of their own, the dashboard's tests beside its code with jsdom, Testing Library and MSW, the end-to-end tests of `e2e/` (D131) — Playwright on a stack of their own, the vendors faked —, the answers both kinds of test parse (D177), what each suite covers and what has no test.",
       "path": "documents/testing.md",
       "code": [
         "apps/api/vitest.config.mts",
@@ -1115,7 +1124,8 @@
         "apps/api/test/compatibility/fixtures/",
         "apps/api/test/compatibility/answers-reader.spec.ts",
         "scripts/answers.mjs",
-        "scripts/answers.d.mts"
+        "scripts/answers.d.mts",
+        "apps/desktop/vitest.config.mts"
       ]
     },
     {
@@ -1221,33 +1231,31 @@
       ]
     },
     {
-      "id": "runner-app",
-      "title": "Runner app",
+      "id": "desktop",
+      "title": "Tillerly Desktop",
       "kind": "feature",
-      "owns": "the Runner app (D157, D158), Tillerly Desktop's shell (D180): the Electron app of the Runner's package, `tillerly-runner app`, in the Dock, the macOS menu bar and the Linux tray — its two windows: the dashboard's, on the application's scheme `tillerly-app://dashboard/` with `/api` forwarded by the main process and the desktop sign-in's token it keeps in `safeStorage`, the bridge `window.tillerlyDesktop` and the dashboard's `lib/desktop`, the links of `tillerly://`; this machine's API — its service installed, followed and its start shown, the start gate and the failed start's screen of the dashboard, the local sign-in with the local secret, the local end-to-end stack —; and This machine (Settings of this machine, the pairing it approves by itself, the notifications muted, Confirm on this machine and Confirmed on this machine, D160) —, its menu, what it runs of the Runner's command to start, stop, restart, pair, update and change the Runner's service, the Runner's state it reads on the control socket, its login agent and launchers, the system's notifications of what waits for its member, the installer (D181) and the local edition's runtime it carries (D184); the commands of the Runner it added for it: `service status --json`, `service env`, `app [--url]`, `app uninstall`; and the API's side of its notifications: `GET /api/runner/notifications`, the listener that tells them (`apps/api/src/notifications/`, which writes no table), the member's mutes it applies and `GET`/`PUT /api/runner/notification-mutes` (D161), the summary of a stream opened, the protocol's `notifications/`.",
-      "path": "documents/runner-app.md",
+      "owns": "Tillerly Desktop (D171, D180, D200): the package `apps/desktop` (`@tillerly/desktop`), the Electron application a person installs, in the Dock, the macOS menu bar and the Linux tray — its main process (`src/app/`) and its two windows: the dashboard's, on the application's scheme `tillerly-app://dashboard/` with `/api` forwarded by the main process and the desktop sign-in's token it keeps in `safeStorage`, the bridge `window.tillerlyDesktop` (`src/bridge/`, which the dashboard's `lib/desktop` imports), the links of `tillerly://`; this machine's API — its service installed, followed and its start shown, the start gate and the failed start's screen of the dashboard, the local sign-in with the local secret, the local end-to-end stack —; and This machine (Settings of this machine, the pairing it approves by itself, the notifications muted, Confirm on this machine and Confirmed on this machine, D160) —, its menu, the services of the user it writes and drives itself, the Runner's and the API's (`src/service/`: launchd, systemd --user and the API's supervisor, D78, D157, D184), the Runner's pairing it runs, the Runner's state it reads on the control socket, its login items, the system's notifications of what waits for its member (D158), its update (D181), its bundles, the installer and the local edition's runtime it carries (D184), and its own copies of the Runner's generic code (`src/common/`, `src/config/`, `src/control-plane/`); and the API's side of its notifications: `GET /api/runner/notifications`, the listener that tells them and their contract (`apps/api/src/notifications/`, which writes no table), the member's mutes it applies and `GET`/`PUT /api/runner/notification-mutes` (D161), the summary of a stream opened.",
+      "path": "documents/desktop.md",
       "code": [
-        "apps/runner/src/runner-app/",
-        "apps/runner/window/",
-        "apps/runner/assets/",
-        "apps/runner/scripts/draw-icons.mjs",
-        "apps/runner/src/service/utils/service-environment.utils.ts",
-        "apps/runner/test/runner-app/",
+        "apps/desktop/src/app/",
+        "apps/desktop/window/",
+        "apps/desktop/assets/",
+        "apps/desktop/scripts/draw-icons.mjs",
+        "apps/desktop/test/app/",
         "e2e/tests/runner-app.spec.ts",
         "e2e/tests/support/runner-app.ts",
-        "apps/runner/e2e/",
+        "apps/desktop/e2e/",
         "apps/api/src/notifications/",
         "apps/api/test/notifications/",
         "apps/api/test/integration/notifications.spec.ts",
-        "apps/runner/src/protocol/desktop/bridge/",
-        "apps/runner/src/protocol/notifications/",
+        "apps/desktop/src/bridge/",
         "e2e/tests/notifications.spec.ts",
         "e2e/tests/support/notifications.ts",
-        "apps/runner/scripts/write-release.mjs",
-        "apps/runner/scripts/package.mjs",
-        "apps/runner/scripts/package-config.mjs",
-        "apps/runner/scripts/package-config.d.mts",
-        "apps/runner/test/packaging/",
+        "apps/desktop/scripts/write-release.mjs",
+        "apps/desktop/scripts/package.mjs",
+        "apps/desktop/scripts/package-config.mjs",
+        "apps/desktop/scripts/package-config.d.mts",
+        "apps/desktop/test/packaging/",
         "apps/web/src/lib/desktop/",
         "apps/web/src/features/desktop-update/",
         "apps/web/src/lib/i18n/en/desktopUpdate.ts",
@@ -1257,10 +1265,25 @@
         "apps/web/src/lib/i18n/en/desktopStart.ts",
         "e2e/tests/local-edition.spec.ts",
         "e2e/tests/support/local-stack.ts",
-        "apps/runner/scripts/api-staging.mjs",
-        "apps/runner/scripts/api-staging.d.mts",
-        "apps/runner/scripts/stage-api.mjs",
-        "apps/runner/scripts/api-prisma.config.mjs"
+        "apps/desktop/scripts/api-staging.mjs",
+        "apps/desktop/scripts/api-staging.d.mts",
+        "apps/desktop/scripts/stage-api.mjs",
+        "apps/desktop/scripts/api-prisma.config.mjs",
+        "apps/desktop/src/service/",
+        "apps/desktop/test/service/",
+        "apps/desktop/src/common/",
+        "apps/desktop/src/config/",
+        "apps/desktop/src/control-plane/",
+        "apps/desktop/test/common/",
+        "apps/desktop/test/config/",
+        "apps/desktop/test/control-plane/",
+        "apps/desktop/scripts/bundle-desktop.mjs",
+        "apps/desktop/scripts/copy-bundle.mjs",
+        "apps/desktop/package.json",
+        "apps/desktop/tsconfig.json",
+        "apps/desktop/tsconfig.build.json",
+        "apps/desktop/vitest.config.mts",
+        "apps/api/src/notifications/notifications.validators.ts"
       ]
     },
     {
@@ -2894,66 +2917,66 @@
     },
     {
       "from": "policies",
-      "to": "runner-app",
+      "to": "desktop",
       "type": "depends-on",
-      "why": "a Machine confirmation is asked in the Runner app's window, Confirm on this machine, answered and removed on the control socket (D160)"
+      "why": "a Machine confirmation is asked in This machine's window, Confirm on this machine, answered and removed on the control socket (D160)"
     },
     {
-      "from": "runner-app",
+      "from": "desktop",
       "to": "runner",
       "type": "depends-on",
-      "why": "the Runner's state on its control socket (GET /watch), its service driven through its own command (service start|stop|restart|install|env, status --json) and its pairing in a terminal's mode"
+      "why": "the Runner's state on its control socket (GET /watch) and its protocol's control/ wire, its credentials file, its pairing — the Runner's bundle run as Node in a terminal's mode —, and the Runner's bundle the services it writes run with --service (D200)"
     },
     {
-      "from": "runner-app",
+      "from": "desktop",
       "to": "build-and-tooling",
       "type": "depends-on",
-      "why": "shipped in the Runner's bundle (bundle/app, bundle/window, bundle/assets) with Electron among the package's dependencies, downloaded at its first start"
+      "why": "a package of its own, @tillerly/desktop (D200): tsc over the contracts' closure, then its bundles (bundle/desktop, bundle/runner, bundle/window, bundle/dashboard, bundle/assets, bundle/api), Electron among its dependencies, downloaded at its first start"
     },
     {
-      "from": "runner-app",
+      "from": "desktop",
       "to": "security",
       "type": "depends-on",
       "why": "a window hardened (context isolation, a sandbox, a preload, a CSP, its calls read with schemas), a variable's value never shown nor put in arguments"
     },
     {
-      "from": "runner-app",
+      "from": "desktop",
       "to": "design-system",
       "type": "depends-on",
       "why": "its window wears a copy of the dashboard's palette (D148) and of shadcn's primitives"
     },
     {
-      "from": "runner-app",
+      "from": "desktop",
       "to": "testing",
       "type": "depends-on",
-      "why": "its e2e spec drives Electron with Playwright against a fake Runner on the stack"
+      "why": "its e2e specs drive Electron with Playwright against the fake Runner the tests name (TILLERLY_TEST_RUNNER_NODE, TILLERLY_TEST_RUNNER_SCRIPT), which stands in its services too"
     },
     {
       "from": "runner",
-      "to": "runner-app",
+      "to": "desktop",
       "type": "depends-on",
-      "why": "Settings › Runner's command installs the Runner and opens its app (D157); in Tillerly Desktop, its button opens This machine through the bridge (lib/desktop, D180)"
+      "why": "Tillerly Desktop carries the Runner, pairs it and writes its service of the user (D200); in Tillerly Desktop, Settings › Runner opens This machine through the bridge (lib/desktop, D180)"
     },
     {
-      "from": "runner-app",
+      "from": "desktop",
       "to": "domain-events",
       "type": "depends-on",
       "why": "its notifications are told from the outbox — HumanActionOpened, BuildChanged to failed, TicketStatusChanged to pr_open (D158) —, each once while it is recent"
     },
     {
-      "from": "runner-app",
+      "from": "desktop",
       "to": "delivery",
       "type": "depends-on",
       "why": "a human action opened is announced in the transaction of its insert (HumanActionOpened) and read back with HumanActionsService.viewOf; a ticket is found by its key for its owner (TicketQueriesService.findByKey)"
     },
     {
-      "from": "runner-app",
+      "from": "desktop",
       "to": "runs",
       "type": "depends-on",
       "why": "another actor's failed session is told from the dispatch's run end (RunEventsService.onFinished), which names its member"
     },
     {
-      "from": "runner-app",
+      "from": "desktop",
       "to": "workspace",
       "type": "depends-on",
       "why": "the member's notification mutes (D161): members_settings.muted_notifications, read and written through SettingsService, applied before a notification is sent"
@@ -3050,7 +3073,7 @@
     },
     {
       "from": "teams",
-      "to": "runner-app",
+      "to": "desktop",
       "type": "depends-on",
       "why": "on the hosted dashboard, outside Tillerly Desktop, an invitation's and a password link's pages hand their link to the application as tillerly://join# and tillerly://password# (lib/desktop, D180)"
     },
@@ -3065,6 +3088,18 @@
       "to": "api-boundary",
       "type": "depends-on",
       "why": "its pages send their bodies through lib/http, checked by the contract's schemas first, their two steps lib/form/code-steps's"
+    },
+    {
+      "from": "desktop",
+      "to": "tenancy",
+      "type": "depends-on",
+      "why": "the desktop sign-in's headers, client, version and device name, the local sign-in's body and the sign-in routes are the API's sign-ins contracts (@tillerly/contracts/sign-ins/*), imported, never restated (D200)"
+    },
+    {
+      "from": "desktop",
+      "to": "http-edge",
+      "type": "depends-on",
+      "why": "the 426 of a version under the minimum (DESKTOP_UPDATE_REQUIRED, updateRequiredAnswerSchema) is the API's desktop-versions contract (D173, D200)"
     }
   ]
 }

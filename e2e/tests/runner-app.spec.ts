@@ -21,7 +21,7 @@ import {
   stopFakeService,
   stubDesktop,
   thisMachineOf,
-  typeAppCommand,
+  startAgain,
 } from './support/runner-app';
 import { seedBuilderTicket } from './support/builder';
 import { developerMuted, resetDeveloperMutes } from './support/notifications';
@@ -276,7 +276,7 @@ test.describe('The Runner app: the Runner from the menu bar (D157)', () => {
     }
   });
 
-  test('Given the Runner app open on a machine not paired, when the member types tillerly-runner app --url with another control plane, then the command starts no second app: the one that runs pairs with that control plane from then on, never saved', async () => {
+  test('Given Tillerly Desktop open on a machine not paired, when the member starts it again with --url and another control plane, then no second app starts: the one that runs pairs with that control plane from then on, never saved', async () => {
     const home = mkdtempSync('/tmp/tl-e2e-app-');
     const app = await launchRunnerApp(home, API_URL, process.execPath);
     try {
@@ -285,8 +285,8 @@ test.describe('The Runner app: the Runner from the menu bar (D157)', () => {
       await expect(window.getByRole('heading', { name: 'Pair this machine' })).toBeVisible();
       const windows = app.windows().length;
 
-      // The Runner's real command: Electron started on its own, which finds the app there and quits.
-      expect(await typeAppCommand(home, OTHER_CONTROL_PLANE)).toContain('The Runner app started');
+      // Electron started again on the same main process, which finds the app there and quits.
+      await startAgain(home, OTHER_CONTROL_PLANE);
       // The Electron it started told the running one, and quit.
       await expect.poll(() => appsGiven(OTHER_CONTROL_PLANE), { timeout: STARTED_MS }).toBe(0);
 

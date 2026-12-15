@@ -1,5 +1,5 @@
 import { act, fireEvent, screen } from '@testing-library/react';
-import type { DesktopUpdate } from '@tillerly/runner/protocol/desktop/bridge/bridge.types';
+import type { DesktopUpdate } from '@tillerly/desktop/bridge/bridge.types';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { useMe } from '@/features/members';

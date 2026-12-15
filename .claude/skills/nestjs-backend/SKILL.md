@@ -523,11 +523,26 @@ API's, its adapter the Runner's, and a spec of the API holds the two together.
 Who imports whom is checked by `npm run boundaries`: the Runner (sources and
 tests) no other package, its protocol only `zod` and itself, the API's sources
 only the protocol (its tests may reach the Runner through `@runner/*`, to run
-the two together), the dashboard the API's contracts and the protocol — never
-the API's `providers/`. Inside the API it checks the providers' rules above,
+the two together), the dashboard the API's contracts, the protocol and the
+desktop's bridge — never the API's `providers/`. Inside the API it checks the providers' rules above,
 and in the API and the Runner that a harness's folder (`harnesses/<key>/`) is
 imported only from its package's `harnesses/` folder and never imports another
 adapter's (D130).
+
+**Tillerly Desktop is a client of the contracts, like the dashboard** (D200).
+`apps/desktop` — the shell, its window, the services it installs (the Runner's
+and the API's units), the installer — is not the Runner: it runs the Runner's
+bundle as a child, pairs it through the Runner's command, and speaks to it
+through its control socket. Every folder of it (`src`, `test`, `window`, `e2e`,
+`scripts`) imports, of another package, only the API's contracts
+(`@tillerly/contracts/*`), the protocol and the interface's package
+(`@tillerly/ui`): what it says to the API — the sign-in's headers, the routes it
+calls, an answer it reads — is the API's constant or schema, imported, never
+restated. What its main process tells the dashboard's window is its **bridge**,
+`apps/desktop/src/bridge/`, zod and itself only, imported by the dashboard as
+`@tillerly/desktop/bridge/<path>`: the one part of the desktop another package
+imports. Generic helpers are its own copies (`common/`, `config/`,
+`control-plane/`), trimmed to what it calls (D178).
 
 **One kind per file, and the suffix names it.** The kinds, and what each may
 import:

@@ -11,16 +11,17 @@ import type {
   PairingRequestView,
 } from './runners.types';
 import { pairingCodeParamsSchema, pairRunnerBodySchema } from './runners.validators';
+import { MY_RUNNER, RUNNERS_PATH } from './runners.constants';
 
 // Settings › Runner: the person's own Runner (D54, D175). A Runner is no tenant's: these
 // routes are out of the tenant's mount, at /api/runners only, read for the person signed in — the same
 // Runner in every tenant of theirs. A person sees and changes only theirs.
-@Controller('runners')
+@Controller(RUNNERS_PATH)
 @SignedInAsUser()
 export class RunnersController {
   constructor(private readonly runners: RunnersService) {}
 
-  @Get('mine')
+  @Get(MY_RUNNER)
   mine(@CurrentUserOf() user: SignedInUser): Promise<MyRunnerView> {
     return this.runners.mine(user);
   }
@@ -35,7 +36,7 @@ export class RunnersController {
 
   // Pair this Runner: the code a Runner printed makes it the person's (D75); `replace` revokes the one
   // of their other machine, else a pairing while it is paired is refused RUNNER_ON_ANOTHER_MACHINE.
-  @Put('mine')
+  @Put(MY_RUNNER)
   pair(
     @CurrentUserOf() user: SignedInUser,
     @Body(new ZodValidationPipe(pairRunnerBodySchema)) body: PairRunnerBody,
@@ -44,7 +45,7 @@ export class RunnersController {
   }
 
   // Revoke: its sessions stop, and the Runner forgets its token at its next request.
-  @Delete('mine')
+  @Delete(MY_RUNNER)
   @HttpCode(204)
   revoke(@CurrentUserOf() user: SignedInUser): Promise<void> {
     return this.runners.revoke(user);

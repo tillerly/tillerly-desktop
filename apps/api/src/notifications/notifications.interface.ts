@@ -1,7 +1,4 @@
-import type {
-  Notification,
-  NotificationMutes,
-} from '@tillerly/runner/protocol/notifications/notifications.types';
+import type { Notification, NotificationMutes } from './notifications.types';
 
 // What the API writes on a Runner app's stream (GET /api/runner/notifications): a notification, or
 // the comment that keeps it alive.

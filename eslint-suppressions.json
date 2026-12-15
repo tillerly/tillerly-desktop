@@ -1428,6 +1428,62 @@
       "count": 2
     }
   },
+  "apps/desktop/src/app/desktop/electron-desktop.adapter.ts": {
+    "@typescript-eslint/no-floating-promises": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/app/utils/app-view.utils.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/app/utils/login-files.utils.ts": {
+    "sonarjs/no-duplicate-string": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/common/json-file.service.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/common/registry.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/common/runner-console.logger.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/common/utils/coalesce.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/common/utils/process.utils.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/service/utils/service-file.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/service/utils/systemd-unit.utils.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 2
+    }
+  },
   "apps/runner/src/common/json-file.service.ts": {
     "no-restricted-syntax": {
       "count": 1
@@ -1615,47 +1671,9 @@
       "count": 2
     }
   },
-  "apps/runner/src/runner-app/desktop/electron-desktop.adapter.ts": {
-    "@typescript-eslint/no-floating-promises": {
-      "count": 1
-    }
-  },
-  "apps/runner/src/runner-app/login/launchd-login-items.adapter.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "apps/runner/src/runner-app/login/xdg-login-items.adapter.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "apps/runner/src/runner-app/utils/app-view.utils.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "apps/runner/src/runner-app/utils/login-files.utils.ts": {
-    "sonarjs/no-duplicate-string": {
-      "count": 1
-    }
-  },
   "apps/runner/src/runner/runner-console.logger.ts": {
     "no-restricted-syntax": {
       "count": 1
-    }
-  },
-  "apps/runner/src/service/utils/service-file.utils.ts": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "apps/runner/src/service/utils/systemd-unit.utils.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 2
     }
   },
   "apps/runner/src/sessions/local-runner.service.ts": {
@@ -1807,21 +1825,6 @@
   "apps/runner/test/projects/source-checkout.spec.ts": {
     "no-restricted-syntax": {
       "count": 2
-    }
-  },
-  "apps/runner/test/runner-app/app-flows.spec.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "apps/runner/test/runner-app/preload.spec.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "apps/runner/test/service/service-host.ts": {
-    "no-restricted-syntax": {
-      "count": 1
     }
   },
   "apps/runner/test/sessions/local-runner.spec.ts": {

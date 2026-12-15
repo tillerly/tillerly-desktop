@@ -1,6 +1,7 @@
 import { _electron, type ElectronApplication, type Page, test } from '@playwright/test';
 import { execFile, execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { ROOT, VENDORS_URL } from '../../stack/stack.constants';
@@ -15,14 +16,15 @@ import type {
   ShownNotification,
 } from './support.interface';
 
-// The Runner app as npm installs it (D157): its main process in the Runner's bundle, which the stack
-// builds (global-setup.ts) — started by its path, never imported (D131) —, driving the fake Runner of
-// e2e/vendors instead of the Runner's command.
-const APP_MAIN = resolve(ROOT, 'apps', 'runner', 'bundle', 'app', 'main.js');
+// Tillerly Desktop as its bundles hold it (D157, D200): its main process in the desktop's bundle,
+// which the stack builds (global-setup.ts) — started by its path, never imported (D131) —, driving the
+// fake Runner of e2e/vendors instead of the Runner and the services of the machine (TILLERLY_TEST_RUNNER_*,
+// honoured by an application not installed).
+const APP_MAIN = resolve(ROOT, 'apps', 'desktop', 'bundle', 'desktop', 'main.js');
 // The fake Runner, beside the other stand-ins of e2e/vendors, started by its path.
 const FAKE_RUNNER = resolve(ROOT, 'e2e', 'vendors', 'fake-runner.mts');
-// The Runner's command as npm installs it: the bundle's, which starts the app with tillerly-runner app.
-const RUNNER_MAIN = resolve(ROOT, 'apps', 'runner', 'bundle', 'main.js');
+// Electron's binary, which a person's second start runs as the first did.
+const ELECTRON = createRequire(resolve(ROOT, 'package.json'))('electron') as string;
 // The feed of Tillerly Desktop's updates the app reads (--update-feed): the fake vendors'.
 const UPDATE_FEED = `${VENDORS_URL}${UPDATES_PATH}`;
 const COMMAND_MS = 30_000;
@@ -59,8 +61,8 @@ export const launchRunnerApp = (
       HOME: home,
       LANG: 'en_US.UTF-8',
       TILLERLY_DATA_DIR: dataDirOf(home),
-      TILLERLY_RUNNER_NODE: node,
-      TILLERLY_RUNNER_SCRIPT: FAKE_RUNNER,
+      TILLERLY_TEST_RUNNER_NODE: node,
+      TILLERLY_TEST_RUNNER_SCRIPT: FAKE_RUNNER,
     },
     recordVideo: { dir: test.info().outputDir, size: video },
   });
@@ -80,8 +82,8 @@ export const launchOnThisMachine = (
       HOME: home,
       LANG: 'en_US.UTF-8',
       TILLERLY_DATA_DIR: dataDirOf(home),
-      TILLERLY_RUNNER_NODE: process.execPath,
-      TILLERLY_RUNNER_SCRIPT: FAKE_RUNNER,
+      TILLERLY_TEST_RUNNER_NODE: process.execPath,
+      TILLERLY_TEST_RUNNER_SCRIPT: FAKE_RUNNER,
       TILLERLY_TEST_KEYCHAIN: testKeychain,
     },
     recordVideo: { dir: test.info().outputDir, size: DASHBOARD_VIDEO_SIZE },
@@ -150,19 +152,17 @@ export const removeHome = (home: string): void =>
     retryDelay: REMOVAL_TRIES.retryDelay,
   });
 
-// tillerly-runner app --url <control plane>, typed again while the app runs: the Runner's real command,
-// which starts Electron on its own. What it printed.
-export const typeAppCommand = async (home: string, controlPlane: string): Promise<string> => {
-  const typed = await promisify(execFile)(
-    process.execPath,
-    [RUNNER_MAIN, 'app', '--url', controlPlane],
-    { env: environmentOf(home), timeout: COMMAND_MS },
-  );
-  return typed.stdout;
+// Tillerly Desktop started again with --url <control plane> while it runs, as a person starts it a
+// second time: Electron on the same main process, which finds the app there, tells it and quits.
+export const startAgain = async (home: string, controlPlane: string): Promise<void> => {
+  await promisify(execFile)(ELECTRON, [APP_MAIN, '--url', controlPlane, MOCK_KEYCHAIN], {
+    env: environmentOf(home),
+    timeout: COMMAND_MS,
+  });
 };
 
-// How many Electron the command started for that control plane are still there: none once the one
-// started told the running app and quit.
+// How many Electron the second start started for that control plane are still there: none once it
+// told the running app and quit.
 export const appsGiven = (controlPlane: string): number => {
   try {
     return execFileSync('pgrep', ['-f', '--', `--url ${controlPlane}`], { encoding: 'utf8' })

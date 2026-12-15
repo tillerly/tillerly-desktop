@@ -72,16 +72,3 @@ export interface RunnerStartOptions {
   browser: boolean;
   mode: RunnerMode;
 }
-
-// The machine and the process a command of the Runner runs in, read once (RUNNER_HOST): what its
-// service of the user is written from — the Node running it and the Runner's real path, the
-// user's home and id, and the variables of its environment, of which the service records only some.
-export interface RunnerHost {
-  platform: NodeJS.Platform;
-  homeDir: string;
-  uid: number;
-  user: string;
-  node: string;
-  script: string;
-  environment: Readonly<Record<string, string | undefined>>;
-}

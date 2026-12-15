@@ -106,6 +106,15 @@ How the tree is walked:
   and run unbundled, while the contracts are an alias only bundlers and
   typechecks without output resolve — the build stopped on a question the
   grilling should have answered.
+- **An option that removes a command names the stand-ins of the tests that
+  answered it.** A command a program no longer offers was also what a fake of
+  the tests answered in its place: the end-to-end tests drove the services of
+  Tillerly Desktop through the fake Runner, which answered the Runner's
+  `service` command; once the services ran in the application's own process,
+  nothing answered them in the tests, and run there they would have installed
+  real units on the machine. The build stopped on a question the grilling
+  should have answered: grep the command in `e2e/` and in the tests' fakes, and
+  offer what stands in for it with the removal.
 - **An end-to-end proof offered names the path to its state.** An option that
   adds an end-to-end test says how the stack reaches the state it proves, read in
   the stack's fixtures before the option is offered: what the fakes can do, and

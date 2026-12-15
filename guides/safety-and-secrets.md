@@ -295,7 +295,7 @@ tickets' git —: a member allows only what they would run themselves.
 **The job carries commands** (D6 amended by D153): those its member allowed, which the Runner runs
 past its fixed limits. A compromised service could send one the fixed limits do not name — they are a
 list of names, never a boundary —, so **the member's machine confirms each one** (D160): the Runner runs outside the sandbox only the commands and command secrets its machine
-confirmed, by their exact words, asked once in its Runner app's window **Confirm on this machine** (or
+confirmed, by their exact words, asked once in This machine's window **Confirm on this machine** (or
 with `tillerly-runner policy confirm`) and kept on that machine under its pairing. A line the service
 changes is asked again; one refused stays in the sandbox. The answer comes back on a socket of the
 member's user, which neither the service nor a session reaches: a session's sandbox opens no Unix
@@ -330,7 +330,7 @@ sequenceDiagram
   participant API as Service
   participant D as Dashboard
   participant M as Member
-  participant A as Runner app
+  participant A as Tillerly Desktop
   S->>R: a command outside the sandbox, a tool, a host
   R->>R: the fixed limits, then the session's own answers
   R->>API: Permission request (pending)

@@ -1,17 +1,26 @@
 #!/usr/bin/env node
 /**
- * Keeps the packages apart: what each one may import of the others (D96).
+ * Keeps the packages apart: what each one may import of the others (D96, D200), read in every folder
+ * of each — its sources, its tests, its scripts, its window and its end-to-end support.
  *
- *   apps/runner        nothing of another package: it stands alone, published on its own and, one day,
- *                      a repository of its own; its protocol (src/protocol) is the only door into it
+ *   apps/runner        nothing of another package: the Runner process alone; its protocol
+ *                      (src/protocol) is the only door into it
  *   apps/runner/src/protocol   zod and itself only: the contract both processes speak, no Nest, no
  *                      code of the Runner's
+ *   apps/desktop       Tillerly Desktop (D200): of another package, only the API's contracts
+ *                      (@tillerly/contracts/*, whose closure the contracts' check reads), the Runner's
+ *                      protocol and the interface's package (@tillerly/ui) — never another file of the
+ *                      Runner, of the API, of the dashboard or of the control panel
+ *   apps/desktop/src/bridge   zod and itself only: what the main process tells the dashboard's
+ *                      window (@tillerly/desktop/bridge/*), the one part of the desktop the dashboard
+ *                      imports
  *   apps/api/src       the Runner's protocol (@tillerly/runner/protocol), never the rest of
  *                      the Runner: the API runs no CLI (its tests may, through @runner/*, to run the
  *                      two together)
- *   apps/web/src       the API's contracts (@tillerly/contracts/*), the Runner's protocol and the
- *                      interface's package (@tillerly/ui), never the rest of the Runner, nothing of the
- *                      API's providers, and nothing of the control panel (D178)
+ *   apps/web/src       the API's contracts (@tillerly/contracts/*), the Runner's protocol, the
+ *                      desktop's bridge and the interface's package (@tillerly/ui), never the rest of
+ *                      the Runner or of the desktop, nothing of the API's providers, and nothing of the
+ *                      control panel (D178)
  *   apps/admin/src     the control panel (D178): of another package, only the interface's package
  *                      (@tillerly/ui), the API's contracts (@tillerly/contracts) and the Runner's
  *                      protocol — never the dashboard, whose copies it holds on purpose
@@ -48,8 +57,8 @@
  *   the same names     in no word of the actors' prompts (apps/api/prompts/<actor>/*.md), which speak of the
  *                      roles: a provider's words are in its own prompts/, read through its plug-in
  *
- * The compiler cannot hold this: one tsconfig types an app's sources and its tests together, and the
- * tests reach further. It runs from any directory: paths are resolved from the repository root.
+ * The compiler cannot hold this: one tsconfig types an app's sources and its tests together, the
+ * tests reach further, and the scripts are typed by none. It runs from any directory: paths are resolved from the repository root.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -67,8 +76,13 @@ import {
 } from './contracts.mjs';
 
 const PROTOCOL = 'apps/runner/src/protocol/';
+const BRIDGE = 'apps/desktop/src/bridge/';
 // The Runner's package, of which the API and the dashboard may import its protocol only.
 const RUNNER_PACKAGE = '@tillerly/runner';
+// Tillerly Desktop's package, of which the dashboard may import its bridge only (D200).
+const BRIDGE_ALIAS = '@tillerly/desktop/bridge/';
+// What the boundaries read in every folder: the sources, and the scripts' modules.
+const READ = /\.(ts|tsx|mts|mjs)$/;
 // The interface's package and the control panel itself (D178); the API's contracts as the control
 // panel imports them are contracts.mjs's alias.
 const UI_ALIAS = '@tillerly/ui/';
@@ -76,7 +90,7 @@ const ADMIN_PACKAGE = '@tillerly/admin';
 const WEB_PACKAGE = '@tillerly/web';
 // Where each package is, the folders an import of it must not reach (but those it may), the aliases
 // it must not use, and, for the protocol, the only packages it may import.
-const RULES = [
+const PACKAGE_RULES = [
   {
     from: 'apps/runner/src/protocol',
     never: ['apps/', 'packages/'],
@@ -86,24 +100,47 @@ const RULES = [
   },
   {
     from: 'apps/runner/src',
-    never: ['apps/api/', 'apps/web/', 'packages/'],
+    never: ['apps/', 'packages/'],
+    but: ['apps/runner/'],
     aliases: ['@api/', '@runner/', PROTOCOL_ALIAS],
+    only: { scope: '@tillerly/', prefixes: [] },
   },
   {
     from: 'apps/runner/test',
-    never: ['apps/api/', 'apps/web/', 'packages/'],
+    never: ['apps/', 'packages/'],
+    but: ['apps/runner/'],
     aliases: ['@api/', PROTOCOL_ALIAS],
+    only: { scope: '@tillerly/', prefixes: [] },
+  },
+  {
+    from: 'apps/runner/scripts',
+    never: ['apps/', 'packages/'],
+    but: ['apps/runner/'],
+    aliases: ['@api/', '@runner/'],
+    only: { scope: '@tillerly/', prefixes: [] },
+  },
+  {
+    from: 'apps/desktop/src/bridge',
+    never: ['apps/', 'packages/'],
+    but: [BRIDGE],
+    aliases: ['@'],
+    packages: ['zod'],
   },
   {
     from: 'apps/api/src',
-    never: ['apps/runner/', 'apps/web/', 'packages/'],
-    aliases: ['@runner/', RUNNER_PACKAGE],
+    never: ['apps/runner/', 'apps/desktop/', 'apps/web/', 'packages/'],
+    aliases: ['@runner/', RUNNER_PACKAGE, '@tillerly/desktop'],
   },
   {
     from: 'apps/web/src',
-    // The API only through the contracts' alias, whose closure the contracts' check reads (D177).
-    never: ['apps/runner/', 'apps/api/', 'apps/admin/', 'packages/'],
-    aliases: ['@runner/', RUNNER_PACKAGE, '@api/', '@tillerly/contracts/providers/', ADMIN_PACKAGE],
+    // The API only through the contracts' alias, whose closure the contracts' check reads (D177);
+    // the desktop only through its bridge (D200).
+    never: ['apps/runner/', 'apps/desktop/', 'apps/api/', 'apps/admin/', 'packages/'],
+    aliases: ['@runner/', '@api/', '@tillerly/contracts/providers/'],
+    only: {
+      scope: '@tillerly/',
+      prefixes: [UI_ALIAS, CONTRACTS_ALIAS, PROTOCOL_ALIAS, BRIDGE_ALIAS],
+    },
   },
   {
     // Of the @tillerly/* names, only those three: `only` lists the prefixes a name of the scope may
@@ -140,6 +177,16 @@ const RULES = [
     ],
   },
 ];
+// The desktop's every folder (D200): of the @tillerly/* names, only the contracts, the protocol and
+// the interface's package; never a path into another package.
+const DESKTOP_RULES = ['src', 'test', 'window', 'e2e', 'scripts'].map((folder) => ({
+  from: `apps/desktop/${folder}`,
+  never: ['apps/', 'packages/'],
+  but: ['apps/desktop/'],
+  aliases: ['@api/', '@runner/', '@tillerly/contracts/providers/'],
+  only: { scope: '@tillerly/', prefixes: [UI_ALIAS, CONTRACTS_ALIAS, PROTOCOL_ALIAS] },
+}));
+const RULES = PACKAGE_RULES.concat(DESKTOP_RULES);
 // The walk of the sources and the reading of their imports are the contracts' (contracts.mjs): the
 // generated client, node_modules and the end-to-end tests' stack are never entered.
 
@@ -162,7 +209,7 @@ const crossingOf = (rule, file, specifier) => {
 };
 
 const crossings = RULES.flatMap((rule) =>
-  filesUnder(rule.from).flatMap((file) =>
+  filesUnder(rule.from, READ).flatMap((file) =>
     specifiersOf(file)
       .map((specifier) => ({ file, crossing: crossingOf(rule, file, specifier) }))
       .filter(({ crossing }) => crossing !== null),

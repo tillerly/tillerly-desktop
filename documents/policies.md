@@ -137,7 +137,7 @@ API does not reach, is what stops it.
   one after the other (`MachineConfirmationsService.write`), so two jobs confirmed at once are both kept.
 - **Asked before the harness** (`SessionGrantsService.within`, after the working area, before the command
   secrets): `grantsOf` takes the job's lines its machine has not confirmed and answers them by **a table
-  of ways**, the first that holds — nothing unconfirmed: granted, nothing asked; a [Runner app](runner-app.md)
+  of ways**, the first that holds — nothing unconfirmed: granted, nothing asked; a [Tillerly Desktop](desktop.md)
   watching the control socket (`GET /watch`, which `ControlServer` tells through `watching`): asked —;
   else **refused at once**. Asked, the job is added to `asking` (a `BehaviorSubject`: its id, its run, the
   keys of its tickets, the lines, when), which the control socket's state carries
@@ -147,7 +147,7 @@ API does not reach, is what stops it.
   Runner's stop ends the wait (`CONFIRMATION_STOPPED`) and **the job as its stop says** — cancelled, or
   interrupted —, as any job stopped before its harness (`RunOutcomeUtils.stoppedResultOf`, [runner](runner.md)),
   never as one its Runner refused; no answer within the timeout ends it not started,
-  `CONFIRMATION_NOT_ANSWERED`. **The Runner app gone** while a job waits — it quit, its watch closed
+  `CONFIRMATION_NOT_ANSWERED`. **Tillerly Desktop gone** while a job waits — it quit, its watch closed
   (`watching(false)`) — answers the job as one with no app to ask: refused at once, never left waiting
   for an answer nobody can give.
 - **What follows an answer**: what is confirmed is **read again once answered**, never from before the
@@ -160,7 +160,7 @@ API does not reach, is what stops it.
   naming the variable and how to confirm it, never a value.
 - **Removed** from Settings of this machine's **Confirmed on this machine** (`DELETE
   /confirmations/:id`, `forget`): asked again at the next job that needs it.
-- **From a terminal**, on a machine with no Runner app: `tillerly-runner policy confirm [--secret
+- **From a terminal**, on a machine with no Tillerly Desktop: `tillerly-runner policy confirm [--secret
   NAME] '<command>'` ([`policy-commands.service.ts`](../apps/runner/src/confirmations/policy-commands.service.ts),
   `PolicyCommandsModule`, an application of its own: no pairing, no connection, no server), the line kept
   as the app's are and printed ("Confirmed on this machine: <command> fills $NAME"); refused
@@ -176,14 +176,14 @@ sequenceDiagram
   participant M as MachineConfirmationsService
   participant F as confirmations.json
   participant C as ControlServer (control.sock)
-  participant A as Runner app
+  participant A as Tillerly Desktop
   participant H as Harness
   API->>R: job (memberPolicy: commands, command secrets)
   R->>M: grantsOf(runId, tickets, grants, signal, timeoutMs)
   M->>F: the lines confirmed under this pairing
   alt every line confirmed
     M-->>R: the grants as given
-  else a Runner app watching GET /watch
+  else a Tillerly Desktop watching GET /watch
     M->>C: asking += the job (its tickets, its lines)
     C-->>A: event: status (asking)
     A->>A: Confirm on this machine, opened by itself, in front
@@ -195,7 +195,7 @@ sequenceDiagram
     else Refuse
       A->>C: POST /confirmations {id, confirmed: false}
       M-->>R: the commands left out; a command secret: COMMAND_SECRET_NOT_CONFIRMED
-    else the Runner app gone (watching false)
+    else Tillerly Desktop gone (watching false)
       M-->>R: refused as with no app to ask
     else cancelled, or the Runner stopped
       M-->>R: CONFIRMATION_STOPPED: the job ends cancelled · interrupted
@@ -203,7 +203,7 @@ sequenceDiagram
       M-->>R: CONFIRMATION_NOT_ANSWERED: not started
     end
     M->>F: what is confirmed, read again: a line removed meanwhile left out
-  else no Runner app
+  else no Tillerly Desktop
     M-->>R: refused at once, the log naming tillerly-runner policy confirm
   end
   R->>H: excludedCommands: the commands confirmed only; its timeout less the wait
@@ -265,7 +265,7 @@ The Policy reaches into the code of other nodes, which keep those files:
 
 - **A session's grants** ([runs](runs.md)): `apps/api/src/runs/planning/session-readiness.service.ts`, `run-planner.service.ts`, `utils/session-policy.utils.ts`, and the capability in `remote-runner/remote-runner.constants.ts`; **what a session was refused**, the runs' reads in `apps/api/src/runs/refusals/`.
 - **The Runner** ([runner](runner.md)): `apps/runner/src/sessions/local-runner.service.ts`, `egress/utils/egress-rules.utils.ts`, and Claude Code's settings and permissions (`harnesses/claude/utils/claude-settings.utils.ts`, `claude-permissions.utils.ts`).
-- **The Machine confirmations** (D160): `ConfirmationsModule` imports `ControlPlaneModule` for the credentials; `tillerly-runner policy confirm` is wired in `runner/main.ts`; the socket's writes are in `apps/runner/src/control/` ([runner](runner.md#the-control-socket-d157)); the window a Machine confirmation is asked in, and its section, are the [Runner app](runner-app.md)'s.
+- **The Machine confirmations** (D160): `ConfirmationsModule` imports `ControlPlaneModule` for the credentials; `tillerly-runner policy confirm` is wired in `runner/main.ts`; the socket's writes are in `apps/runner/src/control/` ([runner](runner.md#the-control-socket-d157)); the window a Machine confirmation is asked in, and its section, are the [Tillerly Desktop](desktop.md)'s.
 - **A connector's tools** ([connectors](connectors.md)): `apps/api/src/connectors/probes/connector-tools.service.ts` and `utils/tool-listing.utils.ts`.
 - **The page**: `policiesKeys` is lib's ([`lib/query/keys/policies.ts`](../apps/web/src/lib/query/keys/policies.ts), D197), read again by an answer's Always through the effect `permissionRequests`; the Permission requests on the dashboard are mounted by the frame (`app/shell/AppShell.tsx`, [app-shell](app-shell.md)) and the session's page (`features/runs/components/RunDetail.tsx`, [runs](runs.md)).
 - **The Permission requests on the Runner** (D154): `ask_permission` in `ticket-tools/ticket-tools.server.ts`; the prompt read and answered by the harness (`HarnessAdapter.permissionReadingOf`, `permissionAnswerOf`, `harnesses/harnesses.validators.ts`, the Claude adapter, [harness](harness.md)); the proxy's hold (`egress/egress-proxy.server.ts`, `ASKED_REFUSALS`, `PERMISSION_CONNECT_HOLD_MS`, [prompts-and-permissions](prompts-and-permissions.md)); the outbox's kind `permission` and the event `permission-answered` (`connection/runner-events.service.ts`).
@@ -289,7 +289,7 @@ The Policy reaches into the code of other nodes, which keep those files:
   lines its machine confirmed ([above](#the-machine-confirmations-d160)). What a confirmation does not
   guard: a destination, which the proxy's checks guard; and a line once confirmed — a command whose
   program reads a file the sandbox writes (the gotcha above) stays such a command.
-- **A line confirmed from a terminal is seen by the Runner at its next job, by the Runner app later.**
+- **A line confirmed from a terminal is seen by the Runner at its next job, by Tillerly Desktop later.**
   `tillerly-runner policy confirm` writes `confirmations.json` from its own process: the running Runner
   reads the file again before every job, but tells its control socket's watchers only at its next
   change, so Confirmed on this machine shows the line then. Its writes and the Runner's are serialized
@@ -357,7 +357,7 @@ The Policy reaches into the code of other nodes, which keep those files:
 
 The Policy is held at each of its doors: the fixed limits and the mapper by unit specs, its rules' writes at once and its constraints on PostgreSQL, the seven doors of another organization or a teammate by the isolation specs, and what the Runner does of it — a command secret never in a log, a command confirmed on the machine (D160) — by the Runner's own specs.
 
-Specs of the Policy that other nodes own: on PostgreSQL, the refusals by agent, member and window, and a connector's tools read without a write, in [`policy-refusals.spec.ts`](../apps/api/test/integration/policy-refusals.spec.ts); the job carrying the member's grants, the tool's connector asked for and the prompt naming the variable, in [`run-planner.spec.ts`](../apps/api/test/runs/run-planner.spec.ts) ([runs](runs.md)); `excludedCommands` and `Bash(<command>)`, exactly, never `:*`, and no Unix socket reached from the sandbox (`allowAllUnixSockets: false`, D160), in [`claude-settings.spec.ts`](../apps/api/test/harnesses/claude-settings.spec.ts) ([harness](harness.md)); the control socket's writes and the loopback lifted for a destination's host and port — never on the local API's port, never a link-local address —, in [`control-server.spec.ts`](../apps/runner/test/control/control-server.spec.ts) and [`egress-rules.spec.ts`](../apps/runner/test/egress/egress-rules.spec.ts) ([runner](runner.md#tests)); a command secret confirmed in the Runner app's window, then removed from Settings of this machine, in [`runner-app.spec.ts`](../e2e/tests/runner-app.spec.ts) ([runner-app](runner-app.md#tests)).
+Specs of the Policy that other nodes own: on PostgreSQL, the refusals by agent, member and window, and a connector's tools read without a write, in [`policy-refusals.spec.ts`](../apps/api/test/integration/policy-refusals.spec.ts); the job carrying the member's grants, the tool's connector asked for and the prompt naming the variable, in [`run-planner.spec.ts`](../apps/api/test/runs/run-planner.spec.ts) ([runs](runs.md)); `excludedCommands` and `Bash(<command>)`, exactly, never `:*`, and no Unix socket reached from the sandbox (`allowAllUnixSockets: false`, D160), in [`claude-settings.spec.ts`](../apps/api/test/harnesses/claude-settings.spec.ts) ([harness](harness.md)); the control socket's writes and the loopback lifted for a destination's host and port — never on the local API's port, never a link-local address —, in [`control-server.spec.ts`](../apps/runner/test/control/control-server.spec.ts) and [`egress-rules.spec.ts`](../apps/runner/test/egress/egress-rules.spec.ts) ([runner](runner.md#tests)); a command secret confirmed in This machine's window, then removed from Settings of this machine, in [`runner-app.spec.ts`](../e2e/tests/runner-app.spec.ts) ([desktop](desktop.md#tests)).
 
 Every spec, what it proves and its describes: [generated/policies.md](generated/policies.md#tests).
 
@@ -389,7 +389,7 @@ server in every agent's tab.
   then read ended. A post sent again under its id is stored once (the primary key's collision read as
   known); another pending one for the same target is `409 PERMISSION_REQUEST_PENDING`, those posted at
   once included; a run no longer running `409 PERMISSION_REQUEST_SESSION_ENDED`.
-- **Told** — `NotificationsListener` hears `PermissionRequestAsked` and tells the member's Runner app
+- **Told** — `NotificationsListener` hears `PermissionRequestAsked` and tells the member's Tillerly Desktop
   `permission_request` while the request is still pending and its run running
   (`PermissionRequestQueriesService.pending`): the run's first ticket as `ticketKey`, the
   target cut to `NOTIFICATION_TITLE_MAX` as its title, the session's page (`/runs/<id>`) as its link.
@@ -471,7 +471,7 @@ sequenceDiagram
   S->>CH: assertHeldBy (404 RUNNER_RUN_UNKNOWN)
   S->>DB: run running, FOR SHARE; insert + PermissionRequestAsked (one transaction)
   DB-->>N: PermissionRequestAsked (outbox)
-  N->>R: notification permission_request (the Runner app)
+  N->>R: notification permission_request (Tillerly Desktop)
   D->>S: GET /api/permission-requests?status=pending
   D->>S: POST /api/permission-requests/:id/answer
   S->>S: PermissionAnswerRulesUtils (404 · 403 · 409)
@@ -489,7 +489,7 @@ connector or a run of no known harness none —, `PermissionAnswerRulesUtils` in
 view, event, write, stream event and the locked read's run.
 [`integration/permission-requests.spec.ts`](../apps/api/test/integration/permission-requests.spec.ts),
 on the service started whole over PostgreSQL, each way a wait ends its own case: asked and listed,
-posted again stored once, another pending refused, the Runner app told; answered once, session, deny;
+posted again stored once, another pending refused, Tillerly Desktop told (read with the notifications' contract, `NOTIFICATION_EVENT` and `notificationSchema` of `apps/api/src/notifications/`); answered once, session, deny;
 a second answer refused; Always writing a command's rule and a destination's, and giving an existing
 tool's rule the run's agent; a tool of no connector not offered and Always refused; a Planner's command
 not offered; **two answers at once, exactly one taken**; cancelled → closed by `RunFinished` and the
@@ -602,7 +602,7 @@ when refused there, with no app or the app quitting, the log saying why; a refus
 the session's deny. A wait ends when answered, when the session stops or ends, when the harness's call
 closes (its timeout kills it), at the session's timeout, or at the proxy's hold; the request then stays
 pending, and an answer once that arrives with nobody waiting applies to the next ask of the same call. A session not
-granted `ask_permission` (by a control plane that grants it none) asks nothing. The Runner app's
+granted `ask_permission` (by a control plane that grants it none) asks nothing. Tillerly Desktop's
 notification `permission_request` is never muted (D161). Its tests are the Runner's
 ([runner](runner.md#tests)): `ask-permission.spec.ts`, `claude-permission-prompt.spec.ts`,
 `runner-events.spec.ts`, `egress-service.spec.ts` — the first two build Claude Code's adapter whole,

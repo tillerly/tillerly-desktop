@@ -3,7 +3,7 @@ import type {
   DesktopStartPhase,
   StartFailure,
   StartFailureKind,
-} from '@tillerly/runner/protocol/desktop/bridge/bridge.types';
+} from '@tillerly/desktop/bridge/bridge.types';
 import type { ParseKeys, TFunction } from 'i18next';
 import { READY_START, type DashboardClient } from '@/lib/desktop/desktop';
 

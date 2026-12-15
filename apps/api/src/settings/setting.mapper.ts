@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client';
-import type { NotificationMutes } from '@tillerly/runner/protocol/notifications/notifications.types';
-import { mutableNotificationKindSchema } from '@tillerly/runner/protocol/notifications/notifications.validators';
+import type { NotificationMutes } from '../notifications/notifications.types';
+import { mutableNotificationKindSchema } from '../notifications/notifications.validators';
 import type { UserMutesRow, WorkspaceRow } from './prisma/prisma-setting.types';
 import { DEFAULT_MUTED_NOTIFICATIONS, DEFAULT_PROJECTS_SOURCE } from './settings.constants';
 import type { WorkspaceData } from './settings.interface';

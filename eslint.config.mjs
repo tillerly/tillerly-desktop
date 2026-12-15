@@ -259,8 +259,8 @@ const TYPESCRIPT_FILES = [
   'apps/*/test/**/*.{ts,tsx}',
   'packages/*/src/**/*.{ts,tsx}',
   'e2e/**/*.{ts,mts}',
-  'apps/runner/e2e/**/*.mts',
-  'apps/runner/window/src/**/*.{ts,tsx}',
+  'apps/desktop/e2e/**/*.mts',
+  'apps/desktop/window/src/**/*.{ts,tsx}',
 ];
 const JAVASCRIPT_FILES = ['**/*.{js,mjs,cjs}'];
 const NO_BARE_SCANNER = {
@@ -292,10 +292,11 @@ export default tseslint.config(
       '**/node_modules/**',
       '**/generated/**',
       'e2e/.stack/**',
-      'apps/runner/release/**',
-      'apps/runner/stage/**',
+      '**/bundle/**',
+      'apps/desktop/release/**',
+      'apps/desktop/stage/**',
       'packages/ui/src/atoms/**',
-      'apps/runner/window/src/ui/atoms/**',
+      'apps/desktop/window/src/ui/atoms/**',
       'design/**',
       '.claude/worktrees/**',
     ],
@@ -446,13 +447,13 @@ export default tseslint.config(
     },
   },
   {
-    files: ['apps/runner/src/**/*.interface.ts'],
+    files: ['apps/runner/src/**/*.interface.ts', 'apps/desktop/src/**/*.interface.ts'],
     rules: {
       'no-restricted-syntax': ['error'].concat(SOURCE_SYNTAX, TYPES_IN_TYPES),
     },
   },
   {
-    files: ['apps/runner/src/**/*.types.ts'],
+    files: ['apps/runner/src/**/*.types.ts', 'apps/desktop/src/**/*.types.ts'],
     rules: {
       'no-restricted-syntax': ['error'].concat(SOURCE_SYNTAX, INTERFACES_IN_INTERFACE_FILES),
     },
@@ -463,7 +464,7 @@ export default tseslint.config(
       'apps/*/src/**/*.test.{ts,tsx}',
       'packages/*/src/**/*.test.{ts,tsx}',
       'e2e/**/*.{ts,mts}',
-      'apps/runner/e2e/**/*.mts',
+      'apps/desktop/e2e/**/*.mts',
     ],
     rules: {
       'sonarjs/cognitive-complexity': 'off',

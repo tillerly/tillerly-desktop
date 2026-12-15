@@ -19,18 +19,18 @@ import type { LocalDatabaseRole } from './support.types';
 // The local stack: Tillerly on this machine as the installed application runs it — the API's
 // service, its real supervisor, a PostgreSQL 18.6 made by initdb with its two roles, the API as the
 // installer carries it (bundle/api, its bundle, packages, Prisma CLI and migrations) in production
-// with its secrets in the end-to-end tests' keychain — started by the Runner's own bench
-// (apps/runner/e2e/support/local-api-bench.mts, by its path: the tests import no package, D131) on a
+// with its secrets in the end-to-end tests' keychain — started by the desktop's own bench
+// (apps/desktop/e2e/support/local-api-bench.mts, by its path: the tests import no package, D131) on a
 // home of the test's own. Never the member's keychain, ~/.tillerly nor the application's folder.
 // Started by the spec that needs it, in its beforeAll, beside the stack of every spec.
 
-const BENCH = resolve(ROOT, 'apps', 'runner', 'e2e', 'support', 'local-api-bench.mts');
+const BENCH = resolve(ROOT, 'apps', 'desktop', 'e2e', 'support', 'local-api-bench.mts');
 // The API as the installer carries it, which the global setup staged (global-setup.ts, npm run
 // bundle:api), copied into the test's home before it starts: outside this repository, where Node
 // would find what the installed application has not — apps/runner/package.json's own exports, the
 // root's node_modules —, so that an alias of the protocol broken or a package not staged fails this
 // stack's specs, not only the built installer.
-const STAGED_API = resolve(ROOT, 'apps', 'runner', 'bundle', 'api');
+const STAGED_API = resolve(ROOT, 'apps', 'desktop', 'bundle', 'api');
 // The first start makes the cluster and applies every migration.
 const STARTED_MS = 180_000;
 const POLL_MS = 250;

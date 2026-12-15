@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The entry of the Runner process, the package's `tillerly-runner` bin, bundled: its first
-// argument runs a command — `service`, `api`, `app`, `policy confirm`, `config`, `--version` —,
-// else the Runner itself starts with its options (`--url`, `--name`, `--no-browser`, `--service`).
+// argument runs a command — `policy confirm`, `config`, `--version` —, else the Runner itself
+// starts with its options (`--url`, `--name`, `--no-browser`, `--service`).
 //
 // Its console is coloured on a terminal only, its shutdown hooks stop the sessions it runs, and a
 // refused start ends it. The Runner's modules are wired by RunnerModule; what each command does is
@@ -15,11 +15,6 @@ import { z } from 'zod';
 import { RunnerExitService } from '../common/runner-exit.service';
 import { ErrorUtils } from '../common/utils/error.utils';
 import { loadRunnerConfig, packageVersionOf } from '../config/runner-config';
-import { AppCommandsModule } from '../runner-app/commands/app-commands.module';
-import { AppCommandsService } from '../runner-app/commands/app-commands.service';
-import { APP_COMMAND } from '../runner-app/runner-app.constants';
-import type { AppArguments } from '../runner-app/runner-app.types';
-import { appArgumentsSchema } from '../runner-app/runner-app.validators';
 import type { RunnerConfig, RunnerStartOptions } from '../config/config.interface';
 import { POLICY_COMMAND } from '../confirmations/confirmations.constants';
 import type { PolicyArguments } from '../confirmations/confirmations.types';
@@ -31,23 +26,7 @@ import { ConfigCommandsService } from '../machine-settings/config-commands.servi
 import { CONFIG_COMMAND } from '../machine-settings/machine-settings.constants';
 import type { ConfigArguments } from '../machine-settings/machine-settings.types';
 import { configArgumentsSchema } from '../machine-settings/machine-settings.validators';
-import { ApiCommandsModule } from '../service/api/api-commands.module';
-import { ApiCommandsService } from '../service/api/api-commands.service';
-import { API_SERVICE_EXIT_CODES } from '../service/api/api-service.constants';
-import type { ApiArgumentValues } from '../service/api/api-service.interface';
-import type { ApiArguments } from '../service/api/api-service.types';
-import {
-  apiArgumentsSchema,
-  apiServiceArgumentsSchema,
-} from '../service/api/api-service.validators';
-import { ApiSupervisorModule } from '../service/api/api-supervisor.module';
-import { ApiSupervisorService } from '../service/api/api-supervisor.service';
-import { API_COMMAND, SERVICE_FLAG } from '../service/service.constants';
-import { ServiceCommandsService } from '../service/service-commands.service';
-import { ServiceModule } from '../service/service.module';
-import type { ServiceArguments } from '../service/service.types';
-import { serviceArgumentsSchema } from '../service/service.validators';
-import { RUNNER_USAGE, SERVICE_COMMAND, VERSION_COMMAND } from './runner.constants';
+import { RUNNER_USAGE, VERSION_COMMAND } from './runner.constants';
 import { RunnerConsoleLogger } from './runner-console.logger';
 import { RunnerModule } from './runner.module';
 import type { RunnerCommand } from './runner.types';
@@ -61,12 +40,10 @@ import { runnerArgumentsSchema } from './runner.validators';
 // naming another (RunnerPairingService). Not paired, it asks the control plane it was started with —
 // --url, else this installation's API —, prints the code its member approves on Settings › Runner
 // (D75), and opens the browser on its link (D77) unless --no-browser. It is not watched: a change to
-// its code needs it started again. Started by its service of the user (--service), it never asks
-// to be paired: with no credentials it ends with 0, which the service does not start again. And
-// `tillerly-runner service install | uninstall | status | start | stop | restart | env` drives that
-// service (ServiceModule); `tillerly-runner app` starts the Runner app (D157, AppCommandsModule);
-// `tillerly-runner --version` prints its package's version and ends, nothing of it started — the
-// pipeline that publishes it starts its bundle so (D117).
+// its code needs it started again. Started by its service of the user (--service), which Tillerly
+// Desktop writes and starts (D200), it never asks to be paired: with no credentials it ends with 0,
+// which the service does not start again. `tillerly-runner --version` prints its package's version
+// and ends, nothing of it started — the pipeline that publishes it starts its bundle so (D117).
 // Its lines, coloured on a terminal only: under its service they go to a log file, which
 // escape codes would clutter.
 const consoleLogger = (): RunnerConsoleLogger =>
@@ -112,108 +89,6 @@ const start = async (options: RunnerStartOptions, config: RunnerConfig): Promise
   new Logger('Runner').log(`Runner started · data in ${config.dataDir}`);
 };
 
-// tillerly-runner app [--url <control plane>] [--login] | app uninstall (D157): the Runner app started
-// on its own, or removed from login; nothing of the Runner starts.
-const appArgumentsOf = (args: string[]): AppArguments => {
-  const { values, positionals } = parseArgs({
-    args,
-    allowPositionals: true,
-    options: { url: { type: 'string' }, login: { type: 'boolean' } },
-  });
-  return appArgumentsSchema.parse({ positionals, url: values.url, login: values.login });
-};
-
-const runApp = async (args: AppArguments): Promise<void> => {
-  const app = await NestFactory.createApplicationContext(AppCommandsModule, {
-    logger: consoleLogger(),
-  });
-  const lines = await app.get(AppCommandsService).run(args);
-  process.stdout.write(`${lines.join('\n')}\n`);
-  await app.close();
-};
-
-// tillerly-runner service install [--env NAME]… | uninstall | status [--json] | start | stop | restart
-// | env [--set NAME]… [--unset NAME]…: what it did, or what the service is, printed; nothing of the
-// Runner starts.
-const serviceArgumentsOf = (args: string[]): ServiceArguments => {
-  const { values, positionals } = parseArgs({
-    args,
-    allowPositionals: true,
-    options: {
-      env: { type: 'string', multiple: true },
-      set: { type: 'string', multiple: true },
-      unset: { type: 'string', multiple: true },
-      json: { type: 'boolean' },
-    },
-  });
-  return serviceArgumentsSchema.parse({
-    positionals,
-    env: values.env,
-    set: values.set,
-    unset: values.unset,
-    json: values.json,
-  });
-};
-
-const runService = async ({
-  positionals: [, command],
-  env,
-  set,
-  unset,
-  json,
-}: ServiceArguments): Promise<void> => {
-  const app = await NestFactory.createApplicationContext(ServiceModule, {
-    logger: consoleLogger(),
-  });
-  const lines = await app.get(ServiceCommandsService).run({ command, env, set, unset, json });
-  process.stdout.write(`${lines.join('\n')}\n`);
-  await app.close();
-};
-
-// tillerly-runner api install | uninstall | status [--json] | start | stop | restart: the
-// application's API's service, driven as the Runner's is; nothing of the Runner starts.
-const runApi = async (args: ApiArguments): Promise<void> => {
-  const app = await NestFactory.createApplicationContext(ApiCommandsModule, {
-    logger: consoleLogger(),
-  });
-  const lines = await app.get(ApiCommandsService).run(args);
-  process.stdout.write(`${lines.join('\n')}\n`);
-  await app.close();
-};
-
-// tillerly-runner api --service: what the API's service runs (D184), the parent of PostgreSQL and the
-// API until its service stops it; its end the process's code (API_SERVICE_EXIT_CODES).
-const superviseApi = async (): Promise<void> => {
-  const app = await NestFactory.createApplicationContext(ApiSupervisorModule, {
-    logger: consoleLogger(),
-  });
-  app.enableShutdownHooks();
-  const end = await app.get(ApiSupervisorService).runService();
-  await app.close();
-  process.exit(API_SERVICE_EXIT_CODES[end]);
-};
-
-const API_MODES: Readonly<Record<`${boolean}`, (args: string[]) => Promise<void>>> = {
-  true: (args) => {
-    apiServiceArgumentsSchema.parse(apiValuesOf(args));
-    return superviseApi();
-  },
-  false: (args) => runApi(apiArgumentsSchema.parse(apiValuesOf(args))),
-};
-
-const apiValuesOf = (args: string[]): ApiArgumentValues => {
-  const { values, positionals } = parseArgs({
-    args,
-    allowPositionals: true,
-    options: { json: { type: 'boolean' }, service: { type: 'boolean' } },
-  });
-  return { positionals, json: values.json, service: values.service };
-};
-
-const runApiCommand = (args: string[]): void => {
-  API_MODES[`${args.includes(SERVICE_FLAG)}`](args).catch(fail);
-};
-
 // tillerly-runner policy confirm [--secret NAME] '<command>': a line of its member's Policy confirmed on
 // this machine (D160), printed; nothing of the Runner starts.
 const policyArgumentsOf = (args: string[]): PolicyArguments => {
@@ -251,14 +126,6 @@ const runRunner = (args: string[]): void => {
   start(options, config).catch(fail);
 };
 
-const runServiceCommand = (args: string[]): void => {
-  runService(serviceArgumentsOf(args)).catch(fail);
-};
-
-const runAppCommand = (args: string[]): void => {
-  runApp(appArgumentsOf(args)).catch(fail);
-};
-
 const runPolicyCommand = (args: string[]): void => {
   runPolicy(policyArgumentsOf(args)).catch(fail);
 };
@@ -292,12 +159,9 @@ const printVersion = (): void => {
   process.stdout.write(`${packageVersionOf(__dirname)}\n`);
 };
 
-// What its first argument runs: a command of its service, its app, its Policy's confirmations, its
-// machine's settings, its version, or else the Runner.
+// What its first argument runs: its Policy's confirmations, its machine's settings, its version, or
+// else the Runner.
 const COMMANDS: ReadonlyMap<string, RunnerCommand> = new Map([
-  [SERVICE_COMMAND, runServiceCommand],
-  [API_COMMAND, runApiCommand],
-  [APP_COMMAND, runAppCommand],
   [POLICY_COMMAND, runPolicyCommand],
   [CONFIG_COMMAND, runConfigCommand],
   [VERSION_COMMAND, printVersion],

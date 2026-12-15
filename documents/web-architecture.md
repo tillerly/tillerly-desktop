@@ -138,6 +138,7 @@ So the barrels are acyclic: their exports need no order, and a module of one may
 | `@/*` | `apps/web/src/*` | [`tsconfig.json`](../apps/web/tsconfig.json) `paths`, [`vite.config.ts`](../apps/web/vite.config.ts) and [`vitest.config.ts`](../apps/web/vitest.config.ts) `resolve.alias` |
 | `@tillerly/contracts/*` | `apps/api/src/*` | the same three files: the API's contracts (D177), read from the API's sources in the one monorepo (D200); its former name `@api/*` refused by `npm run boundaries` |
 | `@tillerly/runner/protocol/*` | `apps/runner/src/protocol/*` | the same three files: the Runner's protocol (D96), for the few values of it the dashboard shows and for what an API contract file it imports takes from the protocol (`harnesses.interface.ts` its `HarnessDescriptorShape`, …). The name is the one the API's build resolves through the Runner's package `exports`; here it points at the sources: without it the bundler reads the Runner's build, CommonJS, which a browser cannot link (the dashboard is then blank), and the typecheck its `.d.ts`, absent on a fresh clone |
+| `@tillerly/desktop/bridge/*` | `apps/desktop/src/bridge/*` | the same three files: Tillerly Desktop's bridge (D200), what its main process tells the dashboard's window of its update and its start (`desktopUpdateSchema`, `desktopStartSchema`), read by `lib/desktop` and the features `desktop-update` and `desktop-start` — zod only, by its sources; `npm run boundaries` refuses any other path of the desktop |
 
 ```mermaid
 flowchart LR
@@ -153,6 +154,7 @@ flowchart LR
   end
   feature -- "@tillerly/contracts/*" --> contract
   feature -- "@tillerly/runner/protocol/*" --> protocol
+  feature -- "@tillerly/desktop/bridge/*" --> bridge["apps/desktop/src/bridge: the bridge (D200)"]
   contract -- "@tillerly/runner/protocol/*<br/>(the same sources, for the web)" --> protocol
   feature -. "never (npm run boundaries)" .-> runner
 ```

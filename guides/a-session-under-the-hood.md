@@ -119,7 +119,7 @@ did not take the job"). Then:
    "The run could not start: …".
 2. **The prompt** gets this machine's folder names filled in.
 3. **The machine confirms its member's Policy** (D160): a command to run outside the sandbox, or a
-   command secret, that this machine has not confirmed is asked of its Runner app — **Confirm on this
+   command secret, that this machine has not confirmed is asked of its Tillerly Desktop — **Confirm on this
    machine**, the session waiting within its timeout —, or refused at once with no app to ask. Refused,
    a command stays in the sandbox and a command secret keeps the session from starting
    ([policies](../documents/policies.md#the-machine-confirmations-d160)). Then the command secrets

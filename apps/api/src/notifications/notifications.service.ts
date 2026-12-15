@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { catchError, defer, EMPTY, from, mergeMap, type Observable } from 'rxjs';
-import type { Notification } from '@tillerly/runner/protocol/notifications/notifications.types';
+import type { Notification, WorkNotification } from './notifications.types';
 import { ErrorUtils } from '../common/utils/error.utils';
 import { OptionalUtils } from '../common/utils/optional.utils';
 import { PermissionRequestQueriesService } from '../permission-requests/permission-request-queries.service';
@@ -12,7 +12,6 @@ import { TenantsService } from '../tenants/tenants.service';
 import { HumanActionsService } from '../work/human-actions/human-actions.service';
 import { NotificationMapper } from './notification.mapper';
 import type { NotificationStreamEvent } from './notifications.interface';
-import type { WorkNotification } from './notifications.types';
 import { NotificationStreamsService } from './notification-streams.service';
 import { NotificationMutesUtils } from './utils/notification-mutes.utils';
 

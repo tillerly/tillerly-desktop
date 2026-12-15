@@ -68,6 +68,7 @@ import {
   scanViewSchema,
 } from './projects/projects.validators';
 import { planAssigneesViewSchema } from './reassign/reassign.validators';
+import { notificationMutesSchema } from './notifications/notifications.validators';
 import { myRunnerViewSchema, pairingRequestViewSchema } from './runners/runners.validators';
 import { queuedRunViewSchema } from './runs/runs.validators';
 import {
@@ -86,10 +87,11 @@ import {
 import { resumeResultSchema, ticketViewSchema } from './work/work.validators';
 import { worktreesViewSchema } from './worktrees/worktrees.validators';
 
-// What the API answers on each route the dashboard reads (D177): the schema of its answer,
+// What the API answers on each route the dashboard and Tillerly Desktop read (D177, D200): the
+// schema of its answer,
 // keyed by the route as Nest declares it, `METHOD /api/path/:param` — the doors of
 // test/isolation/doors.ts. A refusal answers errorAnswerSchema (common.validators) on any of them;
-// a Tillerly Desktop under the minimum, 426 with the protocol's updateRequiredAnswerSchema (D173,
+// a Tillerly Desktop under the minimum, 426 with updateRequiredAnswerSchema (D173,
 // desktop-versions/), on any of them too.
 // The API's integration tests and the end-to-end tests parse every answer they meet with it, and
 // with the table of each published version of Tillerly Desktop once one exists (desktop-v*): the
@@ -182,6 +184,9 @@ export const ANSWERS = {
   'GET /api/runners/mine': myRunnerViewSchema,
   'PUT /api/runners/mine': myRunnerViewSchema,
   'GET /api/runners/pairings/:code': pairingRequestViewSchema,
+  // Tillerly Desktop's mutes of its notifications (D161), read with the Runner's token (D200).
+  'GET /api/runner/notification-mutes': notificationMutesSchema,
+  'PUT /api/runner/notification-mutes': notificationMutesSchema,
   'GET /api/tenants/:tenantId/runs': runViewPageSchema,
   'GET /api/tenants/:tenantId/runs/costs': costTotalsSchema,
   'GET /api/tenants/:tenantId/runs/:id': runDetailViewSchema,

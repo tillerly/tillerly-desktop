@@ -2,7 +2,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { expect } from 'vitest';
 import { RUNNER_PROTOCOL_VERSION } from '@tillerly/runner/protocol/runs/remote-runner/remote-runner.constants';
 import { DEFAULT_HARNESS_KEY } from '../../src/harnesses/harnesses.constants';
-import type { MutableNotificationKind } from '@tillerly/runner/protocol/notifications/notifications.types';
+import type { MutableNotificationKind } from '../../src/notifications/notifications.types';
 import { SettingsService } from '../../src/settings/settings.service';
 import { HumanActionsService } from '../../src/work/human-actions/human-actions.service';
 import {

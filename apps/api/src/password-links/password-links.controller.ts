@@ -18,12 +18,13 @@ import {
   usePasswordLinkBodySchema,
 } from './password-links.validators';
 import { Online } from '../entitlements/online.decorator';
+import { PASSWORD_LINK_ROUTES, PASSWORD_LINKS_PATH } from './password-links.constants';
 
 // A password link's page: its token alone reads whose it is and sets the password, before the
 // person signs in. POSTs: the token travels in the body, never in a URL a server would log. Routes of the
 // phase 2 with no user yet (D185): refused by an API that has a local secret.
 @Online()
-@Controller('password-links')
+@Controller(PASSWORD_LINKS_PATH)
 export class PasswordLinksController {
   constructor(
     private readonly links: PasswordLinksService,
@@ -31,7 +32,7 @@ export class PasswordLinksController {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
-  @Post('lookup')
+  @Post(PASSWORD_LINK_ROUTES.lookup)
   @HttpCode(200)
   @BeforeSignIn()
   lookup(
@@ -42,7 +43,7 @@ export class PasswordLinksController {
 
   // The password set and the person signed in: the sign-in's token in its cookie, or in Tillerly
   // Desktop's header.
-  @Post('use')
+  @Post(PASSWORD_LINK_ROUTES.use)
   @HttpCode(204)
   @BeforeSignIn()
   async use(

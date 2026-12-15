@@ -30,7 +30,7 @@ npm install
 npm run package
 ```
 
-`npm run package` writes Tillerly Desktop's installer for the machine it runs on into `apps/runner/release/`: a DMG on macOS, an AppImage on Linux. It is unsigned unless `CSC_LINK` or `CSC_NAME` is set: an unsigned build runs only on the machine that built it, and does not update itself.
+`npm run package` writes Tillerly Desktop's installer for the machine it runs on into `apps/desktop/release/`: a DMG on macOS, an AppImage on Linux. It is unsigned unless `CSC_LINK` or `CSC_NAME` is set: an unsigned build runs only on the machine that built it, and does not update itself.
 
 **Its first start.** Tillerly Desktop starts **on this machine**: it installs and starts its own API — a service of your user with its own PostgreSQL, everything in **the application's folder** (macOS `~/Library/Application Support/Tillerly`, Linux `$XDG_DATA_HOME/tillerly`, else `~/.local/share/tillerly`) —, says _Starting Tillerly…_ while it starts, then signs you in by itself — no password: one person per machine, the system's user — and pairs its Runner, which it installs as a service of your user too. The API's keys are made at that first start and kept in the system's keychain (Keychain on macOS, the Secret Service on Linux). The API listens on `127.0.0.1` only, on a port chosen at the first start, and its PostgreSQL on a Unix socket only, never on the network.
 
@@ -63,23 +63,19 @@ Tillerly Desktop is in the Dock, with an icon in the macOS menu bar or the Linux
 
 **The Runner** runs your agents' sessions, and keeps running them while it runs: stop it (the menu's **Stop**), which stops the sessions still running too (they show as interrupted at the next start). If the Runner loses its connection to the API while both keep running, its sessions go on: they show "The Runner is not connected: the session goes on if it is back within 2 minutes", and they end as interrupted only if it is not back by then. It listens on nothing: it connects to the API on `127.0.0.1`.
 
-**The services.** Tillerly Desktop makes the Runner and the API two services of your user — launchd agents on macOS, units of `systemd --user` on Linux —, started whenever you log in, with no window and no terminal. The Runner's commands:
+**The services.** Tillerly Desktop makes the Runner and the API two services of your user — launchd agents on macOS, units of `systemd --user` on Linux —, started whenever you log in, with no window and no terminal. It writes and drives them itself: the menu's **Stop**, **Start** and **Restart**, and **This machine**'s state and its sessions' variables. In a terminal, the Runner's own commands:
 
 ```bash
-tillerly-runner service status                 # installed, running, paired with, data, logs, variables
-tillerly-runner service stop                   # stopped, and stays stopped at login too, until start
-tillerly-runner service start                  # started, and at every login again
-tillerly-runner service restart                # stopped and started again
-tillerly-runner service env --set NAME --unset NAME   # a variable's value from this terminal; restarted, unless stopped
 tillerly-runner policy confirm [--secret NAME] '<command>'   # a command (or a command secret's) of your Policy confirmed on this machine
+tillerly-runner --version                                    # the Runner's version
 ```
 
 - A new version comes with Tillerly Desktop updated, which writes the services again; `tillerly-runner --version` says which one is installed.
 - Revoked, the Runner says why in its log and stops, and stays stopped: **Pair again…** in **This machine** pairs it again.
-- The service records `PATH`, `NODE_EXTRA_CA_CERTS` and `LANG` as they are when it is written, and its data folder — never the rest of your environment. A variable your harness or your network needs (a proxy, say) is added in **This machine**, or with `service env --set NAME`; the service's file is readable by you only.
+- The service records `PATH`, `NODE_EXTRA_CA_CERTS` and `LANG` as they are when it is written, and its data folder — never the rest of your environment. A variable your harness or your network needs (a proxy, say) is added in **This machine**; the service's file is readable by you only.
 - The logs: on macOS `~/Library/Logs/Tillerly/runner.log` and `~/Library/Logs/Tillerly/api.log` (Console.app shows them), never rotated; on Linux the journal, `journalctl --user -u tillerly-desktop-runner.service` and `journalctl --user -u tillerly-desktop-api.service`.
-- On Linux, systemd stops a user's services when they log out, unless lingering is on (`loginctl enable-linger`, which Tillerly leaves as it is and `service status` reports): turn it on for a machine that should run your sessions with nobody logged in.
-- `stop` keeps the service and its pairing, and the machine starts it no more until `start`; the sessions it runs then stop. While it runs, the Runner tells its state on a socket of its data folder, `runner/control.sock`, which only your user can open — and no session: an agent cannot confirm its own command —: what Tillerly Desktop reads, and where it answers **Confirm on this machine**. What the machine confirmed is kept in `runner/confirmations.json`, yours only. `service status --json` says the service in one line of JSON, the application's other source.
+- On Linux, systemd stops a user's services when they log out, unless lingering is on (`loginctl enable-linger`, which Tillerly leaves as it is): turn it on for a machine that should run your sessions with nobody logged in.
+- **Stop** keeps the service and its pairing, and the machine starts it no more until **Start**; the sessions it runs then stop. While it runs, the Runner tells its state on a socket of its data folder, `runner/control.sock`, which only your user can open — and no session: an agent cannot confirm its own command —: what Tillerly Desktop reads, and where it answers **Confirm on this machine**. What the machine confirmed is kept in `runner/confirmations.json`, yours only.
 - Over SSH a Mac has no login session for launchd: install Tillerly Desktop from your own session.
 
 ## How it works
@@ -315,7 +311,7 @@ Tables:
 | `tickets`, `human_actions` | The tickets of the resolvers and the items waiting for a human |
 | `plans`, `plans_projects`, `plan_messages`, `plan_questions` | The plans, their repositories (and the one they publish in), their conversation and the planner's questions with your answers |
 | `plan_tickets`, `plan_tickets_dependencies`, `plan_adrs`, `plan_domain_terms` | The drafts of a plan, their blocking chain, and what was published (Jira keys, page URLs) or changed since |
-| `members_settings`, `user_settings` | In each tenant, where a person's projects come from and how many tickets their resolvers work at once; and, the same in all of them, their repositories folder and the notifications their Runner app does not show |
+| `members_settings`, `user_settings` | In each tenant, where a person's projects come from and how many tickets their resolvers work at once; and, the same in all of them, their repositories folder and the notifications their Tillerly Desktop does not show |
 | `organizations`, `users`, `organization_members`, `teams`, `team_members`, `invitations`, `sign_ins`, `password_links` | The organization, its people (their password as a scrypt hash, never the password; a super admin's platform role) and their roles, its teams and who is in each, the invitations (the hash of their token, the link kept encrypted), each person's sign-ins (the hash of their token — a browser's cookie, or Tillerly Desktop's, kept by the application with the name of its machine —, when it was last used, when it ends) and their open password link (the hash of its token only, and when it ends) |
 | `runners`, `runner_pairings` | Each person's Runner — one, running the sessions of all their tenants: its machine's name, its token's hash, when it was paired, last seen and revoked; and the pairings Runners ask for (the hashes of their code and secret) until they expire |
 | `builder_tickets`, `builder_steps` | The Builder tickets and the state of each of their Steps |
@@ -354,7 +350,7 @@ Postgres takes the password when it first creates its data: changing it in the f
 
 **The repository's Runner** is started by hand, in a second terminal: `npm run dev -w @tillerly/runner`, which waits for the API, started again after a change to its code (`apps/runner/`). Not paired, it prints a link and a code ("Not paired. To pair this Runner (<machine>), open http://127.0.0.1:5173/settings/runner?code=K7QM-3XWD …"): open the link, or enter the code on Settings › Runner, and choose **Pair this Runner**. It connects within a few seconds and the page shows it online. Pair only a Runner you started yourself: it runs your sessions with your credentials. Its data is `~/.tillerly`, apart from an installed Tillerly Desktop's, so the two run side by side, each with its own services, port and folders; two Runners of one data folder take turns, the second refused `RUNNER_ALREADY_CONNECTED`. Stop it with Ctrl+C, which stops the sessions still running too.
 
-**Tillerly Desktop from the checkout.** `npm run app:dev -w @tillerly/runner` builds the Runner's bundle and opens Tillerly Desktop on `npm run dev`'s API (`--url http://127.0.0.1:4100`) and its dashboard's Vite; the first start downloads Electron (about 100 MB), which the installer carries. Started with `--url`, it signs in to that API as any dashboard does, and pairs its Runner by itself once signed in. Its end-to-end specs, through Electron, are part of `npm run e2e`.
+**Tillerly Desktop from the checkout.** `npm run app:dev -w @tillerly/desktop` builds its bundles — the Runner's among them — and opens Tillerly Desktop on `npm run dev`'s API (`--url http://127.0.0.1:4100`) and its dashboard's Vite; the first start downloads Electron (about 100 MB), which the installer carries; `npm run app -w @tillerly/desktop` opens it on its bundles, the dashboard built into them. Started with `--url`, it signs in to that API as any dashboard does, and pairs its Runner by itself once signed in. Its end-to-end specs, through Electron, are part of `npm run e2e`.
 
 **The control panel**, `apps/admin`, is the super admin's application of the hosted service, served under `/admin` at the dashboard's address (http://localhost:5173/admin in development); a super admin is made with `TILLERLY_PLATFORM_TOKEN` of `apps/api/.env`, through the platform API (`/api/platform`), which answers on the service's own port only.
 
@@ -362,7 +358,8 @@ Postgres takes the password when it first creates its data: changing it in the f
 
 ```
 apps/api         NestJS service, Prisma schema and migrations (prisma/), default prompts (prompts/), tests (test/)
-apps/runner      The Runner, the process on your machine that runs your sessions: its checkouts, its harness side, its tools; tests (test/). It imports nothing of the rest of the repository; its protocol (src/protocol/), the wire the service speaks to it, is the only part the service and the dashboard import
+apps/runner      The Runner, the process on your machine that runs your sessions: its checkouts, its harness side, its tools; tests (test/). It imports nothing of the rest of the repository; its protocol (src/protocol/), the wire the service speaks to it, is the only part the service, the dashboard and Tillerly Desktop import
+apps/desktop     Tillerly Desktop, the application you install: its main process (src/app/), This machine's window (window/), the services of your user it writes for the Runner and the API (src/service/), its bridge to the dashboard (src/bridge/), its installer (scripts/); tests (test/)
 apps/web         React + Vite dashboard: features/ (one folder per page and its rules), app/ (router, shell), lib/ (HTTP, i18n)
 apps/admin       The control panel, the super admin's React + Vite app, served under /admin at the dashboard's address
 packages/ui      @tillerly/ui, the interface both apps install: shadcn/ui in atoms/, our compositions, the theme, its words, the formatters

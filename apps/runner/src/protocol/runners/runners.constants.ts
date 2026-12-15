@@ -8,8 +8,6 @@ export const RUNNER_SCOPE = '@tillerly';
 export const RUNNER_PACKAGE = `${RUNNER_SCOPE}/runner`;
 export const RUNNER_BIN = 'tillerly-runner';
 
-// The command that makes the Runner a service of its user (D78), from a terminal: the CLI's own words.
-export const RUNNER_SERVICE_INSTALL = `${RUNNER_BIN} service install`;
 export const RUNNER_NODE_MIN = '22.12';
 
 // What a Runner too old for its control plane is told to do, by the API's refusals and its own (D117,

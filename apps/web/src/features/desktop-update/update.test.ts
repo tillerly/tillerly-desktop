@@ -1,4 +1,4 @@
-import type { DesktopUpdate } from '@tillerly/runner/protocol/desktop/bridge/bridge.types';
+import type { DesktopUpdate } from '@tillerly/desktop/bridge/bridge.types';
 import { describe, expect, test } from 'vitest';
 import { ApiError, UpdateRequiredError } from '@/lib/http/client';
 import { BANNER, bannerOf, READY_RESTARTS, REQUIRED_STEP, updateRequiredOf } from './update';

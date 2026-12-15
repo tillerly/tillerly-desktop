@@ -4,13 +4,13 @@
 
 > **Owns** the security posture of the service as it is today — who can reach it (the `127.0.0.1` binding, the proxy in front of it online (D93), the local access policy: the target, `Host`, fetch metadata, one identity per request, `Origin`, a Runner's Bearer, the platform's token from the server only, JSON bodies only, and the rate limits by address, D97), who is asking (a sign-in with an email and a password, its cookie or Tillerly Desktop's token, the count of wrong passwords, the password links, D115, D175; a super admin's shorter sign-in and stricter count, and the platform's two callers, D116), how the secrets it checks are kept (HMAC-SHA256 with `TILLERLY_TOKEN_KEY`, D95), how credentials are encrypted at rest (`SecretBoxUtils`, `CryptoService`, `secret.key`) and where they are read and decrypted, what reaches child processes and agents (their environment, the run's files, the sandbox, the run token), what is logged, Tillerly Desktop's shell (D180) — and, under "Against the standards", the security backlog.
 > **Depends on** [configuration-and-bootstrap](../configuration-and-bootstrap.md), [http-edge](../http-edge.md), [runs](../runs.md), [connectors](../connectors.md), [workflow-mcp](../workflow-mcp.md), [prompts-and-permissions](../prompts-and-permissions.md), [runner](../runner.md), [tenancy](../tenancy.md).
-> **Depended on by** [harness](../harness.md), [connectors](../connectors.md), [workflow-mcp](../workflow-mcp.md), [providers](../providers.md), [runner](../runner.md), [tenancy](../tenancy.md), [runner-app](../runner-app.md), [registrations](../registrations.md).
+> **Depended on by** [harness](../harness.md), [connectors](../connectors.md), [workflow-mcp](../workflow-mcp.md), [providers](../providers.md), [runner](../runner.md), [tenancy](../tenancy.md), [desktop](../desktop.md), [registrations](../registrations.md).
 
 The prose is in [the node](../security.md).
 
 ## Where it lives
 
-11 files, each told by its own comment, kind or name.
+12 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -21,10 +21,11 @@ The prose is in [the node](../security.md).
 | [`apps/api/src/common/utils/identity-request.utils.ts`](../../apps/api/src/common/utils/identity-request.utils.ts) | What the identity reads of a request to tell who sent it (D115, D175): its Authorization — a desktop sign-in's bearer — and its Cookie — a browser's sign-in —, read one way by the member guard, the super admin's guard and the routes that end or keep a sign-in. |
 | [`apps/api/src/common/utils/secret-box.utils.ts`](../../apps/api/src/common/utils/secret-box.utils.ts) | Seals and opens a secret with AES-256-GCM under the key it is given: how CryptoService encrypts the stored credentials. |
 | [`apps/api/src/common/utils/secret-token.utils.ts`](../../apps/api/src/common/utils/secret-token.utils.ts) | The secrets the API issues — a run's token, an invitation's, a Runner's token, the secret it asks about its pairing with and the code it prints —, and the hash each is kept by: an HMAC-SHA256 with the key the caller holds, TILLERLY_TOKEN_KEY (D95, AppConfig.tokenKey), never the secret itself, so that the rows alone do not let anyone try codes or tokens against them. Each table keeps its hashes in the encoding its rows were written in (a Runner's hex, an invitation's base64url). A hash written before the key (a plain SHA-256) matches nothing: each Runner pairs again once, an open invitation is revoked or expires. |
+| [`apps/api/src/desktop-versions/desktop-versions.constants.ts`](../../apps/api/src/desktop-versions/desktop-versions.constants.ts) | Constants: `DESKTOP_RELEASES`, `DESKTOP_SUPPORT_DAYS`, `DESKTOP_UPDATE_REQUIRED`, `DESKTOP_UPDATE_REQUIRED_STATUS`. |
+| [`apps/api/src/desktop-versions/desktop-versions.validators.ts`](../../apps/api/src/desktop-versions/desktop-versions.validators.ts) | Schemas: `updateRequiredAnswerSchema`. |
+| [`apps/api/src/sign-ins/sign-ins.constants.ts`](../../apps/api/src/sign-ins/sign-ins.constants.ts) | Constants: `SIGN_IN_PATH`, `SIGN_IN_LIVES`, `BROWSER_SIGN_IN`, `FAILURE_STRICTNESS`, `SIGN_IN_TOUCH_MS`, `SIGN_IN_COOKIE_NAMES`, `NO_STORE`, `SIGN_IN_HASH_ENCODING`, `DESKTOP_HEADERS`, `DESKTOP_CLIENT_PREFIX`, `DESKTOP_VERSION_MAX`, `DESKTOP_CLIENT`, `DEVICE_NAME_MAX`. |
+| [`apps/api/src/sign-ins/sign-ins.validators.ts`](../../apps/api/src/sign-ins/sign-ins.validators.ts) | Schemas: `desktopClientSchema`, `deviceNameSchema`, `signInBodySchema`, `changePasswordBodySchema`, `signInKindSchema`, `desktopClientHeadersSchema`, `signInClientHeadersSchema`. |
 | [`apps/runner/src/common/utils/process.utils.ts`](../../apps/runner/src/common/utils/process.utils.ts) | The processes the service starts, each in a process group of its own: stopping one stops what it started too — the shell an agent opened, the git push it runs, an MCP server it spawned — which signalling the process alone would leave running, holding its pipes open. |
-| [`apps/runner/src/protocol/desktop/desktop.constants.ts`](../../apps/runner/src/protocol/desktop/desktop.constants.ts) | Constants: `DESKTOP_HEADERS`, `DESKTOP_CLIENT_PREFIX`, `DESKTOP_VERSION_MAX`, `DESKTOP_CLIENT`, `DEVICE_NAME_MAX`, `DESKTOP_UPDATE_REQUIRED`, `DESKTOP_UPDATE_REQUIRED_STATUS`. |
-| [`apps/runner/src/protocol/desktop/desktop.types.ts`](../../apps/runner/src/protocol/desktop/desktop.types.ts) | Types: `UpdateRequiredAnswer`. |
-| [`apps/runner/src/protocol/desktop/desktop.validators.ts`](../../apps/runner/src/protocol/desktop/desktop.validators.ts) | Schemas: `desktopClientSchema`, `deviceNameSchema`, `updateRequiredAnswerSchema`. |
 
 ## Tests
 

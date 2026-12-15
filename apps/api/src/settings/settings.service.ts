@@ -7,7 +7,7 @@ import { SettingMapper } from './setting.mapper';
 import { WorkspaceRulesUtils } from './utils/workspace-rules.utils';
 import type { ResolverSlotsChange } from './settings.interface';
 import type { WorkspaceUpdate, WorkspaceSettings } from './settings.types';
-import type { NotificationMutes } from '@tillerly/runner/protocol/notifications/notifications.types';
+import type { NotificationMutes } from '../notifications/notifications.types';
 import type { ProjectsSource } from '@tillerly/runner/protocol/settings/settings.types';
 import type { OwnerRef, TenantRef } from '../tenancy/tenancy.interface';
 

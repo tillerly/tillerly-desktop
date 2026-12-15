@@ -17,13 +17,13 @@ StrictMode
       │                            disableTransitionOnChange, scriptProps={{ type: 'application/json' }}
       └─ QueryClientProvider       client = useState(createQueryClient) (server-state)
          └─ TooltipProvider        (vendored: delayDuration 0)
-            ├─ StartGate           this machine's API started (runner-app)
+            ├─ StartGate           this machine's API started (desktop)
             │  └─ UpdateGate       the update Tillerly Desktop must make
             │     └─ Router        app/Router.tsx
             └─ Toaster             sonner, themed by useTheme()
 ```
 
-**The gates.** In Tillerly Desktop, `StartGate` ([runner-app](runner-app.md#this-machines-api)) stands
+**The gates.** In Tillerly Desktop, `StartGate` ([desktop](desktop.md#this-machines-api)) stands
 in place of every page while this machine's API starts or once its start failed — no page asks the API
 before its start is known —; then `UpdateGate`, under the minimum version. In a browser both let the
 pages through.
@@ -99,7 +99,7 @@ Every page of the frame is a tenant's (D174): **`/t/:tenantId/<page>`**, the ten
 
 **The frame shows its tenant before its pages render.** `AppShell`'s `TenantFrame` reads the tenant the URL names among the person's (`tenantOf` of the members feature), answers **Page not found** with no frame for one not theirs (as the API's `TENANT_NOT_FOUND`), and otherwise calls `showTenant` of [`lib/http/tenant.ts`](../apps/web/src/lib/http/tenant.ts) in its render: every request of the pages below goes through that tenant's mount ([api-boundary](api-boundary.md)) and every key of their reads starts with it ([server-state](server-state.md)). Leaving the frame shows no tenant. What the person reaches there is `accessIn(me, tenant)`: their own tenant is **`personal`** — the work, all of it, with no team asked, Settings without Teams, nothing of an organization's people (`REACHES.personal`) —, an organization's is D51's by their teams.
 
-**A page asked with no tenant opens in the person's default tenant** ([`IntoTenant`](../apps/web/src/app/routes/IntoTenant.tsx), the root and `*`): the organization for a person who has one, else their own (`defaultTenantOf`), at the same page, its query and its hash kept — a link with no tenant, the pairing's `approveUrl`, the Runner app's pages, a bookmark. A super admin goes to the control panel; a person with no tenant at all (none, D174) gets `NoOrganizationPage`. A notification's link names its tenant already ([runner-app](runner-app.md)); an alert's link is put in the tenant shown by the link that renders it.
+**A page asked with no tenant opens in the person's default tenant** ([`IntoTenant`](../apps/web/src/app/routes/IntoTenant.tsx), the root and `*`): the organization for a person who has one, else their own (`defaultTenantOf`), at the same page, its query and its hash kept — a link with no tenant, the pairing's `approveUrl`, Tillerly Desktop's pages, a bookmark. A super admin goes to the control panel; a person with no tenant at all (none, D174) gets `NoOrganizationPage`. A notification's link names its tenant already ([desktop](desktop.md)); an alert's link is put in the tenant shown by the link that renders it.
 
 ```mermaid
 flowchart TD

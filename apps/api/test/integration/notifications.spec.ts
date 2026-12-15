@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { NOTIFICATION_EVENT } from '@tillerly/runner/protocol/notifications/notifications.constants';
-import type { Notification } from '@tillerly/runner/protocol/notifications/notifications.types';
-import { notificationSchema } from '@tillerly/runner/protocol/notifications/notifications.validators';
+import { NOTIFICATION_EVENT } from '../../src/notifications/notifications.constants';
+import type { Notification } from '../../src/notifications/notifications.types';
+import { notificationSchema } from '../../src/notifications/notifications.validators';
 import type { ActorType } from '../../src/actors/actors.types';
 import { PrismaDomainEventWriter } from '../../src/domain-events/prisma/prisma-domain-event.writer';
 import type { NewDomainEvent } from '../../src/domain-events/domain-events.interface';

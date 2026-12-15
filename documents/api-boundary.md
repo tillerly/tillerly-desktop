@@ -59,7 +59,8 @@ production, the compiler holding the shapes. Each route the dashboard reads is a
 `METHOD /api/path/:param` as Nest declares it): the
 schema of its answer, by reference only — a list or a page is a schema named in its module's validators
 (`actorViewsSchema`, `runViewPageSchema`…: no schema is built in a constants file, which the lint
-refuses) —, 108 routes, the control panel's left out (D178) — and unnamed, even in the table's comment: a published
+refuses) —, 110 routes, the control panel's left out (D178), Tillerly Desktop's reads among them
+(`GET` and `PUT /api/runner/notification-mutes`, with the Runner's token, D161, D200) — and unnamed, even in the table's comment: a published
 file naming `/api/platform` is refused by `npm run boundaries` ([build-and-tooling](build-and-tooling.md#the-platform-out-of-the-published-closure)) —; a refusal on any of them is `errorAnswerSchema`. The
 tests parse what the API answers with it, and with each published version's
 ([testing](testing.md#the-answers-parsed-d177)). A route an `api.ts` reads with a type other than
@@ -73,7 +74,7 @@ tests parse what the API answers with it, and with each published version's
 | --- | --- |
 | an `ApiError` whose `code` has an entry in the errors bundle | that sentence (`errors:<code>`) |
 | any other `ApiError` | its `message`: the API's English sentence, which names what was refused |
-| an `UpdateRequiredError` (`lib/http`, D173: a `426 UPDATE_REQUIRED`, its `version` and `minimum` read from the answer) | never shown as a sentence: `UpdateGate` puts the update screen in the dashboard's place ([runner-app](runner-app.md#the-update-on-the-dashboard-d173)) |
+| an `UpdateRequiredError` (`lib/http`, D173: a `426 UPDATE_REQUIRED`, its `version` and `minimum` read from the answer by the API's `desktop-versions` contract, `@tillerly/contracts/desktop-versions/*`) | never shown as a sentence: `UpdateGate` puts the update screen in the dashboard's place ([desktop](desktop.md#the-update-on-the-dashboard-d173)) |
 | another `Error` | its `message` (a bug of the dashboard, shown as it is) |
 | anything else | `String(error)` |
 

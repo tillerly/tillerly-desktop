@@ -24,6 +24,7 @@ import {
   lookupInvitationBodySchema,
 } from './invitations.validators';
 import { Online } from '../entitlements/online.decorator';
+import { INVITATION_ROUTES, INVITATIONS_PATH } from './invitations.constants';
 
 // An invitation's link (D42, D115): its token alone reads what it offers and lets a person with no
 // account join; accepting it is any user's, who becomes a member by it. A user's, never a tenant's:
@@ -31,7 +32,7 @@ import { Online } from '../entitlements/online.decorator';
 // phase 2 (D185): reading and joining refused by an API that has a local secret, accepting to a
 // user without `online`.
 @Online()
-@Controller('invitations')
+@Controller(INVITATIONS_PATH)
 export class InvitationLinksController {
   constructor(
     private readonly invitations: InvitationsService,
@@ -40,7 +41,7 @@ export class InvitationLinksController {
   ) {}
 
   // A POST, not a GET: the token travels in the body, never in a URL a server would log.
-  @Post('lookup')
+  @Post(INVITATION_ROUTES.lookup)
   @HttpCode(200)
   @BeforeSignIn()
   lookup(
@@ -51,7 +52,7 @@ export class InvitationLinksController {
 
   // The person joins and is signed in: the sign-in's token in its cookie, or in Tillerly Desktop's
   // header.
-  @Post('join')
+  @Post(INVITATION_ROUTES.join)
   @HttpCode(200)
   @BeforeSignIn()
   async join(
@@ -64,7 +65,7 @@ export class InvitationLinksController {
     return accepted;
   }
 
-  @Post('accept')
+  @Post(INVITATION_ROUTES.accept)
   @HttpCode(200)
   @SignedInAsUser()
   accept(

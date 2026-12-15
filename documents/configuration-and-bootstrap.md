@@ -139,7 +139,7 @@ keeps the items in a JSON file `0600` the end-to-end tests' local stack names in
 process reads its `local-secret` there; [`KeychainChoiceUtils`](../apps/api/src/config/utils/keychain-choice.utils.ts)
 chooses it only when that variable is set **and the process is not run by Electron's binary**
 (`process.versions.electron`, `resolveKeychainFacts`), which the installed API always is — and the
-API's service never hands the variable on (its environment is an allowlist, [runner](runner.md#the-applications-api-service-d184)).
+API's service never hands the variable on (its environment is an allowlist, [desktop](desktop.md#the-applications-api-service-d184)).
 
 | Account | Becomes | Made at the first start as |
 | --- | --- | --- |
@@ -183,7 +183,7 @@ flowchart TD
 
 `main.ts` reads the configuration `ConfigModule` loaded, once (`app.get(APP_CONFIG)`), so the keychain
 is read once at a start. The service, PostgreSQL, the folders and `endpoint.json` are the API's
-service's ([runner](runner.md#the-applications-api-service-d184)); `prisma migrate deploy` reads
+service's ([desktop](desktop.md#the-applications-api-service-d184)); `prisma migrate deploy` reads
 `DATABASE_URL` through `prisma.config.ts`, which the service hands the URL without a password, the
 database having none.
 
@@ -219,7 +219,7 @@ database having none.
 
 ## RunnerConfig
 
-[`config.interface.ts`](../apps/runner/src/config/config.interface.ts) of the Runner declares `RunnerConfig`; [`runner-config.ts`](../apps/runner/src/config/runner-config.ts) declares `loadRunnerConfig()`, and [`config.constants.ts`](../apps/runner/src/config/config.constants.ts) its token `RUNNER_CONFIG` with `RUNNER_START_OPTIONS` and `RUNNER_HOST` (there because a harness's folder may import a constants file, D130), provided by the global [`RunnerConfigModule`](../apps/runner/src/config/config.module.ts), which `RunnerModule` imports as `RunnerConfigModule.startedWith(options)`, with `RUNNER_START_OPTIONS`, the control plane and the machine's name the Runner was started with ([runner](runner.md)). `runner-config.ts` declares `RUNNER_HOST` too (`loadRunnerHost`, `RunnerHost`), which `ServiceModule` alone provides, so that a Runner holds no copy of its environment: the platform, the user's home, id and name, the Node running it (`process.execPath`), the Runner's real path (`realpathSync(process.argv[1])`) and `process.env` — what the service of the user is written from ([runner](runner.md#the-service-of-the-user-d78)), read here so that `service/` reads no process. `credentialsPathOf(dataDir)` is where a Runner of that data directory keeps its credentials: its own, and the one its service records. Its paths are under (or beside) its own `TILLERLY_DATA_DIR`, so a second Runner on one machine has others. The Runner loads no `AppConfig` of the API's.
+[`config.interface.ts`](../apps/runner/src/config/config.interface.ts) of the Runner declares `RunnerConfig`; [`runner-config.ts`](../apps/runner/src/config/runner-config.ts) declares `loadRunnerConfig()`, and [`config.constants.ts`](../apps/runner/src/config/config.constants.ts) its token `RUNNER_CONFIG` with `RUNNER_START_OPTIONS` (there because a harness's folder may import a constants file, D130), provided by the global [`RunnerConfigModule`](../apps/runner/src/config/config.module.ts), which `RunnerModule` imports as `RunnerConfigModule.startedWith(options)`, with `RUNNER_START_OPTIONS`, the control plane and the machine's name the Runner was started with ([runner](runner.md)). The Runner declares no host: the services of the user are Tillerly Desktop's (D200), whose own copy of `config/` reads the host — the platform, the user's home, id and name, the binary running it, the folder of its bundles and `process.env` — that a service is written from ([desktop](desktop.md#the-services-it-writes-d78-d157)), read there so that its `service/` reads no process. `credentialsPathOf(dataDir)` is where a Runner of that data directory keeps its credentials: its own, and the one its service records. Its paths are under (or beside) its own `TILLERLY_DATA_DIR`, so a second Runner on one machine has others. The Runner loads no `AppConfig` of the API's.
 
 The Runner's folder under the data directory and the names of the two files its application reads there — `credentials.json` and `control.sock` — are the protocol's `RUNNER_FILES` ([`protocol/control/control.constants.ts`](../apps/runner/src/protocol/control/control.constants.ts), D200): `loadRunnerConfig()` joins them, and Tillerly Desktop reads them by the same names.
 
@@ -233,7 +233,7 @@ The Runner's folder under the data directory and the names of the two files its 
 | `journalPath` | `<dataDir>/runner/journal.json` | `RunnerJournalService` ([runner](runner.md)) |
 | `unlistedServersPath` | `<dataDir>/runner/unlisted-servers.json` | `ClaudeServerListService` ([harness](harness.md)) |
 | `environment` | `process.env`, read once | `SessionConfinementService`, which hands it to its harness's start check (`HarnessStartInput.environment`): Claude Code's adapter finds its configuration folder by it (`CLAUDE_CONFIG_DIR`, [harness](harness.md#gotchas)) |
-| `controlSocketPath` | `<dataDir>/runner/control.sock` | `ControlServer`: the Unix socket the Runner app reads the Runner's state on, its folder made `0700` (D157, [runner](runner.md#the-control-socket-d157)) |
+| `controlSocketPath` | `<dataDir>/runner/control.sock` | `ControlServer`: the Unix socket Tillerly Desktop reads the Runner's state on, its folder made `0700` (D157, [runner](runner.md#the-control-socket-d157)) |
 | `confirmationsPath` | `<dataDir>/runner/confirmations.json` | `MachineConfirmationsService`: what this machine confirmed its member's Policy may run outside the sandbox, read before every job, `0600`, under the pairing it was confirmed in (D160, [policies](policies.md#the-machine-confirmations-d160)) |
 | `localApiUrl` | `http://<LOCAL_HOST>:<resolvePort()>` | `runner/main.ts`: the control plane a Runner started with no `--url` asks to be paired by |
 
@@ -249,10 +249,11 @@ archive (`editionOf`: a folder `app.asar` on its path; `RunnerConfig.edition`) �
 folder (`APPLICATION_FOLDERS`: macOS `~/Library/Application Support/Tillerly`, Linux
 `$XDG_DATA_HOME/tillerly`, else `~/.local/share/tillerly`). There the Runner's files sit beside the API's
 service's — `api/` (the cluster, `endpoint.json`, `start-failure.json`, `migrations.json`), `backups/`
-([runner](runner.md#the-applications-api-service-d184)) — and Electron's own, so that the sandbox's one
+([desktop](desktop.md#the-applications-api-service-d184)) — and Electron's own, so that the sandbox's one
 denial of the Runner's data directory covers them all; its clones are beside it, `<the application's
 folder>-clones`. The API's service hands the API `TILLERLY_DATA_DIR=<the application's folder>/api`. An
-installation and `npm run dev` run at once: other folders, other services' labels, another port.
+installation and `npm run dev` run at once: other folders, other services' labels (Tillerly Desktop's
+`RUNNER_SERVICES`, by edition, held by its copy's `test/config/`), another port.
 
 | Path | Content | Created by | Mode |
 | --- | --- | --- | --- |

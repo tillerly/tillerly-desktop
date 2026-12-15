@@ -24,7 +24,7 @@ const NODE = process.execPath;
 const TSC = resolve(ROOT, 'node_modules', 'typescript', 'bin', 'tsc');
 const PRISMA = resolve(ROOT, 'node_modules', 'prisma', 'build', 'index.js');
 const VITE = resolve(ROOT, 'node_modules', 'vite', 'bin', 'vite.js');
-// npm, as the shell finds it: the Runner's bundle is its script (apps/runner/package.json).
+// npm, as the shell finds it: each package's bundle is its own script (D200).
 const NPM = 'npm';
 
 // The API compiled to .stack/api/dist, beside links to its prompts and its sources (its providers'
@@ -38,13 +38,14 @@ const DATA_DIR = resolve(STACK_DIR, 'data');
 const build = (): void => {
   rmSync(STACK_DIR, { recursive: true, force: true });
   mkdirSync(API_OUT, { recursive: true });
-  // The Runner built — its protocol, which the API requires from apps/runner/dist — and bundled with
-  // its app (bundle/app, bundle/window), which runner-app.spec.ts starts in Electron (D157). Its
-  // build is incremental, and the same as npm run dev's.
-  runStep('runner-bundle', NPM, ['run', 'bundle', '-w', '@tillerly/runner'], ROOT);
+  // Tillerly Desktop bundled (D200): the Runner built — its protocol, which the API requires from
+  // apps/runner/dist — and its bundle, the desktop's main process, This machine's window and the
+  // dashboard (bundle/desktop, bundle/window, bundle/dashboard), which the specs through Electron
+  // start (D157). The builds are incremental, and the Runner's the same as npm run dev's.
+  runStep('desktop-bundle', NPM, ['run', 'bundle', '-w', '@tillerly/desktop'], ROOT);
   // The API as the installer carries it (bundle/api, about 9 s), which the local stack starts
   // (support/local-stack.ts): its bundle, the protocol bundled in by its alias, its staged packages.
-  runStep('api-staged', NPM, ['run', 'bundle:api', '-w', '@tillerly/runner'], ROOT);
+  runStep('api-staged', NPM, ['run', 'bundle:api', '-w', '@tillerly/desktop'], ROOT);
   runStep(
     'api-build',
     NODE,

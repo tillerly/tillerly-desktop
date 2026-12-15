@@ -1,11 +1,14 @@
 import { Injectable, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { defer, map, type Observable, Subscription } from 'rxjs';
-import { NOTIFICATION_EVENT } from '@tillerly/runner/protocol/notifications/notifications.constants';
-import type { Notification } from '@tillerly/runner/protocol/notifications/notifications.types';
+import {
+  NOTIFICATION_EVENT,
+  NOTIFICATION_KEEPALIVE,
+  NOTIFICATION_KEEPALIVE_MS,
+} from './notifications.constants';
+import type { Notification } from './notifications.types';
 import { KeptAliveStreamUtils } from '../common/utils/kept-alive-stream.utils';
 import { RunnersService } from '../runners/runners.service';
 import type { PairedRunnerRef } from '../runners/runners.interface';
-import { NOTIFICATION_KEEPALIVE, NOTIFICATION_KEEPALIVE_MS } from './notifications.constants';
 import type { NotificationStream, NotificationStreamEvent } from './notifications.interface';
 
 // The open streams of the people's Runner apps (GET /api/runner/notifications, D158, D175), kept

@@ -16,6 +16,7 @@
       "@/*": ["./src/*"],
       "@tillerly/contracts/*": ["../api/src/*"],
       "@tillerly/runner/protocol/*": ["../runner/src/protocol/*"],
+      "@tillerly/desktop/bridge/*": ["../desktop/src/bridge/*"],
       "@tillerly/ui/*": ["../../packages/ui/src/*"]
     }
   },

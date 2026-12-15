@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { NOTIFICATION_TITLE_MAX } from '@tillerly/runner/protocol/notifications/notifications.constants';
+import { NOTIFICATION_TITLE_MAX } from '../notifications.constants';
 import { CUT_MARKER } from '../../common/common.constants';
 import type { HumanActionView } from '../../work/human-actions/human-actions.types';
 

@@ -1,12 +1,12 @@
-import { existsSync, readFileSync, realpathSync } from 'node:fs';
-import { homedir, tmpdir, userInfo } from 'node:os';
+import { existsSync, readFileSync } from 'node:fs';
+import { tmpdir, userInfo } from 'node:os';
 import { dirname, join, parse } from 'node:path';
 import { RUNNER_FILES } from '../protocol/control/control.constants';
 import { RUNNER_PACKAGE } from '../protocol/runners/runners.constants';
 import { LOCAL_HOST } from './config.constants';
 import { runnerPackageSchema } from './config.validators';
 import { editionOf, resolveDataDir, resolvePort } from './environment';
-import type { RunnerConfig, RunnerHost } from './config.interface';
+import type { RunnerConfig } from './config.interface';
 
 // The Runner's configuration, read from its environment and its install: its folders and files
 // under the data directory, the local API's URL, its package's version, the checkout's API it
@@ -71,15 +71,3 @@ export const loadRunnerConfig = (): RunnerConfig => {
     environment: process.env,
   };
 };
-
-// The Runner's real path, not the link npm put on the PATH: a service started from it keeps working
-// whatever the PATH of its login holds.
-export const loadRunnerHost = (): RunnerHost => ({
-  platform: process.platform,
-  homeDir: homedir(),
-  uid: userInfo().uid,
-  user: userInfo().username,
-  node: process.execPath,
-  script: realpathSync(process.argv[1] ?? '.'),
-  environment: process.env,
-});

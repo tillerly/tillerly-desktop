@@ -13,7 +13,7 @@ import type {
   runnerUsageBodySchema,
 } from '@tillerly/runner/protocol/runs/remote-runner/remote-runner.validators';
 import type { runnerWorktreesBodySchema } from '@tillerly/runner/protocol/worktrees/worktrees.validators';
-import type { notificationMutesSchema } from '@tillerly/runner/protocol/notifications/notifications.validators';
+import type { notificationMutesSchema } from '../../src/notifications/notifications.validators';
 import type { permissionAskedSchema } from '@tillerly/runner/protocol/policies/policies.validators';
 import type { answerPermissionRequestBodySchema } from '../../src/permission-requests/permission-requests.validators';
 import type {

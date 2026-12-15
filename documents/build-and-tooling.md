@@ -3,7 +3,8 @@
 > What it owns, what it depends on and what depends on it, where it lives and its tests are generated from graph.json and the code: [generated/build-and-tooling.md](generated/build-and-tooling.md) (D190).
 
 The repository is one npm-workspaces monorepo. Its packages of the product are `apps/api`, the
-NestJS service; `apps/runner`, the Runner, the process on a member's machine (D96); `apps/web`, the
+NestJS service; `apps/runner`, the Runner, the process on a member's machine, and its protocol (D96);
+`apps/desktop`, Tillerly Desktop, the application a person installs, which carries the Runner (D200); `apps/web`, the
 React dashboard; `packages/ui`, `@tillerly/ui`, the interface's package the dashboard installs
 ([design-system](design-system.md#the-interfaces-package-d178)); and `apps/admin`, `@tillerly/admin`,
 the control panel's application, which installs it too and is served under `/admin` at the
@@ -49,6 +50,9 @@ flowchart LR
     ADMIN["apps/admin<br/>the control panel"] -. "@tillerly/contracts/* (private: never exported)" .-> API
     WEB -. "@tillerly/runner/protocol/*<br/>(a few types and bounds)" .-> PROTO
     API -. "tests only: @runner/*" .-> RUN
+    DESK["apps/desktop<br/>Tillerly Desktop (D200)"] -. "@tillerly/contracts/* (its wire with the API)" .-> API
+    DESK -. "@tillerly/runner/protocol/* (the control socket, the credentials)" .-> PROTO
+    WEB -. "@tillerly/desktop/bridge/* (the bridge)" .-> DESK
     BND{{"npm run boundaries<br/>holds every arrow: no other import crosses"}}
 ```
 
@@ -63,7 +67,10 @@ constants (`@tillerly/contracts/*`, D177: the time units and `INTERNAL_ERROR` of
 `ProjectsSource` and `PROJECTS_SOURCES`, `WorktreeUnread`), never the rest of the Runner. The
 end-to-end tests import the same contracts, for the schemas they parse the API's answers with, and
 nothing else of a package; the control panel imports the contracts too, those of `/api/platform`
-among them, which are never published (D178). [`npm run boundaries`](#the-package-boundaries-check) holds these
+among them, which are never published (D178). Tillerly Desktop imports the API's contracts (its
+sign-in, the `426`, its notifications, the routes it forwards), the protocol (the control socket,
+the credentials file) and `@tillerly/ui`, nothing else; the dashboard imports of it its bridge alone
+(`@tillerly/desktop/bridge/*`, zod only). [`npm run boundaries`](#the-package-boundaries-check) holds these
 directions, which the compiler cannot, and holds [the contracts](#the-contracts-d177) to contracts
 only. A harness is told in two halves, a hexagon's port and its adapter: its **descriptor** in the
 API (`HarnessDescriptor`, `harnesses/descriptors/`: its key, what it guarantees, whether it reads its
@@ -79,22 +86,23 @@ is one of each ([harness](harness.md)).
 
 | Package | Path | Module system | Role |
 | --- | --- | --- | --- |
-| `tillerly` (private) | [`package.json`](../package.json) | — | Declares the workspaces `packages/ui`, `apps/runner`, `apps/api`, `apps/web`, `apps/admin` and `e2e`, `engines.node: ">=22"`, the devDependencies `concurrently` 10.0.5 and `prettier` 3.9.9, and the scripts below |
+| `tillerly` (private) | [`package.json`](../package.json) | — | Declares the workspaces `packages/ui`, `apps/runner`, `apps/desktop`, `apps/api`, `apps/web`, `apps/admin` and `e2e`, `engines.node: ">=22"`, the devDependencies `concurrently` 10.0.5 and `prettier` 3.9.9, and the scripts below |
 | `@tillerly/api` (private) | [`apps/api/package.json`](../apps/api/package.json) | CommonJS (no `"type"`) | `@tillerly/runner` 0.1.0 (the workspace link, for its protocol), NestJS 12, `@nestjs/throttler` 6.7.1 (the rate limits, D97), Prisma 7 + `@prisma/adapter-pg` 7.10.0 (and `pg`, its dependency; D109), `@modelcontextprotocol/sdk`, zod 4; dev: Nest CLI, Prisma CLI, TypeScript 6.0.3, Vitest 5.0.3, `tsx`, `@nestjs/testing` 12.1.2 (D121) |
-| `@tillerly/runner` (private, D187: Tillerly Desktop's part, published on its own to no registry; [below](#the-runners-package-d117)) | [`apps/runner/package.json`](../apps/runner/package.json) | CommonJS (no `"type"`) | `@nestjs/common`, `@nestjs/core`, `@nestjs/schedule`, `@modelcontextprotocol/sdk`, `reflect-metadata`, `rxjs`, zod 4, and for the [Runner app](runner-app.md) (D157) `electron` 45.4.1 and `i18next` 26.4.2 — no package of the repository, no Prisma, no database; dev: TypeScript 6.0.3, Vitest 5.0.3, esbuild 0.28.2 (its bundle), and the app's window, bundled by Vite, at the dashboard's versions: Vite 8.3.1, `@vitejs/plugin-react`, React 19.3.0, `react-i18next`, Tailwind 4.3.3 (`@tailwindcss/vite`, `tw-animate-css`), `radix-ui`, `class-variance-authority`, `cn`, `lucide-react`, `shadcn` (its `tailwind.css`), `@fontsource-variable/geist`. Its `exports` open one door, `./protocol/*`: `@tillerly/runner/protocol/<folder>/<file>` is `dist/protocol/<folder>/<file>.js`, its types `dist/protocol/<folder>/<file>.d.ts`; Node refuses any other path of the package (`ERR_PACKAGE_PATH_NOT_EXPORTED`). Its `bin` is `tillerly-runner` (`bundle/main.js`, the shebang of `src/runner/main.ts` kept), its `files` the `bundle` alone, no `publishConfig`, its `engines.node` `>=22.12` (the CommonJS that can `require()` NestJS 12's ESM) and its `os` `darwin` and `linux` (npm refuses it on Windows); [`package.spec.ts`](../apps/runner/test/runner/package.spec.ts) holds the manifest to it — private, with no `publishConfig` —, its name, its command and Node to the protocol's `RUNNER_PACKAGE`, `RUNNER_BIN` and `RUNNER_NODE_MIN` (beside `RUNNER_SERVICE_INSTALL`, which the Runner's refusals say) |
+| `@tillerly/runner` (private, D187: Tillerly Desktop's part, published on its own to no registry; [below](#the-runners-package-d117)) | [`apps/runner/package.json`](../apps/runner/package.json) | CommonJS (no `"type"`) | `@nestjs/common`, `@nestjs/core`, `@nestjs/schedule`, `@modelcontextprotocol/sdk`, `reflect-metadata`, `rxjs`, zod 4 — no package of the repository, no Prisma, no database, no Electron; dev: TypeScript 6.0.3, Vitest 5.0.3, esbuild 0.28.2 (its bundle). Version 0.5.1, its own, which its hello tells. Its `exports` open one door, `./protocol/*`: `@tillerly/runner/protocol/<folder>/<file>` is `dist/protocol/<folder>/<file>.js`, its types `dist/protocol/<folder>/<file>.d.ts`; Node refuses any other path of the package (`ERR_PACKAGE_PATH_NOT_EXPORTED`). Its `bin` is `tillerly-runner` (`bundle/main.js`, the shebang of `src/runner/main.ts` kept), its `files` the `bundle` alone, no `publishConfig`, its `engines.node` `>=22.12` (the CommonJS that can `require()` NestJS 12's ESM) and its `os` `darwin` and `linux` (npm refuses it on Windows); [`package.spec.ts`](../apps/runner/test/runner/package.spec.ts) holds the manifest to it — private, with no `publishConfig` —, its name, its command and Node to the protocol's `RUNNER_PACKAGE`, `RUNNER_BIN` and `RUNNER_NODE_MIN` |
+| `@tillerly/desktop` (private, D200: Tillerly Desktop; [below](#tillerly-desktops-package-d200)) | [`apps/desktop/package.json`](../apps/desktop/package.json) | CommonJS (no `"type"`) | the Runner's runtime dependencies, `@napi-rs/keyring` 2.1.2 (D186), `electron-updater` 6.8.11 and `i18next` 26.4.2, `@embedded-postgres/<platform>` as optional dependencies (the installer's PostgreSQL); dev: `electron` 45.4.1, `electron-builder`, esbuild 0.28.2, TypeScript 6.0.3, Vitest 5.0.3, and This machine's window, bundled by Vite, at the dashboard's versions: Vite 8.3.1, `@vitejs/plugin-react`, React 19.3.0, `react-i18next`, Tailwind 4.3.3 (`@tailwindcss/vite`, `tw-animate-css`), `radix-ui`, `class-variance-authority`, `cn`, `lucide-react`, `shadcn`, `@fontsource-variable/geist`. No `bin`, no `exports`: its `main` is `bundle/desktop/main.js`, and the dashboard reads its bridge by its sources through an alias. Version 0.5.1, the application's (`packageVersionOf`) |
 | `@tillerly/e2e` (private, D131) | [`e2e/package.json`](../e2e/package.json) | CommonJS (no `"type"`) | dev only: `@playwright/test` 1.64.1, `pg` 8.23.1 (its database made again at each run), TypeScript 6.0.3; scripts `e2e` (`playwright test`) and `typecheck`. It imports no package of the repository ([below](#the-package-boundaries-check)) |
 | `@tillerly/ui` (private, D178) | [`packages/ui/package.json`](../packages/ui/package.json) | ESM (`"type": "module"`) | As `peerDependencies`, React and React DOM 19, i18next and react-i18next, react-router 8 — the applications' own, also its `devDependencies` for its tests —; as `dependencies`, the shadcn/ui runtime (`radix-ui`, `class-variance-authority`, `cn`, `lucide-react`, `cmdk`, `sonner`, `next-themes`, `@shadcn/react`, `react-resizable-panels`, `react-day-picker`, `recharts`), CodeMirror and Lezer (the editor's organisms), `react-markdown` + `remark-gfm`, Tailwind 4 and the theme's CSS (`tw-animate-css`, `shadcn`, the Geist fonts), at the dashboard's versions; dev: TypeScript, Vitest, jsdom, Testing Library. No `exports`, nothing built: an application reads its sources through the alias `@tillerly/ui/*`, as it reads the Runner's protocol; scripts `typecheck` and `test` |
 | `@tillerly/web` (private) | [`apps/web/package.json`](../apps/web/package.json) | ESM (`"type": "module"`) | `@tillerly/ui` 0.1.0 (the workspace link), React 19, react-router 8, TanStack Query 5, i18next 26 + react-i18next 17, zod 4 (the contract's validators), Tailwind CSS 4, shadcn/ui runtime; dev: Vite 8.3.1, TypeScript 6.0.3, Vitest 5.0.3, jsdom, Testing Library, MSW 3 |
 | `@tillerly/admin` (private, D178) | [`apps/admin/package.json`](../apps/admin/package.json) | ESM (`"type": "module"`) | `@tillerly/ui` 0.1.0, React 19, react-router 8, TanStack Query 5, i18next + react-i18next, zod 4, next-themes, lucide-react, the CodeMirror view its block's editor names, Tailwind 4; dev: Vite 8.3.1, `@vitejs/plugin-react`, TypeScript, Vitest, jsdom, Testing Library, MSW 3 — the dashboard's versions. Scripts `dev`, `build`, `typecheck`, `preview`, `test`. Reads the API's contracts as `@tillerly/contracts/*` and the package from their sources, as the dashboard does ([admin](admin.md)) |
 
-Every version in the five `package.json` files is exact (no `^` or `~`). One `package-lock.json`
+Every version in the `package.json` files is exact (no `^` or `~`). One `package-lock.json`
 (lockfile version 3) sits at the root; every package is hoisted to the root `node_modules/`, where
 `@tillerly/runner` is a link to `apps/runner`, the API's and the web's to theirs
 (`apps/api/node_modules/` holds only caches — `.vite`, `.vite-temp` and `.cache/jiti` — and `apps/web/node_modules/` a few packages npm could not hoist).
 
 [`.gitignore`](../.gitignore) keeps out `**/node_modules/**`, `dist/`, `*.tsbuildinfo`,
-`apps/api/src/generated/`, `.env`, `.DS_Store`, `coverage/`, `apps/runner/bundle/`,
-`apps/runner/release/`, `*.local.md` (a
+`apps/api/src/generated/`, `.env`, `.DS_Store`, `coverage/`, the bundles (`apps/runner/bundle/`,
+`apps/api/bundle/`, `apps/desktop/bundle/`), `apps/desktop/release/`, `apps/desktop/stage/`, `*.local.md` (a
 contributor's own notes, which the repository never names), `apps/api/.published-runners/` and
 `apps/api/.published-desktops/` (the published versions' protocols and contracts out of their tags,
 D137, D177) and `/dashboard-leads/` (a contributor's own tool kept beside the repository: no
@@ -124,8 +132,11 @@ beyond either:
   `protocol`: the API restarts on its output) and the `dev` of the API, the web and the control panel
   (Vite on 5174, `TILLERLY_ADMIN_PORT`, which the web's Vite forwards `/admin` to,
   [admin](admin.md#served-under-admin)).
-- `npm run runner:build` builds the Runner's `dist/` too, which `npm run dev`'s `protocol` watches:
-  the API may restart once.
+- `npm run desktop:build` (`npm run bundle -w @tillerly/desktop`) builds the Runner's `dist/` too,
+  which `npm run dev`'s `protocol` watches: the API may restart once. `npm run package` is the
+  desktop's.
+- `npm run lint` runs ESLint with an 8 GB heap (`NODE_OPTIONS=--max-old-space-size=8192`): the typed
+  rules load a program per package.
 - `npm test` and `npm run build` are sequential (`&&`): a failing suite, or a failing build, skips the
   next.
 - `npm run e2e` builds into `e2e/.stack/` and starts on 4191, 4192 and 4194, the vendors faked on 4193 —
@@ -152,18 +163,35 @@ Runner ([`apps/runner/package.json`](../apps/runner/package.json)):
 | Script | Runs | Notes |
 | --- | --- | --- |
 | `build` | `tsc -p tsconfig.build.json` | `dist/runner/main.js` and the rest of `src/` under `dist/`, with declarations (`dist/protocol/**/*.d.ts` are what the API's build reads); the build information inside `dist/` |
-| `bundle` | `npm run build && npm run bundle:main && npm run bundle:app && npm run bundle:dashboard` | The package Tillerly Desktop carries (D117): `tsc` first, for the decorators' metadata Nest injects by, then esbuild on its output, then its app, then the dashboard built into it (D180); `bundle/` is ignored by git and Prettier |
+| `bundle` | `npm run build && npm run bundle:main` | The Runner's own bundle, which Tillerly Desktop copies (D117, D200): `tsc` first, for the decorators' metadata Nest injects by, then esbuild on its output; `bundle/` is ignored by git and Prettier |
 | `bundle:main` | `esbuild dist/runner/main.js --bundle --platform=node --format=cjs --target=node22.12 --packages=external --minify --keep-names --legal-comments=none --outfile=bundle/main.js` | The Runner's own code in one minified file, the classes' names kept, every dependency left to npm (`--packages=external`), no source map |
-| `bundle:app` | esbuild of `dist/runner-app/main.js` into `bundle/app/main.js` (as the Runner's), of `dist/runner-app/preload.js` and `dist/runner-app/dashboard-preload.js` into `bundle/app/` (everything inlined but `electron`: a sandboxed preload requires nothing else), `vite build --config window/vite.config.mts` into `bundle/window/`, `assets/` copied to `bundle/assets/`, and `scripts/write-release.mjs`: `bundle/app/release.json`, the release's control plane, from `TILLERLY_RELEASE_URL` when the build is given one (D180) | The [Runner app](runner-app.md) (D157), Tillerly Desktop's shell (D180), from the `dist/` the build or `npm run dev`'s `protocol` wrote |
-| `bundle:dashboard` | `vite build ../web --outDir ../runner/bundle/dashboard` | The dashboard built into the application (D180): the bundle's only step that reads another package's sources, at build time — the Runner's code imports nothing of it (`npm run boundaries`) |
-| `app:dev` | the Runner built, `bundle:main`, `bundle:app`, then `tillerly-runner app --url http://127.0.0.1:4100` with `TILLERLY_DASHBOARD_SERVER=http://localhost:5173` | Tillerly Desktop in development: its window's pages from `npm run dev`'s Vite, HMR included, its `/api` to `npm run dev`'s API |
-| `package` | `npm run bundle && node scripts/package.mjs [--arch arm64\|x64]` | Tillerly Desktop's installer (D181): `scripts/package-config.mjs` writes electron-builder's configuration — `app.tillerly.desktop`, `tillerly://` in `Info.plist` and the desktop entry, the feed `tillerly/tillerly` on GitHub written into `app-update.yml` —, `scripts/package.mjs` builds it with `publish: never`, from the Electron npm installed when the architecture is this machine's. The GitHub Actions workflow runs it on each architecture's runner |
-| `app` | `npm run bundle && node bundle/main.js app` | The Runner app started from the repository, as `tillerly-runner app` starts it: it drives the Runner of the bundle, so the contributor's own service |
 | `watch` | `tsc -p tsconfig.build.json --watch --preserveWatchOutput` | The `protocol` process of `npm run dev`: rebuilds `dist/` at every change of `src/`, so the API restarts on a change of the protocol. The Runner process does not restart: it runs what it loaded |
 | `dev` | `node scripts/wait-for-api.mjs && node dist/runner/main.js` | The repository's Runner, started by hand beside `npm run dev` (`npm run dev -w @tillerly/runner`, the service stopped), on the `dist/` `npm run dev` built and watches: started once the API listens on `TILLERLY_PORT`. **Not watched**: the API's restarts leave it running, which is its purpose; a change to its code needs it started again |
 | `start` | `node dist/runner/main.js` | The Runner process of `npm start` and `npm run runner` (its arguments passed on: `--url`, `--name`, `--no-browser`); the package's `tillerly-runner` runs the same code, bundled; not paired, it asks to be paired every 3 s (`PAIRING_ASK_EVERY_MS`), and once paired it connects again after 0.5 to 3 s (`RECONNECT_DELAYS_MS`) while the control plane is down, so it needs no wait |
-| `typecheck` | `tsc --noEmit -p tsconfig.json && tsc --noEmit -p window/tsconfig.json` | Checks `src`, `test` and `vitest.config.mts`, no `paths`: it reads nothing of another package; then the app's window (`window/`: DOM, JSX, `@/` its own `src`, `@runner/` the Runner's sources) |
+| `typecheck` | `tsc --noEmit -p tsconfig.json` | Checks `src`, `test` and `vitest.config.mts`, no `paths`: it reads nothing of another package |
 | `test` | `vitest run` | Configuration in [testing](testing.md) |
+
+Tillerly Desktop ([`apps/desktop/package.json`](../apps/desktop/package.json), [below](#tillerly-desktops-package-d200)):
+
+| Script | Runs | Notes |
+| --- | --- | --- |
+| `build` | `tsc -p tsconfig.build.json` | The desktop's sources and the closure of the contracts and the protocol they import, into `dist/` (below) |
+| `bundle` | `npm run build && npm run bundle:desktop && npm run bundle:window && npm run bundle:runner && npm run bundle:dashboard` | Its bundles in `bundle/` ([desktop](desktop.md#its-bundles-d200)) |
+| `bundle:desktop` | `node scripts/bundle-desktop.mjs` | esbuild of the main process (`bundle/desktop/main.js`), the API's supervisor (`bundle/desktop/api-service.js`) and the two preloads (everything inlined but `electron`: a sandboxed preload requires nothing else), with the aliases `@tillerly/contracts` → `dist/api/src` and `@tillerly/runner/protocol` → `dist/runner/src/protocol`; `assets/` copied to `bundle/assets/`; then `scripts/write-release.mjs`: `bundle/desktop/release.json`, the release's control plane, from `TILLERLY_RELEASE_URL` when the build is given one (D180) |
+| `bundle:window` | `vite build --config window/vite.config.mts` | This machine's window into `bundle/window/` |
+| `bundle:runner` | `npm run bundle -w @tillerly/runner && node scripts/copy-bundle.mjs runner` | The Runner's bundle, made by its own script, copied to `bundle/runner/main.js` |
+| `bundle:dashboard` | `npm run build -w @tillerly/web && node scripts/copy-bundle.mjs dashboard` | The dashboard built by its own script (`apps/web/dist`), copied to `bundle/dashboard` (D180) |
+| `bundle:api` | `npm run build -w @tillerly/runner && npm run bundle -w @tillerly/api && node scripts/stage-api.mjs` | The API as the installer carries it: the API's own bundle (`apps/api/bundle/dist/app/main.js`, the protocol bundled in) staged with its packages into `bundle/api` ([desktop](desktop.md#the-installer-d181)) |
+| `app` | `npm run bundle && env -u ELECTRON_RUN_AS_NODE electron .` | Tillerly Desktop started from the repository: it drives the Runner of its bundle, so the contributor's own service |
+| `app:dev` | `npm run build`, `bundle:desktop`, `bundle:window`, `bundle:runner`, then `electron . --url http://127.0.0.1:4100` with `TILLERLY_DASHBOARD_SERVER=http://localhost:5173` | Tillerly Desktop in development: its window's pages from `npm run dev`'s Vite, HMR included, its `/api` to `npm run dev`'s API |
+| `package` | `npm run bundle && npm run bundle:api && node scripts/package.mjs [--arch arm64\|x64]` | Tillerly Desktop's installer (D181), into `apps/desktop/release/`: `scripts/package-config.mjs` writes electron-builder's configuration — `app.tillerly.desktop`, `tillerly://` in `Info.plist` and the desktop entry, the feed `tillerly/tillerly` on GitHub written into `app-update.yml` —, `scripts/package.mjs` builds it with `publish: never`, from the Electron npm installed when the architecture is this machine's. The GitHub Actions workflow runs it on each architecture's runner |
+| `typecheck` | `tsc --noEmit -p tsconfig.json && tsc --noEmit -p window/tsconfig.json` | Its `src`, `test`, `e2e` and `vitest.config.mts`, then This machine's window (DOM, JSX, `@/` its own `src`, `@desktop/*` the desktop's sources, the contracts and the protocol by their sources) |
+| `test` | `vitest run` | Configuration in [testing](testing.md) |
+
+The API's own `bundle` script (`apps/api/package.json`): `tsc -p tsconfig.build.json --outDir bundle/tsc`,
+then esbuild into `bundle/dist/app/main.js` with `--packages=external` and
+`--alias:@tillerly/runner/protocol=../runner/dist/protocol` — never `apps/api/dist`, which `npm run
+dev`'s API watches; `apps/api/bundle/` is ignored by git.
 
 Web ([`apps/web/package.json`](../apps/web/package.json)):
 
@@ -214,6 +242,22 @@ package; `include` `src`, `test`, `vitest.config.mts`. The build: `rootDir` `./s
 `./dist`, `declaration` (the protocol's `.d.ts`, which the API's build reads), `incremental` with
 `tsBuildInfoFile` `./dist/tsconfig.build.tsbuildinfo`.
 
+### Tillerly Desktop's package (D200)
+
+[`apps/desktop/tsconfig.json`](../apps/desktop/tsconfig.json) has the Runner's options and two
+`paths`: `@tillerly/contracts/*` → `../api/src/*` (the API's contracts, by their sources) and
+`@tillerly/runner/protocol/*` → `../runner/src/protocol/*`; `include` `src`, `test`, `e2e`,
+`vitest.config.mts`. Its [`tsconfig.build.json`](../apps/desktop/tsconfig.build.json) sets **`rootDir`
+`..`** (`apps/`), `outDir` `./dist`, no declarations: `tsc` follows the `paths` and emits the closure of
+what the desktop imports beside its own files — `dist/desktop/src/…`, `dist/api/src/…`,
+`dist/runner/src/protocol/…` —, and esbuild bundles each program from there with two aliases
+(`bundle-desktop.mjs`). So the desktop is built with **no build of the API first** and no package
+added, and the contracts it reads are the API's own, never a copy; the contracts' check counts the
+desktop's sources among the published closure's seeds (`PUBLISHED_SEED_FOLDERS`,
+[below](#the-contracts-d177)). This machine's window (`window/tsconfig.json`, `window/vite.config.mts`)
+reads `@desktop/*` (`../src`), the contracts and the protocol by their sources; its Vitest
+(`apps/desktop/vitest.config.mts`) the same two aliases.
+
 [`apps/web/tsconfig.json`](../apps/web/tsconfig.json) (typecheck only, `noEmit`; Vite does the
 transform):
 
@@ -223,7 +267,7 @@ transform):
 | Output | `target` `ES2022`, `lib` `ES2025` (for `Intl.DurationFormat`), `DOM`, `DOM.Iterable`, `noEmit` |
 | Strictness present | `strict: true`, `noUnusedLocals`, `noUnusedParameters` |
 | Strictness absent | `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noImplicitOverride`, `verbatimModuleSyntax` |
-| Other | `types: ["vite/client", "node"]`, `paths: { "@/*": ["./src/*"], "@tillerly/contracts/*": ["../api/src/*"], "@tillerly/runner/protocol/*": ["../runner/src/protocol/*"] }`, `skipLibCheck`; `include`: `src`, `vite.config.ts`, `vitest.config.ts` |
+| Other | `types: ["vite/client", "node"]`, `paths: { "@/*": ["./src/*"], "@tillerly/contracts/*": ["../api/src/*"], "@tillerly/runner/protocol/*": ["../runner/src/protocol/*"], "@tillerly/desktop/bridge/*": ["../desktop/src/bridge/*"] }`, `skipLibCheck`; `include`: `src`, `vite.config.ts`, `vitest.config.ts` |
 
 ## The Nest CLI and the build information
 
@@ -343,9 +387,9 @@ browser ─► http://localhost:5173  (Vite, HMR)       (no dashboard: D106, the
   `typescript-eslint` 8.74.0 and `eslint-plugin-sonarjs` 4.2.2, root devDependencies, configured in
   [`eslint.config.mjs`](../eslint.config.mjs) for every package's `src/` and `test/`, for `e2e/` and
   the programs the end-to-end tests start by their path (the `.mts` of `e2e/vendors/` and
-  `apps/runner/e2e/support/`), for the Runner's window (`apps/runner/window/src/`) — not the vendored primitives (`packages/ui/src/atoms/`,
-  `apps/runner/window/src/ui/atoms/`), the generated client, `dist/`. `npm run lint` runs it, typed
-  (`projectService`), in about twenty seconds, and `npm run verify` runs it after the format check.
+  `apps/desktop/e2e/support/`), for This machine's window (`apps/desktop/window/src/`) — not the vendored primitives (`packages/ui/src/atoms/`,
+  `apps/desktop/window/src/ui/atoms/`), the generated client, `dist/`, a package's `bundle/`. `npm run lint` runs it, typed
+  (`projectService`), with an 8 GB heap, and `npm run verify` runs it after the format check.
   Each rule is there because a defect of its kind was written and a review found it, and its comment
   in the configuration says which:
 
@@ -392,8 +436,11 @@ browser ─► http://localhost:5173  (Vite, HMR)       (no dashboard: D106, the
 [`scripts/check-boundaries.mjs`](../scripts/check-boundaries.mjs), run by `npm run boundaries` and by
 `npm run verify` after the typecheck (D96). The compiler
 cannot hold the directions of the diagram above: one `tsconfig.json` types an app's sources and its
-tests together, and the API's tests reach the Runner (`@runner/*`). The script reads every `.ts`,
-`.tsx` and `.mts` file under each folder below (but `generated/`, `.stack/` and `node_modules/`), takes the specifiers of its
+tests together, the API's tests reach the Runner (`@runner/*`), and the scripts are typed by none. The
+script reads every `.ts`, `.tsx`, `.mts` and `.mjs` file under each folder below — **every folder of
+every package**: its sources, its tests, its scripts, This machine's window, the end-to-end support —
+(but `generated/`, `.stack/`, `node_modules/`, the builds and bundles: `dist/`, `bundle/`,
+`release/`, `stage/`), takes the specifiers of its
 `import … from`, `export … from` and `import()` — `import type` included —, and fails, naming the file
 and what it imports, on an alias the folder may not use, a relative path that resolves into a folder it
 may not reach, or, for the protocol, any package but `zod`. It prints `Package boundaries: kept. The domain and the vendors: apart, none of N names in its code nor in its prompts. The contracts: N files, contracts only; M published, none of the platform's.`
@@ -402,10 +449,12 @@ otherwise, and runs from any directory.
 | Folder | May import | Never imports | Why |
 | --- | --- | --- | --- |
 | `apps/runner/src/protocol` | `zod`, itself (relative paths) | any other package, any alias, any path out of the protocol | the contract both processes speak: no Nest, no code of the Runner's |
-| `apps/runner/src` | its own folders, npm packages | `apps/api/`, `apps/web/`, `packages/`, `@api/`, `@runner/`, `@tillerly/runner/protocol/` (it reads its protocol relatively) | the Runner stands alone, and opens no database |
-| `apps/runner/test` | the Runner's sources, npm packages | `apps/api/`, `apps/web/`, `packages/`, `@api/`, `@tillerly/runner/protocol/` | the Runner's tests move with it |
-| `apps/api/src` | `@tillerly/runner/protocol/*` | `apps/runner/`, `apps/web/`, `packages/`, `@runner/`, any other path of `@tillerly/runner` | the API runs no CLI (its tests may reach the Runner, through `@runner/*`) |
-| `apps/web/src` | `@tillerly/contracts/*`, `@tillerly/runner/protocol/*`, `@tillerly/ui/*` | `apps/runner/`, `apps/api/` by a relative path (the contracts come in by their alias alone, whose closure is checked), `apps/admin/`, `packages/` by a relative path, `@runner/`, `@api/` (the alias before D177), `@tillerly/contracts/providers/`, `@tillerly/admin`, any other path of `@tillerly/runner` | the dashboard reads the API's contracts, the protocol and the interface's package, never the Runner, a provider nor the control panel (D178) |
+| `apps/runner/src` | its own folders, npm packages | any path out of `apps/runner/`, `packages/`, `@api/`, `@runner/`, `@tillerly/runner/protocol/` (it reads its protocol relatively), any `@tillerly/*` name | the Runner stands alone, and opens no database |
+| `apps/runner/test`, `apps/runner/scripts` | the Runner's sources, npm packages | any path out of `apps/runner/`, `packages/`, `@api/`, `@tillerly/runner/protocol/` (the tests), `@runner/` (the scripts), any `@tillerly/*` name | the Runner's tests and scripts move with it |
+| `apps/desktop/src`, `test`, `window`, `e2e`, `scripts` (D200) | its own folders, `@tillerly/contracts/*`, `@tillerly/runner/protocol/*`, `@tillerly/ui/*`, npm packages | any relative path out of `apps/desktop/`, `@api/`, `@runner/`, `@tillerly/contracts/providers/`, any other `@tillerly/*` name | Tillerly Desktop reads the API's contracts (its wire with the API), the protocol (the control socket, the credentials) and the interface's package, never another file of the Runner, the API, the dashboard or the control panel |
+| `apps/desktop/src/bridge` | `zod`, itself | any other package, any alias, any path out of the bridge | the bridge between the main process and the dashboard's page, the one part of the desktop the dashboard imports |
+| `apps/api/src` | `@tillerly/runner/protocol/*` | `apps/runner/`, `apps/desktop/`, `apps/web/`, `packages/`, `@runner/`, any other path of `@tillerly/runner`, `@tillerly/desktop` | the API runs no CLI and knows nothing of the application (its tests may reach the Runner, through `@runner/*`) |
+| `apps/web/src` | `@tillerly/contracts/*`, `@tillerly/runner/protocol/*`, `@tillerly/desktop/bridge/*`, `@tillerly/ui/*` | `apps/runner/`, `apps/desktop/`, `apps/api/` by a relative path (the contracts come in by their alias alone, whose closure is checked), `apps/admin/`, `packages/` by a relative path, `@runner/`, `@api/` (the alias before D177), `@tillerly/contracts/providers/`, any other `@tillerly/*` name (`only`) | the dashboard reads the API's contracts, the protocol, the desktop's bridge and the interface's package, never the Runner, the rest of the desktop, a provider nor the control panel (D178) |
 | `apps/admin/src` | its own folders, `@tillerly/ui/*`, `@tillerly/contracts/*`, `@tillerly/runner/protocol/*`, npm packages | any other `@tillerly/*` name (`only`: the three prefixes), `@api/`, `@runner/`, `@tillerly/web`, any relative path out of `apps/admin/` | the control panel imports of the other packages only the interface's, the API's contracts and the protocol (D178), and what it reaches through the contracts' alias is held to [the contracts' closure](#the-contracts-d177), as the dashboard's is: an import of the dashboard by its name or by a path, of `@api/` or of `@tillerly/runner` is refused |
 | `packages/ui/src` | itself, npm packages | `apps/`, `@/`, `@api/`, `@runner/`, `@tillerly/runner`, `@tillerly/web`, `@tillerly/admin`, `@tillerly/contracts/` | the interface's package imports no application: it is given what it needs (D178): `@/features/prompts` is refused |
 | `e2e` (but `.stack/` and `node_modules/`) | npm packages, itself, `@tillerly/contracts/*`, `scripts/` | `apps/`, `packages/`, `@/`, `@api/`, `@runner/`, `@tillerly/runner` and its protocol, `@tillerly/contracts/providers/` | the end-to-end tests see the service as the browser does, over HTTP (D131), and parse its answers with the contracts' schemas (D177): an import of `apps/api/src/main` or of the protocol is refused |
@@ -458,9 +507,9 @@ in its own `prompts/` ([providers](providers.md#the-hexagon-d130)). So `Use Jira
 reads every import of `@tillerly/contracts/<path>` under some folders, and follows each file
 it names through its imports — `import type` included, as the dashboard's typecheck reads them —: that
 closure is the contracts. Its seeds are read in two lists. **The checked closure**
-(`CHECKED_SEED_FOLDERS`: `apps/web/src`, `e2e/` and `apps/admin/src`) is what `npm run boundaries`
-holds; **the published closure** (`PUBLISHED_SEED_FOLDERS`: `apps/web/src` and `e2e/`) is what
-every person's Tillerly Desktop carries, so that the control panel's contracts — those of
+(`CHECKED_SEED_FOLDERS`: the published seeds and `apps/admin/src`) is what `npm run boundaries`
+holds; **the published closure** (`PUBLISHED_SEED_FOLDERS`: `apps/web/src`, `apps/desktop/src` —
+the desktop's wire with the API, D200 — and `e2e/`) is what every person's Tillerly Desktop carries, so that the control panel's contracts — those of
 `/api/platform` — are held to the same rule and never published (D178). Each file of the checked closure must be a
 module's `*.validators.ts`, `*.types.ts`, `*.interface.ts`, `*.errors.ts` or `*.constants.ts` under
 `apps/api/src`, never under `config/` (the server's configuration) nor `providers/` (a vendor's
@@ -538,13 +587,14 @@ test). It lists what git sees changed ([`changed-paths.mjs`](../scripts/changed-
 working tree — `git diff --name-only HEAD` and the untracked files, deleted ones included —, and when
 `TILLERLY_CHANGES_BASE` names a branch, as a pull request's CI does, the commits since git's merge base
 with it; and fails, naming up to eight of
-them, when one is under `apps/api/src`, `apps/api/prisma`, `apps/web/src`, `apps/admin/src` or
-`packages/ui/src` (D178; but the generated client, a package's `*.test.ts(x)`, the
+them, when one is under `apps/api/src`, `apps/api/prisma`, `apps/web/src`, `apps/admin/src`,
+`apps/desktop/src` (D200) or `packages/ui/src` (D178; but the generated client, a package's `*.test.ts(x)`, the
 dashboard's and the control panel's `test/` and `mocks/`, and the `.md` files of the
 prompt editor's regression set, `features/prompts/spike-fixtures/` — documents only tests read) and
 no `e2e/tests/**/*.spec.ts`
 is among them. **No exception**: a refactor strengthens the test of the flow it touches. The Runner
-is not watched, the end-to-end stack starting none. It sees that a spec moved, not what it proves:
+is not watched, the end-to-end stack starting none; Tillerly Desktop's main process is, its specs
+driving it through Electron. It sees that a spec moved, not what it proves:
 that is `standards-review`'s ([cross-cutting.md](../.claude/skills/standards-review/references/cross-cutting.md)),
 and `npm run e2e` runs them.
 
@@ -561,7 +611,7 @@ and `npm run e2e` runs them.
 | The graph | `GRAPH.md` not linking `generated/graph.md`, where the counts, the diagram and the table of the nodes are |
 | Links | in every `documents/*.md`, `documents/generated/*.md` and `guides/*.md`, a relative link pointing outside the repository, at what never goes public (named as text instead: the public repository does not have it), at a missing file, or at a heading of a `.md` file that does not exist — the first of these, in that order (`LINK_REFUSALS`). Fenced code blocks are skipped; links with a scheme or starting with `#` are not checked |
 | Guides | a `guides/*.md` that `guides/README.md` does not link, or no `guides/README.md` while `guides/` exists. What a guide says is not checked against the code: a change that alters a flow updates its guide (`CLAUDE.md`) |
-| Coverage | a file under `apps/api/src`, `apps/api/test`, `apps/api/prisma`, `apps/api/prompts`, `apps/runner/src`, `apps/runner/test`, `apps/web/src`, `apps/admin/src`, `packages/ui/src` or `e2e` that no node's `code` claims (except `apps/api/src/generated/`, `e2e/.stack/`, `e2e/node_modules/` and `.DS_Store`) |
+| Coverage | a file under `apps/api/src`, `apps/api/test`, `apps/api/prisma`, `apps/api/prompts`, `apps/runner/src`, `apps/runner/test`, `apps/desktop/src`, `apps/desktop/test`, `apps/desktop/window/src`, `apps/web/src`, `apps/admin/src`, `packages/ui/src` or `e2e` that no node's `code` claims (except `apps/api/src/generated/`, `e2e/.stack/`, `e2e/node_modules/` and `.DS_Store`) |
 | Generated (D190) | a file of `documents/generated/` that is not what `npm run docs:write` would write now, or one it would not write; a file a node claims with no row, or a spec with no opening comment, named with why (the first twenty; `npm run docs:write -- --list` gives them all); a script of `package.json` with no sentence in `scripts/commands.json`, or a sentence for no script |
 | Alignment (`--changed` only) | a changed file whose owning nodes all stayed unchanged — a node moved when its prose did, or its generated file. "Changed" is `git diff --name-only HEAD` plus the untracked files git does not ignore, and with `TILLERLY_CHANGES_BASE` the commits since that branch ([`changed-paths.mjs`](../scripts/changed-paths.mjs), as the end-to-end check reads them) |
 
@@ -675,23 +725,26 @@ turned on, and the two checks required before a merge.
 Desktop, which brings its runtime (D171). `apps/runner/package.json` is `private` — `npm publish`
 refuses it — and has no `publishConfig`; the protocol names no registry and no command of npm; a
 refusal that tells a person to update says `RUNNER_UPDATE` ("update Tillerly Desktop, then open it
-again"), and `service install` takes the Runner it is run from.
+again"), and the Runner has no command of its service: Tillerly Desktop writes it (D200).
 [`package.spec.ts`](../apps/runner/test/runner/package.spec.ts) holds the manifest to it.
 
 A Runner is published by a release of Tillerly Desktop, which carries it (D181): the compatibility spec
 reads the protocol of each tag `desktop-v<version>` ([runner](runner.md#tests), `published-runners.spec.ts`). The package keeps its
-`bin`, `files` and `exports` for the workspace and for Tillerly Desktop's recipe: `npm run runner:build`
-bundles `bundle/main.js`, one minified file with its classes' names kept and no source map, which the
-installer carries.
+`bin`, `files` and `exports` for the workspace and for Tillerly Desktop's recipe: `npm run bundle -w
+@tillerly/runner` bundles `bundle/main.js`, one minified file with its classes' names kept and no
+source map, which the desktop copies as `bundle/runner/main.js` and the installer carries. Its version
+is its own, which its hello tells; a release holds it equal to the application's.
 
 ## Tillerly Desktop's release (D181)
 
 [`.github/workflows/desktop-release.yml`](../.github/workflows/desktop-release.yml), a GitHub Actions
 workflow for the public repository, which this repository's GitLab CI never runs: on a tag
-`desktop-v<version>` that names the version of
-`apps/runner/package.json`. It runs the same recipe as a contributor's machine — `npm run package` —
+`desktop-v<version>` that names the version of both
+`apps/desktop/package.json` (the application's) and `apps/runner/package.json` (the Runner's it
+carries, which its hello reports): a tag of another version is refused. It tests both packages
+(`npm test -w @tillerly/runner`, `npm test -w @tillerly/desktop`), then runs the same recipe as a contributor's machine — `npm run package` —
 on macOS for both architectures in one build (a DMG and a zip each: electron-updater installs from the
-zip, and one `latest-mac.yml` names both) and on Linux for the AppImage, then puts every file in a
+zip, and one `latest-mac.yml` names both) and on Linux for the AppImage, then puts every file of `apps/desktop/release/` in a
 **draft** GitHub Release of the tag: a maintainer publishes it, which makes the version the feed's
 latest. Its variable `TILLERLY_RELEASE_URL` and its secrets — `CSC_LINK`, `CSC_KEY_PASSWORD`,
 `APPLE_API_KEY`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER` — are the maintainers' to set there; without
@@ -699,7 +752,7 @@ them the build is unsigned, and says so. The GitLab CI of the hosted deployment 
 
 The recipe carries the local edition's runtime (D184): `npm run package` is `bundle`, then
 `bundle:api` (the API's bundle and its staged modules, `bundle/api`), then `package.mjs`, which stages
-PostgreSQL and Prisma's schema engine for each architecture into `apps/runner/stage/` (ignored by git,
+PostgreSQL and Prisma's schema engine for each architecture into `apps/desktop/stage/` (ignored by git,
 Prettier and ESLint) before electron-builder runs. A macOS build of both architectures downloads the
 other architecture's schema engine with Prisma's own fetcher; a Linux build carries the engine of its
 machine.
@@ -821,7 +874,7 @@ sequenceDiagram
   PostgreSQL 18.6 the installer carries — their binaries only, their JavaScript never loaded. npm
   installs the one of its machine (`os`, `cpu`; macOS's is universal, so either serves both
   architectures) and its postinstall makes the Linux libraries' links. `npm run package` stages them
-  pruned outside the archive ([runner-app](runner-app.md#the-installer-d181)), electron-builder keeps
+  pruned outside the archive ([desktop](desktop.md#the-installer-d181)), electron-builder keeps
   the packages out of it (`!node_modules/@embedded-postgres/**`); the Runner's tests run them, in a
   temporary folder (`test/service/api/`, `test/packaging/`). The Prisma CLI and its schema engine,
   devDependencies of `apps/api`, are staged into the installer too, to what `migrate deploy` loads.
@@ -964,7 +1017,7 @@ sequenceDiagram
 
 ## Against the standards
 
-- **`npm run boundaries` does not read every folder** (D200 closes it, not built yet): of the Runner's package it reads `src` and `test` alone — not `window/`, which reaches `../src` through `@runner/*`, nor `scripts/`; and the Runner's scripts build other packages by their paths (`bundle:api`'s `tsc -p ../api/tsconfig.build.json` and its alias into `./dist/protocol`, `bundle:dashboard`'s `vite build ../web`). `npm run e2e:changed` guards no file of the shell.
+- **The desktop's scripts start other packages' scripts** (D200): `bundle:runner`, `bundle:dashboard` and `bundle:api` run `npm run bundle -w @tillerly/runner`, `npm run build -w @tillerly/web` and `npm run bundle -w @tillerly/api`, then copy what they made by its path (`copy-bundle.mjs`, `stage-api.mjs`): no import crosses, but a change of where a package writes its build is a change of the desktop's script too.
 - **Violations of the lint's rules that predate them** (D165) — listed in `eslint-suppressions.json`,
   which counts them by file and rule: spreads and destructuring rests ("The no-spread rule") the most,
   then conditions on what is never missing, functions over the cyclomatic or the cognitive limit,

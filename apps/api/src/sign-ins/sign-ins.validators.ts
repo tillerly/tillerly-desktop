@@ -1,10 +1,13 @@
 import { z } from 'zod';
 import { passwordSchema, signInPasswordSchema, userEmailSchema } from '../users/users.validators';
-import {
-  desktopClientSchema,
-  deviceNameSchema,
-} from '@tillerly/runner/protocol/desktop/desktop.validators';
-import { DESKTOP_HEADERS } from '@tillerly/runner/protocol/desktop/desktop.constants';
+import { DESKTOP_CLIENT, DESKTOP_HEADERS, DEVICE_NAME_MAX } from './sign-ins.constants';
+
+// `Tillerly-Client: desktop/<version>` (D175): the request comes from Tillerly Desktop's main
+// process.
+export const desktopClientSchema = z.string().regex(DESKTOP_CLIENT);
+
+// `Tillerly-Device-Name`: the machine a desktop sign-in begins on, shown with it.
+export const deviceNameSchema = z.string().trim().min(1).max(DEVICE_NAME_MAX);
 
 // A sign-in (D115): the email and the password, as they were typed.
 export const signInBodySchema = z.object({

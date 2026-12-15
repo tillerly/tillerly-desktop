@@ -1,6 +1,6 @@
 import { createServer, request, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { updateRequiredAnswerSchema } from '@tillerly/runner/protocol/desktop/desktop.validators';
+import { updateRequiredAnswerSchema } from '../../src/desktop-versions/desktop-versions.validators';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { desktopVersionMiddleware } from '../../src/desktop-versions/desktop-version.middleware';
 import type { DesktopRelease } from '../../src/desktop-versions/desktop-versions.interface';

@@ -40,13 +40,13 @@ const NEVER_CONTRACTS = [
   { folder: `${CONTRACTS_SOURCE}config/`, what: "the server's configuration" },
   { folder: `${CONTRACTS_SOURCE}providers/`, what: "a vendor's adapter (D130)" },
 ];
-// Where the seeds are read: for the published closure, the dashboard's sources and the end-to-end
-// tests; for the check, the control panel's sources too, which no person's application carries.
-export const PUBLISHED_SEED_FOLDERS = ['apps/web/src', 'e2e'];
+// Where the seeds are read: for the published closure, the dashboard's and Tillerly Desktop's
+// sources (D200) and the end-to-end tests; for the check, the control panel's sources too, which no person's application carries.
+export const PUBLISHED_SEED_FOLDERS = ['apps/web/src', 'apps/desktop/src', 'e2e'];
 export const CHECKED_SEED_FOLDERS = PUBLISHED_SEED_FOLDERS.concat(['apps/admin/src']);
-// What a walk of the sources never enters: the packages, Prisma's generated client, and what the
-// end-to-end tests' stack built (e2e/.stack).
-const SKIPPED_DIRS = ['node_modules', '.stack', 'generated'];
+// What a walk of the sources never enters: the packages, Prisma's generated client, what the
+// end-to-end tests' stack built (e2e/.stack), and the packages' builds and bundles.
+const SKIPPED_DIRS = ['node_modules', '.stack', 'generated', 'dist', 'bundle', 'release', 'stage'];
 export const SOURCE = /\.(ts|tsx|mts)$/;
 // A module named by an import, an export or a dynamic import — `import './x'` for its side effects
 // included —: its specifier, in the first group that matched.
@@ -54,11 +54,12 @@ const SPECIFIER =
   /(?:import|export)\s[^'"]*?from\s+['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)|import\s+['"]([^'"]+)['"]/g;
 
 // Every source file under a folder of the repository, by its path from the root.
-export const filesUnder = (dir) =>
+export const filesUnder = (dir, source = SOURCE) =>
   readdirSync(join(ROOT, dir), { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) return SKIPPED_DIRS.includes(entry.name) ? [] : filesUnder(path);
-    return SOURCE.test(entry.name) ? [path] : [];
+    if (entry.isDirectory())
+      return SKIPPED_DIRS.includes(entry.name) ? [] : filesUnder(path, source);
+    return source.test(entry.name) ? [path] : [];
   });
 
 // Every module a file names, in its order.
@@ -94,11 +95,13 @@ const crossingOf = (specifier, target) => {
 
 // Every import of the contracts by the files under some folders: the file and what it names.
 export const seedsUnder = (folders) =>
-  folders.flatMap(filesUnder).flatMap((file) =>
-    specifiersOf(file)
-      .filter((specifier) => specifier.startsWith(CONTRACTS_ALIAS))
-      .map((specifier) => ({ from: file, specifier })),
-  );
+  folders
+    .flatMap((folder) => filesUnder(folder))
+    .flatMap((file) =>
+      specifiersOf(file)
+        .filter((specifier) => specifier.startsWith(CONTRACTS_ALIAS))
+        .map((specifier) => ({ from: file, specifier })),
+    );
 
 // The closure of some seeds: its files, in the order they were reached, the protocol's files it
 // imports, and every refusal — a file that is not a contract, an import a contract may not make.
