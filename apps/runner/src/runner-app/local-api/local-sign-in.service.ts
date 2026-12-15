@@ -22,7 +22,7 @@ import { JsonUtils } from '../../common/utils/json.utils';
 import { RUNNER_CONFIG } from '../../config/config.constants';
 import type { RunnerConfig } from '../../config/config.interface';
 import { DESKTOP_CLIENT_PREFIX, DESKTOP_HEADERS } from '../../protocol/desktop/desktop.constants';
-import type { DesktopStart, DesktopStartPhase } from '../../protocol/desktop/desktop.types';
+import type { DesktopStart, DesktopStartPhase } from '../../protocol/desktop/bridge/bridge.types';
 import { AppSettingsService } from '../app-settings.service';
 import { AppNetwork } from '../dashboard/app-network.port';
 import { LOCAL_SIGN_IN_PATH } from '../dashboard/dashboard.constants';

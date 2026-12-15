@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { StatusFacts } from '../../src/control/control.interface';
-import { runnerStatusSchema } from '../../src/control/control.validators';
+import { runnerStatusSchema } from '../../src/protocol/control/control.validators';
 import { ControlAccessUtils } from '../../src/control/utils/control-access.utils';
 import { ControlStatusUtils } from '../../src/control/utils/control-status.utils';
 import type { RunningSession } from '../../src/ticket-tools/ticket-tools.interface';

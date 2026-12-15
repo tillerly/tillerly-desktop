@@ -1,4 +1,4 @@
-import type { DesktopStart } from '@tillerly/runner/protocol/desktop/desktop.types';
+import type { DesktopStart } from '@tillerly/runner/protocol/desktop/bridge/bridge.types';
 import type { ComponentType, ReactNode } from 'react';
 import { screenOf, type StartScreen } from '../start';
 import { useDesktopStart } from '../use-start';

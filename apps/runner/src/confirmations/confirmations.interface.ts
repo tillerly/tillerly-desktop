@@ -1,5 +1,5 @@
 import type { MemberGrants } from '../protocol/policies/policies.types';
-import type { ConfirmationLine } from './confirmations.types';
+import type { ConfirmationLine } from '../protocol/control/control.types';
 
 // A job's Policy before its harness starts (MachineConfirmationsService.grantsOf): its run, the keys
 // of its tickets, what it asks to run outside the sandbox, what stops it, how long it may wait, and

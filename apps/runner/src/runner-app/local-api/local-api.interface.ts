@@ -1,5 +1,5 @@
 import type { ApiServiceReport } from '../../service/api/api-service.types';
-import type { StartFailure } from '../../protocol/desktop/desktop.types';
+import type { StartFailure } from '../../protocol/desktop/bridge/bridge.types';
 import type {
   LocalApiPhase,
   LocalApiStep,

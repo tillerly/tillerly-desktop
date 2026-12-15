@@ -1,7 +1,7 @@
-import type { DesktopStart, DesktopUpdate } from '../../src/protocol/desktop/desktop.types';
+import type { DesktopStart, DesktopUpdate } from '../../src/protocol/desktop/bridge/bridge.types';
 import type { ApiServiceReport } from '../../src/service/api/api-service.types';
 import { API_COMMAND } from '../../src/service/service.constants';
-import type { ConfirmationAnswer } from '../../src/confirmations/confirmations.types';
+import type { ConfirmationAnswer, RunnerStatus } from '../../src/protocol/control/control.types';
 import { BehaviorSubject, Subject } from 'rxjs';
 import type {
   Notification,
@@ -9,7 +9,6 @@ import type {
 } from '../../src/protocol/notifications/notifications.types';
 import { NotificationMutesStore } from '../../src/runner-app/notifications/notification-mutes.port';
 import { NotificationsStream } from '../../src/runner-app/notifications/notifications-stream.port';
-import type { RunnerStatus } from '../../src/control/control.types';
 import { RunnerSocket } from '../../src/runner-app/control-socket/runner-socket.port';
 import { Desktop } from '../../src/runner-app/desktop/desktop.port';
 import { LoginItems } from '../../src/runner-app/login/login-items.port';

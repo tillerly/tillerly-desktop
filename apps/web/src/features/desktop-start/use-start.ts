@@ -1,4 +1,4 @@
-import type { DesktopStart } from '@tillerly/runner/protocol/desktop/desktop.types';
+import type { DesktopStart } from '@tillerly/runner/protocol/desktop/bridge/bridge.types';
 import { useEffect, useState } from 'react';
 import { clientOf, followStart } from '@/lib/desktop/desktop';
 import { FIRST_START } from './start';

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { homedir, tmpdir, userInfo } from 'node:os';
 import { dirname, join, parse } from 'node:path';
+import { RUNNER_FILES } from '../protocol/control/control.constants';
 import { RUNNER_PACKAGE } from '../protocol/runners/runners.constants';
 import { LOCAL_HOST } from './config.constants';
 import { runnerPackageSchema } from './config.validators';
@@ -14,7 +15,7 @@ import type { RunnerConfig, RunnerHost } from './config.interface';
 // Where a Runner whose data directory is this one keeps its credentials: its own (RunnerConfig), or
 // the one its service records.
 export const credentialsPathOf = (dataDir: string): string =>
-  join(dataDir, 'runner', 'credentials.json');
+  join(dataDir, RUNNER_FILES.folder, RUNNER_FILES.credentials);
 
 // The API of the checkout a folder is in — the first folder above it that holds both apps/api and
 // apps/runner —, or null when it is in none.
@@ -57,12 +58,12 @@ export const loadRunnerConfig = (): RunnerConfig => {
     uid: userInfo().uid,
     clonesDir: `${dataDir}-clones`,
     credentialsPath: credentialsPathOf(dataDir),
-    journalPath: join(dataDir, 'runner', 'journal.json'),
-    unlistedServersPath: join(dataDir, 'runner', 'unlisted-servers.json'),
-    controlSocketPath: join(dataDir, 'runner', 'control.sock'),
-    confirmationsPath: join(dataDir, 'runner', 'confirmations.json'),
-    machineKeyPath: join(dataDir, 'runner', 'machine.key'),
-    machineSettingsPath: join(dataDir, 'runner', 'settings.json'),
+    journalPath: join(dataDir, RUNNER_FILES.folder, 'journal.json'),
+    unlistedServersPath: join(dataDir, RUNNER_FILES.folder, 'unlisted-servers.json'),
+    controlSocketPath: join(dataDir, RUNNER_FILES.folder, RUNNER_FILES.controlSocket),
+    confirmationsPath: join(dataDir, RUNNER_FILES.folder, 'confirmations.json'),
+    machineKeyPath: join(dataDir, RUNNER_FILES.folder, 'machine.key'),
+    machineSettingsPath: join(dataDir, RUNNER_FILES.folder, 'settings.json'),
     localApiUrl: `http://${LOCAL_HOST}:${resolvePort()}`,
     platform: process.platform,
     serviceApiDir: serviceApiDirOf(__dirname),

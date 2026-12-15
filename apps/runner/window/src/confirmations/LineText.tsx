@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { ConfirmationLine } from '@runner/confirmations/confirmations.types';
+import type { ConfirmationLine } from '@runner/protocol/control/control.types';
 
 // A line as the machine runs it, whole: a command, or a command secret's variable and its command.
 export const LineText = ({ line }: { line: ConfirmationLine }) => {

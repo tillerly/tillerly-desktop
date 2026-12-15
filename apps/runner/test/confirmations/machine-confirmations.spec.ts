@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { firstValueFrom, filter } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import type { ConfirmationRequest } from '../../src/confirmations/confirmations.interface';
-import type { ConfirmationLine } from '../../src/confirmations/confirmations.types';
+import type { ConfirmationLine } from '../../src/protocol/control/control.types';
 import type { MachineConfirmationsService } from '../../src/confirmations/machine-confirmations.service';
 import { PolicyCommandsService } from '../../src/confirmations/policy-commands.service';
 import { ConfirmationLinesUtils } from '../../src/confirmations/utils/confirmation-lines.utils';

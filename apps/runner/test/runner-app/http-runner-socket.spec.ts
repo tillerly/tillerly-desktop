@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { JsonUtils } from '../../src/common/utils/json.utils';
 import type { RunnerConfig } from '../../src/config/config.interface';
-import type { RunnerStatus } from '../../src/control/control.types';
+import type { RunnerStatus } from '../../src/protocol/control/control.types';
 import { HttpRunnerSocket } from '../../src/runner-app/control-socket/http-runner-socket.adapter';
 import { SseUtils } from '../../src/runner-app/utils/sse.utils';
 import { statusOf } from './app-fixtures';

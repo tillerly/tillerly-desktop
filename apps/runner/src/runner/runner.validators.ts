@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { RUNNER_NAME_MAX } from '../protocol/runners/runners.constants';
-import { controlPlaneUrlSchema } from '../control-plane/control-plane.validators';
+import { controlPlaneUrlSchema } from '../protocol/control/control.validators';
 import { PLAIN_HTTP_HOSTS } from './runner.constants';
 
 // The control plane named by --url: in https, but on this machine (D76) — a token and the jobs'

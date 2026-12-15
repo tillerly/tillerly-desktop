@@ -25,15 +25,3 @@ export const runnerJournalSchema = z.object({
   held: z.array(reportedRunSchema),
   items: z.array(outboxItemSchema),
 });
-
-// The control plane a Runner pairs with, without a trailing slash.
-export const controlPlaneUrlSchema = z
-  .url({ protocol: /^https?$/ })
-  // One spelling of one control plane: the scheme and the host in lower case, no trailing slash.
-  .transform((url) => new URL(url).href.replace(/\/+$/, ''));
-
-// What the Runner keeps of its pairing (<dataDir>/runner/credentials.json, D71).
-export const runnerCredentialsSchema = z.object({
-  url: controlPlaneUrlSchema,
-  token: z.string().min(32),
-});

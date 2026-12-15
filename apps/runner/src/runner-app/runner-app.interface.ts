@@ -1,16 +1,14 @@
 import type { MutableNotificationKind } from '../protocol/notifications/notifications.types';
 import type {
-  RunnerPairingStatus,
-  RunnerSessionStatus,
-  RunnerStatus,
-} from '../control/control.types';
-import type { DomainError } from '../common/domain-error';
-import type {
   ConfirmationAnswer,
   ConfirmationAsked,
   ConfirmedLine,
-} from '../confirmations/confirmations.types';
-import type { DesktopStart, DesktopUpdate } from '../protocol/desktop/desktop.types';
+  RunnerPairingStatus,
+  RunnerSessionStatus,
+  RunnerStatus,
+} from '../protocol/control/control.types';
+import type { DomainError } from '../common/domain-error';
+import type { DesktopStart, DesktopUpdate } from '../protocol/desktop/bridge/bridge.types';
 import type { ServiceReport } from '../service/service.types';
 import type { ApprovalPhase } from './approval/approval.types';
 import type { SignInKeeping } from './sign-in/sign-in.types';

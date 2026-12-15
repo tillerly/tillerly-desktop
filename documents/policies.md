@@ -117,8 +117,8 @@ compromised API could send a command the fixed limits do not name — they are a
 boundary —, and a confirmation born on the machine, from the line the Runner will run, on a channel the
 API does not reach, is what stops it.
 
-- **A line** (`confirmationLineSchema`, the Runner's own contract `confirmations.validators.ts`, never the
-  protocol's): a command run outside the sandbox (`variable` null), or a command secret's variable and
+- **A line** (`confirmationLineSchema`, of the protocol's wire between the Runner and its application on
+  the machine, `protocol/control/` (D200) — a wire the API never reads): a command run outside the sandbox (`variable` null), or a command secret's variable and
   command. Compared by its **exact words** (`ConfirmationLinesUtils`): a command the API sends with
   another argument is a line not confirmed, asked again. A job's destinations are not lines.
 - **Kept** in `<dataDir>/runner/confirmations.json` (`RunnerConfig.confirmationsPath`, `0600` through

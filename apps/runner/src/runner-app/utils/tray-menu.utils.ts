@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { OptionalUtils } from '../../common/utils/optional.utils';
-import type { DesktopStartPhase } from '../../protocol/desktop/desktop.types';
+import type { DesktopStartPhase } from '../../protocol/desktop/bridge/bridge.types';
 import { START_OPENS_TILLERLY } from '../runner-app.constants';
 import type { AppView, MenuItemSpec } from '../runner-app.interface';
 import type { AppAction, OfferedAction } from '../runner-app.types';

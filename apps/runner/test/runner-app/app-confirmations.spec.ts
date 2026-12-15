@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
-import type { ConfirmationAsked } from '../../src/confirmations/confirmations.types';
+import type { ConfirmationAsked } from '../../src/protocol/control/control.types';
 import { AppConfirmationsService } from '../../src/runner-app/app-confirmations.service';
 import { AppViewUtils } from '../../src/runner-app/utils/app-view.utils';
 import { AppWordsUtils } from '../../src/runner-app/utils/app-words.utils';

@@ -86,7 +86,10 @@ How the tree is walked:
   the build stopped on a question the grilling should have answered. A count of
   what reads a value counts what asserts it, not the files its words appear in:
   "17 test files read the sentences" was a grep of their words, and two asserted
-  them.
+  them. A count of what one module uses of another counts every folder it
+  imports, not only those the question names: a shell offered as reading sixteen
+  names of the Runner's modules read twenty-one files of its `common/` and
+  `config/` besides.
 - **An interface offered names what each caller reads of its answer.** An
   option that gives several methods one shape of answer is read against every
   caller first: a unit of work offered as three methods that each answer the
@@ -96,7 +99,13 @@ How the tree is walked:
   words in the bundle, its tests, its suppressions — and what in the same file
   does not: read each file whole before offering the move. A component moved to
   a feature of its own took its words into a bundle of its own, and of a file
-  offered whole only two tables went: the build found both.
+  offered whole only two tables went: the build found both. **An option that
+  moves an import across packages names how the receiving package's build
+  resolves it**, read in its `tsconfig` and its bundling: a shell offered as
+  reading the API's contracts was compiled by `tsc` with a `rootDir` of its own
+  and run unbundled, while the contracts are an alias only bundlers and
+  typechecks without output resolve — the build stopped on a question the
+  grilling should have answered.
 - **An end-to-end proof offered names the path to its state.** An option that
   adds an end-to-end test says how the stack reaches the state it proves, read in
   the stack's fixtures before the option is offered: what the fakes can do, and

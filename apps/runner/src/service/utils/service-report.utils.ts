@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { RunnerCredentials } from '../../control-plane/control-plane.types';
+import type { RunnerCredentials } from '../../protocol/control/control.types';
 import { DATA_DIR_VARIABLE, LABEL_WIDTH, SERVICE_SAID, YES_NO } from '../service.constants';
 import type { ReportFacts, ServiceState } from '../service.interface';
 import type { ServiceReport } from '../service.types';

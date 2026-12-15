@@ -10,7 +10,6 @@
   "e2e:changed": "Refuses a change of the API, the dashboard, the control panel or the interface's package in the working tree with no spec of `e2e/tests/` changed (D131); `verify` runs it.",
   "typecheck": "Typechecks the Runner, the API, the interface's package, the dashboard, the control panel and the end-to-end tests.",
   "boundaries": "Checks what each package imports of the others: the Runner nothing of another package, its protocol only zod and itself, the API's sources and the dashboard only the Runner's protocol (the dashboard also `@tillerly/ui`), the control panel only `@tillerly/ui`, the contracts and the protocol, `packages/ui` no app, neither app the other, and the contracts contracts only.",
-  "contracts:export": "`-- <folder>`: writes the API's contracts as the package `@tillerly/contracts` into an empty folder, to typecheck alone; `verify` does not run it.",
   "db:up": "Starts the development database (PostgreSQL in Docker Compose, `compose.yaml`, on `127.0.0.1:5432` only) and waits until it answers, first refusing below 5 GB free on the disk (`TILLERLY_SKIP_DISK_CHECK=1` goes ahead), or says to open Docker when it does not run.",
   "db:down": "Stops the development database, its data kept in its Docker volume.",
   "docs": "Checks `documents/`: the nodes and their edges, the links, every source file owned by a node, a generated file behind what it is made from, a file of a node with no comment for its row, a script with no sentence (D190).",

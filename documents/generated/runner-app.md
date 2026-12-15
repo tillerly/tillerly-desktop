@@ -10,7 +10,7 @@ The prose is in [the node](../runner-app.md).
 
 ## Where it lives
 
-224 files, each told by its own comment, kind or name.
+227 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -55,6 +55,9 @@ The prose is in [the node](../runner-app.md).
 | [`apps/runner/scripts/package.mjs`](../../apps/runner/scripts/package.mjs) | npm run package (D181): the bundle made first (npm run bundle and npm run bundle:api, before this script), then, for each architecture asked, PostgreSQL's binaries and Prisma's schema engine staged outside the archive (D184: stage/<os>-<arch>), then Tillerly Desktop's installer for this system and its architecture — or those `--arch` names, comma separated (the GitHub Actions workflow's arm64,x64 on macOS) — into release/. Never published: electron-builder is told so; the workflow uploads what it wrote. |
 | [`apps/runner/scripts/stage-api.mjs`](../../apps/runner/scripts/stage-api.mjs) | npm run bundle:api's last step: the API's bundle (bundle/api/dist/app/main.js, esbuild's of the API compiled into bundle/api-tsc — never apps/api/dist, which npm run dev's API watches) given its prompts, its schema and migrations, Prisma's configuration of the installed API and its node_modules — the API's dependencies and the Prisma CLI, from this repository's installed tree. |
 | [`apps/runner/scripts/write-release.mjs`](../../apps/runner/scripts/write-release.mjs) | The release's control plane (D180), written beside the application's main process (bundle/app/release.json) when the build is given one: TILLERLY_RELEASE_URL, the release pipeline's. The person never sees nor types it. A build with none — development, the end-to-end tests — writes none and removes an earlier one: --url names the control plane there. |
+| [`apps/runner/src/protocol/desktop/bridge/bridge.constants.ts`](../../apps/runner/src/protocol/desktop/bridge/bridge.constants.ts) | Constants: `DESKTOP_UPDATE_PHASES`, `DESKTOP_START_PHASES`, `START_FAILURE_KINDS`. |
+| [`apps/runner/src/protocol/desktop/bridge/bridge.types.ts`](../../apps/runner/src/protocol/desktop/bridge/bridge.types.ts) | Types: `DesktopUpdatePhase`, `DesktopUpdate`, `DesktopStartPhase`, `DesktopStart`, `StartFailureKind`, `StartFailure`. |
+| [`apps/runner/src/protocol/desktop/bridge/bridge.validators.ts`](../../apps/runner/src/protocol/desktop/bridge/bridge.validators.ts) | Schemas: `desktopUpdatePhaseSchema`, `desktopUpdateSchema`, `startFailureKindSchema`, `startFailureSchema`, `desktopStartPhaseSchema`, `desktopStartSchema`. |
 | [`apps/runner/src/protocol/notifications/notifications.constants.ts`](../../apps/runner/src/protocol/notifications/notifications.constants.ts) | Constants: `NOTIFICATION_EVENT`, `NOTIFICATION_TITLE_MAX`. |
 | [`apps/runner/src/protocol/notifications/notifications.types.ts`](../../apps/runner/src/protocol/notifications/notifications.types.ts) | Types: `NotificationKind`, `Notification`, `MutableNotificationKind`, `NotificationMutes`. |
 | [`apps/runner/src/protocol/notifications/notifications.validators.ts`](../../apps/runner/src/protocol/notifications/notifications.validators.ts) | Schemas: `notificationKindSchema`, `mutableNotificationKindSchema`, `notificationMutesSchema`, `notificationSchema`. |
@@ -241,7 +244,7 @@ The prose is in [the node](../runner-app.md).
 
 ## Tests
 
-37 specs, 236 tests.
+37 specs, 237 tests.
 
 - [`apps/api/test/integration/notifications.spec.ts`](../../apps/api/test/integration/notifications.spec.ts) — 15 tests. What waits for a member, told to their Runner app (D158), on the service started whole over a migrated PostgreSQL database: GET /api/runner/notifications opened with the Runner's token, a notification for a human action opened (a stopped session's first question its title), a build failed and a pull request opened on a ticket of theirs, another actor's session that failed — and none for a passed build, a resolver's failed session (its human action says it), another member's, a kind the member muted (D161), or a stream with no Runner's token; a stream that opens begins with the count of what waits (waiting, D161), and the member's mutes are read and written with the Runner's token. A Runner revoked has its stream closed.
   - The Runner app’s notifications (D158), on the service started whole — 15
@@ -332,8 +335,8 @@ The prose is in [the node](../runner-app.md).
   - The update of Tillerly Desktop, on the dashboard — 4
 - [`apps/web/src/lib/desktop/desktop.test.ts`](../../apps/web/src/lib/desktop/desktop.test.ts) — 6 tests. The dashboard in Tillerly Desktop (D180): the bridge's presence says it, and This machine opens through it alone.
   - lib/desktop — 6
-- [`e2e/tests/desktop-update.spec.ts`](../../e2e/tests/desktop-update.spec.ts) — 1 test. The banner of a newer Tillerly Desktop at the top of the dashboard (D181), its words and its actions: the dashboard of the stack in a browser, the application's side of the bridge played by the test — window.tillerlyDesktop as dashboard-preload.ts gives it, the update told by the test and what the page asked kept. The application's side itself is the Runner's tests' (AppUpdatesService) and This machine's line is runner-app.spec.ts's.
-  - The banner of a newer Tillerly Desktop — 1
+- [`e2e/tests/desktop-update.spec.ts`](../../e2e/tests/desktop-update.spec.ts) — 2 tests. The banner of a newer Tillerly Desktop at the top of the dashboard (D181), its words and its actions: the dashboard of the stack in a browser, the application's side of the bridge played by the test — window.tillerlyDesktop as dashboard-preload.ts gives it, the update told by the test and what the page asked kept. The application's side itself is the Runner's tests' (AppUpdatesService) and This machine's line is runner-app.spec.ts's.
+  - The banner of a newer Tillerly Desktop — 2
 - [`e2e/tests/local-edition.spec.ts`](../../e2e/tests/local-edition.spec.ts) — 6 tests. Tillerly whole on this machine (D183–D185): the local stack — the API's real service on a PostgreSQL of its own, the API in production with its secrets in the end-to-end tests' keychain — and Tillerly Desktop started on it, as a person's installation runs: the API answering as its own role, the phase 2's refusals, the person signed in with no password and their machine paired by itself, the phase 2's entries hidden; and the failed start's screen. Never this machine's own keychain, launchd, ~/.tillerly nor the application's folder.
   - Tillerly on this machine (D184, D185) — 4
   - The start waiting for the system’s keychain — 1

@@ -8,10 +8,9 @@ import {
 import { request, type ClientRequest } from 'node:http';
 import { BehaviorSubject, distinctUntilChanged, type Observable } from 'rxjs';
 import { JsonUtils } from '../../common/utils/json.utils';
-import { CONTROL_EVENT, CONTROL_PATHS } from '../../control/control.constants';
-import type { ConfirmationAnswer } from '../../confirmations/confirmations.types';
-import type { RunnerStatus } from '../../control/control.types';
-import { runnerStatusSchema } from '../../control/control.validators';
+import { CONTROL_EVENT, CONTROL_PATHS } from '../../protocol/control/control.constants';
+import type { ConfirmationAnswer, RunnerStatus } from '../../protocol/control/control.types';
+import { runnerStatusSchema } from '../../protocol/control/control.validators';
 import { RUNNER_CONFIG } from '../../config/config.constants';
 import type { RunnerConfig } from '../../config/config.interface';
 import { SOCKET_RETRY_MS, WRITE_TAKEN } from '../runner-app.constants';

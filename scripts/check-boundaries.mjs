@@ -23,9 +23,9 @@
  * And keeps the contracts contracts only (D177, scripts/contracts.mjs): what the dashboard, the
  * end-to-end tests and the control panel import as @tillerly/contracts/*, and whatever that imports, is
  * a module's *.validators, *.types, *.interface, *.errors or *.constants file importing zod, the
- * Runner's protocol and other contracts only. `npm run contracts:export` writes the dashboard's and the
- * end-to-end tests' as a package, never the control panel's, and none of them the platform's — a file
- * named platform*, or naming /api/platform or PLATFORM_PATH: refused here as there.
+ * Runner's protocol and other contracts only; and the dashboard's and the end-to-end tests' closure,
+ * which every person's Tillerly Desktop carries, holds none of the platform's — a file named
+ * platform*, or naming /api/platform or PLATFORM_PATH: refused.
  *
  * And keeps the domain apart from the vendors, inside a package (D130):
  *
@@ -60,7 +60,7 @@ import {
   PUBLISHED_SEED_FOLDERS,
   ROOT,
   contractsClosure,
-  exportRefusalsOf,
+  contractRefusalsOf,
   filesUnder,
   SOURCE,
   specifiersOf,
@@ -315,12 +315,12 @@ const promptNamings = readdirSync(join(ROOT, PROMPTS), { recursive: true })
       .filter(({ name }) => name !== undefined),
   );
 
-// The contracts, a closure of contract files (D177): the control panel's included, which the export
-// never writes. Refused as the export refuses them: whatever is no contract, and a contract of the
-// platform among what the export would publish.
+// The contracts, a closure of contract files (D177): the control panel's included. Refused: whatever
+// is no contract, and a contract of the platform in the published closure — the dashboard's and the
+// end-to-end tests', which every person's Tillerly Desktop carries.
 const contracts = contractsClosure(CHECKED_SEED_FOLDERS);
 const published = contractsClosure(PUBLISHED_SEED_FOLDERS);
-const contractRefusals = exportRefusalsOf(contracts, published);
+const contractRefusals = contractRefusalsOf(contracts, published);
 
 for (const { file, crossing } of crossings) {
   console.error(`${file} imports ${crossing}, which its package must not reach`);

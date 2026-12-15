@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { controlPlaneUrlSchema } from '../control-plane/control-plane.validators';
+import { controlPlaneUrlSchema } from '../protocol/control/control.validators';
 import {
   CONTROL_CHARACTERS,
   DATA_DIR_VARIABLE,

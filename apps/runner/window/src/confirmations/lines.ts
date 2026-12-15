@@ -1,4 +1,4 @@
-import type { ConfirmationLine } from '@runner/confirmations/confirmations.types';
+import type { ConfirmationLine } from '@runner/protocol/control/control.types';
 
 // A line this machine confirms (D160): a command run outside the sandbox, or a command secret's
 // command and the variable it fills.

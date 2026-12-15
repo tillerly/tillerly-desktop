@@ -3,8 +3,8 @@
 // The kinds of file a contract is, by its suffix.
 export declare const CONTRACT_FILE: RegExp;
 
-// Where the seeds are read: the export's (the dashboard and the end-to-end tests), and the check's (the
-// control panel's too, never published).
+// Where the seeds are read: the published closure's (the dashboard and the end-to-end tests), and the
+// check's (the control panel's too, never published).
 export declare const PUBLISHED_SEED_FOLDERS: string[];
 export declare const CHECKED_SEED_FOLDERS: string[];
 
@@ -33,8 +33,8 @@ export declare const contractsClosure: (folders: string[]) => ContractsClosure;
 // The files of a closure that are the platform's: one refusal per signal a file holds.
 export declare const platformRefusalsOf: (files: string[]) => string[];
 
-// Why the export refuses to write: the check's refusals and the platform's files it would publish.
-export declare const exportRefusalsOf: (
+// What the check refuses of the contracts: what is no contract, and the platform's files published.
+export declare const contractRefusalsOf: (
   checked: ContractsClosure,
   published: ContractsClosure,
 ) => string[];

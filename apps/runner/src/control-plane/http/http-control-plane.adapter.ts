@@ -26,7 +26,8 @@ import type { RunnerWorktreesBody } from '../../protocol/worktrees/worktrees.typ
 import { ApiRefused, RunnerNotPairedHere } from '../control-plane.errors';
 import type { ControlPlaneEvent, RelayAnswer, RelayedCall } from '../control-plane.interface';
 import { ControlPlane } from '../control-plane.port';
-import type { PostOutcome, RunnerCredentials, RunReport } from '../control-plane.types';
+import type { PostOutcome, RunReport } from '../control-plane.types';
+import type { RunnerCredentials } from '../../protocol/control/control.types';
 import { SseParserUtils } from '../utils/sse-parser.utils';
 import { RunnerCredentialsUtils } from '../utils/runner-credentials.utils';
 import {

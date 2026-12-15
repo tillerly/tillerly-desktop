@@ -925,6 +925,7 @@ the login items of an application not installed.
 
 ## Against the standards
 
+- **The shell copies what the API declares** (D200 closes it, not built yet): a package that imports no other, it writes nine of the API's routes again (`SIGN_IN_ROUTES`, `SIGN_OUT_ROUTE`, `LOCAL_SIGN_IN_PATH` in `dashboard.constants.ts`, `API_HEALTH_PATH`, `APPROVAL_ROUTE`) and four of its schemas (the approval's 409 and refusal, the local sign-in's body and refusal), and uses the Runner's own code: `RunnerCredentialsUtils`, `SseParserUtils`, `ApiRefused`, `RunnerNotPairedHere`, `RunnerConsoleLogger`, twenty-one files of `common/` and `config/` (`RunnerConfig` among them) — the wire it reads of the Runner, its control socket, its confirmations and its credentials file, is the protocol's (`protocol/control/`). It drives both services through the Runner's command (`RunnerCli`). This machine's window holds eight atoms identical to `@tillerly/ui`'s and a copy of the dashboard's palette, a change of which is made in both.
 - **This machine's API, what is left**: `LocalApiService` keeps the steps asked at this
   start in memory (`taken`: install and restart once each), rebuilt at the next; its health check's
   `.catch` reads an API not answering as not ready (logged at debug). **Try again on an application

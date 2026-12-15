@@ -11,8 +11,8 @@
  *
  * Two closures, by where their seeds are read. The published one starts from the imports of the
  * dashboard (apps/web/src) and of the end-to-end tests (e2e/), which parse the API's answers with its
- * schemas: it is what `npm run contracts:export` writes as the package @tillerly/contracts. The
- * checked one adds the control panel's (apps/admin/src, D178), whose contracts — those of
+ * schemas, which Tillerly Desktop carries to every person: no contract of the platform belongs in it.
+ * The checked one adds the control panel's (apps/admin/src, D178), whose contracts — those of
  * /api/platform — are held to the same rule and never published. Paths are the repository's,
  * wherever it runs from.
  */
@@ -22,8 +22,7 @@ import { fileURLToPath } from 'node:url';
 
 // The API's contracts (D177), followed file by file from what the dashboard, the end-to-end tests
 // and the control panel import of the API: the published closure and the checked one, which `npm
-// run boundaries` holds to contracts only and `npm run contracts:export` publishes. `ROOT` is the
-// repository's, wherever it runs from.
+// run boundaries` holds to contracts only. `ROOT` is the repository's, wherever it runs from.
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 // The alias the dashboard and the end-to-end tests import the contracts by, and where it reads them
@@ -41,8 +40,8 @@ const NEVER_CONTRACTS = [
   { folder: `${CONTRACTS_SOURCE}config/`, what: "the server's configuration" },
   { folder: `${CONTRACTS_SOURCE}providers/`, what: "a vendor's adapter (D130)" },
 ];
-// Where the seeds are read: for the export, the dashboard's sources and the end-to-end tests; for the
-// check, the control panel's sources too, which the export never reads.
+// Where the seeds are read: for the published closure, the dashboard's sources and the end-to-end
+// tests; for the check, the control panel's sources too, which no person's application carries.
 export const PUBLISHED_SEED_FOLDERS = ['apps/web/src', 'e2e'];
 export const CHECKED_SEED_FOLDERS = PUBLISHED_SEED_FOLDERS.concat(['apps/admin/src']);
 // What a walk of the sources never enters: the packages, Prisma's generated client, and what the
@@ -137,7 +136,7 @@ export const closureOf = (seeds) => {
 };
 
 // The closure of what the files under some folders import: CHECKED_SEED_FOLDERS for the check,
-// PUBLISHED_SEED_FOLDERS for the export.
+// PUBLISHED_SEED_FOLDERS for what the dashboard carries.
 export const contractsClosure = (folders) => closureOf(seedsUnder(folders));
 
 // What tells a contract of the platform (/api/platform, the control panel's), which is never
@@ -160,7 +159,7 @@ const PLATFORM_SIGNALS = [
   },
 ];
 
-// The files of a closure the export would publish that are the platform's: one refusal per signal held.
+// The files of the published closure that are the platform's: one refusal per signal held.
 export const platformRefusalsOf = (files) =>
   files.flatMap((file) => {
     const source = { file, text: readFileSync(join(ROOT, file), 'utf8') };
@@ -169,8 +168,8 @@ export const platformRefusalsOf = (files) =>
     );
   });
 
-// Why the export refuses to write: whatever the check refuses, the control panel's closure included,
-// though the export never writes it (the export fails whenever `npm run boundaries` would), and a
-// contract of the platform in what it would write.
-export const exportRefusalsOf = (checked, published) =>
+// What `npm run boundaries` refuses of the contracts: whatever is no contract, the control panel's
+// closure included, and a contract of the platform in the published closure, which every person's
+// Tillerly Desktop carries.
+export const contractRefusalsOf = (checked, published) =>
   checked.refusals.concat(platformRefusalsOf(published.files));

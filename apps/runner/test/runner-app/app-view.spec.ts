@@ -1,4 +1,4 @@
-import type { DesktopUpdate } from '../../src/protocol/desktop/desktop.types';
+import type { DesktopUpdate } from '../../src/protocol/desktop/bridge/bridge.types';
 import { describe, expect, test } from 'vitest';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { AppViewUtils } from '../../src/runner-app/utils/app-view.utils';

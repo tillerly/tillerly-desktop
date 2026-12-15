@@ -1,4 +1,4 @@
-import type { DesktopStartPhase } from '../../protocol/desktop/desktop.types';
+import type { DesktopStartPhase } from '../../protocol/desktop/bridge/bridge.types';
 import { API_COMMAND, SERVICE_OPTIONS } from '../../service/service.constants';
 import { apiCommandSchema } from '../../service/api/api-service.validators';
 import type { LocalApiPhase, LocalApiStep, LocalSignInPhase } from './local-api.types';

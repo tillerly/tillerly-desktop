@@ -14,8 +14,8 @@ import type { RunnerConfig, RunnerStartOptions } from '../../src/config/config.i
 import type { ConnectionState } from '../../src/connection/connection.types';
 import type { RunnerConnectionService } from '../../src/connection/runner-connection.service';
 import { ControlServer } from '../../src/control/control.server';
-import type { RunnerStatus } from '../../src/control/control.types';
-import { runnerStatusSchema } from '../../src/control/control.validators';
+import type { RunnerStatus } from '../../src/protocol/control/control.types';
+import { runnerStatusSchema } from '../../src/protocol/control/control.validators';
 import { RunnerStatusService } from '../../src/control/runner-status.service';
 import { ControlAccessUtils } from '../../src/control/utils/control-access.utils';
 import { ControlSocketUtils } from '../../src/control/utils/control-socket.utils';

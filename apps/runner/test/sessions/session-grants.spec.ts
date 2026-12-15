@@ -2,7 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import type { ConfirmationLine } from '../../src/confirmations/confirmations.types';
+import type { ConfirmationLine } from '../../src/protocol/control/control.types';
 import type { AgentPolicy } from '../../src/protocol/harnesses/harnesses.types';
 import type { MemberGrants } from '../../src/protocol/policies/policies.types';
 import type { SessionGrants } from '../../src/sessions/sessions.interface';

@@ -1,6 +1,9 @@
 import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { DesktopStart, StartFailure } from '@tillerly/runner/protocol/desktop/desktop.types';
+import type {
+  DesktopStart,
+  StartFailure,
+} from '@tillerly/runner/protocol/desktop/bridge/bridge.types';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { renderPage } from '@/test/render';
 import { StartGate } from './StartGate';

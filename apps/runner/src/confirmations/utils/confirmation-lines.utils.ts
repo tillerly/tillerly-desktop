@@ -1,11 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { createHmac } from 'node:crypto';
 import type { DomainError } from '../../common/domain-error';
-import type { RunnerCredentials } from '../../control-plane/control-plane.types';
+import type {
+  ConfirmationLine,
+  ConfirmedLine,
+  RunnerCredentials,
+} from '../../protocol/control/control.types';
 import type { MemberGrants } from '../../protocol/policies/policies.types';
 import { MACHINE_KEY_BYTES, POLICY_CONFIRM_COMMAND } from '../confirmations.constants';
 import { CommandSecretNotConfirmed, MachineKeyUnreadable } from '../confirmations.errors';
-import type { ConfirmationLine, ConfirmationsFile, ConfirmedLine } from '../confirmations.types';
+import type { ConfirmationsFile } from '../confirmations.types';
 
 // The lines of a job's Policy against what this machine confirmed (D160): each compared by its exact
 // words — a command, or a command secret's variable and command —, so that a line changed by the API is

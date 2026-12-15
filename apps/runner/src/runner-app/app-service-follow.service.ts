@@ -4,7 +4,7 @@ import { ErrorUtils } from '../common/utils/error.utils';
 import type { ServiceReport } from '../service/service.types';
 import { RUNNER_CONFIG } from '../config/config.constants';
 import type { RunnerConfig } from '../config/config.interface';
-import type { RunnerStatus } from '../control/control.types';
+import type { RunnerStatus } from '../protocol/control/control.types';
 import { RunnerSocket } from './control-socket/runner-socket.port';
 import { RunnerCli } from './runner-cli/runner-cli.port';
 import {

@@ -1,6 +1,6 @@
 import type { z } from 'zod';
-import type { RunnerConnection } from '../control/control.types';
-import type { DesktopStart, DesktopUpdate } from '../protocol/desktop/desktop.types';
+import type { RunnerConnection } from '../protocol/control/control.types';
+import type { DesktopStart, DesktopUpdate } from '../protocol/desktop/bridge/bridge.types';
 import type { AppView } from './runner-app.interface';
 import type {
   appActionSchema,

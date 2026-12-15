@@ -1,4 +1,4 @@
-import type { DesktopStart } from '@tillerly/runner/protocol/desktop/desktop.types';
+import type { DesktopStart } from '@tillerly/runner/protocol/desktop/bridge/bridge.types';
 import { ChevronRightIcon, FolderOpenIcon, TriangleAlertIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { showStartCopy } from '@/lib/desktop/desktop';

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { OptionalUtils } from '../../common/utils/optional.utils';
-import type { RunnerSessionStatus } from '../../control/control.types';
+import type { RunnerSessionStatus } from '../../protocol/control/control.types';
 import { ASKED_ALWAYS } from '../runner-app.constants';
 import type { Question } from '../runner-app.interface';
 import type { ConfirmedAction } from '../runner-app.types';

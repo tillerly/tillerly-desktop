@@ -1,7 +1,7 @@
 import type {
   DesktopUpdate,
   DesktopUpdatePhase,
-} from '@tillerly/runner/protocol/desktop/desktop.types';
+} from '@tillerly/runner/protocol/desktop/bridge/bridge.types';
 import { UpdateRequiredError } from '@/lib/http/client';
 
 // Tillerly Desktop's update, as the dashboard shows it (D173): the 426 found among what

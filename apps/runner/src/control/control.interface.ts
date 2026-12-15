@@ -1,6 +1,6 @@
 import type { ConnectionState } from '../connection/connection.types';
 import type { PairingAsked } from '../control-plane/control-plane.interface';
-import type { ConfirmationAsked, ConfirmedLine } from '../confirmations/confirmations.types';
+import type { ConfirmationAsked, ConfirmedLine } from '../protocol/control/control.types';
 import type { RunningSession } from '../ticket-tools/ticket-tools.interface';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { ControlRouteKey } from './control.types';

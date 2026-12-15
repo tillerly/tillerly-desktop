@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import type { DomainError } from '../../../common/domain-error';
-import type { DesktopStart, DesktopStartPhase } from '../../../protocol/desktop/desktop.types';
+import type {
+  DesktopStart,
+  DesktopStartPhase,
+} from '../../../protocol/desktop/bridge/bridge.types';
 import type { ApiServiceReport } from '../../../service/api/api-service.types';
 import {
   LOCAL_API_MOVES,

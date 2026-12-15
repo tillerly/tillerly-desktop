@@ -25,7 +25,7 @@ import {
   DASHBOARD_SCHEME,
   EXTERNAL_LINK,
 } from '../dashboard/dashboard.constants';
-import type { DesktopStart, DesktopUpdate } from '../../protocol/desktop/desktop.types';
+import type { DesktopStart, DesktopUpdate } from '../../protocol/desktop/bridge/bridge.types';
 import { APP_CHANNELS, DESKTOP_CHANNELS } from '../ipc.constants';
 import {
   APP_BUNDLE,

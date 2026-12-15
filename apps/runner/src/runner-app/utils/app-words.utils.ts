@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { createInstance, type TFunction } from 'i18next';
 import { OptionalUtils } from '../../common/utils/optional.utils';
-import type { RunnerSessionStatus } from '../../control/control.types';
+import type { RunnerSessionStatus } from '../../protocol/control/control.types';
 import type { AnotherMachine } from '../approval/approval.types';
 import { APP_LANGUAGE, APP_NAMESPACE, APP_RESOURCES } from '../i18n/i18n.constants';
 import '../i18n/i18n.interface';
-import type { DesktopUpdate, DesktopUpdatePhase } from '../../protocol/desktop/desktop.types';
+import type { DesktopUpdate, DesktopUpdatePhase } from '../../protocol/desktop/bridge/bridge.types';
 import type { Notification } from '../../protocol/notifications/notifications.types';
 import type { NotificationWords, Question } from '../runner-app.interface';
 import type { AppPhase, ConfirmedAction } from '../runner-app.types';

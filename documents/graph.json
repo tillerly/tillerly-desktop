@@ -736,6 +736,7 @@
         "apps/runner/src/service/",
         "apps/runner/test/service/",
         "apps/runner/src/control/",
+        "apps/runner/src/protocol/control/",
         "apps/runner/test/control/",
         "apps/runner/src/common/runner-exit.service.ts",
         "apps/api/test/compatibility/published-runners.spec.ts",
@@ -1083,7 +1084,6 @@
         "scripts/missing-migrations.mjs",
         "scripts/start-server.sh",
         "scripts/contracts.mjs",
-        "scripts/export-contracts.mjs",
         "scripts/protocol-imports.mjs",
         "scripts/published-contracts.mjs",
         "scripts/published-contracts.d.mts"
@@ -1239,6 +1239,7 @@
         "apps/api/src/notifications/",
         "apps/api/test/notifications/",
         "apps/api/test/integration/notifications.spec.ts",
+        "apps/runner/src/protocol/desktop/bridge/",
         "apps/runner/src/protocol/notifications/",
         "e2e/tests/notifications.spec.ts",
         "e2e/tests/support/notifications.ts",

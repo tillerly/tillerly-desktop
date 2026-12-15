@@ -245,9 +245,8 @@ between them are checked **by the compiler**, not restated and not re-validated 
   `*.interface.ts` (its `*View` types, its enums, its inputs) and `*.errors.ts`
   (its refusal codes). They import only `zod`, each other and the Runner's
   protocol — never Nest, Prisma or a service;
-- the web reaches them through the `@tillerly/contracts/*` alias (D177: the name
-  of the package `npm run contracts:export` writes, read from `apps/api/src`
-  while the dashboard lives here), **type-only**:
+- the web reaches them through the `@tillerly/contracts/*` alias (D177: read
+  from `apps/api/src` in the one monorepo that releases both, D200), **type-only**:
   `import type { RunView } from '@tillerly/contracts/runs/views/views.types'`; the few
   shapes of the wire between the API and the Runner that the Runner's
   protocol states (`apps/runner/src/protocol/`: a run's status, a harness's

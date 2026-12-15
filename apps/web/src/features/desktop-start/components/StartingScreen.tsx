@@ -1,4 +1,4 @@
-import type { DesktopStart } from '@tillerly/runner/protocol/desktop/desktop.types';
+import type { DesktopStart } from '@tillerly/runner/protocol/desktop/bridge/bridge.types';
 import { useTranslation } from 'react-i18next';
 import { Spinner } from '@tillerly/ui/atoms/spinner';
 import { HelmMark } from '@tillerly/ui/molecules/HelmMark';

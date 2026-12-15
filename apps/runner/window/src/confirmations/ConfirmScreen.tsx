@@ -1,6 +1,6 @@
 import { TriangleAlertIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { ConfirmationAsked } from '@runner/confirmations/confirmations.types';
+import type { ConfirmationAsked } from '@runner/protocol/control/control.types';
 import type { AppView } from '@runner/runner-app/runner-app.interface';
 import { Alert, AlertDescription } from '@/ui/atoms/alert';
 import { Badge } from '@/ui/atoms/badge';

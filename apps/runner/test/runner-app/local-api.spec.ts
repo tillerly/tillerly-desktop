@@ -9,7 +9,7 @@ import { JsonUtils } from '../../src/common/utils/json.utils';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { PathContainmentUtils } from '../../src/common/utils/path-containment.utils';
 import type { RunnerConfig } from '../../src/config/config.interface';
-import type { StartFailure } from '../../src/protocol/desktop/desktop.types';
+import type { StartFailure } from '../../src/protocol/desktop/bridge/bridge.types';
 import type { ApiServiceReport } from '../../src/service/api/api-service.types';
 import { AppSettingsService } from '../../src/runner-app/app-settings.service';
 import { FileLocalSecret } from '../../src/runner-app/local-api/file-local-secret.adapter';

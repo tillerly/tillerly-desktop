@@ -1,6 +1,6 @@
-import type { DesktopUpdate } from '../../src/protocol/desktop/desktop.types';
+import type { DesktopUpdate } from '../../src/protocol/desktop/bridge/bridge.types';
 import { NO_UPDATE } from '../../src/runner-app/runner-app.constants';
-import type { RunnerStatus } from '../../src/control/control.types';
+import type { RunnerStatus } from '../../src/protocol/control/control.types';
 import type { AppFacts, AppIdentity } from '../../src/runner-app/runner-app.interface';
 import type { ServiceReport } from '../../src/service/service.types';
 

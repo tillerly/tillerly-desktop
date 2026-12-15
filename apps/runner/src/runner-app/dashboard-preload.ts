@@ -1,6 +1,6 @@
 // The preload of the dashboard's window (D180): the bridge `window.tillerlyDesktop`, with no Node.
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
-import type { DesktopStart, DesktopUpdate } from '../protocol/desktop/desktop.types';
+import type { DesktopStart, DesktopUpdate } from '../protocol/desktop/bridge/bridge.types';
 import { DESKTOP_BRIDGE, DESKTOP_CHANNELS } from './ipc.constants';
 import type { TillerlyDesktopBridge } from './runner-app.interface';
 

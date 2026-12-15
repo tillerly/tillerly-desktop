@@ -8,7 +8,7 @@ import { BehaviorSubject, type Subscription } from 'rxjs';
 import { assertNoRefusal } from '../common/assert';
 import { ErrorUtils } from '../common/utils/error.utils';
 import { TextUtils } from '../common/utils/text.utils';
-import type { DesktopUpdate } from '../protocol/desktop/desktop.types';
+import type { DesktopUpdate } from '../protocol/desktop/bridge/bridge.types';
 import { NO_UPDATE, UPDATE_READ_EVERY_MS } from './runner-app.constants';
 import { RunnerAppNoUpdate } from './runner-app.errors';
 import type { UpdaterEvent } from './runner-app.types';

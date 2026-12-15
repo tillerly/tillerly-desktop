@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { ConfirmedLine } from '@runner/confirmations/confirmations.types';
+import type { ConfirmedLine } from '@runner/protocol/control/control.types';
 import { Badge } from '@/ui/atoms/badge';
 import { Button } from '@/ui/atoms/button';
 import { LINE_KIND_LABEL, lineKindOf } from '@/confirmations/lines';

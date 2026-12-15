@@ -11,6 +11,11 @@ name: tillerly
 services:
   postgres:
     image: postgres:18.6
+    # tini as the container's PID 1, never the postmaster: a process left orphaned in the container — a
+    # healthcheck's `pg_isready` whose shell Docker killed at its timeout — is reparented to PID 1, and
+    # a postmaster that sees such a child exit with an error takes it for one of its own crashed and
+    # restarts every connection (`untracked child process … exited with exit code 2`, crash recovery).
+    init: true
     # 300 connections, not PostgreSQL's 100: each application the API's tests start holds a pool of 20
     # (TILLERLY_DATABASE_POOL_SIZE), on half the machine's cores, beside `npm run dev`'s 20; two
     # `verify` at once — two worktrees — pass 100 (`too many clients already`).

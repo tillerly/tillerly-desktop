@@ -2,7 +2,7 @@ import { z } from 'zod';
 import {
   startFailureKindSchema,
   startFailureSchema,
-} from '../../protocol/desktop/desktop.validators';
+} from '../../protocol/desktop/bridge/bridge.validators';
 
 // The commands of the application's API's service: the same as the Runner's service, but
 // env — the API's service records no variable of a terminal.

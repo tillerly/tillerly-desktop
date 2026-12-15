@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { DesktopUpdate } from '../../protocol/desktop/desktop.types';
+import type { DesktopUpdate } from '../../protocol/desktop/bridge/bridge.types';
 import { UPDATE_TRANSITIONS } from '../runner-app.constants';
 import type { UpdaterEvent } from '../runner-app.types';
 

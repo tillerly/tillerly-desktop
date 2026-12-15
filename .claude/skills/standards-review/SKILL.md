@@ -65,7 +65,11 @@ kinds, Prisma's place, the shell, the environment, the protocol's purity, the on
 `fetch`, contract imports, words in components, palette colours, query keys,
 tests switched off, migrations) and prints **candidates**, each with a severity
 and the rule it suspects. With a commit and no argument it scans git's changed
-files, and only their changed lines; `--all-lines` reads every line.
+files, and only their changed lines; `--all-lines` reads every line. **Hand it the
+files one by one** (`xargs node …/scan.mjs < files.txt`): zsh does not split an
+unquoted variable into words, so `scan.mjs $FILES` passes one argument and scans
+nothing. "0 file(s) scanned" with files given is a fault of the call, never a
+clean change.
 
 A candidate is not a finding. A clean scan is not a clean change: most of what
 matters — an invariant held by a read-then-write, a service that decides
@@ -232,7 +236,11 @@ each inverted fails. **An inversion that removes the only use of a parameter
 does not compile** (`noUnusedParameters`): the end-to-end stack stops before
 its first test. Replace the line with a use that writes nothing
 (`await Promise.resolve(givenBy);`), and read in the stack's log that the spec
-ran.
+ran. **An end-to-end action asserts its target before it acts**
+(`await expect(button).toBeVisible()`, then `click`): a `click` waits for its
+target up to the test's whole timeout, so an inversion that takes the target
+away holds the run four minutes before it fails, where the assertion fails in
+seconds and names what is missing.
 
 **An idempotent write is proven from a state where it is missing.** A write
 that does nothing when its row is there — an `ON CONFLICT DO NOTHING`, an
@@ -245,7 +253,12 @@ starts from a person made without it, and only then asserts it written.
 never flakiness to run again: an `ENOENT` in the copy's staging folder, seen
 once and let go, came back as eight tests failed in the gate — a Runner of the
 machine swept every private `tillerly-…` folder of `$TMPDIR` it took for a
-run's.
+run's. **The stack writes its logs again at every run**: copy `e2e/.stack/logs/`
+before running a failed spec alone, or its rerun erases the evidence. A test
+waiting on a background loop's tick that never came is read in the database
+server's log too (`docker logs tillerly-postgres-1`): a crash recovery inside
+the container refuses every connection for seconds while the container itself
+never restarts, and the tick lost there is the failure.
 
 ## 5. Classify
 

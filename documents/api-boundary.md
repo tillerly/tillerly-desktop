@@ -60,7 +60,7 @@ production, the compiler holding the shapes. Each route the dashboard reads is a
 schema of its answer, by reference only — a list or a page is a schema named in its module's validators
 (`actorViewsSchema`, `runViewPageSchema`…: no schema is built in a constants file, which the lint
 refuses) —, 108 routes, the control panel's left out (D178) — and unnamed, even in the table's comment: a published
-file naming `/api/platform` is refused by the export ([build-and-tooling](build-and-tooling.md#the-export)) —; a refusal on any of them is `errorAnswerSchema`. The
+file naming `/api/platform` is refused by `npm run boundaries` ([build-and-tooling](build-and-tooling.md#the-platform-out-of-the-published-closure)) —; a refusal on any of them is `errorAnswerSchema`. The
 tests parse what the API answers with it, and with each published version's
 ([testing](testing.md#the-answers-parsed-d177)). A route an `api.ts` reads with a type other than
 `void` is a row of the table, in the same change.

@@ -1,6 +1,5 @@
 import type { Observable } from 'rxjs';
-import type { ConfirmationAnswer } from '../../confirmations/confirmations.types';
-import type { RunnerStatus } from '../../control/control.types';
+import type { ConfirmationAnswer, RunnerStatus } from '../../protocol/control/control.types';
 
 // The Runner's control socket as the app reads it (D157): GET /watch, every change of the
 // Runner's state; null while no Runner listens on it — stopped, not started yet, or ended. And its two

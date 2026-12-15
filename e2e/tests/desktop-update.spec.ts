@@ -46,7 +46,12 @@ const playTheBridge = async (page: Page): Promise<void> => {
 const asked = (page: Page): Promise<string[]> =>
   page.evaluate(() => (window as unknown as { played: PlayedBridge }).played.asked);
 
-const tell = (page: Page, phase: string, version: string, percent: number | null): Promise<void> =>
+const tell = (
+  page: Page,
+  phase: string,
+  version: string | null,
+  percent: number | null,
+): Promise<void> =>
   page.evaluate(
     ([told, at, share]) =>
       (window as unknown as { played: PlayedBridge }).played.tell({
@@ -81,5 +86,29 @@ test.describe('The banner of a newer Tillerly Desktop', () => {
     await expect(page.getByText('Tillerly 0.9.1 is ready.')).toHaveCount(0);
     await tell(page, 'available', '0.9.2', null);
     await expect(page.getByText('Tillerly 0.9.2 is available.')).toBeVisible();
+  });
+
+  test('Given a download that fails, when the application tells it, then the banner says so and Try again asks the download again; and once nothing is newer, the banner goes', async ({
+    page,
+  }) => {
+    await playTheBridge(page);
+    await signIn(page);
+
+    const banner = page.getByRole('status').filter({ hasText: 'Tillerly 0.9.1 is available.' });
+    await banner.getByRole('button', { name: 'Download' }).click();
+    await tell(page, 'downloading', '0.9.1', 12);
+    await expect(page.getByText('Downloading Tillerly 0.9.1… 12%')).toBeVisible();
+
+    await tell(page, 'failed', '0.9.1', null);
+    const failed = page.getByRole('status').filter({ hasText: 'The download did not finish.' });
+    await expect(failed).toBeVisible();
+    const tryAgain = failed.getByRole('button', { name: 'Try again' });
+    await expect(tryAgain).toBeVisible();
+    await tryAgain.click();
+    expect(await asked(page)).toEqual(['downloadUpdate', 'downloadUpdate']);
+
+    await tell(page, 'none', null, null);
+    await expect(page.getByText('The download did not finish.')).toHaveCount(0);
+    await expect(page.getByText(/Tillerly .* is (available|ready)\./)).toHaveCount(0);
   });
 });

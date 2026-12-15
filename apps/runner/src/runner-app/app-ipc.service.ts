@@ -4,7 +4,7 @@ import { ErrorUtils } from '../common/utils/error.utils';
 import {
   confirmationAnswerSchema,
   confirmedLineSchema,
-} from '../confirmations/confirmations.validators';
+} from '../protocol/control/control.validators';
 import { AppActionsService } from './app-actions.service';
 import { AppConfirmationsService } from './app-confirmations.service';
 import { AppEnvironmentService } from './app-environment.service';

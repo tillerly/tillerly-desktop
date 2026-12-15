@@ -27,7 +27,6 @@
     "e2e:changed": "node scripts/check-e2e.mjs",
     "typecheck": "npm run typecheck -w @tillerly/runner && npm run typecheck -w @tillerly/api && npm run typecheck -w @tillerly/ui && npm run typecheck -w @tillerly/web && npm run typecheck -w @tillerly/admin && npm run typecheck -w @tillerly/e2e",
     "boundaries": "node scripts/check-boundaries.mjs",
-    "contracts:export": "node scripts/export-contracts.mjs",
     "db:up": "node scripts/database.mjs up",
     "db:down": "node scripts/database.mjs down",
     "docs": "node scripts/check-documents.mjs",

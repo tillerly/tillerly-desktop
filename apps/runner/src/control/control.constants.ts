@@ -1,21 +1,14 @@
 import type { DomainErrorKind } from '../common/common.types';
 import type { ControlRefusal, ControlRoute } from './control.interface';
 
-// What the control socket serves (D157): the state now, and the state at each change, as
-// server-sent events named CONTROL_EVENT; and since D160 its two writes, the Runner app's answer
-// to a job waiting for its machine's confirmation and a confirmation removed.
-export const CONTROL_PATHS = {
-  status: '/status',
-  watch: '/watch',
-  confirmations: '/confirmations',
-} as const;
+// The routes of the control socket, by what each does: the paths it serves are the protocol's
+// (CONTROL_PATHS, D200), read with the confirmation's id a removal names.
 export const CONTROL_ROUTES: readonly ControlRoute[] = [
   { key: 'status', method: 'GET', path: /^\/status$/ },
   { key: 'watch', method: 'GET', path: /^\/watch$/ },
   { key: 'answer', method: 'POST', path: /^\/confirmations$/ },
   { key: 'forget', method: 'DELETE', path: /^\/confirmations\/([A-Za-z0-9-]{1,64})$/ },
 ];
-export const CONTROL_EVENT = 'status';
 
 // The socket is its user's only, in a folder its user's only: no token guards it, its mode does — and
 // no browser reaches a Unix socket, as it reaches a port of 127.0.0.1. A session's sandbox reaches no

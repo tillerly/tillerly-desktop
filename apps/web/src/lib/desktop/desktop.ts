@@ -1,4 +1,7 @@
-import type { DesktopStart, DesktopUpdate } from '@tillerly/runner/protocol/desktop/desktop.types';
+import type {
+  DesktopStart,
+  DesktopUpdate,
+} from '@tillerly/runner/protocol/desktop/bridge/bridge.types';
 
 // Tillerly Desktop, as the dashboard knows it (D180): the bridge its window exposes,
 // window.tillerlyDesktop, read here alone — This machine opened, its update followed, downloaded and

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { filter, firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import type { ConfirmationLine } from '../../src/confirmations/confirmations.types';
+import type { ConfirmationLine } from '../../src/protocol/control/control.types';
 import type { HarnessInvocation, HarnessRunSpec } from '../../src/harnesses/harnesses.interface';
 import type { AgentPolicy } from '../../src/protocol/harnesses/harnesses.types';
 import type { MemberGrants } from '../../src/protocol/policies/policies.types';

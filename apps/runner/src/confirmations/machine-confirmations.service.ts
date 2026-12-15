@@ -23,13 +23,13 @@ import type {
   MachineGrants,
   PendingConfirmation,
 } from './confirmations.interface';
+import type { ConfirmationsFile } from './confirmations.types';
 import type {
   ConfirmationAnswer,
   ConfirmationAsked,
   ConfirmationLine,
-  ConfirmationsFile,
   ConfirmedLine,
-} from './confirmations.types';
+} from '../protocol/control/control.types';
 import { confirmationsFileSchema } from './confirmations.validators';
 import { ConfirmationLinesUtils } from './utils/confirmation-lines.utils';
 

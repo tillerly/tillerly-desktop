@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { distinctUntilChanged, filter, map, type Subscription } from 'rxjs';
 import { assertNoRefusal } from '../common/assert';
-import type { ConfirmationAnswer } from '../confirmations/confirmations.types';
+import type { ConfirmationAnswer } from '../protocol/control/control.types';
 import { RunnerSocket } from './control-socket/runner-socket.port';
 import { Desktop } from './desktop/desktop.port';
 import { RunnerWriteRefused } from './runner-app.errors';

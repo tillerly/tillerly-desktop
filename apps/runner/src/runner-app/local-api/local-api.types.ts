@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { DesktopStartPhase } from '../../protocol/desktop/desktop.types';
+import type { DesktopStartPhase } from '../../protocol/desktop/bridge/bridge.types';
 import type { localSignInBodySchema } from './local-api.validators';
 
 // What a read of this machine's API's state leads the application to do (D184): install its

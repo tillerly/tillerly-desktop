@@ -460,15 +460,15 @@ it names through its imports — `import type` included, as the dashboard's type
 closure is the contracts. Its seeds are read in two lists. **The checked closure**
 (`CHECKED_SEED_FOLDERS`: `apps/web/src`, `e2e/` and `apps/admin/src`) is what `npm run boundaries`
 holds; **the published closure** (`PUBLISHED_SEED_FOLDERS`: `apps/web/src` and `e2e/`) is what
-[the export](#the-export) writes, so that the control panel's contracts — those of `/api/platform`
-— are held to the same rule and never published (D178). Each file of the checked closure must be a
+every person's Tillerly Desktop carries, so that the control panel's contracts — those of
+`/api/platform` — are held to the same rule and never published (D178). Each file of the checked closure must be a
 module's `*.validators.ts`, `*.types.ts`, `*.interface.ts`, `*.errors.ts` or `*.constants.ts` under
 `apps/api/src`, never under `config/` (the server's configuration) nor `providers/` (a vendor's
 adapter, D130), and import only `zod`, the Runner's
 protocol (`@tillerly/runner/protocol/*`, held by its own rule) and other files of the closure. The
 check prints one refusal per file that is not a contract and per import a contract may not make, and
 `The contracts: N files, contracts only; M published, none of the platform's.` otherwise — it refuses
-what [the export](#the-export) refuses, the platform's files among what it would publish included.
+too [the platform's files in the published closure](#the-platform-out-of-the-published-closure).
 The contracts reached only from the panel are the platform's (`platform.types`, `platform.validators`,
 `organizations.types`, `organizations.validators` and the `platform-*` files). So `AppConfig` or
 `@nestjs/common` imported into `common.types.ts` is refused, named, and a file of the panel importing
@@ -498,33 +498,18 @@ configuration in `<module>-internal.types.ts` (`projects`, `platform`) and `conf
 dashboard tells apart are constants (`PAIRING_CODE_REFUSED`, `DRAFT_CHANGED`,
 `UNKNOWN_PLACEHOLDERS`), which the error classes use, so that no error class is imported.
 
-### The export
+### The platform out of the published closure
 
-`npm run contracts:export -- <folder>` runs [`scripts/export-contracts.mjs`](../scripts/export-contracts.mjs):
-into an empty folder — it refuses another, never removing what it did not write —, it writes each file
-of the published closure — what the dashboard and the end-to-end tests
-reach, never what only the control panel does (D178) — at its module's path (`actors/actors.types.ts`), its
-imports of the Runner's protocol written as imports of the protocol's package, `@tillerly/protocol/<path>`
-([`protocol-imports.mjs`](../scripts/protocol-imports.mjs)), a `package.json` — `@tillerly/contracts`,
-the API's version, `Apache-2.0`, `exports: { "./*": "./*.ts" }`, `@tillerly/protocol` a
-dependency at the Runner's version, `zod` a peer — and a `tsconfig.json` with the dashboard's options
-and no types of Node's. **The protocol is never copied into the contracts** (the user's choice, against
-vendoring it): the package installs once `@tillerly/protocol` is published. Until then it is proved by
-hand: the package exported into a folder of the scratchpad, the protocol's sources copied beside it,
-and a tsconfig of the proof's own — never shipped — mapping `@tillerly/protocol/*` to that copy
-(`paths`), `zod` installed beside them, `tsc -p proof.tsconfig.json`, which gives no error.
-[`contracts.spec.ts`](../apps/api/test/compatibility/contracts.spec.ts) holds the package's shape, and
-that it holds the published closure alone, none of the panel's files. `verify` runs the boundary,
-never the export; no release's job publishes the package.
-
-**What the export refuses** (`exportRefusalsOf`, [`contracts.mjs`](../scripts/contracts.mjs)), naming
-each file and why, and writing nothing — and `npm run boundaries`, so `verify`, refuses the same with
-the same words (`// /api/platform` in `answers.constants.ts` is refused, named):
+The published closure is the dashboard's and the end-to-end tests', which every person's Tillerly
+Desktop carries; no package of it is written for a reader outside the monorepo, which releases the API
+and the dashboard together (D200). `npm run boundaries` refuses, naming each file and why
+(`contractRefusalsOf`, [`contracts.mjs`](../scripts/contracts.mjs)) — `// /api/platform` in
+`answers.constants.ts` is refused, named:
 
 | Refused | Why |
 | --- | --- |
-| any refusal of **the checked closure** — the control panel's included, though the export never writes it | the export fails whenever `npm run boundaries` would (the user's choice, against reading its own closure alone) |
-| a file of the published closure **whose name starts with `platform`** | a contract of `/api/platform`, kept in a `platform-*` file of the module that owns it (`platform-prompt-blocks.*`, `platform-invitations.*`, `common/platform.constants.ts`) or in `platform/`: never published (D178) |
+| any refusal of **the checked closure** — the control panel's included | a contract is a contract wherever it is read |
+| a file of the published closure **whose name starts with `platform`** | a contract of `/api/platform`, kept in a `platform-*` file of the module that owns it (`platform-prompt-blocks.*`, `platform-invitations.*`, `common/platform.constants.ts`) or in `platform/`: the control panel's alone (D178) |
 | a file of the published closure **whose text holds `/api/platform` or `PLATFORM_PATH`** | a comment naming the platform's routes, or its path's constant: a platform schema written back into a public file is caught by the route its comment names |
 | a file of the published closure **whose text quotes `'/platform'`** as a route | the platform's prefix in a list of routes: the platform's routes are listed in `tenants-internal.constants.ts`, never published, and `ROUTES_OF_THE_PERSON` names none |
 
@@ -535,18 +520,9 @@ comment — "the platform role", "the platform API answers on" — names no rout
 
 ```mermaid
 flowchart LR
-    CHECKED["the checked closure: apps/web/src, e2e/, apps/admin/src"] -- "refusals?" --> STOP["refused, named: nothing written"]
+    CHECKED["the checked closure: apps/web/src, e2e/, apps/admin/src"] -- "a file that is no contract,<br/>an import a contract may not make?" --> STOP["refused, named"]
     CLOSURE["the published closure: apps/web/src and e2e/<br/>(scripts/contracts.mjs, never apps/admin/src)"] -- "a file named platform*,<br/>or naming /api/platform, PLATFORM_PATH?" --> STOP
-    CLOSURE -- "contracts only, none of the platform's" --> COPY["each file at its module's path<br/>@tillerly/runner/protocol/* written @tillerly/protocol/*"]
-    COPY --> PKG["&lt;folder&gt;: @tillerly/contracts<br/>package.json: @tillerly/protocol at the Runner's version, zod a peer"]
-    PKG -. "once @tillerly/protocol is published" .-> INSTALL["npm install; tsc -p ."]
-    subgraph PROOF["the proof, until then (scratchpad, never shipped)"]
-        PCOPY["a copy of apps/runner/src/protocol"]
-        PTS["proof.tsconfig.json<br/>paths: @tillerly/protocol/* → the copy"]
-    end
-    PKG --> PTS
-    PCOPY --> PTS
-    PTS -- "tsc -p proof.tsconfig.json" --> OK["typechecked"]
+    CLOSURE -- "contracts only, none of the platform's" --> KEPT["kept: what Tillerly Desktop carries"]
 ```
 
 `packages/` is refused everywhere, so a package brought back there fails the check until a decision
@@ -988,6 +964,7 @@ sequenceDiagram
 
 ## Against the standards
 
+- **`npm run boundaries` does not read every folder** (D200 closes it, not built yet): of the Runner's package it reads `src` and `test` alone — not `window/`, which reaches `../src` through `@runner/*`, nor `scripts/`; and the Runner's scripts build other packages by their paths (`bundle:api`'s `tsc -p ../api/tsconfig.build.json` and its alias into `./dist/protocol`, `bundle:dashboard`'s `vite build ../web`). `npm run e2e:changed` guards no file of the shell.
 - **Violations of the lint's rules that predate them** (D165) — listed in `eslint-suppressions.json`,
   which counts them by file and rule: spreads and destructuring rests ("The no-spread rule") the most,
   then conditions on what is never missing, functions over the cyclomatic or the cognitive limit,

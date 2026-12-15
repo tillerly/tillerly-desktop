@@ -7,7 +7,7 @@ import type {
   DesktopStartPhase,
   DesktopUpdate,
   DesktopUpdatePhase,
-} from '../protocol/desktop/desktop.types';
+} from '../protocol/desktop/bridge/bridge.types';
 import { serviceCommandSchema } from '../service/service.validators';
 import type {
   AppBusy,

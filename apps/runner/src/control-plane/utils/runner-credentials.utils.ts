@@ -3,8 +3,8 @@ import { rm } from 'node:fs/promises';
 import { JsonFileService } from '../../common/json-file.service';
 import { RUNNER_CONFIG } from '../../config/config.constants';
 import type { RunnerConfig } from '../../config/config.interface';
-import type { RunnerCredentials } from '../control-plane.types';
-import { runnerCredentialsSchema } from '../control-plane.validators';
+import type { RunnerCredentials } from '../../protocol/control/control.types';
+import { runnerCredentialsSchema } from '../../protocol/control/control.validators';
 
 // The Runner's pairing on this machine (D71): the control plane's URL and the token it was given,
 // in <dataDir>/runner/credentials.json, readable by the user only. Written once its member approved

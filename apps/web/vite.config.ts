@@ -91,9 +91,8 @@ export default defineConfig({
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
       // The API's contracts (D177): types are erased, the one value a feature imports is a request
-      // schema (or a bound) to validate a form before sending it. Read from the API's sources while
-      // the dashboard lives in this repository; `npm run contracts:export` writes them as the
-      // package @tillerly/contracts, at the same paths.
+      // schema (or a bound) to validate a form before sending it. Read from the API's sources, in the
+      // one monorepo that releases the API and the dashboard together (D200).
       '@tillerly/contracts': fileURLToPath(new URL('../api/src', import.meta.url)),
       // The Runner's protocol (D96): what an API contract file imports of it, and the few types and
       // bounds of it the dashboard shows, read from its sources — its build is CommonJS, which a

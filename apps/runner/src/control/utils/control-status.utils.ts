@@ -1,14 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import type { PairingAsked } from '../../control-plane/control-plane.interface';
 import type { RunningSession } from '../../ticket-tools/ticket-tools.interface';
-import { CONTROL_EVENT } from '../control.constants';
+import { CONTROL_EVENT } from '../../protocol/control/control.constants';
 import type { StatusFacts } from '../control.interface';
 import type {
   RunnerConnection,
   RunnerPairingStatus,
   RunnerSessionStatus,
   RunnerStatus,
-} from '../control.types';
+} from '../../protocol/control/control.types';
 
 // The status the control socket answers (D157), from what the Runner's parts say, and the event
 // of GET /watch that carries it. A pairing asked for is said not paired, whatever the connection was:

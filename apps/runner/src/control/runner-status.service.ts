@@ -7,7 +7,7 @@ import { RunnerConnectionService } from '../connection/runner-connection.service
 import { RunnerPairingService } from '../control-plane/pairing/runner-pairing.service';
 import { RunnerCredentialsUtils } from '../control-plane/utils/runner-credentials.utils';
 import { RunningSessionsService } from '../ticket-tools/running-sessions.service';
-import type { RunnerStatus } from './control.types';
+import type { RunnerStatus } from '../protocol/control/control.types';
 import { ControlStatusUtils } from './utils/control-status.utils';
 
 // The Runner's state, as its Runner app reads it (D157): its connection, the pairing it asks

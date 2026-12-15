@@ -1,4 +1,4 @@
-import type { DesktopStart, DesktopUpdate } from '../../protocol/desktop/desktop.types';
+import type { DesktopStart, DesktopUpdate } from '../../protocol/desktop/bridge/bridge.types';
 import type { AppView, DesktopNotification, MenuItemSpec, Question } from '../runner-app.interface';
 import type {
   AppAction,
