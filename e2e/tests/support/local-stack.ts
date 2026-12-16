@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import {
   cpSync,
   existsSync,
@@ -13,7 +14,13 @@ import { z } from 'zod';
 import { startProcess, stopProcess, waitForUrl } from '../../stack/processes';
 import { ROOT } from '../../stack/stack.constants';
 import { dataDirOf } from './runner-app';
-import type { FailedMachine, FailedStart, LocalStack, WaitingMachine } from './support.interface';
+import type {
+  CarriedRunnerRun,
+  FailedMachine,
+  FailedStart,
+  LocalStack,
+  WaitingMachine,
+} from './support.interface';
 import type { LocalDatabaseRole } from './support.types';
 
 // The local stack: Tillerly on this machine as the installed application runs it — the API's
@@ -31,6 +38,11 @@ const BENCH = resolve(ROOT, 'apps', 'desktop', 'e2e', 'support', 'local-api-benc
 // root's node_modules —, so that an alias of the protocol broken or a package not staged fails this
 // stack's specs, not only the built installer.
 const STAGED_API = resolve(ROOT, 'apps', 'desktop', 'bundle', 'api');
+// The Runner as the application carries it, beside the packages it requires: in the application its
+// own node_modules, here the repository's, named to Node (NODE_PATH) and never above the copy.
+const CARRIED_RUNNER = resolve(ROOT, 'apps', 'desktop', 'bundle', 'runner');
+const PACKAGES = resolve(ROOT, 'node_modules');
+const RUNNER_ENDS_MS = 30_000;
 // The first start makes the cluster and applies every migration.
 const STARTED_MS = 180_000;
 const POLL_MS = 250;
@@ -120,4 +132,31 @@ export const failedMachine = (failure: FailedStart): FailedMachine => {
     JSON.stringify({ kind: failure.kind, firstLine: failure.firstLine, backup: copy }),
   );
   return { home, copy };
+};
+
+// The real Runner the application carries, run once to its end on a machine never paired: its folder
+// copied outside this repository, where no package.json but its own is above it, as in the installed
+// application.
+export const runCarriedRunner = (args: string[]): CarriedRunnerRun => {
+  const home = homeOfTheTest();
+  try {
+    const copied = join(home, 'runner');
+    cpSync(CARRIED_RUNNER, copied, { recursive: true });
+    const ended = spawnSync(process.execPath, [join(copied, 'main.js')].concat(args), {
+      cwd: home,
+      encoding: 'utf8',
+      timeout: RUNNER_ENDS_MS,
+      env: {
+        HOME: home,
+        PATH: '/usr/bin:/bin',
+        NODE_PATH: PACKAGES,
+        // The Runner sweeps the system's temporary folder at its start: here, the test's own.
+        TMPDIR: home,
+        TILLERLY_DATA_DIR: dataDirOf(home),
+      },
+    });
+    return { code: ended.status, output: `${ended.stdout}${ended.stderr}` };
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
 };

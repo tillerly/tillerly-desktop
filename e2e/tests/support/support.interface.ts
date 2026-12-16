@@ -611,6 +611,13 @@ export interface LocalStack {
   service: ChildProcess;
 }
 
+// A run of the Runner the application carries, to its end: its exit code — none when it was stopped
+// for not ending —, and all it said.
+export interface CarriedRunnerRun {
+  code: number | null;
+  output: string;
+}
+
 // A start of this machine's API that failed, as a test writes it: what failed, its first line,
 // and the name of the copy under backups/ — none when none was taken.
 export interface FailedStart {

@@ -1,9 +1,10 @@
 import { expect, test } from './support/answers';
 import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { hostname } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import type { ElectronApplication } from '@playwright/test';
 import type { DatabaseError } from 'pg';
+import { z } from 'zod';
 import {
   ENTITLEMENT,
   ONLINE_ENTITLEMENT_REQUIRED,
@@ -12,10 +13,12 @@ import {
 import { meViewSchema } from '@tillerly/contracts/members/members.validators';
 import { LOCAL_SECRET_REFUSED } from '@tillerly/contracts/sign-ins/local/local-sign-ins.constants';
 import { errorAnswerSchema } from '@tillerly/contracts/common/common.validators';
+import { ROOT } from '../stack/stack.constants';
 import {
   asRole,
   failedMachine,
   localSecretOf,
+  runCarriedRunner,
   startLocalStack,
   stopLocalStack,
   waitingMachine,
@@ -38,7 +41,8 @@ import {
 // PostgreSQL of its own, the API in production with its secrets in the end-to-end tests' keychain —
 // and Tillerly Desktop started on it, as a person's installation runs: the API answering as its own
 // role, the phase 2's refusals, the person signed in with no password and their machine paired by
-// itself, the phase 2's entries hidden; and the failed start's screen.
+// itself, the phase 2's entries hidden; the failed start's screen; and the real Runner the
+// application carries, started where the application's folder is all it has.
 // Never this machine's own keychain, launchd, ~/.tillerly nor the application's folder.
 
 // The stack's first start makes the cluster and applies every migration.
@@ -51,6 +55,10 @@ const DESKTOP = {
   'tillerly-device-name': 'acme-machine',
   'content-type': 'application/json',
 } as const;
+
+// The Runner's package, whose version its copy in the application answers.
+const RUNNER_PACKAGE_FILE = resolve(ROOT, 'apps', 'runner', 'package.json');
+const carriedPackageSchema = z.object({ version: z.string() });
 
 let stack: LocalStack;
 
@@ -326,5 +334,20 @@ test.describe('The failed start’s screen', () => {
       stopFakeService(failed.home);
       removeHome(failed.home);
     }
+  });
+});
+
+test.describe('The Runner the application carries (D200)', () => {
+  test('Given the application’s own copy of the Runner, away from this repository, when it is asked its version and started by its service on a machine never paired, then it answers its package’s version, and starts, says Tillerly Desktop pairs it and ends well, so that its service leaves it stopped', () => {
+    const { version } = carriedPackageSchema.parse(
+      JSON.parse(readFileSync(RUNNER_PACKAGE_FILE, 'utf8')),
+    );
+
+    expect(runCarriedRunner(['--version'])).toEqual({ code: 0, output: `${version}\n` });
+
+    const started = runCarriedRunner(['--service']);
+    expect(started.output).toContain('Runner started');
+    expect(started.output).toContain('Tillerly Desktop pairs it');
+    expect(started.code).toBe(0);
   });
 });

@@ -1001,7 +1001,7 @@ application started from the repository stay until they are deleted by hand.
 
 | Bundle                                                                                          | What it is                                                                    | Made by                                                                                                                      |
 | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `runner/main.js`                                                                                | the Runner's own bundle                                                       | `npm run bundle -w @tillerly/runner`, copied (`bundle:runner`, [`copy-bundle.mjs`](../apps/desktop/scripts/copy-bundle.mjs)) |
+| `runner/main.js`, `runner/package.json` | the Runner's own bundle, and its package's name and version | `npm run bundle -w @tillerly/runner`, copied (`bundle:runner`, [`copy-bundle.mjs`](../apps/desktop/scripts/copy-bundle.mjs)) |
 | `desktop/main.js`, `desktop/preload.js`, `desktop/dashboard-preload.js`, `desktop/release.json` | the main process, its two preloads, the release's control plane               | `bundle:desktop` ([`bundle-desktop.mjs`](../apps/desktop/scripts/bundle-desktop.mjs), after `tsc`; `write-release.mjs`)      |
 | `desktop/api-service.js`                                                                        | the API's supervisor, the API's service's program (`src/service/api/main.ts`) | `bundle:desktop`                                                                                                             |
 | `window/`                                                                                       | This machine's window                                                         | `bundle:window` (Vite)                                                                                                       |
@@ -1022,6 +1022,12 @@ package keeps its own, which its hello tells.
 
 ## Gotchas
 
+- **The Runner finds its version in a `package.json` of its own, which its bundle must carry.** It walks up from
+  its program to one named `@tillerly/runner` (`packageVersionOf`) and ends at once when there is none;
+  in the application the only one above it is Tillerly Desktop's. `copy-bundle.mjs` writes the Runner's name
+  and version to `bundle/runner/package.json`; without it every start fails and launchd starts it again
+  every ten seconds. The end-to-end tests drive the application with a fake Runner, so one test starts
+  the real one, copied away from the repository (`runCarriedRunner`, `local-edition.spec.ts`).
 - **The staged API is started outside the repository, or it proves nothing**: inside the
   checkout, Node resolves `@tillerly/runner/protocol/*` through `apps/runner/package.json`'s exports and
   the root `node_modules`, which the installed application has neither of — so an API bundle whose
