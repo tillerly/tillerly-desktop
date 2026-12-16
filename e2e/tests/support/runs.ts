@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import type { Locator, Page } from '@playwright/test';
 import { onE2eDatabase } from '../../stack/database';
 import { DEVELOPER, TOKEN_KEY_VARIABLE } from '../../stack/stack.constants';
 import type {
@@ -150,6 +151,14 @@ export const RUNNER_WAIT =
 // Why a session on a disabled project waits, as the project's rules word it.
 export const disabledProjectWaitOf = (name: string): string =>
   `${name} is disabled: enable it on Settings › Projects, or cancel this run`;
+
+// Why a session waits, read on its own page's notice: the alerts at the top of every page say the same
+// words once they are read again (every 15 s), and the words alone would then find both.
+export const sessionWaitOf = (page: Page, words: RegExp | string): Locator =>
+  page
+    .getByRole('alert')
+    .filter({ has: page.getByText('Waiting', { exact: true }) })
+    .getByText(words);
 
 // How long a queued session's wait takes to follow a change of its project: the scheduler's pass
 // (30 s) prepares every queued session again, and the session's page reads it at its next poll.

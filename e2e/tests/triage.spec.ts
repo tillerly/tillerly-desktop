@@ -3,7 +3,12 @@ import { expect, test } from './support/answers';
 import { signIn, StackApi } from './support/stack-api';
 import type { ProjectRow } from './support/support.interface';
 import { logsOnDatadog, pastTriagesOf, seedTriage, TRIAGE } from './support/triage';
-import { DISPATCH_PASS_MS, disabledProjectWaitOf, RUNNER_WAIT } from './support/runs';
+import {
+  DISPATCH_PASS_MS,
+  disabledProjectWaitOf,
+  RUNNER_WAIT,
+  sessionWaitOf,
+} from './support/runs';
 import { inATenant } from './support/tenant-pages';
 
 // Triage: a project's schedule saved as it is chosen, a triage's bugs with Start, the window from
@@ -101,9 +106,9 @@ test.describe('Triage: the schedule of a project, a triage’s bugs, Delete and 
     // Its session waits for its member's Runner: its target — the project's rules, what a triage reads,
     // its repository, its prompt — was built (D193). Disabled, its project's rule is why it waits.
     await page.goto(`/runs/${queuedId}`);
-    await expect(page.getByText(RUNNER_WAIT)).toBeVisible();
+    await expect(sessionWaitOf(page, RUNNER_WAIT)).toBeVisible();
     await api.write('PATCH', `/projects/${imported.id}`, { enabled: false });
-    await expect(page.getByText(disabledProjectWaitOf(imported.name))).toBeVisible({
+    await expect(sessionWaitOf(page, disabledProjectWaitOf(imported.name))).toBeVisible({
       timeout: DISPATCH_PASS_MS,
     });
     await api.write('POST', `/runs/${queuedId}/cancel`, {});

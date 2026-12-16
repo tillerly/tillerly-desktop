@@ -6,6 +6,7 @@ import {
   disabledProjectWaitOf,
   queuedFollowUpOf,
   RUNNER_WAIT,
+  sessionWaitOf,
   seedSessionLog,
 } from './support/runs';
 import { seedTicket } from './support/tickets';
@@ -217,9 +218,9 @@ test.describe('The page of a Builder ticket', () => {
     await api.ticketsOnJira(project.id, 'ACME');
     const sessionId = (await queuedFollowUpOf(key)) ?? '';
     await page.goto(`/runs/${sessionId}`);
-    await expect(page.getByText(RUNNER_WAIT)).toBeVisible({ timeout: DISPATCH_PASS_MS });
+    await expect(sessionWaitOf(page, RUNNER_WAIT)).toBeVisible({ timeout: DISPATCH_PASS_MS });
     await api.write('PATCH', `/projects/${project.id}`, { enabled: false });
-    await expect(page.getByText(disabledProjectWaitOf(project.name))).toBeVisible({
+    await expect(sessionWaitOf(page, disabledProjectWaitOf(project.name))).toBeVisible({
       timeout: DISPATCH_PASS_MS,
     });
     await api.write('POST', `/runs/${sessionId}/cancel`, {});
