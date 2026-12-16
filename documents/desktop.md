@@ -1210,6 +1210,14 @@ confirm` writes the Runner's file from its own process; the Runner tells its soc
 
 ## Against the standards
 
+- **A variable added in This machine may never reach a session.** Saving writes its value in the Runner's
+  service (`env`), but a session is given only the names of the Runner's allowlist (`SESSION_ENV_NAMES`, its
+  prefixes, its harness's) and those of the machine's settings' `variables`, which the window does not
+  write: one outside them — `NPM_TOKEN` — stays in the service, the window saying the sessions get it →
+  one act that writes both (D206).
+- **A Runner that ends at each start reads "Connecting…" for ever**: `AppViewUtils.servicePhaseOf` says
+  connecting of any service enabled with no Runner on its socket, with no end → a failure said after a
+  repair (D205).
 - **The shell's files and classes still say runner-app** (D200): the main process moved to
   `apps/desktop/src/app/` with its names — `RunnerAppModule`, `runner-app.constants.ts`,
   `runner-app.interface.ts`, `runner-app.errors.ts`, the window's channels `runner-app:*`, the login
