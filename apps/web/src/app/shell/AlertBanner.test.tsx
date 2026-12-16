@@ -1,6 +1,9 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { describe, expect, test } from 'vitest';
-import { get } from '@/mocks/handlers';
+import { myRunnerView } from '@/mocks/fixtures/runner';
+import { apiUrl, get } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
 import { renderPage, pageInTenant } from '@/test/render';
 import { AlertBanner } from './AlertBanner';
@@ -14,12 +17,14 @@ const ALERTS: Alert[] = [
     title: 'The Jira token expired',
     message: 'The token of Jira expired on 28 Sep: store a new one on the Connectors page.',
     link: '/settings/connectors',
+    action: null,
   },
   {
     level: 'info',
     title: 'No project enabled',
     message: 'Choose the repositories the agents work on',
     link: '/settings/projects',
+    action: null,
   },
 ];
 
@@ -55,5 +60,35 @@ describe('AlertBanner', () => {
     renderPage(<AlertBanner />, { route: '/' });
 
     expect(await screen.findByText('The Jira token expired')).toBeTruthy();
+  });
+
+  test('Given sessions the person’s pause holds, when a page shows, then their alert offers Resume in place of a page to fix it; pressed, it resumes, and the alert goes once read again', async () => {
+    const user = userEvent.setup();
+    const sent: unknown[] = [];
+    let alerts: Alert[] = [
+      {
+        level: 'warning',
+        title: 'Your machine is paused',
+        message: '2 sessions wait until you resume it',
+        link: '/settings/runner',
+        action: 'resume',
+      },
+    ];
+    server.use(
+      http.get(apiUrl('/alerts'), () => HttpResponse.json(alerts)),
+      http.put(apiUrl('/me/pause'), async ({ request }) => {
+        sent.push(await request.json());
+        alerts = [];
+        return HttpResponse.json(myRunnerView());
+      }),
+    );
+    renderPage(<AlertBanner />, { route: '/builder' });
+
+    expect((await screen.findByRole('alert')).textContent).toContain('2 sessions wait');
+    expect(screen.queryByRole('link', { name: 'Fix it' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Resume' }));
+
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    expect(sent).toEqual([{ sessions: 'start' }]);
   });
 });

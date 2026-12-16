@@ -37,10 +37,21 @@ export const app = {
     start: 'Start',
     stop: 'Stop',
     restart: 'Restart',
+    // The person's sessions (D204): the words the dashboard's menu says.
+    pause: 'Pause',
+    resume: 'Resume',
+    stop_now: 'Stop now…',
     // Tillerly Desktop's update: the words the dashboard's banner says.
     download_update: 'Download',
     retry_update: 'Try again',
     restart_to_update: 'Restart to update',
+  },
+  // The person's sessions paused (D204), in place of where the Runner is while it is online.
+  pause: {
+    paused: 'Paused · no session starts',
+    finishing_one: 'Paused · 1 session finishing',
+    finishing_other: 'Paused · {{count}} sessions finishing',
+    notTaken: 'Tillerly did not take your choice: your sessions are as they were. Try again.',
   },
   // Where Tillerly Desktop's update is, as the dashboard's banner says it.
   update: {
@@ -73,6 +84,13 @@ export const app = {
     failNamed_one: '1 session ({{keys}}) will fail. Queued ones wait.',
     failNamed_other: '{{count}} sessions ({{keys}}) will fail. Queued ones wait.',
     stop: { title: 'Stop the Runner?', button: 'Stop' },
+    // Stop now (D204): the sessions end, and the pause holds the others.
+    stop_now: {
+      title: 'Stop your sessions now?',
+      detail_one: 'The session running stops. No other starts until you resume.',
+      detail_other: 'The {{count}} sessions running stop. No other starts until you resume.',
+      button: 'Stop now',
+    },
     restart: { title: 'Restart the Runner?', button: 'Restart' },
     // Restart to update while sessions run: installing restarts the Runner's service on the new
     // version.

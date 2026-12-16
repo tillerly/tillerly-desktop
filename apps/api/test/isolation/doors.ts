@@ -238,6 +238,7 @@ export const DOORS = [
   route('PUT /api/tenants/:tenantId/actors/:id/slots', 'settings', 'member'),
   route('GET /api/runners/mine', 'settings', 'person'),
   route('DELETE /api/runners/mine', 'settings', 'person'),
+  route('PUT /api/me/pause', 'settings', 'person'),
   route('GET /api/tenants/:tenantId/worktrees', 'settings', 'member'),
   route('POST /api/tenants/:tenantId/worktrees/refresh', 'settings', 'member'),
   route('DELETE /api/tenants/:tenantId/worktrees/:id', 'settings', 'member'),

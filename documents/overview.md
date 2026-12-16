@@ -72,6 +72,15 @@ One alert per distinct blocked reason among the viewer's own queued runs that ha
 | --- | --- | --- | --- | --- |
 | queued runs blocked by the same reason | error | 1 run waiting / `<N>` runs waiting | the [blocked reason](../CONTEXT.md#agent-runtime), which says where its cause is fixed | `/settings` (`ALERT_LINKS.settings`) |
 
+**The sessions the viewer's pause holds are one alert of their own** (D204): while they are paused now, the
+runs coded for their Runner or for the pause say no reason (`WaitingReasonsUtils.pausedCountOf`), and
+`AlertRulesUtils.pauseAlerts` says how many wait, with `action: 'resume'`: the row's **Resume** in place of
+**Fix it** (`AlertList`). With none waiting there is no alert: the sidebar says the pause.
+
+| Condition | Level | Title | Message | Link |
+| --- | --- | --- | --- | --- |
+| runs the pause holds | warning | Your machine is paused | 1 session waits / `<N>` sessions wait until you resume it | `/settings/runner`, `action: 'resume'` |
+
 ### Work
 
 From the viewer's repositories folder (D45, `SettingsService.getWorkspace(viewer)`), `ProjectQueriesService.countEnabled(viewer)` and `HumanActionsService.countOpen(viewer)`, read at once, by `AlertRulesUtils.workAlerts`:

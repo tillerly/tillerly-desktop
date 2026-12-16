@@ -35,6 +35,21 @@ describe('runnerLineOf', () => {
     },
   );
 
+  test.each([
+    ['online, two sessions finishing', runnerView({ runningSessions: 2 }), 2],
+    ['offline', runnerView({ online: false, state: 'offline' }), null],
+    ['not paired', null, null],
+  ] as const)(
+    'Given a person who paused their sessions, their Runner %s, when the sidebar draws its line, then it says Paused, before where the Runner is',
+    (_case, runner, sessions) => {
+      expect(runnerLineOf(myRunnerView(runner, true), false)).toEqual({
+        badge: 'waiting',
+        label: 'runner.paused',
+        sessions,
+      });
+    },
+  );
+
   test('Given the Runner not read yet, when the sidebar draws its line, then there is none; and once its read failed, it is unknown, with no glyph of a problem', () => {
     expect(runnerLineOf(undefined, false)).toBeNull();
     expect(runnerLineOf(undefined, true)).toEqual({

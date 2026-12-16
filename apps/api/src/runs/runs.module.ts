@@ -52,6 +52,9 @@ import { RunQueueRepository } from './queue/run-queue.repository';
 import { RunQueueService } from './queue/run-queue.service';
 import { RunReconciliationService } from './queue/run-reconciliation.service';
 import { SchedulerService } from './queue/scheduler.service';
+// pause/: Pause, Resume and Stop now.
+import { PauseController } from './pause/pause.controller';
+import { PauseService } from './pause/pause.service';
 import { RunLogRetentionService } from './retention/run-log-retention.service';
 import { LogRetentionUtils } from './retention/utils/log-retention.utils';
 import { TenantSettingsModule } from '../tenant-settings/tenant-settings.module';
@@ -114,8 +117,8 @@ const UTILS = [
   LogRetentionUtils,
 ];
 
-// The Agent Runtime (D103): the runs, wired family by family — planning, queue, dispatch,
-// retention, views, remote-runner —, the five run repositories bound to their Prisma
+// The Agent Runtime (D103): the runs, wired family by family — planning, queue, pause,
+// dispatch, retention, views, remote-runner —, the five run repositories bound to their Prisma
 // implementations and the `Runner` port to `RemoteRunner`, each member's Runner process.
 //
 // It exports the queue, `RunsService`, `RunQueriesService` (what the other modules read of the
@@ -139,7 +142,13 @@ const UTILS = [
     TriageSchedulesModule,
     WorkModule,
   ],
-  controllers: [RunsController, RunnerController, ProjectTriageController, TriagesController],
+  controllers: [
+    RunsController,
+    RunnerController,
+    ProjectTriageController,
+    TriagesController,
+    PauseController,
+  ],
   providers: [
     // planning/
     PromptTemplatesService,
@@ -158,6 +167,8 @@ const UTILS = [
     RunReconciliationService,
     RunQueueService,
     SchedulerService,
+    // pause/
+    PauseService,
     // dispatch/
     RunEventsService,
     RunTokensService,

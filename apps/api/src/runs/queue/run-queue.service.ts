@@ -218,6 +218,18 @@ export class RunQueueService {
     }
   }
 
+  // Stop now (D204): every session of the person running, in every tenant of theirs — asked once their
+  // pause is written, so that none starts after it. The ones the dispatch holds are stopped on their
+  // Runner, one being started never reaching it; any other running — its Runner not back since the API
+  // started — ends with the write. The queued ones stay queued.
+  async stopRunning(owners: readonly OwnerRef[]): Promise<void> {
+    const stopped = new Set(this.dispatcher.stopOf(owners));
+    const left = (await this.queue.runningOf(owners)).filter(({ id }) => !stopped.has(id));
+    for (const { owner, id } of left) {
+      await this.endOwn(owner, id, 'running');
+    }
+  }
+
   // A dispatch pass, for another module whose write freed or moved sessions (a Reassign).
   dispatch(): Promise<void> {
     return this.loop.dispatch();

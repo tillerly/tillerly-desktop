@@ -109,7 +109,7 @@ The prose is in [the node](../app-shell.md).
 
 ## Tests
 
-20 specs, 77 tests.
+20 specs, 80 tests.
 
 - [`apps/web/src/app/routes/NotFoundPage.test.tsx`](../../apps/web/src/app/routes/NotFoundPage.test.tsx) — 1 test. Page not found: an address no page answers says so, with the address asked under it and the way home it is given.
   - NotFoundPage — 1
@@ -131,14 +131,14 @@ The prose is in [the node](../app-shell.md).
   - the sections of Settings — 2
   - settingsGroupsOf — 2
   - the sections of the phase 2 (D185) — 2
-- [`apps/web/src/app/shell/AlertBanner.test.tsx`](../../apps/web/src/app/shell/AlertBanner.test.tsx) — 3 tests. The alerts banner: one row's place kept while the alerts are first read; only the urgent alert shown, with its Fix it link, on any page, the home included.
-  - AlertBanner — 3
-- [`apps/web/src/app/shell/AppShell.test.tsx`](../../apps/web/src/app/shell/AppShell.test.tsx) — 21 tests. The shell and the routes that only send on, as the router nests them: the frame under the tenant its URL names, any other path opened in the person's default tenant (their organization's, else their own); each page a heading that says which it is.
+- [`apps/web/src/app/shell/AlertBanner.test.tsx`](../../apps/web/src/app/shell/AlertBanner.test.tsx) — 4 tests. The alerts banner: one row's place kept while the alerts are first read; only the urgent alert shown, with its Fix it link, on any page, the home included.
+  - AlertBanner — 4
+- [`apps/web/src/app/shell/AppShell.test.tsx`](../../apps/web/src/app/shell/AppShell.test.tsx) — 22 tests. The shell and the routes that only send on, as the router nests them: the frame under the tenant its URL names, any other path opened in the person's default tenant (their organization's, else their own); each page a heading that says which it is.
   - A super admin in the dashboard (D116, D178) — 1
   - The shell, by who is asking (D51) — 7
   - The shell and the sign-in (D115) — 6
   - Change password, from the menu of the person signed in — 1
-  - The sidebar (D138) — 6
+  - The sidebar (D138) — 7
 - [`apps/web/src/app/shell/nav.test.ts`](../../apps/web/src/app/shell/nav.test.ts) — 4 tests. The sidebar's navigation: its entries in their order (D138, D149, D156); an entry lit on its page and below it, never on a page whose path only starts the same, Settings on each of its sections; what each access is offered and reaches (D51). The control panel's header and its marked entry are the control panel's tests.
   - NAV — 1
   - isActive — 2
@@ -146,8 +146,8 @@ The prose is in [the node](../app-shell.md).
 - [`apps/web/src/app/shell/palette.test.ts`](../../apps/web/src/app/shell/palette.test.ts) — 3 tests. Search or jump (D138): for a member of a team New plan, the sidebar's pages, then the sections of Settings, in their order; for a member of no team the teams alone and nothing to start (D51), nothing for a person of no organization; ⌘K and Ctrl+K open it, K alone does not.
   - paletteOf — 2
   - isPaletteShortcut — 1
-- [`apps/web/src/app/shell/runner-line.test.ts`](../../apps/web/src/app/shell/runner-line.test.ts) — 3 tests. The Runner's line of the sidebar (D138): online with its sessions and no glyph on its bot; connecting, offline and not paired, each with its glyph; nothing before it is first read, and unknown once that read failed.
-  - runnerLineOf — 3
+- [`apps/web/src/app/shell/runner-line.test.ts`](../../apps/web/src/app/shell/runner-line.test.ts) — 4 tests. The Runner's line of the sidebar (D138): online with its sessions and no glyph on its bot; connecting, offline and not paired, each with its glyph; nothing before it is first read, and unknown once that read failed.
+  - runnerLineOf — 4
 - [`apps/web/src/app/shell/work-in.test.ts`](../../apps/web/src/app/shell/work-in.test.ts) — 4 tests. Work in, at the top of the sidebar's menu (D174): the same page opened in the other tenant when its kind has it, else its home; a tenant not the person's left to the frame's Page not found; an organization named by its name, their own as Personal.
   - Work in, at the top of the sidebar’s menu — 4
 - [`apps/web/src/lib/pages/link-token.test.ts`](../../apps/web/src/lib/pages/link-token.test.ts) — 1 test. The token of a link the API writes, an invitation's or a password link's: what follows the #, none when it is empty.

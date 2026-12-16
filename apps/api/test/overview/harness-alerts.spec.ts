@@ -67,6 +67,7 @@ describe('AlertsService: the harness, as the Harness page shows it', () => {
         title: 'Claude Code is not ready',
         message: 'No API key: add one, or switch to the account login',
         link: ALERT_LINKS.harness,
+        action: null,
       },
     ]);
   });

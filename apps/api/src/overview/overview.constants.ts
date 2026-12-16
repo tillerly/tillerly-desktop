@@ -1,3 +1,4 @@
+import { RUNNER_SETTINGS_PATH } from '../runners/runners.constants';
 import type { AlertLevel } from './overview.types';
 
 // Most urgent first.
@@ -14,4 +15,6 @@ export const ALERT_LINKS = {
   settings: '/settings',
   projects: '/settings/projects',
   work: '/work',
+  // The person's machine: where its sessions are paused and resumed (D204).
+  machine: RUNNER_SETTINGS_PATH,
 } as const;

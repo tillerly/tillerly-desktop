@@ -1,7 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { OptionalUtils } from '../../common/utils/optional.utils';
 import type { ServiceReport } from '../../service/service.types';
-import { ICON_OF, OFFERED, SCREEN_OF, UPDATABLE, UPDATE_OFFERED } from '../runner-app.constants';
+import {
+  ICON_OF,
+  OFFERED,
+  PAUSE_OFFERED,
+  SCREEN_OF,
+  UPDATABLE,
+  UPDATE_OFFERED,
+} from '../runner-app.constants';
 import type {
   AppFacts,
   AppIdentity,
@@ -11,7 +18,13 @@ import type {
   ServicePhaseRule,
   StateLines,
 } from '../runner-app.interface';
-import type { AppPhase, AppScreen, OfferedAction } from '../runner-app.types';
+import type {
+  AppPhase,
+  AppScreen,
+  OfferedAction,
+  PauseAction,
+  TrayIcon,
+} from '../runner-app.types';
 import { AppWordsUtils } from './app-words.utils';
 
 // What the Runner app shows (D157), from what it knows: a pure function, so the menu and
@@ -41,6 +54,25 @@ export class AppViewUtils {
     { holds: (signIn) => signIn.approval === 'refused', notice: 'refused' },
     { holds: (_signIn, phase) => phase === 'pairing', notice: 'pairing' },
   ];
+
+  // The tray's mark: struck while the person's sessions are paused (D204), as while the Runner is
+  // stopped.
+  private readonly icons: Readonly<Record<`${boolean}`, (phase: AppPhase) => TrayIcon>> = {
+    true: () => 'stopped',
+    false: (phase) => ICON_OF[phase],
+  };
+
+  // The state's line: where the Runner is, or, online, that the person paused their sessions (D204)
+  // and how many finish.
+  private readonly phaseLines: Readonly<
+    Record<
+      `${boolean}`,
+      (phase: AppPhase, name: string, host: string | null, sessions: AppView['sessions']) => string
+    >
+  > = {
+    true: (_phase, _name, _host, sessions) => this.words.pausedLine(sessions.length),
+    false: (phase, name, host) => this.words.phaseLine(phase, name, host),
+  };
 
   constructor(
     private readonly words: AppWordsUtils,
@@ -74,16 +106,17 @@ export class AppViewUtils {
         .at(0) ?? null;
     const version = facts.status?.version ?? identity.version;
     const sessions = facts.status?.sessions ?? [];
+    const paused = facts.paused === true && phase === 'online';
     return {
       phase,
-      lines: this.linesOf(phase, name, host, version, sessions, update),
+      lines: this.linesOf(phase, name, host, version, sessions, update, paused),
       // A job waiting for its machine's confirmation is shown over any screen (D160).
       screen:
         this.optional
           .listOf(facts.status?.asking.at(0))
           .map((): AppScreen => 'confirm')
           .at(0) ?? SCREEN_OF[phase],
-      icon: ICON_OF[phase],
+      icon: this.icons[`${paused}`](phase),
       busy: facts.busy !== null,
       name,
       controlPlane,
@@ -92,6 +125,11 @@ export class AppViewUtils {
       sessions,
       update,
       offered,
+      pauseOffered: Array.from<PauseAction>(PAUSE_OFFERED[`${facts.paused}`]).concat(
+        this.optional.itemsWhen<PauseAction>(facts.paused !== null && sessions.length > 0, [
+          'stop_now',
+        ]),
+      ),
       pairing: facts.status?.pairing ?? null,
       failure: facts.failure,
       machine: {
@@ -141,9 +179,10 @@ export class AppViewUtils {
     version: string,
     sessions: AppView['sessions'],
     update: AppView['update'],
+    paused: boolean,
   ): StateLines {
     return {
-      phase: this.words.phaseLine(phase, name, host),
+      phase: this.phaseLines[`${paused}`](phase, name, host, sessions),
       where:
         this.optional
           .listOf(host)

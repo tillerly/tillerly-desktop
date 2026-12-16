@@ -27,6 +27,9 @@ export type AppAction = z.infer<typeof appActionSchema>;
 export type OfferedAction =
   'start' | 'stop' | 'restart' | 'download_update' | 'retry_update' | 'restart_to_update';
 
+// What the menu offers of the person's sessions (D204): Pause or Resume, and Stop now while some run.
+export type PauseAction = 'pause' | 'resume' | 'stop_now';
+
 // What Tillerly Desktop's updater tells (electron-updater, D181), and the download asked: the
 // steps of an update's state machine (UPDATE_TRANSITIONS).
 export type UpdaterEvent =
@@ -40,7 +43,7 @@ export type UpdaterEvent =
 export type UpdateStep = UpdaterEvent['kind'];
 
 // The actions asked first while sessions run, and Pair again… always.
-export type ConfirmedAction = 'stop' | 'restart' | 'update' | 'save' | 'pair_again';
+export type ConfirmedAction = 'stop' | 'stop_now' | 'restart' | 'update' | 'save' | 'pair_again';
 
 // The pages of the dashboard the menu opens (one fact, one place).
 export type DashboardPage = z.infer<typeof dashboardPageSchema>;

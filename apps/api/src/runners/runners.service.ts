@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { filter, map, Subject, type Observable } from 'rxjs';
+import { filter, map, merge, Subject, type Observable } from 'rxjs';
 import { assertAffected, assertFound, assertNoRefusal } from '../common/assert';
 import type { DomainError } from '../common/domain-error';
 import { APP_CONFIG } from '../config/app-config';
@@ -7,6 +7,7 @@ import type { AppConfig } from '../config/config.interface';
 import { MembersService } from '../members/members.service';
 import { Transactions } from '../prisma/transactions';
 import type { OwnerRef, SignedInUser, TenantRef } from '../tenancy/tenancy.interface';
+import { SettingsService } from '../settings/settings.service';
 import { UsersService } from '../users/users.service';
 import { RunnerMapper } from './runner.mapper';
 import { RunnerOwnersService } from './runner-owners.service';
@@ -61,13 +62,17 @@ export class RunnersService {
   // Each write that may revoke the person's Runner, with how many it revoked: a first pairing revokes
   // none, and is no revocation.
   private readonly revoked = new Subject<RunnerRevocation>();
+  private readonly pauses = new Subject<string>();
   readonly revocations: Observable<string> = this.revoked.pipe(
     filter(({ count }) => count > 0),
     map(({ userId }) => userId),
   );
-  // Every pairing and every revocation, by person: where their Runner is changed, and with it why
-  // their sessions wait (D150).
-  readonly changes: Observable<string> = this.revoked.pipe(map(({ userId }) => userId));
+  // Every pairing, every revocation and every pause or its end, by person: why their sessions wait
+  // changed (D150, D204).
+  readonly changes: Observable<string> = merge(
+    this.revoked.pipe(map(({ userId }) => userId)),
+    this.pauses,
+  );
 
   constructor(
     private readonly runners: RunnerRepository,
@@ -79,6 +84,7 @@ export class RunnersService {
     private readonly protocol: RunnerProtocolUtils,
     private readonly members: MembersService,
     private readonly users: UsersService,
+    private readonly settings: SettingsService,
     private readonly transactions: Transactions,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
@@ -114,9 +120,10 @@ export class RunnersService {
 
   // Settings › Runner, the same in every tenant of the person.
   async mine({ userId }: SignedInUser): Promise<MyRunnerView> {
-    const [runner, running] = await Promise.all([
+    const [runner, running, paused] = await Promise.all([
       this.runners.findPaired(userId),
       this.runners.countRunning(userId),
+      this.settings.isPaused(userId),
     ]);
     const connected = this.presence.isConnected(userId);
     return {
@@ -128,6 +135,7 @@ export class RunnersService {
           runningSessions: running,
           outdated: this.protocol.isOutdated(runner),
         }),
+      paused,
       controlPlaneUrl: this.config.controlPlaneUrl,
     };
   }
@@ -210,6 +218,12 @@ export class RunnersService {
     return this.claims[claim.state](claim);
   }
 
+  // The person's sessions paused, or no longer (D204): why each of theirs waits is read again at once.
+  async savePause(userId: string, pausedAt: Date | null): Promise<void> {
+    await this.settings.savePause(userId, pausedAt);
+    this.pauses.next(userId);
+  }
+
   // Revoke: the Runner's next request is refused RUNNER_REVOKED, and its sessions stop.
   async revoke({ userId }: SignedInUser): Promise<void> {
     const count = await this.runners.revokePaired(userId, new Date());
@@ -264,14 +278,17 @@ export class RunnersService {
     });
   }
 
-  // Why a session of the member waits for their person's Runner, or null when it is connected.
+  // Why a session of the member waits for their person's Runner — paused by them, or not connected —,
+  // or null when it can be handed to it.
   async waitOf(owner: OwnerRef): Promise<RunnerWait | null> {
     const userId = await this.owners.userOf(owner);
-    const [runner, [named]] = await Promise.all([
+    const [runner, paused, [named]] = await Promise.all([
       this.runners.findPaired(userId),
+      this.settings.isPaused(userId),
       this.members.named(owner, [{ ownerId: owner.memberId }]),
     ]);
     return this.waits.waitOf({
+      paused,
       state: this.waits.stateOf({
         runner,
         connected: this.presence.isConnected(userId),

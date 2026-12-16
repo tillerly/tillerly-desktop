@@ -56,6 +56,8 @@ export interface RunEnding {
 // before the job reaches the Runner is heard here, and the job is never sent.
 export interface HeldRun {
   state: HeldState;
+  // Whose it is: what Stop now of a person reaches, in every tenant of theirs (D204).
+  owner: OwnerRef;
   // Stops the run: on its owner's Runner, and before the job is sent if it is not yet.
   stop: () => void;
 }

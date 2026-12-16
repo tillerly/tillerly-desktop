@@ -158,6 +158,9 @@
         "apps/api/src/runs/queue/run-queue.repository.ts",
         "apps/api/src/runs/queue/run-dispatch-loop.service.ts",
         "apps/api/src/runs/queue/run-reconciliation.service.ts",
+        "apps/api/src/runs/pause/",
+        "apps/api/test/integration/person-pause.spec.ts",
+        "e2e/tests/pause.spec.ts",
         "apps/api/src/runs/dispatch/dispatch.interface.ts",
         "apps/api/src/runs/dispatch/dispatch.types.ts",
         "apps/api/src/runs/views/views.interface.ts",
@@ -762,7 +765,8 @@
         "apps/runner/src/protocol/tenants/tenants.constants.ts",
         "apps/runner/src/protocol/tenants/tenants.types.ts",
         "apps/runner/src/protocol/tenants/tenants.validators.ts",
-        "apps/web/src/features/my-runner/"
+        "apps/web/src/features/my-runner/",
+        "apps/web/src/lib/i18n/en/pause.ts"
       ]
     },
     {

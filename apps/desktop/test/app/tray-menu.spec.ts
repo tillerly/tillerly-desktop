@@ -51,6 +51,54 @@ describe('the tray’s menu', () => {
     expect(labels(menuOf({ status: statusOf('online', [[]]) }))).toContain('1 session');
   });
 
+  test.each([
+    ['not paused, nothing running', false, [], ['Pause'], 'Online · bea-macbook'],
+    [
+      'not paused, a session running',
+      false,
+      [['ACME-143']],
+      ['Pause', 'Stop now…'],
+      'Online · bea-macbook',
+    ],
+    ['paused, nothing running', true, [], ['Resume'], 'Paused · no session starts'],
+    [
+      'paused, a session running',
+      true,
+      [['ACME-143']],
+      ['Resume', 'Stop now…'],
+      'Paused · 1 session finishing',
+    ],
+  ] as const)(
+    'Given the person’s sessions %s, when the menu is drawn, then it says so and offers what they may choose, before the Runner’s own actions',
+    (_case, paused, sessions, offered, line) => {
+      const items = menuOf({
+        status: statusOf(
+          'online',
+          sessions.map((keys) => Array.from(keys)),
+        ),
+        paused,
+      });
+      const first = items.findIndex((item) => item.kind === 'separator') + 1;
+
+      expect(items[0]?.label).toBe(line);
+      expect(labels(items.slice(first, first + offered.length + 1))).toEqual(
+        Array.from<string>(offered).concat('Stop'),
+      );
+    },
+  );
+
+  test('Given the pause not known — nobody signed in —, when the menu is drawn, then it offers neither Pause nor Resume', () => {
+    expect(labels(menuOf({}))).not.toContain('Pause');
+    expect(labels(menuOf({}))).not.toContain('Resume');
+  });
+
+  test('Given the person paused and their Runner out of reach, when the menu is drawn, then it says where the Runner is, the pause still theirs to end', () => {
+    const items = menuOf({ status: statusOf('offline'), paused: true });
+
+    expect(items[0]?.label).toContain('Cannot reach');
+    expect(labels(items)).toContain('Resume');
+  });
+
   test('Given the service stopped, when its menu is drawn, then it says the queued sessions wait, and offers Start', () => {
     const items = menuOf({ status: null, service: reportOf(true, false, true) });
 

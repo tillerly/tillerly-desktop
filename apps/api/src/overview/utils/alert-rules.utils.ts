@@ -28,6 +28,7 @@ export class AlertRulesUtils {
           title: `${owner} credential expired`,
           message: `It expired on ${day}: create a new token and save it here`,
           link,
+          action: null,
         },
       ];
     }
@@ -39,6 +40,7 @@ export class AlertRulesUtils {
           title: `${owner} credential refused`,
           message: credential.statusMessage ?? 'Renew it',
           link,
+          action: null,
         },
       ]),
       ...this.optional.itemsWhen(expiry.state === 'expiring', [
@@ -47,6 +49,7 @@ export class AlertRulesUtils {
           title: `${owner} credential expires in ${days}`,
           message: `It expires on ${day}: renew it before then, or the agents stop`,
           link,
+          action: null,
         },
       ]),
     ];
@@ -65,6 +68,7 @@ export class AlertRulesUtils {
           title: `${connector.name} not connected`,
           message: 'The agents need it: add its credential',
           link: ALERT_LINKS.connectors,
+          action: null,
         },
       ];
     }
@@ -75,6 +79,7 @@ export class AlertRulesUtils {
           title: `${connector.name} has a problem`,
           message: connector.statusMessage ?? 'Check it',
           link: ALERT_LINKS.connectors,
+          action: null,
         },
       ];
     }
@@ -90,8 +95,24 @@ export class AlertRulesUtils {
         title: count === 1 ? '1 run waiting' : `${count} runs waiting`,
         message: reason,
         link: ALERT_LINKS.settings,
+        action: null,
       };
     });
+  }
+
+  // The sessions the person's pause holds (D204): said by the pause, with Resume on its row; nothing
+  // while none waits, the sidebar saying the pause by itself.
+  pauseAlerts(waiting: number): Alert[] {
+    const sessions = waiting === 1 ? '1 session waits' : `${waiting} sessions wait`;
+    return this.optional.itemsWhen<Alert>(waiting > 0, [
+      {
+        level: 'warning',
+        title: 'Your machine is paused',
+        message: `${sessions} until you resume it`,
+        link: ALERT_LINKS.machine,
+        action: 'resume',
+      },
+    ]);
   }
 
   workAlerts({ workspace, enabledProjects, openHumanActions }: WorkAlertFacts): Alert[] {
@@ -102,6 +123,7 @@ export class AlertRulesUtils {
             title: 'No repositories folder',
             message: 'Set the folder that holds your repositories',
             link: ALERT_LINKS.projects,
+            action: null,
           },
         ]
       : enabledProjects === 0
@@ -111,6 +133,7 @@ export class AlertRulesUtils {
               title: 'No project enabled',
               message: 'Choose the repositories the agents work on',
               link: ALERT_LINKS.projects,
+              action: null,
             },
           ]
         : [];
@@ -122,6 +145,7 @@ export class AlertRulesUtils {
               title: `${openHumanActions} items need you`,
               message: 'Pull requests to open, comments to answer, decisions to take',
               link: ALERT_LINKS.work,
+              action: null,
             },
           ]
         : [];

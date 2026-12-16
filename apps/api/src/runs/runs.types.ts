@@ -52,7 +52,8 @@ export type TargetTicket =
 export type TargetSource = z.infer<typeof targetSourceSchema>;
 
 // What a run's start wrote: the run moved to running, or nothing when it was no longer queued
-// (cancelled meanwhile) or no longer the member's it was prepared for (reassigned meanwhile).
+// (cancelled meanwhile), no longer the member's it was prepared for (reassigned meanwhile), or its
+// person's sessions were paused meanwhile (D204).
 export type RunStartWrite = 'started' | 'not_queued';
 
 // What a run's finish wrote: its outcome, or nothing when it was no longer running (cancelled

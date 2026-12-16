@@ -22,6 +22,10 @@ export const appActionSchema = z.enum([
   'start',
   'stop',
   'restart',
+  // The person's sessions (D204): held, started again, or ended.
+  'pause',
+  'resume',
+  'stop_now',
   // Tillerly Desktop's update: downloaded when asked, again after a failure, installed by
   // a restart.
   'download_update',

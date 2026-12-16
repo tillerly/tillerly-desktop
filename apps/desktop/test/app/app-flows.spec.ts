@@ -49,6 +49,8 @@ import { LocalApiService } from '../../src/app/local-api/local-api.service';
 import { LocalSignInService } from '../../src/app/local-api/local-sign-in.service';
 import { FileLocalSecret } from '../../src/app/local-api/file-local-secret.adapter';
 import { LocalApiRulesUtils } from '../../src/app/local-api/utils/local-api-rules.utils';
+import { AppPauseService } from '../../src/app/pause/app-pause.service';
+import { PauseAnswersUtils } from '../../src/app/pause/utils/pause-answers.utils';
 import { PathContainmentUtils } from '../../src/common/utils/path-containment.utils';
 import { CONTROL_PLANE, reportOf, statusOf } from './app-fixtures';
 import {
@@ -92,6 +94,9 @@ let words: AppWordsUtils;
 let tokens: SignInTokenService;
 let starts: LocalApiService;
 let signIn: LocalSignInService;
+let network: NetworkInMemory;
+let pauses: AppPauseService;
+let forwarder: ControlPlaneForwarder;
 
 beforeEach(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'tl-app-flows-'));
@@ -162,18 +167,31 @@ beforeEach(async () => {
     new ErrorUtils(),
     config,
   );
+  network = new NetworkInMemory();
+  forwarder = new ControlPlaneForwarder(
+    network,
+    tokens,
+    settings,
+    new ForwardedHeadersUtils(new BearerUtils(), optional),
+    new SignInEventsUtils(),
+    optional,
+    config,
+  );
+  pauses = new AppPauseService(
+    tokens,
+    settings,
+    socket,
+    forwarder,
+    commands,
+    new PauseAnswersUtils(new JsonUtils()),
+    words,
+    new ErrorUtils(),
+    new CoalesceUtils(),
+  );
   approval = new AppApprovalService(
     socket,
     tokens,
-    new ControlPlaneForwarder(
-      new NetworkInMemory(),
-      tokens,
-      settings,
-      new ForwardedHeadersUtils(new BearerUtils(), optional),
-      new SignInEventsUtils(),
-      optional,
-      config,
-    ),
+    forwarder,
     desktop,
     new ApprovalRulesUtils(new JsonUtils()),
     words,
@@ -195,6 +213,7 @@ beforeEach(async () => {
     mutes,
     tokens,
     approval,
+    pauses,
     new AppViewUtils(words, optional),
     config,
   );
@@ -225,19 +244,128 @@ beforeEach(async () => {
     approval,
   );
   environment = new AppEnvironmentService(confirmations, commands);
-  actions = new AppActionsService(views, commands, confirmations, update, pairing, desktop, words);
+  actions = new AppActionsService(
+    views,
+    commands,
+    confirmations,
+    update,
+    pairing,
+    desktop,
+    words,
+    pauses,
+  );
   await reports.refresh();
   phases = [];
   views.view.subscribe((view) => phases.push(view.phase));
 });
 
 afterEach(async () => {
+  pauses.onApplicationShutdown();
   views.onApplicationShutdown();
   await rm(dataDir, { recursive: true, force: true, maxRetries: 5 });
 });
 
 // The Runner to pair started by the app: it keeps its control plane first.
 const started = (): Promise<void> => vi.waitFor(() => expect(runner.pairing).not.toBeNull());
+
+// The API's view of the person's machine, as the pause is read from it.
+const machineAnswer = (paused: boolean) => () =>
+  Response.json({ runner: null, paused, controlPlaneUrl: CONTROL_PLANE });
+
+describe('Pause, Resume and Stop now from the tray (D204)', () => {
+  const signedIn = async (paused: boolean): Promise<void> => {
+    network.answering(machineAnswer(paused));
+    await tokens.keep('desktop-sign-in-token-of-bea');
+    pauses.onApplicationBootstrap();
+    await vi.waitFor(() => expect(pauses.paused.value).toBe(paused));
+  };
+
+  test('Given nobody signed in, when the application starts, then the API is asked nothing and the pause is not known', async () => {
+    pauses.onApplicationBootstrap();
+    await reports.refresh();
+
+    expect(network.sent).toEqual([]);
+    expect(views.current().pauseOffered).toEqual([]);
+  });
+
+  test('Given the person signed in, when the Runner’s service is read again and again, then the API is not asked: the sign-in is not used by a timer', async () => {
+    await signedIn(false);
+    const asked = network.sent.length;
+
+    await reports.refresh();
+    await reports.refresh();
+
+    expect(network.sent).toHaveLength(asked);
+  });
+
+  test('Given the pause not read — the API was away —, when the Runner connects, then it is read', async () => {
+    await tokens.keep('desktop-sign-in-token-of-bea');
+    pauses.onApplicationBootstrap();
+    await vi.waitFor(() => expect(network.sent.length).toBeGreaterThan(0));
+    expect(pauses.paused.value).toBeNull();
+
+    network.answering(machineAnswer(true));
+    socket.status.next(statusOf('online'));
+
+    await vi.waitFor(() => expect(pauses.paused.value).toBe(true));
+  });
+
+  test('Given the dashboard’s window that pauses, when its request is answered, then the tray reads the pause again', async () => {
+    await signedIn(false);
+    network.answering(machineAnswer(true)).answering(machineAnswer(true));
+
+    await forwarder.forward({
+      method: 'PUT',
+      path: '/api/me/pause',
+      headers: new Headers(),
+      body: new TextEncoder().encode('{"sessions":"finish"}').buffer,
+    });
+
+    await vi.waitFor(() => expect(views.current().pauseOffered).toEqual(['resume']));
+  });
+
+  test('Given the person signed in, when Pause is chosen, then the API is sent it with the sign-in’s bearer, and the tray offers Resume once read again', async () => {
+    await signedIn(false);
+    expect(views.current().pauseOffered).toEqual(['pause']);
+    network.answering(machineAnswer(true)).answering(machineAnswer(true));
+
+    expect(await actions.act('pause')).toBe(true);
+    await vi.waitFor(() => expect(views.current().pauseOffered).toEqual(['resume']));
+
+    const sent = network.sent.find(({ method }) => method === 'PUT');
+    expect(sent).toMatchObject({
+      url: `${CONTROL_PLANE}/api/me/pause`,
+      body: JSON.stringify({ sessions: 'finish' }),
+    });
+    expect(sent?.headers.authorization).toBe('Bearer desktop-sign-in-token-of-bea');
+  });
+
+  test('Given a session running, when Stop now is asked, then it is asked first, naming what stops: not confirmed, nothing is sent; confirmed, it is', async () => {
+    await signedIn(false);
+    socket.status.next(statusOf('online', [['ACME-143']]));
+    desktop.answer = false;
+    await actions.act('stop_now');
+    expect(desktop.asked.map(({ title }) => title)).toEqual(['Stop your sessions now?']);
+    expect(network.sent.filter(({ method }) => method === 'PUT')).toEqual([]);
+
+    desktop.answer = true;
+    network.answering(machineAnswer(true)).answering(machineAnswer(true));
+    expect(await actions.act('stop_now')).toBe(true);
+    expect(network.sent.find(({ method }) => method === 'PUT')?.body).toBe(
+      JSON.stringify({ sessions: 'stop' }),
+    );
+  });
+
+  test('Given an API that does not take the choice, when Pause is chosen, then the window says it was not taken, and the tray still offers Pause', async () => {
+    await signedIn(false);
+    network.answering(() => new Response('{"code":"INTERNAL"}', { status: 500 }));
+
+    expect(await actions.act('pause')).toBe(false);
+
+    expect(views.current().failure?.said).toContain('did not take your choice');
+    expect(views.current().pauseOffered).toEqual(['pause']);
+  });
+});
 
 describe('Stop, Start and Restart', () => {
   test('Given a session running, when Stop is asked and confirmed, then the question named it, the service is stopped, and the phase said Stopping… before the state', async () => {

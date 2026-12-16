@@ -104,6 +104,7 @@ import type {
   updateProjectBodySchema,
 } from '../../src/projects/projects.validators';
 import type { reassignBodySchema } from '../../src/reassign/reassign.validators';
+import type { pauseBodySchema } from '../../src/runs/pause/pause.validators';
 import type { pairRunnerBodySchema } from '../../src/runners/runners.validators';
 import type { updateWorkspaceBodySchema } from '../../src/settings/settings.validators';
 import type {
@@ -278,6 +279,7 @@ export type DoorBodies = OfDoors<{
   'POST /api/runner/pairings': BodyOf<typeof requestPairingBodySchema>;
   'POST /api/runner/pairings/claim': BodyOf<typeof claimPairingBodySchema>;
   'PUT /api/runners/mine': BodyOf<typeof pairRunnerBodySchema>;
+  'PUT /api/me/pause': BodyOf<typeof pauseBodySchema>;
   'POST /api/registrations': BodyOf<typeof registrationBodySchema>;
   'POST /api/registrations/verify': BodyOf<typeof verifyRegistrationBodySchema>;
   'POST /api/password-resets': BodyOf<typeof passwordResetBodySchema>;

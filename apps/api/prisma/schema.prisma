@@ -601,6 +601,8 @@ model UserSettings {
   userId             String   @id @map("user_id")
   reposRoot          String?  @map("repos_root")
   mutedNotifications String[] @default(["session_failed"]) @map("muted_notifications")
+  // When the person paused their sessions (D204): none of theirs starts until it is null again.
+  pausedAt           DateTime? @map("paused_at") @db.Timestamptz(3)
   updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
   user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 

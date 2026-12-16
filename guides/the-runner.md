@@ -180,7 +180,10 @@ Three choices shape it:
 
 The service is stopped and started without being uninstalled (D157):
 **Stop** keeps it stopped — at the next login too — until **Start**, and **Restart** starts it
-again. And the Runner tells its machine where it is — connected or
+again. To hold the work without stopping anything, the person **pauses** it (D204): the sessions
+running finish, and none starts — scheduled or asked by hand — until **Resume**; **Stop now** ends
+the running ones too. The pause is the service's, not the Runner's: it decides when a session starts,
+so it holds whatever the machine does, a restart included. And the Runner tells its machine where it is — connected or
 not, the sessions it runs, the code of a pairing it asks for — on a socket of its data folder only
 its user can open.
 
@@ -440,8 +443,7 @@ again. Online, a confined session's commands cannot reach the service's host at 
 
 - **Windows**, and the Runner's service tried on a Linux machine.
 - **Phase 3**: a Runner in a container, for an organization that allows an API key (D12).
-- **Tillerly Desktop's open questions**: a Stop that waits for the sessions to end, the machine
-  renamed.
+- **Tillerly Desktop's open question**: the machine renamed.
 
 ## Further reading
 

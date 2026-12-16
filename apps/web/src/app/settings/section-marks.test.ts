@@ -11,6 +11,7 @@ const alertOf = (level: Alert['level'], link: string): Alert => ({
   title: 'A title',
   message: 'A message.',
   link,
+  action: null,
 });
 
 describe('sectionMarkOf', () => {

@@ -10,7 +10,7 @@ The prose is in [the node](../runs.md).
 
 ## Where it lives
 
-130 files, each told by its own comment, kind or name.
+135 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -21,6 +21,11 @@ The prose is in [the node](../runs.md).
 | [`apps/api/src/runs/dispatch/run-log.writer.ts`](../../apps/api/src/runs/dispatch/run-log.writer.ts) | Writes the lines of one run: the dispatch's own in order, one write at a time, without blocking the process output; a Runner's batch in one write, awaited by its report. One per execution of a run, built by RunLogsService: it holds the run's sequence. The dispatch's own lines take the next number; a Runner's lines come numbered, and are written at that number once. A writer reopened by another process of the service starts after the last line stored. |
 | [`apps/api/src/runs/dispatch/run-logs.service.ts`](../../apps/api/src/runs/dispatch/run-logs.service.ts) | Opens the log of a run: the writer keeps its order while the harness prints. |
 | [`apps/api/src/runs/dispatch/run-tokens.service.ts`](../../apps/api/src/runs/dispatch/run-tokens.service.ts) | Each run gets a random token for the workflow MCP server, valid only while the run is alive, and only with the token of the Runner that holds its run — its owner's person's (D94, D175) —, which relays its session's calls: a token sent by another Runner is unknown. Held in memory by its hash, and its hash in its run's row (RunStart.runTokenHash): a restart forgets them all, and the hello of the Runner brings back those of the runs it still holds whose hash matches (register). |
+| [`apps/api/src/runs/pause/pause.constants.ts`](../../apps/api/src/runs/pause/pause.constants.ts) | Constants: `PAUSE_PATH`. |
+| [`apps/api/src/runs/pause/pause.controller.ts`](../../apps/api/src/runs/pause/pause.controller.ts) | Pause, Resume and Stop now (D204): the person's own, the same in every tenant of theirs, so out of the tenant's mount. Answered with their machine as it is now. |
+| [`apps/api/src/runs/pause/pause.service.ts`](../../apps/api/src/runs/pause/pause.service.ts) | The person pauses and resumes their sessions (D204): the pause written first — from then on no start of theirs is written, and why each queued one waits is read again —, then, for Stop now, the ones running stopped. |
+| [`apps/api/src/runs/pause/pause.types.ts`](../../apps/api/src/runs/pause/pause.types.ts) | Types: `SessionsChoice`, `PauseBody`. |
+| [`apps/api/src/runs/pause/pause.validators.ts`](../../apps/api/src/runs/pause/pause.validators.ts) | Schemas: `sessionsChoiceSchema`, `pauseBodySchema`. |
 | [`apps/api/src/runs/plannable-run.mapper.ts`](../../apps/api/src/runs/plannable-run.mapper.ts) | A queued or running run as the queue, its preparation and its dispatch read it: its selects (`plannableRunSelect`, `runningRunSelect`, `runActorSelectOf`) and `PlannableRunMapper`, which maps their rows to a `PlannableRun`, a `RunningRun` and the `RunActor` of a member. |
 | [`apps/api/src/runs/planning/planner-session-target.service.ts`](../../apps/api/src/runs/planning/planner-session-target.service.ts) | A turn of the planning conversation: the human's messages not answered yet, in the conversation the harness resumes. The planner can read every repository of the plan. |
 | [`apps/api/src/runs/planning/planning-internal.interface.ts`](../../apps/api/src/runs/planning/planning-internal.interface.ts) | Interfaces: `SessionWorkspaceInput`, `SessionTicketsInput`, `ProjectPromptInput`. |
@@ -53,7 +58,7 @@ The prose is in [the node](../runs.md).
 | [`apps/api/src/runs/prisma/prisma-run.queries.ts`](../../apps/api/src/runs/prisma/prisma-run.queries.ts) | The where fragments of the runs that no mapper owns, stated once for the run repositories: an active run, a triage the Triage page shows, a member's queued runs. |
 | [`apps/api/src/runs/prisma/prisma-run.types.ts`](../../apps/api/src/runs/prisma/prisma-run.types.ts) | Types: `ActorRow`, `ActorConfigurationRow`, `PreviousSessionRow`, `PlannableRunRow`, `StartedForRow`, `RunViewRow`, `TriageRunRow`, `RunEventRow`, `QueuedRunRow`, `RunLogRow`, `RunHostRow`, `TicketRunRow`, `PlanActiveRunRow`, `PlanCostRow`, `PlanTicketCostRow`, `PlanRunFactsRows`, `PlanWorkRunRow`, `PlannerTurnRow`, `RunningRunRow`, `RunStatusOfRow`, `TicketRunFactRow`, `RunSpanRow`, `WaitingReasonRow`. |
 | [`apps/api/src/runs/queue/queue.constants.ts`](../../apps/api/src/runs/queue/queue.constants.ts) | Constants: `SCHEDULER_MS`, `SLOTS_OF`, `SCHEDULER`. |
-| [`apps/api/src/runs/queue/queue.interface.ts`](../../apps/api/src/runs/queue/queue.interface.ts) | Interfaces: `ActiveSlotQuery`, `ActiveSessionRef`, `TriageRequestFacts`, `EnqueueInput`, `ImplementationInput`, `FollowUpTicket`, `LeastBusyInput`, `SlotLoad`. |
+| [`apps/api/src/runs/queue/queue.interface.ts`](../../apps/api/src/runs/queue/queue.interface.ts) | Interfaces: `ActiveSlotQuery`, `ActiveSessionRef`, `TriageRequestFacts`, `EnqueueInput`, `ImplementationInput`, `OwnedRun`, `FollowUpTicket`, `LeastBusyInput`, `SlotLoad`. |
 | [`apps/api/src/runs/queue/run-dispatch-loop.service.ts`](../../apps/api/src/runs/queue/run-dispatch-loop.service.ts) | The dispatcher: starts every queued run whose slot is free and whose preparation succeeds. Each agent slot (the triage, each resolver of a member) runs one session at a time, across all projects; the planner and the publisher one at a time per plan. Queued runs wait for their slot, and for whatever blocks them (a login, an expired credential). Its state is in memory — the slots busy now, whether a pass runs — and rebuilt at start from the runs the Runners report (see RunReconciliationService), which opens it. |
 | [`apps/api/src/runs/queue/run-queue.repository.ts`](../../apps/api/src/runs/queue/run-queue.repository.ts) | What the queue reads of the runs: its slots, the queued runs with what their preparation reads, the runs a cancel or a Runner's hello reaches; and the one write that moves queued runs to another member (Reassign). Its status writes are RunLifecycleRepository's. |
 | [`apps/api/src/runs/queue/run-queue.service.ts`](../../apps/api/src/runs/queue/run-queue.service.ts) | The queue's use cases: what queues a session — by its schedule, by hand, for a plan, for a ticket — and what cancels one. Each path that queues kicks the dispatcher (RunDispatchLoopService). |
@@ -83,7 +88,7 @@ The prose is in [the node](../runs.md).
 | [`apps/api/src/runs/runs.constants.ts`](../../apps/api/src/runs/runs.constants.ts) | Constants: `ACTIVE_RUN_STATUSES`, `FINISHED_RUN_STATUSES`, `QUEUE_FOLLOW_UP_ATTEMPTS`, `RUNNER_GRACE_MS`, `RUNNER_DISCONNECTED`, `TRIGGER_WORDS`. |
 | [`apps/api/src/runs/runs.errors.ts`](../../apps/api/src/runs/runs.errors.ts) | Refusals: `RunNotFound`, `RunNotYours`, `PlanAlreadyPublishing`, `ActorNotConfigured`, `RunNotHeld`, `TriageProjectOff`, `TriageWithoutLogs`, `TriageAlreadyActive`, `TriageNotFound`, `TriageStillActive`, `GuideMissing`. |
 | [`apps/api/src/runs/runs.interface.ts`](../../apps/api/src/runs/runs.interface.ts) | Interfaces: `RunContext`, `IssuedRunToken`, `ReportedRunHash`, `StartedForTicket`, `RunEnd`, `RunStartedEvent`, `RunFinishedEvent`, `RunActor`, `RunConfiguration`, `PlannableRun`, `PlannablePlan`, `PlannablePlanTicket`, `PlannableFollowUpTicket`, `FailedBuild`, `RunFollowing`, `RunOutcome`, `RunPrompt`, `RunStart`, `NewRun`, `NewFollowUp`, `PlanWork`, `PlanWorkRun`, `RunReassignment`, `PlannerTurn`, `PlannerTurnMessage`, `PlanTicketsRef`, `PlanRunFacts`, `TicketRunRef`, `HeldTicketKinds`, `RunBlock`, `RunInterruption`, `RunnerArrival`, `RunningRun`, `RunStatusOf`, `RunLogColumns`. |
-| [`apps/api/src/runs/runs.module.ts`](../../apps/api/src/runs/runs.module.ts) | The Agent Runtime (D103): the runs, wired family by family — planning, queue, dispatch, retention, views, remote-runner —, the five run repositories bound to their Prisma implementations and the `Runner` port to `RemoteRunner`, each member's Runner process. |
+| [`apps/api/src/runs/runs.module.ts`](../../apps/api/src/runs/runs.module.ts) | The Agent Runtime (D103): the runs, wired family by family — planning, queue, pause, dispatch, retention, views, remote-runner —, the five run repositories bound to their Prisma implementations and the `Runner` port to `RemoteRunner`, each member's Runner process. |
 | [`apps/api/src/runs/runs.types.ts`](../../apps/api/src/runs/runs.types.ts) | Types: `RunEventName`, `RunTrigger`, `RunBlockedCode`, `TargetTicket`, `TargetSource`, `RunStartWrite`, `RunFinishWrite`, `RunStartedListener`, `RunFinishedListener`, `RunnerConnectListener`, `RunnerChangeListener`, `QueuedRunView`, `PlanActiveRun`. |
 | [`apps/api/src/runs/runs.validators.ts`](../../apps/api/src/runs/runs.validators.ts) | Schemas: `runTriggerSchema`, `targetSourceSchema`, `runBlockedCodeSchema`, `queuedRunViewSchema`, `planActiveRunSchema`. |
 | [`apps/api/src/runs/utils/run-log-lines.utils.ts`](../../apps/api/src/runs/utils/run-log-lines.utils.ts) | The lines the dispatch writes of its own into a run's log: the first, and the last ones. |
@@ -147,11 +152,15 @@ The prose is in [the node](../runs.md).
 
 ## Tests
 
-32 specs, 274 tests.
+34 specs, 283 tests.
 
 - [`apps/api/test/integration/follow-ups.spec.ts`](../../apps/api/test/integration/follow-ups.spec.ts) — 9 tests. One follow-up waits per ticket (D60), through the real queue and repository over a migrated PostgreSQL database, and what follows a ticket whose pull request is open on its tracker (D82). Nothing is dispatched: the queue waits for the start's reconciliation, which no test runs.
   - One follow-up waits per ticket (D60), on a migrated PostgreSQL database — 5
   - A ticket whose pull request is open, followed on its tracker (D82), on a migrated PostgreSQL database — 4
+- [`apps/api/test/integration/person-pause.spec.ts`](../../apps/api/test/integration/person-pause.spec.ts) — 6 tests. Pause, Resume and Stop now (D204) over a migrated PostgreSQL database: the start of a paused person's session is refused by its own write, whatever was read before it, and a colleague's is not; why each queued one waits is written at once, and cleared by Resume; Stop now ends the person's running sessions and no one else's, the queued ones kept. The Runner is paired to nobody here: what is proven is the API's side.
+  - No session of a paused person starts — 3
+  - Why a queued session waits, once the person paused — 1
+  - Stop now — 2
 - [`apps/api/test/integration/run-log-retention.spec.ts`](../../apps/api/test/integration/run-log-retention.spec.ts) — 6 tests. The log retention (D119): `RunLogRetentionService` over the real repositories on a migrated PostgreSQL database, two organizations. A log past the retention deleted and its run marked, a younger one kept, both rows kept; a queued or running run never expired; each organization held to its own retention; a retention shortened applied at the next tick; batch after batch until none is left; a tick run again changing nothing, the date of the deletion kept.
   - The log retention, on a migrated PostgreSQL database (D119) — 6
 - [`apps/api/test/integration/run-prompt.spec.ts`](../../apps/api/test/integration/run-prompt.spec.ts) — 8 tests. What a run records of the prompt it ran — the version of its owner's Custom prompt, or the Default instructions, and the revisions of the code's parts — written when it starts and read by its page; and what a plan's planner conversation records of the prompt it started with, on a migrated PostgreSQL database.
@@ -173,8 +182,8 @@ The prose is in [the node](../runs.md).
   - ProjectTargetRulesUtils.ticketBlockerOf: a resolver its owner's number turned off (D58, D72) — 3
 - [`apps/api/test/runs/resolver-ticket.spec.ts`](../../apps/api/test/runs/resolver-ticket.spec.ts) — 3 tests. `ResolverTicketUtils`, what a resolver session is for, the first source that applies: a planned ticket wins, whatever the session follows up; a follow-up is a review, a fix of the build or a resumption of the kind it was planned as; neither is none, and asks no kind.
   - ResolverTicketUtils: what a resolver session is for, the first source that applies — 3
-- [`apps/api/test/runs/run-dispatch.spec.ts`](../../apps/api/test/runs/run-dispatch.spec.ts) — 14 tests. RunDispatchService.execute over stand-ins of its edges: a cancel never lost; what the Runner reports recorded — its log, its outcome and RunFinished once, a job it cannot start, a project it cannot check out —; the run token valid only with its owner's Runner (D94); and the prompt the run ran, written at its start.
-  - RunDispatchService.execute: a cancel is never lost — 4
+- [`apps/api/test/runs/run-dispatch.spec.ts`](../../apps/api/test/runs/run-dispatch.spec.ts) — 15 tests. RunDispatchService.execute over stand-ins of its edges: a cancel never lost; what the Runner reports recorded — its log, its outcome and RunFinished once, a job it cannot start, a project it cannot check out —; the run token valid only with its owner's Runner (D94); and the prompt the run ran, written at its start.
+  - RunDispatchService.execute: a cancel is never lost — 5
   - RunDispatchService.execute: what the Runner reports is recorded — 5
   - RunDispatchService.execute: the prompt a run ran, recorded at its start — 4
   - RunDispatchService.execute: the service stopping — 1
@@ -256,3 +265,5 @@ The prose is in [the node](../runs.md).
   - waitingReasonOf — 4
   - isStoppable — 1
   - isActive — 1
+- [`e2e/tests/pause.spec.ts`](../../e2e/tests/pause.spec.ts) — 2 tests. Pause, Resume and Stop now in the browser (D204): the member pauses from the sidebar, a session they start then is queued and says their machine is paused, with Resume on every page; resumed, it waits for the machine as before; Stop now, asked first, ends the session running and pauses. The stack runs no Runner: a machine seeded, offline, is what there is to pause.
+  - The member’s sessions paused and resumed (D204) — 2

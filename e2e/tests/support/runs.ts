@@ -148,6 +148,19 @@ export const blocksOf = (runId: string): Promise<SessionBlock[]> =>
 export const RUNNER_WAIT =
   /has no Runner paired: pair one on Settings › Runner|Runner \(.+\) is offline: start it on that machine/;
 
+// Why a queued session waits once its member paused their sessions (D204), as the API words it.
+export const MACHINE_PAUSED = /'s machine is paused: the session starts once it is resumed/;
+
+// The status of a session, as its row holds it.
+export const sessionStatusOf = (id: string): Promise<string | null> =>
+  onE2eDatabase(async (client) => {
+    const { rows } = await client.query<{ status: string }>(
+      `SELECT status FROM runs WHERE id = $1`,
+      [id],
+    );
+    return rows[0]?.status ?? null;
+  });
+
 // Why a session on a disabled project waits, as the project's rules word it.
 export const disabledProjectWaitOf = (name: string): string =>
   `${name} is disabled: enable it on Settings › Projects, or cancel this run`;

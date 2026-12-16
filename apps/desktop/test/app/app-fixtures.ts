@@ -63,6 +63,8 @@ export interface FactsOptions {
   signIn?: AppFacts['signIn'];
   // None known: this machine's API not answering yet.
   controlPlane?: string | null;
+  // Whether the person's sessions are paused; not known unless a test says.
+  paused?: boolean;
 }
 
 // The facts, those not named those of a machine online.
@@ -73,6 +75,7 @@ export const factsOf = (options: FactsOptions = {}): AppFacts => ({
   update: options.update ?? NO_UPDATE,
   failure: options.failure ?? null,
   controlPlane: options.controlPlane === undefined ? CONTROL_PLANE : options.controlPlane,
+  paused: options.paused ?? null,
   mutes: { muted: [], problem: null },
   signIn: options.signIn ?? {
     signedIn: true,

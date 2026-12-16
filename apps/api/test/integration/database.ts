@@ -54,6 +54,10 @@ import { RunnersService } from '../../src/runners/runners.service';
 import { RunnerSecretsUtils } from '../../src/runners/utils/runner-secrets.utils';
 import { RunnerProtocolUtils } from '../../src/runners/utils/runner-protocol.utils';
 import { RunnerWaitUtils } from '../../src/runners/utils/runner-wait.utils';
+import { PrismaMemberSettingRepository } from '../../src/settings/prisma/prisma-member-setting.repository';
+import { SettingMapper } from '../../src/settings/setting.mapper';
+import { SettingsService } from '../../src/settings/settings.service';
+import { WorkspaceRulesUtils } from '../../src/settings/utils/workspace-rules.utils';
 import type { CurrentMember } from '../../src/members/members.interface';
 import { PrismaErrorsUtils } from '../../src/prisma/utils/prisma-errors.utils';
 import { UserMapper } from '../../src/users/user.mapper';
@@ -460,6 +464,7 @@ export const runnersOver = (
     new PrismaErrorsUtils(),
   );
   const members = tenancyOver(db.prisma, transactions).members;
+  const settingMapper = new SettingMapper();
   const owners = new RunnerOwnersService(members, new OptionalUtils());
   const link = runnerLinkOver(repository, owners);
   const runners = new RunnersService(
@@ -472,6 +477,12 @@ export const runnersOver = (
     protocol,
     members,
     usersOver(db.prisma, transactions),
+    new SettingsService(
+      new PrismaMemberSettingRepository(db.prisma, settingMapper, transactions),
+      settingMapper,
+      new WorkspaceRulesUtils(),
+      members,
+    ),
     transactions,
     db.config,
   );

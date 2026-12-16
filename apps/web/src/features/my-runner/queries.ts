@@ -2,7 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import type { RunnerAnswer } from '@tillerly/contracts/runners/runners.types';
 import { FAST_MS, SLOW_MS } from '@/lib/query/cadences';
 import { runnerKeys } from '@/lib/query/keys/runner';
-import { getMyRunner } from './api';
+import { useWrite } from '@/lib/query/use-write';
+import { chooseSessions, getMyRunner } from './api';
 import { reachOf, RUNNER_ASKABLE, type RunnerReach } from './answer';
 import { cadenceOf, type RunnerCadence } from './presence';
 
@@ -26,6 +27,10 @@ export const useMyRunner = () =>
     queryFn: getMyRunner,
     refetchInterval: (query) => CADENCE[cadenceOf(query.state.data?.runner ?? null)],
   });
+
+// Pause, Resume and Stop now (D204): why the queued sessions wait changes with it, and Stop now ends
+// the ones running.
+export const useChooseSessions = () => useWrite(chooseSessions, ['runner', 'session']);
 
 // Whether the member's Runner can be asked now, and what is said under the button that asks it,
 // given its last answer: each feature says it in its own words (noteOf).

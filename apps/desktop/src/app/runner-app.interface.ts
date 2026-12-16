@@ -16,6 +16,7 @@ import type {
   AppAction,
   AppBusy,
   OfferedAction,
+  PauseAction,
   AppPhase,
   PairingNotice,
   AppScreen,
@@ -46,6 +47,9 @@ export interface AppFacts {
   update: DesktopUpdate;
   failure: AppFailure | null;
   controlPlane: string | null;
+  // Whether the person's sessions are paused (D204); null while not known: nobody signed in, the API
+  // not read yet.
+  paused: boolean | null;
   mutes: MutesView;
   signIn: SignInFacts;
 }
@@ -123,6 +127,8 @@ export interface AppView {
   sessions: RunnerSessionStatus[];
   update: DesktopUpdate;
   offered: OfferedAction[];
+  // What the tray offers of the person's sessions (D204).
+  pauseOffered: PauseAction[];
   pairing: RunnerPairingStatus | null;
   failure: AppFailure | null;
   machine: MachineView;

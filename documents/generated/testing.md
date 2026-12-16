@@ -97,7 +97,7 @@ The prose is in [the node](../testing.md).
 
 ## Tests
 
-116 specs, 817 tests.
+118 specs, 825 tests.
 
 - [`apps/api/test/budget/statement-budget.spec.ts`](../../apps/api/test/budget/statement-budget.spec.ts) — 8 tests. The statement budget (D122): what the hottest requests send PostgreSQL, counted on the service as main.ts starts it, so that a statement per row of a list — an N+1 — fails here before a load test measures it. A request is called once to warm what it reads once per process, then counted.
   - The statement budget of the hottest requests (D122), on the service started whole — 8
@@ -201,6 +201,10 @@ The prose is in [the node](../testing.md).
   - The answer on the Runner’s stream — 3
   - Always and the Policies page (D154, D155) — 1
   - The rules the migration writes by hand — 2
+- [`apps/api/test/integration/person-pause.spec.ts`](../../apps/api/test/integration/person-pause.spec.ts) — 6 tests. Pause, Resume and Stop now (D204) over a migrated PostgreSQL database: the start of a paused person's session is refused by its own write, whatever was read before it, and a colleague's is not; why each queued one waits is written at once, and cleared by Resume; Stop now ends the person's running sessions and no one else's, the queued ones kept. The Runner is paired to nobody here: what is proven is the API's side.
+  - No session of a paused person starts — 3
+  - Why a queued session waits, once the person paused — 1
+  - Stop now — 2
 - [`apps/api/test/integration/plan-documentation.spec.ts`](../../apps/api/test/integration/plan-documentation.spec.ts) — 6 tests. The repository a plan publishes its ADRs and terms on, kept one of its repositories by every write, through PrismaPlanRepository on a migrated PostgreSQL database: the one chosen is stored; a change taking it out, or a write naming one the plan no longer has, leaves the plan to none in the same write; a change choosing it and one taking it out at once never leave it on a repository it does not have; a change keeping it keeps it; the project deleted leaves none (ON DELETE SET NULL).
   - The repository a plan publishes on, on a migrated PostgreSQL database — 6
 - [`apps/api/test/integration/plan-owner.spec.ts`](../../apps/api/test/integration/plan-owner.spec.ts) — 9 tests. Every change of a plan is its owner's (D68), through the real PlansService over a migrated PostgreSQL database: a colleague is refused PLAN_NOT_YOURS before anything else is read or written. What a refused change would have needed past that check is a double that is never reached.
@@ -376,6 +380,8 @@ The prose is in [the node](../testing.md).
   - /outcomes: the figures over any days, a tile’s chart, the breakdown (D149) — 2
 - [`e2e/tests/passwords.spec.ts`](../../e2e/tests/passwords.spec.ts) — 1 test. A password link (/password): an admin makes the link of a member who joined, the member sets a new password by it on the two halves of Sign in, is signed in and their other sign-in ends; then they change it from their menu.
   - /password: a password link, on the two halves of Sign in — 1
+- [`e2e/tests/pause.spec.ts`](../../e2e/tests/pause.spec.ts) — 2 tests. Pause, Resume and Stop now in the browser (D204): the member pauses from the sidebar, a session they start then is queued and says their machine is paused, with Resume on every page; resumed, it waits for the machine as before; Stop now, asked first, ends the session running and pauses. The stack runs no Runner: a machine seeded, offline, is what there is to pause.
+  - The member’s sessions paused and resumed (D204) — 2
 - [`e2e/tests/permission-requests.spec.ts`](../../e2e/tests/permission-requests.spec.ts) — 2 tests. The Permission requests (D154): a running session of the member's asks to run a command outside the sandbox; the dialog shows it on whatever page they are, they answer Always, the rule it wrote is on Policies for the Resolver, and the session's page says how it was answered. Answered elsewhere meanwhile, the dialog moves to the next; put aside by Later, the sidebar brings it back.
   - Permission requests: a session asks its member (D154) — 2
 - [`e2e/tests/plans-publish.spec.ts`](../../e2e/tests/plans-publish.spec.ts) — 1 test. Publish of a plan whose repositories have no Documentation, in the browser: the question names the ADR left out, and once the member agrees the plan is published without it.

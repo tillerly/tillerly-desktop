@@ -14,6 +14,7 @@ import { members } from './en/members';
 import { organizationSettings } from './en/organizationSettings';
 import { outcomes } from './en/outcomes';
 import { overview } from './en/overview';
+import { pause } from './en/pause';
 import { passwords } from './en/passwords';
 import { passwordResets } from './en/passwordResets';
 import { permissionRequests } from './en/permissionRequests';
@@ -38,6 +39,7 @@ export const en = {
   errors,
   shell,
   overview,
+  pause,
   delivery,
   triage,
   builder,

@@ -20,7 +20,7 @@ import type {
 } from '../runs.interface';
 import type { RunEventName, RunFinishWrite, RunStartWrite, QueuedRunView } from '../runs.types';
 import type { OwnerRef, TenantRef } from '../../tenancy/tenancy.interface';
-import { ACTIVE } from './prisma-run.queries';
+import { ACTIVE, NOT_PAUSED } from './prisma-run.queries';
 
 // The Prisma implementation of `RunLifecycleRepository`: every status write of a run — create,
 // queue a follow-up, start, finish, cancel, interrupt, the blocked reason, the conversation id —,
@@ -141,7 +141,7 @@ export class PrismaRunLifecycleRepository extends RunLifecycleRepository {
   ): Promise<RunStartWrite> {
     return this.outbox.transaction(async (tx) => {
       const { count } = await tx.run.updateMany({
-        where: { id, status: 'queued', memberId: owner.memberId },
+        where: { AND: [{ id, status: 'queued', memberId: owner.memberId }, NOT_PAUSED] },
         data: {
           status: 'running',
           startedAt,

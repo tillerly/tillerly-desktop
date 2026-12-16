@@ -46,8 +46,9 @@ export abstract class RunLifecycleRepository {
   abstract unblock(id: string): Promise<void>;
 
   // Moves a queued run to running and announces RunStarted; 'not_queued' when the run is no longer
-  // queued (cancelled meanwhile), or no longer the member's it was prepared for (reassigned
-  // meanwhile: its next dispatch prepares it for its new owner), and nothing is written.
+  // queued (cancelled meanwhile), no longer the member's it was prepared for (reassigned
+  // meanwhile: its next dispatch prepares it for its new owner), or paused meanwhile by its person
+  // (D204: it stays queued), and nothing is written.
   abstract start(id: string, start: RunStart): Promise<RunStartWrite>;
 
   abstract setSessionId(id: string, sessionId: string): Promise<void>;

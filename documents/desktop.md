@@ -370,11 +370,23 @@ them Tillerly Desktop's update — **Download**, **Try again** or **Restart to u
 ## The menu
 
 `TrayMenuUtils.itemsOf(view)`: the state's line, where it is paired with its version, its sessions by
-the keys of their tickets; the offered actions; Pair this machine… when it must be paired; a line when
+the keys of their tickets; the person's sessions paused, resumed or stopped (D204, below); the offered actions; Pair this machine… when it must be paired; a line when
 the last command failed; Open Tillerly, Open in the dashboard › Runner, Harness, Policies (what the
 dashboard holds stays there) — in the dashboard's window (D180) —, Settings of this machine…, Show
 the logs (the service's); Quit (the Runner keeps running).
 `ElectronDesktop` makes it Electron's menu; a click is an `AppAction`.
+
+**Pause, Resume and Stop now…** (D204, [runs](runs.md#pause-resume-and-stop-now-d204)): the pause is the
+API's, so [`AppPauseService`](../apps/desktop/src/app/pause/app-pause.service.ts) reads it
+(`GET /api/runners/mine`) and writes it (`PUT /api/me/pause`) through the forwarder, with the desktop
+sign-in: once the person is signed in, each time the Runner comes or goes, and as soon
+as an answer to the pause passes — the tray's own or the dashboard's window's, `ControlPlaneForwarder.answered`,
+which tells a route and a status, never a body nor a token. Never on a timer: each request counts as the
+sign-in used, and one a minute would keep a sign-in nobody uses from ending after its 30 days. Nobody signed in, it is not known and nothing
+is offered; a read not answered keeps what was known. Paused and online, the first line says *Paused · 2
+sessions finishing* and the mark is the stopped one; the Runner out of reach, the line says that, Resume
+still offered. Stop now is asked first while sessions run. A choice the API did not take is a failure, as
+a command's.
 
 ## What is asked first
 

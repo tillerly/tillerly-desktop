@@ -18,10 +18,15 @@ import type {
   RunningRun,
   RunStatusOf,
 } from '../runs.interface';
-import type { ActiveSessionRef, ActiveSlotQuery, SlotLoad } from '../queue/queue.interface';
+import type {
+  ActiveSessionRef,
+  ActiveSlotQuery,
+  OwnedRun,
+  SlotLoad,
+} from '../queue/queue.interface';
 import type { OwnerRef, TenantRef } from '../../tenancy/tenancy.interface';
 import type { TicketRef } from '../../work/work.interface';
-import { ACTIVE, queuedOf } from './prisma-run.queries';
+import { ACTIVE, queuedOf, runningOf } from './prisma-run.queries';
 import type { QueuedRunView } from '../runs.types';
 
 // The Prisma implementation of `RunQueueRepository`: the queue's reads — the actor for a member, a
@@ -151,6 +156,14 @@ export class PrismaRunQueueRepository extends RunQueueRepository {
       distinct: ['tenantId', 'memberId'],
       select: { tenantId: true, memberId: true },
     });
+  }
+
+  async runningOf(owners: readonly OwnerRef[]): Promise<OwnedRun[]> {
+    const rows = await this.prisma.run.findMany({
+      where: runningOf(owners),
+      select: { id: true, tenantId: true, memberId: true },
+    });
+    return rows.map(({ id, tenantId, memberId }) => ({ id, owner: { tenantId, memberId } }));
   }
 
   async findRunning(

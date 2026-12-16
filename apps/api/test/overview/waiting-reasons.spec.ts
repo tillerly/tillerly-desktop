@@ -17,6 +17,10 @@ const STORED_CONNECTING: WaitingReason = {
   reason: "Bea's Runner (bea-laptop) is connecting",
   code: 'runner_connecting',
 };
+const STORED_PAUSED: WaitingReason = {
+  reason: "Bea's machine is paused: the session starts once it is resumed",
+  code: 'paused',
+};
 const NO_CONNECTOR: WaitingReason = {
   reason:
     'service-59 has no Tickets connector: choose it on Settings › Projects, or cancel this run',
@@ -32,6 +36,8 @@ const OFFLINE: RunnerWait = {
   state: 'offline',
   reason: "Bea's Runner (bea-laptop) is offline: start it on that machine",
 };
+
+const PAUSED: RunnerWait = { state: 'paused', reason: STORED_PAUSED.reason };
 
 describe("The waiting sessions' reasons, read at read time", () => {
   test('Given sessions stored connecting, when the Runner is offline now, then each says offline', () => {
@@ -55,5 +61,21 @@ describe("The waiting sessions' reasons, read at read time", () => {
       BEFORE_ITS_CODE.reason,
     ]);
     expect(reasons.reasonsOf([NO_CONNECTOR], null)).toEqual([NO_CONNECTOR.reason]);
+  });
+});
+
+describe("The sessions the person's pause holds (D204)", () => {
+  test('Given sessions waiting for the machine, when the person is paused now, then they are counted as held by the pause and say no reason of their own; a wait of another kind keeps its sentence', () => {
+    const waiting = [STORED_PAUSED, STORED_OFFLINE, NO_CONNECTOR];
+
+    expect(reasons.pausedCountOf(waiting, PAUSED)).toBe(2);
+    expect(reasons.reasonsOf(waiting, PAUSED)).toEqual([NO_CONNECTOR.reason]);
+  });
+
+  test('Given a session stored paused, when the person resumed, then none is held, and it says where the Runner is now, if it is away', () => {
+    expect(reasons.pausedCountOf([STORED_PAUSED], null)).toBe(0);
+    expect(reasons.pausedCountOf([STORED_PAUSED], OFFLINE)).toBe(0);
+    expect(reasons.reasonsOf([STORED_PAUSED], OFFLINE)).toEqual([OFFLINE.reason]);
+    expect(reasons.reasonsOf([STORED_PAUSED], null)).toEqual([]);
   });
 });

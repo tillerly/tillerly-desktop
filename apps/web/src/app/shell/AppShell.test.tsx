@@ -395,6 +395,7 @@ describe('The sidebar (D138)', () => {
           title: 'Jira refused its token',
           message: 'Replace it on its card.',
           link: '/settings/connectors',
+          action: null,
         },
       ]),
     );
@@ -441,6 +442,41 @@ describe('The sidebar (D138)', () => {
     expect(line.getAttribute('href')).toBe(inAcme('/settings/runner'));
     expect(line.querySelector('svg.lucide-bot')).not.toBeNull();
     expect(line.querySelector('[data-glyph]')).toBeNull();
+  });
+
+  test('Given a session running, when the person pauses from the sidebar, then it is sent and the line says Paused; Stop now is asked first, and nothing is sent before the answer', async () => {
+    const user = userEvent.setup();
+    const sent: unknown[] = [];
+    let mine = myRunnerView(runnerView({ runningSessions: 1 }));
+    server.use(
+      get('/me', meView()),
+      get('/alerts', []),
+      mock.get(apiUrl('/runners/mine'), () => HttpResponse.json(mine)),
+      mock.put(apiUrl('/me/pause'), async ({ request }) => {
+        sent.push(await request.json());
+        mine = myRunnerView(runnerView({ runningSessions: 1 }), true);
+        return HttpResponse.json(mine);
+      }),
+    );
+    openAt(HOME);
+
+    await user.click(await screen.findByRole('button', { name: 'Pause or resume your sessions' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Pause' }));
+    expect((await screen.findByRole('link', { name: /Paused/ })).textContent).toContain(
+      '1 session',
+    );
+    expect(sent).toEqual([{ sessions: 'finish' }]);
+
+    await user.click(screen.getByRole('button', { name: 'Pause or resume your sessions' }));
+    expect((await screen.findAllByRole('menuitem')).map((item) => item.textContent)).toEqual([
+      'Resume',
+      'Stop now…',
+    ]);
+    await user.click(screen.getByRole('menuitem', { name: 'Stop now…' }));
+    const asked = await screen.findByRole('alertdialog', { name: 'Stop your sessions now?' });
+    expect(sent).toHaveLength(1);
+    await user.click(within(asked).getByRole('button', { name: 'Stop now' }));
+    await waitFor(() => expect(sent).toEqual([{ sessions: 'finish' }, { sessions: 'stop' }]));
   });
 
   test('Given a page of the frame, when the person presses ⌘K and chooses Teams, then the palette closes on the teams', async () => {

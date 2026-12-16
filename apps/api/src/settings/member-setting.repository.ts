@@ -6,7 +6,7 @@ import type { OwnerRef, TenantRef } from '../tenancy/tenancy.interface';
 
 // A member's own settings (members_settings, D45): where their projects come from and how many
 // tickets their resolvers work at once (D58); and their person's settings of the machine (user_settings,
-// D179): the repositories folder and the notification mutes, the same in every tenant of theirs.
+// D179): the repositories folder, the notification mutes and the pause, the same in every tenant of theirs.
 export abstract class MemberSettingRepository {
   // The member's workspace — their tenant's source of projects, their person's folder —; null for no
   // such member. Joins the transaction open in the call.
@@ -40,6 +40,13 @@ export abstract class MemberSettingRepository {
 
   // The person's notification mutes (D161, D179); null when they have no row.
   abstract mutesOf(userId: string): Promise<NotificationMutes | null>;
+
+  // Whether the person paused their sessions (D204); false when they have no row.
+  abstract isPaused(userId: string): Promise<boolean>;
+
+  // Writes when the person paused their sessions, or that they no longer are (null), the row made when
+  // they had none.
+  abstract savePause(userId: string, pausedAt: Date | null): Promise<void>;
 
   // Writes the person's notification mutes, the row made when they had none; what it holds now.
   abstract saveMutes(userId: string, mutes: NotificationMutes): Promise<NotificationMutes>;

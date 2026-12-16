@@ -10,6 +10,7 @@ const EXPIRED: Alert = {
   title: 'Jira credential expired',
   message: 'It expired on 2026-09-28: create a new token and save it here',
   link: '/connectors',
+  action: null,
 };
 
 const LIMIT: Alert = {
@@ -17,6 +18,7 @@ const LIMIT: Alert = {
   title: 'Claude Code: weekly limit at 92%',
   message: 'At 100% the sessions of the agents fail until it resets Mon 6 Oct, 09:00',
   link: '/harness',
+  action: null,
 };
 
 const WAITING: Alert = {
@@ -24,6 +26,7 @@ const WAITING: Alert = {
   title: '2 items need you',
   message: 'Pull requests to open, comments to answer, decisions to take',
   link: '/work',
+  action: null,
 };
 
 describe('urgentAlertsOf', () => {

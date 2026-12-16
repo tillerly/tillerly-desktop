@@ -275,11 +275,6 @@
       "count": 2
     }
   },
-  "apps/api/src/overview/alerts.service.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "apps/api/src/overview/utils/alert-rules.utils.ts": {
     "no-nested-ternary": {
       "count": 1

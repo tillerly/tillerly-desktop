@@ -14,6 +14,7 @@ import type {
   ConfirmedAction,
   DashboardPage,
   OfferedAction,
+  PauseAction,
   PairingEnd,
   TrayIcon,
   UpdateStep,
@@ -190,6 +191,14 @@ export const OFFERED: Readonly<Record<AppPhase, readonly OfferedAction[]>> = {
   unpairing: [],
 };
 
+// What the menu offers of the person's sessions (D204), by whether they are paused, read from the API:
+// nothing while that is not known.
+export const PAUSE_OFFERED: Readonly<Record<`${boolean | null}`, readonly PauseAction[]>> = {
+  true: ['resume'],
+  false: ['pause'],
+  null: [],
+};
+
 // Whether a phase may be updated from: not while a command of the app runs.
 export const UPDATABLE: Readonly<Record<AppPhase, boolean>> = {
   online: true,
@@ -210,6 +219,7 @@ export const UPDATABLE: Readonly<Record<AppPhase, boolean>> = {
 // pairing.
 export const ASKED_ALWAYS: Readonly<Record<ConfirmedAction, boolean>> = {
   stop: false,
+  stop_now: false,
   restart: false,
   update: false,
   save: false,

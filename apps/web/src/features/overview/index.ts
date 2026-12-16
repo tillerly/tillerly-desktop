@@ -2,4 +2,4 @@
 // — there is no Overview page: what app/ may import.
 export { ALERT_GLYPH, urgentAlertsOf } from './alert-rules';
 export { useAlerts } from './queries';
-export { AlertList } from './components/AlertList';
+export { AlertList, type AlertActions } from './components/AlertList';

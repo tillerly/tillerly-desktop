@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { AppPairingService } from './app-pairing.service';
+import { AppPauseService } from './pause/app-pause.service';
 import { AppViewService } from './app-view.service';
 import { ConfirmationsService } from './confirmations.service';
 import { Desktop } from './desktop/desktop.port';
@@ -10,7 +11,8 @@ import { AppUpdatesService } from './app-updates.service';
 import { AppWordsUtils } from './utils/app-words.utils';
 
 // What the menu and the windows ask, one handler each: the Runner started, stopped or
-// restarted through its service — Stop and Restart asked first while sessions run —, updated,
+// restarted through its service — Stop and Restart asked first while sessions run —, the person's
+// sessions paused, resumed or stopped (D204), the application updated, the machine
 // paired again; the dashboard's window, one of its pages, the logs or This machine opened (D180: the
 // dashboard is the application's own window, no longer the browser); the app quit, the Runner left as
 // it is.
@@ -28,6 +30,9 @@ export class AppActionsService {
       this.confirmations.when('restart', () =>
         this.commands.service('restarting', SERVICE_REQUESTS.restart),
       ),
+    pause: () => this.pauses.choose('finish'),
+    resume: () => this.pauses.choose('start'),
+    stop_now: () => this.confirmations.when('stop_now', () => this.pauses.choose('stop')),
     download_update: () => this.updates.download(),
     retry_update: () => this.updates.download(),
     restart_to_update: () => this.confirmations.when('update', () => this.updates.install()),
@@ -50,6 +55,7 @@ export class AppActionsService {
     private readonly pairing: AppPairingService,
     private readonly desktop: Desktop,
     private readonly words: AppWordsUtils,
+    private readonly pauses: AppPauseService,
   ) {}
 
   act(action: AppAction): Promise<boolean | void> {

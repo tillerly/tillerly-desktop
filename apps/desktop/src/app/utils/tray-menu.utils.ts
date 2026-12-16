@@ -3,11 +3,11 @@ import { OptionalUtils } from '../../common/utils/optional.utils';
 import type { DesktopStartPhase } from '../../bridge/bridge.types';
 import { START_OPENS_TILLERLY } from '../runner-app.constants';
 import type { AppView, MenuItemSpec } from '../runner-app.interface';
-import type { AppAction, OfferedAction } from '../runner-app.types';
+import type { AppAction, OfferedAction, PauseAction } from '../runner-app.types';
 import { AppWordsUtils } from './app-words.utils';
 
-// The tray's menu (D157): the state, then the Runner's
-// actions, then the dashboard's pages and this machine's settings, then Quit — a pure function of the
+// The tray's menu (D157): the state, then the person's sessions paused, resumed or stopped (D204), the
+// Runner's actions, then the dashboard's pages and this machine's settings, then Quit — a pure function of the
 // view and of this machine's API's start, which the adapter turns into Electron's menu. A start that
 // failed says so, its window closed or not, Open Tillerly opening it.
 @Injectable()
@@ -23,6 +23,7 @@ export class TrayMenuUtils {
     return [
       this.headerOf(view),
       [this.separator()],
+      view.pauseOffered.map((action) => this.action(this.actionLabel(action), action, true)),
       view.offered.map((action) => this.action(this.actionLabel(action), action, true)),
       this.optional.itemsWhen(view.screen === 'pairing', [
         this.action(t('menu.pair'), 'open_settings', true),
@@ -57,7 +58,7 @@ export class TrayMenuUtils {
   }
 
   // Each offered action's label.
-  private actionLabel(action: OfferedAction): string {
+  private actionLabel(action: OfferedAction | PauseAction): string {
     return this.words.t(`actions.${action}`);
   }
 

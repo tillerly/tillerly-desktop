@@ -33,6 +33,13 @@ export interface AnsweredRoute {
   token: string | null;
 }
 
+// An answer of the control plane as the application's own parts are told it (D204): its route and its
+// status, never its body nor its token.
+export interface ForwardedAnswer {
+  route: ForwardedRoute;
+  status: number;
+}
+
 // One rule of what an answer says of the sign-in: when it holds, the event.
 export interface SignInEventRule {
   holds: (answered: AnsweredRoute) => boolean;

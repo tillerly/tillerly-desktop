@@ -127,6 +127,7 @@ background loop — to the node that owns it.
 | loop build-sync (1 min) — the CI builds of the head commit of every open pull request | [pull-request-follow-up](pull-request-follow-up.md) |
 | loop domain-events-replay (1 min) — DomainEventsService delivering the outbox again | [domain-events](domain-events.md) |
 | a domain event (TicketStatusChanged, RunFinished, …) — the catalog, the append in a transaction, the delivery | [domain-events](domain-events.md) |
+| Pause, Resume and Stop now… in the sidebar, on Settings › Runner and in the tray — PUT /api/me/pause | [runs](runs.md) |
 | RunQueueService.dispatch and onApplicationBootstrap — the coalescing dispatcher, and the runs left running followed again or marked failed at start | [background-work](background-work.md) |
 | the runner process of npm run dev -w @tillerly/runner, npm run runner (`apps/runner/src/runner/main.ts`) — Not paired. To pair this Runner …, Paired with …, Connected to …, Cannot connect to …, This Runner was revoked, a job taken, its reports | [runner](runner.md) |
 | loop run-files-sweep (5 min, in the Runner process) — RunFilesSweepService.sweep, the files a killed Runner left | [runner](runner.md) |

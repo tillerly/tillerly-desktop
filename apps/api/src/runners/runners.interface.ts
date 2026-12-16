@@ -1,10 +1,10 @@
 import type {
   PairingState,
   RunnerAnswer,
-  RunnerAwayState,
   RunnerPresence,
   RunnerRequest,
   RunnerState,
+  RunnerWaitState,
   RunnerStreamPhase,
 } from './runners.types';
 import type { RunnerCapability } from '@tillerly/runner/protocol/runs/remote-runner/remote-runner.types';
@@ -137,17 +137,18 @@ export interface TokenIssue {
   tokenHash: string;
 }
 
-// Why a member's session waits for their person's Runner, by its state.
+// Why a member's session waits for their person's Runner, by its state, or for their pause to end.
 export interface RunnerWaitFacts {
+  paused: boolean;
   state: RunnerState;
   memberName: string;
   machine: string;
 }
 
-// Why a member's session waits for their Runner: where the Runner is, which a reading of the waits
-// counts by (D150), and the reason as the human must fix it, naming the member.
+// Why a member's session waits for their Runner: their pause, or where the Runner is, which a reading
+// of the waits counts by (D150), and the reason as the human must fix it, naming the member.
 export interface RunnerWait {
-  state: RunnerAwayState;
+  state: RunnerWaitState;
   reason: string;
 }
 

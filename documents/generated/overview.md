@@ -19,26 +19,27 @@ The prose is in [the node](../overview.md).
 | [`apps/api/src/overview/overview.controller.ts`](../../apps/api/src/overview/overview.controller.ts) | `GET /api/alerts`: the alerts of the member who asks, from AlertsService, no logic of its own. |
 | [`apps/api/src/overview/overview.interface.ts`](../../apps/api/src/overview/overview.interface.ts) | Interfaces: `UsageAlert`, `UsageAlertsInput`, `CredentialAlertFacts`, `WorkAlertFacts`. |
 | [`apps/api/src/overview/overview.module.ts`](../../apps/api/src/overview/overview.module.ts) | The alerts' module: the modules whose services it asks the facts of, its controller, AlertsService and the utils that turn the facts into alerts. |
-| [`apps/api/src/overview/overview.types.ts`](../../apps/api/src/overview/overview.types.ts) | Types: `Alert`, `AlertLevel`, `ReasonNow`. |
-| [`apps/api/src/overview/overview.validators.ts`](../../apps/api/src/overview/overview.validators.ts) | Schemas: `alertLevelSchema`, `alertSchema`, `alertsSchema`. |
+| [`apps/api/src/overview/overview.types.ts`](../../apps/api/src/overview/overview.types.ts) | Types: `Alert`, `AlertLevel`, `AlertAction`, `ReasonNow`. |
+| [`apps/api/src/overview/overview.validators.ts`](../../apps/api/src/overview/overview.validators.ts) | Schemas: `alertLevelSchema`, `alertActionSchema`, `alertSchema`, `alertsSchema`. |
 | [`apps/api/src/overview/utils/alert-rules.utils.ts`](../../apps/api/src/overview/utils/alert-rules.utils.ts) | What the human must do for the agents to keep running, from the facts each alert reads. |
 | [`apps/api/src/overview/utils/usage-alerts.utils.ts`](../../apps/api/src/overview/utils/usage-alerts.utils.ts) | The plan usage alerts: a window at 100 % or more an error, from 90 % (`USAGE_WARNING_PERCENT`) a warning, each saying when it resets when the window gives a time. |
-| [`apps/api/src/overview/utils/waiting-reasons.utils.ts`](../../apps/api/src/overview/utils/waiting-reasons.utils.ts) | What a waiting session says in the alert, by its code: a wait for the person's Runner by the Runner's state now — none once it is connected —, so that the alert and the sidebar change together; any other wait by the sentence stored when the session was prepared. |
+| [`apps/api/src/overview/utils/waiting-reasons.utils.ts`](../../apps/api/src/overview/utils/waiting-reasons.utils.ts) | What a waiting session says in the alert, by its code: a wait for the person's Runner by the Runner's state now — none once it is connected —, so that the alert and the sidebar change together; any other wait by the sentence stored when the session was prepared. The sessions the person's pause holds are counted apart, and say no reason here. |
 | [`apps/web/src/features/overview/alert-rules.ts`](../../apps/web/src/features/overview/alert-rules.ts) | Which alerts the dashboard shows, and how: what blocks the agents, an alert's key, and its level's glyph (D139). |
 | [`apps/web/src/features/overview/api.ts`](../../apps/web/src/features/overview/api.ts) | The alerts of the overview, typed by the API's contract. |
-| [`apps/web/src/features/overview/components/AlertList.tsx`](../../apps/web/src/features/overview/components/AlertList.tsx) | What the member must do for the agents to keep running, each a row across the page with the page where to do it (D138): its glyph, its title in bold, the API's message, and **Fix it →**. The title and the message are the API's: it names what is wrong and where. With none, nothing: not even the space of an empty list. |
-| [`apps/web/src/features/overview/index.ts`](../../apps/web/src/features/overview/index.ts) | Re-exports: `ALERT_GLYPH`, `urgentAlertsOf`, `useAlerts`, `AlertList`. |
+| [`apps/web/src/features/overview/components/AlertList.tsx`](../../apps/web/src/features/overview/components/AlertList.tsx) | What an alert's row does itself, by its action (D204), given by the frame: the button is of the feature the action belongs to. |
+| [`apps/web/src/features/overview/index.ts`](../../apps/web/src/features/overview/index.ts) | Re-exports: `ALERT_GLYPH`, `urgentAlertsOf`, `useAlerts`, `AlertList`, `AlertActions`. |
 | [`apps/web/src/features/overview/queries.ts`](../../apps/web/src/features/overview/queries.ts) | What needs the member, on every page: read every 15 s, it moves with checks and settings. |
 | [`apps/web/src/lib/i18n/en/overview.ts`](../../apps/web/src/lib/i18n/en/overview.ts) | The words of the overview feature, in the first language: with no Overview page, only the alerts the banner shows above every page. |
 
 ## Tests
 
-3 specs, 9 tests.
+3 specs, 11 tests.
 
 - [`apps/api/test/overview/harness-alerts.spec.ts`](../../apps/api/test/overview/harness-alerts.spec.ts) — 3 tests. AlertsService's alerts of the harness, as the Harness page shows it: one the readiness refuses for what the API judges though its Runner reported it ready, a usage limit near its end — none with an API key —, and no harness chosen.
   - AlertsService: the harness, as the Harness page shows it — 3
-- [`apps/api/test/overview/waiting-reasons.spec.ts`](../../apps/api/test/overview/waiting-reasons.spec.ts) — 4 tests. The waiting sessions' alert at read time: a wait for the person's Runner is said by the Runner's state now, never by the sentence stored when the session was prepared; any other wait, and one stored before its code was, by its sentence.
+- [`apps/api/test/overview/waiting-reasons.spec.ts`](../../apps/api/test/overview/waiting-reasons.spec.ts) — 6 tests. The waiting sessions' alert at read time: a wait for the person's Runner is said by the Runner's state now, never by the sentence stored when the session was prepared; any other wait, and one stored before its code was, by its sentence.
   - The waiting sessions' reasons, read at read time — 4
+  - The sessions the person's pause holds (D204) — 2
 - [`apps/web/src/features/overview/alert-rules.test.ts`](../../apps/web/src/features/overview/alert-rules.test.ts) — 2 tests. What the alert banner shows: only the errors and the warnings, in their order, and two alerts with one title told apart by their message.
   - urgentAlertsOf — 1
   - alertKeyOf — 1

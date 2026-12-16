@@ -11,8 +11,8 @@ import type { NotificationMutes } from '../notifications/notifications.types';
 import type { ProjectsSource } from '@tillerly/runner/protocol/settings/settings.types';
 import type { OwnerRef, TenantRef } from '../tenancy/tenancy.interface';
 
-// A member's own settings (D45), and their person's settings of the machine (D179): the folder and
-// the mutes, the same in every tenant of theirs.
+// A member's own settings (D45), and their person's settings of the machine (D179): the folder,
+// the mutes and the pause, the same in every tenant of theirs.
 @Injectable()
 export class SettingsService {
   constructor(
@@ -76,6 +76,15 @@ export class SettingsService {
   // Notifications shows.
   async mutesOf(userId: string): Promise<NotificationMutes> {
     return (await this.memberSettings.mutesOf(userId)) ?? this.mapper.noMutes();
+  }
+
+  // Whether the person paused their sessions (D204).
+  isPaused(userId: string): Promise<boolean> {
+    return this.memberSettings.isPaused(userId);
+  }
+
+  savePause(userId: string, pausedAt: Date | null): Promise<void> {
+    return this.memberSettings.savePause(userId, pausedAt);
   }
 
   // Replaced whole, from one of their Runner apps: the same on each of their machines.

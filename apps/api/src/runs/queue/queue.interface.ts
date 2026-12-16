@@ -40,6 +40,12 @@ export interface ImplementationInput {
   trigger: RunTrigger;
 }
 
+// A session, and whose it is.
+export interface OwnedRun {
+  id: string;
+  owner: OwnerRef;
+}
+
 // The ticket a follow-up session goes back to, as every reader of a ticket has it (D192).
 export interface FollowUpTicket {
   id: string;

@@ -31,6 +31,10 @@ export type RunnerState = 'not_paired' | 'connecting' | 'offline' | 'connected';
 // Where a member's Runner is while a session of theirs waits for it.
 export type RunnerAwayState = Exclude<RunnerState, 'connected'>;
 
+// What a person's session waits for before its job can be handed over: their pause ended (D204),
+// whatever their Runner, else the Runner where it is.
+export type RunnerWaitState = 'paused' | RunnerAwayState;
+
 // What a member's Runner can be asked to do now: of its harnesses, list its repositories folder
 // (D85), list its worktrees again or delete one (D84).
 export type RunnerRequest = HarnessRequest | 'scan' | 'worktrees' | 'removeWorktree';

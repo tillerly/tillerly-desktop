@@ -12,7 +12,7 @@ import type { OwnerRef, TenantRef } from '../../tenancy/tenancy.interface';
 
 // A member's settings and their person's in PostgreSQL: `members_settings`, one row per member —
 // where their projects come from, their resolvers — and `user_settings`, one row per person (D179)
-// — the repositories folder, the notification mutes. A member's workspace is read in one statement
+// — the repositories folder, the notification mutes, the pause. A member's workspace is read in one statement
 // (`workspaceSelect`): their own source and their person's folder.
 //
 // `find`, `saveSource` and `capResolverSlots` join the transaction open in the call;
@@ -124,6 +124,21 @@ export class PrismaMemberSettingRepository extends MemberSettingRepository {
       select: userMutesSelect,
     });
     return row && this.mapper.toMutes(row);
+  }
+
+  async isPaused(userId: string): Promise<boolean> {
+    const paused = await this.prisma.userSettings.count({
+      where: { userId, pausedAt: { not: null } },
+    });
+    return paused > 0;
+  }
+
+  async savePause(userId: string, pausedAt: Date | null): Promise<void> {
+    await this.prisma.userSettings.upsert({
+      where: { userId },
+      create: { userId, pausedAt },
+      update: { pausedAt },
+    });
   }
 
   // One statement: the row made with the mutes, or its mutes replaced; a kind no person mutes is

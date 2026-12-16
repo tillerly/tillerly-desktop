@@ -292,6 +292,22 @@ describe('RunDispatchService.execute: a cancel is never lost', () => {
     expect(seen.announced.map((event) => event.status)).toEqual(['cancelled']);
   });
 
+  test("Given Stop now while a run of the person is being started, when it is executed, then its job never reaches the Runner and it ends cancelled; another person's Stop now leaves it", async () => {
+    const { owner } = run;
+    const other = { tenantId: owner.tenantId, memberId: 'another-member' };
+    const { execute, seen, runner } = dispatchWith({
+      duringStart: (dispatch) => {
+        expect(dispatch.stopOf([other])).toEqual([]);
+        expect(dispatch.stopOf([other, owner])).toEqual(['run-1']);
+      },
+    });
+
+    await execute();
+
+    expect(runner.jobs).toEqual([]);
+    expect(seen.finished.map((outcome) => outcome.status)).toEqual(['cancelled']);
+  });
+
   test('Given a running run, when the dashboard stops it, then the cancel is forwarded to the Runner and the outcome it reports is recorded', async () => {
     const { execute, seen, runner, dispatch } = dispatchWith({
       script: (_report, scripted) => {

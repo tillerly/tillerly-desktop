@@ -63,7 +63,7 @@ export class RunDispatchService implements BeforeApplicationShutdown {
 
   // What follows a run's start: its job handed to the Runner, and the report to record; none for a
   // run no longer queued — cancelled meanwhile, it keeps its ending and runs nothing; no longer this
-  // member's, its next dispatch prepares it for its new owner.
+  // member's, its next dispatch prepares it for its new owner; paused meanwhile, it waits.
   private readonly afterStart: Record<
     RunStartWrite,
     (started: StartedRun) => Promise<RunnerResult[]>
@@ -122,6 +122,17 @@ export class RunDispatchService implements BeforeApplicationShutdown {
   stop(runId: string): boolean {
     this.held.get(runId)?.stop();
     return this.held.has(runId);
+  }
+
+  // Stops every run the dispatch holds of these members, those being started included: the ids it
+  // stopped.
+  stopOf(owners: readonly OwnerRef[]): string[] {
+    const members = new Set(owners.map(({ memberId }) => memberId));
+    const ids = Array.from(this.held.entries())
+      .filter(([, held]) => members.has(held.owner.memberId))
+      .map(([runId]) => runId);
+    ids.forEach((runId) => this.stop(runId));
+    return ids;
   }
 
   async execute(run: PlannableRun, plan: RunPlan): Promise<void> {
@@ -210,6 +221,7 @@ export class RunDispatchService implements BeforeApplicationShutdown {
   private hold(runId: string, owner: OwnerRef): HeldRun {
     const held: HeldRun = {
       state: 'held',
+      owner,
       stop: () => {
         held.state = 'stopped';
         // Its person not read (a database away): the Runner is told nothing, the run ends as it is.

@@ -8,6 +8,8 @@ import { CommandServiceCommands } from './service-commands/command-service-comma
 import { InProcessServiceCommands } from './service-commands/in-process-service-commands.adapter';
 import { ServiceCommands } from './service-commands/service-commands.port';
 import { AppApprovalService } from './approval/app-approval.service';
+import { AppPauseService } from './pause/app-pause.service';
+import { PauseAnswersUtils } from './pause/utils/pause-answers.utils';
 import { AppAutoPairingService } from './app-auto-pairing.service';
 import { ApprovalRulesUtils } from './approval/utils/approval-rules.utils';
 import { AppNetwork } from './dashboard/app-network.port';
@@ -183,6 +185,8 @@ const LOCAL_SECRETS: Readonly<Record<LocalSecretKind, (testKeychain: string) => 
     ControlPlaneForwarder,
     DashboardProtocolService,
     AppApprovalService,
+    PauseAnswersUtils,
+    AppPauseService,
     AppAutoPairingService,
     AppViewUtils,
     AppWordsUtils,

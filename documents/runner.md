@@ -120,6 +120,7 @@ A Runner pairs itself, and its person approves it (D75, the device flow of `gh a
 
 | The owner's Runner | The queued run's blocked reason | Its code |
 | --- | --- | --- |
+| whatever it is, its person paused their sessions (D204, [runs](runs.md#pause-resume-and-stop-now-d204)) | `<name>'s machine is paused: the session starts once it is resumed` | `paused` |
 | none paired (or revoked) | `<name> has no Runner paired: pair one on Settings › Runner` | `runner_not_paired` |
 | paired, never seen, within a minute of its pairing | `<name>'s Runner (<machine>) is connecting` | `runner_connecting` |
 | paired, not connected otherwise | `<name>'s Runner (<machine>) is offline: start it on that machine` | `runner_offline` |
@@ -190,7 +191,7 @@ The dashboard's routes are the person's own ([`RunnersController`](../apps/api/s
 
 | Endpoint | What it does | Answers | Refusals |
 | --- | --- | --- | --- |
-| `GET /api/runners/mine` | Settings › Runner, the person's Runner whichever tenant; `runningSessions` every tenant's | `MyRunnerView`: `runner: { name, online, lastSeenAt, pairedAt, runningSessions } \| null`, `controlPlaneUrl` (the command's `--url`, D77) | — |
+| `GET /api/runners/mine` | Settings › Runner, the person's Runner whichever tenant; `runningSessions` every tenant's | `MyRunnerView`: `runner: { name, online, lastSeenAt, pairedAt, runningSessions } \| null`, `paused` (D204), `controlPlaneUrl` (the command's `--url`, D77) | — |
 | `GET /api/runners/pairings/:code` | The Runner asking with a code, before **Pair this Runner** (D77): read only, the code as typed (≤ 32 characters) | `PairingRequestView`: `{ name, askedAt }` (the pairing's `created_at`) | `400 REQUEST_REJECTED`; `404 PAIRING_CODE_REFUSED`, as **Pair this Runner** refuses it — mistyped, approved already or expired alike |
 | `PUT /api/runners/mine` | **Pair this Runner**: `{ code, replace? }` (the code as typed, ≤ 32 characters; `replace` false when left out); the Runner that printed it becomes the person's, the one before revoked only with `replace` | `MyRunnerView` | `400 REQUEST_REJECTED`; `409 RUNNER_ON_ANOTHER_MACHINE` `{ code, message, machine, lastSeenAt, runningSessions }` while another machine is paired and `replace` is not `true`; `404 PAIRING_CODE_REFUSED` "This code is unknown or expired: enter the one your Runner prints now" — mistyped, approved already or expired alike |
 | `DELETE /api/runners/mine` | **Revoke** | 204 | `404 NO_RUNNER_PAIRED` "You have no Runner paired" |

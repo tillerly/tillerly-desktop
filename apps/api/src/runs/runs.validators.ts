@@ -8,11 +8,12 @@ export const runTriggerSchema = z.enum(['manual', 'schedule']);
 export const targetSourceSchema = z.enum(['plan', 'review', 'fix_build', 'resume']);
 
 // Why a queued run waits, as the outbox's RunBlocked says it and the run keeps it (D150):
-// its owner's Runner offline, connecting — paired, never seen, within RUNNER_CONNECTING_MS — or not
+// its owner paused their sessions (D204); their Runner offline, connecting — paired, never seen, within RUNNER_CONNECTING_MS — or not
 // paired, or anything else. A closed list a reading of the waits counts by; the reason itself, which
 // names the member, stays on the run. A code is added when a reading needs it; Outcomes counts
 // runner_offline alone.
 export const runBlockedCodeSchema = z.enum([
+  'paused',
   'runner_offline',
   'runner_connecting',
   'runner_not_paired',

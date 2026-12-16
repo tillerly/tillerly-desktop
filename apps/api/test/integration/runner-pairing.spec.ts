@@ -278,6 +278,7 @@ describe('Settings › Runner, and why a session waits', () => {
 
     expect(online).toEqual({
       runner: expect.objectContaining({ name: MACHINE, online: true, runningSessions: 1 }),
+      paused: false,
       controlPlaneUrl: 'http://127.0.0.1:4100',
     });
     expect(reasonOnline).toBeNull();
@@ -418,6 +419,7 @@ describe('The Runner asking with a code, before its member pairs it (D77)', () =
   test('Given a person, when they read their Runner, then they are told the control plane a Runner is started with', async () => {
     await expect(runners.mine(developerUser)).resolves.toEqual({
       runner: null,
+      paused: false,
       controlPlaneUrl: 'http://127.0.0.1:4100',
     });
   });

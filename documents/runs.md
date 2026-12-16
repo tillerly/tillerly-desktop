@@ -148,10 +148,40 @@ Every path finds the actor and **what runs of it for the run's owner** through `
 1. Its **slot key** (`slotKeyOf`): `<actorId>:plan:<planId>` for a run with a plan (planner, publisher), `<tenantId>:<memberId>:<actorId>:<slot>` otherwise — a slot is a place on its member's Runner (D58), so the resolver 1 of two members runs at once, and so do their triages. A key in `busySlots` (a `Set` in memory) is skipped — not prepared. Once the pass is done, the skipped runs of a member whose Runner changed since the last pass (`recheck`, taken by the pass that reads them) have their rules read again (`RunPlannerService.blockerOf`, nothing prepared, `recheckBehind`): a blocker is held as in 4, and a run only its slot holds has its reason cleared (`RunLifecycleRepository.unblock`, conditional on the run still queued, announcing nothing).
 2. `planner.prepare(run)`. A thrown error becomes a blocked reason (its message), never a cancellation.
 3. Cancelled preparation (`hold`) → `RunLifecycleRepository.cancelOwn(run.owner, …)`: `status: cancelled`, `finishedAt`, `error: <reason>`, conditional on the run still being active **and still the member's the pass read it as** — a session a Reassign moved to another member since the read is theirs, and stays queued for them.
-4. Blocked preparation (`hold`) → `blockedReason` and its code `blockedCode` written **only when either changed**, announced only when the reason did (a code that changes under an unchanged reason is written in silence): `RunLifecycleRepository.block(id, { reason, code })` writes it in the outbox's transaction with a `RunBlocked` carrying the code (D150, [domain-events](domain-events.md#the-catalog)) — `runner_offline` or `runner_not_paired` from the Runner's row of the table below (`RUNNER_WAIT_CODES`), `other` from every other —, never the reason. The pass skips a reason it read unchanged, sparing a transaction per waiting run; the write itself is conditional — the run still `queued`, its reason another — so that PostgreSQL, not the check in memory, holds "one event per change".
+4. Blocked preparation (`hold`) → `blockedReason` and its code `blockedCode` written **only when either changed**, announced only when the reason did (a code that changes under an unchanged reason is written in silence): `RunLifecycleRepository.block(id, { reason, code })` writes it in the outbox's transaction with a `RunBlocked` carrying the code (D150, [domain-events](domain-events.md#the-catalog)) — `paused`, `runner_offline`, `runner_connecting` or `runner_not_paired` from the Runner's row of the table below (`RUNNER_WAIT_CODES`), `other` from every other —, never the reason. The pass skips a reason it read unchanged, sparing a transaction per waiting run; the write itself is conditional — the run still `queued`, its reason another — so that PostgreSQL, not the check in memory, holds "one event per change".
 5. Ready (`dispatchRun`) → the key enters `busySlots`, `dispatcher.execute` starts without being awaited (a rejection is logged `Run <id> crashed: <message>`); when it settles the key leaves `busySlots` and `dispatch()` runs again.
 
 So a member's slot runs one session at a time across their projects — the follow-ups of two tickets it holds included, queued side by side — and a planner or publisher one at a time per plan. A blocked run does not hold its slot: the next queued run of the same slot on another project can start.
+
+### Pause, Resume and Stop now (D204)
+
+`PUT /api/me/pause { sessions }` ([`PauseController`](../apps/api/src/runs/pause/pause.controller.ts),
+[`PauseService`](../apps/api/src/runs/pause/pause.service.ts)), the person's own and out of the tenant's
+mount, answers their `MyRunnerView`. The choice is one closed set, `sessionsChoiceSchema`:
+
+| `sessions` | On screen | What it does |
+| --- | --- | --- |
+| `finish` | **Pause** | `user_settings.paused_at` is set: the sessions running finish, none starts |
+| `start` | **Resume** | `paused_at` is null again |
+| `stop` | **Stop now…**, asked first | the pause, then every session of the person running ended (`RunQueueService.stopRunning`), in every tenant of theirs; the queued ones stay queued |
+
+- **The start itself is refused**: `RunLifecycleRepository.start` moves a run to running only while its
+  person is not paused (`NOT_PAUSED`, [`prisma-run.queries.ts`](../apps/api/src/runs/prisma/prisma-run.queries.ts)),
+  so a session prepared just before the pause stays queued (`not_queued`), and the next pass says why.
+- **Why each queued one waits is read again at once**: `RunnersService.savePause` announces a change of the
+  person's Runner, as a pairing does, and the dispatcher reads it ([runner](runner.md#pairing-d54-d75)).
+- **Stop now misses none**: the pause is written first; the dispatch then stops what it holds
+  (`RunDispatchService.stopOf`), a session being started included — its job never reaches the Runner —,
+  and a running one it does not hold ends with its own write.
+
+```mermaid
+stateDiagram-v2
+    [*] --> running
+    running --> paused: Pause (finish)
+    running --> paused: Stop now (stop), what runs ended
+    paused --> paused: Stop now, what still finishes ended
+    paused --> running: Resume (start)
+```
 
 ## Preparation: the run planner
 
@@ -174,6 +204,7 @@ So a member's slot runs one session at a time across their projects — the foll
 | **Planner run**: the plan exists (`RunPlanWorkRepository.plannerTurn`) | `The plan no longer exists` | yes |
 | a message is not answered yet (`TURN_INPUT_ROLES` of Planning: the human's, or the dashboard's notice of a change of the plan's repositories; `runId: null`) | `No new message to answer` | yes |
 | **Publisher run**: the plan exists (its repositories and the one it publishes on, `documentationProjectId`, read with the run: `plannableRunSelect`) | `The plan no longer exists` | yes |
+| The owner has not paused their sessions (`Runner.waitOf(owner)`, D204; its code `paused`) | `<name>'s machine is paused: the session starts once it is resumed` | no |
 | The owner's Runner is connected and its hello handled (`Runner.waitOf(owner)`, [runner](runner.md#pairing-d54-d75), D55; its code `runner_not_paired` or `runner_offline`, D150) | `<name> has no Runner paired: pair one on Settings › Runner`, or `<name>'s Runner (<machine>) is offline: start it on that machine` — naming the member, as every member reads it | no |
 | The harness is ready for the run's owner (`HarnessesService.readiness(run.owner)`: the harness the owner runs on as their Runner last reported it — its CLI, its login, the servers it authorizes, D57, D73 — with their own API key of it and their model, D30, D44) | the harness's message, see [harness](harness.md#readiness) | no |
 | A model: the harness's default model of the run's owner | `No default model: choose one on the Harness page` (the readiness refuses first; the planner's check only narrows the type) | no |

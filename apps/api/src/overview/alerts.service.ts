@@ -40,20 +40,23 @@ export class AlertsService {
       await this.harnessAlerts(viewer),
       await this.credentialAlerts(viewer),
       await this.connectorAlerts(viewer),
-      this.rules.runAlerts(await this.waitingReasonsOf(viewer)),
+      await this.waitingAlerts(viewer),
       await this.workAlerts(viewer),
     ].flat();
     return alerts.sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]);
   }
 
   // Why the viewer's queued runs wait, a wait for their Runner said by its state now: the alert
-  // and the sidebar change together, at the first reading after the Runner's window of connecting.
-  private async waitingReasonsOf(viewer: OwnerRef): Promise<string[]> {
+  // and the sidebar change together, at the first reading after the Runner's window of connecting; and
+  // the ones their pause holds, in an alert that ends it.
+  private async waitingAlerts(viewer: OwnerRef): Promise<Alert[]> {
     const [waiting, live] = await Promise.all([
       this.runs.waitingReasons(viewer),
       this.runners.waitOf(viewer),
     ]);
-    return this.waiting.reasonsOf(waiting, live);
+    return this.rules
+      .runAlerts(this.waiting.reasonsOf(waiting, live))
+      .concat(this.rules.pauseAlerts(this.waiting.pausedCountOf(waiting, live)));
   }
 
   // No harness, a harness that is not ready — as the Harness page says it, from the Runner's report,
@@ -68,6 +71,7 @@ export class AlertsService {
           title: 'No harness',
           message: 'Choose the harness the agents run on',
           link: ALERT_LINKS.harness,
+          action: null,
         },
       ];
     }
@@ -78,13 +82,18 @@ export class AlertsService {
           title: `${harness.name} is not ready`,
           message: harness.configuration.statusMessage ?? 'Check it on the Harness page',
           link: ALERT_LINKS.harness,
+          action: null,
         },
       ];
     }
     const { windows } = await this.usage.get(harness.id, viewer);
-    return this.usageAlerts
-      .alertsOf({ harnessName: harness.name, windows })
-      .map((alert) => ({ ...alert, link: ALERT_LINKS.harness }));
+    return this.usageAlerts.alertsOf({ harnessName: harness.name, windows }).map((alert) => ({
+      level: alert.level,
+      title: alert.title,
+      message: alert.message,
+      link: ALERT_LINKS.harness,
+      action: null,
+    }));
   }
 
   private async credentialAlerts(viewer: OwnerRef): Promise<Alert[]> {

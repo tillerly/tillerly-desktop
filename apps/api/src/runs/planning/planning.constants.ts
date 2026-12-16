@@ -7,7 +7,7 @@ import type {
   ShellAccess,
 } from '@tillerly/runner/protocol/harnesses/harnesses.types';
 import type { Blocked, ServerGrant, SessionTools } from './planning.interface';
-import type { RunnerAwayState } from '../../runners/runners.types';
+import type { RunnerWaitState } from '../../runners/runners.types';
 import type { RunBlockedCode } from '../runs.types';
 import { RUNNER_SERVER, RUNNER_TOOLS } from '@tillerly/runner/protocol/runs/runs.constants';
 
@@ -86,8 +86,10 @@ export const NO_PROJECT: Blocked = {
   cancel: true,
 };
 
-// The code of a wait for the owner's Runner, by where the Runner is (D150).
-export const RUNNER_WAIT_CODES: Record<RunnerAwayState, RunBlockedCode> = {
+// The code of a wait for the owner's Runner, by where the Runner is (D150), or for their pause to end
+// (D204).
+export const RUNNER_WAIT_CODES: Record<RunnerWaitState, RunBlockedCode> = {
+  paused: 'paused',
   offline: 'runner_offline',
   connecting: 'runner_connecting',
   not_paired: 'runner_not_paired',

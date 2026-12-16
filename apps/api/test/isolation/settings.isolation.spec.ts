@@ -334,6 +334,27 @@ proveDoors('settings', [
     request: () => ({ path: '/api/runners/mine' }),
   }),
 
+  // Pause and Resume (D204): the caller's person alone — the teammate's sessions and the stranger's go
+  // on starting. Resumed after, as the doors next to it need. The sessions another door left queued
+  // with no project go first: the pass of the queue a pause starts drops them, whoever's they are.
+  ownDoor({
+    door: 'PUT /api/me/pause',
+    arrange: async (world) => {
+      await world.app.db.prisma.run.deleteMany({ where: { status: 'queued', projectId: null } });
+      const runners = await runnersOf(world);
+      return {
+        own: [runners.developer.name],
+        others: [runners.teammate.name, runners.stranger.name],
+      };
+    },
+    request: () => ({ path: '/api/me/pause', body: { sessions: 'finish' } }),
+    after: async (world) => {
+      await world.tenants.developer.caller.ok('PUT /api/me/pause', '/api/me/pause', {
+        sessions: 'start',
+      });
+    },
+  }),
+
   // The worktrees of the person's Runner (D84): its listing only, matched to their projects only. The
   // listing is the machine's, every tenant of the person lists it: never crossed between
   // their tenants.

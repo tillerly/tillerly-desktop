@@ -7,7 +7,7 @@ import type {
   RunningRun,
   RunStatusOf,
 } from '../runs.interface';
-import type { ActiveSessionRef, ActiveSlotQuery, SlotLoad } from './queue.interface';
+import type { ActiveSessionRef, ActiveSlotQuery, OwnedRun, SlotLoad } from './queue.interface';
 import type { OwnerRef, TenantRef } from '../../tenancy/tenancy.interface';
 import type { TicketRef } from '../../work/work.interface';
 import type { QueuedRunView } from '../runs.types';
@@ -59,6 +59,10 @@ export abstract class RunQueueRepository {
     owners: readonly OwnerRef[],
     reported: readonly ReportedRunHash[],
   ): Promise<RunningRun[]>;
+
+  // The runs running now of these members — a person's, in every tenant of theirs —, each with whose it
+  // is.
+  abstract runningOf(owners: readonly OwnerRef[]): Promise<OwnedRun[]>;
 
   abstract findStatus(tenant: TenantRef, id: string): Promise<RunStatusOf | null>;
 

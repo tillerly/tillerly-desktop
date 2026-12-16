@@ -17,6 +17,18 @@ export const SHOWN_TRIAGE = {
   removedAt: null,
 } satisfies Prisma.RunWhereInput;
 
+// A run whose person has not paused their sessions (D204): none started before they choose, or their
+// pause ended.
+export const NOT_PAUSED = {
+  member: { user: { OR: [{ settings: { is: null } }, { settings: { is: { pausedAt: null } } }] } },
+} satisfies Prisma.RunWhereInput;
+
+// The runs running now of these members: a person's, in every tenant of theirs.
+export const runningOf = (owners: readonly OwnerRef[]): Prisma.RunWhereInput => ({
+  status: 'running',
+  memberId: { in: owners.map(({ memberId }) => memberId) },
+});
+
 // The member's runs still queued.
 export const queuedOf = ({ tenantId, memberId }: OwnerRef): Prisma.RunWhereInput => ({
   tenantId,

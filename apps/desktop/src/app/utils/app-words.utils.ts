@@ -49,6 +49,11 @@ export class AppWordsUtils {
     false: (title) => title,
   };
 
+  private readonly pausedLines: Readonly<Record<`${boolean}`, (running: number) => string>> = {
+    true: (count) => this.t('pause.finishing', { count }),
+    false: () => this.t('pause.paused'),
+  };
+
   // A notification's title names its ticket when it has one.
   private readonly notificationTitles: Readonly<
     Record<`${boolean}`, (notification: Notification) => string>
@@ -78,6 +83,11 @@ export class AppWordsUtils {
 
   phaseLine(phase: AppPhase, name: string, host: string | null): string {
     return this.t(`phase.${phase}`, { name, host: host ?? '' });
+  }
+
+  // The person's sessions paused (D204): how many finish, when some run.
+  pausedLine(running: number): string {
+    return this.pausedLines[`${running > 0}`](running);
   }
 
   // A notification as the system shows it: its kind's words, the ticket's key in the title, the
@@ -111,6 +121,7 @@ export class AppWordsUtils {
     const failing = this.failures[`${keys.length > 0}`](sessions.length, keys);
     const details: Readonly<Record<ConfirmedAction, string>> = {
       stop: failing,
+      stop_now: this.t('confirm.stop_now.detail', { count: sessions.length }),
       restart: failing,
       update: '',
       save: failing,
@@ -119,6 +130,7 @@ export class AppWordsUtils {
     const cancel = this.t('confirm.cancel');
     const cancels: Readonly<Record<ConfirmedAction, string>> = {
       stop: cancel,
+      stop_now: cancel,
       restart: cancel,
       update: this.t('confirm.update.cancel'),
       save: cancel,

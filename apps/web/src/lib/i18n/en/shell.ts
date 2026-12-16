@@ -30,6 +30,8 @@ export const shell = {
     online: 'Runner online',
     connecting: 'Runner connecting',
     offline: 'Runner offline',
+    // The person paused their sessions (D204): before where the Runner is, their own choice.
+    paused: 'Paused',
     none: 'No Runner paired',
     // Its state could not be read: said without the glyph of a problem.
     unknown: 'Runner unknown',

@@ -1,4 +1,5 @@
-import { AlertList, urgentAlertsOf, useAlerts } from '@/features/overview';
+import { ResumeButton } from '@/features/my-runner';
+import { AlertList, type AlertActions, urgentAlertsOf, useAlerts } from '@/features/overview';
 import { Skeleton } from '@tillerly/ui/atoms/skeleton';
 
 // The place of one alert's row while the alerts are first read: the page under it moves at most once,
@@ -8,6 +9,9 @@ const AlertsLoading = () => (
     <Skeleton className="h-[1lh] w-96 max-w-full" />
   </div>
 );
+
+// What an alert's row does itself (D204): Resume, for the sessions the person's pause holds.
+const ACTIONS: AlertActions = { resume: ResumeButton };
 
 // What blocks the agents, above every page: its place kept while the alerts are first read; nothing
 // when they cannot be.
@@ -23,5 +27,5 @@ export const AlertBanner = () => {
   if (urgent.length === 0) {
     return null;
   }
-  return <AlertList alerts={urgent} />;
+  return <AlertList alerts={urgent} actions={ACTIONS} />;
 };

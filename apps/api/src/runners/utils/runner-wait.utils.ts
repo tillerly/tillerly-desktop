@@ -1,27 +1,32 @@
 import { Injectable } from '@nestjs/common';
 import { RUNNER_CONNECTING_MS } from '../runners.constants';
-import type { RunnerPresence, RunnerState } from '../runners.types';
+import type { RunnerPresence, RunnerState, RunnerWaitState } from '../runners.types';
 import type { RunnerPresenceFacts, RunnerWait, RunnerWaitFacts } from '../runners.interface';
 
 // Why a member's session waits for their Runner, by where the Runner is. Its reason is stored
 // as the run's blocked reason, which every member of the organization reads, and read again live by
 // the waiting sessions' alert: the member is named, never "you". Its state goes with it, so that a wait
 // is counted without reading the sentence (D150).
-const WAITS: Record<RunnerState, (facts: RunnerWaitFacts) => RunnerWait | null> = {
-  not_paired: ({ memberName }) => ({
-    state: 'not_paired',
-    reason: `${memberName} has no Runner paired: pair one on Settings › Runner`,
-  }),
-  connecting: ({ memberName, machine }) => ({
-    state: 'connecting',
-    reason: `${memberName}'s Runner (${machine}) is connecting`,
-  }),
-  offline: ({ memberName, machine }) => ({
-    state: 'offline',
-    reason: `${memberName}'s Runner (${machine}) is offline: start it on that machine`,
-  }),
-  connected: () => null,
-};
+const WAITS: Record<RunnerWaitState | 'connected', (facts: RunnerWaitFacts) => RunnerWait | null> =
+  {
+    paused: ({ memberName }) => ({
+      state: 'paused',
+      reason: `${memberName}'s machine is paused: the session starts once it is resumed`,
+    }),
+    not_paired: ({ memberName }) => ({
+      state: 'not_paired',
+      reason: `${memberName} has no Runner paired: pair one on Settings › Runner`,
+    }),
+    connecting: ({ memberName, machine }) => ({
+      state: 'connecting',
+      reason: `${memberName}'s Runner (${machine}) is connecting`,
+    }),
+    offline: ({ memberName, machine }) => ({
+      state: 'offline',
+      reason: `${memberName}'s Runner (${machine}) is offline: start it on that machine`,
+    }),
+    connected: () => null,
+  };
 
 // By whether a Runner is paired, connected now, and within its window of connecting (never seen,
 // paired less than RUNNER_CONNECTING_MS ago). A Runner connected whose row was revoked a moment ago
@@ -47,7 +52,8 @@ const PRESENCES: Record<RunnerState, RunnerPresence> = {
 };
 
 // Where a member's Runner is (not paired, connecting, offline, connected), why their sessions wait
-// for it, and its presence on Settings › Runner: each a table above.
+// for it — their pause before where it is (D204) —, and its presence on Settings › Runner: each a
+// table above.
 @Injectable()
 export class RunnerWaitUtils {
   stateOf({ runner, connected, now }: RunnerPresenceFacts): RunnerState {
@@ -59,7 +65,7 @@ export class RunnerWaitUtils {
   }
 
   waitOf(facts: RunnerWaitFacts): RunnerWait | null {
-    return WAITS[facts.state](facts);
+    return WAITS[facts.paused ? 'paused' : facts.state](facts);
   }
 
   presenceOf(state: RunnerState): RunnerPresence {

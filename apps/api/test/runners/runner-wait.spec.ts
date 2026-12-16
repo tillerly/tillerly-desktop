@@ -67,7 +67,7 @@ describe("Why a person's session waits for their Runner", () => {
 
   test('Given each state, when its wait is read, then it carries the state, and its reason names the person, and the machine when there is one; a connected Runner keeps no session waiting', () => {
     const waitIn = (state: RunnerState) =>
-      waits.waitOf({ state, memberName: 'Bea', machine: 'bea-laptop' });
+      waits.waitOf({ paused: false, state, memberName: 'Bea', machine: 'bea-laptop' });
 
     expect(waitIn('not_paired')).toEqual({
       state: 'not_paired',
@@ -83,6 +83,18 @@ describe("Why a person's session waits for their Runner", () => {
     });
     expect(waitIn('connected')).toBeNull();
   });
+
+  test.each(['not_paired', 'connecting', 'offline', 'connected'] as const)(
+    'Given a person who paused their sessions, when the wait is read with their Runner %s, then it is the pause, naming the person: the Runner is not what they must fix',
+    (state) => {
+      expect(
+        waits.waitOf({ paused: true, state, memberName: 'Bea', machine: 'bea-laptop' }),
+      ).toEqual({
+        state: 'paused',
+        reason: "Bea's machine is paused: the session starts once it is resumed",
+      });
+    },
+  );
 
   test('Given each state of a paired Runner, when Settings › Runner reads it, then it is online, connecting or offline', () => {
     expect(waits.presenceOf('connected')).toBe('online');

@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { hostname } from 'node:os';
+import { Subject } from 'rxjs';
 import { assertFound } from '../../common/assert';
 import { OptionalUtils } from '../../common/utils/optional.utils';
 import { RUNNER_CONFIG } from '../../config/config.constants';
@@ -10,7 +11,7 @@ import { SignInTokenService } from '../sign-in/sign-in-token.service';
 import { AppNetwork } from './app-network.port';
 import { DESKTOP_CLIENT_PREFIX } from '@tillerly/contracts/sign-ins/sign-ins.constants';
 import { BODILESS_METHODS, DASHBOARD_ORIGIN } from './dashboard.constants';
-import type { ForwardedRequest, ForwardedRoute } from './dashboard.interface';
+import type { ForwardedAnswer, ForwardedRequest, ForwardedRoute } from './dashboard.interface';
 import type { SignInEvent } from './dashboard.types';
 import { ForwardedHeadersUtils } from './utils/forwarded-headers.utils';
 import { SignInEventsUtils } from './utils/sign-in-events.utils';
@@ -23,6 +24,9 @@ import { SignInEventsUtils } from './utils/sign-in-events.utils';
 @Injectable()
 export class ControlPlaneForwarder {
   private readonly deviceName = hostname();
+  // Each answer given, by its route and its status: what the dashboard's window changed is known here
+  // first (the pause, D204).
+  readonly answered = new Subject<ForwardedAnswer>();
 
   // What each event of the sign-in does to the token kept.
   private readonly reactions: Readonly<Record<SignInEvent, (token: string) => Promise<void>>> = {
@@ -70,6 +74,7 @@ export class ControlPlaneForwarder {
     );
     const token = this.headers.tokenOf(answer.headers);
     await this.reactions[this.events.eventOf({ route, status: answer.status, token })](token ?? '');
+    this.answered.next({ route, status: answer.status });
     return new Response(answer.body, {
       status: answer.status,
       statusText: answer.statusText,

@@ -21,8 +21,12 @@ export const runnerView = (overrides: Partial<RunnerView> = {}): RunnerView => (
 // The control plane the API says it is (MyRunnerView.controlPlaneUrl): online, behind its proxy.
 export const CONTROL_PLANE_URL = 'https://tillerly.acme.example';
 
-export const myRunnerView = (runner: RunnerView | null = runnerView()): MyRunnerView => ({
+export const myRunnerView = (
+  runner: RunnerView | null = runnerView(),
+  paused = false,
+): MyRunnerView => ({
   runner,
+  paused,
   controlPlaneUrl: CONTROL_PLANE_URL,
 });
 

@@ -183,6 +183,7 @@ export const ANSWERS = {
   'POST /api/tenants/:tenantId/prompts/:id/versions/:number/restore': promptVersionViewSchema,
   'GET /api/runners/mine': myRunnerViewSchema,
   'PUT /api/runners/mine': myRunnerViewSchema,
+  'PUT /api/me/pause': myRunnerViewSchema,
   'GET /api/runners/pairings/:code': pairingRequestViewSchema,
   // Tillerly Desktop's mutes of its notifications (D161), read with the Runner's token (D200).
   'GET /api/runner/notification-mutes': notificationMutesSchema,

@@ -10,7 +10,7 @@ The prose is in [the node](../persistence.md).
 
 ## Where it lives
 
-25 files, each told by its own comment, kind or name.
+26 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -18,6 +18,7 @@ The prose is in [the node](../persistence.md).
 | [`apps/api/prisma/migrations/20261211000000_init/migration.sql`](../../apps/api/prisma/migrations/20261211000000_init/migration.sql) | Tillerly's database, whole: its enums, tables, constraints, indexes, functions and triggers, then the built-in prompt blocks. Every later change of the schema is a migration of its own. |
 | [`apps/api/prisma/migrations/20261211120000_one_time_codes/migration.sql`](../../apps/api/prisma/migrations/20261211120000_one_time_codes/migration.sql) | A code of six digits is one aggregate, whatever it is for (D189): the registrations and the password resets waiting for their code move into one table, keyed by what the code is for and the email it was sent to. The rows of the two tables are dropped, not copied: each lives fifteen minutes, and a person whose code was waiting asks for a new one. |
 | [`apps/api/prisma/migrations/20261215120000_destination_not_allowed/migration.sql`](../../apps/api/prisma/migrations/20261215120000_destination_not_allowed/migration.sql) | A confined session's network is closed (D202): the Runner's proxy refuses a host that is neither a registry of its list nor a destination of the member's Policy, and the run keeps that refusal with its destinations. A value added to the enum: no row is rewritten. |
+| [`apps/api/prisma/migrations/20261216170000_person_pause/migration.sql`](../../apps/api/prisma/migrations/20261216170000_person_pause/migration.sql) | A person pauses their sessions (D204): the pause is theirs, whatever their tenant or their machine, and a queued run that waits for its end says so by a code of its own. A nullable column and a value added to a CHECK: no row is rewritten. |
 | [`apps/api/prisma/migrations/migration_lock.toml`](../../apps/api/prisma/migrations/migration_lock.toml) | Prisma’s lock of the migrations’ database provider: written by Prisma, never edited. |
 | [`apps/api/prisma/schema.prisma`](../../apps/api/prisma/schema.prisma) | The schema of the one PostgreSQL database (D109): the generator, the datasource, the enums and every table with its keys, indexes and `onDelete`; the rules Prisma cannot write (`CHECK`s, triggers, partial unique indexes) are the migrations' own, by hand. |
 | [`apps/api/src/common/utils/json.utils.ts`](../../apps/api/src/common/utils/json.utils.ts) | The JSON the API reads: a jsonb column the database parsed, a text — a file, a body, a command's output. Never throws. |

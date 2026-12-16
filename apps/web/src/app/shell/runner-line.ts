@@ -27,6 +27,10 @@ const UNKNOWN: RunnerLine = { badge: 'unset', label: 'runner.unknown', sessions:
 const sessionsOf = (runner: RunnerView | null): number | null =>
   runner?.online === true ? runner.runningSessions : null;
 
+// Paused (D204): the person's own choice, said before where the Runner is; its sessions still counted,
+// those that finish.
+const PAUSED: Pick<RunnerLine, 'badge' | 'label'> = { badge: 'waiting', label: 'runner.paused' };
+
 // The line for what was read of the Runner: nothing while it is read the first time, the unknown line
 // once that failed with nothing read before.
 export const runnerLineOf = (
@@ -36,6 +40,6 @@ export const runnerLineOf = (
   if (mine === undefined) {
     return failed ? UNKNOWN : null;
   }
-  const line = LINE[cadenceOf(mine.runner)];
+  const line = mine.paused ? PAUSED : LINE[cadenceOf(mine.runner)];
   return { badge: line.badge, label: line.label, sessions: sessionsOf(mine.runner) };
 };
