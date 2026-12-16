@@ -16,6 +16,10 @@ import type { RunnerConfig, RunnerHost } from './config.interface';
 export const credentialsPathOf = (dataDir: string): string =>
   join(dataDir, RUNNER_FILES.folder, RUNNER_FILES.credentials);
 
+// Where it is kept that a pairing was forgotten, beside the credentials it removed.
+export const forgottenPathOf = (credentialsPath: string): string =>
+  join(dirname(credentialsPath), RUNNER_FILES.forgotten);
+
 // The version of Tillerly Desktop (D117): the first package.json above a folder that is the
 // desktop's own — from its sources, its build or its bundle in the application alike.
 export const packageVersionOf = (from: string): string => {

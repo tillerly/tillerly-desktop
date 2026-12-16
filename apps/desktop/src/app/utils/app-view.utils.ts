@@ -98,6 +98,7 @@ export class AppViewUtils {
         installed: facts.service?.installed ?? false,
         dataDir: facts.service?.dataDir ?? identity.dataDir,
         pairedAt: facts.service?.pairedAt ?? null,
+        pairingForgotten: facts.service?.pairingForgotten ?? false,
         logs:
           this.optional
             .listOf(facts.service)
@@ -120,13 +121,13 @@ export class AppViewUtils {
     };
   }
 
-  // A machine never paired (D180): not paired, its service never installed — a revoked machine
-  // kept its service —, no command under way and no No said to the 409. The application pairs it by
-  // itself.
+  // A machine never paired (D180): not paired, no pairing forgotten in its data folder — a revoked
+  // machine keeps that one was —, no command under way and no No said to the 409. The application
+  // pairs it by itself. A service installed says nothing: an installation removed leaves it behind.
   neverPaired(view: AppView): boolean {
     return (
       view.phase === 'not_paired' &&
-      !view.machine.installed &&
+      !view.machine.pairingForgotten &&
       !view.busy &&
       view.signIn.approval !== 'declined'
     );

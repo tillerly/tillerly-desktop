@@ -291,7 +291,7 @@ The keys are not in it: they are in your keychain, under `app.tillerly.desktop` 
 | `secret.key` | The key of the stored credentials, in development (in Tillerly Desktop, `credentials-key` in your keychain) |
 | `runner/credentials.json` | The pairing of the Runner of this folder: the service's address and its token, written once it is paired, readable by you only, removed when the Runner is revoked. A `runner.token` left by an earlier version is no longer used |
 | `runs/<id>/` | The settings and MCP config of a running session, removed when it ends |
-| `runner/` | What the Runner process keeps across its restarts: its pairing (above), the result of a session the service could not take yet (so the session ends as it did, not interrupted), and the MCP servers it hides from the sessions |
+| `runner/` | What the Runner process keeps across its restarts: its pairing (above) or that one was forgotten, the result of a session the service could not take yet (so the session ends as it did, not interrupted), and the MCP servers it hides from the sessions |
 | `plans/<id>/` | The working folder of a plan's sessions; Claude Code keeps their conversation in its own folder, under your home, and the planner resumes it by its session id |
 
 In development, the key of the tokens' hashes is not in it: it is `TILLERLY_TOKEN_KEY`, in `apps/api/.env` beside the service's code, so that a copy of the database alone lets nobody try a pairing code or a token against it.

@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { assertNoRefusal } from '../common/assert';
 import { JsonFileService } from '../common/json-file.service';
 import type { RunnerConfig, RunnerHost } from '../config/config.interface';
-import { credentialsPathOf } from '../config/runner-config';
+import { credentialsPathOf, forgottenPathOf } from '../config/runner-config';
 import { RUNNER_CONFIG } from '../config/config.constants';
 import type { RunnerCredentials } from '@tillerly/runner/protocol/control/control.types';
 import { runnerCredentialsSchema } from '@tillerly/runner/protocol/control/control.validators';
@@ -65,6 +65,7 @@ export class ServiceCommandsService {
     return this.reports.report(state, this.credentialsIn(dataDir), {
       dataDir,
       pairedAt: await this.serviceFiles.modifiedAt(credentialsPathOf(dataDir)),
+      pairingForgotten: await this.serviceFiles.exists(forgottenPathOf(credentialsPathOf(dataDir))),
       variables: this.environments.chosenOf(state.environment),
     });
   }

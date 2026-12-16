@@ -129,6 +129,7 @@ describe('the Runner app’s view (D157)', () => {
       installed: true,
       dataDir: '/Users/bea/.tillerly',
       pairedAt: '2026-10-24T09:00:00.000Z',
+      pairingForgotten: false,
       logs: '/Users/bea/Library/Logs/tillerly-runner.log',
     });
     expect(view.host).toBe('tillerly.acme.example');

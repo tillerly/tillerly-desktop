@@ -17,6 +17,10 @@ import type { RunnerConfig } from './config.interface';
 export const credentialsPathOf = (dataDir: string): string =>
   join(dataDir, RUNNER_FILES.folder, RUNNER_FILES.credentials);
 
+// Where it is kept that a pairing was forgotten, beside the credentials it removed.
+export const forgottenPathOf = (credentialsPath: string): string =>
+  join(dirname(credentialsPath), RUNNER_FILES.forgotten);
+
 // The API of the checkout a folder is in — the first folder above it that holds both apps/api and
 // apps/runner —, or null when it is in none.
 export const serviceApiDirOf = (from: string): string | null => {

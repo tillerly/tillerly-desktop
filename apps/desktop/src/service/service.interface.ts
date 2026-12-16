@@ -111,9 +111,11 @@ export interface FormerService {
 }
 
 // What service status --json says beside the service's state (ServiceReportUtils.report): the data
-// directory it records, the day its pairing was made, the variables the member chose by their names.
+// directory it records, the day its pairing was made, whether one was forgotten there, the variables
+// the member chose by their names.
 export interface ReportFacts {
   dataDir: string;
   pairedAt: string | null;
+  pairingForgotten: boolean;
   variables: string[];
 }

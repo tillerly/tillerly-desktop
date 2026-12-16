@@ -112,7 +112,7 @@ The prose is in [the node](../runner.md).
 | [`apps/runner/src/control-plane/pairing/runner-pairing.service.ts`](../../apps/runner/src/control-plane/pairing/runner-pairing.service.ts) | A Runner with no credentials asks to be paired (D75): it prints a code and the dashboard's link that pairs it, opens the browser on the link once per code where it can (D77, PairingBrowserUtils), and asks every PAIRING_ASK_EVERY_MS whether its member approved the code, which keeps the code valid while it waits. Approved, it keeps its token beside the control plane's URL, and connects. A pairing refused PAIRING_EXPIRED — it expired, or the Runner was revoked before it took its token — is asked for again, with a new code; any other failure is waited out with the same pairing, and logged once until the API answers again. A Runner paired, started with a --url naming another control plane, refuses to start. Started by its service, a Runner with no credentials asks for no pairing, which nobody would approve: it ends. |
 | [`apps/runner/src/control-plane/utils/pairing-browser.utils.ts`](../../apps/runner/src/control-plane/utils/pairing-browser.utils.ts) | The browser opened on a pairing's link (D77), once per code (RunnerPairingService), when this terminal can (BROWSER_OPENS_WHEN): the member approves the Runner on the page it opens. Nothing is waited for, and a failure — no such command, no desktop — leaves the printed link, as before. |
 | [`apps/runner/src/control-plane/utils/pairing-start.utils.ts`](../../apps/runner/src/control-plane/utils/pairing-start.utils.ts) | Whether a Runner may start as it was started: paired, a --url naming another control plane than its credentials' is refused, rather than dropped. Started with no --url, or not paired, it starts. |
-| [`apps/runner/src/control-plane/utils/runner-credentials.utils.ts`](../../apps/runner/src/control-plane/utils/runner-credentials.utils.ts) | The Runner's pairing on this machine (D71): the control plane's URL and the token it was given, in <dataDir>/runner/credentials.json, readable by the user only. Written once its member approved its pairing code (RunnerPairingService), read before every request, and removed when the control plane says the Runner was revoked, or that its token is no Runner's. |
+| [`apps/runner/src/control-plane/utils/runner-credentials.utils.ts`](../../apps/runner/src/control-plane/utils/runner-credentials.utils.ts) | The Runner's pairing on this machine (D71): the control plane's URL and the token it was given, in <dataDir>/runner/credentials.json, readable by the user only. Written once its member approved its pairing code (RunnerPairingService), read before every request, and removed when the control plane says the Runner was revoked, or that its token is no Runner's; that a pairing was forgotten is kept beside it, which tells a machine unpaired from one never paired (D180). |
 | [`apps/runner/src/control-plane/utils/sse-parser.utils.ts`](../../apps/runner/src/control-plane/utils/sse-parser.utils.ts) | Reads Server-Sent Events (the WHATWG event stream format) from text that arrives in chunks split anywhere: the caller keeps the rest it answers, and adds the next chunk to it. Lines end in \n, \r or \r\n; a blank line ends an event; a line starting with ':' is a comment (the keep-alive); an event without data is not one. |
 | [`apps/runner/src/control/control.constants.ts`](../../apps/runner/src/control/control.constants.ts) | Constants: `CONTROL_ROUTES`, `CONTROL_SOCKET_MODE`, `CONTROL_DIR_MODE`, `CONTROL_BODY_MAX_BYTES`, `CONTROL_NOT_FOUND`, `CONTROL_NOT_ALLOWED`, `CONTROL_BAD_BODY`, `CONTROL_STATUS_OF`. |
 | [`apps/runner/src/control/control.errors.ts`](../../apps/runner/src/control/control.errors.ts) | Refusals: `ControlSocketTaken`, `ControlBodyRefused`. |
@@ -247,7 +247,7 @@ The prose is in [the node](../runner.md).
 
 ## Tests
 
-74 specs, 474 tests.
+74 specs, 476 tests.
 
 - [`apps/api/test/common/kept-alive-stream.spec.ts`](../../apps/api/test/common/kept-alive-stream.spec.ts) — 3 tests. `KeptAliveStreamUtils` (D194), the skeleton of the Runner's stream and of its app's: its first events, then what is pushed, the comment between them every keepaliveMs; closed once, by this side's end or by its subscriber leaving.
   - KeptAliveStreamUtils: a stream kept alive until either side closes it — 3
@@ -351,7 +351,8 @@ The prose is in [the node](../runner.md).
   - RunnerOutboxService: the reports wait while the API cannot be reached — 4
   - RunnerOutboxService: what one POST carries — 2
   - RunnerOutboxService: a Permission request (D154) — 1
-- [`apps/runner/test/control-plane/runner-pairing.spec.ts`](../../apps/runner/test/control-plane/runner-pairing.spec.ts) — 14 tests. A Runner waiting to be paired (D75), against an API that answers as the test scripts: which failures end its pairing — a new code printed — and which it waits out with the same code.
+- [`apps/runner/test/control-plane/runner-pairing.spec.ts`](../../apps/runner/test/control-plane/runner-pairing.spec.ts) — 16 tests. A Runner waiting to be paired (D75), against an API that answers as the test scripts: which failures end its pairing — a new code printed — and which it waits out with the same code.
+  - The pairing forgotten (D180) — 2
   - A Runner waiting to be paired (D75) — 8
   - Its browser, once per code (D77) — 1
   - Its start, against the control plane of its pairing — 3

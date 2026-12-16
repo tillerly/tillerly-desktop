@@ -15,7 +15,7 @@ import { reportOf, statusOf } from './app-fixtures';
 // with the binary the application has now; a running one keeps its sessions.
 
 // The service as the application finds it at its start.
-type Found = 'running' | 'stoppedUntilStart' | 'failing' | 'none';
+type Found = 'running' | 'stoppedUntilStart' | 'failing' | 'leftBehind' | 'none';
 
 const FOUND: Record<Found, ServiceReport> = {
   running: reportOf(true, true, true),
@@ -30,6 +30,20 @@ const FOUND: Record<Found, ServiceReport> = {
     paired: true,
     controlPlane: 'https://tillerly.acme.example',
     pairedAt: '2026-10-24T09:00:00.000Z',
+    pairingForgotten: false,
+  },
+  // An installation removed left its service, its data folder gone with its pairing.
+  leftBehind: {
+    installed: true,
+    enabled: true,
+    running: false,
+    logs: '/Users/bea/Library/Logs/tillerly-runner.log',
+    dataDir: '/Users/bea/.tillerly',
+    variables: [],
+    paired: false,
+    controlPlane: null,
+    pairedAt: null,
+    pairingForgotten: false,
   },
   none: reportOf(false, false, false),
 };
@@ -108,6 +122,10 @@ describe('The service written again at the application’s start', () => {
 
   test('Given a service that runs, when the application starts, then nothing is written: its sessions go on', async () => {
     expect(await followed('running', true)).toEqual([]);
+  });
+
+  test('Given the service an installation removed left behind, not paired, when the application starts, then it is not started: its pairing installs it', async () => {
+    expect(await followed('leftBehind', true)).toEqual([]);
   });
 
   test('Given no service, when the application starts, then nothing is written', async () => {

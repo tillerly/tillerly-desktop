@@ -172,9 +172,11 @@ sequenceDiagram
   asks in a native dialog (`AppWordsUtils.anotherMachineQuestion`, "Move your sessions here?", "The 2
   sessions running on acme-imac stop. acme-imac was last seen …", **Move them here** / **Keep them
   there**, Enter keeping them): yes sends `replace: true`; no leaves this machine with no Runner. A
-  machine **never paired** — not paired and its service never installed — starts its pairing by itself
+  machine **never paired** — not paired, and no pairing forgotten in its data folder
+  (`<dataDir>/runner/forgotten.json`, kept when a revocation or Pair again… removes the credentials) —
+  starts its pairing by itself
   once signed in, once per start (`AppAutoPairingService`, `AppViewUtils.neverPaired`); never after a
-  revocation (its service is installed: Pair again…) nor after a No (Try again). No browser opens: the
+  revocation (Pair again…) nor after a No (Try again). No browser opens: the
   app has no `approveUrl` and no **Open the link again** (a Runner in a terminal prints its link). This
   machine's pairing says where it is (`SignInView.notice`, `PairingNoticeLine`): "Sign in to
   Tillerly to pair this machine." with **Open Tillerly**, "Pairing this machine…", "Your sessions stay on
@@ -1022,6 +1024,12 @@ package keeps its own, which its hello tells.
 
 ## Gotchas
 
+- **A service installed does not say the machine was paired.** Deleting the application and its data
+  folder leaves the Runner's unit (`~/Library/LaunchAgents`, systemd's) behind: the next installation
+  finds a service and no credentials, as a revoked machine's. Only `forgotten.json` tells them apart,
+  and it goes with the data folder; a rule on `installed` left a reinstalled Tillerly waiting for Pair.
+  For the same reason the application's start writes again only the service of a machine paired
+  (`ServiceFollowUtils`): the pairing installs the one left behind.
 - **The Runner finds its version in a `package.json` of its own, which its bundle must carry.** It walks up from
   its program to one named `@tillerly/runner` (`packageVersionOf`) and ends at once when there is none;
   in the application the only one above it is Tillerly Desktop's. `copy-bundle.mjs` writes the Runner's name

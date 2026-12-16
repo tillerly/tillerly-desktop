@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { JsonFileService } from '../../src/common/json-file.service';
 import type { RunnerConfig, RunnerHost } from '../../src/config/config.interface';
 import { credentialsPathOf } from '../../src/config/runner-config';
+import { RunnerCredentialsUtils } from '../../src/control-plane/utils/runner-credentials.utils';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { ServiceCommandsService } from '../../src/service/service-commands.service';
 import { ServiceProgramUtils } from '../../src/service/utils/service-program.utils';
@@ -153,7 +154,12 @@ const commandsWith = (config: RunnerConfig) =>
 const commandsOn = (platform: NodeJS.Platform = 'darwin') =>
   commandsWith({ dataDir, platform } as RunnerConfig);
 
-const paired = () => files.write(credentialsPathOf(dataDir), { url: URL, token: TOKEN });
+const credentials = () =>
+  new RunnerCredentialsUtils(
+    { credentialsPath: credentialsPathOf(dataDir) } as RunnerConfig,
+    files,
+  );
+const paired = () => credentials().write({ url: URL, token: TOKEN });
 
 // A service installed, then given one variable of the member's, HTTPS_PROXY, from the process's.
 const installedWithProxy = async (): Promise<void> => {
@@ -277,16 +283,29 @@ describe('the report of the service (D157, RA-b)', () => {
     expect(await elsewhere.report()).toMatchObject({ dataDir, paired: true, controlPlane: URL });
   });
 
-  test('Given a service whose Runner was revoked since, when it is reported, then it says it is not paired', async () => {
+  test('Given a service whose Runner was revoked since, when it is reported, then it says it is not paired, its pairing forgotten', async () => {
     await paired();
     await commandsOn().run(asked('install'));
-    await rm(credentialsPathOf(dataDir));
+    await credentials().remove();
 
     expect(await commandsOn().report()).toMatchObject({
       installed: true,
       paired: false,
       controlPlane: null,
       pairedAt: null,
+      pairingForgotten: true,
+    });
+  });
+
+  test('Given a service left behind by an installation whose data folder is gone, when it is reported, then it is not paired and no pairing was forgotten', async () => {
+    await paired();
+    await commandsOn().run(asked('install'));
+    await rm(dataDir, { recursive: true });
+
+    expect(await commandsOn().report()).toMatchObject({
+      installed: true,
+      paired: false,
+      pairingForgotten: false,
     });
   });
 

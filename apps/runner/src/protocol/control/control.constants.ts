@@ -6,6 +6,9 @@ export const RUNNER_FILES = {
   // The control plane's URL and the token its pairing gave it (D71), read by the application to open
   // the notifications' stream with the Runner's token (D158).
   credentials: 'credentials.json',
+  // Kept once a pairing was forgotten here — revoked, or Pair again… —, so that the application pairs by
+  // itself a machine never paired, and one whose data folder is new, never one unpaired (D180).
+  forgotten: 'forgotten.json',
   // The Unix socket the application reads the Runner's state on (D157).
   controlSocket: 'control.sock',
 } as const;

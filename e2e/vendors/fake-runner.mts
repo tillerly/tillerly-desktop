@@ -97,6 +97,7 @@ const FILES = {
   confirmations: join(DATA_DIR, 'fake-runner-confirmations.json'),
   commands: join(DATA_DIR, 'fake-runner-commands.jsonl'),
   credentials: join(DATA_DIR, 'runner', 'credentials.json'),
+  forgotten: join(DATA_DIR, 'runner', 'forgotten.json'),
   socket: join(DATA_DIR, 'runner', 'control.sock'),
   logs: join(DATA_DIR, 'fake-runner.log'),
   endpoint: join(DATA_DIR, 'api', 'endpoint.json'),
@@ -317,6 +318,7 @@ const service = async (
         paired: paired !== null,
         controlPlane: paired?.url ?? null,
         pairedAt: paired ? statSync(FILES.credentials).mtime.toISOString() : null,
+        pairingForgotten: existsSync(FILES.forgotten),
       })}\n`,
     );
     return;

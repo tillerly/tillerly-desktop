@@ -720,8 +720,19 @@ describe('the pairing started by the application (D180)', () => {
     service.onApplicationShutdown();
   });
 
-  test('Given a machine revoked (its service installed), when the person signs in, then nothing starts: Pair again is This machine’s', async () => {
-    services.report = reportOf(true, false, false);
+  test('Given the service an installation removed left behind, its data folder new, when the person signs in, then the Runner is started to be paired: no pairing was forgotten here', async () => {
+    services.report = reportOf(true, true, false);
+    await reports.refresh();
+    const service = autoPairing();
+
+    await tokens.keep('desktop-sign-in-token-of-bea');
+    await started();
+    expect(views.current().phase).toBe('pairing');
+    service.onApplicationShutdown();
+  });
+
+  test('Given a machine whose pairing was forgotten (revoked), when the person signs in, then nothing starts: Pair again is This machine’s', async () => {
+    services.report = reportOf(true, false, false, true);
     await reports.refresh();
     const service = autoPairing();
 

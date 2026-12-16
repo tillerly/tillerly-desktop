@@ -13,7 +13,13 @@ export const IDENTITY: AppIdentity = {
 };
 export const CONTROL_PLANE = 'https://tillerly.acme.example';
 
-export const reportOf = (installed: boolean, enabled: boolean, paired: boolean): ServiceReport => ({
+// The pairing forgotten: a machine revoked, or unpaired by Pair again….
+export const reportOf = (
+  installed: boolean,
+  enabled: boolean,
+  paired: boolean,
+  pairingForgotten = false,
+): ServiceReport => ({
   installed,
   enabled,
   running: installed && enabled,
@@ -23,6 +29,7 @@ export const reportOf = (installed: boolean, enabled: boolean, paired: boolean):
   paired,
   controlPlane: paired ? CONTROL_PLANE : null,
   pairedAt: paired ? '2026-10-24T09:00:00.000Z' : null,
+  pairingForgotten,
 });
 
 export const statusOf = (

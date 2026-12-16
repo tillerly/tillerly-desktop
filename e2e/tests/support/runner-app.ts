@@ -307,6 +307,27 @@ const stateFile = (home: string): string => join(dataDirOf(home), 'fake-runner.j
 const stateOf = (home: string): FakeRunnerState =>
   JSON.parse(readFileSync(stateFile(home), 'utf8')) as FakeRunnerState;
 
+// The service an installation removed left behind: its file there, no Runner of it running, no pairing
+// in the data folder, which is new.
+export const seedServiceLeftBehind = (home: string): void => {
+  mkdirSync(dataDirOf(home), { recursive: true, mode: 0o700 });
+  writeFileSync(
+    stateFile(home),
+    JSON.stringify({ installed: true, enabled: true, variables: [], sessions: [], serving: null }),
+  );
+};
+
+// A machine whose pairing was forgotten, as its Runner leaves the folder once revoked.
+export const seedForgottenPairing = (home: string): void => {
+  seedServiceLeftBehind(home);
+  mkdirSync(join(dataDirOf(home), 'runner'), { recursive: true, mode: 0o700 });
+  writeFileSync(
+    join(dataDirOf(home), 'runner', 'forgotten.json'),
+    JSON.stringify({ forgottenAt: '2026-12-15T10:00:00.000Z' }),
+    { mode: 0o600 },
+  );
+};
+
 // The sessions the fake Runner says it runs, as a Runner holding them says them on its socket.
 export const runSessions = (home: string, sessions: FakeRunnerSession[]): void => {
   const state = stateOf(home);

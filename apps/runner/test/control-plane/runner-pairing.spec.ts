@@ -1,6 +1,6 @@
 import type { PairingAsked } from '../../src/control-plane/control-plane.interface';
 import { Logger } from '@nestjs/common';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -51,6 +51,26 @@ beforeEach(async () => {
 afterEach(async () => {
   vi.restoreAllMocks();
   await rm(dir, { recursive: true, force: true });
+});
+
+describe('The pairing forgotten (D180)', () => {
+  test('Given a Runner paired, when its credentials are forgotten, then they are gone and the folder keeps that a pairing was forgotten here, never its token', async () => {
+    await credentials.write({ url: URL, token: TOKEN });
+    await credentials.remove();
+
+    expect(credentials.read()).toBeNull();
+    expect(await readdir(dir)).toEqual(['forgotten.json']);
+    expect(await readFile(join(dir, 'forgotten.json'), 'utf8')).not.toContain(TOKEN);
+  });
+
+  test('Given a folder where it cannot be kept that the pairing was forgotten, when the credentials are forgotten, then they are gone all the same', async () => {
+    await credentials.write({ url: URL, token: TOKEN });
+    await mkdir(join(dir, 'forgotten.json'));
+
+    await expect(credentials.remove()).rejects.toThrow();
+
+    expect(credentials.read()).toBeNull();
+  });
 });
 
 const pairing = (n: number): PairingRequestAnswer => ({

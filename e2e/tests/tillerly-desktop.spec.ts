@@ -20,6 +20,8 @@ import {
   openedBy,
   openOutsideLink,
   removeHome,
+  seedForgottenPairing,
+  seedServiceLeftBehind,
   stopFakeService,
   stubDesktop,
   thisMachineOf,
@@ -195,6 +197,50 @@ test.describe('Tillerly Desktop: the dashboard in the application (D180)', () =>
       // Signing out ends the sign-in: its token is forgotten with its file.
       await dashboard.evaluate(() => fetch('/api/sign-in', { method: 'DELETE' }));
       await expect.poll(() => existsSync(signInFile(home))).toBe(false);
+    } finally {
+      await app.close();
+      stopFakeService(home);
+      removeHome(home);
+    }
+  });
+
+  test('Given the service a removed installation left behind and a new data folder, when the member signs in, then the application pairs this machine by itself, as one never paired: nothing to press', async () => {
+    test.setTimeout(PAIRED_MS * 4);
+    const home = mkdtempSync('/tmp/tl-e2e-desktop-');
+    seedServiceLeftBehind(home);
+    const app = await started(home);
+    try {
+      const dashboard = await dashboardOf(app);
+      await dashboard.waitForURL(`${DASHBOARD_ORIGIN}/sign-in`);
+      await signInHere(dashboard);
+
+      const machine = await thisMachineOf(app);
+      await expect(machine.getByRole('status')).toContainText(`Online · ${hostname()}`, {
+        timeout: PAIRED_MS,
+      });
+      expect(commandsOf(home).map((command) => command.args)).toEqual([['service', 'install']]);
+    } finally {
+      await app.close();
+      stopFakeService(home);
+      removeHome(home);
+    }
+  });
+
+  test('Given a machine whose Runner was revoked, when the member signs in, then the application pairs nothing by itself: This machine waits for Pair', async () => {
+    test.setTimeout(PAIRED_MS * 2);
+    const home = mkdtempSync('/tmp/tl-e2e-desktop-');
+    seedForgottenPairing(home);
+    const app = await started(home);
+    try {
+      const dashboard = await dashboardOf(app);
+      await dashboard.waitForURL(`${DASHBOARD_ORIGIN}/sign-in`);
+      await signInHere(dashboard);
+
+      // Signed in: This machine no longer says to sign in, and still offers Pair.
+      const machine = await thisMachineOf(app);
+      await expect(machine.getByText('Sign in to Tillerly to pair this machine.')).toHaveCount(0);
+      await expect(machine.getByRole('button', { name: 'Pair', exact: true })).toBeVisible();
+      expect(commandsOf(home)).toEqual([]);
     } finally {
       await app.close();
       stopFakeService(home);

@@ -2,13 +2,15 @@ import { Injectable } from '@nestjs/common';
 import type { ServiceReport } from '../../service/service.types';
 import type { ServiceFollowRule } from '../runner-app.interface';
 
-// Whether the application writes its service again at its start: installed, a service there,
-// and not running — a running one keeps its sessions. Each row must hold; one rewrite, or none.
+// Whether the application writes its service again at its start: installed, a service there, paired —
+// one not paired would start and end, and its pairing installs it whole —, and not running — a running
+// one keeps its sessions. Each row must hold; one rewrite, or none.
 @Injectable()
 export class ServiceFollowUtils {
   private readonly rules: readonly ServiceFollowRule[] = [
     { holds: (packaged) => packaged },
     { holds: (_packaged, report) => report.installed },
+    { holds: (_packaged, report) => report.paired },
     { holds: (_packaged, report) => !report.running },
   ];
 

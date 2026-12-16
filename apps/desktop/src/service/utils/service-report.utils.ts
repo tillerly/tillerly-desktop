@@ -66,6 +66,7 @@ export class ServiceReportUtils {
       paired: credentials !== null,
       controlPlane: credentials?.url ?? null,
       pairedAt: pairing.pairedAt,
+      pairingForgotten: pairing.pairingForgotten,
     };
   }
 

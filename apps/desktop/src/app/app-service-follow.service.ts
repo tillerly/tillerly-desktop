@@ -13,9 +13,9 @@ import { ServiceReportService } from './service-report.service';
 import { ServiceFollowUtils } from './utils/service-follow.utils';
 
 // Tillerly Desktop installed and moved: its service runs the binary it had where it was. At the
-// application's start, a service installed that does not run is written again — service env, no
-// variable changed — with the binary it has now: started again when it starts at login, written only
-// when it is stopped until start. A service that runs is left running: its sessions go on, and
+// application's start, a service installed and paired that does not run is written again — service
+// env, no variable changed — with the binary it has now: started again when it starts at login, written
+// only when it is stopped until start. A service that runs is left running: its sessions go on, and
 // the next start writes it once it stopped. After Restart to update, a service whose Runner says the
 // version before is restarted once on the application's new binary.
 @Injectable()

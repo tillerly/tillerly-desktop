@@ -11,9 +11,9 @@ import { SignInTokenService } from './sign-in/sign-in-token.service';
 import { AppViewUtils } from './utils/app-view.utils';
 
 // The pairing started by the application itself (D180): once the person is signed in on a machine
-// never paired — not paired, and its service never installed —, the Runner is started to be paired,
-// once per start of the application. Never after a revocation (the service was installed: Pair again
-// in This machine) nor after the person kept their sessions on their other machine (Try again).
+// never paired — not paired, and no pairing forgotten in its data folder —, the Runner is started to
+// be paired, once per start of the application. Never after a revocation (Pair again in This machine)
+// nor after the person kept their sessions on their other machine (Try again).
 @Injectable()
 export class AppAutoPairingService implements OnApplicationBootstrap, OnApplicationShutdown {
   private subscription: Subscription | null = null;

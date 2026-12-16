@@ -88,11 +88,12 @@ export interface AppIdentity {
 }
 
 // This machine, as Settings of this machine says it: whether its service is installed, its data
-// directory, when it was paired, where its service's logs are.
+// directory, when it was paired, whether a pairing was forgotten there, where its service's logs are.
 export interface MachineView {
   installed: boolean;
   dataDir: string;
   pairedAt: string | null;
+  pairingForgotten: boolean;
   logs: string | null;
 }
 

@@ -41,6 +41,7 @@ const REPORT = {
   paired: true,
   controlPlane: 'http://127.0.0.1:4100',
   pairedAt: '2026-12-15T10:00:00.000Z',
+  pairingForgotten: false,
 };
 
 const OPTIONS: AppOptions = {
