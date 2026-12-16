@@ -91,6 +91,7 @@ export class RunFollowersService {
       failureKind: failure.kind,
       sessionId: follower.sessionId,
       sandbox: null,
+      refusedFolders: [],
     });
   }
 
@@ -190,10 +191,11 @@ export class RunFollowersService {
           failureKind: body.failureKind,
           sessionId: body.sessionId,
           sandbox: body.sandbox,
+          refusedFolders: body.refusedFolders,
         });
         return;
       case 'not_started':
-        follower.reject(new JobNotStarted(body.reason));
+        follower.reject(new JobNotStarted(body.reason, body.refusedFolders));
         return;
       default: {
         const exhaustive: never = body;

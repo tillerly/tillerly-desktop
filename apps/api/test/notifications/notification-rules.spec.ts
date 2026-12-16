@@ -42,6 +42,7 @@ const actionOf = (message: string, stop: SessionStopView | null): HumanActionVie
 
 const stopAsking = (question: string): SessionStopView => ({
   humanActionId: 'ha-1',
+  open: true,
   tried: 'Tried',
   questions: [
     {

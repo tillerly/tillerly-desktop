@@ -37,6 +37,8 @@ export const stopQuestionViewSchema = z.object({
 export const sessionStopViewSchema = z.object({
   // The human action it left, which Work shows and answers.
   humanActionId: z.string(),
+  // Whether that item still waits for its member: false once it is done, its ticket resumed since or not.
+  open: z.boolean(),
   tried: z.string().nullable(),
   questions: z.array(stopQuestionViewSchema),
   failureKind: runFailureKindSchema.nullable(),

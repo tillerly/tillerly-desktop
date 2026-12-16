@@ -55,9 +55,9 @@ export class LinkToUnreadFile extends RejectedError {
 export class LinkToOutsideFolder extends RejectedError {
   readonly code = 'LINK_TO_OUTSIDE_FOLDER';
 
-  constructor(link: string) {
+  constructor(readonly link: string) {
     super(
-      `${link} is a link to a folder outside this session's working folders, through which a repository's instructions for agents could import any file it reaches: refused. Remove the link, then start the session again`,
+      `${link} is a link to a folder outside this session's working folders, through which a repository's instructions for agents could import any file it reaches: refused. Remove the link, or allow its folder on this session's page in Tillerly Desktop, then start the session again`,
     );
   }
 }
@@ -70,7 +70,7 @@ export class AllowedLinkInCache extends RejectedError {
 
   constructor(link: string) {
     super(
-      `${link} lands in a folder this machine allows, but inside a cache its sessions write, where an agent could leave a link to any file: refused. Remove that folder from the machine's caches (tillerly-runner config cache remove <folder>), or the link, then start the session again`,
+      `${link} lands in a folder this machine allows, but inside a cache its sessions write, where an agent could leave a link to any file: refused. Remove that folder from those your sessions may write, on Settings › This machine, or the link, then start the session again`,
     );
   }
 }

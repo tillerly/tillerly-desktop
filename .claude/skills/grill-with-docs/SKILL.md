@@ -121,6 +121,11 @@ How the tree is walked:
   the whole unit and leaves out the variables the person had added to it. The
   build had to repair by `env` then `start` instead. The option names each
   thing the command replaces, resets or ends, beside what it does.
+- **An option on where a fact is kept is read against what persistence already decided.**
+  [`persistence.md`](../../../documents/persistence.md) says how each shape is stored — a list is a
+  table, never JSON in a column — before any option is written: the folders a session was refused were
+  offered as a JSON column of the run, recommended, against that rule and beside two lists of the same
+  run that are tables already. An option that departs from it says so, and why.
 - **An end-to-end proof offered names the path to its state.** An option that
   adds an end-to-end test says how the stack reaches the state it proves, read in
   the stack's fixtures before the option is offered: what the fakes can do, and

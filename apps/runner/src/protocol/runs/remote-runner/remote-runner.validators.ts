@@ -13,7 +13,7 @@ import { REPORT_HARNESSES_MAX } from '../../harnesses/harnesses.constants';
 import { worktreeIdSchema } from '../../worktrees/worktrees.validators';
 import { checkoutRequestSchema, folderScanSchema } from '../../projects/projects.validators';
 import { logKindSchema, runFailureKindSchema } from '../runs.validators';
-import { sandboxReportSchema } from '../../sandbox/sandbox.validators';
+import { refusedFoldersSchema, sandboxReportSchema } from '../../sandbox/sandbox.validators';
 import { memberGrantsSchema } from '../../policies/policies.validators';
 import { idSchema } from '../../common/common.validators';
 import { workTenantSchema } from '../../tenants/tenants.validators';
@@ -158,8 +158,13 @@ export const runnerResultBodySchema = z.discriminatedUnion('ended', [
     sessionId: z.string().nullable(),
     // Its sandbox and where its commands went (D133); a Runner older than this report sends none.
     sandbox: sandboxReportSchema.nullable().default(null),
+    refusedFolders: refusedFoldersSchema,
   }),
-  z.object({ ended: z.literal('not_started'), reason: z.string() }),
+  z.object({
+    ended: z.literal('not_started'),
+    reason: z.string(),
+    refusedFolders: refusedFoldersSchema,
+  }),
 ]);
 
 // GET /api/runner/configuration: what the Runner of the local edition reads of the API's settings.

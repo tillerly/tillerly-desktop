@@ -84,6 +84,7 @@ export class RunDispatchService implements BeforeApplicationShutdown {
           failureKind: 'cancelled',
           sessionId: null,
           sandbox: null,
+          refusedFolders: [],
         }),
     };
 
@@ -166,6 +167,7 @@ export class RunDispatchService implements BeforeApplicationShutdown {
           failureKind: 'job_refused',
           sessionId: null,
           sandbox: null,
+          refusedFolders: this.outcomes.refusedFoldersOf(error),
         },
       ];
     }
@@ -202,6 +204,7 @@ export class RunDispatchService implements BeforeApplicationShutdown {
         failureKind: 'interrupted',
         sessionId: null,
         sandbox: null,
+        refusedFolders: [],
       };
     }
     try {
@@ -256,6 +259,7 @@ export class RunDispatchService implements BeforeApplicationShutdown {
       failure: report.failure,
       failureKind: report.failureKind,
       sandbox: report.sandbox,
+      refusedFolders: report.refusedFolders,
     });
     await this.announcements[ending.write]({
       runId: run.id,
@@ -351,6 +355,7 @@ export class RunDispatchService implements BeforeApplicationShutdown {
     failure,
     failureKind,
     sandbox,
+    refusedFolders,
   }: FinishInput): Promise<RunEnding> {
     // The Runner's lines stored first: the result line follows the last of them.
     await log.flush();
@@ -377,6 +382,7 @@ export class RunDispatchService implements BeforeApplicationShutdown {
       failureKind: kind,
       permissionDenials: result?.permissionDenials ?? null,
       sandbox,
+      refusedFolders,
     });
     this.logger.log(
       `Run ${run.id} (${this.slotNameOf(run)}, ${this.lines.subjectOf(run)}): ${status}`,

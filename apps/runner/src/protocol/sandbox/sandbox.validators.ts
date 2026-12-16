@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { DESTINATION_HOST_MAX, RUN_DESTINATIONS_MAX, SANDBOX_COUNT_MAX } from './sandbox.constants';
+import {
+  DESTINATION_HOST_MAX,
+  FOLDER_PATH_MAX,
+  REFUSED_FOLDERS_MAX,
+  RUN_DESTINATIONS_MAX,
+  SANDBOX_COUNT_MAX,
+} from './sandbox.constants';
 
 // The sandbox a session's commands ran in (D133): none (no command), one that writes nothing and
 // reaches no host (git's history, D88), or a confined shell's, its network through its Runner's proxy.
@@ -24,6 +30,23 @@ export const destinationSchema = z.object({
   lastAt: z.iso.datetime(),
   refused: destinationRefusalSchema.nullable(),
 });
+
+// A folder a session was refused that its person may allow (D206): a link of its working folders to a
+// folder outside them, by the link's own path — where it leads stays on the machine (D176) —, or a tool's
+// folder of code its sandbox did not let it write.
+export const refusedFolderKindSchema = z.enum(['link', 'cache']);
+export const refusedFolderSchema = z.object({
+  kind: refusedFolderKindSchema,
+  path: z.string().min(1).max(FOLDER_PATH_MAX).startsWith('/'),
+});
+
+// Those of a run, by addition to its result: none from a Runner older than them, nor when they do not read
+// — a result is never lost for them.
+export const refusedFoldersSchema = z
+  .array(refusedFolderSchema)
+  .max(REFUSED_FOLDERS_MAX)
+  .default([])
+  .catch([]);
 
 // What a session's sandbox was and where its commands went, sent with its result: the destinations
 // first refused then by connections, at most RUN_DESTINATIONS_MAX, the others counted.

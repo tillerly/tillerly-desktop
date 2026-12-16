@@ -78,6 +78,7 @@ const SUCCEEDED = {
   failureKind: null,
   permissionDenials: null,
   sandbox: null,
+  refusedFolders: [],
 };
 
 describe('The status of a run moves only from the status it is in, on a migrated PostgreSQL database', () => {

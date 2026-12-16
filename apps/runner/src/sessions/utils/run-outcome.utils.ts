@@ -75,6 +75,7 @@ export class RunOutcomeUtils {
             failureKind: failure.kind,
             sessionId: null,
             sandbox: null,
+            refusedFolders: [],
           };
         })
         .at(0) ?? null

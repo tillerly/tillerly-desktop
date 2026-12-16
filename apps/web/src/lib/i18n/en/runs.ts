@@ -157,9 +157,27 @@ export const runs = {
       interrupted: 'Its machine stopped while it ran.',
       harness_missing: 'Its harness did not start on this machine.',
       no_result: 'Its harness ended without a result.',
-      job_refused: 'Its machine could not read the job: it may need an update.',
+      job_refused: 'Its machine did not start it: why is said above.',
       other: 'It failed: its machine says why above.',
     },
+  },
+  // The folders a session was refused that its owner may allow on their machine (D206), in the application's
+  // own dialog; once all are, the ticket it stopped starts again by itself.
+  folders: {
+    title: 'Refused folders',
+    hint: 'What you allow here, every session on this machine may use.',
+    refusal: {
+      link: 'A link that leads out of the folders of the session.',
+      cache: 'A folder of tools, whose code may run later outside the sandbox.',
+    },
+    allow: 'Allow this folder',
+    // Named for a screen reader by the folder it allows.
+    allowNamed: 'Allow this folder: {{path}}',
+    allowed: 'Allowed from the next session',
+    notDone: 'Nothing was changed.',
+    restarted: 'Its ticket starts again: a new session is queued.',
+    // In a browser: the machine's settings are reached from the application only.
+    elsewhere: 'Open this page in Tillerly Desktop on that machine to allow them.',
   },
   // A session's sandbox (D133): where its commands ran and went. A destination is a host and a port
   // they asked for, never what was sent (CONTEXT.md's glossary).

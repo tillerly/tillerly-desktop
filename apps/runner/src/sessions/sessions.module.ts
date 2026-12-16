@@ -17,6 +17,7 @@ import { SessionGrantsService } from './session-grants.service';
 import { SessionPreparationService } from './session-preparation.service';
 import { MemberPolicyUtils } from './utils/member-policy.utils';
 import { RedactionUtils } from './utils/redaction.utils';
+import { RefusedFoldersUtils } from './utils/refused-folders.utils';
 import { CacheHintsUtils } from './utils/cache-hints.utils';
 import { CaselessGlobUtils } from './utils/caseless-glob.utils';
 import { RunFilesService } from './run-files.service';
@@ -53,6 +54,7 @@ import { WorkingFolderLinksUtils } from './utils/working-folder-links.utils';
     HarnessProcessService,
     MemberPolicyUtils,
     RedactionUtils,
+    RefusedFoldersUtils,
     CacheHintsUtils,
     CaselessGlobUtils,
     RunFilesService,
@@ -68,6 +70,6 @@ import { WorkingFolderLinksUtils } from './utils/working-folder-links.utils';
     BoundedWalkUtils,
     WorkingFolderLinksUtils,
   ],
-  exports: [LocalRunner],
+  exports: [LocalRunner, RefusedFoldersUtils],
 })
 export class SessionsModule {}

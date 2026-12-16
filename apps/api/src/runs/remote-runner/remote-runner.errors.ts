@@ -1,5 +1,6 @@
 import { NotFoundError, RejectedError } from '../../common/domain-error';
 import { RUNNER_UPDATE } from '@tillerly/runner/protocol/runners/runners.constants';
+import type { RefusedFolder } from '@tillerly/runner/protocol/sandbox/sandbox.types';
 import { RUNNER_NOT_RUNNING } from './remote-runner.constants';
 
 // A report of a run the API does not follow: it ended, was never handed over, or belongs to an
@@ -34,7 +35,11 @@ export class JobNotTaken extends RejectedError {
 export class JobNotStarted extends RejectedError {
   readonly code = 'JOB_NOT_STARTED';
 
-  constructor(reason: string) {
+  // What it was refused that its person may allow (D206), beside why.
+  constructor(
+    reason: string,
+    readonly refusedFolders: readonly RefusedFolder[],
+  ) {
     super(reason);
   }
 }

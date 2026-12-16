@@ -41,7 +41,10 @@ const finished: RunnerJournal = {
     { runId: 'run-done', message: { kind: 'log', line: { seq: 2, kind: 'stderr', message: 'b' } } },
     {
       runId: 'run-done',
-      message: { kind: 'result', body: { ended: 'not_started', reason: 'No binary' } },
+      message: {
+        kind: 'result',
+        body: { ended: 'not_started', reason: 'No binary', refusedFolders: [] },
+      },
     },
   ],
 };
@@ -119,7 +122,10 @@ describe('RunnerJournalService: a Permission request waiting for the API (D154)'
         },
         {
           runId: 'run-done',
-          message: { kind: 'result', body: { ended: 'not_started', reason: 'Stopped' } },
+          message: {
+            kind: 'result',
+            body: { ended: 'not_started', reason: 'Stopped', refusedFolders: [] },
+          },
         },
       ],
     };

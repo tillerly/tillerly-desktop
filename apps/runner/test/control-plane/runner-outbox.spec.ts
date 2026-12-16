@@ -45,6 +45,7 @@ const RESULT = {
   failureKind: 'cancelled' as const,
   sessionId: null,
   sandbox: null,
+  refusedFolders: [],
 };
 
 // What a job of a run reports, in the order it happened.

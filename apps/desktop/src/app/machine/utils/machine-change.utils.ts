@@ -4,12 +4,11 @@ import {
   HARNESS_PATH_SUFFIX,
 } from '@tillerly/runner/protocol/machine-settings/machine-settings.constants';
 import { join, resolve } from 'node:path';
-import type { MachineChange } from '../../../bridge/bridge.types';
 import { SERVICE_VERBS } from '../../runner-app.constants';
 import type { EnvironmentVariable } from '../../runner-app.interface';
 import { FOLDER_WORDS, HOME_PREFIX } from '../machine.constants';
 import type { MachineChangePlan } from '../machine.interface';
-import type { FolderChangeKind, MachineStep } from '../machine.types';
+import type { FolderChangeKind, MachineStep, NamedChange } from '../machine.types';
 
 // A change of the machine as its steps (D206): a list of folders and a harness's path through the
 // Runner's `config` command, the settings' one writer; a variable in two, its name in the settings — or
@@ -17,7 +16,7 @@ import type { FolderChangeKind, MachineStep } from '../machine.types';
 // dialog names the folder that is really changed.
 @Injectable()
 export class MachineChangeUtils {
-  planOf(change: MachineChange, homeDir: string): MachineChangePlan {
+  planOf(change: NamedChange, homeDir: string): MachineChangePlan {
     switch (change.kind) {
       case 'set_harness_path':
         return this.harnessPath(change.harness, this.wholePathOf(change.path, homeDir));

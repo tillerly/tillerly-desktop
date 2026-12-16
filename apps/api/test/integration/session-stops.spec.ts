@@ -357,10 +357,19 @@ describe('A resolver’s session that stops asks its member (D159), on the servi
     ]);
     const page = await app.get(RunsService).get(ownerOf(tenants.developer), missing);
     expect(page.stop).toMatchObject({
+      open: true,
       failureKind: 'harness_missing',
       fixPage: 'harness',
       questions: [],
     });
+
+    // Done with, the stop stays on its page, waiting no more: nothing starts its ticket again by itself.
+    await tenants.developer.caller.call(
+      'POST /api/tenants/:tenantId/human-actions/:id/done',
+      `/api/tenants/:tenantId/human-actions/${page.stop?.humanActionId}/done`,
+    );
+    const later = await app.get(RunsService).get(ownerOf(tenants.developer), missing);
+    expect(later.stop).toMatchObject({ open: false, failureKind: 'harness_missing' });
   });
 
   test('Given a session that asked, when its page is read, then Why it stopped is there: what it tried and its questions', async () => {

@@ -36,6 +36,9 @@ export const FOLDER_WORDS: Readonly<
 // How long the Runner's `config` command may take: it starts, reads or writes one file, and ends.
 export const CONFIG_TIMEOUT_MS = 30_000;
 
+// What says a link leads nowhere: it is gone, what it named is, or it loops.
+export const LINK_NOWHERE_CODES: readonly string[] = ['ENOENT', 'ENOTDIR', 'ELOOP'];
+
 // How a path under the person's home may be typed.
 export const HOME_PREFIX = '~/';
 

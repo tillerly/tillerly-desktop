@@ -43,6 +43,8 @@ export const runDetail = (id: string, status: RunStatus): RunDetailView => ({
   removedAt: null,
   logRemovedAt: null,
   sandbox: null,
+  refusedFolders: [],
+  planTicketId: null,
   stop: null,
 });
 

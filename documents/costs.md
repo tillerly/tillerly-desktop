@@ -49,7 +49,8 @@ In `RunDispatchService.finish`, once per run:
 The Runner's `RunOutcomeUtils` (generic code is each package's own, D96) tells only why a run failed
 (D159): the summary line and the cost in it are the API's alone, and the Runner has no `MoneyUtils`.
 The API's `RunOutcomeUtils`, co-owned with [runs](runs.md), also gives a finished run its status and
-its failure kind (`failureKindOf`, D159); the failure texts are the Runner's alone.
+its failure kind (`failureKindOf`, D159) and the folders one that did not start was refused
+(`refusedFoldersOf`, D206); the failure texts are the Runner's alone.
 
 ## Storage
 

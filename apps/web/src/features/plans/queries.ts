@@ -13,7 +13,6 @@ import {
   getPlanAssignees,
   getPlanEpics,
   implementPlan,
-  implementTicket,
   listPlans,
   publishPlan,
   reassignPlan,
@@ -103,8 +102,6 @@ export const useDeleteDomainTerm = () => useWrite(deleteDomainTerm, DRAFT_WRITE)
 export const usePublishPlan = () => useWrite(publishPlan, PLAN_WRITE);
 
 export const useImplementPlan = () => useWrite(implementPlan, PLAN_WRITE);
-
-export const useImplementTicket = () => useWrite(implementTicket, PLAN_WRITE);
 
 // A Reassign moves the plan with everything open of it (D59): its Builder tickets, its resolvers'
 // tickets and human actions (Work, the sidebar, the overview), its queued sessions. Who can take it,

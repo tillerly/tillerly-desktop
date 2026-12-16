@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { invalidatedBy } from '@/test/invalidation';
-import { useResumeTicket } from './queries';
+import { useImplementTicket, useResumeTicket } from './queries';
 
 // What Resume makes the dashboard read again, through `invalidatedBy`: a ticket's write that queues
 // a resolver session — the ticket where it shows, the projects that count it, and the sessions.
@@ -18,5 +18,11 @@ describe('the writes of a ticket', () => {
       'workspace',
       'scan',
     ]);
+  });
+
+  test('Given a planned ticket started, when the API took it, then the plan, its session, the slots, the tickets of the projects and the overview are read again', async () => {
+    expect(
+      await invalidatedBy(useImplementTicket, { planId: 'plan-1', ticketId: 'ticket-1' }),
+    ).toEqual(['actors', 'runs', 'projectTickets', 'plans', 'plan', 'overview']);
   });
 });

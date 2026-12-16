@@ -510,8 +510,18 @@ export interface SeededStoppedSession {
 export interface SeededFailedSession {
   projectId: string;
   ticketKey: string;
-  failureKind: 'servers_missing';
+  failureKind: 'servers_missing' | 'job_refused';
   failure: string;
+}
+
+// A resolver's session that failed on its ticket (seedFailedSession), its run with the folders its Runner
+// said it was refused (D206).
+export interface SeededFolderRefusal {
+  runId: string;
+  projectId: string;
+  ticketKey: string;
+  failure: string;
+  folders: { kind: 'link' | 'cache'; path: string }[];
 }
 
 export interface SeededStopQuestion {

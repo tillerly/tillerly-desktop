@@ -84,7 +84,7 @@ The prose is in [the node](../delivery.md).
 | [`apps/web/src/features/delivery/work-selection.ts`](../../apps/web/src/features/delivery/work-selection.ts) | What Work's detail pane shows: the human action chosen, and the summary of the ticket it is about when the Builder holds it. |
 | [`apps/web/src/features/delivery/your-tickets.ts`](../../apps/web/src/features/delivery/your-tickets.ts) | Your tickets on Work: the member's own active Builder tickets, in the order of the Builder's groups — Needs you, Working, Waiting on others —, a colleague's left to the Builder. |
 | [`apps/web/src/features/tickets/api.ts`](../../apps/web/src/features/tickets/api.ts) | The tickets' path of the API, which Work's calls on a ticket read too (features/delivery/api.ts). |
-| [`apps/web/src/features/tickets/index.ts`](../../apps/web/src/features/tickets/index.ts) | Re-exports: `TICKETS_PATH`, `TICKET_STATUS`, `TICKET_RESUMED`, `useResumeTicket`. |
+| [`apps/web/src/features/tickets/index.ts`](../../apps/web/src/features/tickets/index.ts) | Re-exports: `implementTicket`, `resumeTicket`, `TICKETS_PATH`, `TICKET_STATUS`, `TICKET_RESUMED`, `useImplementTicket`, `useResumeTicket`. |
 | [`apps/web/src/features/tickets/labels.ts`](../../apps/web/src/features/tickets/labels.ts) | The tone and the word of each status of a ticket a resolver holds, one tone everywhere (CONTEXT.md, Dashboard): Work's row menu names the statuses with it, and the Plans build their implementation state on top of it. |
 | [`apps/web/src/features/tickets/queries.ts`](../../apps/web/src/features/tickets/queries.ts) | A ticket's write that queues a resolver session: the ticket where it shows, the projects that count it, and the sessions (D197). Resume, and the answers to a stopped session's questions. |
 | [`apps/web/src/lib/i18n/en/delivery.ts`](../../apps/web/src/lib/i18n/en/delivery.ts) | The words of the delivery feature, in the first language. They are the terms of CONTEXT.md. |
@@ -93,7 +93,7 @@ The prose is in [the node](../delivery.md).
 
 ## Tests
 
-24 specs, 96 tests.
+24 specs, 97 tests.
 
 - [`apps/api/test/integration/session-stops.spec.ts`](../../apps/api/test/integration/session-stops.spec.ts) — 8 tests. A resolver's session that stops asks its member, not the ticket (D159), on the service started whole over a migrated PostgreSQL database: ask_questions makes the ticket wait and the human action hold its questions; the answers, through POST /api/tenants/:tenantId/human-actions/:id/answers, are written once and resume the ticket; a failed session asks its member, but for a cancel and an interruption; the run's page says why it stopped.
   - A resolver’s session that stops asks its member (D159), on the service started whole — 8
@@ -142,8 +142,8 @@ The prose is in [the node](../delivery.md).
   - the human action Work shows — 5
 - [`apps/web/src/features/delivery/your-tickets.test.ts`](../../apps/web/src/features/delivery/your-tickets.test.ts) — 1 test. Your tickets on Work: of the Builder's active tickets, the member's own, in the order of the Builder's groups, what needs them first.
   - Your tickets on Work — 1
-- [`apps/web/src/features/tickets/queries.test.ts`](../../apps/web/src/features/tickets/queries.test.ts) — 1 test. What Resume makes the dashboard read again, through `invalidatedBy`: a ticket's write that queues a resolver session — the ticket where it shows, the projects that count it, and the sessions.
-  - the writes of a ticket — 1
+- [`apps/web/src/features/tickets/queries.test.ts`](../../apps/web/src/features/tickets/queries.test.ts) — 2 tests. What Resume makes the dashboard read again, through `invalidatedBy`: a ticket's write that queues a resolver session — the ticket where it shows, the projects that count it, and the sessions.
+  - the writes of a ticket — 2
 - [`apps/web/src/lib/external-links.test.ts`](../../apps/web/src/lib/external-links.test.ts) — 4 tests. `ticketUrl`, a ticket's key in its tracker's page: whole in a single slot (Jira's), URL-encoded; each part a key pattern captures in its own slot (GitHub's), a key it does not match unlinked; a part that is a project's path of groups kept a path, each segment encoded (GitLab's); no page or no key, no link.
   - ticketUrl — 4
 - [`e2e/tests/session-stops.spec.ts`](../../e2e/tests/session-stops.spec.ts) — 3 tests. A resolver's session that stopped, end to end (D159), seeded in the stack's database (the stack runs no Runner): answered on Work — the answers kept in order and one follow-up queued —; refused `TICKET_NOT_WAITING` once its ticket was resumed meanwhile, nothing kept nor queued; and a session that failed because an MCP server it was given did not load (D182), whose Fix it leads to Settings › Connectors.

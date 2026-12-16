@@ -1,8 +1,12 @@
 import type { MachineChange } from '../../bridge/bridge.types';
 import type { RunnerServiceRequest } from '../runner-app.interface';
 
+// A change of the machine once it names what it changes: one that named a link is of the folder the link
+// leads to (LinkFolderUtils).
+export type NamedChange = Exclude<MachineChange, { kind: 'allow_link_folder' }>;
+
 // A change of the machine, by its kind (the bridge's machineChangeSchema).
-export type MachineChangeKind = MachineChange['kind'];
+export type MachineChangeKind = NamedChange['kind'];
 
 // The changes of a list of folders, each a path.
 export type FolderChangeKind =

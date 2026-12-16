@@ -8,7 +8,6 @@ import {
   useDeletePlan,
   useDeleteTicketDraft,
   useImplementPlan,
-  useImplementTicket,
   usePublishPlan,
   useReassignPlan,
   useSaveAdrDraft,
@@ -67,10 +66,6 @@ describe('the writes of the plans', () => {
         }),
     ],
     ['a plan implemented', () => invalidatedBy(useImplementPlan, PROBED_PLAN)],
-    [
-      'a ticket implemented',
-      () => invalidatedBy(useImplementTicket, { planId: PROBED_PLAN, ticketId: 'ticket-1' }),
-    ],
   ])(
     'Given %s, when the API took it, then the plan, its session, the slots, the tickets of the projects and the overview are read again',
     async (_write, run) => {

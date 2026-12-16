@@ -21,7 +21,9 @@ import { AppMachineChangesService } from '../../src/app/machine/app-machine-chan
 import { AppMachineSettingsService } from '../../src/app/machine/app-machine-settings.service';
 import { AppMachineService } from '../../src/app/machine/app-machine.service';
 import { DesktopMachineUtils } from '../../src/app/machine/utils/desktop-machine.utils';
+import { LinkFolderUtils } from '../../src/app/machine/utils/link-folder.utils';
 import { MachineChangeUtils } from '../../src/app/machine/utils/machine-change.utils';
+import { FileFailureUtils } from '../../src/common/utils/file-failure.utils';
 import { AppLoginService } from '../../src/app/app-login.service';
 import { AppPairingService } from '../../src/app/app-pairing.service';
 import { AppMutesService } from '../../src/app/app-mutes.service';
@@ -271,6 +273,8 @@ beforeEach(async () => {
     commands,
     confirmations,
     new MachineChangeUtils(),
+    new LinkFolderUtils(new FileFailureUtils()),
+    words,
     { homeDir: '/Users/bea' } as RunnerHost,
   );
   machines = new AppMachineService(

@@ -6,6 +6,7 @@ import type { OutboxEnding } from '../control-plane/control-plane.types';
 import { RunnerJournalService } from '../control-plane/outbox/runner-journal.service';
 import { RunnerOutboxService } from '../control-plane/outbox/runner-outbox.service';
 import { LocalRunner } from '../sessions/local-runner.service';
+import { RefusedFoldersUtils } from '../sessions/utils/refused-folders.utils';
 import { RunnerWorktreesService } from '../worktrees/runner-worktrees.service';
 import { JobTenantUtils } from './utils/job-tenant.utils';
 
@@ -35,6 +36,7 @@ export class HeldRunsService {
     private readonly worktrees: RunnerWorktreesService,
     private readonly errors: ErrorUtils,
     private readonly tenants: JobTenantUtils,
+    private readonly refused: RefusedFoldersUtils,
   ) {}
 
   // What the last Runner process left — its finished runs whose result the API had not taken — is
@@ -86,6 +88,7 @@ export class HeldRunsService {
                 failureKind: result.failureKind,
                 sessionId: result.sessionId,
                 sandbox: result.sandbox,
+                refusedFolders: Array.from(result.refusedFolders),
               },
             },
           }),
@@ -94,7 +97,11 @@ export class HeldRunsService {
             runId,
             message: {
               kind: 'result',
-              body: { ended: 'not_started', reason: this.errors.messageOf(error) },
+              body: {
+                ended: 'not_started',
+                reason: this.errors.messageOf(error),
+                refusedFolders: this.refused.ofFailure(error),
+              },
             },
           }),
       )
@@ -108,7 +115,7 @@ export class HeldRunsService {
     this.logger.warn(`Run ${runId}: not started, ${reason}`);
     this.outbox.push({
       runId,
-      message: { kind: 'result', body: { ended: 'not_started', reason } },
+      message: { kind: 'result', body: { ended: 'not_started', reason, refusedFolders: [] } },
     });
   }
 

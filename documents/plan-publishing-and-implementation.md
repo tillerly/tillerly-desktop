@@ -51,7 +51,7 @@ The three actions below are the plan's owner's only: a colleague's plan shows no
 | --- | --- | --- |
 | `usePublishPlan` | `POST /plans/:id/publish` | `PLAN_WRITE`: `plan` and `session` — `planKeys.all`, `builderKeys.projectTicketViews`, `runKeys.all`, `actorKeys.all`, `overviewKeys.all`: a session is queued; a published ticket becomes "of a plan" on the Builder's list |
 | `useImplementPlan` | `POST /plans/:id/implement` | the same |
-| `useImplementTicket` | `POST /plans/:id/tickets/:ticketId/implement` | the same |
+| `useImplementTicket` (of the tickets feature, [delivery](delivery.md): a session's page starts a planned ticket again too, D206) | `POST /plans/:id/tickets/:ticketId/implement` | the same |
 
 While a publisher or planner run is active the plan is read every 1.5 s (`WATCHED_MS` of `lib/query/cadences.ts`, [`queries.ts`](../apps/web/src/features/plans/queries.ts)): the keys, the badges and the outcome follow the publisher.
 

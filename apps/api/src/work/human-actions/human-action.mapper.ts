@@ -38,6 +38,7 @@ export const stopQuestionsSelect = {
 // What a session that stopped or failed left on its human action (D159).
 export const stopSelect = {
   id: true,
+  done: true,
   tried: true,
   failureKind: true,
   questions: stopQuestionsSelect,
@@ -147,6 +148,7 @@ export class HumanActionMapper {
     return stopped
       ? {
           humanActionId: row.id,
+          open: !row.done,
           tried: row.tried,
           questions: row.questions.map((question) => this.toQuestion(question)),
           failureKind: row.failureKind,

@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import type { MachineChange } from '../../src/bridge/bridge.types';
-import type { FolderChangeKind } from '../../src/app/machine/machine.types';
+import type { FolderChangeKind, NamedChange } from '../../src/app/machine/machine.types';
 import { MachineChangeUtils } from '../../src/app/machine/utils/machine-change.utils';
 
 // A change of the person's machine as its steps (D206): the words of the Runner's `config` command for
@@ -9,7 +8,7 @@ import { MachineChangeUtils } from '../../src/app/machine/utils/machine-change.u
 
 const HOME = '/Users/bea';
 const changes = new MachineChangeUtils();
-const planOf = (change: MachineChange) => changes.planOf(change, HOME);
+const planOf = (change: NamedChange) => changes.planOf(change, HOME);
 const config = (words: readonly string[]) => [{ kind: 'config', words }];
 
 describe('a change of the machine', () => {

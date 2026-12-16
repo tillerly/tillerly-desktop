@@ -42,13 +42,15 @@ import type { SessionStopView } from '../../work/stops/stops.types';
 // waiting reasons and Outcomes' rows (`toSpendRow`, `toTicketRunFact`, `toRunSpan`).
 //
 // The denied tools are the rows of `run_permission_denials`, read in their order; the destinations
-// the rows of `runs_hosts`, the refused first, then by connections, host and port (`runHostOrder`).
+// the rows of `runs_hosts`, the refused first, then by connections, host and port (`runHostOrder`);
+// the folders it was refused (D206) those of `run_refused_folders`, in their order.
 export const runViewSelect = {
   id: true,
   memberId: true,
   slot: true,
   projectId: true,
   planId: true,
+  planTicketId: true,
   trigger: true,
   status: true,
   blockedReason: true,
@@ -71,6 +73,7 @@ export const runViewSelect = {
   summary: true,
   error: true,
   permissionDenials: { select: { tool: true }, orderBy: { position: 'asc' } },
+  refusedFolders: { select: { kind: true, path: true }, orderBy: { position: 'asc' } },
   removedAt: true,
   logRemovedAt: true,
   actor: { select: { type: true } },
@@ -277,6 +280,8 @@ export class RunViewMapper {
       summary: row.summary,
       permissionDenials: row.permissionDenials.map(({ tool }) => tool),
       sandbox: row.sandboxMode === null ? null : this.sandboxOf(row.sandboxMode, row, hosts),
+      refusedFolders: row.refusedFolders.map(({ kind, path }) => ({ kind, path })),
+      planTicketId: row.planTicketId,
       stop,
     };
   }

@@ -59,6 +59,11 @@ enum DestinationRefusal {
   not_allowed
 }
 
+enum RefusedFolderKind {
+  link
+  cache
+}
+
 enum RunTrigger {
   manual
   schedule
@@ -1277,6 +1282,7 @@ model Run {
   permissionDenials           RunPermissionDenial[]
   permissionRequests          PermissionRequest[]
   hosts                       RunHost[]
+  refusedFolders              RunRefusedFolder[]
 
   @@index([actorId, slot, queuedAt])
   @@index([projectId, queuedAt])
@@ -1307,6 +1313,19 @@ model RunPermissionDenial {
 
   @@id([runId, position])
   @@map("run_permission_denials")
+}
+
+// A folder a session was refused that its owner may allow on their machine (D206), in the order its
+// Runner named them: a link by its own path, never where it leads, or a tool's folder of code.
+model RunRefusedFolder {
+  runId    String            @map("run_id")
+  position Int
+  kind     RefusedFolderKind
+  path     String
+  run      Run               @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@id([runId, position])
+  @@map("run_refused_folders")
 }
 
 // A destination of a confined session (D133): a host and a port its commands asked the Runner's proxy

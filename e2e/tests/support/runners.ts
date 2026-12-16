@@ -138,6 +138,7 @@ export class FakeRunner {
         failureKind: 'cancelled',
         sessionId: null,
         sandbox: null,
+        refusedFolders: [],
       },
       headers: { Authorization: `Bearer ${this.token}` },
     });

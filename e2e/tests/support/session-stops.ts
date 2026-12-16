@@ -1,6 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { onE2eDatabase } from '../../stack/database';
-import type { SeededFailedSession, SeededStoppedSession } from './support.interface';
+import type {
+  SeededFailedSession,
+  SeededFolderRefusal,
+  SeededStoppedSession,
+} from './support.interface';
 import { seedTicket } from './tickets';
 
 // The stopped sessions of the end-to-end tests (D159), written in the stack's database: a
@@ -77,6 +81,38 @@ export const seedFailedSession = async (failed: SeededFailedSession): Promise<st
       ],
     );
     return id;
+  });
+};
+
+// A resolver's session its machine refused to start for folders (D206): its run, failed a minute ago, with
+// those folders as the API's ending of it writes them, its ticket waiting and the human action it left. An
+// id used again replaces the session of the run before.
+export const seedFolderRefusal = async (refused: SeededFolderRefusal): Promise<void> => {
+  const actionId = await seedFailedSession({
+    projectId: refused.projectId,
+    ticketKey: refused.ticketKey,
+    failureKind: 'job_refused',
+    failure: refused.failure,
+  });
+  await onE2eDatabase(async (client) => {
+    await client.query('DELETE FROM runs WHERE id = $1', [refused.runId]);
+    await client.query(
+      `INSERT INTO runs (id, tenant_id, member_id, actor_id, project_id, review_ticket_id, slot, trigger, status, queued_at, started_at, finished_at, duration_ms, harness_key, model, error, failure_kind)
+       SELECT $1, t.tenant_id, t.owner_id, a.id, t.project_id, t.id, 1, 'manual', 'failed', now() - interval '2 minutes', now() - interval '1 minute', now() - interval '1 minute', 0, 'claude', 'sonnet', $2, 'job_refused'
+       FROM tickets t CROSS JOIN actors a WHERE t.key = $3 AND a.type = 'resolver'`,
+      [refused.runId, refused.failure, refused.ticketKey],
+    );
+    for (const [position, folder] of refused.folders.entries()) {
+      await client.query(
+        `INSERT INTO run_refused_folders (run_id, position, kind, path)
+         VALUES ($1, $2, $3::"RefusedFolderKind", $4)`,
+        [refused.runId, position, folder.kind, folder.path],
+      );
+    }
+    await client.query('UPDATE human_actions SET run_id = $1 WHERE id = $2', [
+      refused.runId,
+      actionId,
+    ]);
   });
 };
 

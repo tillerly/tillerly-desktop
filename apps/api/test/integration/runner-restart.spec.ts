@@ -261,6 +261,7 @@ describe('A restart of the API while the Runner holds a session', () => {
       failureKind: null,
       sessionId: 'session-1',
       sandbox: null,
+      refusedFolders: [],
     });
     await eventually(async () => (await runOf(kept)).status === 'succeeded');
 
@@ -380,6 +381,7 @@ describe('A Runner whose stream closes while the API lives', () => {
       failureKind: null,
       sessionId: 'session-1',
       sandbox: null,
+      refusedFolders: [],
     });
     await eventually(async () => (await runOf(kept)).status === 'succeeded');
 

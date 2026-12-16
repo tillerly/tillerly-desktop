@@ -77,6 +77,7 @@ export const ACTORS: ActorView[] = [
 // A resolver's session that stopped on PAY-7 with two questions, none answered yet (D159).
 export const askedStop = (humanActionId: string): SessionStopView => ({
   humanActionId,
+  open: true,
   tried: 'Implemented the CSV export; the totals need a currency the ticket does not say.',
   questions: [
     {
@@ -106,6 +107,7 @@ export const askedStop = (humanActionId: string): SessionStopView => ({
 // A resolver's session on PAY-8 that could not start its harness (D159).
 export const failedStop = (humanActionId: string): SessionStopView => ({
   humanActionId,
+  open: true,
   tried: null,
   questions: [],
   failureKind: 'harness_missing',

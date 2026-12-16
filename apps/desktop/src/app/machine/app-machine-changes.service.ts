@@ -9,6 +9,8 @@ import { ServiceCommands } from '../service-commands/service-commands.port';
 import { AppMachineSettingsService } from './app-machine-settings.service';
 import type { MachineChangePlan } from './machine.interface';
 import type { MachineStep } from './machine.types';
+import { AppWordsUtils } from '../utils/app-words.utils';
+import { LinkFolderUtils } from './utils/link-folder.utils';
 import { MachineChangeUtils } from './utils/machine-change.utils';
 
 // The changes Settings › This machine and Harness ask of the machine (D206): what opens the sandbox
@@ -23,12 +25,21 @@ export class AppMachineChangesService {
     private readonly commands: RunnerCommandsService,
     private readonly confirmations: ConfirmationsService,
     private readonly changes: MachineChangeUtils,
+    private readonly links: LinkFolderUtils,
+    private readonly words: AppWordsUtils,
     @Inject(RUNNER_HOST) private readonly host: RunnerHost,
   ) {}
 
-  // Whether it was done: false when it was not confirmed, and when a step of it was refused.
-  change(change: MachineChange): Promise<boolean> {
-    const plan = this.changes.planOf(change, this.host.homeDir);
+  // Whether it was done: false when it was not confirmed, when a step of it was refused, and when the link
+  // it names leads to no folder of this machine.
+  async change(change: MachineChange): Promise<boolean> {
+    const named = await this.links.named(change);
+    return named === null
+      ? this.commands.said({ ok: false, said: this.words.t('link.nowhere') }, null)
+      : this.confirmed(this.changes.planOf(named, this.host.homeDir));
+  }
+
+  private confirmed(plan: MachineChangePlan): Promise<boolean> {
     return this.confirmations.whenChanging(plan, () => this.run(plan));
   }
 

@@ -65,9 +65,6 @@ export const updateTicketDraft = ({
 export const deleteTicketDraft = ({ planId, id }: { planId: string; id: string }) =>
   http.delete<void>(`${planPath(planId)}/tickets/${id}`);
 
-export const implementTicket = ({ planId, ticketId }: { planId: string; ticketId: string }) =>
-  http.post<void>(`${planPath(planId)}/tickets/${ticketId}/implement`);
-
 export const addAdrDraft = ({ planId, body }: { planId: string; body: AdrDraftBody }) =>
   http.post<PlanAdrView>(`${planPath(planId)}/adrs`, body);
 

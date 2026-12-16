@@ -240,6 +240,11 @@ sequenceDiagram
   the Runner away, the session ends at once, and the Runner is told to stop it when it is back.
 - **A timeout.** Each agent has one (half an hour; an hour for a resolver). The Runner stops the
   session: "Stopped after 60 minutes: the timeout of the actor".
+- **A folder is refused.** A link that leads out of the session's folders keeps it from starting; a
+  tool's folder of code is not written, and the build that needs it fails. The session's page lists
+  them, and in Tillerly Desktop its owner allows each with **Allow this folder** (D206): the
+  application asks first, in a window of its own, naming where the link really leads — the service is
+  told the link only. Once all are allowed, the ticket starts again by itself.
 - **The Runner is revoked**, or another machine paired in its place. Its sessions end at once ("The
   machine was revoked while the run was in progress"), and the Runner stops them on its side.
 

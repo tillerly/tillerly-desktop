@@ -10,7 +10,7 @@ The prose is in [the node](../runs.md).
 
 ## Where it lives
 
-135 files, each told by its own comment, kind or name.
+139 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -126,7 +126,8 @@ The prose is in [the node](../runs.md).
 | [`apps/web/src/features/runs/components/DestinationsTable.tsx`](../../apps/web/src/features/runs/components/DestinationsTable.tsx) | The destinations of a session's commands, the refused first, behind a button that says what it does — open by itself when one was refused; in their place, why there are none. |
 | [`apps/web/src/features/runs/components/FixIt.tsx`](../../apps/web/src/features/runs/components/FixIt.tsx) | The page of Settings that fixes a session's failure (D159), on Work and on the session's page; none for a timeout or another failure. |
 | [`apps/web/src/features/runs/components/LogLine.tsx`](../../apps/web/src/features/runs/components/LogLine.tsx) | One line of the log (06-run). A line with a detail (the full input of a tool call, the full text of a tool error) opens and closes it on click; a subagent's lines are indented. |
-| [`apps/web/src/features/runs/components/RunDetail.tsx`](../../apps/web/src/features/runs/components/RunDetail.tsx) | The detail pane of a session's page (06-run): its facts, its destinations, the tools it was denied, what it asked its member (D154), its final report, and why it stopped (D159). |
+| [`apps/web/src/features/runs/components/RefusedFolders.tsx`](../../apps/web/src/features/runs/components/RefusedFolders.tsx) | The folders a session of the person's own was refused and they may allow (D206); nothing when it was refused none. |
+| [`apps/web/src/features/runs/components/RunDetail.tsx`](../../apps/web/src/features/runs/components/RunDetail.tsx) | The detail pane of a session's page (06-run): its facts, its destinations, the tools and the folders it was refused, what it asked its member (D154), its final report, and why it stopped (D159). |
 | [`apps/web/src/features/runs/components/RunList.tsx`](../../apps/web/src/features/runs/components/RunList.tsx) | The sessions beside the one shown, in the sidebar under the navigation while a session's page is open: those of its plan, its ticket, or its project's triages, newest first, the current one marked. Hidden when the sidebar is collapsed to its icons. |
 | [`apps/web/src/features/runs/components/RunLog.tsx`](../../apps/web/src/features/runs/components/RunLog.tsx) | The log of a session (06-run), read while it is live and once more when it ends, filling the main pane under its header; it follows the end unless the member turns that off to read back. |
 | [`apps/web/src/features/runs/components/RunNotices.tsx`](../../apps/web/src/features/runs/components/RunNotices.tsx) | What a session's page says first: why it waits, or how it ended, and that its log was deleted. |
@@ -141,18 +142,21 @@ The prose is in [the node](../runs.md).
 | [`apps/web/src/features/runs/log-kinds.ts`](../../apps/web/src/features/runs/log-kinds.ts) | The log follows the page's theme (D139): what the agent says in the text's colour, a tool call in Geist Mono and grey, the API's and the service's lines quieter, the result bold, and red only for what failed — a tool's error, the harness's errors —, bold too. |
 | [`apps/web/src/features/runs/pages.tsx`](../../apps/web/src/features/runs/pages.tsx) | The page of a session: the sidebar has no entry for it. |
 | [`apps/web/src/features/runs/queries.ts`](../../apps/web/src/features/runs/queries.ts) | The runs feature's server state: a session (every FAST_MS while it is active, not at all afterwards), its log, the sessions beside it, the viewer's active sessions, the cost totals, and Stop or Cancel with what it makes the dashboard read again. |
+| [`apps/web/src/features/runs/refused-folders.ts`](../../apps/web/src/features/runs/refused-folders.ts) | The folders a session was refused that its owner may allow on their machine (D206): why each was, what allows it, whether it is allowed now, and what starts again once every one of them is. |
+| [`apps/web/src/features/runs/restart.ts`](../../apps/web/src/features/runs/restart.ts) | What a session stopped on starts again (D206), as the API tells the session now: the application's dialog may have stayed open while its ticket was taken up. Whether something started. |
 | [`apps/web/src/features/runs/run-crumbs.ts`](../../apps/web/src/features/runs/run-crumbs.ts) | The breadcrumb of a session's page (06-run): the page its work belongs to, what it works on — its plan, a link; else its ticket or its project —, then the session's slot. |
 | [`apps/web/src/features/runs/run-facts.ts`](../../apps/web/src/features/runs/run-facts.ts) | What a session's page and its sidebar say of it: its facts (`runFactsOf`, `ownerFactsOf`, `promptFactOf`), its row in the sidebar (`runRowLineOf`), what it works on (`subjectOf`), its tickets (`ticketsText`), a list (`listOf`). |
 | [`apps/web/src/features/runs/run-log.ts`](../../apps/web/src/features/runs/run-log.ts) | A session's log as its page reads it: page after page of lines until a page is not full, their count and their time, and why a log is gone (D119). |
 | [`apps/web/src/features/runs/run-sandbox.ts`](../../apps/web/src/features/runs/run-sandbox.ts) | What a session's Sandbox card says (D133): its mode, its destinations — their columns, how many were refused and why — and what stands in their place when there is no summary or no destination. |
 | [`apps/web/src/features/runs/run-scope.ts`](../../apps/web/src/features/runs/run-scope.ts) | The sessions the sidebar lists beside one: those of its plan — a plan's turns, its publishing and the resolvers of its tickets —, else those of its ticket, else, for a triage, the project's triages, with the heading of each; none for a session of none of them. |
 | [`apps/web/src/features/runs/run-status.ts`](../../apps/web/src/features/runs/run-status.ts) | A session's status as the dashboard shows it: whether it is active, stoppable by its owner or waiting, its badge and its glyph (D139), and why it waits. |
+| [`apps/web/src/features/runs/use-allow-folders.ts`](../../apps/web/src/features/runs/use-allow-folders.ts) | A session's refused folders, allowed one at a time, each confirmed in the application's dialog; once none is left, what the session stopped starts again by itself. The promise is followed, not the component: the person may leave the page while the dialog is open. |
 | [`apps/web/src/features/runs/why-it-stopped.ts`](../../apps/web/src/features/runs/why-it-stopped.ts) | Why a failed session stopped, in a sentence by its kind (D159): its Runner's own words are the run's failure, said at the top of its page. |
 | [`apps/web/src/lib/i18n/en/runs.ts`](../../apps/web/src/lib/i18n/en/runs.ts) | The words of the runs feature, in the first language. They are the terms of CONTEXT.md: a run is a **session** on screen, an actor's instance a **slot**. |
 
 ## Tests
 
-34 specs, 283 tests.
+35 specs, 294 tests.
 
 - [`apps/api/test/integration/follow-ups.spec.ts`](../../apps/api/test/integration/follow-ups.spec.ts) — 9 tests. One follow-up waits per ticket (D60), through the real queue and repository over a migrated PostgreSQL database, and what follows a ticket whose pull request is open on its tracker (D82). Nothing is dispatched: the queue waits for the start's reconciliation, which no test runs.
   - One follow-up waits per ticket (D60), on a migrated PostgreSQL database — 5
@@ -182,9 +186,9 @@ The prose is in [the node](../runs.md).
   - ProjectTargetRulesUtils.ticketBlockerOf: a resolver its owner's number turned off (D58, D72) — 3
 - [`apps/api/test/runs/resolver-ticket.spec.ts`](../../apps/api/test/runs/resolver-ticket.spec.ts) — 3 tests. `ResolverTicketUtils`, what a resolver session is for, the first source that applies: a planned ticket wins, whatever the session follows up; a follow-up is a review, a fix of the build or a resumption of the kind it was planned as; neither is none, and asks no kind.
   - ResolverTicketUtils: what a resolver session is for, the first source that applies — 3
-- [`apps/api/test/runs/run-dispatch.spec.ts`](../../apps/api/test/runs/run-dispatch.spec.ts) — 15 tests. RunDispatchService.execute over stand-ins of its edges: a cancel never lost; what the Runner reports recorded — its log, its outcome and RunFinished once, a job it cannot start, a project it cannot check out —; the run token valid only with its owner's Runner (D94); and the prompt the run ran, written at its start.
+- [`apps/api/test/runs/run-dispatch.spec.ts`](../../apps/api/test/runs/run-dispatch.spec.ts) — 16 tests. RunDispatchService.execute over stand-ins of its edges: a cancel never lost; what the Runner reports recorded — its log, its outcome and RunFinished once, a job it cannot start, a project it cannot check out —; the run token valid only with its owner's Runner (D94); and the prompt the run ran, written at its start.
   - RunDispatchService.execute: a cancel is never lost — 5
-  - RunDispatchService.execute: what the Runner reports is recorded — 5
+  - RunDispatchService.execute: what the Runner reports is recorded — 6
   - RunDispatchService.execute: the prompt a run ran, recorded at its start — 4
   - RunDispatchService.execute: the service stopping — 1
 - [`apps/api/test/runs/run-log.mapper.spec.ts`](../../apps/api/test/runs/run-log.mapper.spec.ts) — 2 tests. `RunLogMapper` (D122): a batch of a run's numbered lines as the columns of `run_logs`, each in the lines' order, neither nested nor a detail unless the line says so; an empty batch, every column empty.
@@ -229,7 +233,7 @@ The prose is in [the node](../runs.md).
   - LocalRunner: its session’s Permission requests (D154) — 2
 - [`apps/runner/test/sessions/session-preparation.spec.ts`](../../apps/runner/test/sessions/session-preparation.spec.ts) — 6 tests. A session's preparation on this machine (D193): what its harness starts with, or why it does not — a harness it does not know, a run's folder out of its root or open to others, a project not in the repositories folder, each before anything starts —, and what it opened released whatever happens: its session for the tools, its working area and its files.
   - SessionPreparationService.within: what a harness starts with (D193) — 6
-- [`apps/web/src/features/runs/RunPage.test.tsx`](../../apps/web/src/features/runs/RunPage.test.tsx) — 33 tests. A session's page through the router, MSW answering with the contract's types and the real English bundle (jsdom's window is narrow, so the details are the sheet Details opens): the header and the log — live, filtered, deleted by the log retention (D119), read only after its last line, once more when the session ends —, a session waiting and why, a Runner not connected, a refusal and a failed refresh; Stop and Cancel asking first, refused, and none on a colleague's session; the detail pane's facts, denied tools, Permission requests (D154), destinations (D133) and Why it stopped (D159); and `RunList`, the sessions of its plan or its ticket beside it.
+- [`apps/web/src/features/runs/RunPage.test.tsx`](../../apps/web/src/features/runs/RunPage.test.tsx) — 40 tests. A session's page through the router, MSW answering with the contract's types and the real English bundle (jsdom's window is narrow, so the details are the sheet Details opens): the header and the log — live, filtered, deleted by the log retention (D119), read only after its last line, once more when the session ends —, a session waiting and why, a Runner not connected, a refusal and a failed refresh; Stop and Cancel asking first, refused, and none on a colleague's session; the detail pane's facts, denied tools, Permission requests (D154), destinations (D133) and Why it stopped (D159); and `RunList`, the sessions of its plan or its ticket beside it.
   - RunPage, the header and the log — 13
   - RunPage, the Permission requests (D154) — 3
   - RunPage, Stop — 4
@@ -237,6 +241,7 @@ The prose is in [the node](../runs.md).
   - RunPage, the destinations (D133) — 3
   - RunList, the sessions beside one in the sidebar — 3
   - RunPage, Why it stopped (D159) — 3
+  - RunPage, the folders it was refused (D206) — 7
 - [`apps/web/src/features/runs/components/RunStatusBadge.test.tsx`](../../apps/web/src/features/runs/components/RunStatusBadge.test.tsx) — 4 tests. The glyph that marks the badge of a state (D139, 01-PRINCIPLES §3): the shape of what it tells, beside its words, never a colour alone.
   - RunStatusBadge — 4
 - [`apps/web/src/features/runs/cost-bars.test.ts`](../../apps/web/src/features/runs/cost-bars.test.ts) — 2 tests. `costBarsOf`: the cost of the last 7 days by agent as bars — the planner, the resolvers, the triage and the publisher, the costliest full and the others by their share —, every bar empty when no agent cost anything.
@@ -245,6 +250,9 @@ The prose is in [the node](../runs.md).
   - FIX_PATHS and FIX_PAGE_NAMES (D182) — 1
 - [`apps/web/src/features/runs/queries.test.ts`](../../apps/web/src/features/runs/queries.test.ts) — 1 test. What a cancelled session makes the dashboard read again, through `invalidatedBy`: its slot and whatever it worked on — the tickets of Work and the Builder, the plans, the overview.
   - the writes of the sessions — 1
+- [`apps/web/src/features/runs/refused-folders.test.ts`](../../apps/web/src/features/runs/refused-folders.test.ts) — 3 tests. The folders a session was refused (D206): what allows each, whether it is allowed, and what starts again by itself once all are — never for a session whose ticket nothing waits on.
+  - a refused folder allowed — 2
+  - what starts again once every folder is allowed — 1
 - [`apps/web/src/features/runs/run-facts.test.ts`](../../apps/web/src/features/runs/run-facts.test.ts) — 2 tests. What a session works on (`subjectOf`: its project, else its plan) and its tickets (`ticketsText`: listed, or a dash).
   - subjectOf — 1
   - ticketsText — 1

@@ -4,6 +4,7 @@ import { ErrorUtils } from '../../src/common/utils/error.utils';
 import { MoneyUtils } from '../../src/common/utils/money.utils';
 import type { ConnectorHealthService } from '../../src/connectors/connector-health.service';
 import { ProjectNotCheckedOut } from '@runner/src/projects/projects.errors';
+import { JobNotStarted } from '../../src/runs/remote-runner/remote-runner.errors';
 import { RunDispatchService } from '../../src/runs/dispatch/run-dispatch.service';
 import type { RunEventsService } from '../../src/runs/dispatch/run-events.service';
 import type { RunLogsService } from '../../src/runs/dispatch/run-logs.service';
@@ -118,6 +119,7 @@ const RESULT: RunnerResult = {
   failureKind: null,
   sessionId: 'session-1',
   sandbox: null,
+  refusedFolders: [],
 };
 
 // A Runner that does what each test scripts: it keeps the jobs it received and the cancels it was
@@ -319,6 +321,7 @@ describe('RunDispatchService.execute: a cancel is never lost', () => {
           failure: 'Cancelled from the dashboard',
           sessionId: null,
           sandbox: null,
+          refusedFolders: [],
         });
       },
     });
@@ -341,6 +344,19 @@ describe('RunDispatchService.execute: a cancel is never lost', () => {
 });
 
 describe('RunDispatchService.execute: what the Runner reports is recorded', () => {
+  test('Given a job its Runner could not start for a link, when the run ends, then it is recorded as refused, with that link (D206)', async () => {
+    const link = { kind: 'link' as const, path: '/Users/dora/checkout/shared' };
+    const { execute, seen } = dispatchWith({
+      script: () => Promise.reject(new JobNotStarted('a link leads out of it', [link])),
+    });
+
+    await execute();
+
+    expect(seen.finished).toMatchObject([
+      { status: 'failed', failureKind: 'job_refused', refusedFolders: [link] },
+    ]);
+  });
+
   test('Given a Runner that reports log lines and a result, when the run ends, then its log, outcome and RunFinished come from that report', async () => {
     const { execute, seen } = dispatchWith({
       script: async (report) => {
@@ -519,6 +535,7 @@ describe('RunDispatchService.execute: the service stopping', () => {
           failure: 'The harness exited with code null without a result',
           sessionId: null,
           sandbox: null,
+          refusedFolders: [],
         });
       },
     });

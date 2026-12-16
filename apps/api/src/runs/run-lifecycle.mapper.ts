@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { NewDomainEvent } from '../domain-events/domain-events.interface';
 import type { Prisma } from '../generated/prisma/client';
 import type { NewRun, RunOutcome, RunStatusOf } from './runs.interface';
-import type { SandboxReport } from '@tillerly/runner/protocol/sandbox/sandbox.types';
+import type { RefusedFolder, SandboxReport } from '@tillerly/runner/protocol/sandbox/sandbox.types';
 import type { RunBlockedCode, RunEventName, QueuedRunView } from './runs.types';
 import type { QueuedRunRow, RunEventRow, RunStatusOfRow } from './prisma/prisma-run.types';
 
@@ -113,6 +113,19 @@ export class RunLifecycleMapper {
       firstAt: new Date(destination.firstAt),
       lastAt: new Date(destination.lastAt),
       refused: destination.refused,
+    }));
+  }
+
+  // The folders it was refused, in the order its Runner named them (D206).
+  toRefusedFolderRows(
+    runId: string,
+    folders: readonly RefusedFolder[],
+  ): Prisma.RunRefusedFolderCreateManyInput[] {
+    return folders.map((folder, position) => ({
+      runId,
+      position,
+      kind: folder.kind,
+      path: folder.path,
     }));
   }
 

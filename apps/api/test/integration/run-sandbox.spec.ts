@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import type { SandboxReport } from '@tillerly/runner/protocol/sandbox/sandbox.types';
+import type { RefusedFolder, SandboxReport } from '@tillerly/runner/protocol/sandbox/sandbox.types';
 import { ProjectMapper } from '../../src/projects/project.mapper';
 import { TriageScheduleMapper } from '../../src/triage-schedules/triage-schedule.mapper';
 import { ScheduleUtils } from '../../src/triage-schedules/utils/schedule.utils';
@@ -61,7 +61,10 @@ const REPORT: SandboxReport = {
   otherDestinations: 3,
 };
 
-const outcomeWith = (sandbox: SandboxReport | null): RunOutcome => ({
+const outcomeWith = (
+  sandbox: SandboxReport | null,
+  refusedFolders: readonly RefusedFolder[] = [],
+): RunOutcome => ({
   status: 'succeeded',
   finishedAt: new Date(),
   durationMs: 1000,
@@ -72,6 +75,7 @@ const outcomeWith = (sandbox: SandboxReport | null): RunOutcome => ({
   failureKind: null,
   permissionDenials: null,
   sandbox,
+  refusedFolders,
 });
 
 // A resolver's session started on Claude Code 2.1.280, as the dispatch starts it.
@@ -145,6 +149,22 @@ describe('A session’s sandbox, recorded with its ending (D133)', () => {
       destinations: [],
       otherDestinations: 0,
     });
+  });
+
+  test('Given a session refused a link and a tool’s folder, when its page reads it, then it has both, in the order its Runner named them, and a late ending adds none; one refused nothing has none (D206)', async () => {
+    const refused: RefusedFolder[] = [
+      { kind: 'link', path: '/Users/ada/shop/shared' },
+      { kind: 'cache', path: '/Users/ada/.m2/repository' },
+    ];
+    const id = await runningSession();
+    const free = await runningSession();
+
+    await runs.lifecycle.finish(id, outcomeWith(null, refused));
+    await runs.lifecycle.finish(id, outcomeWith(null, refused));
+    await runs.lifecycle.finish(free, outcomeWith(null));
+
+    expect((await runs.views.findDetail(developer, id, null))?.refusedFolders).toEqual(refused);
+    expect((await runs.views.findDetail(developer, free, null))?.refusedFolders).toEqual([]);
   });
 
   test('Given a destination no TCP port names, or a sandbox’s mode without its count, when it is written, then PostgreSQL refuses it', async () => {

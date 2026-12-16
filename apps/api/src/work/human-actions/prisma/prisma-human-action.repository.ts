@@ -251,6 +251,7 @@ export class PrismaHumanActionRepository extends HumanActionRepository {
       },
       select: {
         id: true,
+        done: true,
         ticketKey: true,
         tried: true,
         failureKind: true,

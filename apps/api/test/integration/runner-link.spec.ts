@@ -9,7 +9,7 @@ import { Logger, Module, type INestApplication } from '@nestjs/common';
 import { APP_FILTER, NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
 import type { AddressInfo } from 'node:net';
 import { tmpdir, userInfo } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -132,6 +132,7 @@ import { EnvironmentUtils } from '@runner/src/common/utils/environment.utils';
 import { BearerUtils } from '../../src/common/utils/bearer.utils';
 import { BearerUtils as RunnerBearerUtils } from '@runner/src/common/utils/bearer.utils';
 import { OptionalUtils } from '@runner/src/common/utils/optional.utils';
+import { RefusedFoldersUtils } from '@runner/src/sessions/utils/refused-folders.utils';
 
 // The real Runner process and the API over a real HTTP port and a migrated PostgreSQL database: a
 // job handed over and its lines and result back, a cancel, a stream that drops, an API or a Runner
@@ -586,6 +587,7 @@ const startRunner = (
     worktrees,
     new RunnerErrorUtils(),
     new JobTenantUtils(),
+    new RefusedFoldersUtils(),
   );
   const ending = exit ?? new RunnerExitService();
   const connection = new RunnerConnectionService(
@@ -732,9 +734,35 @@ describe('The Runner process and the API, over a real HTTP port', () => {
       sessionId: 'session-1',
       // Its sandbox's report, across the wire (D133): a session that runs no command has none.
       sandbox: { mode: 'none', destinations: [], otherDestinations: 0 },
+      refusedFolders: [],
     });
     expect(lines).toEqual([{ seq: 2, kind: 'stderr', message: 'a warning' }]);
     expect(api.arrivals).toEqual([arrivalOf([])]);
+  });
+
+  test('Given a connected Runner and a link in the session’s folder that leads out of it, when its job is handed over, then no harness runs and the run ends naming that link, never where it leads (D176, D206)', async () => {
+    // given
+    api = await startApi();
+    runner = startRunner("console.log('init'); console.log('result')");
+    await approve();
+    await eventually(ready(api));
+    const folder = join(config.plansDir, 'plan-1');
+    const outside = await mkdtemp(join(tmpdir(), 'design-system-'));
+    await mkdir(folder, { recursive: true });
+    await symlink(outside, join(folder, 'shared'));
+
+    // when
+    const { report, lines } = recorder();
+    const outcome = api.remote.run(developer, jobOf('run-1'), report);
+
+    // then
+    await expect(outcome).rejects.toMatchObject({
+      code: 'JOB_NOT_STARTED',
+      refusedFolders: [{ kind: 'link', path: join(folder, 'shared') }],
+    });
+    await expect(outcome).rejects.not.toThrow('design-system');
+    expect(lines).toEqual([]);
+    await rm(outside, { recursive: true });
   });
 
   test('Given a connected Runner, when a job it cannot read is handed over — a git command it takes for no word of git —, then its run ends at once JOB_NOT_STARTED, naming the path and how to update, and no harness runs (D137)', async () => {

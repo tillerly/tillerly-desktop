@@ -84,6 +84,7 @@ import { PathContainmentUtils } from '../../src/common/utils/path-containment.ut
 import { PrivateFolderUtils } from '../../src/common/utils/private-folder.utils';
 import { WorktreeDenialsUtils } from '../../src/sessions/utils/worktree-denials.utils';
 import { RunEnvironmentUtils } from '../../src/sessions/utils/run-environment.utils';
+import { RefusedFoldersUtils } from '../../src/sessions/utils/refused-folders.utils';
 import { RunOutcomeUtils } from '../../src/sessions/utils/run-outcome.utils';
 import { gitUtils, processUtils } from '../common/runner-utils';
 import { EnvironmentUtils } from '../../src/common/utils/environment.utils';
@@ -464,6 +465,7 @@ export const localRunnerOf = (parts: RunnerSessionParts): LocalRunner =>
     parts.processes,
     parts.toolsServer,
     new RunOutcomeUtils(),
+    new RefusedFoldersUtils(),
   );
 
 // The sandbox's rules of a session, as SessionsModule builds them.

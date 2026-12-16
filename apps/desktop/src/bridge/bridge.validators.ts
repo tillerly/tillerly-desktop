@@ -141,6 +141,9 @@ export const machineChangeSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('remove_no_read'), path: machinePathSchema }),
   z.object({ kind: z.literal('allow_link'), path: machinePathSchema }),
   z.object({ kind: z.literal('disallow_link'), path: machinePathSchema }),
+  // The folder a link leads to, from the page of the session that link was refused: the page has the link
+  // alone, where it leads is read on this machine.
+  z.object({ kind: z.literal('allow_link_folder'), link: machinePathSchema }),
   z.object({
     kind: z.literal('set_harness_path'),
     harness: z.string().regex(/^[a-z0-9-]+$/),

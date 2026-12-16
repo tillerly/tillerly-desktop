@@ -183,13 +183,13 @@ describe('LocalRunner.run: a job, run in this process', () => {
     expect(checkout.released).toEqual([clonedArea({ notices: [notice] })]);
   });
 
-  test("Given a session whose build the sandbox refused cargo's sources twice, when it runs, then its log says once, after the tool's failure, which command opens that folder on this machine", async () => {
+  test("Given a session whose build the sandbox refused cargo's sources twice, when it runs, then its log says once, after the tool's failure, how that folder is allowed on this machine, and its result names it", async () => {
     // given
     const { report, lines } = recorder();
     const folder = join(homedir(), '.cargo', 'registry', 'src');
 
     // when
-    await runnerOf(
+    const ended = await runnerOf(
       new ScriptHarnessAdapter(
         "console.log('init');console.log('cargo-refused');console.log('cargo-refused');console.log('result')",
       ),
@@ -198,11 +198,13 @@ describe('LocalRunner.run: a job, run in this process', () => {
     // then
     const hints = lines.filter((line) => line.kind === 'system' && line.message.includes(folder));
     expect(hints.map((line) => line.message)).toStrictEqual([
-      `The sandbox refused ${folder}, which holds code run later outside it: to let this machine's sessions write it, run tillerly-runner config cache add ${folder}`,
+      `The sandbox refused ${folder}, which holds code run later outside it: to let this machine's sessions write it, allow it on this session's page in Tillerly Desktop, or run tillerly-runner config cache add ${folder}`,
     ]);
     // Right after the tool's first failure.
     const failure = lines.findIndex((line) => line.kind === 'tool_error');
     expect(lines[failure + 1]).toBe(hints.at(0));
+    // And its result names it, once, for its page (D206).
+    expect(ended.refusedFolders).toEqual([{ kind: 'cache', path: folder }]);
   });
 
   test('Given a job whose checkout is still cloning, when it is cancelled, then the clone is stopped and the job ends cancelled — not refused — without starting its harness', async () => {
@@ -267,6 +269,7 @@ describe('LocalRunner.run: a job, run in this process', () => {
       failureKind: null,
       sessionId: 'session-1',
       sandbox: NO_SANDBOX,
+      refusedFolders: [],
     });
     expect(inits.map((event) => event.sessionId)).toEqual(['session-1']);
     expect(lines.map((line) => [line.kind, line.message])).toEqual(
@@ -395,6 +398,7 @@ describe('LocalRunner.run: a job, run in this process', () => {
       failureKind: 'no_result',
       sessionId: 'session-1',
       sandbox: NO_SANDBOX,
+      refusedFolders: [],
     });
   });
 
@@ -495,6 +499,7 @@ describe('LocalRunner.run: a job, run in this process', () => {
       failureKind: 'no_result',
       sessionId: null,
       sandbox: NO_SANDBOX,
+      refusedFolders: [],
     });
   });
 
@@ -531,6 +536,7 @@ describe('LocalRunner.cancel: a cancel goes through the port', () => {
       failureKind: 'cancelled',
       sessionId: 'session-1',
       sandbox: NO_SANDBOX,
+      refusedFolders: [],
     });
     expect(runner.cancel('run-1')).toBe(false);
   });

@@ -89,7 +89,7 @@ A feature folder is named after its graph node, so that the node of a folder is 
 | [`runner`](../apps/web/src/features/runner/) | `/settings/runner` | [runner](runner.md) |
 | [`my-runner`](../apps/web/src/features/my-runner/) | none: what the pages read of the member's Runner — its presence, a question asked of it whose answer is awaited (`useMyRunner`, `useRunnerAsk`) | [runner](runner.md) |
 | [`credentials`](../apps/web/src/features/credentials/) | none: a credential's form and summary, on `/settings/connectors` and `/settings/harness` | [connectors](connectors.md) |
-| [`tickets`](../apps/web/src/features/tickets/) | none: a ticket's status and Resume, on Work, the Builder and the plans | [delivery](delivery.md) |
+| [`tickets`](../apps/web/src/features/tickets/) | none: a ticket's status, Resume and the start of a planned one, on Work, the Builder, the plans and a session's page | [delivery](delivery.md) |
 | [`harness`](../apps/web/src/features/harness/) | `/settings/harness` | [harness](harness.md) |
 | [`teams`](../apps/web/src/features/teams/) | `/settings/teams` | [teams](teams.md) |
 | [`members`](../apps/web/src/features/members/) | none: who is asking (`useMe`), what the viewer reaches (the shell's gate), the Members tab of `/settings/teams` | [teams](teams.md) |

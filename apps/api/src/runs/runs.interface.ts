@@ -1,4 +1,4 @@
-import type { SandboxReport } from '@tillerly/runner/protocol/sandbox/sandbox.types';
+import type { RefusedFolder, SandboxReport } from '@tillerly/runner/protocol/sandbox/sandbox.types';
 import type { ActorType } from '../actors/actors.types';
 import type { PlanMessageRole, PlanTicketType } from '../plans/plans.types';
 import type { ProjectRecord } from '../projects/projects.interface';
@@ -207,6 +207,8 @@ export interface RunOutcome {
   // Its sandbox and the destinations of its commands, as its Runner reported them (D133); null when
   // it reported none.
   sandbox: SandboxReport | null;
+  // The folders it was refused that its person may allow (D206).
+  refusedFolders: readonly RefusedFolder[];
 }
 
 // The prompt a run ran, as it records it: its owner's Custom prompt version, null for the Default

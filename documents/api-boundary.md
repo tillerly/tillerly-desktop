@@ -46,6 +46,8 @@ The control panel's ([`features/platform/api.ts`](../apps/admin/src/features/pla
 
 An endpoint declared by another module's controller is still its page's feature's: delivery's `answerHumanAction` (D159) posts a stopped session's answers to `/human-actions/:id/answers`, which the API's `FollowUpController` declares, typed by the stops' `AnswerQuestionsBody` and the tickets' `ResumeResult`.
 
+An endpoint two features call lives in the one below both (D198), whatever its path: a planned ticket's start, `POST /plans/:id/tickets/:ticketId/implement`, is the tickets feature's, which the plans and a session's page call.
+
 A list read by pages is a function of one page too (`listTriages(before)`, `listTickets(filter, before)`, `listRuns(query, before)` — the sessions of a plan, a ticket or a project's triages beside a session, `GET /api/runs?planId|ticketKey|projectId&actorType`), which `usePagedQuery` is handed as its `readPage` ([server-state](server-state.md)): the path stays in `api.ts`, and the page's type is the contract's, inferred.
 
 A body type is the `z.infer` of the module's request schema (`UpdateWorkspaceBody`, `TicketDraftBody`, `CreatePlanBody`…, in `<module>.types.ts`), so the compiler refuses a body wider than the API accepts; a query is the module's query type (`LogsQuery`, `TicketsQuery`, `HumanActionsQuery`), narrowed with `Pick`/`Omit` where the feature sends part of it (`ScopeQuery` of [`runs/run-scope.ts`](../apps/web/src/features/runs/run-scope.ts), a `Pick` of `ListRunsQuery`). Path parameters are interpolated without `encodeURIComponent` (`/plans/${id}`, `/actors/${id}/slots`): they are ids, Jira keys and closed enums.

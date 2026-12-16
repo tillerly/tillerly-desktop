@@ -19,6 +19,8 @@ import { permissionRequestView } from '@/mocks/fixtures/permission-requests';
 import { apiUrl, get, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
 import { renderPage, renderRoutes, pageInTenant } from '@/test/render';
+import { stubDesktopBridge } from '@/test/desktop-bridge';
+import { desktopMachine } from '@/mocks/fixtures/machine';
 import { SidebarProvider } from '@tillerly/ui/atoms/sidebar';
 import { RunList } from './components/RunList';
 import { RUN_ROUTE, runPath } from '@/lib/pages/paths/runs';
@@ -68,6 +70,8 @@ const session = ({
   permissionDenials = [],
   logRemovedAt = null,
   sandbox = null,
+  refusedFolders = [],
+  planTicketId = null,
   stop = null,
   prompt = DEFAULT_PROMPT,
 }: Partial<RunDetailView> = {}): RunDetailView => ({
@@ -102,6 +106,8 @@ const session = ({
   removedAt: null,
   logRemovedAt,
   sandbox,
+  refusedFolders,
+  planTicketId,
   stop,
 });
 
@@ -820,5 +826,168 @@ describe('RunPage, Why it stopped (D159)', () => {
     const details = await openDetails(user);
 
     expect(details.queryByRole('heading', { name: 'Why it stopped' })).toBeNull();
+  });
+});
+
+describe('RunPage, the folders it was refused (D206)', () => {
+  const LINK = { kind: 'link' as const, path: '/Users/ada/shop/shared' };
+  const CACHE = { kind: 'cache' as const, path: '/Users/ada/.m2/repository' };
+  const ALLOW_LINK = `Allow this folder: ${LINK.path}`;
+  const ALLOW_CACHE = `Allow this folder: ${CACHE.path}`;
+  const RESTARTED = 'Its ticket starts again: a new session is queued.';
+
+  // What the page asked the API to start again.
+  const servedRestarts = () => {
+    const asked: string[] = [];
+    server.use(
+      http.post(apiUrl('/tickets/ticket-pay-8/resume'), () => {
+        asked.push('resume');
+        return HttpResponse.json({ runId: 'run-2' });
+      }),
+    );
+    return asked;
+  };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  test('Given a session refused two folders in the application, when each is allowed there, then the link is sent by itself, and the ticket starts again once, after the second', async () => {
+    const user = userEvent.setup();
+    const bridge = stubDesktopBridge(desktopMachine());
+    const restarts = servedRestarts();
+    serveRun(
+      session({ status: 'failed', stop: failedStop('ha-1'), refusedFolders: [LINK, CACHE] }),
+    );
+    openRun();
+    const details = await openDetails(user);
+
+    await user.click(details.getByRole('button', { name: ALLOW_LINK }));
+    await details.findByText('Allowed from the next session');
+    expect(restarts).toEqual([]);
+    expect(details.queryByRole('button', { name: ALLOW_LINK })).toBeNull();
+
+    await user.click(details.getByRole('button', { name: ALLOW_CACHE }));
+    await details.findByText(RESTARTED);
+
+    expect(bridge.asked.changes).toEqual([
+      { kind: 'allow_link_folder', link: LINK.path },
+      { kind: 'add_cache', path: CACHE.path },
+    ]);
+    expect(restarts).toEqual(['resume']);
+  });
+
+  test('Given a planned ticket refused at its first start, which no resolver holds, when its folder is allowed, then it is started again on its plan', async () => {
+    const user = userEvent.setup();
+    stubDesktopBridge(desktopMachine());
+    const started: string[] = [];
+    server.use(
+      http.post(apiUrl('/plans/plan-1/tickets/plan-ticket-1/implement'), () => {
+        started.push('plan-ticket-1');
+        return new HttpResponse(null, { status: 202 });
+      }),
+    );
+    const stop = failedStop('ha-1');
+    stop.ticketId = null;
+    serveRun(
+      session({
+        status: 'failed',
+        stop,
+        planId: 'plan-1',
+        planTicketId: 'plan-ticket-1',
+        refusedFolders: [LINK],
+      }),
+    );
+    openRun();
+    const details = await openDetails(user);
+
+    await user.click(details.getByRole('button', { name: ALLOW_LINK }));
+
+    await details.findByText(RESTARTED);
+    expect(started).toEqual(['plan-ticket-1']);
+  });
+
+  test('Given a folder not confirmed in the application, then nothing was changed, it can be asked again, and nothing starts', async () => {
+    const user = userEvent.setup();
+    const bridge = stubDesktopBridge(desktopMachine());
+    bridge.done = false;
+    const restarts = servedRestarts();
+    serveRun(session({ status: 'failed', stop: failedStop('ha-1'), refusedFolders: [LINK] }));
+    openRun();
+    const details = await openDetails(user);
+
+    await user.click(details.getByRole('button', { name: ALLOW_LINK }));
+
+    await details.findByText('Nothing was changed.');
+    expect(details.getByRole('button', { name: ALLOW_LINK })).toHaveProperty('disabled', false);
+    expect(restarts).toEqual([]);
+  });
+
+  test('Given a ticket taken up while the dialog was open, when the folder is allowed, then the session is read again and nothing starts', async () => {
+    const user = userEvent.setup();
+    stubDesktopBridge(desktopMachine());
+    const restarts = servedRestarts();
+    serveRun(session({ status: 'failed', stop: failedStop('ha-1'), refusedFolders: [LINK] }));
+    openRun();
+    const details = await openDetails(user);
+    const done = failedStop('ha-1');
+    done.open = false;
+    serveRun(session({ status: 'failed', stop: done, refusedFolders: [LINK] }));
+
+    await user.click(details.getByRole('button', { name: ALLOW_LINK }));
+
+    await details.findByText('Allowed from the next session');
+    expect(details.queryByText(RESTARTED)).toBeNull();
+    expect(restarts).toEqual([]);
+  });
+
+  test('Given a ticket the API does not start again, when the folder is allowed, then it stays allowed and the refusal is said', async () => {
+    const user = userEvent.setup();
+    stubDesktopBridge(desktopMachine());
+    server.use(
+      http.post(apiUrl('/tickets/ticket-pay-8/resume'), () =>
+        refusal(409, { code: 'UNKNOWN_HERE', message: 'Its project is turned off' }),
+      ),
+    );
+    serveRun(session({ status: 'failed', stop: failedStop('ha-1'), refusedFolders: [LINK] }));
+    openRun();
+    const details = await openDetails(user);
+
+    await user.click(details.getByRole('button', { name: ALLOW_LINK }));
+
+    await details.findByText(/Its project is turned off/);
+    details.getByText('Allowed from the next session');
+  });
+
+  test('Given a browser, then the folders are listed with where they are allowed, and no button', async () => {
+    const user = userEvent.setup();
+    const stop = failedStop('ha-1');
+    stop.failureKind = 'job_refused';
+    serveRun(session({ status: 'failed', stop, refusedFolders: [LINK] }));
+    openRun();
+    const details = await openDetails(user);
+
+    const refused = within(details.getByRole('region', { name: 'Refused folders' }));
+    refused.getByText(LINK.path);
+    // Why it stopped agrees: not a job it could not read, which an update would fix.
+    details.getByText('Its machine did not start it: why is said above.');
+    refused.getByText('Open this page in Tillerly Desktop on that machine to allow them.');
+    expect(refused.queryByRole('button')).toBeNull();
+  });
+
+  test('Given a colleague’s session, or one refused nothing, then no folder is offered', async () => {
+    const user = userEvent.setup();
+    stubDesktopBridge(desktopMachine());
+    serveRun(
+      session({
+        owner: { id: 'member-grace', name: 'Grace' },
+        status: 'failed',
+        refusedFolders: [LINK],
+      }),
+    );
+    openRun();
+    const details = await openDetails(user);
+
+    expect(details.queryByRole('region', { name: 'Refused folders' })).toBeNull();
   });
 });

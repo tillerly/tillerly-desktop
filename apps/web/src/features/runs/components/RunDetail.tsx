@@ -10,6 +10,7 @@ import { isActive } from '../run-status';
 import { WhyItStopped } from './WhyItStopped';
 import { DeniedToolsNotice } from './DeniedToolsNotice';
 import { DestinationsTable } from './DestinationsTable';
+import { RefusedFolders } from './RefusedFolders';
 import type { RunDetailView } from '@tillerly/contracts/runs/views/views.types';
 import { inShownTenant } from '@/lib/pages/tenant-paths';
 
@@ -87,13 +88,23 @@ const FinalReport = ({ summary }: { summary: string | null }) => {
   );
 };
 
-// The detail pane of a session's page (06-run): its facts, its destinations, the tools it was
-// denied, what it asked its member (D154), its final report, and why it stopped (D159).
+// A colleague's folders are theirs to allow.
+const OwnRefusedFolders = ({ run }: { run: RunDetailView }) => {
+  const mine = useIsMine()(run.owner);
+  if (!mine) {
+    return null;
+  }
+  return <RefusedFolders run={run} />;
+};
+
+// The detail pane of a session's page (06-run): its facts, its destinations, the tools and the folders it
+// was refused, what it asked its member (D154), its final report, and why it stopped (D159).
 export const RunDetail = ({ run }: { run: RunDetailView }) => (
   <div className="flex flex-col gap-6 p-6">
     <RunFacts run={run} />
     <Destinations run={run} />
     <DeniedToolsNotice denials={run.permissionDenials} />
+    <OwnRefusedFolders run={run} />
     <RunPermissionRequests runId={run.id} live={isActive(run.status)} />
     <FinalReport summary={run.summary} />
     <WhyItStopped stop={run.stop} />

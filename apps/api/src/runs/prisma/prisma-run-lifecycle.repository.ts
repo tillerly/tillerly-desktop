@@ -182,8 +182,8 @@ export class PrismaRunLifecycleRepository extends RunLifecycleRepository {
         where: { id, status: 'running' },
         data: this.mapper.toFinishData(outcome),
       });
-      // The tools its harness denied, and the destinations of its commands (D133), with the ending
-      // they belong to.
+      // The tools its harness denied, the destinations of its commands (D133) and the folders it was
+      // refused (D206), with the ending they belong to.
       await tx.runPermissionDenial.createMany({
         data: this.optional.itemsWhen(
           count === 1,
@@ -192,6 +192,12 @@ export class PrismaRunLifecycleRepository extends RunLifecycleRepository {
       });
       await tx.runHost.createMany({
         data: this.optional.itemsWhen(count === 1, this.mapper.toHostRows(id, outcome.sandbox)),
+      });
+      await tx.runRefusedFolder.createMany({
+        data: this.optional.itemsWhen(
+          count === 1,
+          this.mapper.toRefusedFolderRows(id, outcome.refusedFolders),
+        ),
       });
       // A run cancelled meanwhile keeps its ending, and its RunFinished is not announced twice.
       return {

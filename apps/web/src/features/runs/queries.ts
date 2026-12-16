@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePagedQuery } from '@/lib/query/use-paged-query';
 import { useWrite } from '@/lib/query/use-write';
+import { restartStopped } from './restart';
 import { FAST_MS, LIVE_MS, SLOW_MS, WATCHED_MS } from '@/lib/query/cadences';
 import { cancelRun, getCostTotals, getRun, getRunLogs, listMyActiveRuns, listRuns } from './api';
 import { runKeys } from '@/lib/query/keys/runs';
@@ -68,3 +69,8 @@ export const useMyActiveRuns = () =>
 // The cost totals grow as sessions end: read every 15 s, like the other pages of Settings.
 export const useCostTotals = () =>
   useQuery({ queryKey: runKeys.costs, queryFn: getCostTotals, refetchInterval: SLOW_MS });
+
+// What a session stopped on started again, once its person allowed what it was refused (D206): a resolver
+// session queued, on a ticket it held or a planned one.
+export const useRestartStopped = () =>
+  useWrite(restartStopped, ['ticket', 'project', 'plan', 'session']);

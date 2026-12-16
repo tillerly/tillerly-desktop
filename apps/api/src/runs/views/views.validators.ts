@@ -11,6 +11,7 @@ import { runTriggerSchema } from '../runs.validators';
 import {
   sandboxModeSchema,
   destinationSchema,
+  refusedFolderSchema,
 } from '@tillerly/runner/protocol/sandbox/sandbox.validators';
 
 export const listRunsQuerySchema = z
@@ -137,6 +138,12 @@ export const runDetailViewSchema = runViewSchema.extend({
   // it has not ended, it ended before its harness ran, or its Runner is older than the sandbox's
   // report.
   sandbox: runSandboxViewSchema.nullable(),
+  // The folders it was refused that its owner may allow on their machine (D206): a link by its own path,
+  // a tool's folder of code by its own; none for a session refused nothing, or of an older Runner.
+  refusedFolders: z.array(refusedFolderSchema),
+  // The planned ticket it was started for, of its plan (planId): what starts it again when no resolver
+  // held the ticket yet.
+  planTicketId: z.string().nullable(),
   // Why a resolver's session stopped or failed, from the human action it left (D159): its
   // page's last section, Why it stopped; null for any other session.
   stop: sessionStopViewSchema.nullable(),

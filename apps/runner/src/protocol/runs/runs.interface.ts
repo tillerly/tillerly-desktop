@@ -10,7 +10,7 @@ import type {
   RunStatus,
   StopReason,
 } from './runs.types';
-import type { SandboxReport } from '../sandbox/sandbox.types';
+import type { RefusedFolder, SandboxReport } from '../sandbox/sandbox.types';
 import type { MemberGrants } from '../policies/policies.types';
 import type { WorkTenant } from '../tenants/tenants.types';
 
@@ -112,6 +112,8 @@ export interface RunnerResult {
   // Its sandbox and where its commands went (D133); null when the harness never ran, or its Runner
   // is older than this report.
   sandbox: SandboxReport | null;
+  // The folders it was refused that its person may allow (D206).
+  refusedFolders: readonly RefusedFolder[];
 }
 
 // Why a run failed before its agent could decide it: its words, and their kind (D159).

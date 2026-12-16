@@ -13,6 +13,7 @@ import { SessionPreparationService } from './session-preparation.service';
 import { UNKNOWN_SERVERS_RESTARTS } from './sessions.constants';
 import type { ActiveJob, JobAttempt, JobOutput, PreparedJob } from './sessions.interface';
 import { JobSpecUtils } from './utils/job-spec.utils';
+import { RefusedFoldersUtils } from './utils/refused-folders.utils';
 import { RunOutcomeUtils } from './utils/run-outcome.utils';
 
 // What runs a job on this machine: the Runner process runs every job it receives with it
@@ -35,6 +36,7 @@ export class LocalRunner implements BeforeApplicationShutdown {
     private readonly processes: ProcessUtils,
     private readonly toolsServer: TicketToolsServer,
     private readonly outcomes: RunOutcomeUtils,
+    private readonly refused: RefusedFoldersUtils,
   ) {}
 
   // Its process is stopping: every harness and what it started is stopped, and waited for, so that
@@ -136,6 +138,7 @@ export class LocalRunner implements BeforeApplicationShutdown {
         failureKind: outcome.failure?.kind ?? null,
         sessionId: output.sessionId,
         sandbox: outcome.sandbox,
+        refusedFolders: this.refused.ofCaches(output.hintedCaches),
       };
     } finally {
       this.active.delete(job.runId);

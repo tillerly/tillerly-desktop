@@ -10,7 +10,7 @@ The prose is in [the node](../desktop.md).
 
 ## Where it lives
 
-315 files, each told by its own comment, kind or name.
+316 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -123,10 +123,11 @@ The prose is in [the node](../desktop.md).
 | [`apps/desktop/src/app/machine/app-machine-changes.service.ts`](../../apps/desktop/src/app/machine/app-machine-changes.service.ts) | The changes Settings › This machine and Harness ask of the machine (D206): what opens the sandbox wider, names the program that runs or gives a variable to what runs the sessions is confirmed in a dialog of this process, which the page cannot press; then each step in order, the first refused ending them, what it said kept as a command's is. One change at a time. |
 | [`apps/desktop/src/app/machine/app-machine-settings.service.ts`](../../apps/desktop/src/app/machine/app-machine-settings.service.ts) | The machine's settings as the application knows them (D206): asked of the Runner's `config` command at the start and answered by each change of them, never read from their file, which is the Runner's (D176). Null until read; a command that answers none keeps what was known. |
 | [`apps/desktop/src/app/machine/app-machine.service.ts`](../../apps/desktop/src/app/machine/app-machine.service.ts) | The person's machine as the dashboard's window is told it (D206), built again from the application's view and the machine's settings at each change; one that says nothing new is not told. |
-| [`apps/desktop/src/app/machine/machine.constants.ts`](../../apps/desktop/src/app/machine/machine.constants.ts) | Constants: `MACHINE_PAGE`, `CHANGE_ASKED`, `FOLDER_WORDS`, `CONFIG_TIMEOUT_MS`, `HOME_PREFIX`, `PAIRING_ACTIONS`. |
+| [`apps/desktop/src/app/machine/machine.constants.ts`](../../apps/desktop/src/app/machine/machine.constants.ts) | Constants: `MACHINE_PAGE`, `CHANGE_ASKED`, `FOLDER_WORDS`, `CONFIG_TIMEOUT_MS`, `LINK_NOWHERE_CODES`, `HOME_PREFIX`, `PAIRING_ACTIONS`. |
 | [`apps/desktop/src/app/machine/machine.interface.ts`](../../apps/desktop/src/app/machine/machine.interface.ts) | Interfaces: `ConfigAnswer`, `MachineChangePlan`. |
-| [`apps/desktop/src/app/machine/machine.types.ts`](../../apps/desktop/src/app/machine/machine.types.ts) | Types: `MachineChangeKind`, `FolderChangeKind`, `AskedChangeKind`, `MachineChangeAsk`, `MachineStep`. |
+| [`apps/desktop/src/app/machine/machine.types.ts`](../../apps/desktop/src/app/machine/machine.types.ts) | Types: `NamedChange`, `MachineChangeKind`, `FolderChangeKind`, `AskedChangeKind`, `MachineChangeAsk`, `MachineStep`. |
 | [`apps/desktop/src/app/machine/utils/desktop-machine.utils.ts`](../../apps/desktop/src/app/machine/utils/desktop-machine.utils.ts) | The application's view as the dashboard's page is told it (D206): facts, which the page puts into its own words. Nothing of a pairing with this machine's own API (D205); the variables by name, never a value. |
+| [`apps/desktop/src/app/machine/utils/link-folder.utils.ts`](../../apps/desktop/src/app/machine/utils/link-folder.utils.ts) | The folder a refused link leads to (D206), read on this machine when its person allows it: the Runner tells the link alone, and an agent may have pointed it elsewhere since, so the dialog names the folder it leads to now, and that folder is the one allowed, whatever the link becomes. |
 | [`apps/desktop/src/app/machine/utils/machine-change.utils.ts`](../../apps/desktop/src/app/machine/utils/machine-change.utils.ts) | A change of the machine as its steps (D206): a list of folders and a harness's path through the Runner's `config` command, the settings' one writer; a variable in two, its name in the settings — or a session would not be given it — and its value in the service. A path is made whole first, so that the dialog names the folder that is really changed. |
 | [`apps/desktop/src/app/main.ts`](../../apps/desktop/src/app/main.ts) | Tillerly Desktop's main process, Electron's entry (D157, D180). |
 | [`apps/desktop/src/app/notifications/http-notification-mutes.adapter.ts`](../../apps/desktop/src/app/notifications/http-notification-mutes.adapter.ts) | GET and PUT /api/runner/notification-mutes (D161), with the Runner's token as its credentials hold it — read again at each call, as the stream does —, the answer read with the protocol's schema. Not paired: RunnerNotPairedHere; refused or unreadable: ApiRefused. |
@@ -332,7 +333,7 @@ The prose is in [the node](../desktop.md).
 
 ## Tests
 
-69 specs, 464 tests.
+70 specs, 467 tests.
 
 - [`apps/api/test/integration/notifications.spec.ts`](../../apps/api/test/integration/notifications.spec.ts) — 15 tests. What waits for a member, told to their Runner app (D158), on the service started whole over a migrated PostgreSQL database: GET /api/runner/notifications opened with the Runner's token, a notification for a human action opened (a stopped session's first question its title), a build failed and a pull request opened on a ticket of theirs, another actor's session that failed — and none for a passed build, a resolver's failed session (its human action says it), another member's, a kind the member muted (D161), or a stream with no Runner's token; a stream that opens begins with the count of what waits (waiting, D161), and the member's mutes are read and written with the Runner's token. A Runner revoked has its stream closed.
   - The Runner app’s notifications (D158), on the service started whole — 15
@@ -403,6 +404,8 @@ The prose is in [the node](../desktop.md).
   - Electron’s login item on macOS — 1
   - The AppImage’s entries on Linux — 1
   - Which login items the application writes — 1
+- [`apps/desktop/test/app/link-folder.spec.ts`](../../apps/desktop/test/app/link-folder.spec.ts) — 3 tests. The folder a refused link leads to, read when its person allows it (D206), over real links: where it leads now, followed whole; nothing to allow when it leads to no folder, or to one a dialog could not show.
+  - the folder of a refused link — 3
 - [`apps/desktop/test/app/local-api.spec.ts`](../../apps/desktop/test/app/local-api.spec.ts) — 26 tests. This machine's API (D184, D185), as Tillerly Desktop starts on it: its service reported, installed, restarted (D200), used once it answers on the loopback, its failed start told and tried again; the person signed in with the local secret, read from a keychain of the test's own — never the person's.
   - what a read of this machine’s API leads to — 7
   - the control plane at the start — 4

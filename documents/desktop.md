@@ -468,6 +468,9 @@ sequenceDiagram
     W->>M: changeMachine(change)
     M->>M: machineChangeSchema: the page is untrusted
     M->>C: change
+    opt the folder of a refused link (allow_link_folder)
+        C->>C: where the link leads now, on this machine (LinkFolderUtils): nowhere, nothing is asked
+    end
     C->>C: its plan: the path made whole, the steps (MachineChangeUtils)
     alt CHANGE_ASKED: it opens the sandbox wider, names the CLI or gives a variable
         C->>Q: what changes, whole; a variable by its name alone
@@ -498,6 +501,12 @@ sequenceDiagram
   kept from them — is asked of nobody. The dialog names the folder whole, `~` and `..` resolved first
   (`MachineChangeUtils.wholePathOf`), and a path with a character it would not show is refused
   (`UNSEEN_CHARACTERS`).
+- **A refused link is allowed by its folder, read here** (`LinkFolderUtils`,
+  [`link-folder.utils.ts`](../apps/desktop/src/app/machine/utils/link-folder.utils.ts)): a session's page
+  has the link alone ([runs](runs.md#the-folders-a-session-was-refused-d206)). An agent may have pointed it
+  elsewhere since, so it is followed when its person asks, the dialog names the folder it leads to then, and
+  that folder is the one written — never the link. Gone, leading to no folder, or to one whose name the
+  dialog would not show whole, nothing is asked and the page says why.
 - **A variable is two writes** (`MachineChangeUtils.planOf`): its name in the machine's settings, or a
   session would not be given it, then its value in the Runner's service (`env`,
   [below](#the-services-it-writes-d78-d157)), which restarts the Runner — a service stopped until start is

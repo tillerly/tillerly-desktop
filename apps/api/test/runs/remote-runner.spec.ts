@@ -307,6 +307,7 @@ describe('RemoteRunner: each member their own Runner (D55)', () => {
         failureKind: 'other' as const,
         sessionId: null,
         sandbox: null,
+        refusedFolders: [],
       }),
     ).toThrow('The API follows no run run-1');
     controller.result(RUNNER_OF[BEA.memberId], 'run-1', {
@@ -316,6 +317,7 @@ describe('RemoteRunner: each member their own Runner (D55)', () => {
       failure: null,
       sessionId: 's-1',
       sandbox: null,
+      refusedFolders: [],
     });
     await expect(outcome).resolves.toMatchObject({ failure: null, sessionId: 's-1' });
   });
@@ -399,6 +401,7 @@ describe('RemoteRunner: a job over the stream, its outcome over POSTs', () => {
       failure: null,
       sessionId: 's-1',
       sandbox: null,
+      refusedFolders: [],
     });
 
     // then
@@ -412,10 +415,11 @@ describe('RemoteRunner: a job over the stream, its outcome over POSTs', () => {
       failureKind: null,
       sessionId: 's-1',
       sandbox: null,
+      refusedFolders: [],
     });
   });
 
-  test('Given a job the Runner could not start, when it says why, then the run is refused with its reason', async () => {
+  test('Given a job the Runner could not start, when it says why, then the run is refused with its reason, and the folder it names (D206)', async () => {
     const { remote, controller, connect, greet } = linked();
     connect();
     await greet();
@@ -426,9 +430,13 @@ describe('RemoteRunner: a job over the stream, its outcome over POSTs', () => {
     controller.result(RUNNER_OF[DORA.memberId], 'run-1', {
       ended: 'not_started',
       reason: 'checkout cannot be checked out',
+      refusedFolders: [{ kind: 'link', path: '/Users/dora/checkout/shared' }],
     });
 
     await expect(outcome).rejects.toThrow('checkout cannot be checked out');
+    await expect(outcome).rejects.toMatchObject({
+      refusedFolders: [{ kind: 'link', path: '/Users/dora/checkout/shared' }],
+    });
   });
 
   test("Given a job that needs a capability its owner's Runner did not say in its hello, when it is handed over, then it is refused RUNNER_LACKS_CAPABILITY, naming how to update, before anything is written; a Runner that said it is handed the job (D137)", async () => {
@@ -564,6 +572,7 @@ describe('RemoteRunner: a stream that closes while the API lives', () => {
       failureKind: 'interrupted',
       sessionId: 'session-1',
       sandbox: null,
+      refusedFolders: [],
     });
     await expect(
       controller.logs(RUNNER_OF[DORA.memberId], 'run-1', {
@@ -602,6 +611,7 @@ describe('RemoteRunner: a stream that closes while the API lives', () => {
       failure: null,
       sessionId: 's-1',
       sandbox: null,
+      refusedFolders: [],
     });
 
     await expect(outcome).resolves.toEqual({
@@ -610,6 +620,7 @@ describe('RemoteRunner: a stream that closes while the API lives', () => {
       failureKind: null,
       sessionId: 's-1',
       sandbox: null,
+      refusedFolders: [],
     });
     expect(lines.map((line) => line.message)).toEqual(['while away']);
     expect(unattended).toEqual([RUNNER_DISCONNECTED, null]);
@@ -634,6 +645,7 @@ describe('RemoteRunner: a stream that closes while the API lives', () => {
       failureKind: 'interrupted',
       sessionId: 'session-1',
       sandbox: null,
+      refusedFolders: [],
     });
   });
 
@@ -719,6 +731,7 @@ describe('RemoteRunner: restarts', () => {
       failure: null,
       sessionId: null,
       sandbox: null,
+      refusedFolders: [],
     });
 
     expect(arrivals).toEqual([
@@ -735,6 +748,7 @@ describe('RemoteRunner: restarts', () => {
       failureKind: null,
       sessionId: null,
       sandbox: null,
+      refusedFolders: [],
     });
   });
 

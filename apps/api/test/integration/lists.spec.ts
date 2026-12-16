@@ -53,6 +53,7 @@ const ENDED = {
   error: null,
   failureKind: null,
   sandbox: null,
+  refusedFolders: [],
 };
 
 describe('The lists of the model, as rows (D111)', () => {

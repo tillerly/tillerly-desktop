@@ -169,6 +169,10 @@ export const app = {
       button: 'Remove',
     },
   },
+  // A link a session was refused, allowed from its page (D206), that leads to no folder any more.
+  link: {
+    nowhere: 'That link is gone from this machine, or no longer leads to a folder.',
+  },
   // What waits for the member, told by their machine (D158): by kind, the ticket's key in the
   // title when the notification names one; the body is the item's words when the control plane sends
   // them, else the kind's.

@@ -1,4 +1,4 @@
-import type { SandboxReport } from '@tillerly/runner/protocol/sandbox/sandbox.types';
+import type { RefusedFolder, SandboxReport } from '@tillerly/runner/protocol/sandbox/sandbox.types';
 import type {
   LogEntry,
   RunJob,
@@ -40,6 +40,7 @@ export interface FinishInput {
   failure: string | null;
   failureKind: RunFailureKind | null;
   sandbox: SandboxReport | null;
+  refusedFolders: readonly RefusedFolder[];
 }
 
 // How a run ended: its status, its error when it failed, and whether its outcome was written.

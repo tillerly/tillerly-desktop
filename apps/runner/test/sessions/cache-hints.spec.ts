@@ -80,7 +80,7 @@ describe("CacheHintsUtils: the folders of code a tool's failure says the sandbox
     expect(CODE_CACHES.map((folder) => hints.messageOf(`${home}/${folder}`))).toStrictEqual(
       CODE_CACHES.map(
         (folder) =>
-          `The sandbox refused ${home}/${folder}, which holds code run later outside it: to let this machine's sessions write it, run tillerly-runner config cache add ${home}/${folder}`,
+          `The sandbox refused ${home}/${folder}, which holds code run later outside it: to let this machine's sessions write it, allow it on this session's page in Tillerly Desktop, or run tillerly-runner config cache add ${home}/${folder}`,
       ),
     );
   });

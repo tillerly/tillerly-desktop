@@ -41,7 +41,7 @@ The prose is in [the node](../web-architecture.md).
 | [`apps/web/src/features/runs/index.ts`](../../apps/web/src/features/runs/index.ts) | Re-exports: `RUN_STATUS`, `logGoneOf`, `logTime`, `isActiveRun`, `runGlyphOf`, `SANDBOX_MODE`, `useMyActiveRuns`, `useRun`, `useRunLog`, `CostSummary`, `RunList`, `RUN_PAGE`, `FixIt`. |
 | [`apps/web/src/features/sign-in/index.ts`](../../apps/web/src/features/sign-in/index.ts) | Re-exports: `signInStateOf`, `PersonMenu`, `SignOutButton`, `OneTimeCodeField`, `CodeStepLinks`, `SIGN_IN_PAGE`. |
 | [`apps/web/src/features/teams/index.ts`](../../apps/web/src/features/teams/index.ts) | Re-exports: `useTeams`, `TEAM_MEMBER_PAGE`, `TEAMS_PAGE`. |
-| [`apps/web/src/features/tickets/index.ts`](../../apps/web/src/features/tickets/index.ts) | Re-exports: `TICKETS_PATH`, `TICKET_STATUS`, `TICKET_RESUMED`, `useResumeTicket`. |
+| [`apps/web/src/features/tickets/index.ts`](../../apps/web/src/features/tickets/index.ts) | Re-exports: `implementTicket`, `resumeTicket`, `TICKETS_PATH`, `TICKET_STATUS`, `TICKET_RESUMED`, `useImplementTicket`, `useResumeTicket`. |
 | [`apps/web/src/features/triage/index.ts`](../../apps/web/src/features/triage/index.ts) | Re-exports: `TriageList`, `TRIAGE_PAGE`, `TRIAGE_RUN_PAGE`. |
 | [`apps/web/src/features/workspace/index.ts`](../../apps/web/src/features/workspace/index.ts) | Re-exports: `useProjects`, `useSettings`, `useUpdateProject`, `useTicketUrlOf`, `BranchPicker`, `ProjectTicketRef`, `PROJECT_PAGE`, `PROJECTS_PAGE`. |
 | [`apps/web/src/features/worktrees/index.ts`](../../apps/web/src/features/worktrees/index.ts) | Re-exports: `WORKTREE_PAGE`, `WORKTREES_PAGE`. |

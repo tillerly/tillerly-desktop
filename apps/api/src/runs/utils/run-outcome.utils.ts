@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { MoneyUtils } from '../../common/utils/money.utils';
 import { RUN_ENDINGS } from '@tillerly/runner/protocol/runs/runs.constants';
+import type { RefusedFolder } from '@tillerly/runner/protocol/sandbox/sandbox.types';
+import { JobNotStarted } from '../remote-runner/remote-runner.errors';
 import type { StatusFacts, SummaryFacts } from '@tillerly/runner/protocol/runs/runs.interface';
 import type {
   ResultEvent,
@@ -36,6 +38,11 @@ export class RunOutcomeUtils {
 
   failureKindOf(status: RunStatus, kind: RunFailureKind | null): RunFailureKind | null {
     return this.failureKinds[status](kind);
+  }
+
+  // The folders a session that could not start was refused, when its Runner named any (D206).
+  refusedFoldersOf(failure: unknown): readonly RefusedFolder[] {
+    return failure instanceof JobNotStarted ? failure.refusedFolders : [];
   }
 
   // The agent itself reported an error.

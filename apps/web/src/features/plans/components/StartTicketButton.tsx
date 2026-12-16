@@ -4,7 +4,7 @@ import { useIsMine } from '@/features/members';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { ticketStartOf } from '../implementation';
-import { useImplementTicket } from '../queries';
+import { useImplementTicket } from '@/features/tickets';
 import type { PlanDetailView, PlanTicketView } from '@tillerly/contracts/plans/plans.types';
 
 // Starts a published ticket on a resolver now, whatever its blockers; again, when its session did
