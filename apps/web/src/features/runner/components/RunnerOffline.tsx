@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Notice } from '@tillerly/ui/molecules/Notice';
+import { useOpens } from '@/features/members';
 import { clientOf } from '@/lib/desktop/desktop';
 import type { HelpByClient } from '../pairing';
+import { MachineHelp } from './MachineHelp';
 import { ThisMachineButton } from './ThisMachineButton';
 import type { RunnerView } from '@tillerly/contracts/runners/runners.types';
 
@@ -28,9 +30,18 @@ const START_HELP: HelpByClient = {
 };
 
 // An offline Runner keeps the member's queued sessions waiting: the page says where to start it — in a
-// browser, Tillerly Desktop on that machine (D187); in the application, This machine (D180). A Runner just paired is connecting, not offline (runnerNoticeOf).
+// browser, Tillerly Desktop on that machine (D187); in the application, This machine (D180). On the person's own machine there is nothing to start: Tillerly gets it
+// ready again by itself (D205). A Runner just paired is connecting, not offline (runnerNoticeOf).
 export const RunnerOffline = ({ runner }: { runner: RunnerView }) => {
   const { t } = useTranslation('runner');
+  const opens = useOpens('pairMachines');
+  if (!opens) {
+    return (
+      <Notice level="warning" title={t('ready.again')}>
+        <MachineHelp />
+      </Notice>
+    );
+  }
   const Help = START_HELP[clientOf()];
   return (
     <Notice level="warning" title={t('paired.offline', { name: runner.name })}>

@@ -11,7 +11,9 @@
  *   fake-runner.mts --url <control plane> --no-browser
  *                                              asks the stack's API for a pairing, as the Runner does,
  *                                              and claims its token once the dashboard approved it
- *   fake-runner.mts serve                      the Runner its service runs: online, on its socket
+ *   fake-runner.mts serve                      the Runner its service runs: online, on its socket — or
+ *                                              ended at once, as one that cannot start, while
+ *                                              fake-runner-ends is there
  *   fake-runner.mts api status --json          this machine's API's service, as tillerly-runner
  *                                              api status --json says it, from the files of
  *                                              <data dir>/api its service writes — endpoint.json,
@@ -100,6 +102,7 @@ const FILES = {
   forgotten: join(DATA_DIR, 'runner', 'forgotten.json'),
   socket: join(DATA_DIR, 'runner', 'control.sock'),
   logs: join(DATA_DIR, 'fake-runner.log'),
+  ends: join(DATA_DIR, 'fake-runner-ends'),
   endpoint: join(DATA_DIR, 'api', 'endpoint.json'),
   startFailure: join(DATA_DIR, 'api', 'start-failure.json'),
   startWaiting: join(DATA_DIR, 'api', 'start-waiting.json'),
@@ -266,7 +269,7 @@ const untilStopped = (stop: () => void): void => {
 };
 
 // The Runner of its service: started detached, its pid kept, the command returning once its socket
-// listens.
+// listens, or once it ended.
 const startServing = async (): Promise<void> => {
   const state = read();
   if (alive(state.serving)) return;
@@ -278,7 +281,7 @@ const startServing = async (): Promise<void> => {
   child.unref();
   write(withServing(read(), child.pid ?? null));
   const deadline = Date.now() + SERVE_WAIT_MS;
-  while (!existsSync(FILES.socket) && Date.now() < deadline) {
+  while (!existsSync(FILES.socket) && alive(child.pid ?? null) && Date.now() < deadline) {
     await new Promise((resolve) => setTimeout(resolve, POLL_MS));
   }
 };
@@ -436,6 +439,8 @@ if (positionals[0] === 'service') {
   );
 } else if (positionals[0] === 'api') {
   api(positionals[1] ?? '', values.json === true);
+} else if (positionals[0] === 'serve' && existsSync(FILES.ends)) {
+  process.exit(1);
 } else if (positionals[0] === 'serve') {
   untilStopped(serveSocket(() => statusOf('online', null)));
 } else if (typeof values.url === 'string') {

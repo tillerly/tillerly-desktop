@@ -10,7 +10,7 @@ The prose is in [the node](../runner.md).
 
 ## Where it lives
 
-235 files, each told by its own comment, kind or name.
+239 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -219,19 +219,23 @@ The prose is in [the node](../runner.md).
 | [`apps/web/src/features/runner/components/AskingRunner.tsx`](../../apps/web/src/features/runner/components/AskingRunner.tsx) | The Runner asking with the code typed, before Pair this Runner (D77): by the name it gives itself and when it asked. Nothing while the code is not whole. |
 | [`apps/web/src/features/runner/components/BrowserPairing.tsx`](../../apps/web/src/features/runner/components/BrowserPairing.tsx) | No Runner paired, in a browser (D187): the machine pairs itself once the person signs in to Tillerly Desktop there. |
 | [`apps/web/src/features/runner/components/DesktopPairing.tsx`](../../apps/web/src/features/runner/components/DesktopPairing.tsx) | No Runner paired, in Tillerly Desktop (D180): the application pairs this machine by itself once the person is signed in; This machine says where it is. |
+| [`apps/web/src/features/runner/components/GettingReady.tsx`](../../apps/web/src/features/runner/components/GettingReady.tsx) | The person's own machine not paired yet, or no longer (D205): Tillerly sets it up by itself, so there is no code and nothing to press but the window that says where it is. |
+| [`apps/web/src/features/runner/components/MachineHelp.tsx`](../../apps/web/src/features/runner/components/MachineHelp.tsx) | Where the person's own machine says how it is (D205): This machine, opened from the application; in a browser, the application to open. |
+| [`apps/web/src/features/runner/components/NoMachine.tsx`](../../apps/web/src/features/runner/components/NoMachine.tsx) | No machine paired: the way to pair one for whoever may (`online`); on the person's own machine, that Tillerly is getting it ready (D205). |
 | [`apps/web/src/features/runner/components/NoRunner.tsx`](../../apps/web/src/features/runner/components/NoRunner.tsx) | No Runner paired: the member's queued sessions wait for one, and the way to pair one, the page's only content; the code's form stays for a Runner started from a checkout, which prints one. |
 | [`apps/web/src/features/runner/components/OtherMachinePairs.tsx`](../../apps/web/src/features/runner/components/OtherMachinePairs.tsx) | Pairing another machine (D187): the other machine pairs itself once the person signs in to Tillerly Desktop there, wherever this page is open. |
 | [`apps/web/src/features/runner/components/PairAnother.tsx`](../../apps/web/src/features/runner/components/PairAnother.tsx) | Pairing another machine in place of the member's Runner, which it revokes (D6): pinned under the worktree chosen, the code of the link another Runner printed filled in; under a worktree chosen, a row that opens on a click, so the worktree keeps the pane. Offered with `online` only. |
 | [`apps/web/src/features/runner/components/PairButton.tsx`](../../apps/web/src/features/runner/components/PairButton.tsx) | Pair this Runner: at once when the member has none, after a dialog naming the one it revokes and the sessions that stop when they have one. |
 | [`apps/web/src/features/runner/components/PairingForm.tsx`](../../apps/web/src/features/runner/components/PairingForm.tsx) | The code a Runner printed, the Runner asking with it — named before it is paired (D77) — and the button that pairs it to the member (D75), with the caution that only a Runner they started is theirs to pair. A code refused is said under it. A pairing starts the form over, the code it took spent, in the form's own success: a form remounted when the Runner is read again — which comes first — would take the link's code again, and its success never told. |
 | [`apps/web/src/features/runner/components/PauseSessions.tsx`](../../apps/web/src/features/runner/components/PauseSessions.tsx) | Pause, Resume and Stop now on Settings › Runner (D204), where the sidebar collapsed leads: the same menu as the sidebar's, its button saying whether the person's sessions are paused. |
+| [`apps/web/src/features/runner/components/RevokeRunner.tsx`](../../apps/web/src/features/runner/components/RevokeRunner.tsx) | Revoke the member's Runner, asked first, saying the sessions it stops. With `online` only (D205): on the person's own machine there is nobody to revoke, and Tillerly would pair it again at once. |
 | [`apps/web/src/features/runner/components/RunnerNotice.tsx`](../../apps/web/src/features/runner/components/RunnerNotice.tsx) | What the page warns of under the member's Runner, if anything (runnerNoticeOf). |
-| [`apps/web/src/features/runner/components/RunnerOffline.tsx`](../../apps/web/src/features/runner/components/RunnerOffline.tsx) | An offline Runner keeps the member's queued sessions waiting: the page says where to start it — in a browser, Tillerly Desktop on that machine (D187); in the application, This machine (D180). A Runner just paired is connecting, not offline (runnerNoticeOf). |
+| [`apps/web/src/features/runner/components/RunnerOffline.tsx`](../../apps/web/src/features/runner/components/RunnerOffline.tsx) | An offline Runner keeps the member's queued sessions waiting: the page says where to start it — in a browser, Tillerly Desktop on that machine (D187); in the application, This machine (D180). On the person's own machine there is nothing to start: Tillerly gets it ready again by itself (D205). A Runner just paired is connecting, not offline (runnerNoticeOf). |
 | [`apps/web/src/features/runner/components/RunnerOutdated.tsx`](../../apps/web/src/features/runner/components/RunnerOutdated.tsx) | A Runner refused at its hello for a wire older than the control plane accepts (D117): it ended, and the member's sessions wait until Tillerly Desktop is updated there and opened again (D187) — what the Runner printed too. |
 | [`apps/web/src/features/runner/components/RunnerPanes.tsx`](../../apps/web/src/features/runner/components/RunnerPanes.tsx) | A Runner paired: its status, its slots and its worktrees in the main pane; the worktree chosen in the detail pane, a sheet on a narrow window, with the way to pair another machine pinned under it — open at once when the link of another Runner opened the page. A worktree no longer listed — deleted, or of another Runner — goes back to the page. |
-| [`apps/web/src/features/runner/components/RunnerScreen.tsx`](../../apps/web/src/features/runner/components/RunnerScreen.tsx) | No Runner paired: the way to pair one, alone and large, with no detail pane. Else the Runner and its worktrees, beside the worktree chosen. |
+| [`apps/web/src/features/runner/components/RunnerScreen.tsx`](../../apps/web/src/features/runner/components/RunnerScreen.tsx) | No Runner paired: the way to it, alone and large, with no detail pane. Else the Runner and its worktrees, beside the worktree chosen. |
 | [`apps/web/src/features/runner/components/RunnerSlots.tsx`](../../apps/web/src/features/runner/components/RunnerSlots.tsx) | The slots of the member's Runner: each agent's, what it does now, a link to its session — the rows of Work's Agents. |
-| [`apps/web/src/features/runner/components/RunnerStatus.tsx`](../../apps/web/src/features/runner/components/RunnerStatus.tsx) | The member's Runner: its machine with the glyph of its presence, when it was paired and last seen, its resolvers busy, its sessions queued and its version (shown, never decided by, D117); Pause and Resume of its sessions (D204); Revoke asks first, saying the sessions it stops. Under it, what the page warns of. |
+| [`apps/web/src/features/runner/components/RunnerStatus.tsx`](../../apps/web/src/features/runner/components/RunnerStatus.tsx) | The member's Runner: its machine with the glyph of its presence, when it was paired and last seen, its resolvers busy, its sessions queued and its version (shown, never decided by, D117); Pause and Resume of its sessions (D204); Revoke, where the person may pair machines. Under it, what the page warns of. |
 | [`apps/web/src/features/runner/components/SlotFacts.tsx`](../../apps/web/src/features/runner/components/SlotFacts.tsx) | The resolvers busy out of all of them, and the sessions queued, beside the Runner's name. |
 | [`apps/web/src/features/runner/components/SlotsAsync.tsx`](../../apps/web/src/features/runner/components/SlotsAsync.tsx) | What the slots are read from: the slots Work lists, and the member's active sessions. |
 | [`apps/web/src/features/runner/components/ThisMachineButton.tsx`](../../apps/web/src/features/runner/components/ThisMachineButton.tsx) | This machine, the application's window of the Runner (D180), opened through the bridge. |
@@ -252,7 +256,7 @@ The prose is in [the node](../runner.md).
 
 ## Tests
 
-75 specs, 479 tests.
+75 specs, 481 tests.
 
 - [`apps/api/test/common/kept-alive-stream.spec.ts`](../../apps/api/test/common/kept-alive-stream.spec.ts) — 3 tests. `KeptAliveStreamUtils` (D194), the skeleton of the Runner's stream and of its app's: its first events, then what is pushed, the comment between them every keepaliveMs; closed once, by this side's end or by its subscriber leaving.
   - KeptAliveStreamUtils: a stream kept alive until either side closes it — 3
@@ -434,11 +438,11 @@ The prose is in [the node](../runner.md).
   - choicesOf — 2
 - [`apps/web/src/features/my-runner/presence.test.ts`](../../apps/web/src/features/my-runner/presence.test.ts) — 2 tests. The presence of the member's Runner (Connecting for one never seen) and the pace it is read at.
   - A Runner's presence, and how often the page reads it — 2
-- [`apps/web/src/features/runner/RunnerPage.test.tsx`](../../apps/web/src/features/runner/RunnerPage.test.tsx) — 31 tests. Settings › Runner as the app routes it, over a mocked API: with no Runner, the code form, who asks with a code and pairing it; a Runner online, offline or outdated, Revoke and Pair another machine; the worktrees listed, chosen in the URL, refreshed and deleted; and the page in Tillerly Desktop (D180), where no command of npm is ever shown (D187).
+- [`apps/web/src/features/runner/RunnerPage.test.tsx`](../../apps/web/src/features/runner/RunnerPage.test.tsx) — 33 tests. Settings › Runner as the app routes it, over a mocked API: with no Runner, the code form, who asks with a code and pairing it; a Runner online, offline or outdated, Revoke and Pair another machine; the worktrees listed, chosen in the URL, refreshed and deleted; and the page in Tillerly Desktop (D180), where no command of npm is ever shown (D187).
   - Settings › Runner, with no Runner paired — 8
   - Settings › Runner, with a Runner paired — 9
   - Settings › Runner, the worktrees of the member's Runner (D84) — 10
-  - Settings › Runner in Tillerly Desktop (D180) — 4
+  - Settings › Runner in Tillerly Desktop (D180) — 6
 - [`apps/web/src/features/runner/pairing.test.ts`](../../apps/web/src/features/runner/pairing.test.ts) — 6 tests. The rules of pairing on Settings › Runner: what the page warns of under it (D117); the Runner asking with the code typed and when it may be paired (D77); where Pair another machine opens; and whether Pair this Runner replaces a Runner.
   - What the page warns of under the Runner (D117) — 1
   - The Runner asking with the code typed (D77) — 3

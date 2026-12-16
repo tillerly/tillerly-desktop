@@ -40,6 +40,7 @@ let network: NetworkInMemory;
 let desktop: DesktopInMemory;
 let tokens: SignInTokenService;
 let approval: AppApprovalService;
+let settings: AppSettingsService;
 let phases: ApprovalPhase[];
 
 const json = (status: number, body: object | null = null): Response =>
@@ -65,7 +66,7 @@ beforeEach(async () => {
   desktop = new DesktopInMemory();
   tokens = new SignInTokenService(new KeychainInMemory(), new JsonFileService(), optional, config);
   await tokens.onModuleInit();
-  const settings = new AppSettingsService(
+  settings = new AppSettingsService(
     new JsonFileService(),
     { url: CONTROL_PLANE } as AppOptions,
     config,
@@ -89,6 +90,7 @@ beforeEach(async () => {
     new AppWordsUtils(optional),
     new ErrorUtils(),
     optional,
+    settings,
   );
   phases = [];
   approval.phase.subscribe((phase) => phases.push(phase));
@@ -150,6 +152,20 @@ describe('AppApprovalService', () => {
     ]);
     expect(JSON.parse(network.sent.at(1)?.body ?? '')).toEqual({ code: CODE, replace: true });
     expect(phases).toEqual(['waiting', 'approving', 'asking', 'approving', 'approved']);
+  });
+
+  test('Given this machine’s own API, when a code is approved, then it replaces the pairing this machine had at once, nothing asked: no other machine reaches that API (D205)', async () => {
+    vi.spyOn(settings, 'thisMachine').mockReturnValue(true);
+    await tokens.keep(TOKEN);
+    network.answering(() => json(200, { runner: null }));
+
+    showing(CODE);
+    await settled();
+
+    expect(network.sent.map((sent) => JSON.parse(sent.body))).toEqual([
+      { code: CODE, replace: true },
+    ]);
+    expect(desktop.asked).toEqual([]);
   });
 
   test('Given the person keeping their sessions there, then this machine stays with no Runner; Try again asks again', async () => {

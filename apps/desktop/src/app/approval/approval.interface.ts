@@ -14,7 +14,8 @@ export interface ApprovalOutcomeRule {
 }
 
 // The approval's body: the code this machine's Runner shows, and whether it replaces the person's
-// Runner on another machine — sent only once they said yes.
+// Runner on another machine — sent once they said yes, and at once to this machine's API, which no other
+// machine reaches (D205).
 export interface ApprovalBody {
   code: string;
   replace?: true;

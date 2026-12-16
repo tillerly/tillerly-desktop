@@ -25,7 +25,7 @@ interface PairAnotherProps {
 export const PairAnother = ({ runner, linkedCode, defaultOpen, onPaired }: PairAnotherProps) => {
   const { t } = useTranslation('runner');
   const id = useId();
-  const opens = useOpens('pairAnotherMachine');
+  const opens = useOpens('pairMachines');
   // Another machine cannot reach this machine's API (D185): the phase 2's.
   if (!opens) {
     return null;

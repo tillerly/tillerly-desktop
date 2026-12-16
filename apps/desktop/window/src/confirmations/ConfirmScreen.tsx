@@ -16,11 +16,17 @@ export const ConfirmScreen = ({ view }: { view: AppView }) => {
   if (view.asking === null) {
     return null;
   }
-  return <AskedJob key={view.asking.id} asked={view.asking} />;
+  return <AskedJob key={view.asking.id} asked={view.asking} asksAgain={view.machine.asksAgain} />;
 };
 
+interface AskedJobProps {
+  asked: ConfirmationAsked;
+  // Paired again since it confirmed anything (D205): what it asks may have been confirmed before.
+  asksAgain: boolean;
+}
+
 // The job asked, its answers off a moment once shown and once clicked (useArmed).
-const AskedJob = ({ asked }: { asked: ConfirmationAsked }) => {
+const AskedJob = ({ asked, asksAgain }: AskedJobProps) => {
   const { t } = useTranslation();
   const { armed, notTaken, disarm, answered } = useArmed(asked.id);
   const answer = (confirmed: boolean) => {
@@ -34,6 +40,7 @@ const AskedJob = ({ asked }: { asked: ConfirmationAsked }) => {
         <SessionLine tickets={asked.tickets} />
       </div>
       <p className="text-text-2">{t('window.confirm.intro')}</p>
+      {asksAgain && <p className="text-text-2">{t('window.confirm.again')}</p>}
       <ul className="flex flex-col rounded-xl border bg-card px-5">
         {asked.lines.map((line) => (
           <li

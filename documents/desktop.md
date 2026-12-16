@@ -13,8 +13,8 @@ its notifications (D158, [below](#notifications-d158)) and the window of the Mac
 Tillerly Desktop (D171) is what a person installs and opens: a package of its own, `apps/desktop`
 (`@tillerly/desktop`, D200), beside the Runner's (`apps/runner`, the Runner process alone and its
 protocol). The Runner is a headless process its service of the user runs (D78); the application is a
-second process beside it: it runs while the Runner is stopped — so Start works — and holds no pairing
-and runs no session. The Runner is never published on its own (D187): the application carries its
+second process beside it: it runs while the Runner is stopped — so it can start it again — and holds no
+pairing and runs no session. The Runner is never published on its own (D187): the application carries its
 bundle. From a checkout, `npm run app -w @tillerly/desktop` bundles it and starts it
 (`npm run app:dev -w @tillerly/desktop` against `npm run dev`, [below](#tillerly-desktops-shell-d180)).
 
@@ -88,7 +88,7 @@ sequenceDiagram
     M->>K: kept: its ciphertext in sign-in.json (0600), or in memory on basic_text
     M-->>W: the answer, the token and any cookie stripped
     Note over M: a 401 or a sign-out answered forgets the token
-    M->>R: never paired and signed in: Pair started by itself, once (AppAutoPairingService)
+    M->>R: not paired and signed in: the pairing started by itself, once (AppAutoPairingService)
     R-->>M: a code on the control socket
     M->>C: PUT /api/runners/mine {code}, the bearer (AppApprovalService)
     alt 409 RUNNER_ON_ANOTHER_MACHINE
@@ -175,8 +175,9 @@ sequenceDiagram
   machine **never paired** — not paired, and no pairing forgotten in its data folder
   (`<dataDir>/runner/forgotten.json`, kept when a revocation or Pair again… removes the credentials) —
   starts its pairing by itself
-  once signed in, once per start (`AppAutoPairingService`, `AppViewUtils.neverPaired`); never after a
-  revocation (Pair again…) nor after a No (Try again). No browser opens: the
+  once signed in, once per start (`AppAutoPairingService`, `AppView.pairsItself`); never after a
+  revocation (Pair again…) nor after a No (Try again) — but with this machine's own API it pairs whatever
+  was forgotten, and asks nothing ([below](#the-machine-gets-itself-ready-d205)). No browser opens: the
   app has no `approveUrl` and no **Open the link again** (a Runner in a terminal prints its link). This
   machine's pairing says where it is (`SignInView.notice`, `PairingNoticeLine`): "Sign in to
   Tillerly to pair this machine." with **Open Tillerly**, "Pairing this machine…", "Your sessions stay on
@@ -367,10 +368,59 @@ problem), and what is offered (`OFFERED`: Stop and Restart while it runs or trie
 them Tillerly Desktop's update — **Download**, **Try again** or **Restart to update**, by its phase
 (`UPDATE_OFFERED`, [below](#update-d181)) — when no command runs (`UPDATABLE`).
 
+## The machine gets itself ready (D205)
+
+With this machine's own API (`AppSettingsService.thisMachine()`, [above](#this-machines-api)) the Runner is
+a part of Tillerly, not a thing to run: nobody pairs, starts, stops, restarts or revokes it, and one that
+stays silent is a failure, never a choice. With another control plane — `--url`, a release's — none of
+this holds: the person runs the Runner, as above.
+
+**The readiness**, a state machine ([`AppReadinessService`](../apps/desktop/src/app/readiness/app-readiness.service.ts),
+`READINESS_MOVES`): the Runner not online for `REPAIR_AFTER_MS` (a minute: longer than launchd, systemd or a
+pairing take) is repaired, once per failure; not online for as long again, the failure is said until it
+answers or **Try again**.
+
+```mermaid
+stateDiagram-v2
+    [*] --> getting_ready
+    getting_ready --> ready: the Runner online on its socket
+    getting_ready --> repairing: silent for a minute
+    repairing --> ready: online
+    repairing --> failed: silent for another minute
+    ready --> getting_ready: no longer online
+    failed --> ready: online
+    failed --> repairing: Try again
+```
+
+What is **not counted** (`ReadinessRulesUtils.standingOf`, the first row that holds), since it is not the
+Runner's failure or a repair would do harm: the API not ready (the start gate says it), nobody signed in, a
+Runner that runs sessions — which a repair would end —, a command that stops it a moment (`BUSY_HOLDS`:
+saving the variables). The minute starts again once it ends. A pairing or a start under way **is** counted:
+one that never ends is a failure too.
+
+**The repair** ([`AppRepairService`](../apps/desktop/src/app/readiness/app-repair.service.ts),
+`ReadinessRulesUtils.repairOf`), after its service and pairing are read again:
+
+| Holds | What it does |
+| --- | --- |
+| not paired | pairs it (`AppPairingService.tryAgain`) |
+| paired with an API that is not this machine's — its folder removed, another port | its pairing forgotten, then made anew (`anew`) |
+| its service not installed | `install` |
+| else | `env` with no variable changed, then `start`: `install` would leave the person's variables out, and `start` also wakes a service an earlier version stopped |
+
+**What it shows**: the phases of a Runner to run are said as one, *Getting ready…* (`PHASE_HERE`), and a
+failure as *Tillerly can't run sessions* with why (`AppViewUtils.whys`: the pairing refused, a command that
+failed, a Runner that ends as it starts, one that does not answer), **Try again** and **Show the logs**. The
+menu and the window offer no Start, Stop nor Restart (`RUNNER_ACTIONS`), no Pair, code nor Pair again…, and
+say nothing of a pairing. Its approval replaces whatever pairing this machine had at once
+(`AppApprovalService`, `replace: true`): no other machine reaches this API, so there is nothing to ask.
+Paired again, what the machine had confirmed is asked again ([below](#machine-confirmations-d160)): Confirmed
+on this machine and Confirm on this machine say so (`MachineView.asksAgain`).
+
 ## The menu
 
 `TrayMenuUtils.itemsOf(view)`: the state's line, where it is paired with its version, its sessions by
-the keys of their tickets; the person's sessions paused, resumed or stopped (D204, below); the offered actions; Pair this machine… when it must be paired; a line when
+the keys of their tickets; the person's sessions paused, resumed or stopped (D204, below); the offered actions — none of the Runner's with this machine's own API (D205) —; Pair this machine… when it must be paired; a line when
 the last command failed; Open Tillerly, Open in the dashboard › Runner, Harness, Policies (what the
 dashboard holds stays there) — in the dashboard's window (D180) —, Settings of this machine…, Show
 the logs (the service's); Quit (the Runner keeps running).
@@ -1048,6 +1098,17 @@ package keeps its own, which its hello tells.
   and version to `bundle/runner/package.json`; without it every start fails and launchd starts it again
   every ten seconds. The end-to-end tests drive the application with a fake Runner, so one test starts
   the real one, copied away from the repository (`runCarriedRunner`, `local-edition.spec.ts`).
+- **`install` forgets the person's variables.** It writes the service from the application's own
+  (`ServiceInstallUtils.unitOf`, no name chosen): repairing a service that is there with it would drop
+  `HTTPS_PROXY` and the others without a word. A service there is written again by `env` with nothing
+  changed, which keeps them, and started by `start`, since `env` on a service stopped until start only
+  writes it (`WRITE_AGAIN`).
+- **A machine that lost its pairing reads as another machine to its own API**: the Runner's row is still
+  paired there, so the approval is refused `409 RUNNER_ON_ANOTHER_MACHINE` and the person would be asked to
+  move their sessions to the machine they are on. With this machine's own API the approval sends
+  `replace: true` the first time (D205).
+- **A Runner that comes online and ends within the minute, over and over, is neither repaired nor said
+  failed**: each time it is online the failure is over, and the count starts again. The log says why it ends.
 - **The staged API is started outside the repository, or it proves nothing**: inside the
   checkout, Node resolves `@tillerly/runner/protocol/*` through `apps/runner/package.json`'s exports and
   the root `node_modules`, which the installed application has neither of — so an API bundle whose
@@ -1125,6 +1186,9 @@ package keeps its own, which its hello tells.
 - **A later start's `--url` reaches the running application a moment after**: the second Electron tells
   it through the single-instance lock and quits. The spec starts it again (`startAgain`) and waits for
   that Electron to have quit (`appsGiven`) before it pairs.
+- **The end-to-end tests shorten the repair's minute** with `--repair-after <ms>`, taken only by an
+  application not installed, as `--update-feed` is: it must stay longer than a pairing takes, which is
+  counted.
 
 - **One command at a time.** `RunnerCommandsService.during` refuses a command while another runs
   (`RUNNER_APP_BUSY`, logged): the menu and the window offer none then, but a second click lands
@@ -1227,9 +1291,10 @@ confirm` writes the Runner's file from its own process; the Runner tells its soc
   prefixes, its harness's) and those of the machine's settings' `variables`, which the window does not
   write: one outside them — `NPM_TOKEN` — stays in the service, the window saying the sessions get it →
   one act that writes both (D206).
-- **A Runner that ends at each start reads "Connecting…" for ever**: `AppViewUtils.servicePhaseOf` says
-  connecting of any service enabled with no Runner on its socket, with no end → a failure said after a
-  repair (D205).
+- **With another control plane, a Runner that ends at each start still reads "Connecting…" for ever**:
+  `AppViewUtils.servicePhaseOf` says connecting of any service enabled with no Runner on its socket, and
+  only this machine's own API has the repair (D205) → the same failure said there, once the service is
+  hosted.
 - **The shell's files and classes still say runner-app** (D200): the main process moved to
   `apps/desktop/src/app/` with its names — `RunnerAppModule`, `runner-app.constants.ts`,
   `runner-app.interface.ts`, `runner-app.errors.ts`, the window's channels `runner-app:*`, the login
@@ -1262,8 +1327,8 @@ confirm` writes the Runner's file from its own process; the Runner tells its soc
 
 - The window's tests are the e2e's (`runner-app.spec.ts`) and the main process's units: no test of
   its components in jsdom, as `apps/web` has (its rules are modules tested through the flow).
-- `AppViewService` builds the view in its constructor from seven subjects (the mutes the seventh,
-  `AppMutesService`'s, D161): a subscription a constructor starts, ended at shutdown.
+- `AppViewService` builds the view in its constructor from the subjects of what it reads (the mutes,
+  D161, the pause, D204, and the readiness, D205, among them): a subscription a constructor starts, ended at shutdown.
 - **A job answered elsewhere closes without saying so** (D160): a job the Runner no longer lists (the
   session ended meanwhile) closes with no line; an answer not taken while the job still waits is said
   and offered again → a line of the window's state for a job gone.

@@ -97,7 +97,7 @@ The prose is in [the node](../testing.md).
 
 ## Tests
 
-118 specs, 825 tests.
+118 specs, 828 tests.
 
 - [`apps/api/test/budget/statement-budget.spec.ts`](../../apps/api/test/budget/statement-budget.spec.ts) — 8 tests. The statement budget (D122): what the hottest requests send PostgreSQL, counted on the service as main.ts starts it, so that a statement per row of a list — an N+1 — fails here before a load test measures it. A request is called once to warm what it reads once per process, then counted.
   - The statement budget of the hottest requests (D122), on the service started whole — 8
@@ -366,8 +366,8 @@ The prose is in [the node](../testing.md).
   - GitLab as a code host: its token tested, its projects imported — 4
 - [`e2e/tests/harness.spec.ts`](../../e2e/tests/harness.spec.ts) — 2 tests. Settings › Harness in the browser, on a stack with no Runner: Claude Code in use and never checked, another model made the default and back with the default's switch locked, the plan usage and the cost by agent in the detail pane; and the organization's limit of tickets at once, moved to Settings › Organization, which the member's resolvers follow — lowering asks first.
   - Settings › Harness: the rows, the detail pane, and the limit moved to Organization — 2
-- [`e2e/tests/local-edition.spec.ts`](../../e2e/tests/local-edition.spec.ts) — 7 tests. Tillerly whole on this machine (D183–D185): the local stack — the API's real service on a PostgreSQL of its own, the API in production with its secrets in the end-to-end tests' keychain — and Tillerly Desktop started on it, as a person's installation runs: the API answering as its own role, the phase 2's refusals, the person signed in with no password and their machine paired by itself, the phase 2's entries hidden; the failed start's screen; and the real Runner the application carries, started where the application's folder is all it has. Never this machine's own keychain, launchd, ~/.tillerly nor the application's folder.
-  - Tillerly on this machine (D184, D185) — 4
+- [`e2e/tests/local-edition.spec.ts`](../../e2e/tests/local-edition.spec.ts) — 10 tests. Tillerly whole on this machine (D183–D185): the local stack — the API's real service on a PostgreSQL of its own, the API in production with its secrets in the end-to-end tests' keychain — and Tillerly Desktop started on it, as a person's installation runs: the API answering as its own role, the phase 2's refusals, the person signed in with no password and their machine paired by itself, the phase 2's entries hidden; the failed start's screen; and the real Runner the application carries, started where the application's folder is all it has. Never this machine's own keychain, launchd, ~/.tillerly nor the application's folder.
+  - Tillerly on this machine (D184, D185) — 7
   - The start waiting for the system’s keychain — 1
   - The failed start’s screen — 1
   - The Runner the application carries (D200) — 1

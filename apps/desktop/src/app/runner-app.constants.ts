@@ -157,6 +157,8 @@ export const SCREEN_OF: Readonly<Record<AppPhase, AppScreen>> = {
   saving: 'settings',
   pairing: 'pairing',
   unpairing: 'settings',
+  getting_ready: 'settings',
+  failed: 'settings',
 };
 
 export const ICON_OF: Readonly<Record<AppPhase, TrayIcon>> = {
@@ -172,6 +174,8 @@ export const ICON_OF: Readonly<Record<AppPhase, TrayIcon>> = {
   saving: 'connecting',
   pairing: 'problem',
   unpairing: 'connecting',
+  getting_ready: 'connecting',
+  failed: 'problem',
 };
 
 // The Runner's own actions each phase offers: Stop and Restart while it runs or tries, Start
@@ -189,6 +193,31 @@ export const OFFERED: Readonly<Record<AppPhase, readonly OfferedAction[]>> = {
   saving: [],
   pairing: [],
   unpairing: [],
+  getting_ready: [],
+  failed: ['try_again', 'show_logs'],
+};
+
+// The actions of a Runner to run, offered only where the control plane is another's: with this machine's
+// own API the application runs it, and repairs it (D205).
+export const RUNNER_ACTIONS: ReadonlySet<OfferedAction> = new Set(['start', 'stop', 'restart']);
+
+// What each phase is said as with this machine's own API (D205): its Runner is a part of Tillerly, so
+// not paired, stopped, starting or out of reach are all the machine getting ready.
+export const PHASE_HERE: Readonly<Record<AppPhase, AppPhase>> = {
+  online: 'online',
+  connecting: 'getting_ready',
+  offline: 'getting_ready',
+  not_paired: 'getting_ready',
+  revoked: 'getting_ready',
+  stopped: 'getting_ready',
+  starting: 'getting_ready',
+  stopping: 'getting_ready',
+  restarting: 'getting_ready',
+  saving: 'saving',
+  pairing: 'getting_ready',
+  unpairing: 'getting_ready',
+  getting_ready: 'getting_ready',
+  failed: 'failed',
 };
 
 // What the menu offers of the person's sessions (D204), by whether they are paused, read from the API:
@@ -213,6 +242,8 @@ export const UPDATABLE: Readonly<Record<AppPhase, boolean>> = {
   saving: false,
   pairing: false,
   unpairing: false,
+  getting_ready: true,
+  failed: true,
 };
 
 // The actions asked first only while sessions run, and Pair again… always: it forgets the

@@ -32,8 +32,22 @@ export class RunnerCommandsService {
 
   // A command of the Runner's service, written by the application itself (D200): true when it did
   // it. Its failure says what it said, and no command to try: there is none in a terminal.
-  async service(busy: AppBusy, request: RunnerServiceRequest): Promise<boolean> {
-    const result = await this.during(busy, () => this.services.runner(request));
+  service(busy: AppBusy, request: RunnerServiceRequest): Promise<boolean> {
+    return this.inTurn(busy, [request]);
+  }
+
+  // Commands of the service one after the other under one phase, the first refused ending them: whether
+  // each did it.
+  async inTurn(busy: AppBusy, requests: readonly RunnerServiceRequest[]): Promise<boolean> {
+    const result = await this.during(busy, () =>
+      requests.reduce<Promise<CommandResult>>(
+        async (before, request) => {
+          const last = await before;
+          return last.ok ? this.services.runner(request) : last;
+        },
+        Promise.resolve({ ok: true, said: '' }),
+      ),
+    );
     return this.said(result, null);
   }
 

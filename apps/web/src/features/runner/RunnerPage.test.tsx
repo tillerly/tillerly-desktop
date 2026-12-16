@@ -837,6 +837,32 @@ describe('Settings › Runner in Tillerly Desktop (D180)', () => {
     const details = await openDetails(user);
 
     expect(within(details).queryByRole('region', { name: 'Pair another machine' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Revoke' })).toBeNull();
+  });
+
+  test('Given the person of this machine and no Runner, when the page opens, then Tillerly is getting the machine ready: no code, nothing to pair, This machine says where it is (D205)', async () => {
+    const user = userEvent.setup();
+    mineAnswers(myRunnerView(null));
+    openPage(RUNNER_PATH, localMeView);
+
+    expect(await screen.findByRole('heading', { name: 'Getting this machine ready' })).toBeTruthy();
+    expect(screen.queryByRole('textbox', { name: 'Code' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Pair this Runner' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Open This machine' }));
+    expect(opened).toBe(1);
+  });
+
+  test('Given the person of this machine and their Runner offline, when the page opens, then Tillerly is getting it ready again: nothing to start (D205)', async () => {
+    server.use(get('/runners/mine', myRunnerView(runnerView({ online: false, state: 'offline' }))));
+    openPage(RUNNER_PATH, localMeView);
+
+    expect(
+      await screen.findByText(
+        'Tillerly is getting this machine ready again. Your queued sessions wait.',
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText('Start it from This machine.')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Open This machine' })).toBeTruthy();
   });
 
   test('Given a Runner offline, when the page opens in the application, then it says to start it from This machine, never the service’s commands', async () => {

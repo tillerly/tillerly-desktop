@@ -24,7 +24,10 @@ export class TrayMenuUtils {
       this.headerOf(view),
       [this.separator()],
       view.pauseOffered.map((action) => this.action(this.actionLabel(action), action, true)),
-      view.offered.map((action) => this.action(this.actionLabel(action), action, true)),
+      // The logs have their own line below.
+      view.offered
+        .filter((action) => action !== 'show_logs')
+        .map((action) => this.action(this.actionLabel(action), action, true)),
       this.optional.itemsWhen(view.screen === 'pairing', [
         this.action(t('menu.pair'), 'open_settings', true),
       ]),
@@ -43,17 +46,22 @@ export class TrayMenuUtils {
           linked,
         ),
         this.action(t('menu.settings'), 'open_settings', true),
-        this.action(t('menu.logs'), 'show_logs', view.machine.logs !== null),
+        this.action(t('actions.show_logs'), 'show_logs', view.machine.logs !== null),
         this.separator(),
         this.action(t('menu.quit'), 'quit', true),
       ],
     ].flat();
   }
 
-  // The state, where it is paired with its version, and the sessions it runs.
+  // The state — why, once this machine failed (D205) —, where it is paired with its version, and the
+  // sessions it runs.
   private headerOf(view: AppView): MenuItemSpec[] {
     return [view.lines.phase]
-      .concat(this.optional.listOf(view.lines.where), this.optional.listOf(view.lines.sessions))
+      .concat(
+        this.optional.listOf(view.lines.why),
+        this.optional.listOf(view.lines.where),
+        this.optional.listOf(view.lines.sessions),
+      )
       .map((line) => this.text(line));
   }
 

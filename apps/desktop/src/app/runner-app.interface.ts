@@ -10,6 +10,7 @@ import type {
 } from '@tillerly/runner/protocol/control/control.types';
 import type { DesktopStart, DesktopUpdate } from '../bridge/bridge.types';
 import type { ApprovalPhase } from './approval/approval.types';
+import type { Readiness } from './readiness/readiness.types';
 import type { SignInKeeping } from './sign-in/sign-in.types';
 
 import type {
@@ -47,6 +48,9 @@ export interface AppFacts {
   update: DesktopUpdate;
   failure: AppFailure | null;
   controlPlane: string | null;
+  // Whether the control plane is this machine's own API, and then where this machine is (D205).
+  here: boolean;
+  readiness: Readiness;
   // Whether the person's sessions are paused (D204); null while not known: nobody signed in, the API
   // not read yet.
   paused: boolean | null;
@@ -92,13 +96,15 @@ export interface AppIdentity {
 }
 
 // This machine, as Settings of this machine says it: whether its service is installed, its data
-// directory, when it was paired, whether a pairing was forgotten there, where its service's logs are.
+// directory, when it was paired, whether a pairing was forgotten there, where its service's logs are,
+// and whether what it had confirmed is asked again: a new pairing keeps none of it (D160, D205).
 export interface MachineView {
   installed: boolean;
   dataDir: string;
   pairedAt: string | null;
   pairingForgotten: boolean;
   logs: string | null;
+  asksAgain: boolean;
 }
 
 // The lines that say the state, written once for the menu and the window (AppWordsUtils): the phase,
@@ -107,6 +113,8 @@ export interface StateLines {
   phase: string;
   where: string | null;
   sessions: string | null;
+  // Why this machine can't run sessions, once it failed (D205).
+  why: string | null;
   // Tillerly Desktop's update in its words: available, downloading, ready, or a download failed.
   update: string | null;
 }
@@ -123,6 +131,10 @@ export interface AppView {
   name: string;
   controlPlane: string | null;
   host: string | null;
+  // Whether the control plane is this machine's own API: nothing of a pairing is then shown (D205).
+  here: boolean;
+  // Whether the application pairs this machine by itself now, once the person is signed in (D180).
+  pairsItself: boolean;
   version: string;
   sessions: RunnerSessionStatus[];
   update: DesktopUpdate;
@@ -297,6 +309,12 @@ export interface DesktopEntry {
 export interface PhaseRule {
   holds: (facts: AppFacts) => boolean;
   phase: AppPhase;
+}
+
+// One rule of why this machine can't run sessions (D205): when it holds, what it says.
+export interface WhyRule {
+  holds: (facts: AppFacts) => boolean;
+  say: (facts: AppFacts) => string;
 }
 
 // One rule of the phase a service says, with no Runner on its socket.

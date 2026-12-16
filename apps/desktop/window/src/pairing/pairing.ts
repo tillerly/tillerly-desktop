@@ -19,6 +19,8 @@ export const PAIRING_PART: Readonly<Record<AppPhase, PairingPart>> = {
   saving: 'form',
   pairing: 'waiting',
   unpairing: 'form',
+  getting_ready: 'form',
+  failed: 'form',
 };
 
 // What each line of the pairing offers (D180): Open Tillerly to sign in, Try again after a No or a

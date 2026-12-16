@@ -23,7 +23,7 @@ export const SettingsScreen = ({ view }: { view: AppView }) => {
       <FailureNotice failure={view.failure} />
       <MachineSection view={view} />
       <EnvironmentSection view={view} />
-      <ConfirmedSection confirmed={view.confirmed} />
+      <ConfirmedSection confirmed={view.confirmed} asksAgain={view.machine.asksAgain} />
       <NotificationsSection mutes={view.mutes} />
       <LogsSection logs={view.machine.logs} />
     </>

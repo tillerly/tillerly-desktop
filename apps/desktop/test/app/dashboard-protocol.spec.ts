@@ -45,6 +45,7 @@ const optionsWith = (dashboardServer: string | null): AppOptions => ({
   bundleDir: '/opt/tillerly/bundle',
   testRunner: null,
   updateFeed: null,
+  repairAfterMs: null,
   dashboardServer,
   link: null,
 });

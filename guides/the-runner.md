@@ -138,6 +138,40 @@ the way self-hosted CI runners do. The Runner's one listener is for its own sess
   the queue is sent. The service stores each log line once by its
   number, so a batch sent twice does no harm.
 
+## On your own machine, nothing to run
+
+When Tillerly runs whole on one machine — the service and the Runner together — there is nobody to pair
+with and nobody to revoke (D205). So the application does it all, and the person sees one thing: whether
+their machine is ready.
+
+- **It pairs by itself**, also when the pairing was lost, and never asks whether to move the sessions from
+  another machine: none can reach this one. A new pairing forgets what the machine had confirmed
+  ([safety-and-secrets.md](safety-and-secrets.md)), and it says that it will ask again.
+- **It repairs by itself, once.** A Runner silent for a minute is a failure, never a choice: the application
+  writes its service again and starts it, or pairs it again. It waits while sessions run, since a repair
+  would end them.
+- **Then it says why.** Silent for another minute, it says "Tillerly can't run sessions", the reason, and
+  offers **Try again** and the logs. It does not try for ever: a Runner that cannot start would be started
+  again and again with nobody told.
+
+There is no Pair, Revoke, Start, Stop nor Restart: to hold the work, the person pauses it (below).
+Everything else in this guide about pairing, revoking and starting by hand is for a service shared by an
+organization.
+
+```mermaid
+flowchart TD
+    A["Tillerly opens"] --> B{"Its machine paired?"}
+    B -- "no" --> C["Pairs it by itself"] --> D
+    B -- "yes" --> D{"The Runner answers within a minute?"}
+    D -- "yes" --> R["Ready"]
+    D -- "no" --> E["Repaired, once: its service written again and started, or paired again"]
+    E --> F{"It answers within another minute?"}
+    F -- "yes" --> R
+    F -- "no" --> G["Tillerly can't run sessions: why, Try again, the logs"]
+    G -- "Try again" --> E
+    R -- "stops answering" --> D
+```
+
 ## Online, offline, and what the member sees
 
 Settings › Runner shows the paired machine's name, **Online**, **Connecting** (paired, not seen yet)
@@ -194,7 +228,8 @@ code, the browser opens on Settings › Runner, the member approves it — and t
 service (it is Tillerly Desktop's shell, D180: the dashboard is its own window,
 and once the member is signed in there the application approves the code itself, no browser opened,
 asking first whether the sessions move here when their Runner runs on another machine — see
-[desktop](../documents/desktop.md#tillerly-desktops-shell-d180)); from then on Stop, Start, Restart and Update are in its menu, asked first while sessions run,
+[desktop](../documents/desktop.md#tillerly-desktops-shell-d180)); from then on Update is in its menu, asked first while sessions run — and, with a service shared by an
+organization, Stop, Start and Restart —,
 and Settings of this machine holds the variables the sessions get, by name. It writes and drives the
 services itself, in its main process — one place, its own, knows launchd and systemd —, and runs the
 Runner's own command only to pair it. And it is not the Runner: quitting it leaves the Runner running.

@@ -5,6 +5,8 @@ import {
   ICON_OF,
   OFFERED,
   PAUSE_OFFERED,
+  PHASE_HERE,
+  RUNNER_ACTIONS,
   SCREEN_OF,
   UPDATABLE,
   UPDATE_OFFERED,
@@ -17,6 +19,7 @@ import type {
   PhaseRule,
   ServicePhaseRule,
   StateLines,
+  WhyRule,
 } from '../runner-app.interface';
 import type {
   AppPhase,
@@ -74,30 +77,48 @@ export class AppViewUtils {
     false: (phase, name, host) => this.words.phaseLine(phase, name, host),
   };
 
+  // Why this machine can't run sessions (D205), the first rule that holds: its API refused its pairing,
+  // a command that failed, a Runner that ends as it starts; else one that does not answer.
+  private readonly whys: readonly WhyRule[] = [
+    {
+      holds: (facts) => facts.signIn.approval === 'refused',
+      say: (facts) =>
+        this.words.t('why.refused', {
+          reason: facts.signIn.reason ?? this.words.t('why.unanswered'),
+        }),
+    },
+    { holds: (facts) => facts.failure !== null, say: () => this.words.t('why.failed') },
+    {
+      holds: (facts) => facts.service?.installed === true && !facts.service.running,
+      say: () => this.words.t('why.ends'),
+    },
+  ];
+
+  // The phase said of the Runner's: as it is with another control plane; with this machine's own API,
+  // the machine's (D205) — a failure first, until the Runner answers or Try again.
+  private readonly phasesSaid: Readonly<
+    Record<`${boolean}`, (phase: AppPhase, facts: AppFacts) => AppPhase>
+  > = {
+    false: (phase) => phase,
+    true: (phase, facts) => (facts.readiness === 'failed' ? 'failed' : PHASE_HERE[phase]),
+  };
+
   constructor(
     private readonly words: AppWordsUtils,
     private readonly optional: OptionalUtils,
   ) {}
 
-  // A pairing done first, the app's command under way, then what the Runner tells, then its service; a service not
-  // read yet, or enabled with no Runner on its socket yet, is connecting.
-  phaseOf(facts: AppFacts): AppPhase {
-    return (
-      this.overrides.find((rule) => rule.holds(facts))?.phase ??
-      facts.busy ??
-      facts.status?.connection ??
-      this.servicePhaseOf(facts.service)
-    );
-  }
-
   viewOf(facts: AppFacts, identity: AppIdentity): AppView {
-    const phase = this.phaseOf(facts);
+    const runner = this.runnerPhaseOf(facts);
+    const phase = this.phasesSaid[`${facts.here}`](runner, facts);
     const controlPlane =
       facts.status?.controlPlane ?? facts.service?.controlPlane ?? facts.controlPlane;
     const update = facts.update;
-    const offered = Array.from<OfferedAction>(OFFERED[phase]).concat(
-      this.optional.itemsWhen<OfferedAction>(UPDATABLE[phase], UPDATE_OFFERED[update.phase]),
-    );
+    const offered = OFFERED[phase]
+      .filter((action) => !facts.here || !RUNNER_ACTIONS.has(action))
+      .concat(
+        this.optional.itemsWhen<OfferedAction>(UPDATABLE[phase], UPDATE_OFFERED[update.phase]),
+      );
     const name = facts.status?.name ?? identity.name;
     const host =
       this.optional
@@ -109,7 +130,16 @@ export class AppViewUtils {
     const paused = facts.paused === true && phase === 'online';
     return {
       phase,
-      lines: this.linesOf(phase, name, host, version, sessions, update, paused),
+      lines: this.linesOf(
+        phase,
+        name,
+        host,
+        version,
+        sessions,
+        update,
+        paused,
+        this.whyOf(facts, phase),
+      ),
       // A job waiting for its machine's confirmation is shown over any screen (D160).
       screen:
         this.optional
@@ -121,6 +151,8 @@ export class AppViewUtils {
       name,
       controlPlane,
       host,
+      here: facts.here,
+      pairsItself: this.pairsItself(facts, runner),
       version,
       sessions,
       update,
@@ -143,6 +175,7 @@ export class AppViewUtils {
             .filter((service) => service.installed)
             .map((service) => service.logs)
             .at(0) ?? null,
+        asksAgain: this.asksAgain(facts),
       },
       variables: facts.service?.variables ?? [],
       mutes: { muted: facts.mutes.muted, problem: facts.mutes.problem },
@@ -159,16 +192,44 @@ export class AppViewUtils {
     };
   }
 
-  // A machine never paired (D180): not paired, no pairing forgotten in its data folder — a revoked
-  // machine keeps that one was —, no command under way and no No said to the 409. The application
-  // pairs it by itself. A service installed says nothing: an installation removed leaves it behind.
-  neverPaired(view: AppView): boolean {
+  // A pairing done first, the app's command under way, then what the Runner tells, then its service; a
+  // service not read yet, or enabled with no Runner on its socket yet, is connecting.
+  private runnerPhaseOf(facts: AppFacts): AppPhase {
     return (
-      view.phase === 'not_paired' &&
-      !view.machine.pairingForgotten &&
-      !view.busy &&
-      view.signIn.approval !== 'declined'
+      this.overrides.find((rule) => rule.holds(facts))?.phase ??
+      facts.busy ??
+      facts.status?.connection ??
+      this.servicePhaseOf(facts.service)
     );
+  }
+
+  // Whether the application pairs this machine by itself (D180): not paired, its control plane known,
+  // no command under way and no No said to the 409 — and no pairing forgotten in its data folder, a
+  // revoked machine's, unless the control plane is this machine's own API, where nobody revokes (D205).
+  // A service installed says nothing: an installation removed leaves it behind.
+  private pairsItself(facts: AppFacts, runner: AppPhase): boolean {
+    return (
+      runner === 'not_paired' &&
+      facts.controlPlane !== null &&
+      (facts.here || facts.service?.pairingForgotten !== true) &&
+      facts.signIn.approval !== 'declined'
+    );
+  }
+
+  // Whether what this machine had confirmed is asked again (D160): paired again since, nothing
+  // confirmed under the new pairing.
+  private asksAgain(facts: AppFacts): boolean {
+    return (
+      facts.service?.paired === true &&
+      facts.service.pairingForgotten &&
+      facts.status?.confirmed.length === 0
+    );
+  }
+
+  private whyOf(facts: AppFacts, phase: AppPhase): string | null {
+    return phase === 'failed'
+      ? (this.whys.find((rule) => rule.holds(facts))?.say(facts) ?? this.words.t('why.silent'))
+      : null;
   }
 
   // The state's lines, once for the menu and the window.
@@ -180,6 +241,7 @@ export class AppViewUtils {
     sessions: AppView['sessions'],
     update: AppView['update'],
     paused: boolean,
+    why: string | null,
   ): StateLines {
     return {
       phase: this.phaseLines[`${paused}`](phase, name, host, sessions),
@@ -193,6 +255,7 @@ export class AppViewUtils {
           .itemsWhen(sessions.length > 0, [sessions])
           .map((running) => this.words.sessionsLine(running))
           .at(0) ?? null,
+      why,
       update: this.words.updateLine(update),
     };
   }

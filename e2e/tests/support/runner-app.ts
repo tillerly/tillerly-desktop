@@ -30,6 +30,8 @@ const FAKE_RUNNER = resolve(ROOT, 'e2e', 'vendors', 'fake-runner.mts');
 const ELECTRON = createRequire(resolve(ROOT, 'package.json'))('electron') as string;
 // The feed of Tillerly Desktop's updates the app reads (--update-feed): the fake vendors'.
 const UPDATE_FEED = `${VENDORS_URL}${UPDATES_PATH}`;
+// How long the application waits for a silent Runner before it repairs it, its own (readiness.constants.ts).
+const REPAIR_AFTER_MS = 60_000;
 const COMMAND_MS = 30_000;
 // The Runner app and Tillerly Desktop as the specs drive them through Electron (D157, D180):
 // started on a home of the test's own over the fake Runner, their windows and the sizes of their
@@ -100,13 +102,21 @@ export const launchFollowingSystem = (
 // The app started on this machine's API: no --url, its data folder the local stack's application's
 // folder, where the API's service keeps endpoint.json; the local secret read from the end-to-end
 // tests' keychain, never the member's — an application not installed honours it. Filmed at the
-// dashboard's window's size.
+// dashboard's window's size. A Runner silent for a minute is repaired (D205), or for as long as given.
 export const launchOnThisMachine = (
   home: string,
   testKeychain: string,
+  repairAfterMs: number = REPAIR_AFTER_MS,
 ): Promise<ElectronApplication> =>
   _electron.launch({
-    args: [APP_MAIN, '--update-feed', UPDATE_FEED, MOCK_KEYCHAIN],
+    args: [
+      APP_MAIN,
+      '--update-feed',
+      UPDATE_FEED,
+      '--repair-after',
+      `${repairAfterMs}`,
+      MOCK_KEYCHAIN,
+    ],
     env: {
       PATH: process.env.PATH ?? '',
       HOME: home,
@@ -327,6 +337,34 @@ export const seedForgottenPairing = (home: string): void => {
     { mode: 0o600 },
   );
 };
+
+// A machine as a new data folder has it, but for this machine's API: no service, no pairing, no command
+// run yet.
+export const resetMachine = (home: string): void => {
+  stopFakeService(home);
+  [
+    'fake-runner.json',
+    'fake-runner-commands.jsonl',
+    'fake-runner-ends',
+    join('runner', 'credentials.json'),
+    join('runner', 'forgotten.json'),
+    join('runner', 'control.sock'),
+  ].forEach((file) => rmSync(join(dataDirOf(home), file), { force: true }));
+};
+
+// The pairing kept, its service gone: removed by hand, or by another program.
+export const removeService = (home: string): void => {
+  stopFakeService(home);
+  ['fake-runner.json', 'fake-runner-commands.jsonl'].forEach((file) =>
+    rmSync(join(dataDirOf(home), file), { force: true }),
+  );
+};
+
+// Whether the Runner its service starts ends at once, as one that cannot start.
+export const breakRunner = (home: string): void =>
+  writeFileSync(join(dataDirOf(home), 'fake-runner-ends'), '');
+export const mendRunner = (home: string): void =>
+  rmSync(join(dataDirOf(home), 'fake-runner-ends'), { force: true });
 
 // The sessions the fake Runner says it runs, as a Runner holding them says them on its socket.
 export const runSessions = (home: string, sessions: FakeRunnerSession[]): void => {

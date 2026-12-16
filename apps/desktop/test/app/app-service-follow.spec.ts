@@ -56,6 +56,7 @@ const OPTIONS: AppOptions = {
   bundleDir: '/Applications/Tillerly.app/Contents/Resources/app.asar/bundle',
   testRunner: null,
   updateFeed: null,
+  repairAfterMs: null,
   dashboardServer: null,
   link: null,
 };
@@ -80,6 +81,7 @@ const followed = async (
     bundleDir: OPTIONS.bundleDir,
     testRunner: OPTIONS.testRunner,
     updateFeed: OPTIONS.updateFeed,
+    repairAfterMs: OPTIONS.repairAfterMs,
     dashboardServer: OPTIONS.dashboardServer,
     link: OPTIONS.link,
   };

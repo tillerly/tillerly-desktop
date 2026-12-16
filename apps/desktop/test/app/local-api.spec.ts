@@ -62,6 +62,7 @@ const optionsOf = (url: string | null, packaged: boolean): AppOptions => ({
   bundleDir: '/opt/tillerly/bundle',
   testRunner: null,
   updateFeed: null,
+  repairAfterMs: null,
   dashboardServer: null,
   link: null,
 });

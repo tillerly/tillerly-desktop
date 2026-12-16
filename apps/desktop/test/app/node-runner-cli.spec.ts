@@ -43,6 +43,7 @@ const optionsWith = (testRunner: RunnerProgram | null): AppOptions => ({
   node: '/acme/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron',
   bundleDir: '/acme/apps/desktop/bundle',
   updateFeed: null,
+  repairAfterMs: null,
   dashboardServer: null,
   link: null,
   testRunner,

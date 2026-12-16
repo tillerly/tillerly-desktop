@@ -15,6 +15,7 @@ import {
 import { assertNoRefusal } from '../../common/assert';
 import { ErrorUtils } from '../../common/utils/error.utils';
 import { OptionalUtils } from '../../common/utils/optional.utils';
+import { AppSettingsService } from '../app-settings.service';
 import { RunnerSocket } from '../control-socket/runner-socket.port';
 import { ControlPlaneForwarder } from '../dashboard/control-plane-forwarder.service';
 import { Desktop } from '../desktop/desktop.port';
@@ -30,8 +31,9 @@ import { ApprovalRulesUtils } from './utils/approval-rules.utils';
 // PUT /api/runners/mine { code } with the sign-in's bearer, no click, the Runner's token and the sign-in
 // kept apart. Another machine of theirs paired (409 RUNNER_ON_ANOTHER_MACHINE), a native dialog asks
 // whether its sessions move here: yes sends replace: true; no leaves this machine with no Runner, This
-// machine offering Try again. Not signed in, the approval waits. Each code is approved once, until Try
-// again.
+// machine offering Try again. With this machine's own API no other machine can be paired (D205): the
+// pairing it lost is replaced at once, nothing asked. Not signed in, the approval waits. Each code is
+// approved once, until Try again.
 @Injectable()
 export class AppApprovalService implements OnApplicationBootstrap, OnApplicationShutdown {
   private readonly logger = new Logger('RunnerApp');
@@ -62,6 +64,12 @@ export class AppApprovalService implements OnApplicationBootstrap, OnApplication
     false: () => Promise.resolve(this.move('declined')),
   };
 
+  // What a code is approved with first: on this machine's API, in place of the pairing it had.
+  private readonly firsts: Readonly<Record<`${boolean}`, (code: string) => ApprovalBody>> = {
+    true: (code) => this.replacing(code),
+    false: (code) => ({ code }),
+  };
+
   constructor(
     private readonly socket: RunnerSocket,
     private readonly tokens: SignInTokenService,
@@ -71,6 +79,7 @@ export class AppApprovalService implements OnApplicationBootstrap, OnApplication
     private readonly words: AppWordsUtils,
     private readonly errors: ErrorUtils,
     private readonly optional: OptionalUtils,
+    private readonly settings: AppSettingsService,
   ) {}
 
   // A code shown while signed in, approved once: a new code, or a sign-in after it — the person signed
@@ -141,7 +150,7 @@ export class AppApprovalService implements OnApplicationBootstrap, OnApplication
   }
 
   private first(code: string): ApprovalBody {
-    return { code };
+    return this.firsts[`${this.settings.thisMachine()}`](code);
   }
 
   private replacing(code: string): ApprovalBody {

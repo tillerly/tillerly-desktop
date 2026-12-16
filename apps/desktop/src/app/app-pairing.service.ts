@@ -41,9 +41,16 @@ export class AppPairingService implements OnApplicationShutdown {
     paired: () => this.install(),
     cancelled: () => Promise.resolve(),
     ended: (url, result) => {
-      this.commands.said(result, this.commandWords.runnerSaid(['--url', url]));
+      this.commands.said(result, this.commandsToTry[`${this.settings.thisMachine()}`](url));
       return Promise.resolve();
     },
+  };
+
+  // The command to try a pairing that ended with: none on this machine's API, where nobody runs the
+  // Runner (D205).
+  private readonly commandsToTry: Readonly<Record<`${boolean}`, (url: string) => string | null>> = {
+    true: () => null,
+    false: (url) => this.commandWords.runnerSaid(['--url', url]),
   };
 
   private readonly retries: Readonly<Record<`${boolean}`, () => Promise<void>>> = {
@@ -94,6 +101,13 @@ export class AppPairingService implements OnApplicationShutdown {
     return this.confirmations.when('pair_again', () =>
       this.commands.during('unpairing', () => this.forget()),
     );
+  }
+
+  // Paired again with the control plane of now, in place of one that is gone (D205): the pairing
+  // forgotten, then made. A service that does not stop keeps its pairing, and what it said.
+  async anew(): Promise<void> {
+    const forgotten = await this.commands.during('unpairing', () => this.forget());
+    await Promise.all(this.optional.itemsWhen(forgotten, [this]).map((pairing) => pairing.pair()));
   }
 
   // The service installed, which starts the Runner paired at once and at every login.

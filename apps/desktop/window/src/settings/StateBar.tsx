@@ -6,7 +6,7 @@ import { ACTION_VARIANT, DOT } from './state';
 
 // Where the Runner is, the sessions it runs, and its actions: Stop or Start, Restart,
 // Restart to update — each asked first, by the app, while sessions run —, and the line of
-// Tillerly Desktop's update.
+// Tillerly Desktop's update. On a machine that failed (D205), why, Try again and the logs.
 export const StateBar = ({ view }: { view: AppView }) => {
   const { t } = useTranslation();
   return (
@@ -15,6 +15,7 @@ export const StateBar = ({ view }: { view: AppView }) => {
         <span aria-hidden className={cn('size-2.5 shrink-0 rounded-full', DOT[view.icon])} />
         <div className="flex min-w-0 flex-col">
           <span className="truncate font-medium">{view.lines.phase}</span>
+          <WhyLine why={view.lines.why} />
           <StateLine line={view.lines.sessions} />
           <StateLine line={view.lines.update} />
         </div>
@@ -33,6 +34,14 @@ export const StateBar = ({ view }: { view: AppView }) => {
       </div>
     </section>
   );
+};
+
+// A sentence, read whole: never cut as a line of figures is.
+const WhyLine = ({ why }: { why: string | null }) => {
+  if (why === null) {
+    return null;
+  }
+  return <span className="text-sm text-text-2">{why}</span>;
 };
 
 const StateLine = ({ line }: { line: string | null }) => {

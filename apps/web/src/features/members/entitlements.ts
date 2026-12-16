@@ -8,7 +8,7 @@ import type { MeView } from '@tillerly/contracts/members/members.types';
 // invitations, so its entry opens them; the organization's settings are the phase 2's in an
 // organization only — a person's own tenant's are theirs.
 export type EntitledEntry =
-  'teams' | 'organizationSettings' | 'changePassword' | 'signOut' | 'workIn' | 'pairAnotherMachine';
+  'teams' | 'organizationSettings' | 'changePassword' | 'signOut' | 'workIn' | 'pairMachines';
 
 export const ENTRY_NEEDS: Readonly<Record<EntitledEntry, Entitlement>> = {
   teams: ENTITLEMENT.online,
@@ -20,8 +20,9 @@ export const ENTRY_NEEDS: Readonly<Record<EntitledEntry, Entitlement>> = {
   signOut: ENTITLEMENT.online,
   // One person, one tenant, on a machine (D185).
   workIn: ENTITLEMENT.online,
-  // Another machine cannot reach this machine's API, on 127.0.0.1.
-  pairAnotherMachine: ENTITLEMENT.online,
+  // Pairing a machine by its code, and revoking it (D205): on the person's own machine Tillerly does it
+  // by itself, and no other reaches its API, on 127.0.0.1.
+  pairMachines: ENTITLEMENT.online,
 };
 
 // Whether what the person holds opens an entry.

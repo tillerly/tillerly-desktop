@@ -15,6 +15,13 @@ export const runner = {
     title: 'No Runner paired',
     description: 'Your queued sessions wait until you pair one.',
   },
+  // The person's own machine (D205): Tillerly pairs it, starts it and repairs it by itself.
+  ready: {
+    title: 'Getting this machine ready',
+    description: 'Tillerly does it by itself. Your queued sessions wait.',
+    again: 'Tillerly is getting this machine ready again. Your queued sessions wait.',
+    openDesktop: 'Open Tillerly Desktop: This machine says where it is.',
+  },
   // A machine pairs itself once Tillerly Desktop is signed in there (D185, D187): the page says so, in a
   // browser as in the application. The code stays for a Runner started from a checkout, which prints one.
   pairing: {

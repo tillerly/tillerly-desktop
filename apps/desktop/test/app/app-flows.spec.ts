@@ -50,6 +50,8 @@ import { LocalSignInService } from '../../src/app/local-api/local-sign-in.servic
 import { FileLocalSecret } from '../../src/app/local-api/file-local-secret.adapter';
 import { LocalApiRulesUtils } from '../../src/app/local-api/utils/local-api-rules.utils';
 import { AppPauseService } from '../../src/app/pause/app-pause.service';
+import { AppReadinessService } from '../../src/app/readiness/app-readiness.service';
+import { ReadinessRulesUtils } from '../../src/app/readiness/utils/readiness-rules.utils';
 import { PauseAnswersUtils } from '../../src/app/pause/utils/pause-answers.utils';
 import { PathContainmentUtils } from '../../src/common/utils/path-containment.utils';
 import { CONTROL_PLANE, reportOf, statusOf } from './app-fixtures';
@@ -96,6 +98,7 @@ let starts: LocalApiService;
 let signIn: LocalSignInService;
 let network: NetworkInMemory;
 let pauses: AppPauseService;
+let readiness: AppReadinessService;
 let forwarder: ControlPlaneForwarder;
 
 beforeEach(async () => {
@@ -114,6 +117,7 @@ beforeEach(async () => {
     bundleDir: '/opt/tillerly/bundle',
     testRunner: null,
     updateFeed: null,
+    repairAfterMs: null,
     dashboardServer: null,
     link: null,
   };
@@ -197,6 +201,16 @@ beforeEach(async () => {
     words,
     new ErrorUtils(),
     optional,
+    settings,
+  );
+  readiness = new AppReadinessService(
+    socket,
+    commands,
+    tokens,
+    starts,
+    settings,
+    new ReadinessRulesUtils(),
+    options,
   );
   mutes = new AppMutesService(
     new MutesStoreInMemory(),
@@ -214,6 +228,7 @@ beforeEach(async () => {
     tokens,
     approval,
     pauses,
+    readiness,
     new AppViewUtils(words, optional),
     config,
   );
@@ -253,6 +268,7 @@ beforeEach(async () => {
     desktop,
     words,
     pauses,
+    readiness,
   );
   await reports.refresh();
   phases = [];
@@ -598,6 +614,41 @@ describe('Pair again…', () => {
   });
 });
 
+describe('paired again in place of a control plane that is gone (D205)', () => {
+  const credentialsPath = () => join(dataDir, 'runner', 'credentials.json');
+  const pairedElsewhere = async (): Promise<void> => {
+    await mkdir(join(dataDir, 'runner'), { recursive: true });
+    await writeFile(
+      credentialsPath(),
+      JSON.stringify({ url: 'http://127.0.0.1:4999', token: 'tok' }),
+    );
+  };
+
+  test('Given a pairing with an API this machine no longer has, when it is made anew, then nothing is asked: the service is stopped, the pairing forgotten, and the Runner started to be paired with the API of now', async () => {
+    await pairedElsewhere();
+
+    const anew = pairing.anew();
+    await started();
+
+    expect(desktop.asked).toEqual([]);
+    expect(services.ran).toEqual([['runner', 'stop']]);
+    expect(existsSync(credentialsPath())).toBe(false);
+    expect(runner.urls).toEqual([CONTROL_PLANE]);
+    await actions.act('cancel_pairing');
+    await anew;
+  });
+
+  test('Given a service that does not stop, when the pairing is made anew, then it is kept and nothing is paired', async () => {
+    await pairedElsewhere();
+    services.refused.set('stop', 'launchctl bootout failed: Operation not permitted');
+
+    await pairing.anew();
+
+    expect(existsSync(credentialsPath())).toBe(true);
+    expect(runner.urls).toEqual([]);
+  });
+});
+
 describe('the app quit while it pairs', () => {
   test('Given a pairing waiting, when the app shuts down, then the Runner it started is stopped: none is left behind', async () => {
     services.report = reportOf(false, false, false);
@@ -766,6 +817,7 @@ describe('Tillerly Desktop’s windows (D180)', () => {
       bundleDir: options.bundleDir,
       testRunner: options.testRunner,
       updateFeed: options.updateFeed,
+      repairAfterMs: options.repairAfterMs,
       dashboardServer: null,
       link: 'tillerly://join#invitation-token',
     });
@@ -812,7 +864,6 @@ describe('Tillerly Desktop’s windows (D180)', () => {
 
 describe('the pairing started by the application (D180)', () => {
   const autoPairing = (): AppAutoPairingService => {
-    const optional = new OptionalUtils();
     const service = new AppAutoPairingService(
       views,
       tokens,
@@ -830,7 +881,6 @@ describe('the pairing started by the application (D180)', () => {
         signIn,
         new ErrorUtils(),
       ),
-      new AppViewUtils(words, optional),
     );
     service.onApplicationBootstrap();
     return service;

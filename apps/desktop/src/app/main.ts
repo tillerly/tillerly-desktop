@@ -80,8 +80,11 @@ const prepare = (): void => {
   ]);
 };
 
-const feedOf = (given: string | boolean | undefined): string | null =>
+// An option of development's and the tests', never taken by an application installed.
+const uninstalledOptionOf = (given: string | boolean | undefined): string | null =>
   typeof given === 'string' && !app.isPackaged ? given : null;
+
+const numberOf = (given: string | null): number | null => (given === null ? null : Number(given));
 
 // Started at login: by --login (the launchd agent and the autostart entry), or, installed on macOS,
 // by Electron's own login item, which passes no argument.
@@ -97,6 +100,7 @@ const optionsOf = (): AppOptions => {
       url: { type: 'string' },
       login: { type: 'boolean' },
       'update-feed': { type: 'string' },
+      'repair-after': { type: 'string' },
     },
   });
   const facts = startFacts();
@@ -107,8 +111,9 @@ const optionsOf = (): AppOptions => {
     node: facts.execPath,
     bundleDir: facts.bundleDir,
     testRunner: testRunners.programOf({ packaged: app.isPackaged, environment: process.env }),
-    // A feed of its own: development's and the tests', never an application installed's.
-    updateFeed: feedOf(values['update-feed']),
+    // A feed of its own, and how long a silent Runner waits for its repair.
+    updateFeed: uninstalledOptionOf(values['update-feed']),
+    repairAfterMs: numberOf(uninstalledOptionOf(values['repair-after'])),
     dashboardServer: process.env[APP_VARIABLES.dashboardServer] ?? null,
     // Linux's desktop entry gives it as an argument (%u).
     link: positionals.find((given) => given.startsWith(OUTSIDE_LINK_PREFIX)) ?? null,
@@ -125,6 +130,7 @@ const withEarlyLink = (options: AppOptions): AppOptions =>
     bundleDir: options.bundleDir,
     testRunner: options.testRunner,
     updateFeed: options.updateFeed,
+    repairAfterMs: options.repairAfterMs,
     dashboardServer: options.dashboardServer,
     link: linksBeforeReady.at(-1) ?? options.link,
   });

@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import { date, relative } from '@tillerly/ui/lib/format/format';
-import { ConfirmButton } from '@tillerly/ui/molecules/ConfirmButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { Fact } from '@tillerly/ui/molecules/Fact';
 import { FactList } from '@tillerly/ui/molecules/FactList';
@@ -9,13 +8,15 @@ import { PRESENCE_LABEL } from '../labels';
 import { PRESENCE_GLYPH, presenceOf } from '@/features/my-runner';
 import { useRevokeRunner } from '../queries';
 import { PauseSessions } from './PauseSessions';
+import { RevokeRunner } from './RevokeRunner';
 import { RunnerNotice } from './RunnerNotice';
 import { SlotFacts } from './SlotFacts';
 import type { RunnerView } from '@tillerly/contracts/runners/runners.types';
 
 // The member's Runner: its machine with the glyph of its presence, when it was paired and last
 // seen, its resolvers busy, its sessions queued and its version (shown, never decided by, D117);
-// Pause and Resume of its sessions (D204); Revoke asks first, saying the sessions it stops. Under it, what the page warns of.
+// Pause and Resume of its sessions (D204); Revoke, where the person may pair machines.
+// Under it, what the page warns of.
 export const RunnerStatus = ({ runner }: { runner: RunnerView }) => {
   const { t } = useTranslation('runner');
   const revoke = useRevokeRunner();
@@ -42,17 +43,11 @@ export const RunnerStatus = ({ runner }: { runner: RunnerView }) => {
             <Fact label={t('status.version')} value={runner.version ?? t('status.noVersion')} />
           </FactList>
           <PauseSessions />
-          <ConfirmButton
-            variant="outline"
-            destructive
+          <RevokeRunner
+            runner={runner}
             busy={revoke.isPending}
-            title={t('confirm.revokeTitle', { name: runner.name })}
-            description={t('confirm.stops', { count: runner.runningSessions })}
-            confirmLabel={t('confirm.revoke')}
-            onConfirm={() => revoke.mutate(undefined)}
-          >
-            {t('status.revoke')}
-          </ConfirmButton>
+            onRevoke={() => revoke.mutate(undefined)}
+          />
         </div>
       </div>
       <ErrorNotice error={revoke.error} />

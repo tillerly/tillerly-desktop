@@ -6,6 +6,7 @@ import type { RunnerConfig } from '../config/config.interface';
 import { AppMutesService } from './app-mutes.service';
 import { AppApprovalService } from './approval/app-approval.service';
 import { AppPauseService } from './pause/app-pause.service';
+import { AppReadinessService } from './readiness/app-readiness.service';
 import { SignInTokenService } from './sign-in/sign-in-token.service';
 import { AppSettingsService } from './app-settings.service';
 import { AppUpdatesService } from './app-updates.service';
@@ -17,7 +18,7 @@ import { AppViewUtils } from './utils/app-view.utils';
 
 // What the Runner app shows now (D157): the view of what it knows — the Runner on its socket, its
 // service, the command under way, the newer version, the last failure, the control plane, the
-// member's notification mutes, whether their sessions are paused (D204), the desktop sign-in and the approval of its pairing (D180) —, built
+// member's notification mutes, whether their sessions are paused (D204), where this machine is (D205), the desktop sign-in and the approval of its pairing (D180) —, built
 // again at each change; one that says nothing new is not told.
 @Injectable()
 export class AppViewService implements OnApplicationShutdown {
@@ -34,6 +35,7 @@ export class AppViewService implements OnApplicationShutdown {
     tokens: SignInTokenService,
     approval: AppApprovalService,
     pauses: AppPauseService,
+    readiness: AppReadinessService,
     views: AppViewUtils,
     @Inject(RUNNER_CONFIG) config: RunnerConfig,
   ) {
@@ -49,6 +51,8 @@ export class AppViewService implements OnApplicationShutdown {
       update: updates.state.value,
       failure: commands.failure.value,
       controlPlane: settings.controlPlane.value,
+      here: settings.thisMachine(),
+      readiness: readiness.phase.value,
       paused: pauses.paused.value,
       mutes: mutes.mutes.value,
       signIn: {
@@ -73,6 +77,7 @@ export class AppViewService implements OnApplicationShutdown {
       approval.details,
       tokens.keeping,
       pauses.paused,
+      readiness.phase,
     ])
       .pipe(
         map(
@@ -89,6 +94,7 @@ export class AppViewService implements OnApplicationShutdown {
             details,
             keeping,
             paused,
+            ready,
           ]) =>
             views.viewOf(
               {
@@ -98,6 +104,8 @@ export class AppViewService implements OnApplicationShutdown {
                 update,
                 failure,
                 controlPlane,
+                here: settings.thisMachine(),
+                readiness: ready,
                 paused,
                 mutes: muted,
                 signIn: {

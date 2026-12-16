@@ -138,3 +138,26 @@ describe('the tray’s menu', () => {
     ).not.toContain('Tillerly could not start');
   });
 });
+
+describe('the tray’s menu on this machine’s own API (D205)', () => {
+  test('Given the Runner online, when the menu is drawn, then it offers nothing of a Runner to run: no Stop, Restart nor Pair', () => {
+    const shown = labels(menuOf({ here: true }));
+
+    expect(shown).not.toContain('Stop');
+    expect(shown).not.toContain('Restart');
+    expect(
+      labels(menuOf({ here: true, status: null, service: reportOf(true, true, false) })),
+    ).not.toContain('Pair this machine…');
+  });
+
+  test('Given this machine failed, when the menu is drawn, then it says so and why first, with Try again; the logs are named once', () => {
+    const shown = labels(menuOf({ here: true, readiness: 'failed', status: null }));
+
+    expect(shown.slice(0, 2)).toEqual([
+      'Tillerly can’t run sessions',
+      'What runs them on this machine does not answer. The logs say why.',
+    ]);
+    expect(shown).toContain('Try again');
+    expect(shown.filter((label) => label === 'Show the logs')).toHaveLength(1);
+  });
+});

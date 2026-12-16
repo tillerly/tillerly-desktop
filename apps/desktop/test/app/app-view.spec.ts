@@ -131,6 +131,7 @@ describe('the Runner app’s view (D157)', () => {
       pairedAt: '2026-10-24T09:00:00.000Z',
       pairingForgotten: false,
       logs: '/Users/bea/Library/Logs/tillerly-runner.log',
+      asksAgain: false,
     });
     expect(view.host).toBe('tillerly.acme.example');
   });
@@ -186,5 +187,157 @@ describe('This machine’s pairing line (D180)', () => {
 
   test('Given a machine online and signed in, then no line', () => {
     expect(views.viewOf(factsOf(), IDENTITY).signIn.notice).toBeNull();
+  });
+});
+
+describe('this machine with its own API (D205)', () => {
+  test.each([
+    ['not paired', factsOf({ here: true, status: null, service: reportOf(true, true, false) })],
+    [
+      'stopped by an earlier version',
+      factsOf({ here: true, status: null, service: reportOf(true, false, true) }),
+    ],
+    ['no Runner on its socket yet', factsOf({ here: true, status: null })],
+    ['its API out of the Runner’s reach', factsOf({ here: true, status: statusOf('offline') })],
+    [
+      'a pairing under way',
+      factsOf({ here: true, busy: 'pairing', status: statusOf('not_paired') }),
+    ],
+  ] as const)(
+    'Given %s, when it is shown, then it is getting ready: no pairing, no code, nothing to start',
+    (_case, facts) => {
+      const view = views.viewOf(facts, IDENTITY);
+
+      expect([view.phase, view.screen, view.icon]).toEqual([
+        'getting_ready',
+        'settings',
+        'connecting',
+      ]);
+      expect(view.lines.phase).toBe('Getting ready…');
+      expect(view.lines.why).toBeNull();
+      expect(view.offered).toEqual([]);
+    },
+  );
+
+  test('Given the Runner online, when it is shown, then neither Stop nor Restart is offered; an update still is', () => {
+    const view = views.viewOf(
+      factsOf({ here: true, update: { phase: 'available', version: '0.4.0', percent: null } }),
+      IDENTITY,
+    );
+
+    expect(view.phase).toBe('online');
+    expect(view.offered).toEqual(['download_update']);
+  });
+
+  const refused = {
+    signedIn: true,
+    keeping: 'keychain' as const,
+    approval: 'refused' as const,
+    otherMachine: null,
+  };
+  const ended = { said: 'launchctl bootstrap failed', command: null };
+  const installedNotRunning = reportOf(true, false, true);
+
+  test.each([
+    [
+      'its pairing refused',
+      factsOf({
+        here: true,
+        readiness: 'failed',
+        status: null,
+        signIn: {
+          signedIn: refused.signedIn,
+          keeping: refused.keeping,
+          approval: refused.approval,
+          otherMachine: null,
+          reason: 'This code expired',
+        },
+      }),
+      'Tillerly did not accept this machine: This code expired.',
+    ],
+    [
+      'its API that did not answer the pairing',
+      factsOf({
+        here: true,
+        readiness: 'failed',
+        status: null,
+        signIn: {
+          signedIn: refused.signedIn,
+          keeping: refused.keeping,
+          approval: refused.approval,
+          otherMachine: null,
+          reason: null,
+        },
+      }),
+      'Tillerly did not accept this machine: it did not answer.',
+    ],
+    [
+      'a service that could not be written',
+      factsOf({ here: true, readiness: 'failed', status: null, failure: ended }),
+      'What runs them on this machine could not be started.',
+    ],
+    [
+      'a Runner that ends as it starts',
+      factsOf({ here: true, readiness: 'failed', status: null, service: installedNotRunning }),
+      'What runs them on this machine stops as soon as it starts. The logs say why.',
+    ],
+    [
+      'a Runner that runs and says nothing',
+      factsOf({ here: true, readiness: 'failed', status: null }),
+      'What runs them on this machine does not answer. The logs say why.',
+    ],
+  ])(
+    'Given a failure, %s, then it says so and why, with Try again and the logs',
+    (_case, facts, why) => {
+      const view = views.viewOf(facts, IDENTITY);
+
+      expect(view.lines.phase).toBe('Tillerly can’t run sessions');
+      expect(view.lines.why).toBe(why);
+      expect(view.icon).toBe('problem');
+      expect(view.offered).toEqual(['try_again', 'show_logs']);
+    },
+  );
+
+  test('Given a pairing forgotten, then the application pairs this machine by itself with its own API, and not with another’s, where it was revoked; with no control plane known yet, neither', () => {
+    const unpaired = { status: null, service: reportOf(true, true, false, true) };
+
+    expect(
+      views.viewOf(factsOf({ here: true, status: null, service: unpaired.service }), IDENTITY)
+        .pairsItself,
+    ).toBe(true);
+    expect(
+      views.viewOf(factsOf({ here: false, status: null, service: unpaired.service }), IDENTITY)
+        .pairsItself,
+    ).toBe(false);
+    expect(
+      views.viewOf(
+        factsOf({ here: true, status: null, service: unpaired.service, controlPlane: null }),
+        IDENTITY,
+      ).pairsItself,
+    ).toBe(false);
+  });
+
+  test('Given a machine paired again since, with nothing confirmed, then it says what it had confirmed is asked again; once a line is confirmed, or never unpaired, it does not', () => {
+    const line = {
+      id: 'c1',
+      variable: null,
+      command: 'docker compose up',
+      confirmedAt: '2026-12-16T09:00:00.000Z',
+    };
+    const asksAgain = (forgotten: boolean, confirmed: (typeof line)[]): boolean =>
+      views.viewOf(
+        factsOf({
+          here: true,
+          service: reportOf(true, true, true, forgotten),
+          status: statusOf('online', [], null, [], confirmed),
+        }),
+        IDENTITY,
+      ).machine.asksAgain;
+
+    expect([asksAgain(true, []), asksAgain(true, [line]), asksAgain(false, [])]).toEqual([
+      true,
+      false,
+      false,
+    ]);
   });
 });

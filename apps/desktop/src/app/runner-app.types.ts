@@ -16,16 +16,25 @@ import type {
 export type AppBusy = 'starting' | 'stopping' | 'restarting' | 'saving' | 'pairing' | 'unpairing';
 
 // Where the Runner is, as the Runner app says it: what the Runner tells on its control socket, a
-// service stopped until start, or the app's own command under way.
-export type AppPhase = RunnerConnection | 'stopped' | AppBusy;
+// service stopped until start, or the app's own command under way; and, with this machine's own API
+// (D205), getting ready or failed, in place of what only a Runner to run would say.
+export type AppPhase = RunnerConnection | 'stopped' | AppBusy | 'getting_ready' | 'failed';
 
 // What the menu and the window may ask: the Runner stopped, started, restarted or
 // updated, a page of the dashboard or the logs opened, the pairing followed or made again.
 export type AppAction = z.infer<typeof appActionSchema>;
 
-// The Runner's own actions the menu and the window's state bar offer.
+// The Runner's own actions the menu and the window's state bar offer, and what a machine that failed
+// does (D205).
 export type OfferedAction =
-  'start' | 'stop' | 'restart' | 'download_update' | 'retry_update' | 'restart_to_update';
+  | 'start'
+  | 'stop'
+  | 'restart'
+  | 'try_again'
+  | 'show_logs'
+  | 'download_update'
+  | 'retry_update'
+  | 'restart_to_update';
 
 // What the menu offers of the person's sessions (D204): Pause or Resume, and Stop now while some run.
 export type PauseAction = 'pause' | 'resume' | 'stop_now';

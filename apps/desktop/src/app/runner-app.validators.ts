@@ -26,6 +26,8 @@ export const appActionSchema = z.enum([
   'pause',
   'resume',
   'stop_now',
+  // This machine repaired once more, after it failed (D205).
+  'try_again',
   // Tillerly Desktop's update: downloaded when asked, again after a failure, installed by
   // a restart.
   'download_update',
@@ -76,9 +78,10 @@ export const outsideLinkSchema = z.string().startsWith(OUTSIDE_LINK_PREFIX).max(
 export const testRunnerSchema = z.object({ node: z.string().min(1), script: z.string().min(1) });
 
 // Tillerly Desktop as it was started — [--url <control plane>] [--login] [--update-feed <url>]
-// [tillerly://…] —, and in what (D200): its binary, which runs the Runner it pairs as Node, and the
+// [--repair-after <ms>] [tillerly://…] —, and in what (D200): its binary, which runs the Runner it pairs as Node, and the
 // folder of its bundles; the dashboard's development server, in development; a link it was opened
-// with; and, not installed, a feed of updates of its own: development's and the tests'.
+// with; and, not installed, a feed of updates of its own, development's and the tests', and how long a
+// silent Runner waits for its repair, the tests'.
 export const appOptionsSchema = z.object({
   url: controlPlaneUrlSchema.nullable(),
   login: z.boolean(),
@@ -90,6 +93,7 @@ export const appOptionsSchema = z.object({
   // machine (TestRunnerUtils); none in an application installed.
   testRunner: testRunnerSchema.nullable(),
   updateFeed: z.url({ protocol: /^https?$/ }).nullable(),
+  repairAfterMs: z.number().int().positive().nullable(),
   dashboardServer: controlPlaneUrlSchema.nullable(),
   link: outsideLinkSchema.nullable(),
 });

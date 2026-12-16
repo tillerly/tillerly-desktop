@@ -10,6 +10,9 @@ import { ServiceCommands } from './service-commands/service-commands.port';
 import { AppApprovalService } from './approval/app-approval.service';
 import { AppPauseService } from './pause/app-pause.service';
 import { PauseAnswersUtils } from './pause/utils/pause-answers.utils';
+import { AppReadinessService } from './readiness/app-readiness.service';
+import { AppRepairService } from './readiness/app-repair.service';
+import { ReadinessRulesUtils } from './readiness/utils/readiness-rules.utils';
 import { AppAutoPairingService } from './app-auto-pairing.service';
 import { ApprovalRulesUtils } from './approval/utils/approval-rules.utils';
 import { AppNetwork } from './dashboard/app-network.port';
@@ -188,6 +191,9 @@ const LOCAL_SECRETS: Readonly<Record<LocalSecretKind, (testKeychain: string) => 
     PauseAnswersUtils,
     AppPauseService,
     AppAutoPairingService,
+    ReadinessRulesUtils,
+    AppReadinessService,
+    AppRepairService,
     AppViewUtils,
     AppWordsUtils,
     ConfirmationUtils,

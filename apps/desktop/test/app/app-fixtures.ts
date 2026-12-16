@@ -63,6 +63,9 @@ export interface FactsOptions {
   signIn?: AppFacts['signIn'];
   // None known: this machine's API not answering yet.
   controlPlane?: string | null;
+  // This machine's own API, and where the machine is (D205): another's control plane unless a test says.
+  here?: boolean;
+  readiness?: AppFacts['readiness'];
   // Whether the person's sessions are paused; not known unless a test says.
   paused?: boolean;
 }
@@ -75,6 +78,8 @@ export const factsOf = (options: FactsOptions = {}): AppFacts => ({
   update: options.update ?? NO_UPDATE,
   failure: options.failure ?? null,
   controlPlane: options.controlPlane === undefined ? CONTROL_PLANE : options.controlPlane,
+  here: options.here ?? false,
+  readiness: options.readiness ?? 'getting_ready',
   paused: options.paused ?? null,
   mutes: { muted: [], problem: null },
   signIn: options.signIn ?? {

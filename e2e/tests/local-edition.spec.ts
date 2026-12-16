@@ -25,13 +25,20 @@ import {
 } from './support/local-stack';
 import type { LocalStack } from './support/support.interface';
 import {
+  askedBy,
+  breakRunner,
   commandsOf,
   cookiesOf,
   DASHBOARD_ORIGIN,
   dashboardOf,
   dataDirOf,
   launchOnThisMachine,
+  mendRunner,
   removeHome,
+  removeService,
+  resetMachine,
+  seedForgottenPairing,
+  seedPairedRunner,
   stopFakeService,
   stubDesktop,
   thisMachineOf,
@@ -49,6 +56,9 @@ import {
 const STACK_MS = 240_000;
 // The application signs in, pairs and installs the Runner's service: a few seconds each.
 const PAIRED_MS = 60_000;
+// How long a silent Runner waits for its repair in these tests: longer than a pairing takes here.
+const REPAIR_AFTER_MS = 6_000;
+const CAN_NOT_RUN = 'Tillerly can’t run sessions';
 // The headers of Tillerly Desktop's main process (D175): the only client of the local sign-in.
 const DESKTOP = {
   'tillerly-client': 'desktop/0.5.1',
@@ -202,6 +212,13 @@ test.describe('Tillerly on this machine (D184, D185)', () => {
       await dashboard.goto(`${DASHBOARD_ORIGIN}/settings/runner`);
       await expect(dashboard.getByRole('heading', { name: hostname() })).toBeVisible();
       await expect(dashboard.getByRole('region', { name: 'Pair another machine' })).toHaveCount(0);
+      // Nobody revokes it, nor runs it (D205): no Revoke there, no Stop, Restart nor Pair again in This
+      // machine.
+      await expect(dashboard.getByRole('button', { name: 'Revoke' })).toHaveCount(0);
+      await expect(machine.getByRole('button', { name: 'Show the logs' })).toBeVisible();
+      await expect(
+        machine.getByRole('button', { name: /^(Stop|Start|Restart|Pair again…)$/ }),
+      ).toHaveCount(0);
       // Settings lists no team: the phase 2's.
       await expect(dashboard.getByRole('link', { name: 'Teams' })).toHaveCount(0);
 
@@ -215,6 +232,88 @@ test.describe('Tillerly on this machine (D184, D185)', () => {
           }).then((answer) => answer.status),
         ),
       ).toBe(404);
+    } finally {
+      await app.close();
+      stopFakeService(stack.home);
+    }
+  });
+
+  test('Given a Runner that ends as it starts, when Tillerly Desktop runs, then it repairs it once, says that Tillerly can’t run sessions and why, with the logs; mended, Try again gets the machine ready — nothing asked of the person (D205)', async () => {
+    test.setTimeout(PAIRED_MS * 3);
+    resetMachine(stack.home);
+    breakRunner(stack.home);
+    const app = await launchOnThisMachine(stack.home, stack.keychain, REPAIR_AFTER_MS);
+    try {
+      await stubDesktop(app);
+      const machine = await thisMachineOf(app);
+      const state = machine.getByRole('status');
+
+      await expect(state).toContainText('Getting ready…');
+      await expect(state).toContainText(CAN_NOT_RUN, { timeout: PAIRED_MS });
+      await expect(state).toContainText(
+        'What runs them on this machine stops as soon as it starts. The logs say why.',
+      );
+      // Paired, then repaired once: its service written again and started.
+      expect(commandsOf(stack.home).map((command) => command.args)).toEqual([
+        ['service', 'install'],
+        ['service', 'env'],
+        ['service', 'start'],
+      ]);
+      const head = machine.locator('section').filter({ has: state });
+      await expect(head.getByRole('button', { name: 'Show the logs' })).toBeVisible();
+
+      mendRunner(stack.home);
+      await head.getByRole('button', { name: 'Try again' }).click();
+
+      await expect(state).toContainText(`Online · ${hostname()}`, { timeout: PAIRED_MS });
+      await expect(state).not.toContainText(CAN_NOT_RUN);
+      // The pairing this machine had with its API, replaced: no question about another machine.
+      expect(await askedBy(app)).toEqual([]);
+    } finally {
+      await app.close();
+      stopFakeService(stack.home);
+    }
+  });
+
+  test('Given a machine paired whose service is gone, when Tillerly Desktop runs, then it installs it again by itself and the machine is ready: nothing to press (D205)', async () => {
+    test.setTimeout(PAIRED_MS * 2);
+    resetMachine(stack.home);
+    seedPairedRunner(stack.home, stack.url);
+    removeService(stack.home);
+    const app = await launchOnThisMachine(stack.home, stack.keychain, REPAIR_AFTER_MS);
+    try {
+      await stubDesktop(app);
+      const state = (await thisMachineOf(app)).getByRole('status');
+
+      await expect(state).toContainText('Getting ready…');
+      await expect(state).toContainText(`Online · ${hostname()}`, { timeout: PAIRED_MS });
+      expect(commandsOf(stack.home).map((command) => command.args)).toEqual([
+        ['service', 'install'],
+      ]);
+    } finally {
+      await app.close();
+      stopFakeService(stack.home);
+    }
+  });
+
+  test('Given a machine whose pairing was forgotten, when Tillerly Desktop runs, then it pairs it again by itself, and This machine says that what it had confirmed is asked again (D160, D205)', async () => {
+    test.setTimeout(PAIRED_MS * 2);
+    resetMachine(stack.home);
+    seedForgottenPairing(stack.home);
+    const app = await launchOnThisMachine(stack.home, stack.keychain);
+    try {
+      await stubDesktop(app);
+      const machine = await thisMachineOf(app);
+
+      await expect(machine.getByRole('status')).toContainText(`Online · ${hostname()}`, {
+        timeout: PAIRED_MS,
+      });
+      await expect(
+        machine
+          .getByRole('region', { name: 'Confirmed on this machine' })
+          .getByText('Tillerly set this machine up again', { exact: false }),
+      ).toBeVisible();
+      expect(await askedBy(app)).toEqual([]);
     } finally {
       await app.close();
       stopFakeService(stack.home);

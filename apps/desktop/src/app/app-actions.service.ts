@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { AppPairingService } from './app-pairing.service';
 import { AppPauseService } from './pause/app-pause.service';
 import { AppViewService } from './app-view.service';
+import { AppReadinessService } from './readiness/app-readiness.service';
 import { ConfirmationsService } from './confirmations.service';
 import { Desktop } from './desktop/desktop.port';
 import { RunnerCommandsService } from './runner-commands.service';
@@ -12,8 +13,8 @@ import { AppWordsUtils } from './utils/app-words.utils';
 
 // What the menu and the windows ask, one handler each: the Runner started, stopped or
 // restarted through its service — Stop and Restart asked first while sessions run —, the person's
-// sessions paused, resumed or stopped (D204), the application updated, the machine
-// paired again; the dashboard's window, one of its pages, the logs or This machine opened (D180: the
+// sessions paused, resumed or stopped (D204), this machine repaired once more (D205), the application
+// updated, the machine paired again; the dashboard's window, one of its pages, the logs or This machine opened (D180: the
 // dashboard is the application's own window, no longer the browser); the app quit, the Runner left as
 // it is.
 @Injectable()
@@ -32,6 +33,7 @@ export class AppActionsService {
       ),
     pause: () => this.pauses.choose('finish'),
     resume: () => this.pauses.choose('start'),
+    try_again: () => Promise.resolve(this.readiness.tryAgain()),
     stop_now: () => this.confirmations.when('stop_now', () => this.pauses.choose('stop')),
     download_update: () => this.updates.download(),
     retry_update: () => this.updates.download(),
@@ -56,6 +58,7 @@ export class AppActionsService {
     private readonly desktop: Desktop,
     private readonly words: AppWordsUtils,
     private readonly pauses: AppPauseService,
+    private readonly readiness: AppReadinessService,
   ) {}
 
   act(action: AppAction): Promise<boolean | void> {

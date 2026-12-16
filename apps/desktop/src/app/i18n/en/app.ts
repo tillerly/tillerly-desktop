@@ -23,6 +23,18 @@ export const app = {
     saving: 'Saving…',
     pairing: 'Pairing…',
     unpairing: 'Forgetting the pairing…',
+    // With this machine's own API (D205): nothing of a Runner is said, only whether it is ready.
+    getting_ready: 'Getting ready…',
+    failed: 'Tillerly can’t run sessions',
+  },
+  // Why this machine can't run sessions, under the line above: what runs them is never named, since
+  // nobody runs it.
+  why: {
+    refused: 'Tillerly did not accept this machine: {{reason}}.',
+    unanswered: 'it did not answer',
+    failed: 'What runs them on this machine could not be started.',
+    ends: 'What runs them on this machine stops as soon as it starts. The logs say why.',
+    silent: 'What runs them on this machine does not answer. The logs say why.',
   },
   // Where it is paired, and its version: the menu's second line.
   where: '{{host}} · Runner {{version}}',
@@ -37,6 +49,9 @@ export const app = {
     start: 'Start',
     stop: 'Stop',
     restart: 'Restart',
+    // This machine failed (D205).
+    try_again: 'Try again',
+    show_logs: 'Show the logs',
     // The person's sessions (D204): the words the dashboard's menu says.
     pause: 'Pause',
     resume: 'Resume',
@@ -71,7 +86,6 @@ export const app = {
     harness: 'Harness',
     policies: 'Policies',
     settings: 'Settings of this machine…',
-    logs: 'Show the logs',
     // Quitting the app leaves the Runner as it is: the service runs it, not the app.
     quit: 'Quit (the Runner keeps running)',
   },
@@ -173,6 +187,8 @@ export const app = {
       session: 'Waiting to start',
       sessionOf: '{{keys}} · waiting to start',
       intro: 'Your Policy lets these out of the sandbox. This machine has not confirmed them yet.',
+      // Paired again since (D160, D205): what it asks may have been confirmed before.
+      again: 'Tillerly set this machine up again, so it asks again what you had confirmed.',
       command: 'Command',
       secret: 'Secret',
       // A command secret's line: the variable its command fills, then the command.
@@ -212,7 +228,7 @@ export const app = {
       description: 'What your Runner gives its sessions beyond PATH. Values are never shown.',
       empty: 'No variable: your sessions get PATH and the language only.',
       // Its variables are its service's (service env): a service installed first.
-      notInstalled: 'Start the Runner once: the variables are its service’s.',
+      notInstalled: 'You can add a variable once this machine is ready.',
       hidden: '••••••••',
       add: 'Add a variable',
       change: 'Change',
@@ -271,6 +287,9 @@ export const app = {
       title: 'Confirmed on this machine',
       description: 'What this machine lets out of the sandbox.',
       none: 'No command confirmed: each is asked at the first session that needs it.',
+      // Paired again since (D160): a new pairing keeps nothing of what was confirmed.
+      again:
+        'Tillerly set this machine up again: any command you had confirmed is asked again at the first session that needs it.',
       remove: 'Remove',
       removeLabel: 'Remove {{command}}',
     },

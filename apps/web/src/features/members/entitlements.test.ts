@@ -13,7 +13,7 @@ describe('the entries of the phase 2', () => {
     expect(ENTRIES.filter((entry) => !opensEntry(heldBy(meView()), entry))).toEqual([]);
   });
 
-  test('Given the person of this machine, holding `local` alone, then none opens: the teams, the organization’s settings, Change password, Sign out, Work in, Pair another machine', () => {
+  test('Given the person of this machine, holding `local` alone, then none opens: the teams, the organization’s settings, Change password, Sign out, Work in, machines paired and revoked', () => {
     expect(ENTRIES.filter((entry) => opensEntry(heldBy(localMeView), entry))).toEqual([]);
     expect(ENTRIES).toEqual([
       'teams',
@@ -21,7 +21,7 @@ describe('the entries of the phase 2', () => {
       'changePassword',
       'signOut',
       'workIn',
-      'pairAnotherMachine',
+      'pairMachines',
     ]);
   });
 

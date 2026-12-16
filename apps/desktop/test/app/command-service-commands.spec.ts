@@ -52,6 +52,7 @@ const OPTIONS: AppOptions = {
   bundleDir: '/repo/apps/desktop/bundle',
   testRunner: PROGRAM,
   updateFeed: null,
+  repairAfterMs: null,
   dashboardServer: null,
   link: null,
 };
@@ -123,6 +124,7 @@ describe("The test Runner's services (D200)", () => {
         bundleDir: '/b',
         testRunner: null,
         updateFeed: null,
+        repairAfterMs: null,
         dashboardServer: null,
         link: null,
       },

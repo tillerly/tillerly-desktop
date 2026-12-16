@@ -6,21 +6,33 @@ import { LINE_KIND_LABEL, lineKindOf } from '@/confirmations/lines';
 import { LineText } from '@/confirmations/LineText';
 import { Section } from './Section';
 
+interface ConfirmedSectionProps {
+  confirmed: readonly ConfirmedLine[];
+  asksAgain: boolean;
+}
+
+// What the section says with nothing confirmed, by whether the machine was paired again since.
+const NONE_CONFIRMED = {
+  true: 'window.confirmed.again',
+  false: 'window.confirmed.none',
+} as const;
+
 // Confirmed on this machine (D160): what this machine lets its member's Policy run outside the
-// sandbox, each line removed at once — asked again at the next session that needs it.
-export const ConfirmedSection = ({ confirmed }: { confirmed: readonly ConfirmedLine[] }) => {
+// sandbox, each line removed at once — asked again at the next session that needs it. Paired again
+// since, it says that what was confirmed is asked again.
+export const ConfirmedSection = ({ confirmed, asksAgain }: ConfirmedSectionProps) => {
   const { t } = useTranslation();
   return (
     <Section title={t('window.confirmed.title')} description={t('window.confirmed.description')}>
-      <ConfirmedRows confirmed={confirmed} />
+      <ConfirmedRows confirmed={confirmed} asksAgain={asksAgain} />
     </Section>
   );
 };
 
-const ConfirmedRows = ({ confirmed }: { confirmed: readonly ConfirmedLine[] }) => {
+const ConfirmedRows = ({ confirmed, asksAgain }: ConfirmedSectionProps) => {
   const { t } = useTranslation();
   if (confirmed.length === 0) {
-    return <p className="text-text-3">{t('window.confirmed.none')}</p>;
+    return <p className="text-text-3">{t(NONE_CONFIRMED[`${asksAgain}`])}</p>;
   }
   return (
     <ul className="flex flex-col">
