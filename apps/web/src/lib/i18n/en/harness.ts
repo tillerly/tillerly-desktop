@@ -36,6 +36,10 @@ export const harness = {
     checkNow: 'Check now',
     cliLocation: 'CLI location',
     cliPath: 'Path to the CLI',
+    // Not confirmed in the application's dialog, or refused.
+    cliNotSaved: 'The path was not changed.',
+    // In a browser: the path is the machine's own setting (D206).
+    cliElsewhere: 'Open Tillerly Desktop on your machine to set it.',
     // What an empty path means: the Runner detects the CLI, in this order — by the harness's way
     // (HarnessCliLookup, CLI_LOOKUP).
     cliLookup: {
@@ -58,11 +62,11 @@ export const harness = {
   },
   // Check and Refresh ask the member's Runner, which checks the harness and reads the usage on its
   // machine: why it cannot be asked now, or that it did not answer within a minute.
-  // <runner> links to Settings › Runner.
+  // <runner> links to Settings › This machine.
   runner: {
     connecting: 'Your Runner is connecting: it can be asked once it is online.',
     offline: 'Your Runner is not connected: start it on your machine to ask it.',
-    none: 'Pair a Runner on <runner>Settings › Runner</runner>: it checks the harness and reads the usage on your machine.',
+    none: 'Pair a Runner on <runner>Settings › This machine</runner>: it checks the harness and reads the usage on your machine.',
     silent: 'Your Runner did not answer: try again.',
   },
   // The Account row: how the harness in use logs in.

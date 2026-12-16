@@ -8,7 +8,7 @@ import { DesktopInMemory, SocketInMemory } from './app-fakes';
 import { factsOf, IDENTITY, statusOf } from './app-fixtures';
 
 // The Machine confirmations in the Runner app (D160): a job waiting for its machine's
-// answer opens the window by itself, shown over any screen; the answer and a line removed go to the
+// answer opens a window of its own, closed after the last; the answer and a line removed go to the
 // Runner on its control socket.
 
 const ASKED: ConfirmationAsked = {
@@ -39,11 +39,13 @@ beforeEach(() => {
 afterEach(() => service.onApplicationShutdown());
 
 describe('AppConfirmationsService (D160)', () => {
-  test('Given the Runner online, when a job asks for its machine’s confirmation, then the window opens by itself, once for that job, and again for the next', () => {
+  test('Given the Runner online, when a job asks for its machine’s confirmation, then the window opens by itself, once for that job, closed once it is answered, and again for the next', () => {
     socket.status.next(statusOf('online'));
     socket.status.next(statusOf('online', [], null, [ASKED]));
     socket.status.next(statusOf('online', [['ACME-143']], null, [ASKED]));
+    const closed = desktop.windowsClosed;
     socket.status.next(statusOf('online'));
+    expect(desktop.windowsClosed).toBe(closed + 1);
     socket.status.next(
       statusOf('online', [], null, [
         { id: 'asked-2', runId: 'run-8', tickets: [], lines: ASKED.lines, askedAt: ASKED.askedAt },
@@ -63,7 +65,7 @@ describe('AppConfirmationsService (D160)', () => {
     );
   });
 
-  test('Given a line of Confirmed on this machine, when it is removed, then the Runner is asked on its socket', async () => {
+  test('Given a confirmed command, when it is removed, then the Runner is asked on its socket', async () => {
     await service.forget('line-1');
 
     expect(socket.forgotten).toEqual(['line-1']);
@@ -73,20 +75,18 @@ describe('AppConfirmationsService (D160)', () => {
 describe('the Runner app’s view of the confirmations (D160)', () => {
   const views = new AppViewUtils(new AppWordsUtils(new OptionalUtils()), new OptionalUtils());
 
-  test('Given a job waiting for its machine’s confirmation, when the view is built, then the window shows it over Settings of this machine, and the lines confirmed are listed', () => {
+  test('Given a job waiting for its machine’s confirmation, when the view is built, then it is the one asked, and the lines confirmed are listed', () => {
     const view = views.viewOf(
       factsOf({ status: statusOf('online', [], null, [ASKED], [CONFIRMED]) }),
       IDENTITY,
     );
 
-    expect(view.screen).toBe('confirm');
     expect(view.asking).toStrictEqual(ASKED);
     expect(view.confirmed).toStrictEqual([CONFIRMED]);
   });
 
-  test('Given no job waiting, or no Runner on the socket, when the view is built, then the window shows its screen as before, and nothing is listed with no Runner', () => {
+  test('Given no job waiting, or no Runner on the socket, when the view is built, then none is asked, and nothing is listed with no Runner', () => {
     expect(views.viewOf(factsOf(), IDENTITY)).toMatchObject({
-      screen: 'settings',
       asking: null,
       confirmed: [],
     });

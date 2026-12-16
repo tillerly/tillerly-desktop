@@ -10,7 +10,7 @@ import type { RunnerWorktreesListing } from './worktrees.interface';
 import { CoalesceUtils } from '../common/utils/coalesce.utils';
 import { RunningSessionsService } from '../ticket-tools/running-sessions.service';
 
-// The worktrees of this Runner, as its member sees them on Settings › Runner (D84): listed
+// The worktrees of this Runner, as its member sees them on Settings › Worktrees (D84): listed
 // at its hello, when a session ends, after a deletion and when the dashboard asks, and sent to the
 // control plane, which keeps the last listing. A deletion names a worktree by the id this Runner listed
 // it with: it lists them now, deletes that one — never a path the API names —, lists them again and

@@ -5,7 +5,7 @@ import { RunnerTooOld } from '../runners.errors';
 import type { RunnerRecord } from '../runners.interface';
 
 // Which version of the channel a Runner speaks that the API works with (D117, D137): the oldest it
-// names and every one after. One rule, read twice — the refusal of a hello, and Settings › Runner's
+// names and every one after. One rule, read twice — the refusal of a hello, and Settings › This machine's
 // word for a Runner it refused.
 @Injectable()
 export class RunnerProtocolUtils {

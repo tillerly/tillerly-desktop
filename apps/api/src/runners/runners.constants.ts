@@ -34,7 +34,7 @@ export const PAIRING_CODE_PARAM = 'code';
 export const RUNNER_SEEN_EVERY_MS = MINUTE_MS;
 
 // A Runner connecting: paired and never seen, it is connecting for this long after its pairing,
-// then offline. The waiting sessions' alert and Settings › Runner read the one rule
+// then offline. The waiting sessions' alert and Settings › This machine read the one rule
 // (RunnerWaitUtils.stateOf); the dashboard imports the window, never restates it.
 export const RUNNER_CONNECTING_MS = MINUTE_MS;
 

@@ -17,7 +17,7 @@ import { RunnerMark } from './RunnerMark';
 import { inShownTenant } from '@/lib/pages/tenant-paths';
 
 // Pause and Resume beside the line (D204): what its button does next is its glyph. Not seen with the
-// sidebar collapsed, where Settings › Runner holds the same menu.
+// sidebar collapsed, where Settings › This machine holds the same menu.
 const PauseAction = ({ mine }: { mine: MyRunnerView | undefined }) => {
   const { t } = useTranslation('pause');
   if (mine === undefined) {
@@ -34,7 +34,7 @@ const PauseAction = ({ mine }: { mine: MyRunnerView | undefined }) => {
 };
 
 // The member's Runner, under the navigation (D138): its icon, whether it is online and how many
-// sessions it runs, linking to Settings › Runner. Read at the pace of that page.
+// sessions it runs, linking to Settings › This machine. Read at the pace of that page.
 const MyRunnerLine = () => {
   const { t } = useTranslation('shell');
   const mine = useMyRunner();

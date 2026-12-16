@@ -37,12 +37,12 @@ export const runnerViewSchema = z.object({
   outdated: z.boolean(),
 });
 
-// Settings › Runner: the person's Runner, if one is paired — the same in every tenant of theirs.
+// Settings › This machine: the person's Runner, if one is paired — the same in every tenant of theirs.
 export const myRunnerViewSchema = z.object({
   runner: runnerViewSchema.nullable(),
   // Whether the person paused their sessions (D204): none starts until they resume them.
   paused: z.boolean(),
-  // The control plane a Runner is started with (--url, D77): the command Settings › Runner shows.
+  // The control plane a Runner is started with (--url, D77): the command Settings › This machine shows.
   controlPlaneUrl: z.string(),
 });
 

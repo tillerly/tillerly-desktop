@@ -20,7 +20,7 @@ import type {
 } from './prisma/prisma-runner.types';
 import type { MemberRunnerView, PairingRequestView, RunnerView } from './runners.types';
 
-// The Runners' rows and the pairings to what the service holds and what Settings › Runner and
+// The Runners' rows and the pairings to what the service holds and what Settings › This machine and
 // Settings › Teams read: the columns each read selects, the records, the views, the rows written.
 export const pairedRunnerSelect = {
   id: true,

@@ -9,10 +9,8 @@ import type { RunnerServiceRequest } from './runner-app.interface';
 import type {
   AppBusy,
   AppPhase,
-  AppScreen,
   AppWindow,
   ConfirmedAction,
-  DashboardPage,
   OfferedAction,
   PauseAction,
   PairingEnd,
@@ -58,8 +56,8 @@ export const CHILD_VARIABLES: ReadonlySet<string> = new Set(
 );
 
 // Where the application's files are, from its main process in the folder of its bundles
-// (bundle/desktop/main.js, D200): its two preloads and the release's control plane beside it, This
-// machine's window (bundle/window), the dashboard built into it (bundle/dashboard, D180), its icons
+// (bundle/desktop/main.js, D200): its two preloads and the release's control plane beside it, a Machine
+// confirmation's window (bundle/window), the dashboard built into it (bundle/dashboard, D180), its icons
 // (bundle/assets). The Runner it pairs is the services' (SERVICE_SCRIPTS.runner).
 export const APP_BUNDLE = {
   preload: 'preload.js',
@@ -92,14 +90,6 @@ export const APP_ELECTRON_DIR = 'runner/electron';
 // How long the app waits before it opens the stream of notifications again (D158): closed, refused —
 // not paired yet, revoked, paired again —, or the control plane out of reach.
 export const NOTIFICATIONS_RETRY_MS = 10_000;
-
-// The variables the window never sets (settableNameSchema): those that change how Node, npm, Electron
-// or the system's loader run the commands the values are given to.
-export const UNSETTABLE_VARIABLES =
-  /^(NODE_OPTIONS|NODE_PATH|NPM_CONFIG_\w*|npm_config_\w*|ELECTRON_\w*|LD_\w*|DYLD_\w*)$/;
-
-// The longest value of a variable the window takes.
-export const RUNNER_VALUE_MAX = 4096;
 
 // Tillerly Desktop's update as a state machine: each phase, and where each step
 // takes it — a step not listed leaves it where it is. A newer version shows again from none and after
@@ -143,24 +133,14 @@ export const SERVICE_VERBS = serviceCommandSchema.enum;
 // What the control socket answers a write it took (D160).
 export const WRITE_TAKEN = 204;
 
-// What each phase shows in the window, and the tray's mark of it.
-export const SCREEN_OF: Readonly<Record<AppPhase, AppScreen>> = {
-  online: 'settings',
-  connecting: 'settings',
-  offline: 'settings',
-  not_paired: 'pairing',
-  revoked: 'pairing',
-  stopped: 'settings',
-  starting: 'settings',
-  stopping: 'settings',
-  restarting: 'settings',
-  saving: 'settings',
-  pairing: 'pairing',
-  unpairing: 'settings',
-  getting_ready: 'settings',
-  failed: 'settings',
-};
+// The phases of a machine that must be paired first, with another's control plane.
+export const WAITS_FOR_PAIRING: ReadonlySet<AppPhase> = new Set([
+  'not_paired',
+  'revoked',
+  'pairing',
+]);
 
+// The tray's mark of each phase.
 export const ICON_OF: Readonly<Record<AppPhase, TrayIcon>> = {
   online: 'online',
   connecting: 'connecting',
@@ -253,7 +233,6 @@ export const ASKED_ALWAYS: Readonly<Record<ConfirmedAction, boolean>> = {
   stop_now: false,
   restart: false,
   update: false,
-  save: false,
   pair_again: true,
 };
 
@@ -312,17 +291,8 @@ export const LOGIN_ITEMS_LIST = Symbol('LOGIN_ITEMS_LIST');
 export const DASHBOARD_ROOT = Symbol('DASHBOARD_ROOT');
 export const RELEASE_FILE = Symbol('RELEASE_FILE');
 
-// The dashboard's pages the menu opens on the control plane: the dashboard owns them; a page
-// moved there is moved here.
-export const DASHBOARD_PATHS: Readonly<Record<DashboardPage, string>> = {
-  runner: '/settings/runner',
-  harness: '/settings/harness',
-  policies: '/policies',
-};
-// The longest text the window may copy: a command.
-export const COPIED_MAX = 2048;
-// This machine's window's size, and the least it may be made.
-export const WINDOW_SIZE = { width: 680, height: 780, minWidth: 520, minHeight: 520 } as const;
+// The size of a Machine confirmation's window, and the least it may be made.
+export const WINDOW_SIZE = { width: 680, height: 560, minWidth: 520, minHeight: 420 } as const;
 // The dashboard's window (D180): a laptop's screen, and the least the dashboard's narrow layout
 // reads at.
 export const DASHBOARD_WINDOW_SIZE = {
@@ -358,7 +328,7 @@ export const OUTSIDE_PAGES: Readonly<Record<string, string>> = {
 // The application's two windows (D180), by name: a window's calls are answered to it alone.
 export const WINDOWS = {
   dashboard: 'dashboard',
-  thisMachine: 'this_machine',
+  confirmation: 'confirmation',
 } as const satisfies Readonly<Record<string, AppWindow>>;
 
 // The application's name (D180): Electron's app name, which names its keychain item (Tillerly Safe

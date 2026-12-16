@@ -147,6 +147,13 @@ a package, a command, a tag — is grepped in `.claude/skills/` and `CLAUDE.md` 
 the documents and the end-to-end tests: the skills restate the procedures that name it, and a removal
 swept through the rest left a skill making a release tag of the removed package a decision.
 
+**When a page, a section or a button is renamed, its old name is grepped everywhere, in the same
+change**: the bundles of the three applications, the API's messages (a refusal and a waiting reason send
+the person to a page by its name), the notifications, the comments, the tests and their titles, `e2e/`,
+the documents, the guides, `README.md`, `design/` and `.claude/skills/`. No type holds a name written
+inside a sentence, so nothing fails: an alert went on sending the person to a section the same change
+had renamed, and only a video showed it.
+
 **A command removed takes with it what only it called.** A command, a route or an entry point
 deleted leaves behind the code it was the only caller of, and the compiler says nothing: an export
 nobody imports is not an error. Each function, method, constant and port the removed code called is
@@ -229,7 +236,7 @@ test is the finding — and **read why it fails**: an inverted test must fail on
 its own assertion, never on a fixture it lacks run alone (a folder an earlier
 test made, a state the order left), which fails the same with the rule in
 place. **A spec that asserts two states of one thing at the same
-time is a finding, not a proof**: the Runner "Connecting" on Settings › Runner
+time is a finding, not a proof**: the machine "Connecting" on Settings › This machine
 beside an alert that it "is offline" is a contradiction pinned green.
 `runner.spec.ts` asserts the alert "is connecting" and
 `not.toContainText('offline')` beside the page's "Connecting": one state, read
@@ -329,7 +336,7 @@ No nits. A preference no home states is not reported.
    `verify` reports. **A test held in `fixme` while it waits
    on another workstream is split**, so that the assertions that do not wait
    run now: a sign-in test held whole on the API behind it also hides what its
-   page already says wrong — what Settings › Runner's "Pair another machine"
+   page already says wrong — what Settings › This machine's "Pair another machine"
    tells the member in the application, which `RunnerPage.test.tsx` reads on
    its own.
 5. **Watch the videos** of that run (below). What they show wrong is a finding

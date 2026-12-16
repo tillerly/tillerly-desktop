@@ -8,7 +8,15 @@ import type {
   RunnerSessionStatus,
   RunnerStatus,
 } from '@tillerly/runner/protocol/control/control.types';
-import type { DesktopStart, DesktopUpdate } from '../bridge/bridge.types';
+import type {
+  DesktopMachine,
+  DesktopStart,
+  DesktopUpdate,
+  MachineAction,
+  MachineChange,
+  MachineFailure,
+  MachineMute,
+} from '../bridge/bridge.types';
 import type { ApprovalPhase } from './approval/approval.types';
 import type { Readiness } from './readiness/readiness.types';
 import type { SignInKeeping } from './sign-in/sign-in.types';
@@ -20,11 +28,8 @@ import type {
   PauseAction,
   AppPhase,
   PairingNotice,
-  AppScreen,
   ControlPlaneSource,
-  EnvironmentChange,
   MutesProblem,
-  NotificationMute,
   PairingEnd,
   TrayIcon,
 } from './runner-app.types';
@@ -71,14 +76,14 @@ export interface SignInFacts {
 }
 
 // The same, as This machine shows it: the line its pairing says (PairingNotice), with the other machine
-// and the reason it names — a control plane that did not answer said so in the bundle's words.
+// and the reason it names, none when the control plane did not answer.
 export interface SignInView {
   signedIn: boolean;
   keeping: SignInKeeping;
   approval: ApprovalPhase;
   notice: PairingNotice | null;
   otherMachine: string | null;
-  reason: string;
+  reason: string | null;
 }
 
 // One rule of the line This machine's pairing says: when it holds, the line.
@@ -95,7 +100,7 @@ export interface AppIdentity {
   dataDir: string;
 }
 
-// This machine, as Settings of this machine says it: whether its service is installed, its data
+// This machine, as the menu and the dashboard's page read it: whether its service is installed, its data
 // directory, when it was paired, whether a pairing was forgotten there, where its service's logs are,
 // and whether what it had confirmed is asked again: a new pairing keeps none of it (D160, D205).
 export interface MachineView {
@@ -124,7 +129,10 @@ export interface StateLines {
 export interface AppView {
   phase: AppPhase;
   lines: StateLines;
-  screen: AppScreen;
+  // Why this machine can't run sessions, once it failed (D205).
+  why: MachineFailure | null;
+  // Whether the machine must be paired first.
+  waitsForPairing: boolean;
   icon: TrayIcon;
   // A command of the app under way: the window asks for no other until it ends (one at a time).
   busy: boolean;
@@ -206,31 +214,33 @@ export interface PairingOutcome {
   result: CommandResult;
 }
 
-// What the window may call (preload.ts), typed for it: the view, and what it asks.
+// What the window of a Machine confirmation shows (D160): the first job waiting for its machine's answer,
+// and whether what the machine had confirmed is asked again, as it was set up again since (D205).
+export interface ConfirmationView {
+  asking: ConfirmationAsked | null;
+  asksAgain: boolean;
+}
+
+// What that window may call (preload.ts), typed for it: what it shows, and the person's answer.
 export interface RunnerAppBridge {
-  view(): Promise<AppView>;
-  onView(listener: (view: AppView) => void): () => void;
-  act(action: AppAction): Promise<void>;
-  // The control plane is the release's: Pair names none.
-  pair(): Promise<void>;
-  // Try again, once the person kept their sessions on their other machine.
-  approveAgain(): Promise<void>;
-  // Whether it was saved: false when the member did not confirm it, and when the Runner refused it.
-  saveEnvironment(change: EnvironmentChange): Promise<boolean>;
-  copy(text: string): Promise<void>;
-  // A kind of notification muted, or shown again: at once, nothing restarted.
-  mute(change: NotificationMute): Promise<void>;
+  view(): Promise<ConfirmationView>;
+  onView(listener: (view: ConfirmationView) => void): () => void;
   // The member's answer to the job waiting for its machine's confirmation, every line at once:
   // whether its Runner took it.
   answerConfirmation(answer: ConfirmationAnswer): Promise<boolean>;
-  // A line of Confirmed on this machine removed: asked again at the next job that needs it.
-  forgetConfirmation(id: string): Promise<void>;
 }
 
-// What the dashboard's window may call (dashboard-preload.ts, D180): This machine opened. Frozen,
-// grown by addition only; the dashboard's lib/desktop declares the same.
+// What the dashboard's window may call (dashboard-preload.ts, D180), the dashboard's lib/desktop declaring
+// the same.
 export interface TillerlyDesktopBridge {
-  openThisMachine(): void;
+  // The person's machine (D206): told now and at each change, until the call it returns; an action of it,
+  // a change of it — whether it was done: not confirmed, or refused, it was not —, a kind of notification
+  // muted or shown again, and a line it confirmed removed.
+  onMachine(listener: (machine: DesktopMachine) => void): () => void;
+  actOnMachine(action: MachineAction): void;
+  changeMachine(change: MachineChange): Promise<boolean>;
+  muteNotification(change: MachineMute): void;
+  forgetConfirmation(id: string): void;
   // Its update: the listener told the state now and at each change, until the call it returns.
   onUpdate(listener: (update: DesktopUpdate) => void): () => void;
   downloadUpdate(): void;
@@ -311,10 +321,10 @@ export interface PhaseRule {
   phase: AppPhase;
 }
 
-// One rule of why this machine can't run sessions (D205): when it holds, what it says.
+// One rule of why this machine can't run sessions (D205): when it holds, the failure.
 export interface WhyRule {
   holds: (facts: AppFacts) => boolean;
-  say: (facts: AppFacts) => string;
+  kind: MachineFailure['kind'];
 }
 
 // One rule of the phase a service says, with no Runner on its socket.

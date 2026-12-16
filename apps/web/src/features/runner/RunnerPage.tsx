@@ -1,37 +1,45 @@
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { Async } from '@tillerly/ui/organisms/Async';
-import { PanesAsync } from '@tillerly/ui/organisms/PanesAsync';
+import { Loading } from '@tillerly/ui/molecules/Loading';
 import { Page } from '@tillerly/ui/templates/Page';
-import { RunnerScreen } from './components/RunnerScreen';
-import { CODE_PARAM } from '@/lib/pages/paths/runner';
+import { type MachineRead, useMachine } from '@/features/machine';
 import { useMyRunner } from '@/features/my-runner';
+import { CODE_PARAM } from '@/lib/pages/paths/runner';
+import { RunnerScreen } from './components/RunnerScreen';
 
-// Settings › Runner (D54, D75): the member's own Runner, the worktree of the URL beside it. The
-// link a Runner prints opens it with its code filled in; once paired, the code leaves the URL. Until
-// the Runner is first read — or when that failed — the page says so under its title: whether its
-// panes are drawn depends on it.
-export const RunnerPage = ({ worktreeId }: { worktreeId: string | null }) => {
-  const { t } = useTranslation('runner');
+// The application tells the machine a moment after the page opens: nothing of it is drawn before, as a
+// browser's page would be.
+const Screen = ({ machine }: { machine: MachineRead }) => {
   const [params, setParams] = useSearchParams();
   const mine = useMyRunner();
-  if (mine.data === undefined) {
-    return (
-      <Page title={t('page.title')} description={t('page.description')}>
-        <Async query={mine}>{() => null}</Async>
-      </Page>
-    );
+  if (machine === undefined) {
+    return <Loading />;
   }
   return (
-    <PanesAsync query={mine}>
+    <Async query={mine}>
       {(view) => (
         <RunnerScreen
-          view={view}
-          worktreeId={worktreeId}
+          mine={view}
+          machine={machine}
           linkedCode={params.get(CODE_PARAM) ?? ''}
           onPaired={() => setParams({}, { replace: true })}
         />
       )}
-    </PanesAsync>
+    </Async>
+  );
+};
+
+// Settings › This machine (D206): whether the person's machine works, and what their agents may do on it.
+// The link a Runner prints opens it with its code filled in; once paired, the code leaves the URL.
+export const RunnerPage = () => {
+  const { t } = useTranslation('runner');
+  const machine = useMachine();
+  return (
+    <div className="h-full overflow-y-auto">
+      <Page title={t('page.title')} description={t('page.description')}>
+        <Screen machine={machine} />
+      </Page>
+    </div>
   );
 };

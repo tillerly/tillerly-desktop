@@ -4,7 +4,7 @@ import { seedRefusedSession } from './support/runs';
 import { signIn } from './support/stack-api';
 // The run page of a session whose Runner refused its job (D137), seeded with the error the API
 // writes from the Runner's `not_started`: Failed, what the Runner could not read and that Tillerly
-// Desktop is to be updated, with no command of npm (D187); and Settings › Runner over the member's
+// Desktop is to be updated, with no command of npm (D187); and Settings › This machine over the member's
 // Runner seeded by its last hello, removed after the test: one of version 1 too old and stopped,
 // saying to update Tillerly Desktop there, one of version 2 not.
 
@@ -35,10 +35,10 @@ test.describe('The run page: a job its Runner could not read (D137)', () => {
 
 // What a member meets whose Runner was published before D137 (0.1.0, 0.2.0: version 1 of the channel),
 // and once it is updated.
-test.describe('Settings › Runner: a Runner published before D137', () => {
+test.describe('Settings › This machine: a Runner published before D137', () => {
   test.afterEach(() => forgetDeveloperRunner());
 
-  test('Given the member’s Runner whose last hello spoke version 1, when they open Settings › Runner, then it is too old and stopped, saying to update Tillerly Desktop there, with no command; once a hello of version 2 is recorded, it is not', async ({
+  test('Given the member’s Runner whose last hello spoke version 1, when they open Settings › This machine, then it is too old and stopped, saying to update Tillerly Desktop there, with no command; once a hello of version 2 is recorded, it is not', async ({
     page,
   }) => {
     await signIn(page);
@@ -58,7 +58,7 @@ test.describe('Settings › Runner: a Runner published before D137', () => {
     await seedDeveloperRunner({ name: 'acme-laptop', version: '0.3.0', protocolVersion: 2 });
     await page.reload();
 
-    await expect(page.getByText('0.3.0')).toBeVisible();
+    await expect(page.getByText('acme-laptop · Tillerly 0.3.0')).toBeVisible();
     await expect(page.getByText('is too old for this control plane')).toHaveCount(0);
   });
 });

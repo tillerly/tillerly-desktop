@@ -18,7 +18,6 @@ interface TestBridge {
 const aBridge = (): TestBridge => {
   const listeners = new Set<(start: DesktopStart) => void>();
   const bridge = {
-    openThisMachine: vi.fn(),
     onUpdate: () => () => undefined,
     downloadUpdate: vi.fn(),
     restartToUpdate: vi.fn(),

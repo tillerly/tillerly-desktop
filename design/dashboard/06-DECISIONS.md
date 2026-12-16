@@ -46,7 +46,7 @@ use it):
 - **Routes**: the existing pages, with the selection in the URL — `/work/:id` (a human action),
   `/builder/:id`, `/builder/start` and `/builder/start/:key`, `/plans/:id` and `/plans/new`,
   `/triage/:id`, `/runs/:id`, `/settings/projects/:id`, `/settings/connectors/:id`,
-  `/settings/runner/worktrees/:id`, `/settings/teams/members/:id`. Work is at `/work`. `/builder`
+  `/settings/worktrees/:id`, `/settings/teams/members/:id`. Work is at `/work`. `/builder`
   and `/plans` without an id go to the first that needs the member (`replace`). Every page of the
   frame is a tenant's, under `/t/<tenant>/`.
 - **Breakpoints**: the detail pane is a `Sheet` under 1,100 px; the sidebar is a `Sheet` under
@@ -192,19 +192,24 @@ use it):
   Remove (or Delete connector, for one added by hand), Discard, Test, and the one button —
   **Connect**, **Replace the credential** or **Save**. Leaving with changes asks.
 
-### Settings › Runner
+### Settings › This machine
 
-- The page answers *Is my Runner working, and what does it keep on this machine?*: the Runner's line
-  with its glyph, paired and last seen, **Resolvers busy**, **Queued**, version, **Revoke** (asking
-  first); the offline or outdated notice with its commands; **Slots** (Work's Agents rows, linked);
-  **Worktrees on this machine** with **Refresh**.
-- **No readiness list**: no capability is needed of a Runner yet, so it would be empty. **Checks**
-  is the Builder ticket's tab alone.
-- A worktree chosen at `/settings/runner/worktrees/:id` — none until one is —: its path, facts,
-  whether it is safe to delete, **Open the ticket**, **Delete the worktree** (asking first). Under
-  it, **Pair another machine** is a row that opens on a click; it is open at once when no worktree
-  is chosen.
-- Not paired: the pairing steps alone and large, no detail pane.
+- The page answers *Does my machine work, and what may my agents do there?*, in one column: the
+  machine's state in its heading with the sessions running, its name and version, **Pause**; under it, in
+  Tillerly Desktop, setting rows — **Variables** (by name, a value never shown), **Confirmed commands**,
+  **Notifications**, **Sandbox** (one closed line of counts), **Logs**. What opens the sandbox wider is
+  confirmed in the application's own dialog.
+- In a browser: the state, and where its settings are.
+- **Pair another machine** and **Revoke** are there with a service shared by an organization only;
+  **Pair another machine** is a row that opens on a click.
+- **No slots**: Work's Agents list them. **No readiness list**: no capability is needed yet, so it
+  would be empty. **Checks** is the Builder ticket's tab alone.
+
+### Settings › Worktrees
+
+- The worktrees of the machine as it last listed them, **Refresh**, and in the detail pane the one
+  chosen at `/settings/worktrees/:id` — none until one is —: its path, facts, whether it is safe to
+  delete, **Open the ticket**, **Delete the worktree** (asking first).
 
 ### Settings › Harness
 
@@ -271,7 +276,8 @@ do: each is a decision of its own, decided before it is built.
 | Triage | Each bug's error count and title, the window, the errors read; a connector's "Paused" state |
 | A session's page | The worktree |
 | Settings › Connectors | The sessions a credential blocks (the projects that use it are said instead); a credential's label |
-| Settings › Runner | **Readiness**; a worktree's last session and its sandbox; **Merged** among a worktree's states |
+| Settings › This machine | **Readiness** |
+| Settings › Worktrees | A worktree's last session and its sandbox; **Merged** among a worktree's states |
 | Settings › Harness | The organization's limit (on Organization settings); This week and This month (rolling 7 and 30 days) |
 | Settings › Teams | **Reassign their work**; the one Team and one Role of a member |
 | Every page | Search in the ⌘K palette |

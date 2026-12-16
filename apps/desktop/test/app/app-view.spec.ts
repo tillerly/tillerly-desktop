@@ -70,11 +70,15 @@ describe('the Runner app’s view (D157)', () => {
       'problem',
     ],
   ] as const)(
-    'Given %s, when it is shown, then it is %s on the %s screen, the tray’s mark %s',
+    'Given %s, when it is shown, then it is %s, its part %s, the tray’s mark %s',
     (_, facts, phase, screen, icon) => {
       const view = views.viewOf(facts, IDENTITY);
 
-      expect([view.phase, view.screen, view.icon]).toEqual([phase, screen, icon]);
+      expect([view.phase, view.waitsForPairing, view.icon]).toEqual([
+        phase,
+        screen === 'pairing',
+        icon,
+      ]);
     },
   );
 
@@ -181,7 +185,7 @@ describe('This machine’s pairing line (D180)', () => {
       IDENTITY,
     );
 
-    expect(silent.signIn.reason).toBe('the control plane did not answer');
+    expect(silent.signIn.reason).toBeNull();
     expect(said.signIn.reason).toBe('This code expired');
   });
 
@@ -208,9 +212,9 @@ describe('this machine with its own API (D205)', () => {
     (_case, facts) => {
       const view = views.viewOf(facts, IDENTITY);
 
-      expect([view.phase, view.screen, view.icon]).toEqual([
+      expect([view.phase, view.waitsForPairing, view.icon]).toEqual([
         'getting_ready',
-        'settings',
+        false,
         'connecting',
       ]);
       expect(view.lines.phase).toBe('Getting ready…');

@@ -8,7 +8,7 @@ import { FakeRunner, forgetDeveloperRunner } from './support/runners';
 import { cancelDevelopersQueuedSessions } from './support/runs';
 import { signIn, StackApi } from './support/stack-api';
 // The Runner app's notifications (D158) as the API sends them, with no app: the member pairs a
-// `FakeRunner` on Settings › Runner, which opens the stream with its token; a human action written
+// `FakeRunner` on Settings › This machine, which opens the stream with its token; a human action written
 // with its `HumanActionOpened` is told at the outbox's next pass — exactly `human_action`, the
 // ticket, its first line, its link on Work, no count —, and the link opens the item on Work. And
 // the summary (D161): a human action open before the stream opens, which begins with `waiting`,
@@ -57,7 +57,7 @@ test.describe('The Runner app’s notifications: what waits for the member, told
     await resetDeveloperMutes();
   });
 
-  // Signed in, a project imported and a Runner paired on Settings › Runner, its token claimed.
+  // Signed in, a project imported and a Runner paired on Settings › This machine, its token claimed.
   const paired = async (page: Page, name: string): Promise<string> => {
     await signIn(page);
     const api = new StackApi(page);
@@ -66,7 +66,7 @@ test.describe('The Runner app’s notifications: what waits for the member, told
     const asked = await runner.askToPair(name);
     await page.goto(`/settings/runner?code=${asked.code}`);
     await page.getByRole('button', { name: 'Pair this Runner' }).click();
-    await expect(page.getByRole('heading', { name })).toBeVisible();
+    await expect(page.getByRole('main').getByText(name, { exact: true })).toBeVisible();
     await runner.claim(asked);
     return project.id;
   };

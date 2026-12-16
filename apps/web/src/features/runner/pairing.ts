@@ -9,28 +9,23 @@ import type {
   PairRunnerInput,
   RunnerView,
 } from '@tillerly/contracts/runners/runners.types';
-import type { ComponentType } from 'react';
-import type { DashboardClient } from '@/lib/desktop/desktop';
 import { presenceOf } from '@/features/my-runner';
 
-// The rules of Settings › Runner over the member's Runner and its pairing (its presence and the pace
+// The rules of Settings › This machine over the member's Runner and its pairing (its presence and the pace
 // it is read at are my-runner's): what the page warns of, the Runner asking with the code typed (D77) and whether it
-// can be paired, when Pair another machine opens, and what a pairing sends.
+// can be paired, and what a pairing sends.
 //
-// What a page shows of how this machine is paired or started, by where the dashboard runs (D180,
-// D187): in a browser, that Tillerly Desktop does it; in the application, This machine besides.
-export type HelpByClient = Readonly<Record<DashboardClient, ComponentType>>;
-
 // What the page warns of under the Runner: refused at its last hello for a wire older than the API
 // accepts (D117) — it ended, and waits to be updated —, or offline, its member's sessions waiting.
 // Outdated first: started again as it is, it would be refused again.
 export type RunnerNotice = 'outdated' | 'offline';
 
-export const runnerNoticeOf = (runner: RunnerView): RunnerNotice | null => {
+// In the application, the machine's state says itself where it is.
+export const runnerNoticeOf = (runner: RunnerView, inApplication: boolean): RunnerNotice | null => {
   if (runner.outdated) {
     return 'outdated';
   }
-  return presenceOf(runner) === 'offline' ? 'offline' : null;
+  return !inApplication && presenceOf(runner) === 'offline' ? 'offline' : null;
 };
 
 // Whether a code as typed has all its characters, what the API reads it without aside: only then is
@@ -72,12 +67,6 @@ export const PAIRABLE: Record<AskingState, boolean> = {
   notAsking: false,
   failed: false,
 };
-
-// Whether the way to pair another machine opens at once under the detail pane: when no worktree is
-// chosen, or when the link of another Runner opened the page; under a worktree chosen it is a row
-// that opens on a click, so the worktree keeps the pane.
-export const pairAnotherOpensAt = (worktreeChosen: boolean, linkedCode: string): boolean =>
-  !worktreeChosen || linkedCode !== '';
 
 // What Pair this Runner sends: the code, and — when the page shows a Runner of the person's
 // already, whose revocation it confirmed first — that this one replaces it. Without it, the API

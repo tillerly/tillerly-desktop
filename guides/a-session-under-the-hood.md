@@ -68,7 +68,7 @@ must fix and shown on the session's page:
 
 - "payments is disabled: enable it on Settings › Projects, or cancel this run"
 - "Resolver 3 of Dana is off: raise the resolvers on Settings › Harness"
-- "Dana has no Runner paired: pair one on Settings › Runner"
+- "Dana has no Runner paired: pair one on Settings › This machine"
 - "Dana's Runner (dana-laptop) is offline: start it on that machine"
 - the **harness** (the agent CLI, Claude Code today) is not logged in, a connector's credential
   expired, no default model is chosen, or the harness cannot guarantee what the agent may do

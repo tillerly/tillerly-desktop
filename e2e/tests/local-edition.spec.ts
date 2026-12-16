@@ -25,14 +25,18 @@ import {
 } from './support/local-stack';
 import type { LocalStack } from './support/support.interface';
 import {
+  answerQuestions,
   askedBy,
   breakRunner,
   commandsOf,
   cookiesOf,
   DASHBOARD_ORIGIN,
+  DESKTOP_VERSION,
   dashboardOf,
   dataDirOf,
   launchOnThisMachine,
+  machineOf,
+  machineStateOf,
   mendRunner,
   removeHome,
   removeService,
@@ -41,7 +45,6 @@ import {
   seedPairedRunner,
   stopFakeService,
   stubDesktop,
-  thisMachineOf,
 } from './support/runner-app';
 
 // Tillerly whole on this machine (D183–D185): the local stack — the API's real service on a
@@ -59,6 +62,9 @@ const PAIRED_MS = 60_000;
 // How long a silent Runner waits for its repair in these tests: longer than a pairing takes here.
 const REPAIR_AFTER_MS = 6_000;
 const CAN_NOT_RUN = 'Tillerly can’t run sessions';
+// A folder of a build tool the person lets their sessions write, and a value they give a variable.
+const CACHE = '/opt/acme/cache';
+const VALUE = 'acme-sandbox-e2e-value';
 // The headers of Tillerly Desktop's main process (D175): the only client of the local sign-in.
 const DESKTOP = {
   'tillerly-client': 'desktop/0.5.1',
@@ -191,16 +197,13 @@ test.describe('Tillerly on this machine (D184, D185)', () => {
       expect(readFileSync(signInFile, 'utf8')).not.toContain(localSecretOf(stack));
 
       // Paired by itself, on this machine's API.
-      const machine = await thisMachineOf(app);
-      await expect(machine.getByRole('status')).toContainText(`Online · ${hostname()}`, {
-        timeout: PAIRED_MS,
-      });
+      const machine = await machineOf(app);
+      await expect(machineStateOf(machine)).toHaveText('Ready', { timeout: PAIRED_MS });
       expect(commandsOf(stack.home).map((command) => command.args)).toEqual([
         ['service', 'install'],
       ]);
 
       // The person's menu: who they are and the theme, none of the phase 2's entries.
-      await dashboard.bringToFront();
       await dashboard.getByRole('button', { name: /^Open the menu of / }).click();
       await expect(dashboard.getByText(/@localhost$/)).toBeVisible();
       await expect(dashboard.getByRole('menuitem', { name: 'Sign out' })).toHaveCount(0);
@@ -208,16 +211,15 @@ test.describe('Tillerly on this machine (D184, D185)', () => {
       await expect(dashboard.getByText('Work in')).toHaveCount(0);
       await dashboard.keyboard.press('Escape');
 
-      // Settings › Runner names This machine; no other machine is offered.
-      await dashboard.goto(`${DASHBOARD_ORIGIN}/settings/runner`);
-      await expect(dashboard.getByRole('heading', { name: hostname() })).toBeVisible();
-      await expect(dashboard.getByRole('region', { name: 'Pair another machine' })).toHaveCount(0);
-      // Nobody revokes it, nor runs it (D205): no Revoke there, no Stop, Restart nor Pair again in This
-      // machine.
-      await expect(dashboard.getByRole('button', { name: 'Revoke' })).toHaveCount(0);
-      await expect(machine.getByRole('button', { name: 'Show the logs' })).toBeVisible();
+      // Settings › This machine names it: nobody pairs it, revokes it nor runs it (D205) — no Revoke, Stop,
+      // Restart nor Pair again —, and no other is offered.
       await expect(
-        machine.getByRole('button', { name: /^(Stop|Start|Restart|Pair again…)$/ }),
+        dashboard.getByText(`${hostname()} · Tillerly ${DESKTOP_VERSION}`),
+      ).toBeVisible();
+      await expect(dashboard.getByRole('region', { name: 'Pair another machine' })).toHaveCount(0);
+      await expect(dashboard.getByRole('button', { name: 'Show the logs' })).toBeVisible();
+      await expect(
+        dashboard.getByRole('button', { name: /^(Revoke|Stop|Start|Restart|Pair again…)$/ }),
       ).toHaveCount(0);
       // Settings lists no team: the phase 2's.
       await expect(dashboard.getByRole('link', { name: 'Teams' })).toHaveCount(0);
@@ -245,28 +247,29 @@ test.describe('Tillerly on this machine (D184, D185)', () => {
     const app = await launchOnThisMachine(stack.home, stack.keychain, REPAIR_AFTER_MS);
     try {
       await stubDesktop(app);
-      const machine = await thisMachineOf(app);
-      const state = machine.getByRole('status');
+      const machine = await machineOf(app);
+      const state = machineStateOf(machine);
 
       await expect(state).toContainText('Getting ready…');
-      await expect(state).toContainText(CAN_NOT_RUN, { timeout: PAIRED_MS });
-      await expect(state).toContainText(
-        'What runs them on this machine stops as soon as it starts. The logs say why.',
-      );
+      await expect(state).toHaveText(CAN_NOT_RUN, { timeout: PAIRED_MS });
+      await expect(
+        machine.getByText(
+          'What runs them on this machine stops as soon as it starts. The logs say why.',
+        ),
+      ).toBeVisible();
       // Paired, then repaired once: its service written again and started.
       expect(commandsOf(stack.home).map((command) => command.args)).toEqual([
         ['service', 'install'],
         ['service', 'env'],
         ['service', 'start'],
       ]);
-      const head = machine.locator('section').filter({ has: state });
-      await expect(head.getByRole('button', { name: 'Show the logs' })).toBeVisible();
+      // Beside Try again, and on their own row.
+      await expect(machine.getByRole('button', { name: 'Show the logs' })).toHaveCount(2);
 
       mendRunner(stack.home);
-      await head.getByRole('button', { name: 'Try again' }).click();
+      await machine.getByRole('button', { name: 'Try again' }).click();
 
-      await expect(state).toContainText(`Online · ${hostname()}`, { timeout: PAIRED_MS });
-      await expect(state).not.toContainText(CAN_NOT_RUN);
+      await expect(state).toHaveText('Ready', { timeout: PAIRED_MS });
       // The pairing this machine had with its API, replaced: no question about another machine.
       expect(await askedBy(app)).toEqual([]);
     } finally {
@@ -283,10 +286,10 @@ test.describe('Tillerly on this machine (D184, D185)', () => {
     const app = await launchOnThisMachine(stack.home, stack.keychain, REPAIR_AFTER_MS);
     try {
       await stubDesktop(app);
-      const state = (await thisMachineOf(app)).getByRole('status');
+      const state = machineStateOf(await machineOf(app));
 
       await expect(state).toContainText('Getting ready…');
-      await expect(state).toContainText(`Online · ${hostname()}`, { timeout: PAIRED_MS });
+      await expect(state).toHaveText('Ready', { timeout: PAIRED_MS });
       expect(commandsOf(stack.home).map((command) => command.args)).toEqual([
         ['service', 'install'],
       ]);
@@ -296,24 +299,80 @@ test.describe('Tillerly on this machine (D184, D185)', () => {
     }
   });
 
-  test('Given a machine whose pairing was forgotten, when Tillerly Desktop runs, then it pairs it again by itself, and This machine says that what it had confirmed is asked again (D160, D205)', async () => {
+  test('Given a machine whose pairing was forgotten, when Tillerly Desktop runs, then it pairs it again by itself, and its page says that what it had confirmed is asked again (D160, D205)', async () => {
     test.setTimeout(PAIRED_MS * 2);
     resetMachine(stack.home);
     seedForgottenPairing(stack.home);
     const app = await launchOnThisMachine(stack.home, stack.keychain);
     try {
       await stubDesktop(app);
-      const machine = await thisMachineOf(app);
+      const machine = await machineOf(app);
 
-      await expect(machine.getByRole('status')).toContainText(`Online · ${hostname()}`, {
-        timeout: PAIRED_MS,
-      });
+      await expect(machineStateOf(machine)).toHaveText('Ready', { timeout: PAIRED_MS });
       await expect(
         machine
-          .getByRole('region', { name: 'Confirmed on this machine' })
+          .getByRole('region', { name: 'Confirmed commands' })
           .getByText('Tillerly set this machine up again', { exact: false }),
       ).toBeVisible();
       expect(await askedBy(app)).toEqual([]);
+    } finally {
+      await app.close();
+      stopFakeService(stack.home);
+    }
+  });
+
+  test('Given this machine’s settings, when its person changes them on its page, then each goes through the Runner’s own command; what opens the sandbox wider, and a variable, only once confirmed in the application’s dialog, naming it — never a variable’s value (D206)', async () => {
+    test.setTimeout(PAIRED_MS * 2);
+    resetMachine(stack.home);
+    const app = await launchOnThisMachine(stack.home, stack.keychain);
+    try {
+      await stubDesktop(app);
+      const machine = await machineOf(app);
+      await expect(machineStateOf(machine)).toHaveText('Ready', { timeout: PAIRED_MS });
+      const sandbox = machine.getByRole('region', { name: 'Sandbox' });
+      await sandbox.getByRole('button', { name: /^0 writable folders/ }).click();
+      const written = sandbox.getByRole('region', { name: 'Folders they may write' });
+      const path = written.getByRole('textbox');
+
+      // Not confirmed: nothing is changed, and what was typed stays.
+      await answerQuestions(app, false);
+      await path.fill(CACHE);
+      await written.getByRole('button', { name: 'Add', exact: true }).click();
+      await expect(written.getByText('Nothing was changed.')).toBeVisible();
+      await expect(path).toHaveValue(CACHE);
+      expect(commandsOf(stack.home).map(({ args }) => args)).toEqual([['service', 'install']]);
+
+      await answerQuestions(app, true);
+      await written.getByRole('button', { name: 'Add', exact: true }).click();
+      await expect(written.getByText(CACHE, { exact: true })).toBeVisible();
+      await written.getByRole('button', { name: `Remove ${CACHE}` }).click();
+      await expect(written.getByText('None added.')).toBeVisible();
+
+      // A variable: its name in the settings, its value in the service, which starts again.
+      const variables = machine.getByRole('region', { name: 'Variables' });
+      await variables.getByRole('button', { name: 'Add variable' }).click();
+      const dialog = machine.getByRole('dialog', { name: 'Add a variable' });
+      await dialog.getByLabel('Name').fill('GCP_PROJECT');
+      await dialog.getByLabel('Value').fill(VALUE);
+      await dialog.getByRole('button', { name: 'Add', exact: true }).click();
+      await expect(dialog).toBeHidden();
+      await expect(variables.getByText('GCP_PROJECT', { exact: true })).toBeVisible();
+      await expect(machineStateOf(machine)).toHaveText('Ready');
+
+      expect(commandsOf(stack.home).slice(1)).toEqual([
+        { args: ['config', 'cache', 'add', CACHE], given: [] },
+        { args: ['config', 'cache', 'remove', CACHE], given: [] },
+        { args: ['config', 'variable', 'add', 'GCP_PROJECT'], given: [] },
+        { args: ['service', 'env', '--set', 'GCP_PROJECT'], given: ['GCP_PROJECT'] },
+      ]);
+      const asked = await askedBy(app);
+      expect(asked.map(({ title }) => title)).toEqual([
+        `Let your sessions write in ${CACHE}?`,
+        `Let your sessions write in ${CACHE}?`,
+        'Give GCP_PROJECT to your sessions?',
+      ]);
+      expect(JSON.stringify(asked)).not.toContain(VALUE);
+      expect(await machine.content()).not.toContain(VALUE);
     } finally {
       await app.close();
       stopFakeService(stack.home);

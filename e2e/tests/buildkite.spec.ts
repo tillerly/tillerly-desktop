@@ -101,7 +101,7 @@ test.describe('Buildkite: a red build of a pipeline that names its repository by
     // server's own list_ci_jobs and read_ci_log, not a buildkite-mcp connector.
     await page.goto(`/runs/${await queuedFollowUpOf(KEY)}`);
     await expect(page.getByRole('alert').filter({ hasText: /^Waiting/ })).toContainText(
-      'has no Runner paired: pair one on Settings › Runner',
+      'has no Runner paired: pair one on Settings › This machine',
     );
   });
 });

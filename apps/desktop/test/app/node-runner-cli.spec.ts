@@ -1,7 +1,8 @@
 import { spawn, type ChildProcessByStdio } from 'node:child_process';
 import type { Readable } from 'node:stream';
 import { describe, expect, test } from 'vitest';
-import type { SpawnPlace } from '../../src/common/common.interface';
+import type { ExecOptions, ExecResult, SpawnPlace } from '../../src/common/common.interface';
+import { JsonUtils } from '../../src/common/utils/json.utils';
 import { PauseUtils } from '../../src/common/utils/pause.utils';
 import { ProcessUtils } from '../../src/common/utils/process.utils';
 import type { RunnerConfig } from '../../src/config/config.interface';
@@ -34,6 +35,15 @@ class ProcessesInMemory extends ProcessUtils {
       { stdio: ['ignore', 'pipe', 'pipe'] },
     );
   }
+
+  // What a command run to its end was given, and what it answers.
+  executed: ExecOptions | null = null;
+  answer: Pick<ExecResult, 'code' | 'stdout' | 'stderr'> = { code: 0, stdout: '', stderr: '' };
+
+  override execFile(input: ExecOptions): Promise<ExecResult> {
+    this.executed = input;
+    return Promise.resolve(this.answer as ExecResult);
+  }
 }
 
 const optionsWith = (testRunner: RunnerProgram | null): AppOptions => ({
@@ -52,6 +62,7 @@ const optionsWith = (testRunner: RunnerProgram | null): AppOptions => ({
 const cliWith = (processes: ProcessesInMemory, testRunner: RunnerProgram | null) =>
   new NodeRunnerCli(
     processes,
+    new JsonUtils(),
     optionsWith(testRunner),
     {
       PATH: '/usr/bin',
@@ -105,5 +116,50 @@ describe('the Runner’s pairing run by the app (D157)', () => {
       'http://127.0.0.1:4191',
       '--no-browser',
     ]);
+  });
+});
+
+describe('the machine’s settings read and changed by the Runner’s command (D206)', () => {
+  const SETTINGS = {
+    harnessPaths: { claude: '/opt/bin/claude' },
+    caches: ['/Users/bea/.cargo'],
+    noRead: [],
+    variables: ['NPM_TOKEN'],
+    linkAllow: [],
+  };
+
+  test('Given a change, when the command is run, then the Runner of the bundles is given its words and --json, never a token of the app; the settings are its last line, after what it logs', async () => {
+    const processes = new ProcessesInMemory();
+    processes.answer = {
+      code: 0,
+      stdout: `[Nest] Starting Nest application...\n${JSON.stringify(SETTINGS)}\n`,
+      stderr: '',
+    };
+
+    const answer = await cliWith(processes, null).config(['cache', 'add', '/Users/bea/.cargo']);
+
+    expect(answer).toMatchObject({ ok: true, settings: SETTINGS });
+    expect(processes.executed?.args).toEqual([
+      '/acme/apps/desktop/bundle/runner/main.js',
+      'config',
+      'cache',
+      'add',
+      '/Users/bea/.cargo',
+      '--json',
+    ]);
+    expect(processes.executed?.env).not.toHaveProperty('GITHUB_TOKEN');
+  });
+
+  test('Given a refusal, then it says what the command said, with no settings; an answer that does not read is none either', async () => {
+    const processes = new ProcessesInMemory();
+    processes.answer = { code: 1, stdout: '', stderr: 'settings.json is not this machine’s\n' };
+    expect(await cliWith(processes, null).config(['show'])).toEqual({
+      ok: false,
+      said: 'settings.json is not this machine’s',
+      settings: null,
+    });
+
+    processes.answer = { code: 0, stdout: 'caches  none added\n', stderr: '' };
+    expect((await cliWith(processes, null).config(['show'])).settings).toBeNull();
   });
 });

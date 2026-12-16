@@ -1,15 +1,21 @@
 import { describe, expect, test } from 'vitest';
-import { environmentChangeSchema, secondInstanceSchema } from '../../src/app/runner-app.validators';
+import { machineChangeSchema } from '../../src/bridge/bridge.validators';
+import { secondInstanceSchema } from '../../src/app/runner-app.validators';
 
-// What the window may ask to change of the sessions' environment, read in the main process: a
-// renderer is untrusted, and the values are given to the Runner's command in its environment.
-describe('the variables the window may change', () => {
+// What the dashboard's page may ask to change of the machine (D206), read in the main process: a renderer is
+// untrusted, the values are given to what runs the sessions, and a path is confirmed by its name.
+const setting = (name: string, value = 'x') =>
+  machineChangeSchema.safeParse({ kind: 'set_variable', name, value }).success;
+const removing = (name: string) =>
+  machineChangeSchema.safeParse({ kind: 'remove_variable', name }).success;
+const caching = (path: string) =>
+  machineChangeSchema.safeParse({ kind: 'add_cache', path }).success;
+
+describe('the variables the page may change', () => {
   test.each(['GCP_PROJECT', 'HTTPS_PROXY', 'NODE_EXTRA_OPTS'])(
     'Given %s, when it is set, then it is taken',
     (name) => {
-      expect(
-        environmentChangeSchema.safeParse({ set: [{ name, value: 'x' }], unset: [] }).success,
-      ).toBe(true);
+      expect(setting(name)).toBe(true);
     },
   );
 
@@ -22,23 +28,31 @@ describe('the variables the window may change', () => {
     'LD_PRELOAD',
     'ELECTRON_RUN_AS_NODE',
     'npm_config_prefix',
+    '1NAME',
   ])(
-    'Given %s, which the service records itself or which changes how the command runs, when it is set or unset, then it is refused',
+    'Given %s, which the service records itself, changes how a command runs or is no name, when it is set or removed, then it is refused',
     (name) => {
-      expect(
-        environmentChangeSchema.safeParse({ set: [{ name, value: 'x' }], unset: [] }).success,
-      ).toBe(false);
-      expect(environmentChangeSchema.safeParse({ set: [], unset: [name] }).success).toBe(false);
+      expect([setting(name), removing(name)]).toEqual([false, false]);
     },
   );
 
   test('Given a value with a line break, when it is set, then it is refused', () => {
-    expect(
-      environmentChangeSchema.safeParse({
-        set: [{ name: 'GCP_PROJECT', value: 'a\nb' }],
-        unset: [],
-      }).success,
-    ).toBe(false);
+    expect(setting('GCP_PROJECT', 'a\nb')).toBe(false);
+  });
+});
+
+describe('the paths the page may send', () => {
+  test.each(['/opt/acme', '~/.cargo/registry'])('Given %s, then it is taken', (path) => {
+    expect(caching(path)).toBe(true);
+  });
+
+  test.each([
+    ['a relative one', 'acme'],
+    ['the home itself, with no folder', '~/'],
+    ['a line break, which would write another line in the dialog', '/opt/acme\n/etc'],
+    ['a character that turns the text around it', '/opt/\u202eacme'],
+  ])('Given %s, then it is refused', (_case, path) => {
+    expect(caching(path)).toBe(false);
   });
 });
 

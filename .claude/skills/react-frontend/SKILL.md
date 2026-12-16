@@ -378,6 +378,8 @@ review. They are not style preferences: every one is silent.
 | `a.error ?? b.error` in one notice | A stale failure hides a fresh one | one `ErrorNotice` per mutation, beside what failed |
 | a type in `apps/web` "mirroring" a view | It mirrors what somebody read once | `import type` from the contract |
 | `(value: never) => …` to make a heterogeneous table typecheck | `never` is assignable to every parameter type, so every function satisfies it | generic over the key; assert once, on the value, inside a helper |
+| `mutate(body, { onSuccess })` in a component the write makes disappear | The component unmounts as the queries are read again, and what had to follow never runs | the hook takes it and calls it in its `mutationFn` (`references/api-and-state.md`) |
+| `<h2><span role="status">…</span></h2>` | The heading loses its name | the status region around the heading (`references/ui-ux.md`) |
 | a test helper that builds its own `QueryClient` | The policy under test lives on the real one | `createQueryClient()`, with one default overridden |
 
 The two questions that catch most of this before it is written:

@@ -5,7 +5,7 @@ import { linkClassName } from '@tillerly/ui/molecules/Link';
 import type { ScanNote as ScanNoteKey } from '../scan-summary';
 import { inShownTenant } from '@/lib/pages/tenant-paths';
 
-// The page a note sends the member to: Settings › Runner, where a Runner is paired.
+// The page a note sends the member to: Settings › This machine, where a Runner is paired.
 // Made when the note renders, in the tenant shown: a link made at the module's load has no tenant.
 const markup = () => ({
   runner: <Link to={inShownTenant(RUNNER_PATH)} className={linkClassName} />,

@@ -39,7 +39,7 @@ const build = (): void => {
   rmSync(STACK_DIR, { recursive: true, force: true });
   mkdirSync(API_OUT, { recursive: true });
   // Tillerly Desktop bundled (D200): the Runner built — its protocol, which the API requires from
-  // apps/runner/dist — and its bundle, the desktop's main process, This machine's window and the
+  // apps/runner/dist — and its bundle, the desktop's main process, the confirmation's window and the
   // dashboard (bundle/desktop, bundle/window, bundle/dashboard), which the specs through Electron
   // start (D157). The builds are incremental, and the Runner's the same as npm run dev's.
   runStep('desktop-bundle', NPM, ['run', 'bundle', '-w', '@tillerly/desktop'], ROOT);

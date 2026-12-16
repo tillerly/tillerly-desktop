@@ -39,7 +39,7 @@ describe('the questions before an action', () => {
     ).toBe('1 session is running. Updating stops it.');
   });
 
-  test.each(['stop', 'restart', 'update', 'save'] as const)(
+  test.each(['stop', 'restart', 'update'] as const)(
     'Given no session running, when %s is asked for, then nothing is asked',
     (action) => {
       expect(confirmations.questionOf(action, [])).toBeNull();

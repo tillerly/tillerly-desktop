@@ -1,17 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { ApiError } from '@/lib/http/client';
 import { pairingRequestView, runnerView } from '@/mocks/fixtures/runner';
-import {
-  askingStateOf,
-  isWholeCode,
-  pairAnotherOpensAt,
-  PAIRABLE,
-  pairBodyOf,
-  runnerNoticeOf,
-} from './pairing';
+import { askingStateOf, isWholeCode, PAIRABLE, pairBodyOf, runnerNoticeOf } from './pairing';
 
-// The rules of pairing on Settings › Runner: what the page warns of under it (D117); the Runner asking with
-// the code typed and when it may be paired (D77); where Pair another machine opens; and whether
+// The rules of pairing on Settings › This machine: what the page warns of under it (D117); the Runner asking with
+// the code typed and when it may be paired (D77); and whether
 // Pair this Runner replaces a Runner.
 
 describe('What the page warns of under the Runner (D117)', () => {
@@ -25,7 +18,13 @@ describe('What the page warns of under the Runner (D117)', () => {
       'outdated',
     ],
   ] as const)('Given a Runner %s, then the notice is %s', (_, facts, notice) => {
-    expect(runnerNoticeOf(runnerView(facts))).toBe(notice);
+    expect(runnerNoticeOf(runnerView(facts), false)).toBe(notice);
+  });
+
+  test('Given the application, when the machine is offline, then nothing is warned of: its state says it; outdated, it still is', () => {
+    const offline = { online: false, state: 'offline' } as const;
+    expect(runnerNoticeOf(runnerView(offline), true)).toBeNull();
+    expect(runnerNoticeOf(runnerView({ outdated: true }), true)).toBe('outdated');
   });
 });
 
@@ -81,14 +80,6 @@ describe('The Runner asking with the code typed (D77)', () => {
       notAsking: false,
       failed: false,
     });
-  });
-});
-
-describe('Pair another machine under the detail pane', () => {
-  test('Given what the pane shows, when the way to pair another machine is laid out, then it opens at once with no worktree chosen or with the link of another Runner, and is a row under a worktree chosen', () => {
-    expect(pairAnotherOpensAt(false, '')).toBe(true);
-    expect(pairAnotherOpensAt(true, 'ABCD-1234')).toBe(true);
-    expect(pairAnotherOpensAt(true, '')).toBe(false);
   });
 });
 

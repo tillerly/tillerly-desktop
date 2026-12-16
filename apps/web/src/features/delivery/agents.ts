@@ -15,8 +15,6 @@ export type AgentDoing = 'running' | 'queued' | 'waitsForYou' | 'free';
 export interface AgentRow {
   // The slot, as a key: its actor and its number.
   id: string;
-  // Its actor: Settings › Runner counts the resolvers busy.
-  actorType: ActorType;
   name: string;
   doing: AgentDoing;
   // What its session works on: a ticket, a plan, a project; none when it has no session.
@@ -88,7 +86,6 @@ const nameOf = ({ actor, slot }: Slot): string =>
 
 const sessionRow = (slot: Slot, run: RunView, doing: AgentDoing): AgentRow => ({
   id: `${slot.actor.type}-${slot.slot}`,
-  actorType: slot.actor.type,
   name: nameOf(slot),
   doing,
   subject: SUBJECT[slot.actor.type](run) ?? run.projectName,
@@ -98,7 +95,6 @@ const sessionRow = (slot: Slot, run: RunView, doing: AgentDoing): AgentRow => ({
 
 const askingRow = (slot: Slot, action: HumanActionView): AgentRow => ({
   id: `${slot.actor.type}-${slot.slot}`,
-  actorType: slot.actor.type,
   name: nameOf(slot),
   doing: 'waitsForYou',
   subject: action.ticketKey,
@@ -108,7 +104,6 @@ const askingRow = (slot: Slot, action: HumanActionView): AgentRow => ({
 
 const freeRow = (slot: Slot): AgentRow => ({
   id: `${slot.actor.type}-${slot.slot}`,
-  actorType: slot.actor.type,
   name: nameOf(slot),
   doing: 'free',
   subject: null,

@@ -19,7 +19,7 @@ const CADENCE: Record<RunnerCadence, number> = {
   none: SLOW_MS,
 };
 
-// The member's Runner, read at its CADENCE: Settings › Runner, the status line of the sidebar, and
+// The member's Runner, read at its CADENCE: Settings › This machine, the status line of the sidebar, and
 // every page that asks it something.
 export const useMyRunner = () =>
   useQuery({

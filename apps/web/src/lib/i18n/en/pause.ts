@@ -3,7 +3,7 @@
 export const pause = {
   // The menu's button in the sidebar, which shows only its glyph.
   menu: 'Pause or resume your sessions',
-  // The same on Settings › Runner, by what it opens on.
+  // The same on Settings › This machine, by what it opens on.
   running: 'Pause',
   paused: 'Paused',
   choices: {

@@ -11,7 +11,7 @@ export interface RunnerLine {
   sessions: number | null;
 }
 
-// A Runner paired, by the glyph of its presence, as Settings › Runner draws it, on the corner of its
+// A Runner paired, by the glyph of its presence, as Settings › This machine draws it, on the corner of its
 // icon only when it is not at work: online, the icon alone, its words say it; connecting
 // or offline, their glyphs; no Runner, nothing set.
 const LINE: Record<RunnerCadence, Pick<RunnerLine, 'badge' | 'label'>> = {

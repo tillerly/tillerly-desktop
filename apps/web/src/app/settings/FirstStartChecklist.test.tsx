@@ -9,7 +9,7 @@ import { FirstStartChecklist } from './FirstStartChecklist';
 import { harnessView } from './settings-fixtures';
 
 // The checklist of the first start, on Settings: its label and how many steps are done, a step done
-// with no link, each step to do opening its section (Open Runner, Open Harness, Open Projects); its
+// with no link, each step to do opening its section (Open This machine, Open Harness, Open Projects); its
 // place kept while its facts load — its label and a row a step —, so the section under it does not
 // move; no checklist once all is done.
 const SETTINGS = { reposRoot: '/Users/you/projects' };
@@ -35,7 +35,7 @@ describe('FirstStartChecklist', () => {
     const rowOf = (words: string) =>
       within(screen.getByText(words).closest('li') as HTMLElement).getByRole('link');
     expect(rowOf('Pair your Runner').getAttribute('href')).toBe(pageInTenant('/settings/runner'));
-    expect(rowOf('Pair your Runner').textContent).toBe('Open Runner');
+    expect(rowOf('Pair your Runner').textContent).toBe('Open This machine');
     expect(rowOf('Choose the harness and its model').getAttribute('href')).toBe(
       pageInTenant('/settings/harness'),
     );

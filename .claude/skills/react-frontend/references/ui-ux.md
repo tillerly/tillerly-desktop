@@ -170,6 +170,11 @@ member would act on, once:
 - **One live region per kind of announcement**, polite, mounted with the page —
   a region inserted together with its text is not read. Assertive only for the
   failure of the member's own action.
+- **A live region goes around a heading, never inside it.** `role="status"`
+  takes its name from nothing it holds, so a heading whose only text is a
+  status region has no name: a screen reader's list of headings shows it empty,
+  and `getByRole('heading', { name })` finds nothing. The region wraps the
+  `<h2>` (`features/runner/components/MachineState.tsx`).
 - **Which change is worth a sentence is a rule**: a pure function from the
   previous and the current state to a key of the bundle, or none, in the
   feature, tested without a DOM. The hook that remembers the previous state is

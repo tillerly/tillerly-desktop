@@ -1,11 +1,18 @@
-import { _electron, type ElectronApplication, type Page, test } from '@playwright/test';
+import {
+  _electron,
+  type ElectronApplication,
+  expect,
+  type Locator,
+  type Page,
+  test,
+} from '@playwright/test';
 import { execFile, execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { z } from 'zod';
-import { ROOT, VENDORS_URL } from '../../stack/stack.constants';
+import { DEVELOPER, ROOT, VENDORS_URL } from '../../stack/stack.constants';
 import { UPDATES_PATH } from '../../vendors/vendors.constants';
 import type {
   AppLook,
@@ -38,14 +45,14 @@ const COMMAND_MS = 30_000;
 // videos, a paired Runner seeded, the app's command typed, and what the application asked, opened
 // and notified, read from its stubs.
 //
-// This machine's own size (WINDOW_SIZE of the app): its video is the window as the member sees it.
-export const APP_VIDEO_SIZE = { width: 680, height: 780 } as const;
+// A Machine confirmation's own size (WINDOW_SIZE of the app): its video is the window as the member sees it.
+export const APP_VIDEO_SIZE = { width: 680, height: 560 } as const;
 // The dashboard's window (DASHBOARD_WINDOW_SIZE of the app, D180).
 export const DASHBOARD_VIDEO_SIZE = { width: 1280, height: 800 } as const;
 // Electron's own keychain stands in for the system's (Chromium's switch): the safeStorage of the
 // application under test never touches the member's Keychain (D180).
 const MOCK_KEYCHAIN = '--use-mock-keychain';
-// The dashboard's origin in the application's window (D180), and This machine's, a file.
+// The dashboard's origin in the application's window (D180), and a Machine confirmation's, a file.
 export const DASHBOARD_ORIGIN = 'tillerly-app://dashboard';
 
 // The version of the Tillerly Desktop under test, its package's: the one a release's tag names
@@ -53,7 +60,7 @@ export const DASHBOARD_ORIGIN = 'tillerly-app://dashboard';
 export const DESKTOP_VERSION = z
   .object({ version: z.string() })
   .parse(JSON.parse(readFileSync(join(ROOT, 'apps', 'desktop', 'package.json'), 'utf8'))).version;
-const THIS_MACHINE_SCHEME = 'file:';
+const CONFIRMATION_SCHEME = 'file:';
 
 // Playwright's own default for a window's theme, named: the specs film the app light unless a test
 // lets the system's theme reach it.
@@ -83,12 +90,12 @@ const launchOf = (
     colorScheme: look.colorScheme,
   });
 
-// The app as most specs start it: filmed light, at This machine's size or the one given.
+// The app as most specs start it: filmed light, at the dashboard's size or the one given.
 export const launchRunnerApp = (
   home: string,
   controlPlane: string,
   node: string,
-  video: { width: number; height: number } = APP_VIDEO_SIZE,
+  video: { width: number; height: number } = DASHBOARD_VIDEO_SIZE,
 ): Promise<ElectronApplication> =>
   launchOf(home, controlPlane, node, { video, colorScheme: FILMED_THEME });
 
@@ -136,23 +143,35 @@ export const dashboardOf = async (app: ElectronApplication): Promise<Page> => {
   return window;
 };
 
-// This machine, the Runner app's window: the one open, else opened from the dashboard's bridge,
-// as Settings › Runner's button opens it.
-export const thisMachineOf = async (app: ElectronApplication): Promise<Page> => {
-  const open = app.windows().find((window) => window.url().startsWith(THIS_MACHINE_SCHEME));
-  if (open !== undefined) {
-    return open;
-  }
+// The member signs in, in the application's window, as they do in a browser.
+export const signInInApp = async (dashboard: Page): Promise<void> => {
+  await dashboard.waitForURL(`${DASHBOARD_ORIGIN}/sign-in`);
+  await dashboard.getByRole('textbox', { name: 'Email' }).fill(DEVELOPER.email);
+  await dashboard.getByRole('textbox', { name: 'Password' }).fill(DEVELOPER.password);
+  await dashboard.getByRole('button', { name: 'Sign in' }).click();
+  await dashboard.waitForURL(`${DASHBOARD_ORIGIN}/**/work`);
+};
+
+// Settings › This machine in the dashboard's window (D206), once the person is signed in there.
+export const machineOf = async (app: ElectronApplication): Promise<Page> => {
   const dashboard = await dashboardOf(app);
-  const opening = app.waitForEvent('window');
-  await dashboard.evaluate(() =>
-    (
-      window as unknown as { tillerlyDesktop: { openThisMachine(): void } }
-    ).tillerlyDesktop.openThisMachine(),
-  );
-  const machine = await opening;
-  await machine.waitForLoadState('domcontentloaded');
-  return machine;
+  await dashboard.waitForURL(`${DASHBOARD_ORIGIN}/t/**`, { timeout: COMMAND_MS });
+  await dashboard.goto(`${DASHBOARD_ORIGIN}/settings/runner`);
+  await dashboard.waitForURL(`${DASHBOARD_ORIGIN}/t/**/settings/runner`);
+  return dashboard;
+};
+
+// Where the machine is, as the head of its page says it: announced, so a status.
+export const machineStateOf = (page: Page): Locator =>
+  page.getByRole('main').getByRole('status').getByRole('heading', { level: 2 });
+
+// The window of a Machine confirmation (D160), which the application opens by itself.
+export const confirmationOf = async (app: ElectronApplication): Promise<Page> => {
+  const isIts = (window: Page): boolean => window.url().startsWith(CONFIRMATION_SCHEME);
+  await expect.poll(() => app.windows().some(isIts), { timeout: COMMAND_MS }).toBe(true);
+  const window = app.windows().find(isIts) as Page;
+  await window.waitForLoadState('domcontentloaded');
+  return window;
 };
 
 export const dataDirOf = (home: string): string => join(home, 'data');
@@ -346,6 +365,7 @@ export const resetMachine = (home: string): void => {
     'fake-runner.json',
     'fake-runner-commands.jsonl',
     'fake-runner-ends',
+    'fake-runner-settings.json',
     join('runner', 'credentials.json'),
     join('runner', 'forgotten.json'),
     join('runner', 'control.sock'),

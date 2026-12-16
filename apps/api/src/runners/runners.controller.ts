@@ -13,7 +13,7 @@ import type {
 import { pairingCodeParamsSchema, pairRunnerBodySchema } from './runners.validators';
 import { MY_RUNNER, RUNNERS_PATH } from './runners.constants';
 
-// Settings › Runner: the person's own Runner (D54, D175). A Runner is no tenant's: these
+// Settings › This machine: the person's own Runner (D54, D175). A Runner is no tenant's: these
 // routes are out of the tenant's mount, at /api/runners only, read for the person signed in — the same
 // Runner in every tenant of theirs. A person sees and changes only theirs.
 @Controller(RUNNERS_PATH)

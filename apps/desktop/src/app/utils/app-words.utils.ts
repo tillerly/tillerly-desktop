@@ -5,8 +5,10 @@ import type { RunnerSessionStatus } from '@tillerly/runner/protocol/control/cont
 import type { AnotherMachine } from '../approval/approval.types';
 import { APP_LANGUAGE, APP_NAMESPACE, APP_RESOURCES } from '../i18n/i18n.constants';
 import '../i18n/i18n.interface';
-import type { DesktopUpdate, DesktopUpdatePhase } from '../../bridge/bridge.types';
+import type { DesktopUpdate, DesktopUpdatePhase, MachineFailure } from '../../bridge/bridge.types';
 import type { Notification } from '@tillerly/contracts/notifications/notifications.types';
+import type { MachineChangePlan } from '../machine/machine.interface';
+import type { AskedChangeKind } from '../machine/machine.types';
 import type { NotificationWords, Question } from '../runner-app.interface';
 import type { AppPhase, ConfirmedAction } from '../runner-app.types';
 
@@ -124,7 +126,6 @@ export class AppWordsUtils {
       stop_now: this.t('confirm.stop_now.detail', { count: sessions.length }),
       restart: failing,
       update: '',
-      save: failing,
       pair_again: this.t('confirm.pair_again.detail'),
     };
     const cancel = this.t('confirm.cancel');
@@ -133,7 +134,6 @@ export class AppWordsUtils {
       stop_now: cancel,
       restart: cancel,
       update: this.t('confirm.update.cancel'),
-      save: cancel,
       pair_again: cancel,
     };
     const question: Question = {
@@ -143,6 +143,34 @@ export class AppWordsUtils {
       cancel: cancels[action],
     };
     return question;
+  }
+
+  // A change of the machine asked first (D206): what it changes, named whole, and what follows — the
+  // sessions that fail too, when it restarts what runs them.
+  questionOfChange(
+    kind: AskedChangeKind,
+    { subject, steps }: MachineChangePlan,
+    sessions: readonly RunnerSessionStatus[],
+  ): Question {
+    const keys = this.keysOf(sessions);
+    const restarts = steps.some((step) => step.kind === 'service') && sessions.length > 0;
+    return {
+      title: this.t(`change.${kind}.title`, { subject }),
+      detail: [this.t(`change.${kind}.detail`)]
+        .concat(
+          this.optional.itemsWhen(restarts, [
+            this.failures[`${keys.length > 0}`](sessions.length, keys),
+          ]),
+        )
+        .join('\n\n'),
+      confirm: this.t(`change.${kind}.button`),
+      cancel: this.t('confirm.cancel'),
+    };
+  }
+
+  // Why this machine can't run sessions (D205), for the tray: the page says it in its own words.
+  whyLine({ kind, reason }: MachineFailure): string {
+    return this.t(`why.${kind}`, { reason: reason ?? this.t('why.unanswered') });
   }
 
   // Tillerly Desktop's update in the banner's words, or nothing when none is newer.

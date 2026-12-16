@@ -14,6 +14,10 @@
  *   fake-runner.mts serve                      the Runner its service runs: online, on its socket — or
  *                                              ended at once, as one that cannot start, while
  *                                              fake-runner-ends is there
+ *   fake-runner.mts config show|<list> add|remove <value>|<harness>-path <path>|--unset --json
+ *                                              the machine's settings, kept in fake-runner-settings.json,
+ *                                              answered whole on one line as the Runner answers them;
+ *                                              each change kept in the commands
  *   fake-runner.mts api status --json          this machine's API's service, as tillerly-runner
  *                                              api status --json says it, from the files of
  *                                              <data dir>/api its service writes — endpoint.json,
@@ -103,6 +107,7 @@ const FILES = {
   socket: join(DATA_DIR, 'runner', 'control.sock'),
   logs: join(DATA_DIR, 'fake-runner.log'),
   ends: join(DATA_DIR, 'fake-runner-ends'),
+  settings: join(DATA_DIR, 'fake-runner-settings.json'),
   endpoint: join(DATA_DIR, 'api', 'endpoint.json'),
   startFailure: join(DATA_DIR, 'api', 'start-failure.json'),
   startWaiting: join(DATA_DIR, 'api', 'start-waiting.json'),
@@ -384,6 +389,66 @@ const api = (command: string, json: boolean): void => {
   process.stdout.write('Started.\n');
 };
 
+interface FakeSettings {
+  harnessPaths: Record<string, string>;
+  caches: string[];
+  noRead: string[];
+  variables: string[];
+  linkAllow: string[];
+}
+
+const NO_SETTINGS: FakeSettings = {
+  harnessPaths: {},
+  caches: [],
+  noRead: [],
+  variables: [],
+  linkAllow: [],
+};
+const LISTS: Readonly<Partial<Record<string, 'caches' | 'noRead' | 'variables' | 'linkAllow'>>> = {
+  cache: 'caches',
+  'no-read': 'noRead',
+  variable: 'variables',
+  'link-allow': 'linkAllow',
+};
+const PATH_WORD = /^([a-z0-9-]+)-path$/;
+
+// One change of them, by its words; null for a word that is no setting.
+const changed = (
+  settings: FakeSettings,
+  words: readonly string[],
+  unset: boolean,
+): FakeSettings | null => {
+  const [word = '', action = '', value = ''] = words;
+  const list = LISTS[word];
+  const harness = PATH_WORD.exec(word)?.[1];
+  if (list !== undefined) {
+    const others = settings[list].filter((kept) => kept !== value);
+    settings[list] = action === 'add' ? others.concat(value) : others;
+    return settings;
+  }
+  if (harness === undefined) return null;
+  delete settings.harnessPaths[harness];
+  if (!unset) settings.harnessPaths[harness] = action;
+  return settings;
+};
+
+// The machine's settings as the Runner's own command reads and writes them (D206).
+const config = (words: readonly string[], unset: boolean): void => {
+  const settings = (readJson(FILES.settings) ?? NO_SETTINGS) as FakeSettings;
+  if (words[0] === 'show') {
+    process.stdout.write(`${JSON.stringify(settings)}\n`);
+    return;
+  }
+  const next = changed(settings, words, unset);
+  if (next === null) {
+    process.stderr.write(`${words.join(' ')} is no setting of this Runner\n`);
+    process.exit(1);
+  }
+  record(['config'].concat(words, unset ? ['--unset'] : []), []);
+  writeFileSync(FILES.settings, JSON.stringify(next));
+  process.stdout.write(`${JSON.stringify(next)}\n`);
+};
+
 // The Runner in a terminal's mode, asking the stack's API to be paired as the Runner does
 // (POST /api/runner/pairings, then /claim until approved).
 const pair = async (url: string): Promise<void> => {
@@ -417,6 +482,8 @@ const pair = async (url: string): Promise<void> => {
   await claim();
 };
 
+// The service's --unset names a variable; the settings' is a word alone.
+const CONFIG = process.argv[2] === 'config';
 const { values, positionals } = parseArgs({
   args: process.argv.slice(2),
   allowPositionals: true,
@@ -424,8 +491,8 @@ const { values, positionals } = parseArgs({
   options: {
     url: { type: 'string' },
     set: { type: 'string', multiple: true },
-    unset: { type: 'string', multiple: true },
     json: { type: 'boolean' },
+    unset: CONFIG ? { type: 'boolean' } : { type: 'string', multiple: true },
   },
 });
 const strings = (value: unknown): string[] => (Array.isArray(value) ? value.map(String) : []);
@@ -437,6 +504,8 @@ if (positionals[0] === 'service') {
     strings(values.unset),
     values.json === true,
   );
+} else if (CONFIG) {
+  config(positionals.slice(1), values.unset === true);
 } else if (positionals[0] === 'api') {
   api(positionals[1] ?? '', values.json === true);
 } else if (positionals[0] === 'serve' && existsSync(FILES.ends)) {

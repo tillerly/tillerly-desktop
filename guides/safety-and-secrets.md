@@ -295,7 +295,7 @@ tickets' git —: a member allows only what they would run themselves.
 **The job carries commands** (D6 amended by D153): those its member allowed, which the Runner runs
 past its fixed limits. A compromised service could send one the fixed limits do not name — they are a
 list of names, never a boundary —, so **the member's machine confirms each one** (D160): the Runner runs outside the sandbox only the commands and command secrets its machine
-confirmed, by their exact words, asked once in This machine's window **Confirm on this machine** (or
+confirmed, by their exact words, asked once in Tillerly Desktop's own window **Confirm on this machine** (or
 with `tillerly-runner policy confirm`) and kept on that machine under its pairing. A line the service
 changes is asked again; one refused stays in the sandbox. The answer comes back on a socket of the
 member's user, which neither the service nor a session reaches: a session's sandbox opens no Unix
@@ -381,7 +381,7 @@ let the folder be renamed and replaced); the Runner makes it where the session c
 and the other slots' folders are out of its reach (otherwise a file
 the session wrote could run a command of its own outside the sandbox, or in another slot's git). So
 is every folder of the Runner's worktrees but its own slot's, beside its clone and beside
-the others (D90): the Runner lists, reads and deletes the worktrees there for Settings › Runner, outside
+the others (D90): the Runner lists, reads and deletes the worktrees there for Settings › Worktrees, outside
 any sandbox, and a link a session put there could lead it to rewrite another repository's
 configuration and delete a folder of the home. The Runner also trusts nothing there on
 its word: it lists only whole repositories with no link in their path, checks again right before it

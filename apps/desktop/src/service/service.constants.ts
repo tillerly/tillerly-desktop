@@ -76,12 +76,9 @@ export const API_SERVICE: ServiceIdentity = {
 // What the service records of the terminal it is installed from, when set: where the
 // harness and Node are found, Caddy's own authority and the language; beside them, always,
 // the data directory, and the names --env gives.
-export const SERVICE_ENVIRONMENT: readonly string[] = ['PATH', 'NODE_EXTRA_CA_CERTS', 'LANG'];
-export { DATA_DIR_VARIABLE } from '../config/config.constants';
-
-// A value a service's file cannot hold whole: a control character but the tab (a carriage return
-// ends a line of systemd's unit, and XML takes neither it nor the others).
-export const CONTROL_CHARACTERS = /[\u0000-\u0008\u000a-\u001f\u007f]/;
+// The page reads the same names (RECORDED_VARIABLES), which it never sets.
+export { RECORDED_VARIABLES as SERVICE_ENVIRONMENT } from '../bridge/bridge.constants';
+export { CONTROL_CHARACTERS, DATA_DIR_VARIABLE } from '../bridge/bridge.constants';
 
 // What launchctl, systemctl and plutil are given of the Runner's environment: where the commands
 // are, whose session it is, and the user's bus systemctl --user reaches its manager through.

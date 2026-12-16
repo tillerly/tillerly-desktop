@@ -8,7 +8,7 @@ import { JsonFileService } from '../../src/common/json-file.service';
 import { CoalesceUtils } from '../../src/common/utils/coalesce.utils';
 import { JsonUtils } from '../../src/common/utils/json.utils';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
-import type { RunnerConfig } from '../../src/config/config.interface';
+import type { RunnerConfig, RunnerHost } from '../../src/config/config.interface';
 import { RunnerCredentialsUtils } from '../../src/control-plane/utils/runner-credentials.utils';
 import { AppActionsService } from '../../src/app/app-actions.service';
 import { AppAutoPairingService } from '../../src/app/app-auto-pairing.service';
@@ -17,7 +17,11 @@ import { AppIpcService } from '../../src/app/app-ipc.service';
 import { RunnerAppService } from '../../src/app/runner-app.service';
 import { DashboardLinksUtils } from '../../src/app/utils/dashboard-links.utils';
 import { TrayMenuUtils } from '../../src/app/utils/tray-menu.utils';
-import { AppEnvironmentService } from '../../src/app/app-environment.service';
+import { AppMachineChangesService } from '../../src/app/machine/app-machine-changes.service';
+import { AppMachineSettingsService } from '../../src/app/machine/app-machine-settings.service';
+import { AppMachineService } from '../../src/app/machine/app-machine.service';
+import { DesktopMachineUtils } from '../../src/app/machine/utils/desktop-machine.utils';
+import { MachineChangeUtils } from '../../src/app/machine/utils/machine-change.utils';
 import { AppLoginService } from '../../src/app/app-login.service';
 import { AppPairingService } from '../../src/app/app-pairing.service';
 import { AppMutesService } from '../../src/app/app-mutes.service';
@@ -84,7 +88,9 @@ let commands: RunnerCommandsService;
 let update: AppUpdatesService;
 let views: AppViewService;
 let pairing: AppPairingService;
-let environment: AppEnvironmentService;
+let changes: AppMachineChangesService;
+let machineSettings: AppMachineSettingsService;
+let machines: AppMachineService;
 let actions: AppActionsService;
 let phases: AppPhase[];
 let options: AppOptions;
@@ -258,7 +264,21 @@ beforeEach(async () => {
     optional,
     approval,
   );
-  environment = new AppEnvironmentService(confirmations, commands);
+  machineSettings = new AppMachineSettingsService(runner);
+  changes = new AppMachineChangesService(
+    machineSettings,
+    services,
+    commands,
+    confirmations,
+    new MachineChangeUtils(),
+    { homeDir: '/Users/bea' } as RunnerHost,
+  );
+  machines = new AppMachineService(
+    views,
+    machineSettings,
+    new DesktopMachineUtils(optional),
+    config,
+  );
   actions = new AppActionsService(
     views,
     commands,
@@ -266,7 +286,6 @@ beforeEach(async () => {
     update,
     pairing,
     desktop,
-    words,
     pauses,
     readiness,
   );
@@ -277,6 +296,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   pauses.onApplicationShutdown();
+  machines.onApplicationShutdown();
   views.onApplicationShutdown();
   await rm(dataDir, { recursive: true, force: true, maxRetries: 5 });
 });
@@ -459,7 +479,7 @@ describe('one command at a time (D157)', () => {
     const paired = pairing.pair();
     await started();
 
-    await expect(environment.save({ set: [], unset: ['HTTPS_PROXY'] })).rejects.toThrow(
+    await expect(changes.change({ kind: 'remove_variable', name: 'HTTPS_PROXY' })).rejects.toThrow(
       RunnerAppBusy,
     );
 
@@ -469,48 +489,104 @@ describe('one command at a time (D157)', () => {
   });
 });
 
-describe('Environment of the sessions', () => {
-  test('Given a variable typed and one removed, when saved with a session running and confirmed, then the Runner’s service is written again with the variable and its value, and without the one removed', async () => {
-    socket.status.next(statusOf('online', [['ACME-143']]));
+describe('the machine changed from its page (D206)', () => {
+  const VALUE = 'acme-sandbox';
 
-    const saved = await environment.save({
-      set: [{ name: 'GCP_PROJECT', value: 'acme-sandbox' }],
-      unset: ['HTTPS_PROXY'],
-    });
+  test('Given a variable given a value, when it is confirmed, then the question names it, never its value; its name is put in the settings and its value in the service, which starts again', async () => {
+    const done = await changes.change({ kind: 'set_variable', name: 'GCP_PROJECT', value: VALUE });
 
-    expect(saved).toBe(true);
-    expect(desktop.asked.map((question) => question.title)).toEqual([
-      'Save, and restart the Runner?',
-    ]);
+    expect(done).toBe(true);
+    expect(desktop.asked.map(({ title }) => title)).toEqual(['Give GCP_PROJECT to your sessions?']);
+    expect(JSON.stringify(desktop.asked)).not.toContain(VALUE);
+    expect(runner.configured).toEqual([['variable', 'add', 'GCP_PROJECT']]);
     expect(services.requests).toEqual([
-      {
-        command: 'env',
-        set: [{ name: 'GCP_PROJECT', value: 'acme-sandbox' }],
-        unset: ['HTTPS_PROXY'],
-      },
+      { command: 'env', set: [{ name: 'GCP_PROJECT', value: VALUE }], unset: [] },
     ]);
   });
 
-  test('Given a save not confirmed, when it is asked, then it says so and runs nothing: the window keeps what was typed', async () => {
+  test('Given a session running, when a variable is given, then the question says it will fail too; removed, it is asked only then', async () => {
+    await changes.change({ kind: 'remove_variable', name: 'HTTPS_PROXY' });
+    expect(desktop.asked).toEqual([]);
+    expect(services.requests.at(-1)?.unset).toEqual(['HTTPS_PROXY']);
+    expect(runner.configured.at(-1)).toEqual(['variable', 'remove', 'HTTPS_PROXY']);
+
     socket.status.next(statusOf('online', [['ACME-143']]));
+    await changes.change({ kind: 'set_variable', name: 'GCP_PROJECT', value: VALUE });
+    await changes.change({ kind: 'remove_variable', name: 'HTTPS_PROXY' });
+
+    expect(desktop.asked.map(({ detail }) => detail.split('\n\n').at(-1))).toEqual([
+      '1 session (ACME-143) will fail. Queued ones wait.',
+      '1 session (ACME-143) will fail. Queued ones wait.',
+    ]);
+  });
+
+  test.each([
+    [{ kind: 'add_cache', path: '~/.cargo/registry/src/../src' }, ['cache', 'add'], true],
+    [{ kind: 'remove_cache', path: '~/.cargo/registry/src' }, ['cache', 'remove'], false],
+    [{ kind: 'add_no_read', path: '~/.cargo/registry/src' }, ['no-read', 'add'], false],
+    [{ kind: 'remove_no_read', path: '~/.cargo/registry/src' }, ['no-read', 'remove'], true],
+    [{ kind: 'allow_link', path: '~/.cargo/registry/src' }, ['link-allow', 'add'], true],
+    [{ kind: 'disallow_link', path: '~/.cargo/registry/src' }, ['link-allow', 'remove'], false],
+  ] as const)(
+    'Given %o, when it is asked, then the Runner’s command changes the folder, whole; confirmed first only when it opens the sandbox wider, the dialog naming that same folder',
+    async (change, words, asked) => {
+      expect(await changes.change(change)).toBe(true);
+
+      const whole = '/Users/bea/.cargo/registry/src';
+      expect(runner.configured).toEqual([words.map(String).concat(whole)]);
+      expect(desktop.asked.map(({ title }) => title.includes(whole))).toEqual(asked ? [true] : []);
+    },
+  );
+
+  test('Given a harness’s path, set or looked up again, then each is confirmed, and written through the Runner’s command', async () => {
+    await changes.change({ kind: 'set_harness_path', harness: 'claude', path: '/opt/bin/claude' });
+    await changes.change({ kind: 'unset_harness_path', harness: 'claude' });
+
+    expect(runner.configured).toEqual([
+      ['claude-path', '/opt/bin/claude'],
+      ['claude-path', '--unset'],
+    ]);
+    expect(desktop.asked.map(({ title }) => title)).toEqual([
+      'Run your sessions with /opt/bin/claude?',
+      'Look up claude again?',
+    ]);
+  });
+
+  test('Given a change not confirmed, then nothing is run, and it says it was not done', async () => {
     desktop.answer = false;
 
-    expect(await environment.save({ set: [], unset: ['HTTPS_PROXY'] })).toBe(false);
+    expect(await changes.change({ kind: 'add_cache', path: '/Users/bea/.cargo' })).toBe(false);
+    expect(await changes.change({ kind: 'set_variable', name: 'A', value: 'b' })).toBe(false);
+
+    expect(runner.configured).toEqual([]);
     expect(services.ran).toEqual([]);
   });
-});
 
-describe('a save the Runner refuses', () => {
-  test('Given launchctl refusing, when a variable is saved, then it says it was not: the window keeps what was typed, beside what the Runner said', async () => {
-    services.refused.set('env', 'launchctl bootstrap failed: Input/output error');
+  test('Given the Runner’s command refusing, when a variable is given, then its value is not written, and what it said is kept', async () => {
+    runner.configRefusal = 'settings.json is not this machine’s settings';
 
-    const saved = await environment.save({
-      set: [{ name: 'GCP_PROJECT', value: 'acme-sandbox' }],
-      unset: [],
-    });
+    expect(await changes.change({ kind: 'set_variable', name: 'A', value: 'b' })).toBe(false);
 
-    expect(saved).toBe(false);
-    expect(views.current().failure?.said).toBe('launchctl bootstrap failed: Input/output error');
+    expect(services.ran).toEqual([]);
+    expect(views.current().failure?.said).toBe('settings.json is not this machine’s settings');
+  });
+
+  test('Given the settings read at the start, then the page is told them, kept when a later command answers none', async () => {
+    expect(machines.machine.value.settings).toBeNull();
+    machineSettings.onApplicationBootstrap();
+    await vi.waitFor(() =>
+      expect(machines.machine.value.settings).toEqual({
+        harnessPaths: {},
+        caches: ['/Users/bea/.cargo'],
+        noRead: ['/Users/bea/acme-secrets'],
+        linkAllow: [],
+      }),
+    );
+
+    runner.configRefusal = 'refused';
+    await changes.change({ kind: 'remove_cache', path: '/Users/bea/.cargo' });
+
+    expect(machines.machine.value.settings?.caches).toEqual(['/Users/bea/.cargo']);
   });
 });
 
@@ -755,8 +831,8 @@ describe('Tillerly Desktop’s windows (D180)', () => {
       desktop,
       views,
       actions,
-      pairing,
-      environment,
+      machines,
+      changes,
       mutes,
       new AppConfirmationsService(socket, desktop, words),
       update,
@@ -829,35 +905,44 @@ describe('Tillerly Desktop’s windows (D180)', () => {
     shell.onApplicationShutdown();
   });
 
-  test('Given the bridge, when the dashboard calls openThisMachine, then This machine opens; the call is the dashboard window’s alone, This machine’s calls its own', async () => {
+  test('Given the bridge, then the dashboard’s calls are its window’s alone, a confirmation’s its own; what the page sends is read with its schema first', async () => {
     const { ipc } = shellWith(options);
     ipc.register();
-    const bridge = desktop.handlers.get('tillerly-desktop:open-this-machine');
-    await bridge?.handler(undefined);
-    await vi.waitFor(() => expect(desktop.windows).toEqual(['Tillerly Runner']));
-
-    expect(bridge?.window).toBe('dashboard');
-    // This machine's API's start: the dashboard's window's to read, as it is told it.
     const start = desktop.handlers.get('tillerly-desktop:start');
-    expect(start?.window).toBe('dashboard');
     expect(await start?.handler(undefined)).toEqual(signIn.shown.value);
+    expect(await desktop.handlers.get('tillerly-desktop:machine')?.handler(undefined)).toEqual(
+      machines.machine.value,
+    );
     expect(
-      ['tillerly-desktop:try-again', 'tillerly-desktop:show-copy'].map(
-        (channel) => desktop.handlers.get(channel)?.window,
+      Array.from(desktop.handlers.entries()).filter(
+        ([channel, { window }]) =>
+          window !== (channel.startsWith('tillerly-desktop:') ? 'dashboard' : 'confirmation'),
       ),
-    ).toEqual(['dashboard', 'dashboard']);
-    expect(
-      Array.from(desktop.handlers.entries())
-        .filter(([channel]) => channel.startsWith('runner-app:'))
-        .every(([, registered]) => registered.window === 'this_machine'),
-    ).toBe(true);
+    ).toEqual([]);
+
+    const changed = desktop.handlers.get('tillerly-desktop:change-machine');
+    expect(() => changed?.handler({ kind: 'add_cache', path: 'relative/path' })).toThrow();
+    expect(() => changed?.handler({ kind: 'set_variable', name: 'PATH', value: 'x' })).toThrow();
+    const acted = desktop.handlers.get('tillerly-desktop:act-on-machine');
+    expect(() => acted?.handler('quit')).toThrow();
+    expect(runner.configured).toEqual([]);
+    expect(desktop.quitted).toBe(false);
   });
 
-  test('Given the tray, when Open Tillerly and a page of the dashboard are asked, then the dashboard’s window opens them, never the browser', async () => {
-    await actions.act('open_tillerly');
-    await actions.act('open_policies');
+  test('Given a change the application fails at — another command runs —, when the page asks it, then it is told it was not done', async () => {
+    const { ipc } = shellWith(options);
+    ipc.register();
+    commands.busy.next('pairing');
 
-    expect(desktop.dashboards).toEqual([null, '/policies']);
+    const changed = desktop.handlers.get('tillerly-desktop:change-machine');
+    expect(await changed?.handler({ kind: 'remove_cache', path: '/Users/bea/.cargo' })).toBe(false);
+  });
+
+  test('Given the tray, when Open Tillerly and the machine’s page are asked, then the dashboard’s window opens them, never the browser', async () => {
+    await actions.act('open_tillerly');
+    await actions.act('open_machine');
+
+    expect(desktop.dashboards).toEqual([null, '/settings/runner']);
     expect(desktop.opened).toEqual([]);
   });
 });
@@ -872,8 +957,8 @@ describe('the pairing started by the application (D180)', () => {
         desktop,
         views,
         actions,
-        pairing,
-        environment,
+        machines,
+        changes,
         mutes,
         new AppConfirmationsService(socket, desktop, words),
         update,

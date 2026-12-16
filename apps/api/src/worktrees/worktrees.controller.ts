@@ -7,7 +7,7 @@ import { WorktreesService } from './worktrees.service';
 import { worktreeIdSchema } from '@tillerly/runner/protocol/worktrees/worktrees.validators';
 import type { WorktreesView } from './worktrees.types';
 
-// Settings › Runner, the worktrees of the member's Runner (D84): read; listed again and
+// Settings › Worktrees, the worktrees of the member's Runner (D84): read; listed again and
 // one deleted by the Runner, each answered on its own — the page reads the listing again until the
 // answer is not awaited.
 @TenantController('worktrees')

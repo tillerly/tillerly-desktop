@@ -28,3 +28,72 @@ export const DESKTOP_START_PHASES = [
 
 // What failed in a start of this machine's API, in three states: a migration, PostgreSQL, the API.
 export const START_FAILURE_KINDS = ['migration', 'postgres', 'api'] as const;
+
+// Where the person's machine is, as the application tells Settings › This machine (D206): what its Runner
+// tells on its control socket, its service stopped until start, the application's own command under way,
+// and, with this machine's own API (D205), getting ready or failed.
+export const DESKTOP_MACHINE_PHASES = [
+  'online',
+  'connecting',
+  'offline',
+  'not_paired',
+  'revoked',
+  'stopped',
+  'starting',
+  'stopping',
+  'restarting',
+  'saving',
+  'pairing',
+  'unpairing',
+  'getting_ready',
+  'failed',
+] as const;
+
+// Why the machine can't run sessions, once it failed (D205): its API refused it, a command of the
+// application's failed, what runs the sessions ends as it starts, or it does not answer.
+export const MACHINE_FAILURES = ['refused', 'command', 'ends', 'silent'] as const;
+
+// What the page may ask of the machine, each offered by the application when it can be done.
+export const MACHINE_ACTIONS = [
+  'start',
+  'stop',
+  'restart',
+  'try_again',
+  'show_logs',
+  'pair',
+  'cancel_pairing',
+  'approve_again',
+  'pair_again',
+] as const;
+
+// What the pairing of the machine says, with another's control plane (D180): sign in first, under way,
+// the person's sessions kept on their other machine, or refused.
+export const PAIRING_NOTICES = ['sign_in', 'pairing', 'declined', 'refused'] as const;
+
+// Why the person's notification mutes cannot be shown or changed (D161).
+export const MUTES_PROBLEMS = ['not_paired', 'unreachable', 'not_saved'] as const;
+
+// Where the sign-in is kept: in the system's keychain, or in memory where the machine has none (D180).
+export const SIGN_IN_KEEPINGS = ['keychain', 'memory'] as const;
+
+// The variables the machine's service records itself, which the page never sets: where the commands are,
+// the network's authority, the language and the data folder.
+export const RECORDED_VARIABLES: readonly string[] = ['PATH', 'NODE_EXTRA_CA_CERTS', 'LANG'];
+export const DATA_DIR_VARIABLE = 'TILLERLY_DATA_DIR';
+
+// The variables the page never sets besides: those that change how Node, npm, Electron or the system's
+// loader run the commands the values are given to.
+export const UNSETTABLE_VARIABLES =
+  /^(NODE_OPTIONS|NODE_PATH|NPM_CONFIG_\w*|npm_config_\w*|ELECTRON_\w*|LD_\w*|DYLD_\w*)$/;
+
+// The longest value of a variable and the longest path the page may send.
+export const VARIABLE_VALUE_MAX = 4096;
+export const MACHINE_PATH_MAX = 4096;
+
+// A value a service's file cannot hold whole: a control character but the tab (a carriage return
+// ends a line of systemd's unit, and XML takes neither it nor the others).
+export const CONTROL_CHARACTERS = /[\u0000-\u0008\u000a-\u001f\u007f]/;
+
+// A character a path the person confirms may not hold: a control one, or one that changes how the rest
+// of the text reads — the dialog would show another path than the one it allows.
+export const UNSEEN_CHARACTERS = /\p{C}/u;

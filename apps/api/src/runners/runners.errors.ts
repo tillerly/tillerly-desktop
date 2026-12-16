@@ -37,7 +37,7 @@ export class RunnerNotPaired extends UnauthenticatedError {
   readonly code = RUNNER_REFUSALS.notPaired;
 
   constructor() {
-    super('This Runner is not paired: pair it from Settings › Runner');
+    super('This Runner is not paired: pair it from Settings › This machine');
   }
 }
 
@@ -46,7 +46,7 @@ export class RunnerRevoked extends UnauthenticatedError {
   readonly code = RUNNER_REFUSALS.revoked;
 
   constructor() {
-    super('This Runner was revoked: pair it again from Settings › Runner');
+    super('This Runner was revoked: pair it again from Settings › This machine');
   }
 }
 

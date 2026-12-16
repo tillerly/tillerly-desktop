@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { OptionalUtils } from '../../common/utils/optional.utils';
+import type { MachineFailure } from '../../bridge/bridge.types';
 import type { ServiceReport } from '../../service/service.types';
 import {
   ICON_OF,
@@ -7,7 +8,7 @@ import {
   PAUSE_OFFERED,
   PHASE_HERE,
   RUNNER_ACTIONS,
-  SCREEN_OF,
+  WAITS_FOR_PAIRING,
   UPDATABLE,
   UPDATE_OFFERED,
 } from '../runner-app.constants';
@@ -21,13 +22,7 @@ import type {
   StateLines,
   WhyRule,
 } from '../runner-app.interface';
-import type {
-  AppPhase,
-  AppScreen,
-  OfferedAction,
-  PauseAction,
-  TrayIcon,
-} from '../runner-app.types';
+import type { AppPhase, OfferedAction, PauseAction, TrayIcon } from '../runner-app.types';
 import { AppWordsUtils } from './app-words.utils';
 
 // What the Runner app shows (D157), from what it knows: a pure function, so the menu and
@@ -80,17 +75,11 @@ export class AppViewUtils {
   // Why this machine can't run sessions (D205), the first rule that holds: its API refused its pairing,
   // a command that failed, a Runner that ends as it starts; else one that does not answer.
   private readonly whys: readonly WhyRule[] = [
-    {
-      holds: (facts) => facts.signIn.approval === 'refused',
-      say: (facts) =>
-        this.words.t('why.refused', {
-          reason: facts.signIn.reason ?? this.words.t('why.unanswered'),
-        }),
-    },
-    { holds: (facts) => facts.failure !== null, say: () => this.words.t('why.failed') },
+    { holds: (facts) => facts.signIn.approval === 'refused', kind: 'refused' },
+    { holds: (facts) => facts.failure !== null, kind: 'command' },
     {
       holds: (facts) => facts.service?.installed === true && !facts.service.running,
-      say: () => this.words.t('why.ends'),
+      kind: 'ends',
     },
   ];
 
@@ -128,24 +117,12 @@ export class AppViewUtils {
     const version = facts.status?.version ?? identity.version;
     const sessions = facts.status?.sessions ?? [];
     const paused = facts.paused === true && phase === 'online';
+    const why = this.whyOf(facts, phase);
     return {
       phase,
-      lines: this.linesOf(
-        phase,
-        name,
-        host,
-        version,
-        sessions,
-        update,
-        paused,
-        this.whyOf(facts, phase),
-      ),
-      // A job waiting for its machine's confirmation is shown over any screen (D160).
-      screen:
-        this.optional
-          .listOf(facts.status?.asking.at(0))
-          .map((): AppScreen => 'confirm')
-          .at(0) ?? SCREEN_OF[phase],
+      lines: this.linesOf(phase, name, host, version, sessions, update, paused, why),
+      why,
+      waitsForPairing: WAITS_FOR_PAIRING.has(phase),
       icon: this.icons[`${paused}`](phase),
       busy: facts.busy !== null,
       name,
@@ -187,7 +164,7 @@ export class AppViewUtils {
         approval: facts.signIn.approval,
         notice: this.notices.find((rule) => rule.holds(facts.signIn, phase))?.notice ?? null,
         otherMachine: facts.signIn.otherMachine,
-        reason: facts.signIn.reason ?? this.words.t('window.pairing.unreachable'),
+        reason: facts.signIn.reason,
       },
     };
   }
@@ -226,9 +203,12 @@ export class AppViewUtils {
     );
   }
 
-  private whyOf(facts: AppFacts, phase: AppPhase): string | null {
+  private whyOf(facts: AppFacts, phase: AppPhase): MachineFailure | null {
     return phase === 'failed'
-      ? (this.whys.find((rule) => rule.holds(facts))?.say(facts) ?? this.words.t('why.silent'))
+      ? {
+          kind: this.whys.find((rule) => rule.holds(facts))?.kind ?? 'silent',
+          reason: facts.signIn.reason,
+        }
       : null;
   }
 
@@ -241,7 +221,7 @@ export class AppViewUtils {
     sessions: AppView['sessions'],
     update: AppView['update'],
     paused: boolean,
-    why: string | null,
+    why: MachineFailure | null,
   ): StateLines {
     return {
       phase: this.phaseLines[`${paused}`](phase, name, host, sessions),
@@ -255,7 +235,11 @@ export class AppViewUtils {
           .itemsWhen(sessions.length > 0, [sessions])
           .map((running) => this.words.sessionsLine(running))
           .at(0) ?? null,
-      why,
+      why:
+        this.optional
+          .listOf(why)
+          .map((failure) => this.words.whyLine(failure))
+          .at(0) ?? null,
       update: this.words.updateLine(update),
     };
   }

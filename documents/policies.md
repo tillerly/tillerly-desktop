@@ -152,14 +152,14 @@ API does not reach, is what stops it.
   (`watching(false)`) — answers the job as one with no app to ask: refused at once, never left waiting
   for an answer nobody can give.
 - **What follows an answer**: what is confirmed is **read again once answered**, never from before the
-  wait — a line removed from Confirmed on this machine meanwhile is not let out, a command secret removed
+  wait — a line removed from the confirmed commands meanwhile is not let out, a command secret removed
   ends the run as one refused —; confirmed, the lines are kept and the job runs them; refused — or with no
   app to ask —, **a command stays in the sandbox**, the session starting without it, and its log says so
   ("<command> stays in the sandbox: not confirmed on this machine (refused in the Runner app)", or "(no
   Runner app to ask: confirm it with tillerly-runner policy confirm '<command>')"); **a command secret
   ends the run** before its harness, as one whose command failed: `COMMAND_SECRET_NOT_CONFIRMED`,
   naming the variable and how to confirm it, never a value.
-- **Removed** from Settings of this machine's **Confirmed on this machine** (`DELETE
+- **Removed** from Settings › This machine's **Confirmed commands** (`DELETE
   /confirmations/:id`, `forget`): asked again at the next job that needs it.
 - **From a terminal**, on a machine with no Tillerly Desktop: `tillerly-runner policy confirm [--secret
   NAME] '<command>'` ([`policy-commands.service.ts`](../apps/runner/src/confirmations/policy-commands.service.ts),
@@ -294,7 +294,7 @@ The Policy reaches into the code of other nodes, which keep those files:
 - **A line confirmed from a terminal is seen by the Runner at its next job, by Tillerly Desktop later.**
   `tillerly-runner policy confirm` writes `confirmations.json` from its own process: the running Runner
   reads the file again before every job, but tells its control socket's watchers only at its next
-  change, so Confirmed on this machine shows the line then. Its writes and the Runner's are serialized
+  change, so Confirmed commands shows the line then. Its writes and the Runner's are serialized
   within each process only: two at the same instant keep the last.
 - **Confirmed lines belong to the pairing.** Pair the machine again (Pair again…, a revocation) and
   every line is asked again; the old file is left in place, unread, and rewritten at the next
@@ -359,7 +359,7 @@ The Policy reaches into the code of other nodes, which keep those files:
 
 The Policy is held at each of its doors: the fixed limits and the mapper by unit specs, its rules' writes at once and its constraints on PostgreSQL, the seven doors of another organization or a teammate by the isolation specs, and what the Runner does of it — a command secret never in a log, a command confirmed on the machine (D160) — by the Runner's own specs.
 
-Specs of the Policy that other nodes own: on PostgreSQL, the refusals by agent, member and window, and a connector's tools read without a write, in [`policy-refusals.spec.ts`](../apps/api/test/integration/policy-refusals.spec.ts); the job carrying the member's grants, the tool's connector asked for and the prompt naming the variable, in [`run-planner.spec.ts`](../apps/api/test/runs/run-planner.spec.ts) ([runs](runs.md)); `excludedCommands` and `Bash(<command>)`, exactly, never `:*`, and no Unix socket reached from the sandbox (`allowAllUnixSockets: false`, D160), in [`claude-settings.spec.ts`](../apps/api/test/harnesses/claude-settings.spec.ts) ([harness](harness.md)); the control socket's writes and the loopback lifted for a destination's host and port — never on the local API's port, never a link-local address —, in [`control-server.spec.ts`](../apps/runner/test/control/control-server.spec.ts) and [`egress-rules.spec.ts`](../apps/runner/test/egress/egress-rules.spec.ts) ([runner](runner.md#tests)); a command secret confirmed in This machine's window, then removed from Settings of this machine, in [`runner-app.spec.ts`](../e2e/tests/runner-app.spec.ts) ([desktop](desktop.md#tests)).
+Specs of the Policy that other nodes own: on PostgreSQL, the refusals by agent, member and window, and a connector's tools read without a write, in [`policy-refusals.spec.ts`](../apps/api/test/integration/policy-refusals.spec.ts); the job carrying the member's grants, the tool's connector asked for and the prompt naming the variable, in [`run-planner.spec.ts`](../apps/api/test/runs/run-planner.spec.ts) ([runs](runs.md)); `excludedCommands` and `Bash(<command>)`, exactly, never `:*`, and no Unix socket reached from the sandbox (`allowAllUnixSockets: false`, D160), in [`claude-settings.spec.ts`](../apps/api/test/harnesses/claude-settings.spec.ts) ([harness](harness.md)); the control socket's writes and the loopback lifted for a destination's host and port — never on the local API's port, never a link-local address —, in [`control-server.spec.ts`](../apps/runner/test/control/control-server.spec.ts) and [`egress-rules.spec.ts`](../apps/runner/test/egress/egress-rules.spec.ts) ([runner](runner.md#tests)); a command secret confirmed in its window, then removed from Settings › This machine, in [`runner-app.spec.ts`](../e2e/tests/runner-app.spec.ts) ([desktop](desktop.md#tests)).
 
 Every spec, what it proves and its describes: [generated/policies.md](generated/policies.md#tests).
 

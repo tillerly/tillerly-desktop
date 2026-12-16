@@ -22,7 +22,6 @@ interface TestBridge {
 const aBridge = (): TestBridge => {
   const listeners = new Set<(update: DesktopUpdate) => void>();
   const bridge = {
-    openThisMachine: vi.fn(),
     onUpdate: (listener: (update: DesktopUpdate) => void) => {
       listeners.add(listener);
       return () => listeners.delete(listener);

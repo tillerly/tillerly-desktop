@@ -72,7 +72,7 @@ const paired = async (user: SignedInUser = developerUser, name = MACHINE): Promi
 };
 
 describe('A Runner asks, its member approves, the Runner claims its token (D75)', () => {
-  test("Given a Runner asking to be paired, when its pairing is stored, then neither its code nor its secret is kept in the clear, its link is the dashboard's Settings › Runner with the code, and it lasts while the Runner asks", async () => {
+  test("Given a Runner asking to be paired, when its pairing is stored, then neither its code nor its secret is kept in the clear, its link is the dashboard's Settings › This machine with the code, and it lasts while the Runner asks", async () => {
     const before = Date.now();
     const { code, secret, approveUrl } = await runners.requestPairing({ name: MACHINE });
 
@@ -250,7 +250,7 @@ describe('One Runner per person, revocable (D6)', () => {
   });
 });
 
-describe('Settings › Runner, and why a session waits', () => {
+describe('Settings › This machine, and why a session waits', () => {
   test("Given a person's Runner paired, when it connects and leaves, then the page says it online, then offline, with the sessions it runs; a colleague's Runner never seen is connecting for its minute, then offline, each waiting reason naming the member and the machine", async () => {
     await paired(beaUser, 'bea-laptop');
     const runner = await runners.authenticate(await paired(developerUser));
@@ -304,13 +304,13 @@ describe('Settings › Runner, and why a session waits', () => {
     await db.prisma.runner.deleteMany({ where: { userId: beaUser.userId } });
     await expect(runners.waitOf(bea)).resolves.toEqual({
       state: 'not_paired',
-      reason: 'pairing-bea has no Runner paired: pair one on Settings › Runner',
+      reason: 'pairing-bea has no Runner paired: pair one on Settings › This machine',
     });
   });
 });
 
 describe("A Runner's versions and capabilities, at its hello (D117, D137)", () => {
-  test('Given a Runner paired, when it says hello, then its versions are written and Settings › Runner shows its own; before its first hello it shows none', async () => {
+  test('Given a Runner paired, when it says hello, then its versions are written and Settings › This machine shows its own; before its first hello it shows none', async () => {
     const runner = await runners.authenticate(await paired(developerUser));
     expect((await runners.mine(developerUser)).runner).toMatchObject({
       version: null,
@@ -329,7 +329,7 @@ describe("A Runner's versions and capabilities, at its hello (D117, D137)", () =
     });
   });
 
-  test('Given a Runner whose wire is older than the API accepts, when it says hello, then it is refused RUNNER_TOO_OLD, its versions written all the same, and Settings › Runner says it is outdated', async () => {
+  test('Given a Runner whose wire is older than the API accepts, when it says hello, then it is refused RUNNER_TOO_OLD, its versions written all the same, and Settings › This machine says it is outdated', async () => {
     const runner = await runners.authenticate(await paired(developerUser));
 
     await expect(

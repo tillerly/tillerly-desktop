@@ -24,7 +24,7 @@ bundle. From a checkout, `npm run app -w @tillerly/desktop` bundles it and start
 | `src/service/`                                     | the services of the user it writes — the Runner's and the API's, launchd and systemd ([below](#the-services-it-writes-d78-d157)) — and the API's supervisor, the API's service's program ([below](#the-applications-api-service-d184))           |
 | `src/bridge/`                                      | the bridge to the dashboard's page (`@tillerly/desktop/bridge/*`, zod only): the one part of the package the dashboard imports                                                                                                                   |
 | `src/common/`, `src/config/`, `src/control-plane/` | its own copies of the Runner's generic code, trimmed to what it calls, tested beside it (`test/common/`, `test/config/`, `test/control-plane/`)                                                                                                  |
-| `window/`                                          | This machine's window (React, Vite), its aliases `@desktop/*`                                                                                                                                                                                    |
+| `window/` | the window of a Machine confirmation (React, Vite), its aliases `@desktop/*` |
 | `scripts/`                                         | its bundles (`bundle-desktop.mjs`, `copy-bundle.mjs`), the release's control plane (`write-release.mjs`), the installer (`package.mjs`, `package-config.mjs`), the API staged (`stage-api.mjs`, `api-staging.mjs`), the icons (`draw-icons.mjs`) |
 | `e2e/support/`                                     | the end-to-end tests' local stack (`local-api-bench.mts`)                                                                                                                                                                                        |
 | `assets/`, `test/`                                 | its icons; its specs (Vitest)                                                                                                                                                                                                                    |
@@ -40,17 +40,19 @@ written, and the Runner it pairs started, with an environment **built** from the
 inherited whole (`CHILD_VARIABLES`): what `launchctl` and `systemctl` need, what a service records,
 `TMPDIR`, `SHELL` and the proxies, then the data directory, `ELECTRON_RUN_AS_NODE=1` and a save's
 values; a token of the shell that started it stays there. It reads the Runner's state on its control
-socket (`GET /watch`) and its service with `ServiceCommands.runnerReport()`.
+socket (`GET /watch`) and its service with `ServiceCommands.runnerReport()`, and the machine's settings
+by the Runner's command `config … --json` (`RunnerCli.config`, [below](#settings--this-machine-d206)).
 
 ```mermaid
 flowchart LR
-    M["Member"] -- "menu · window" --> A["Tillerly Desktop<br/>(Electron, its main process a Nest context)"]
+    M["Member"] -- "menu · Settings › This machine" --> A["Tillerly Desktop<br/>(Electron, its main process a Nest context)"]
     A -- "GET /watch on control.sock<br/>POST · DELETE /confirmations (D160)" --> R["Runner"]
     A -- "ServiceCommands: install · start · stop · restart · env · report()<br/>in the main process (D200)" --> SVC["src/service/<br/>(ServiceCommandsService, ApiCommandsService)"]
     SVC -- "launchctl / systemctl --user" --> S["Services of the user"]
     S -- "binary as Node: runner/main.js --service" --> R
     S -- "binary as Node: desktop/api-service.js" --> API["This machine's API<br/>(its supervisor, PostgreSQL)"]
     A -- "binary as Node: runner/main.js --url … --no-browser (to pair)" --> P["Runner in a terminal's mode"]
+    A -- "binary as Node: runner/main.js config … --json (D206)" --> F["The machine's settings<br/>(the Runner's file, D176)"]
     A -- "electron-updater (Update, D181)" --> G["GitHub Releases"]
     A -- "GET /api/runner/notifications (the Runner's token)" --> API
 ```
@@ -65,9 +67,10 @@ unit tests (`in-process-service-commands.spec.ts`).
 
 ## Tillerly Desktop's shell (D180)
 
-The shell has **two windows**: the dashboard's — the main one, the application in the Dock, its icon
-bringing it forward, closing it hiding it (the tray, the notifications and the pairing go on) — and
-**This machine**, the application's own window, opened from the tray and from the dashboard.
+The shell has **one window**, the dashboard's — the application in the Dock, its icon bringing it
+forward, closing it hiding it (the tray, the notifications and the pairing go on) —, and everything of the
+machine is a page of it, **Settings › This machine** ([below](#settings--this-machine-d206)). A Machine
+confirmation alone has a window of its own, open while a job waits ([below](#machine-confirmations-d160)).
 
 ```mermaid
 sequenceDiagram
@@ -76,7 +79,6 @@ sequenceDiagram
     participant W as Window: the dashboard (tillerly-app://dashboard)
     participant M as Main process (DashboardProtocolService, ControlPlaneForwarder)
     participant K as safeStorage (SignInTokenService)
-    participant TM as Window: This machine
     participant R as Runner (control socket)
     participant C as Control plane (release.json, --url)
     P->>M: starts Tillerly Desktop
@@ -96,11 +98,10 @@ sequenceDiagram
         alt Move them here
             M->>C: {code, replace: true}
         else Keep them there
-            M->>TM: "Your sessions stay on <machine>. This machine has no Runner." + Try again
+            M-->>W: Settings › This machine: "Your sessions stay on <machine>." + Try again
         end
     end
-    W->>M: tillerlyDesktop.openThisMachine() (dashboard-preload.ts)
-    M->>TM: shown
+    M-->>W: tillerlyDesktop.onMachine: the machine, now and at each change (dashboard-preload.ts)
     P->>M: tillerly://join#token (macOS's open-url, a later start's argument)
     M->>W: /join#token: a page, never an act
 ```
@@ -130,9 +131,9 @@ sequenceDiagram
   behind the port `Keychain` (`ElectronKeychain`, safeStorage's asynchronous calls): its ciphertext in
   `<dataDir>/runner/sign-in.json` (`JsonFileService`, `0600`), its key in the Keychain as **Tillerly
   Safe Storage** (`app.setName('Tillerly')`, `APP_NAME`); where Linux has no keyring (`basic_text`,
-  `KEEPING_OF`), in memory only, and This machine opens at each start saying "This machine has no
-  keyring: Tillerly keeps your sign-in until it quits, and you sign in again at each start."
-  (`KeepingNotice`). A ciphertext this keychain does not decrypt is no token: the person signs in.
+  `KEEPING_OF`), in memory only, and the dashboard opens at each start on Settings › This machine, which
+  says "This machine has no keyring: Tillerly keeps your sign-in until it quits, and you sign in again at
+  each start." (`MachineNotices`). A ciphertext this keychain does not decrypt is no token: the person signs in.
 - **The API's words, imported** (D200): the headers, the client, its version and the device's name
   are the API's sign-ins contracts (`DESKTOP_HEADERS`, `desktopClientSchema`, `deviceNameSchema` of
   `@tillerly/contracts/sign-ins/*`), the `426` the API's `desktop-versions` contract; the routes it
@@ -147,23 +148,22 @@ sequenceDiagram
   maintainer who publishes a release; a build with none writes none), else an `app.json` an earlier version wrote,
   read and never written again (`AppSettingsService`). A later start's `--url` is used from then on,
   unsaved; naming another control plane forgets the sign-in, so that one control plane's token never
-  goes to another. The pairing form has no URL field: Pair names none.
+  goes to another. Pair names none: it is never typed.
 - **The bridge**: [`dashboard-preload.ts`](../apps/desktop/src/app/dashboard-preload.ts)
-  exposes `window.tillerlyDesktop = { openThisMachine() }`, its channel
-  `tillerly-desktop:open-this-machine` (`DESKTOP_CHANNELS`) answered to the dashboard's window alone, from
-  its main frame (`ElectronDesktop.handle` names the window each channel is for, `WINDOWS`). The
-  dashboard reads it in [`lib/desktop`](../apps/web/src/lib/desktop/desktop.ts) alone: `clientOf()`,
-  `openThisMachine()`; Settings › Runner shows This machine instead of npm's commands there
-  ([runner](runner.md)).
+  exposes `window.tillerlyDesktop`: the machine (`onMachine`, `actOnMachine`, `changeMachine`,
+  `muteNotification`, `forgetConfirmation`, [below](#settings--this-machine-d206)), the update and this
+  machine's API's start, each on its channel (`DESKTOP_CHANNELS`) answered to the dashboard's window alone,
+  from its main frame (`ElectronDesktop.handle` names the window each channel is for, `WINDOWS`). The
+  dashboard reads it in [`lib/desktop`](../apps/web/src/lib/desktop/desktop.ts) alone: `clientOf()` says
+  whether it runs in the application.
 - **The dashboard's window**: sandboxed, context isolation, no Node, no webview, its preload the
   bridge; it navigates within `tillerly-app://dashboard/` only — a navigation or a redirect elsewhere
   is prevented and an `http(s)` one handed to `openExternal`, as a new window asked by the page
   (`window.open`, a link of target `_blank`); its session grants the clipboard's write
   (`clipboard-sanitized-write`, `DASHBOARD_PERMISSIONS`) to it alone and no other permission. 1280 × 800,
   800 × 600 at least (`DASHBOARD_WINDOW_SIZE`). At a person's start it opens (on the page of the link it
-  was opened with); at login, nothing but This machine when the machine must be paired; the Dock's
-  icon (`activate`) and a later start bring it forward. The tray's **Open Tillerly** and its dashboard's
-  pages open it, and so does a notification's click, on its link's path (`DashboardLinksUtils.pathOf`).
+  was opened with); at login, only when the machine must be paired, on Settings › This machine; the Dock's
+  icon (`activate`) and a later start bring it forward. The tray's **Open Tillerly** opens it, and so does a notification's click, on its link's path (`DashboardLinksUtils.pathOf`).
 - **The pairing approved by itself**: [`AppApprovalService`](../apps/desktop/src/app/approval/app-approval.service.ts)
   approves the code this machine's Runner shows on its control socket once the person is signed in —
   `PUT /api/runners/mine { code }` through the forwarder, with the bearer —, each code once, again once
@@ -179,11 +179,10 @@ sequenceDiagram
   revocation (Pair again…) nor after a No (Try again) — but with this machine's own API it pairs whatever
   was forgotten, and asks nothing ([below](#the-machine-gets-itself-ready-d205)). No browser opens: the
   app has no `approveUrl` and no **Open the link again** (a Runner in a terminal prints its link). This
-  machine's pairing says where it is (`SignInView.notice`, `PairingNoticeLine`): "Sign in to
-  Tillerly to pair this machine." with **Open Tillerly**, "Pairing this machine…", "Your sessions stay on
-  <machine>. This machine has no Runner." or "This machine could not be paired: <the control plane's
-  reason>." with **Try again** (`AppPairingService.tryAgain`: the code shown approved again, else a new
-  pairing).
+  machine's pairing says where it is (`SignInView.notice`, `MachineNotices` on the page): "Sign in to
+  Tillerly to pair this machine.", "Pairing this machine…", "Your sessions stay on <machine>." or "This
+  machine could not be paired: <the control plane's reason>." with **Try again** beside the state
+  (`AppPairingService.tryAgain`: the code shown approved again, else a new pairing).
 - **A link from outside**: `tillerly://join#…` and `tillerly://password#…` alone open their page in
   the dashboard's window, the fragment kept, never a query (`OUTSIDE_PAGES`, `DashboardLinksUtils`): from
   macOS's `open-url` (kept by `main.ts` before Electron is ready), a later start's argument (Linux's
@@ -344,10 +343,11 @@ sequenceDiagram
 Its main process builds one **view** (`AppViewUtils`, a pure function, `AppView` in
 [`runner-app.interface.ts`](../apps/desktop/src/app/runner-app.interface.ts)) from what it knows —
 the Runner on its socket, its service as its report says it (`ServiceCommands.runnerReport()`), the app's command under way, the
-newer version on the registry, the last failure, the control plane it pairs with — and the menu and
-the window draw it; the window decides nothing — its lines too, the phase's, where it is paired and its
-sessions (`AppView.lines`, written once by `AppWordsUtils`). The service is read one read at a time
-(`ServiceReportService.refresh`, coalesced), so an older read never lands after a newer one. Its
+newer version on the registry, the last failure, the control plane it pairs with — and the menu draws it,
+its lines written once by `AppWordsUtils` (`AppView.lines`). The dashboard's page is told facts instead,
+which it puts into its own words (`DesktopMachine`, [below](#settings--this-machine-d206)). The service is
+read one read at a time (`ServiceReportService.refresh`, coalesced), so an older read never lands after a
+newer one. Its
 **phase**, the first that holds:
 
 | Holds                                                                      | Phase                                                                                       |
@@ -360,8 +360,7 @@ sessions (`AppView.lines`, written once by `AppWordsUtils`). The service is read
 | else (enabled, its Runner not on the socket yet; the service not read yet) | `connecting`                                                                                |
 
 By phase (tables of [`runner-app.constants.ts`](../apps/desktop/src/app/runner-app.constants.ts)): the
-window's screen (`SCREEN_OF`: the pairing for `not_paired`, `revoked`, `pairing`; over any of them
-`confirm` while a job of its Runner waits for its machine's confirmation, D160), the tray's mark
+phases of a machine to pair first (`WAITS_FOR_PAIRING`: `not_paired`, `revoked`, `pairing`), the tray's mark
 (`ICON_OF`: the helm, D140, filled online, hollow connecting, struck stopped, an exclamation for a
 problem), and what is offered (`OFFERED`: Stop and Restart while it runs or tries, Start once stopped
 — which installs the service when a paired Runner has none —, nothing while a command runs); beside
@@ -411,19 +410,19 @@ one that never ends is a failure too.
 **What it shows**: the phases of a Runner to run are said as one, *Getting ready…* (`PHASE_HERE`), and a
 failure as *Tillerly can't run sessions* with why (`AppViewUtils.whys`: the pairing refused, a command that
 failed, a Runner that ends as it starts, one that does not answer), **Try again** and **Show the logs**. The
-menu and the window offer no Start, Stop nor Restart (`RUNNER_ACTIONS`), no Pair, code nor Pair again…, and
+menu and the page offer no Start, Stop nor Restart (`RUNNER_ACTIONS`), no Pair, code nor Pair again…, and
 say nothing of a pairing. Its approval replaces whatever pairing this machine had at once
 (`AppApprovalService`, `replace: true`): no other machine reaches this API, so there is nothing to ask.
 Paired again, what the machine had confirmed is asked again ([below](#machine-confirmations-d160)): Confirmed
-on this machine and Confirm on this machine say so (`MachineView.asksAgain`).
+commands and Confirm on this machine say so (`MachineView.asksAgain`).
 
 ## The menu
 
-`TrayMenuUtils.itemsOf(view)`: the state's line, where it is paired with its version, its sessions by
-the keys of their tickets; the person's sessions paused, resumed or stopped (D204, below); the offered actions — none of the Runner's with this machine's own API (D205) —; Pair this machine… when it must be paired; a line when
-the last command failed; Open Tillerly, Open in the dashboard › Runner, Harness, Policies (what the
-dashboard holds stays there) — in the dashboard's window (D180) —, Settings of this machine…, Show
-the logs (the service's); Quit (the Runner keeps running).
+`TrayMenuUtils.itemsOf(view, start)`: the state's line — why, once the machine failed —, where it is paired
+with its version, its sessions by the keys of their tickets; the person's sessions paused, resumed or
+stopped (D204, below); the offered actions — none of the Runner's with this machine's own API (D205) —;
+Pair this machine… when it must be paired, which opens its page; a line when the last command failed; Open
+Tillerly; Quit (the agents keep working). Everything else of the machine is its page's (D206).
 `ElectronDesktop` makes it Electron's menu; a click is an `AppAction`.
 
 **Pause, Resume and Stop now…** (D204, [runs](runs.md#pause-resume-and-stop-now-d204)): the pause is the
@@ -440,80 +439,111 @@ a command's.
 
 ## What is asked first
 
-Stop, Restart, Update and Save of the variables are asked first **while sessions run** — they fail,
-as Ctrl+C fails them: "2 sessions (ACME-143, ACME-150) will fail. Queued ones wait." —, Pair again…
-always (`ConfirmationUtils`, `ConfirmationsService`), in the system's dialog, from the menu and the
-window alike. Enter cancels: the dialog's default is the answer that stops nothing.
+Stop, Restart and Update are asked first **while sessions run** — they fail, as Ctrl+C fails them: "2
+sessions (ACME-143, ACME-150) will fail. Queued ones wait." —, Pair again… always, and a change of the
+machine by what it opens (`CHANGE_ASKED`, [below](#settings--this-machine-d206)) (`ConfirmationUtils`,
+`ConfirmationsService`), in the system's dialog, from the menu and the page alike. Enter cancels: the
+dialog's default is the answer that stops nothing.
 
-## The window
+## Settings › This machine (D206)
 
-Electron's one `BrowserWindow`, hardened: context isolation, a sandbox, no Node, a
-preload ([`preload.ts`](../apps/desktop/src/app/preload.ts)) exposing `window.runnerApp` — the
-view, and eight calls, `mute` (D158), then `answerConfirmation` and `forgetConfirmation` (D160) the
-last —, no navigation, no other window, a Content Security Policy of its own files
-only — the channels in [`ipc.constants.ts`](../apps/desktop/src/app/ipc.constants.ts), which
-imports nothing. Each call's payload is read with its schema in the main process (`AppIpcService`,
-[`runner-app.validators.ts`](../apps/desktop/src/app/runner-app.validators.ts)), and only its
-window's calls are answered. React 19 in [`apps/desktop/window/`](../apps/desktop/window/src/main.tsx),
-built by Vite into `bundle/window`; it wears the interface's package as the dashboard does (D178,
-D200, [design-system](design-system.md#the-interfaces-package-d178)) — its primitives, `cn` and its theme,
-`@tillerly/ui/global.css`, read from the package's sources by the alias `@tillerly/ui` of its
-`vite.config.mts` and `tsconfig.json`: the dashboard's palette (D148), Geist and Geist Mono —, its
-`.dark` set by the package's `Themed` (`next-themes`) from the system's theme, which Electron gives its windows
-(`prefers-color-scheme`); its words the app's one i18next bundle
-([`i18n/en/app.ts`](../apps/desktop/src/app/i18n/en/app.ts)), which the menu reads too.
+The machine's page in the dashboard's window ([runner](runner.md#the-page)): its state and what may be
+asked of it, the variables of its sessions, what it confirmed, its notifications, its sandbox and its logs;
+Settings › Harness asks the CLI's path the same way ([harness](harness.md)). In a browser the page has
+none of it, and says where it is. **The API takes no part**: a control plane never learns nor sets what a
+machine's agents may reach on it.
 
-- **The pairing** (D180): the machine's name, then **Pair** — the control plane is the release's
-  or `--url`'s, never typed: the app starts the Runner in a terminal's mode (`--url …
---no-browser`), its child; the socket says the code, which the window shows, and the application
-  approves it by itself once the person is signed in ([above](#tillerly-desktops-shell-d180)) —
-  a Runner in a terminal has its code approved on Settings › Runner in a browser; once approved the Runner
-  is online, the app stops it as Ctrl+C would and installs the service (the service starts
-  only a Runner paired). Refused or unreachable, the Runner ends first: what it said, and the command
-  to try it in a terminal (`tillerly-runner --url …`). Cancel stops it. A command of the services
-  that fails shows what it said only — there is no command of them to try in a terminal
-  (`RunnerCommandsService.service`, its failure's `command` null).
-- **Settings of this machine**: the state bar and its actions — the fallback with no tray —; This
-  machine (its name, the control plane, the day it was paired, the Runner's version, the data folder,
-  **Pair again…**: the service stopped and the credentials removed, as a revocation removes them — through
-  `RunnerCredentialsUtils`, which owns that file, the one of the Runner's files the app writes; a
-  service that does not stop keeps its pairing, with what it said, and a Runner with no service is
-  asked nothing); Environment of the
-  sessions; Confirmed on this machine ([below](#machine-confirmations-d160)); Notifications
-  ([below](#notifications-d158)); Logs.
-- **Environment of the sessions**: the variables the member chose for their sessions, **by name** — a
-  value never leaves the main process for the window. Added, changed (its value typed again, in a
-  password's field) or removed, then **Save**: the Runner's service's `env`, written in the main
-  process with the names set and unset and the values set added to the variables it is written with
-  ([below](#the-services-it-writes-d78-d157)); it writes the service again and restarts the Runner — a
-  service stopped until start is written only, and stays stopped.
-  The window may not change the variables the service records itself (PATH, LANG, NODE_EXTRA_CA_CERTS,
-  the data folder) nor those that change how Node, npm, Electron or the loader run the Runner
-  (`NODE_OPTIONS`, `LD_*`, `DYLD_*`…, `UNSETTABLE_VARIABLES`): `settableNameSchema` refuses them in the
-  main process — a renderer is untrusted —, and the window says so as the name is typed.
-  What was typed stays on screen until the save ends, and stays when it was not confirmed or the
-  Runner refused it (`ConfirmationsService.when` answers whether it was done, not whether it ran).
-- **Notifications**, between Confirmed on this machine and Logs
-  ([`NotificationsSection`](../apps/desktop/window/src/settings/NotificationsSection.tsx),
-  `NOTIFICATION_KINDS` and `isShown` of [`notifications.ts`](../apps/desktop/window/src/settings/notifications.ts)):
-  a checkbox per kind — Needs you (human actions), Build failed, Pull request opened, Session failed —,
-  applied at once: nothing saved, nothing restarted (they sit outside the form whose Save restarts the
-  Runner). Session failed is unchecked until the member checks it.
+```mermaid
+sequenceDiagram
+    autonumber
+    actor P as Person
+    participant W as The page (features/machine)
+    participant M as Main process (AppIpcService)
+    participant C as AppMachineChangesService
+    participant Q as Electron's dialog
+    participant R as The Runner's config command
+    participant S as ServiceCommands (the Runner's service)
+    M-->>W: onMachine: DesktopMachine, now and at each change
+    P->>W: a folder, a path, a variable
+    W->>M: changeMachine(change)
+    M->>M: machineChangeSchema: the page is untrusted
+    M->>C: change
+    C->>C: its plan: the path made whole, the steps (MachineChangeUtils)
+    alt CHANGE_ASKED: it opens the sandbox wider, names the CLI or gives a variable
+        C->>Q: what changes, whole; a variable by its name alone
+        Q-->>C: confirmed, or not: nothing done, answered false
+    end
+    C->>R: config … --json, the one writer of the settings (D176)
+    R-->>C: the settings after it, one line of JSON
+    opt a variable
+        C->>S: env: the service written again, the Runner restarted
+    end
+    C-->>W: whether it was done
+    M-->>W: onMachine: what changed
+```
+
+- **What the page is told**: `desktopMachineSchema` of the bridge
+  ([`bridge.validators.ts`](../apps/desktop/src/bridge/bridge.validators.ts)), facts and no sentence —
+  the phase, why it failed, its name, the application's version, the sessions it runs, the actions it may
+  ask now, its settings; the variables **by name**, a value never leaving the main process; nothing of a
+  pairing with this machine's own API (`here`) —, built by `DesktopMachineUtils` from the view and the
+  settings, told again only when it says something new (`AppMachineService`).
+- **The settings are asked, never read from their file** (`AppMachineSettingsService`): `config show
+  --json` at the start, then each change's own answer. A command that answers none keeps what was known;
+  until the first, the page shows no sandbox.
+- **What is confirmed** (`CHANGE_ASKED`), in a dialog of the main process, which the page cannot press:
+  always for a folder the sessions may write, one no longer kept from them, one their links may lead to,
+  the CLI's path set or unset, and a variable added or given another value; a variable removed only while
+  sessions run, since what runs them starts again. What closes something — a folder no longer writable, one
+  kept from them — is asked of nobody. The dialog names the folder whole, `~` and `..` resolved first
+  (`MachineChangeUtils.wholePathOf`), and a path with a character it would not show is refused
+  (`UNSEEN_CHARACTERS`).
+- **A variable is two writes** (`MachineChangeUtils.planOf`): its name in the machine's settings, or a
+  session would not be given it, then its value in the Runner's service (`env`,
+  [below](#the-services-it-writes-d78-d157)), which restarts the Runner — a service stopped until start is
+  written only. Removed, the other way round. The first step refused ends them, what it said shown as a
+  command's failure.
+- **A name the page may not set**: the ones the service records itself (PATH, LANG, NODE_EXTRA_CA_CERTS,
+  the data folder) and those that change how Node, npm, Electron or the loader run the Runner
+  (`NODE_OPTIONS`, `LD_*`, `DYLD_*`…, `UNSETTABLE_VARIABLES`): `settableNameSchema`, the bridge's, refuses
+  them in the main process, and the page says so as the name is typed.
+- **The pairing**, with another's control plane (D180): **Pair this machine** starts the Runner in a
+  terminal's mode (`--url … --no-browser`), its child; the socket says the code, which the page shows, and
+  the application approves it by itself once the person is signed in
+  ([above](#tillerly-desktops-shell-d180)); once approved the Runner is online, the app stops it as Ctrl+C
+  would and installs the service (the service starts only a Runner paired). Refused or unreachable, the
+  Runner ends first: what it said, and the command to try it in a terminal (`tillerly-runner --url …`).
+  Cancel the pairing stops it. A command of the services that fails shows what it said only. **Pair
+  again…** stops the service and removes the credentials, as a revocation removes them — through
+  `RunnerCredentialsUtils`, which owns that file; a service that does not stop keeps its pairing, with what
+  it said, and a Runner with no service is asked nothing.
+- **The notifications**: a checkbox per kind, applied at once ([below](#notifications-d158)).
 
 ## Machine confirmations (D160)
 
-The window a Machine confirmation is asked in: the Runner asks, before a job's harness
-starts, for the lines of its member's Policy its machine has not confirmed, while this app watches its
-control socket ([policies](policies.md#the-machine-confirmations-d160)); the app answers on the same
-socket, and never writes what the machine confirmed itself.
+A Machine confirmation is asked in a window of its own, the application's, never in the dashboard's: the
+Runner asks, before a job's harness starts, for the lines of its member's Policy its machine has not
+confirmed, while this app watches its control socket
+([policies](policies.md#the-machine-confirmations-d160)); the app answers on the same socket, and never
+writes what the machine confirmed itself.
 
 - **It opens by itself, in front.** The control socket's state carries `asking`, the jobs waiting
   ([runner](runner.md#the-control-socket-d157)); `AppConfirmationsService`
   ([`app-confirmations.service.ts`](../apps/desktop/src/app/app-confirmations.service.ts)) opens
-  the window (`Desktop.openWindow`, which shows it and takes the focus) each time the first job waiting
-  changes — once per job, and again for the next. The view's `asking` is that first job and its screen
-  `confirm`, over the pairing or Settings of this machine (`AppViewUtils`), until the Runner no longer
-  lists it — answered, stopped, or past its timeout —, when the window shows its screen again.
+  the window (`Desktop.openConfirmation`, which shows it and takes the focus) each time the first job
+  waiting changes — once per job, and again for the next — and closes it once the Runner lists none:
+  answered, stopped, or past its timeout. It shows `ConfirmationView`, that first job and whether what was
+  confirmed is asked again (D205), and nothing else.
+- **The window**: an Electron `BrowserWindow` hardened — context isolation, a sandbox, no Node, no
+  navigation, no other window, a Content Security Policy of its own files only —, its preload
+  ([`preload.ts`](../apps/desktop/src/app/preload.ts)) exposing `window.runnerApp`: the job, followed, and
+  its answer. React 19 in [`apps/desktop/window/`](../apps/desktop/window/src/main.tsx), built by Vite into
+  `bundle/window`; it wears the interface's package as the dashboard does (D178, D200,
+  [design-system](design-system.md#the-interfaces-package-d178)) — its primitives, `cn` and its theme,
+  `@tillerly/ui/global.css`, read from the package's sources by the alias `@tillerly/ui` of its
+  `vite.config.mts` and `tsconfig.json` —, its `.dark` set by the package's `Themed` (`next-themes`) from
+  the system's theme (`prefers-color-scheme`); its words the app's one i18next bundle
+  ([`i18n/en/app.ts`](../apps/desktop/src/app/i18n/en/app.ts)), which the menu and the dialogs read too.
 - **Confirm on this machine** ([`window/src/confirmations/ConfirmScreen.tsx`](../apps/desktop/window/src/confirmations/ConfirmScreen.tsx),
   `LineText.tsx`, `lines.ts`): the keys of the job's tickets, "ACME-143 · waiting to start" ("Waiting
   to start" with none); "Your Policy lets these out of the sandbox. This machine has not confirmed them
@@ -523,26 +553,25 @@ socket, and never writes what the machine confirmed itself.
   once one is clicked ([`use-armed.ts`](../apps/desktop/window/src/confirmations/use-armed.ts),
   `ARMED_AFTER_MS`), so that a double click meant for one job never answers the one queued behind it
   (a compromised control plane could queue one there).
-- **Confirmed on this machine** ([`window/src/settings/ConfirmedSection.tsx`](../apps/desktop/window/src/settings/ConfirmedSection.tsx)),
-  a section of Settings of this machine between Environment and Notifications: "What this machine lets
-  out of the sandbox.", each line with its badge and **Remove** (named "Remove <command>"), removed at
-  once — asked again at the next session that needs it —; none: "No command confirmed: each is asked at
-  the first session that needs it." The lines are the state's `confirmed` (`AppView.confirmed`).
+- **Confirmed commands**, a row of Settings › This machine
+  ([`MachineConfirmed.tsx`](../apps/web/src/features/machine/components/MachineConfirmed.tsx)): "What this
+  machine lets out of the sandbox.", each line whole with the day it was confirmed and **Remove** (named
+  "Remove <command>"), removed at once — asked again at the next session that needs it —; none: "No command
+  confirmed: each is asked at the first session that needs it." The lines are the state's `confirmed`.
 - **The answer and a removal** go through the main process: the window's `answerConfirmation({ id,
-confirmed })` and `forgetConfirmation(id)`, on the channels `runner-app:confirmation` and
-  `runner-app:forget-confirmation` ([`ipc.constants.ts`](../apps/desktop/src/app/ipc.constants.ts)),
+  confirmed })` on `runner-app:confirmation`, the page's `forgetConfirmation(id)` on
+  `tillerly-desktop:forget-confirmation` ([`ipc.constants.ts`](../apps/desktop/src/app/ipc.constants.ts)),
   read by the Runner's `confirmationAnswerSchema` and `confirmedLineSchema`'s id in `AppIpcService`;
   `AppConfirmationsService.answer` and `forget` write them on the socket — `RunnerSocket.answer` and
   `forget`, one request each on `HttpRunnerSocket`, true when the Runner answered `204` (`WRITE_TAKEN`)
   — and a write not taken (the session ended meanwhile, the line removed already, the Runner stopped) is
   refused `RUNNER_WRITE_REFUSED` ([`runner-app.errors.ts`](../apps/desktop/src/app/runner-app.errors.ts)),
-  logged. The answer's channel says whether the Runner took it (`answerConfirmation` answers a boolean,
-  as `saveEnvironment` does): not taken, the job still waiting, the window offers its answers again,
-  "The Runner did not take your answer. Try again." beside them (`useArmed`'s `answered` and
-  `notTaken`); a removal's failure is logged only.
-- **Its words**: `window.confirm.*` and `window.confirmed.*` of the app's bundle
-  ([`i18n/en/app.ts`](../apps/desktop/src/app/i18n/en/app.ts)); the term is CONTEXT.md's
-  **Machine confirmation**.
+  logged. The answer's channel says whether the Runner took it: not taken, the job still waiting, the
+  window offers its answers again, "The Runner did not take your answer. Try again." beside them
+  (`useArmed`'s `answered` and `notTaken`); a removal's failure is logged only.
+- **Its words**: `window.confirm.*` of the app's bundle
+  ([`i18n/en/app.ts`](../apps/desktop/src/app/i18n/en/app.ts)), `machine:confirmed.*` of the dashboard's;
+  the term is CONTEXT.md's **Machine confirmation**.
 - **What it names, and what it does not add**: the window names the job by **the keys of its tickets,
   not its agent** — a job carries no actor, and adding one would change the protocol and the API —;
   and there is **no system notification beside the window**: it opens by itself and takes the focus,
@@ -555,11 +584,12 @@ sequenceDiagram
     participant C as AppConfirmationsService
     participant D as Desktop (Electron)
     participant W as Window (ConfirmScreen)
+    participant P as The dashboard's page
     participant M as Member
     R-->>S: event: status (asking: a job)
     S->>C: the first job waiting changed
-    C->>D: openWindow("Confirm on this machine"), in front
-    D->>W: the view: screen confirm, asking
+    C->>D: openConfirmation("Confirm on this machine"), in front
+    D->>W: the job asking
     M->>W: Confirm (or Refuse)
     W->>C: answerConfirmation {id, confirmed} (runner-app:confirmation)
     C->>S: answer
@@ -567,9 +597,10 @@ sequenceDiagram
     R-->>S: 204 (else RUNNER_WRITE_REFUSED, logged)
     C-->>W: taken, or not: not taken, the answers offered again
     R-->>S: event: status (asking: [], confirmed: the lines)
-    S->>W: Settings of this machine, Confirmed on this machine
-    M->>W: Remove
-    W->>C: forgetConfirmation(id)
+    C->>D: closeConfirmation
+    S-->>P: Settings › This machine, Confirmed commands
+    M->>P: Remove
+    P->>C: forgetConfirmation(id) (tillerly-desktop:forget-confirmation)
     C->>S: forget
     S->>R: DELETE /confirmations/:id
 ```
@@ -598,7 +629,7 @@ sequenceDiagram
     alt something waits
       N-->>A: event: notification, waiting {count} — to this stream alone
     end
-    A->>A: opened: GET /api/runner/notification-mutes, the window's Notifications
+    A->>A: opened: GET /api/runner/notification-mutes, the page's Notifications
     W->>O: HumanActionOpened · BuildChanged · TicketStatusChanged · PermissionRequestAsked (in their facts' transactions)
     O->>L: after the commit, or the replay's next pass (every minute)
     W->>L: the dispatch's run end (RunEventsService.onFinished, not the outbox)
@@ -703,12 +734,14 @@ under `RUNNER_PATH`, the Runner's token as the stream's): read, and replaced who
 column's `CHECK`. The app reads them through the port `NotificationMutesStore`
 (`HttpNotificationMutes`, the Runner's token read again at each call), in `AppMutesService`: at its
 start and at each opening of the stream — a machine just paired, the control plane back —, and writes
-the whole list a box makes (`NotificationMutesUtils.changed`) from the window's call `mute(change)` on
-the channel `runner-app:notifications`, read by `notificationMuteSchema` (a mutable kind) in the main
+the whole list a box makes (`NotificationMutesUtils.changed`) from the page's call
+`muteNotification(change)` on the channel `tillerly-desktop:mute-notification`, read by `notificationMuteSchema` (a mutable kind) in the main
 process; a box changed before a read is refused (`NOTIFICATION_MUTES_NOT_READ`). The view carries them
 as `AppView.mutes`, `{ muted | null, problem | null }`: not read, `muted` is null and `problem` says why
 — `not_paired` (no credentials), `unreachable` (the control plane did not answer) —; a change not taken
-keeps the mutes as they were, with `not_saved`. **The window's Notifications**:
+keeps the mutes as they were, with `not_saved`. **Notifications on Settings › This machine**
+([`MachineNotifications`](../apps/web/src/features/machine/components/MachineNotifications.tsx),
+`NOTIFICATION_KINDS` and `isShown` of [`notifications.ts`](../apps/web/src/features/machine/notifications.ts)):
 Permission requests first, checked and locked, "A session waits for your answer"; the four kinds a
 member mutes, off until the mutes are read; the problem's line above them. `app.json` keeps the control
 plane only: the mutes an app of 0.5.0 kept there are not read, and dropped at its next write — a
@@ -800,7 +833,7 @@ terminal: there is no `status`, no `uninstall`, no `--env` at install.
   Linux `daemon-reload` too) and starts nothing: the variables are those it starts with at the next
   `start`.
 - **`env`** (D157): the service written again with its recorded variables changed — each set given the
-  value the window's save gave, the others as recorded — and restarted
+  value the page's change gave, the others as recorded — and restarted
   ([`ServiceEnvironmentUtils`](../apps/desktop/src/service/utils/service-environment.utils.ts): refused
   `SERVICE_VARIABLE_RESERVED` for those it records itself — PATH, LANG, NODE_EXTRA_CA_CERTS,
   TILLERLY_DATA_DIR —, `SERVICE_VARIABLE_NOT_SET` for a name set with no value,
@@ -921,9 +954,9 @@ and the tests') — is asked at the start and once a day
 `AppUpdater` and its adapter `ElectronAppUpdater` over electron-updater; a feed that does not answer is
 logged by its error's first line only — electron-updater's message goes on with the whole response, its
 headers and cookies). Nothing downloads until the
-person asks — Download, in the dashboard's banner or This machine's state bar — and nothing
+person asks — Download, in the dashboard's banner or the tray's menu — and nothing
 installs until Restart to update: never at a quit by itself (`autoInstallOnAppQuit` off). Its state is a
-state machine (`UPDATE_TRANSITIONS`, `UpdateStateUtils`), told to This machine in the view and to the
+state machine (`UPDATE_TRANSITIONS`, `UpdateStateUtils`), told to the menu in the view and to the
 dashboard's window on `tillerly-desktop:update`:
 
 ```mermaid
@@ -948,7 +981,7 @@ equal to the application's (both 0.1.0, the tag checked against both) — (`AppS
 
 | What          | Where                                                                                                                                                                                                                                                                           |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| This machine  | its state bar's line (`lines.update`: "Tillerly 0.9.1 is available." / "Downloading Tillerly 0.9.1… 58%" / "Tillerly 0.9.1 is ready." / "The download did not finish.") and its actions `download_update`, `retry_update`, `restart_to_update` (`UPDATE_OFFERED`), the menu too |
+| the tray | its actions `download_update`, `retry_update`, `restart_to_update` (`UPDATE_OFFERED`) |
 | the dashboard | the bridge's `onUpdate`, `downloadUpdate`, `restartToUpdate` (`dashboard-preload.ts`), its state the bridge's `desktopUpdateSchema` (`src/bridge/`, `@tillerly/desktop/bridge/*`), which the dashboard reads too                                                                |
 
 ## The update on the dashboard (D173)
@@ -987,8 +1020,8 @@ Electron moved since would leave them starting nothing.
 
 Each runs the binary and the bundle that run the application now, with the variables a service records
 (PATH, LANG, NODE_EXTRA_CA_CERTS, the data folder): started at login by launchd, the app would
-otherwise have launchd's PATH. Started with `--login`, the app opens This machine only when the machine
-must be paired; started by its member, the dashboard's window at once. In the Dock (D180), beside its
+otherwise have launchd's PATH. Started with `--login`, the app opens Settings › This machine only when the
+machine must be paired; started by its member, the dashboard's window at once. In the Dock (D180), beside its
 icon in the menu bar.
 
 ## The installer (D181)
@@ -1068,7 +1101,7 @@ application started from the repository stay until they are deleted by hand.
 | `runner/main.js`, `runner/package.json` | the Runner's own bundle, and its package's name and version | `npm run bundle -w @tillerly/runner`, copied (`bundle:runner`, [`copy-bundle.mjs`](../apps/desktop/scripts/copy-bundle.mjs)) |
 | `desktop/main.js`, `desktop/preload.js`, `desktop/dashboard-preload.js`, `desktop/release.json` | the main process, its two preloads, the release's control plane               | `bundle:desktop` ([`bundle-desktop.mjs`](../apps/desktop/scripts/bundle-desktop.mjs), after `tsc`; `write-release.mjs`)      |
 | `desktop/api-service.js`                                                                        | the API's supervisor, the API's service's program (`src/service/api/main.ts`) | `bundle:desktop`                                                                                                             |
-| `window/`                                                                                       | This machine's window                                                         | `bundle:window` (Vite)                                                                                                       |
+| `window/`                                                                                       | the window of a Machine confirmation | `bundle:window` (Vite)                                                                                                       |
 | `dashboard/`                                                                                    | the dashboard it shows                                                        | `npm run build -w @tillerly/web`, copied (`bundle:dashboard`)                                                                |
 | `assets/`                                                                                       | its icons                                                                     | `bundle:desktop`                                                                                                             |
 | `api/`                                                                                          | the API as the installer carries it                                           | `bundle:api` (above) — apart from `bundle`, as `npm run package` and the end-to-end stack ask it                             |
@@ -1191,8 +1224,8 @@ package keeps its own, which its hello tells.
   counted.
 
 - **One command at a time.** `RunnerCommandsService.during` refuses a command while another runs
-  (`RUNNER_APP_BUSY`, logged): the menu and the window offer none then, but a second click lands
-  before the view that hides the button, and Pair again… and Save stay on screen. Without it, two
+  (`RUNNER_APP_BUSY`, logged): the menu and the page offer none then, but a second click lands
+  before the view that hides the button. Without it, two
   commands would run at once and the first to end would clear the other's phase.
 - **Electron's lock of one instance is in its `userData`, which `HOME` does not move on macOS** (`~/Library/Application Support`, read from the account, not from the environment): an app started on another home and data folder — the end-to-end tests' — would find the member's own running app, hand it its `--url` (the test stack's address, as a control plane to pair with) and quit. `main.ts` sets `userData` to `<dataDir>/runner/electron` before asking for the lock: one app per data folder. An app of 0.4.1 or before keeps its lock in the old folder, so it and a later one started beside it do not see each other once.
 - **A Runner killed ends nothing on its socket.** Its answer to `GET /watch` is closed, never ended:
@@ -1241,7 +1274,7 @@ package keeps its own, which its hello tells.
   `service` or `api` in front of the verb it is given (`TEST_RUNNER_COMMANDS`); the e2e's fake Runner
   refuses a verb the services do not have.
 - **The view keeps no flash.** A command's phase is cleared only after the service is read again,
-  and a pairing turns `starting` as soon as its Runner is online: without both, the window would show
+  and a pairing turns `starting` as soon as its Runner is online: without both, the page would show
   "Stopped" between the pairing and the install.
 - **The repository's Runner and the service's share `~/.tillerly`.** Started together, they take
   turns on the control socket (and `RUNNER_ALREADY_CONNECTED`, [runner](runner.md)): the app shows
@@ -1266,31 +1299,25 @@ package keeps its own, which its hello tells.
   start", the protocol's job carrying no actor type to name it by; a job with no ticket would say
   "Waiting to start" alone. Naming the agent is a field added to the job — the protocol and the API —,
   left until a member needs it.
-- **A line confirmed from a terminal shows in Confirmed on this machine late.** `tillerly-runner policy
+- **A line confirmed from a terminal shows in Confirmed commands late.** `tillerly-runner policy
 confirm` writes the Runner's file from its own process; the Runner tells its socket at its next
   change only ([policies](policies.md#gotchas)).
-- **The window has one `status`, the state bar's.** The e2e reads the state by
-  `getByRole('status')`, so a second `role="status"` breaks `runner-app.spec.ts`: the Notifications'
-  line saying why the mutes cannot be read is `aria-live="polite"`, announced as it changes without
-  being a status of its own.
+- **The machine's state is announced by a region around its heading, never inside it**: a `role="status"`
+  within the `h2` takes the heading's name away, for a screen reader and for `getByRole('heading', { name })`
+  alike. The e2e reads it by `machineStateOf`.
+- **The page is told a change before it is answered**: a variable just written is in the machine told while
+  its call is still under way, so the dialog that adds it would call its own name taken (`takenNamesOf`).
+- **A variable needs its name in the machine's settings besides its value in the service**: a session is
+  given the names of the Runner's allowlist and those of the settings' `variables` alone, so a value written
+  in the service by itself reaches no session.
 - **A Linux with no notification daemon shows nothing**: `Notification.isSupported()` is false there,
   and `notify` returns.
 - **The end-to-end tests film the window light unless a test lets the system's theme in.** Playwright's
   Electron emulates `prefers-color-scheme: light` by default, over `nativeTheme`: a test that sets the
   system's theme (`setSystemTheme`) starts the app with `launchFollowingSystem`, whose `colorScheme` is
   `null`.
-- **The window's bundle carries a stub of `node:path`.** It imports `runner-app.validators.ts`, whose
-  `DATA_DIR_VARIABLE` comes through `service.constants.ts` from `config/config.constants.ts`, which
-  imports `join`: Vite externalizes the module for the browser and says so at every build; the window
-  never calls it.
-
 ## Against the standards
 
-- **A variable added in This machine may never reach a session.** Saving writes its value in the Runner's
-  service (`env`), but a session is given only the names of the Runner's allowlist (`SESSION_ENV_NAMES`, its
-  prefixes, its harness's) and those of the machine's settings' `variables`, which the window does not
-  write: one outside them — `NPM_TOKEN` — stays in the service, the window saying the sessions get it →
-  one act that writes both (D206).
 - **With another control plane, a Runner that ends at each start still reads "Connecting…" for ever**:
   `AppViewUtils.servicePhaseOf` says connecting of any service enabled with no Runner on its socket, and
   only this machine's own API has the repair (D205) → the same failure said there, once the service is
@@ -1325,20 +1352,16 @@ confirm` writes the Runner's file from its own process; the Runner tells its soc
 - **`ApprovalAnswer.text` is read twice** (the 409's schema, the refusal's): each a `JsonUtils.parseText`
   of its own schema, cheap and once per approval.
 
-- The window's tests are the e2e's (`runner-app.spec.ts`) and the main process's units: no test of
-  its components in jsdom, as `apps/web` has (its rules are modules tested through the flow).
+- The confirmation's window is tested by the e2e (`runner-app.spec.ts`) and the main process's units: no
+  test of its components in jsdom, as `apps/web` has.
 - `AppViewService` builds the view in its constructor from the subjects of what it reads (the mutes,
   D161, the pause, D204, and the readiness, D205, among them): a subscription a constructor starts, ended at shutdown.
 - **A job answered elsewhere closes without saying so** (D160): a job the Runner no longer lists (the
   session ended meanwhile) closes with no line; an answer not taken while the job still waits is said
   and offered again → a line of the window's state for a job gone.
-- **The window reaches a constant of the configuration through a module that imports Node** (the
-  gotcha above) → `DATA_DIR_VARIABLE` in a file of constants that imports nothing, read by
-  `config.constants.ts` and the window alike.
-
 ## Tests
 
-Tillerly Desktop's own specs run in its package (`apps/desktop/test/`, Vitest, `npm test -w @tillerly/desktop`): the main process's (`test/app/`) over its ports kept in memory, a real Unix socket or a local HTTP server — the services' commands in process (`in-process-service-commands.spec.ts`) and the tests' Runner's (`command-service-commands.spec.ts`, `test-runner.spec.ts`) among them —, the services and the API's supervisor (`test/service/`), the installer's staging (`test/packaging/`) and its copies of the generic code (`test/common/`, `test/config/`, `test/control-plane/`); the application whole runs through Electron in the end-to-end tests against the stack's API (`runner-app.spec.ts`, `tillerly-desktop.spec.ts`, `local-edition.spec.ts`, `npm run e2e`) — the 426's screen against a stand-in of the fake vendors, the stack's API having no minimum. `runner-app.spec.ts` opens This machine through the bridge (`thisMachineOf`), and pairs as a Runner in a terminal is, its code typed on Settings › Runner in the browser; the Runner and its services there are the fake Runner the tests name (`TILLERLY_TEST_RUNNER_NODE`, `TILLERLY_TEST_RUNNER_SCRIPT`, [above](#what-it-is)), started again with `--url` by `startAgain`.
+Tillerly Desktop's own specs run in its package (`apps/desktop/test/`, Vitest, `npm test -w @tillerly/desktop`): the main process's (`test/app/`) over its ports kept in memory, a real Unix socket or a local HTTP server — the services' commands in process (`in-process-service-commands.spec.ts`) and the tests' Runner's (`command-service-commands.spec.ts`, `test-runner.spec.ts`) among them —, the services and the API's supervisor (`test/service/`), the installer's staging (`test/packaging/`) and its copies of the generic code (`test/common/`, `test/config/`, `test/control-plane/`); the application whole runs through Electron in the end-to-end tests against the stack's API (`runner-app.spec.ts`, `tillerly-desktop.spec.ts`, `local-edition.spec.ts`, `npm run e2e`) — the 426's screen against a stand-in of the fake vendors, the stack's API having no minimum. `runner-app.spec.ts` drives Settings › This machine in the application's window (`machineOf`) and the confirmation's own (`confirmationOf`); the Runner and its services there are the fake Runner the tests name (`TILLERLY_TEST_RUNNER_NODE`, `TILLERLY_TEST_RUNNER_SCRIPT`, [above](#what-it-is)), started again with `--url` by `startAgain`.
 
 Beside them: the contract's notification mutes in [`notification-mutes-schema.spec.ts`](../apps/api/test/notifications/notification-mutes-schema.spec.ts) — a Permission request, the summary or an unknown kind among the mutes refused, a kind twice kept once, a notification with no count read as null, a count of 0 refused —; and the isolation audit tries the three doors of the notifications too, the mutes each party's own ([tenancy](tenancy.md#the-doors)).
 

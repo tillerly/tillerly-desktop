@@ -125,7 +125,7 @@ export class ControlServer implements OnApplicationBootstrap, BeforeApplicationS
     }
   }
 
-  // DELETE /confirmations/:id: a line of Confirmed on this machine removed.
+  // DELETE /confirmations/:id: a confirmed command removed.
   private async forget(res: ServerResponse, id: string): Promise<void> {
     try {
       await this.confirmations.forget(id);

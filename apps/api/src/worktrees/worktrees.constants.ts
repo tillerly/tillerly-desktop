@@ -1,7 +1,7 @@
 import type { WorktreesState } from './worktrees.interface';
 import type { WorktreeLayout } from '@tillerly/runner/protocol/worktrees/worktrees.types';
 
-// Whether a worktree is of a layout before the slots' folders: Settings › Runner says so.
+// Whether a worktree is of a layout before the slots' folders: Settings › Worktrees says so.
 export const OLD_LAYOUT: Record<WorktreeLayout, boolean> = {
   slot: false,
   tickets: true,

@@ -15,13 +15,14 @@ import { PASSWORD_RESET_PAGE } from '@/features/password-resets';
 import { REGISTER_PAGE } from '@/features/registrations';
 import { NEW_PLAN_PAGE, PLAN_PAGE, PLANS_PAGE } from '@/features/plans';
 import { RUN_PAGE } from '@/features/runs';
-import { RUNNER_PAGE, RUNNER_WORKTREE_PAGE } from '@/features/runner';
+import { RUNNER_PAGE } from '@/features/runner';
 import { SIGN_IN_PAGE } from '@/features/sign-in';
 import { TEAM_MEMBER_PAGE, TEAMS_PAGE } from '@/features/teams';
 import { TRIAGE_PAGE, TRIAGE_RUN_PAGE } from '@/features/triage';
 import { POLICIES_PAGE } from '@/features/policies';
 import { PROMPT_PAGE, PROMPTS_ACTOR_PAGE, PROMPTS_PAGE } from '@/features/prompts';
 import { PROJECT_PAGE, PROJECTS_PAGE } from '@/features/workspace';
+import { WORKTREE_PAGE, WORKTREES_PAGE } from '@/features/worktrees';
 import type { PageDescriptor } from '@/lib/pages/page';
 
 // Every page of the dashboard, once, in the order the frame offers them: the router mounts each at
@@ -58,7 +59,8 @@ export const PAGES: readonly PageDescriptor[] = [
   CONNECTORS_PAGE,
   CONNECTOR_PAGE,
   RUNNER_PAGE,
-  RUNNER_WORKTREE_PAGE,
+  WORKTREES_PAGE,
+  WORKTREE_PAGE,
   HARNESS_PAGE,
   TEAMS_PAGE,
   TEAM_MEMBER_PAGE,

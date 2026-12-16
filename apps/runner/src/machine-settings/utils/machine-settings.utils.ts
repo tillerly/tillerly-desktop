@@ -2,7 +2,8 @@ import { Injectable } from '@nestjs/common';
 import type { DomainError } from '../../common/domain-error';
 import { NONE_ADDED } from '../machine-settings.constants';
 import { ConfigCommandRefused, MachineSettingsUnreadable } from '../machine-settings.errors';
-import type { MachineSettings, MachineSettingsList } from '../machine-settings.types';
+import type { MachineSettings } from '../../protocol/machine-settings/machine-settings.types';
+import type { MachineSettingsList } from '../machine-settings.types';
 
 // The machine's settings changed by one command, every field written (no spread): a harness's path set
 // or unset, a value added to or removed from a list, each once.

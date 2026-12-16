@@ -19,7 +19,7 @@ const PAGES = [
   { path: '/plans/new', heading: 'New plan' },
   { path: '/settings/projects', heading: 'Projects' },
   { path: '/settings/connectors', heading: 'Connectors' },
-  { path: '/settings/runner', heading: 'Runner' },
+  { path: '/settings/runner', heading: 'This machine' },
   { path: '/settings/harness', heading: 'Harness' },
   { path: '/settings/teams', heading: 'Teams' },
   { path: '/settings/organization', heading: 'Organization settings' },
@@ -39,7 +39,7 @@ const SIDEBAR_ORDER = [
   'Policies',
   'Settings',
 ] as const;
-const SETTINGS_SECTIONS = 6;
+const SETTINGS_SECTIONS = 7;
 
 type Theme = (typeof THEMES)[number];
 

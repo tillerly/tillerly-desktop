@@ -75,7 +75,7 @@ test.describe('The member’s sessions paused and resumed (D204)', () => {
     await expect(sessionWaitOf(page, RUNNER_WAIT)).toBeVisible({ timeout: DISPATCH_PASS_MS });
   });
 
-  test('Given a session running, when the member asks Stop now on Settings › Runner, then it is asked first, naming what stops; confirmed, the session ends cancelled and their sessions are paused', async ({
+  test('Given a session running, when the member asks Stop now on Settings › This machine, then it is asked first, naming what stops; confirmed, the session ends cancelled and their sessions are paused', async ({
     page,
   }) => {
     await signIn(page);

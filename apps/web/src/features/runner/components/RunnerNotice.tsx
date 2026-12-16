@@ -9,9 +9,14 @@ const NOTICE: Record<Notice, ComponentType<{ runner: RunnerView }>> = {
   offline: RunnerOffline,
 };
 
-// What the page warns of under the member's Runner, if anything (runnerNoticeOf).
-export const RunnerNotice = ({ runner }: { runner: RunnerView }) => {
-  const notice = runnerNoticeOf(runner);
+interface RunnerNoticeProps {
+  runner: RunnerView;
+  inApplication: boolean;
+}
+
+// What the page warns of under the member's machine, if anything (runnerNoticeOf).
+export const RunnerNotice = ({ runner, inApplication }: RunnerNoticeProps) => {
+  const notice = runnerNoticeOf(runner, inApplication);
   if (notice === null) {
     return null;
   }

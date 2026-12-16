@@ -132,7 +132,7 @@ The clones are beside the data folder, not inside it, because the resolver's san
 folder whole, and its checks must reach the worktrees. The Runner never deletes a clone or a worktree
 on its own: a worktree may hold work not pushed, and the machine is the member's. A resolver
 asks it to remove the repository of a ticket it saw merged or declined, and the member deletes the
-others from Settings › Runner, where their Runner lists them (D84).
+others from Settings › Worktrees, where their Runner lists them (D84).
 
 ## On the member's machine
 

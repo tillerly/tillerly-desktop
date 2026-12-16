@@ -6,10 +6,11 @@ import type { AppView, MenuItemSpec } from '../runner-app.interface';
 import type { AppAction, OfferedAction, PauseAction } from '../runner-app.types';
 import { AppWordsUtils } from './app-words.utils';
 
-// The tray's menu (D157): the state, then the person's sessions paused, resumed or stopped (D204), the
-// Runner's actions, then the dashboard's pages and this machine's settings, then Quit — a pure function of the
-// view and of this machine's API's start, which the adapter turns into Electron's menu. A start that
-// failed says so, its window closed or not, Open Tillerly opening it.
+// The tray's menu (D157): the state, then the person's sessions paused, resumed or stopped (D204), what
+// the machine's state offers, then Open Tillerly and Quit — a pure function of the view and of this
+// machine's API's start, which the adapter turns into Electron's menu. Everything else of the machine is
+// on Settings › This machine (D206). A start that failed says so, its window closed or not, Open Tillerly
+// opening it.
 @Injectable()
 export class TrayMenuUtils {
   constructor(
@@ -24,29 +25,15 @@ export class TrayMenuUtils {
       this.headerOf(view),
       [this.separator()],
       view.pauseOffered.map((action) => this.action(this.actionLabel(action), action, true)),
-      // The logs have their own line below.
-      view.offered
-        .filter((action) => action !== 'show_logs')
-        .map((action) => this.action(this.actionLabel(action), action, true)),
-      this.optional.itemsWhen(view.screen === 'pairing', [
-        this.action(t('menu.pair'), 'open_settings', true),
+      view.offered.map((action) => this.action(this.actionLabel(action), action, true)),
+      this.optional.itemsWhen(view.waitsForPairing, [
+        this.action(t('menu.pair'), 'open_machine', true),
       ]),
       this.optional.itemsWhen(view.failure !== null, [this.text(t('menu.failed'))]),
       this.optional.itemsWhen(start === 'failed', [this.text(t('menu.startFailed'))]),
       [
         this.separator(),
         this.action(t('menu.openTillerly'), 'open_tillerly', linked || START_OPENS_TILLERLY[start]),
-        this.submenu(
-          t('menu.openDashboard'),
-          [
-            this.action(t('menu.runner'), 'open_runner', linked),
-            this.action(t('menu.harness'), 'open_harness', linked),
-            this.action(t('menu.policies'), 'open_policies', linked),
-          ],
-          linked,
-        ),
-        this.action(t('menu.settings'), 'open_settings', true),
-        this.action(t('actions.show_logs'), 'show_logs', view.machine.logs !== null),
         this.separator(),
         this.action(t('menu.quit'), 'quit', true),
       ],
@@ -76,10 +63,6 @@ export class TrayMenuUtils {
 
   private action(label: string, action: AppAction, enabled: boolean): MenuItemSpec {
     return { kind: 'action', label, action, enabled, items: [] };
-  }
-
-  private submenu(label: string, items: MenuItemSpec[], enabled: boolean): MenuItemSpec {
-    return { kind: 'submenu', label, action: null, enabled, items };
   }
 
   private separator(): MenuItemSpec {

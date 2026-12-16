@@ -6,16 +6,16 @@ import { AppReadinessService } from './readiness/app-readiness.service';
 import { ConfirmationsService } from './confirmations.service';
 import { Desktop } from './desktop/desktop.port';
 import { RunnerCommandsService } from './runner-commands.service';
-import { DASHBOARD_PATHS, SERVICE_REQUESTS, START_REQUESTS } from './runner-app.constants';
-import type { AppAction, DashboardPage } from './runner-app.types';
+import { MACHINE_PAGE } from './machine/machine.constants';
+import { SERVICE_REQUESTS, START_REQUESTS } from './runner-app.constants';
+import type { AppAction } from './runner-app.types';
 import { AppUpdatesService } from './app-updates.service';
-import { AppWordsUtils } from './utils/app-words.utils';
 
 // What the menu and the windows ask, one handler each: the Runner started, stopped or
 // restarted through its service — Stop and Restart asked first while sessions run —, the person's
 // sessions paused, resumed or stopped (D204), this machine repaired once more (D205), the application
-// updated, the machine paired again; the dashboard's window, one of its pages, the logs or This machine opened (D180: the
-// dashboard is the application's own window, no longer the browser); the app quit, the Runner left as
+// updated, the machine paired, or paired again; the dashboard's window, Settings › This machine in it (D206)
+// or the logs opened; the app quit, the Runner left as
 // it is.
 @Injectable()
 export class AppActionsService {
@@ -39,12 +39,11 @@ export class AppActionsService {
     retry_update: () => this.updates.download(),
     restart_to_update: () => this.confirmations.when('update', () => this.updates.install()),
     open_tillerly: () => this.openDashboard(null),
-    open_runner: () => this.openPage('runner'),
-    open_harness: () => this.openPage('harness'),
-    open_policies: () => this.openPage('policies'),
-    open_settings: () => this.openWindow(),
+    open_machine: () => this.openDashboard(MACHINE_PAGE),
     show_logs: () => this.showLogs(),
+    pair: () => this.pairing.pair(),
     cancel_pairing: () => this.pairing.cancel(),
+    approve_again: () => this.pairing.tryAgain(),
     pair_again: () => this.pairing.again(),
     quit: () => this.quit(),
   };
@@ -56,7 +55,6 @@ export class AppActionsService {
     private readonly updates: AppUpdatesService,
     private readonly pairing: AppPairingService,
     private readonly desktop: Desktop,
-    private readonly words: AppWordsUtils,
     private readonly pauses: AppPauseService,
     private readonly readiness: AppReadinessService,
   ) {}
@@ -71,18 +69,9 @@ export class AppActionsService {
     return this.commands.service('starting', START_REQUESTS[`${installed}`]);
   }
 
-  private openPage(page: DashboardPage): Promise<void> {
-    return this.openDashboard(DASHBOARD_PATHS[page]);
-  }
-
   // The dashboard's window, on a page of it or as it is.
   private openDashboard(path: string | null): Promise<void> {
     this.desktop.openDashboard(path);
-    return Promise.resolve();
-  }
-
-  private openWindow(): Promise<void> {
-    this.desktop.openWindow(this.words.t('window.title'));
     return Promise.resolve();
   }
 

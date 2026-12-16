@@ -20,7 +20,7 @@ const defaultModelSchema = updateHarnessConfigurationBodySchema
   .required();
 
 // The Harness page's controls parsed by the contract's request schemas before they are sent — the
-// default model, the login, the CLI's path, a model's switch —: what the API would refuse with
+// default model, the login, a model's switch —: what the API would refuse with
 // 400 REQUEST_REJECTED is said beside the field.
 //
 // "Choose a model" is the empty option: no default model.
@@ -35,12 +35,6 @@ const authModeSchema = updateHarnessConfigurationBodySchema.pick({ authMode: tru
 // nothing is sent.
 export const parseAuthModeChange = (value: string): FormResult<UpdateHarnessConfigurationBody> =>
   parseWith(authModeSchema, { authMode: value });
-
-const binaryPathSchema = updateHarnessConfigurationBodySchema.pick({ binaryPath: true }).required();
-
-// An empty path is null: the API detects the CLI again.
-export const parseBinaryPathChange = (value: string): FormResult<UpdateHarnessConfigurationBody> =>
-  parseWith(binaryPathSchema, { binaryPath: orNull(value) });
 
 // --- The models: the code's list, each enabled or disabled by the member ---------------------------
 

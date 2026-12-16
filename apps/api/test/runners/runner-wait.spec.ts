@@ -7,7 +7,7 @@ import type { RunnerState } from '../../src/runners/runners.types';
 
 // Where a person's Runner is: not paired; connected; paired and never seen, connecting for
 // RUNNER_CONNECTING_MS after its pairing; else offline — one rule, read by the waiting sessions'
-// reason, the alert at read time and Settings › Runner's state.
+// reason, the alert at read time and Settings › This machine's state.
 const NOW = new Date('2026-12-02T10:00:00.000Z');
 const ago = (ms: number): Date => new Date(NOW.getTime() - ms);
 
@@ -71,7 +71,7 @@ describe("Why a person's session waits for their Runner", () => {
 
     expect(waitIn('not_paired')).toEqual({
       state: 'not_paired',
-      reason: 'Bea has no Runner paired: pair one on Settings › Runner',
+      reason: 'Bea has no Runner paired: pair one on Settings › This machine',
     });
     expect(waitIn('connecting')).toEqual({
       state: 'connecting',
@@ -96,7 +96,7 @@ describe("Why a person's session waits for their Runner", () => {
     },
   );
 
-  test('Given each state of a paired Runner, when Settings › Runner reads it, then it is online, connecting or offline', () => {
+  test('Given each state of a paired Runner, when Settings › This machine reads it, then it is online, connecting or offline', () => {
     expect(waits.presenceOf('connected')).toBe('online');
     expect(waits.presenceOf('connecting')).toBe('connecting');
     expect(waits.presenceOf('offline')).toBe('offline');

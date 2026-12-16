@@ -1,33 +1,36 @@
+import type { HarnessView } from '@tillerly/contracts/harnesses/harnesses.types';
+import type { DesktopMachine } from '@tillerly/desktop/bridge/bridge.types';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Field } from '@tillerly/ui/atoms/field';
+import { isMachinePath, useChangeMachine, useMachine } from '@/features/machine';
+import { Field, FieldError } from '@tillerly/ui/atoms/field';
 import { Input } from '@tillerly/ui/atoms/input';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
-import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { FormField } from '@tillerly/ui/molecules/FormField';
 import { Section } from '@tillerly/ui/organisms/Section';
-import { parseBinaryPathChange } from '../form';
+import { inputValueOf } from '@/lib/form/form';
+import { cliChangeOf, cliPathOf } from '../cli-path';
 import { wordsOf } from '../guidance';
 import { CLI_LOOKUP } from '../labels';
-import { inputValueOf } from '@/lib/form/form';
-import { useUpdateHarness } from '../queries';
-import type { HarnessView } from '@tillerly/contracts/harnesses/harnesses.types';
+import { useCheckHarness } from '../queries';
 
-// The path being typed starts from the stored one; the section keys it by the stored path, so a
-// save that changed it reads it back from the API.
-const CliPathForm = ({ harness }: { harness: HarnessView }) => {
+interface CliPathProps {
+  harness: HarnessView;
+  machine: DesktopMachine;
+}
+
+// The path the machine's settings name for this harness's CLI (D206): written by the application, which
+// confirms it in its own dialog — it names the program that runs —, then the harness is checked again.
+// Empty, the CLI is looked up again.
+const CliPathForm = ({ harness, machine }: CliPathProps) => {
   const { t } = useTranslation('harness');
-  const update = useUpdateHarness();
-  const { configuration } = harness;
-  const [binaryPath, setBinaryPath] = useState(inputValueOf(configuration.binaryPath));
-
-  const save = () => {
-    const result = parseBinaryPathChange(binaryPath);
-    if (result.ok) {
-      update.mutate({ id: harness.id, body: result.body });
-    }
-  };
-
+  const change = useChangeMachine();
+  const check = useCheckHarness();
+  const [path, setPath] = useState(inputValueOf(cliPathOf(machine, harness.key)));
+  const save = () =>
+    change.mutate(cliChangeOf(harness.key, path), {
+      onSuccess: (done) => done && check.mutate(harness.id),
+    });
   return (
     <>
       <Field orientation="horizontal" className="items-end">
@@ -40,28 +43,50 @@ const CliPathForm = ({ harness }: { harness: HarnessView }) => {
             <Input
               id={id}
               aria-describedby={describedBy}
-              name="binaryPath"
-              value={binaryPath}
-              placeholder={inputValueOf(configuration.resolvedBinaryPath)}
-              onChange={(event) => setBinaryPath(event.target.value)}
+              className="font-mono"
+              value={path}
+              placeholder={inputValueOf(harness.configuration.resolvedBinaryPath)}
+              onChange={(event) => setPath(event.target.value)}
             />
           )}
         </FormField>
-        <BusyButton variant="outline" busy={update.isPending} onClick={save}>
+        <BusyButton
+          variant="outline"
+          busy={change.isPending}
+          disabled={machine.busy || (path !== '' && !isMachinePath(path))}
+          onClick={save}
+        >
           {t('configuration.save')}
         </BusyButton>
       </Field>
-      <ErrorNotice error={update.error} />
+      <FieldError>{change.data === false && t('configuration.cliNotSaved')}</FieldError>
     </>
   );
 };
 
-// Where the CLI is, when it is not where the Runner looks for it: shown on demand.
+// In a browser, where the path is set: on the machine, in the application.
+const CliPath = ({ harness }: { harness: HarnessView }) => {
+  const { t } = useTranslation('harness');
+  const machine = useMachine();
+  if (!machine) {
+    return <p className="text-sm text-text-2">{t('configuration.cliElsewhere')}</p>;
+  }
+  return (
+    <CliPathForm
+      // The path stored is the one a save wrote: read back, it starts the form again.
+      key={inputValueOf(cliPathOf(machine, harness.key))}
+      harness={harness}
+      machine={machine}
+    />
+  );
+};
+
+// Where the CLI is, when it is not where the machine looks for it: shown on demand.
 export const CliLocation = ({ harness }: { harness: HarnessView }) => {
   const { t } = useTranslation('harness');
   return (
     <Section title={t('configuration.cliLocation')}>
-      <CliPathForm key={inputValueOf(harness.configuration.binaryPath)} harness={harness} />
+      <CliPath harness={harness} />
     </Section>
   );
 };

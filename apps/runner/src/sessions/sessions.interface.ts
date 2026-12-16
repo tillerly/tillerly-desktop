@@ -9,7 +9,7 @@ import type {
   HarnessSandbox,
 } from '../harnesses/harnesses.interface';
 import type { DestinationAnswer } from '../egress/egress.interface';
-import type { MachineSettings } from '../machine-settings/machine-settings.types';
+import type { MachineSettings } from '../protocol/machine-settings/machine-settings.types';
 import type { SandboxReport } from '../protocol/sandbox/sandbox.types';
 import type {
   AgentPolicy,

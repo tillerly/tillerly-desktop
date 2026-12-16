@@ -115,6 +115,12 @@ How the tree is walked:
   real units on the machine. The build stopped on a question the grilling
   should have answered: grep the command in `e2e/` and in the tests' fakes, and
   offer what stands in for it with the removal.
+- **An option that reuses a command says what that command overwrites.** Read
+  what it writes, not only what it is called for: the repair of a service that
+  stopped answering was offered as installing it again, while `install` writes
+  the whole unit and leaves out the variables the person had added to it. The
+  build had to repair by `env` then `start` instead. The option names each
+  thing the command replaces, resets or ends, beside what it does.
 - **An end-to-end proof offered names the path to its state.** An option that
   adds an end-to-end test says how the stack reaches the state it proves, read in
   the stack's fixtures before the option is offered: what the fakes can do, and

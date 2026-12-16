@@ -1423,11 +1423,6 @@
       "count": 2
     }
   },
-  "apps/desktop/src/app/desktop/electron-desktop.adapter.ts": {
-    "@typescript-eslint/no-floating-promises": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/app/utils/app-view.utils.ts": {
     "complexity": {
       "count": 1

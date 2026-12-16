@@ -2,26 +2,28 @@ import { Injectable } from '@nestjs/common';
 import { resolve } from 'node:path';
 import { assertNoRefusal } from '../common/assert';
 import { HarnessAdapters } from '../harnesses/harness-adapters';
-import { HARNESS_PATH_SUFFIX } from './machine-settings.constants';
+import {
+  CONFIG_SHOW,
+  HARNESS_PATH_SUFFIX,
+} from '../protocol/machine-settings/machine-settings.constants';
 import type {
-  ConfigArguments,
   ConfigListAction,
   ConfigListWord,
   MachineSettings,
-  MachineSettingsList,
-} from './machine-settings.types';
+} from '../protocol/machine-settings/machine-settings.types';
 import {
   absolutePathSchema,
   configListActionSchema,
   configListWordSchema,
-  configValueSchema,
   variableNameSchema,
-} from './machine-settings.validators';
+} from '../protocol/machine-settings/machine-settings.validators';
+import type { ConfigArguments, MachineSettingsList } from './machine-settings.types';
+import { configValueSchema } from './machine-settings.validators';
 import { MachineSettingsService } from './machine-settings.service';
 import { MachineSettingsUtils } from './utils/machine-settings.utils';
 
 // tillerly-runner config (D176): the machine's settings written by its
-// person from a terminal, the Runner their one writer — `show`, `<harness>-path <path> | --unset`, and
+// person from a terminal, or by Tillerly Desktop for them, the Runner their one writer — `show`, `<harness>-path <path> | --unset`, and
 // `cache`, `no-read`, `variable`, `link-allow` with `add` or `remove`. A path is made absolute from the terminal's
 // folder. What it did, printed.
 @Injectable()
@@ -48,6 +50,15 @@ export class ConfigCommandsService {
     remove: (settings, list, value) => this.utils.withRemoved(settings, list, value),
   };
 
+  // What the command answers: the settings as a terminal says them, or whole on one line for the
+  // application that ran it (D206).
+  private readonly answers: Readonly<
+    Record<`${boolean}`, (settings: MachineSettings) => string[]>
+  > = {
+    true: (settings) => [JSON.stringify(settings)],
+    false: (settings) => this.utils.linesOf(settings),
+  };
+
   constructor(
     private readonly settings: MachineSettingsService,
     private readonly utils: MachineSettingsUtils,
@@ -59,7 +70,7 @@ export class ConfigCommandsService {
     holds: (word: string) => boolean;
     run: (args: ConfigArguments) => Promise<MachineSettings>;
   }[] = [
-    { holds: (word) => word === 'show', run: () => Promise.resolve(this.settings.read()) },
+    { holds: (word) => word === CONFIG_SHOW, run: () => Promise.resolve(this.settings.read()) },
     {
       holds: (word) => configListWordSchema.safeParse(word).success,
       run: (args) => this.changeList(args),
@@ -70,7 +81,7 @@ export class ConfigCommandsService {
   async run(args: ConfigArguments): Promise<string[]> {
     const word = args.positionals[1];
     const way = this.ways.find((each) => each.holds(word)) ?? this.ways[this.ways.length - 1];
-    return this.utils.linesOf(await way.run(args));
+    return this.answers[`${args.json}`](await way.run(args));
   }
 
   // `<harness>-path <path>`, or `--unset`: a harness this Runner runs, by its key.

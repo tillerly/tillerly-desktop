@@ -1,4 +1,6 @@
-import type { DesktopStart, DesktopUpdate } from '../../src/bridge/bridge.types';
+import type { DesktopMachine, DesktopStart, DesktopUpdate } from '../../src/bridge/bridge.types';
+import type { MachineSettings } from '@tillerly/runner/protocol/machine-settings/machine-settings.types';
+import type { ConfigAnswer } from '../../src/app/machine/machine.interface';
 import type { ApiServiceReport, ApiStep } from '../../src/service/api/api-service.types';
 import type {
   ConfirmationAnswer,
@@ -18,8 +20,8 @@ import { AppUpdater } from '../../src/app/updater/app-updater.port';
 import { RunnerCli } from '../../src/app/runner-cli/runner-cli.port';
 import { ServiceCommands } from '../../src/app/service-commands/service-commands.port';
 import type {
-  AppView,
   CommandResult,
+  ConfirmationView,
   LoginProgram,
   DesktopNotification,
   MenuItemSpec,
@@ -108,8 +110,8 @@ export class ServicesInMemory extends ServiceCommands {
   }
 }
 
-// The Runner's pairing as the test sees it: the control planes it was started for, and the run under
-// way, which the test ends.
+// The Runner's command as the test sees it: the control planes it was started to be paired with, and the
+// run under way, which the test ends; and the machine's settings it was asked to read and change.
 export class PairingInMemory extends RunnerCli {
   readonly urls: string[] = [];
   pairing: { run: PairingRun; end: (result: CommandResult) => void; stopped: boolean } | null =
@@ -135,6 +137,27 @@ export class PairingInMemory extends RunnerCli {
     };
     this.pairing = pairing;
     return pairing.run;
+  }
+
+  // The words of each `config` command the app ran, in order; what it answers: the settings the test set,
+  // or the refusal it chose.
+  readonly configured: string[][] = [];
+  settings: MachineSettings = {
+    harnessPaths: {},
+    caches: ['/Users/bea/.cargo'],
+    noRead: ['/Users/bea/acme-secrets'],
+    variables: [],
+    linkAllow: [],
+  };
+  configRefusal: string | null = null;
+
+  config(words: readonly string[]): Promise<ConfigAnswer> {
+    this.configured.push(Array.from(words));
+    return Promise.resolve(
+      this.configRefusal === null
+        ? { ok: true, said: 'Done.', settings: this.settings }
+        : { ok: false, said: this.configRefusal, settings: null },
+    );
   }
 }
 
@@ -164,10 +187,14 @@ export class DesktopInMemory extends Desktop {
   onActivate(listener: () => void): void {
     this.activated = listener;
   }
-  // The titles of This machine's windows opened, or brought forward.
+  // The titles of the Machine confirmations' windows opened, or brought forward, and how many were closed.
   readonly windows: string[] = [];
-  openWindow(title: string): void {
+  windowsClosed = 0;
+  openConfirmation(title: string): void {
     this.windows.push(title);
+  }
+  closeConfirmation(): void {
+    this.windowsClosed += 1;
   }
   // The pages the dashboard's window was opened on (null: as it was).
   readonly dashboards: (string | null)[] = [];
@@ -184,7 +211,15 @@ export class DesktopInMemory extends Desktop {
     string,
     { window: AppWindow; handler: (payload: unknown) => IpcAnswer | Promise<IpcAnswer> }
   >();
-  send(_view: AppView): void {}
+  // What a confirmation's window was shown last, and the machine the dashboard's window was told last.
+  confirmationShown: ConfirmationView | null = null;
+  machineTold: DesktopMachine | null = null;
+  sendConfirmation(view: ConfirmationView): void {
+    this.confirmationShown = view;
+  }
+  sendMachine(machine: DesktopMachine): void {
+    this.machineTold = machine;
+  }
   handle(
     channel: string,
     window: AppWindow,
@@ -192,8 +227,6 @@ export class DesktopInMemory extends Desktop {
   ): void {
     this.handlers.set(channel, { window, handler });
   }
-  copy(): void {}
-
   readonly notified: DesktopNotification[] = [];
 
   notify(notification: DesktopNotification): void {

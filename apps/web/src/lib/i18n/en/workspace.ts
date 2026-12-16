@@ -70,11 +70,11 @@ export const workspace = {
       '{{count}} repositories are not listed: each is on no code host, or another clone of a repository you have.',
     // Your Runner lists the folder on your machine: Save and list saves it whether or
     // not it can. Shown whenever it cannot, folder saved or not, so the note never says it is.
-    // <runner> links to Settings › Runner.
+    // <runner> links to Settings › This machine.
     runner: {
       connecting: 'Your Runner is connecting: list the folder once it is online.',
       offline: 'Your Runner is not connected: start it on your machine to list the folder.',
-      none: 'Pair a Runner on <runner>Settings › Runner</runner>: it lists the folder on your machine.',
+      none: 'Pair a Runner on <runner>Settings › This machine</runner>: it lists the folder on your machine.',
       silent: 'Your Runner did not answer: try again.',
     },
   },

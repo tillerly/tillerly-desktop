@@ -432,7 +432,7 @@ const codeAskedBy = async (name: string): Promise<string> => {
   return (answer as { code: string }).code;
 };
 
-// Settings › Runner: the person approves the code their Runner printed — replacing the one of their
+// Settings › This machine: the person approves the code their Runner printed — replacing the one of their
 // other machine —, which then connects.
 const approve = async (user: SignedInUser = DEVELOPER_USER, name = MACHINE): Promise<void> => {
   await (api as TestApi).runners.pair(user, { code: await codeAskedBy(name), replace: true });
@@ -1104,7 +1104,7 @@ describe('Pairing a Runner, and revoking it (D54, D75)', () => {
     await eventually(() => api?.asking.mock.calls.length === 2);
   }, 20_000);
 
-  test("Given a control plane that no longer speaks this Runner's wire, when the Runner says hello, then it is refused RUNNER_TOO_OLD, says how to update itself and ends, its credentials kept; Settings › Runner shows its version, outdated (D117)", async () => {
+  test("Given a control plane that no longer speaks this Runner's wire, when the Runner says hello, then it is refused RUNNER_TOO_OLD, says how to update itself and ends, its credentials kept; Settings › This machine shows its version, outdated (D117)", async () => {
     // given: paired with a control plane that speaks its wire, then started against one that does not
     api = await startApi();
     runner = startRunner("console.log('result')");

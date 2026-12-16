@@ -118,7 +118,7 @@ export class RunnersService {
     another_paired: (userId) => this.anotherMachineOf(userId),
   };
 
-  // Settings › Runner, the same in every tenant of the person.
+  // Settings › This machine, the same in every tenant of the person.
   async mine({ userId }: SignedInUser): Promise<MyRunnerView> {
     const [runner, running, paused] = await Promise.all([
       this.runners.findPaired(userId),

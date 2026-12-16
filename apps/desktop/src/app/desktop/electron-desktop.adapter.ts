@@ -2,7 +2,6 @@ import { Injectable, type OnApplicationShutdown } from '@nestjs/common';
 import {
   app,
   BrowserWindow,
-  clipboard,
   dialog,
   type IpcMainInvokeEvent,
   ipcMain,
@@ -25,7 +24,7 @@ import {
   DASHBOARD_SCHEME,
   EXTERNAL_LINK,
 } from '../dashboard/dashboard.constants';
-import type { DesktopStart, DesktopUpdate } from '../../bridge/bridge.types';
+import type { DesktopMachine, DesktopStart, DesktopUpdate } from '../../bridge/bridge.types';
 import { APP_CHANNELS, DESKTOP_CHANNELS } from '../ipc.constants';
 import {
   APP_BUNDLE,
@@ -33,7 +32,12 @@ import {
   OUTSIDE_LINK_SCHEME,
   WINDOW_SIZE,
 } from '../runner-app.constants';
-import type { AppView, DesktopNotification, MenuItemSpec, Question } from '../runner-app.interface';
+import type {
+  ConfirmationView,
+  DesktopNotification,
+  MenuItemSpec,
+  Question,
+} from '../runner-app.interface';
 import type {
   AppAction,
   AppWindow,
@@ -46,14 +50,14 @@ import { Desktop } from './desktop.port';
 
 // Electron, Tillerly Desktop's desktop (D157, D180): the application in the Dock and its tray, its
 // menu built from the menu's items, and two windows hardened alike — context isolation, a sandbox, no
-// Node, a preload of a few calls answered only to its own window's main frame. This machine (the
-// Runner app's window) is a file that navigates nowhere; the dashboard's window is the application's
+// Node, a preload of a few calls answered only to its own window's main frame. A Machine confirmation's
+// window is a file that navigates nowhere; the dashboard's window is the application's
 // scheme, navigates within its origin only, hands an http(s) link to the browser, is granted the
 // clipboard's write alone, and hides when it is closed.
 @Injectable()
 export class ElectronDesktop extends Desktop implements OnApplicationShutdown {
   private tray: Tray | null = null;
-  private machine: BrowserWindow | null = null;
+  private confirmation: BrowserWindow | null = null;
   private dashboard: BrowserWindow | null = null;
   // Set once the application quits: the dashboard's window then closes rather than hides.
   private quitting = false;
@@ -81,7 +85,7 @@ export class ElectronDesktop extends Desktop implements OnApplicationShutdown {
   // The web contents of each window, while it is open.
   private readonly contents: Readonly<Record<AppWindow, () => WebContents | null>> = {
     dashboard: () => this.openContents(this.dashboard),
-    this_machine: () => this.openContents(this.machine),
+    confirmation: () => this.openContents(this.confirmation),
   };
 
   constructor() {
@@ -136,8 +140,8 @@ export class ElectronDesktop extends Desktop implements OnApplicationShutdown {
     app.on('activate', () => listener());
   }
 
-  openWindow(title: string): void {
-    const open = this.machine;
+  openConfirmation(title: string): void {
+    const open = this.confirmation;
     if (open && !open.isDestroyed()) {
       this.bringForward(open);
       return;
@@ -156,10 +160,14 @@ export class ElectronDesktop extends Desktop implements OnApplicationShutdown {
     window.webContents.on('will-navigate', (event) => event.preventDefault());
     window.once('ready-to-show', () => this.bringForward(window));
     window.on('closed', () => {
-      this.machine = null;
+      this.confirmation = null;
     });
-    this.machine = window;
+    this.confirmation = window;
     void window.loadFile(join(__dirname, APP_BUNDLE.window));
+  }
+
+  closeConfirmation(): void {
+    this.confirmation?.close();
   }
 
   openDashboard(path: string | null): void {
@@ -216,8 +224,12 @@ export class ElectronDesktop extends Desktop implements OnApplicationShutdown {
     protocol.handle(DASHBOARD_SCHEME, handler);
   }
 
-  send(view: AppView): void {
-    this.contents.this_machine()?.send(APP_CHANNELS.view, view);
+  sendConfirmation(view: ConfirmationView): void {
+    this.contents.confirmation()?.send(APP_CHANNELS.view, view);
+  }
+
+  sendMachine(machine: DesktopMachine): void {
+    this.contents.dashboard()?.send(DESKTOP_CHANNELS.machine, machine);
   }
 
   sendUpdate(update: DesktopUpdate): void {
@@ -276,10 +288,6 @@ export class ElectronDesktop extends Desktop implements OnApplicationShutdown {
 
   async openPath(path: string): Promise<void> {
     await shell.openPath(path);
-  }
-
-  copy(text: string): void {
-    clipboard.writeText(text);
   }
 
   // Electron's Notification, where the system has notifications (a Linux without a notification

@@ -10,6 +10,7 @@ import { desktopUpdate } from './en/desktopUpdate';
 import { errors } from './en/errors';
 import { harness } from './en/harness';
 import { invitations } from './en/invitations';
+import { machine } from './en/machine';
 import { members } from './en/members';
 import { organizationSettings } from './en/organizationSettings';
 import { outcomes } from './en/outcomes';
@@ -30,6 +31,7 @@ import { tickets } from './en/tickets';
 import { teams } from './en/teams';
 import { triage } from './en/triage';
 import { workspace } from './en/workspace';
+import { worktrees } from './en/worktrees';
 
 // English is the first language: its bundle is the source every other language translates, and
 // its shape is the type of every key (i18next.d.ts). Another language is a sibling of en/ whose
@@ -55,6 +57,8 @@ export const en = {
   credentials,
   harness,
   runner,
+  machine,
+  worktrees,
   members,
   invitations,
   teams,

@@ -28,7 +28,7 @@ export const MEMBER_ROLE_WORD: Record<MemberRoleWord, GroupKey<'teams', 'roleWor
   member: 'roleWord.member',
 };
 
-// A member's Runner on their row: connected as Settings › Runner draws it, a colleague's Runner not
+// A member's Runner on their row: connected as Settings › This machine draws it, a colleague's Runner not
 // connected a hollow ring — not a problem of the viewer's —, none paired nothing set.
 export const MEMBER_RUNNER: Record<
   MemberRunnerState,

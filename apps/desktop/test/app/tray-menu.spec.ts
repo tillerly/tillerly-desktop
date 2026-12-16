@@ -17,7 +17,7 @@ const menuOf = (options: FactsOptions): MenuItemSpec[] =>
 const labels = (items: readonly MenuItemSpec[]): string[] => items.map((item) => item.label);
 
 describe('the tray’s menu', () => {
-  test('Given the Runner online with two sessions and Tillerly Desktop 0.4.0 available, when its menu is drawn, then it says where it is and what it runs, then Stop, Restart, Download, the dashboard, this machine, Quit', () => {
+  test('Given the Runner online with two sessions and Tillerly Desktop 0.4.0 available, when its menu is drawn, then it says where it is and what it runs, then Stop, Restart, Download, Open Tillerly and Quit: the rest of the machine is on its page', () => {
     const items = menuOf({
       status: statusOf('online', [['ACME-143'], ['ACME-150']]),
       update: { phase: 'available', version: '0.4.0', percent: null },
@@ -33,16 +33,8 @@ describe('the tray’s menu', () => {
       'Download',
       '',
       'Open Tillerly',
-      'Open in the dashboard',
-      'Settings of this machine…',
-      'Show the logs',
       '',
-      'Quit (the Runner keeps running)',
-    ]);
-    expect(labels(items.find((item) => item.kind === 'submenu')?.items ?? [])).toEqual([
-      'Runner',
-      'Harness',
-      'Policies',
+      'Quit (your agents keep working)',
     ]);
     expect(items.filter((item) => item.kind === 'text').every((item) => !item.enabled)).toBe(true);
   });
@@ -111,17 +103,17 @@ describe('the tray’s menu', () => {
     );
   });
 
-  test('Given a machine not paired, when its menu is drawn, then it offers to pair it, in the window', () => {
+  test('Given a machine not paired, when its menu is drawn, then it offers to pair it, on its page', () => {
     const pair = menuOf({ status: null, service: reportOf(false, false, false) }).find(
       (item) => item.label === 'Pair this machine…',
     );
 
-    expect(pair).toMatchObject({ kind: 'action', action: 'open_settings', enabled: true });
+    expect(pair).toMatchObject({ kind: 'action', action: 'open_machine', enabled: true });
   });
 
-  test('Given a command that failed, when the menu is drawn, then it says so and points at the window', () => {
+  test('Given a command that failed, when the menu is drawn, then it says so and points at the machine’s page', () => {
     expect(labels(menuOf({ failure: { said: 'launchctl refused', command: null } }))).toContain(
-      'The last command failed: see Settings of this machine',
+      'The last command failed: see Settings › This machine',
     );
   });
 

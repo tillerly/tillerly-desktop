@@ -10,7 +10,7 @@ The prose is in [the node](../web-architecture.md).
 
 ## Where it lives
 
-30 files, each told by its own comment, kind or name.
+32 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -19,11 +19,12 @@ The prose is in [the node](../web-architecture.md).
 | [`apps/web/src/features/builder/index.ts`](../../apps/web/src/features/builder/index.ts) | Re-exports: `useBuilderTickets`, `inGroupOrder`, `StartWorkflow`, `TicketProgress`, `BuilderSidebar`, `BUILDER_PAGE`, `BUILDER_START_PAGE`, `BUILDER_START_TICKET_PAGE`, `BUILDER_TICKET_PAGE`. |
 | [`apps/web/src/features/connectors/index.ts`](../../apps/web/src/features/connectors/index.ts) | Re-exports: `* from ./labels`, `* from ./queries`, `CONNECTOR_PAGE`, `CONNECTORS_PAGE`. |
 | [`apps/web/src/features/credentials/index.ts`](../../apps/web/src/features/credentials/index.ts) | Re-exports: `CredentialForm`, `CredentialSummaryView`, `SchemeInputField`, `CREDENTIAL_ISSUES`, `credentialBody`, `dayInputOf`, `SCHEME_INPUT_TYPE`, `SCHEME_INPUTS`, `CredentialIssueField`, `SchemeInput`, `AUTH_SCHEME`, `AUTH_SCHEME_OPTIONS`, `HEALTH`. |
-| [`apps/web/src/features/delivery/index.ts`](../../apps/web/src/features/delivery/index.ts) | Re-exports: `* from ./queries`, `AgentList`, `AGENT_GLYPH`, `agentLineOf`, `agentRowsOf`, `AgentRow`, `WORK_ACTION_PAGE`, `WORK_PAGE`. |
+| [`apps/web/src/features/delivery/index.ts`](../../apps/web/src/features/delivery/index.ts) | Re-exports: `* from ./queries`, `AgentList`, `WORK_ACTION_PAGE`, `WORK_PAGE`. |
 | [`apps/web/src/features/desktop-start/index.ts`](../../apps/web/src/features/desktop-start/index.ts) | Re-exports: `StartGate`. |
 | [`apps/web/src/features/desktop-update/index.ts`](../../apps/web/src/features/desktop-update/index.ts) | Re-exports: `UpdateBanner`, `UpdateGate`. |
 | [`apps/web/src/features/harness/index.ts`](../../apps/web/src/features/harness/index.ts) | Re-exports: `* from ./queries`, `HARNESS_PAGE`. |
 | [`apps/web/src/features/invitations/index.ts`](../../apps/web/src/features/invitations/index.ts) | Re-exports: `InvitationsSection`, `JOIN_PAGE`. |
+| [`apps/web/src/features/machine/index.ts`](../../apps/web/src/features/machine/index.ts) | Re-exports: `MachineActions`, `MachineNotices`, `MachineSections`, `isMachinePath`, `MachineRead`, `useChangeMachine`, `useMachine`. |
 | [`apps/web/src/features/members/index.ts`](../../apps/web/src/features/members/index.ts) | Re-exports: `heldBy`, `opensEntry`, `EntitledEntry`, `useIsMine`, `useOpens`, `useIsOrganizationAdmin`, `useManagesTenant`, `useMe`, `useMembers`, `useSetMemberRole`, `accessIn`, `defaultTenantOf`, `tenantOf`, `organizationNameOf`, `viewerAccessOf`, `isSignedOut`, `Access`, `KnownAccess`, `ViewerAccess`, `demotedOf`, `isOrganizationAdmin`, `isViewer`, `managesMember`, `managesTeam`, `mayDeactivate`, `mayInvite`, `ROLE_CHANGE_FROM`, `Demoted`, `Role`, `ORGANIZATION_ROLE`, `TEAM_ROLE`, `teamsLineOf`, `MeNotReadPage`, `NoOrganizationPage`, `NoTeamNotice`. |
 | [`apps/web/src/features/my-runner/index.ts`](../../apps/web/src/features/my-runner/index.ts) | Re-exports: `MY_RUNNER_PATH`, `answerOf`, `isAwaiting`, `pollingOf`, `reachOf`, `RUNNER_ASKABLE`, `RunnerReach`, `RunnerSilence`, `silenceOf`, `cadenceOf`, `PRESENCE_GLYPH`, `presenceOf`, `RunnerCadence`, `RunnerPresence`, `useMyRunner`, `useRunnerAsk`, `ResumeButton`, `SessionsMenu`. |
 | [`apps/web/src/features/organization-settings/index.ts`](../../apps/web/src/features/organization-settings/index.ts) | Re-exports: `ORGANIZATION_SETTINGS_PAGE`. |
@@ -36,13 +37,14 @@ The prose is in [the node](../web-architecture.md).
 | [`apps/web/src/features/policies/index.ts`](../../apps/web/src/features/policies/index.ts) | Re-exports: `POLICIES_PAGE`. |
 | [`apps/web/src/features/prompts/index.ts`](../../apps/web/src/features/prompts/index.ts) | Re-exports: `PromptsActorList`, `PROMPT_PAGE`, `PROMPTS_ACTOR_PAGE`, `PROMPTS_PAGE`. |
 | [`apps/web/src/features/registrations/index.ts`](../../apps/web/src/features/registrations/index.ts) | Re-exports: `REGISTER_PAGE`. |
-| [`apps/web/src/features/runner/index.ts`](../../apps/web/src/features/runner/index.ts) | Re-exports: `RUNNER_PAGE`, `RUNNER_WORKTREE_PAGE`. |
+| [`apps/web/src/features/runner/index.ts`](../../apps/web/src/features/runner/index.ts) | Re-exports: `RUNNER_PAGE`. |
 | [`apps/web/src/features/runs/index.ts`](../../apps/web/src/features/runs/index.ts) | Re-exports: `RUN_STATUS`, `logGoneOf`, `logTime`, `isActiveRun`, `runGlyphOf`, `SANDBOX_MODE`, `useMyActiveRuns`, `useRun`, `useRunLog`, `CostSummary`, `RunList`, `RUN_PAGE`, `FixIt`. |
 | [`apps/web/src/features/sign-in/index.ts`](../../apps/web/src/features/sign-in/index.ts) | Re-exports: `signInStateOf`, `PersonMenu`, `SignOutButton`, `OneTimeCodeField`, `CodeStepLinks`, `SIGN_IN_PAGE`. |
 | [`apps/web/src/features/teams/index.ts`](../../apps/web/src/features/teams/index.ts) | Re-exports: `useTeams`, `TEAM_MEMBER_PAGE`, `TEAMS_PAGE`. |
 | [`apps/web/src/features/tickets/index.ts`](../../apps/web/src/features/tickets/index.ts) | Re-exports: `TICKETS_PATH`, `TICKET_STATUS`, `TICKET_RESUMED`, `useResumeTicket`. |
 | [`apps/web/src/features/triage/index.ts`](../../apps/web/src/features/triage/index.ts) | Re-exports: `TriageList`, `TRIAGE_PAGE`, `TRIAGE_RUN_PAGE`. |
 | [`apps/web/src/features/workspace/index.ts`](../../apps/web/src/features/workspace/index.ts) | Re-exports: `useProjects`, `useSettings`, `useUpdateProject`, `useTicketUrlOf`, `BranchPicker`, `ProjectTicketRef`, `PROJECT_PAGE`, `PROJECTS_PAGE`. |
+| [`apps/web/src/features/worktrees/index.ts`](../../apps/web/src/features/worktrees/index.ts) | Re-exports: `WORKTREE_PAGE`, `WORKTREES_PAGE`. |
 | [`apps/web/tsconfig.json`](../../apps/web/tsconfig.json) | JSON: it holds no comment. |
 
 ## Tests

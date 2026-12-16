@@ -17,7 +17,7 @@ import { signIn, StackApi } from './support/stack-api';
 // stack, so its requests are driven here as the main process sends them, straight to the API with
 // no browser between — `Tillerly-Client` on every one, `Tillerly-Device-Name` to begin a sign-in,
 // whose token comes back in `Tillerly-Sign-In-Token` and goes again as a bearer, never a cookie —;
-// the person's Runner paired from it, a second machine refused then replaced; and Settings › Runner
+// the person's Runner paired from it, a second machine refused then replaced; and Settings › This machine
 // in the browser, which shows the same Runner whichever tenant of the person's, pairs another
 // machine once its revocation is confirmed (`replace`), its routes out of the tenant's mount. On
 // this hosted API the sign-in with no password of a person's machine is no route (D185), and the
@@ -209,7 +209,7 @@ test.describe('Tillerly Desktop’s sign-in and the Runner of a person (D175)', 
     expect(lookup.status()).toBe(200);
   });
 
-  test('Given the Runner the main process paired, when the member opens Settings › Runner in the browser and pairs another machine from its link, then the page shows the first, its routes answer it with no tenant twin, and the second replaces it once its revocation is confirmed', async ({
+  test('Given the Runner the main process paired, when the member opens Settings › This machine in the browser and pairs another machine from its link, then the page shows the first, its routes answer it with no tenant twin, and the second replaces it once its revocation is confirmed', async ({
     page,
   }) => {
     const token = tokenOf(await signInFromDesktop(page));
@@ -222,7 +222,7 @@ test.describe('Tillerly Desktop’s sign-in and the Runner of a person (D175)', 
     await signIn(page);
     const api = new StackApi(page);
     await page.goto('/settings/runner');
-    await expect(page.getByRole('heading', { name: FIRST_MACHINE })).toBeVisible();
+    await expect(page.getByText(FIRST_MACHINE).first()).toBeVisible();
 
     // The person's Runner, whichever tenant of theirs: no route of a tenant answers it.
     const { tenants } = meViewSchema.parse(await api.get('/me'));
@@ -242,7 +242,7 @@ test.describe('Tillerly Desktop’s sign-in and the Runner of a person (D175)', 
     const dialog = page.getByRole('alertdialog');
     await expect(dialog).toContainText(`Pairing it revokes ${FIRST_MACHINE}.`);
     await dialog.getByRole('button', { name: 'Pair this Runner' }).click();
-    await expect(page.getByRole('heading', { name: SECOND_MACHINE })).toBeVisible();
+    await expect(page.getByRole('main').getByText(SECOND_MACHINE, { exact: true })).toBeVisible();
     // The form starts over: the link's code spent and gone from the URL, nothing said of it.
     await expect(pairAnother.getByRole('textbox', { name: 'Code' })).toHaveValue('');
     await expect(page).not.toHaveURL(/code=/);

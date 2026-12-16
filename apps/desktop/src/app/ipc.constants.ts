@@ -1,28 +1,28 @@
-// What the Runner app's window and its main process speak on, apart from the app's other
-// constants: the preload runs in a sandbox, where nothing but electron can be required, so its bundle
-// takes this file whole — it imports nothing (preload.spec.ts holds it to that).
-// The channels of its window (preload.ts): the view pushed and read, and what the window asks.
+// What the application's windows and its main process speak on, apart from the app's other
+// constants: the preloads run in a sandbox, where nothing but electron can be required, so their bundles
+// take this file whole — it imports nothing (preload.spec.ts holds it to that).
+// The channels of a Machine confirmation's window (preload.ts, D160): what it shows, pushed and read,
+// and the person's answer.
 export const APP_CHANNELS = {
   view: 'runner-app:view',
-  act: 'runner-app:act',
-  pair: 'runner-app:pair',
-  environment: 'runner-app:environment',
-  copy: 'runner-app:copy',
-  notifications: 'runner-app:notifications',
   confirmation: 'runner-app:confirmation',
-  forgetConfirmation: 'runner-app:forget-confirmation',
-  approveAgain: 'runner-app:approve-again',
 } as const;
 
 // The name the preload gives the window's calls: window.runnerApp.
 export const APP_BRIDGE = 'runnerApp';
 
-// The bridge of the dashboard's window (D180): window.tillerlyDesktop — This machine opened, the
-// update read and followed, downloaded and installed by a restart, and this machine's API's start
-// followed, tried again and its copy shown —, each channel its sender checked. Its presence says the
-// dashboard runs in the application (the dashboard's lib/desktop reads it). It grows by addition only.
+// The bridge of the dashboard's window (D180): window.tillerlyDesktop — the person's machine followed,
+// acted on and changed (D206), the update read and followed, downloaded and installed by a restart, and
+// this machine's API's start followed, tried again and its copy shown —, each channel its sender checked.
+// Its presence says the dashboard runs in the application (the dashboard's lib/desktop reads it).
 export const DESKTOP_CHANNELS = {
-  openThisMachine: 'tillerly-desktop:open-this-machine',
+  // The person's machine: read, and pushed on the same channel at each change; an action of it, a change
+  // of its settings, a kind of notification muted, a line it confirmed removed.
+  machine: 'tillerly-desktop:machine',
+  actOnMachine: 'tillerly-desktop:act-on-machine',
+  changeMachine: 'tillerly-desktop:change-machine',
+  muteNotification: 'tillerly-desktop:mute-notification',
+  forgetConfirmation: 'tillerly-desktop:forget-confirmation',
   // Tillerly Desktop's update: its state read, and pushed on the same channel at each change;
   // the download, and Restart to update, asked.
   update: 'tillerly-desktop:update',

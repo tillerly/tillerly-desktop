@@ -1,7 +1,7 @@
 import { TriangleAlertIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { ConfirmationAsked } from '@tillerly/runner/protocol/control/control.types';
-import type { AppView } from '@desktop/app/runner-app.interface';
+import type { ConfirmationView } from '@desktop/app/runner-app.interface';
 import { Alert, AlertDescription } from '@tillerly/ui/atoms/alert';
 import { Badge } from '@tillerly/ui/atoms/badge';
 import { Button } from '@tillerly/ui/atoms/button';
@@ -12,11 +12,11 @@ import { useArmed } from './use-armed';
 // Confirm on this machine (D160): the first job waiting for its machine's answer, every line it runs
 // outside the sandbox whole, with the warning of a command run outside the sandbox (D153); Confirm
 // lets them all out, Refuse keeps them in for this job.
-export const ConfirmScreen = ({ view }: { view: AppView }) => {
+export const ConfirmScreen = ({ view }: { view: ConfirmationView }) => {
   if (view.asking === null) {
     return null;
   }
-  return <AskedJob key={view.asking.id} asked={view.asking} asksAgain={view.machine.asksAgain} />;
+  return <AskedJob key={view.asking.id} asked={view.asking} asksAgain={view.asksAgain} />;
 };
 
 interface AskedJobProps {

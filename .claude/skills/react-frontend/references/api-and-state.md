@@ -151,9 +151,14 @@ The dashboard is live by polling; there is no socket and no server-sent event.
   replaces: keyed by the Runner's `pairedAt`, a pairing would mount a new form
   before the old one's `onSuccess` ran, the code would never leave the URL, and
   the new form would read it again and show "This code is not one a Runner is
-  asking with." under a spent code. So the form is keyed by nothing the pairing
-  changes, and what follows a pairing — the code cleared, `onPaired` — is the
-  `onSuccess` it hands to `mutate` (`PairingForm.tsx`). Key by what identifies
-  the thing edited, never by a value the save changes, or put what must follow
-  the save in `useMutation`'s own options, where it outlives the component —
-  never in those handed to `mutate`, which a component unmounted never runs.
+  asking with." under a spent code. Key by what identifies the thing edited,
+  never by a value the save changes.
+- **What must follow a write never depends on a component the write makes
+  disappear.** It is no `onSuccess` handed to `mutate`, which a component
+  unmounted never runs: a pairing turns the page without a machine into the
+  page of one, its form goes as the queries are read again, and the code it was
+  to clear stayed in the URL, spent, for "Pair another machine" to open on. So
+  the hook takes what follows as its argument and calls it inside the
+  `mutationFn`, as the API answers and before any query is read again
+  (`usePairRunner(onPaired)`, `features/runner/queries.ts`). Its test serves the
+  answer that unmounts the component, and asserts what had to follow.

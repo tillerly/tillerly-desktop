@@ -14,7 +14,7 @@ export const RUNNER_HOST = Symbol('RUNNER_HOST');
 
 // Where the Runner keeps its files, by the variable that names the folder (TILLERLY_DATA_DIR), else by
 // its edition: development's folder under the home, the application's below.
-export const DATA_DIR_VARIABLE = 'TILLERLY_DATA_DIR';
+export { DATA_DIR_VARIABLE } from '../bridge/bridge.constants';
 export const DEVELOPMENT_DATA_DIR = '.tillerly';
 
 // The archive Tillerly Desktop installed holds its code in (electron-builder's app.asar): a file of the

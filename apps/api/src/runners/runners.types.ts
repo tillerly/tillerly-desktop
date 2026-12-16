@@ -51,7 +51,7 @@ export type PairingRequestView = z.infer<typeof pairingRequestViewSchema>;
 
 export type RunnerView = z.infer<typeof runnerViewSchema>;
 
-// A paired Runner's state as Settings › Runner and the sidebar say it.
+// A paired Runner's state as Settings › This machine and the sidebar say it.
 export type RunnerPresence = z.infer<typeof runnerPresenceSchema>;
 
 export type RunnerAnswer = z.infer<typeof runnerAnswerSchema>;

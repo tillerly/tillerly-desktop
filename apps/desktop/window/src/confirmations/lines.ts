@@ -7,7 +7,7 @@ export type LineKind = 'command' | 'secret';
 export const lineKindOf = (line: ConfirmationLine): LineKind =>
   line.variable === null ? 'command' : 'secret';
 
-// What names each kind, in the window and in Settings of this machine.
+// What names each kind in the window.
 export const LINE_KIND_LABEL = {
   command: 'window.confirm.command',
   secret: 'window.confirm.secret',

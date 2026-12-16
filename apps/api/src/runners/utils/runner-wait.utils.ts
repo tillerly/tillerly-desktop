@@ -15,7 +15,7 @@ const WAITS: Record<RunnerWaitState | 'connected', (facts: RunnerWaitFacts) => R
     }),
     not_paired: ({ memberName }) => ({
       state: 'not_paired',
-      reason: `${memberName} has no Runner paired: pair one on Settings › Runner`,
+      reason: `${memberName} has no Runner paired: pair one on Settings › This machine`,
     }),
     connecting: ({ memberName, machine }) => ({
       state: 'connecting',
@@ -42,7 +42,7 @@ const STATES: Record<`${boolean}:${boolean}:${boolean}`, RunnerState> = {
   'false:false:false': 'not_paired',
 };
 
-// A Runner's state as Settings › Runner says it. A view is only ever of a paired Runner: one whose row
+// A Runner's state as Settings › This machine says it. A view is only ever of a paired Runner: one whose row
 // a revocation just ended reads as offline until the page reads again.
 const PRESENCES: Record<RunnerState, RunnerPresence> = {
   not_paired: 'offline',
@@ -52,7 +52,7 @@ const PRESENCES: Record<RunnerState, RunnerPresence> = {
 };
 
 // Where a member's Runner is (not paired, connecting, offline, connected), why their sessions wait
-// for it — their pause before where it is (D204) —, and its presence on Settings › Runner: each a
+// for it — their pause before where it is (D204) —, and its presence on Settings › This machine: each a
 // table above.
 @Injectable()
 export class RunnerWaitUtils {

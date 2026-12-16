@@ -33,7 +33,11 @@ import { DashboardLinksUtils } from './utils/dashboard-links.utils';
 import { RunnerCommonModule } from '../common/runner-common.module';
 import { RunnerConfigModule } from '../config/config.module';
 import { AppActionsService } from './app-actions.service';
-import { AppEnvironmentService } from './app-environment.service';
+import { AppMachineChangesService } from './machine/app-machine-changes.service';
+import { AppMachineSettingsService } from './machine/app-machine-settings.service';
+import { AppMachineService } from './machine/app-machine.service';
+import { DesktopMachineUtils } from './machine/utils/desktop-machine.utils';
+import { MachineChangeUtils } from './machine/utils/machine-change.utils';
 import { AppIpcService } from './app-ipc.service';
 import { AppLoginService } from './app-login.service';
 import { AppPairingService } from './app-pairing.service';
@@ -218,7 +222,11 @@ const LOCAL_SECRETS: Readonly<Record<LocalSecretKind, (testKeychain: string) => 
     ServiceFollowUtils,
     AppServiceFollowService,
     AppPairingService,
-    AppEnvironmentService,
+    MachineChangeUtils,
+    DesktopMachineUtils,
+    AppMachineSettingsService,
+    AppMachineChangesService,
+    AppMachineService,
     AppActionsService,
     AppIpcService,
     AppNotificationsService,

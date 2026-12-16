@@ -54,6 +54,22 @@ describe('tillerly-runner config: the machine’s settings, written by the Runne
     });
   });
 
+  test('Given --json, when the settings are shown or changed, then they are answered whole on one line, for the application that runs the command (D206)', async () => {
+    const changed = await commands.run(
+      configArgumentsSchema.parse({
+        positionals: ['config', 'cache', 'add', '/home/dev/.sbt'],
+        json: true,
+      }),
+    );
+    const shown = await commands.run(
+      configArgumentsSchema.parse({ positionals: ['config', 'show'], json: true }),
+    );
+
+    expect(changed).toHaveLength(1);
+    expect(JSON.parse(changed[0] ?? '')).toStrictEqual(settings.read());
+    expect(shown).toStrictEqual(changed);
+  });
+
   test("Given a harness's path, caches, folders never read and variables, when they are set, then the file holds each once, the user's only, and show says them", async () => {
     await config(['acme-path', '/opt/acme/bin/acme']);
     await config(['cache', 'add', '/home/dev/.sbt']);

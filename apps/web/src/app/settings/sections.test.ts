@@ -14,11 +14,12 @@ import {
 // their own sections all but the teams, and an organization's member without `online` neither the
 // teams nor the organization's settings.
 describe('the sections of Settings', () => {
-  test('Given the pages of the dashboard, when Settings links its sections, then they are Projects, Connectors, the Runner, the harness and the teams, in that order — the Policies in the sidebar since D156', () => {
+  test('Given the pages of the dashboard, when Settings links its sections, then they are Projects, Connectors, This machine, Worktrees, the harness and the teams, in that order — the Policies in the sidebar since D156', () => {
     expect(SETTINGS_SECTIONS.map((section) => [section.to, section.label])).toEqual([
       ['/settings/projects', 'settings.projects'],
       ['/settings/connectors', 'settings.connectors'],
       ['/settings/runner', 'settings.runner'],
+      ['/settings/worktrees', 'settings.worktrees'],
       ['/settings/harness', 'settings.harness'],
       ['/settings/teams', 'settings.teams'],
       ['/settings/organization', 'settings.organization'],
@@ -47,7 +48,13 @@ describe('settingsGroupsOf', () => {
     expect(paths('team')).toEqual([
       [
         'you',
-        ['/settings/projects', '/settings/connectors', '/settings/runner', '/settings/harness'],
+        [
+          '/settings/projects',
+          '/settings/connectors',
+          '/settings/runner',
+          '/settings/worktrees',
+          '/settings/harness',
+        ],
       ],
       ['organization', ['/settings/teams', '/settings/organization']],
     ]);
@@ -75,6 +82,7 @@ describe('the sections of the phase 2 (D185)', () => {
       '/settings/projects',
       '/settings/connectors',
       '/settings/runner',
+      '/settings/worktrees',
       '/settings/harness',
       '/settings/organization',
     ]);
@@ -88,6 +96,7 @@ describe('the sections of the phase 2 (D185)', () => {
       '/settings/projects',
       '/settings/connectors',
       '/settings/runner',
+      '/settings/worktrees',
       '/settings/harness',
     ]);
     expect(openSectionsOf('team', ['online']).map((section) => section.to)).toContain(

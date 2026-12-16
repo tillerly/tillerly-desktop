@@ -22,10 +22,10 @@ import { SignInTokenService } from './sign-in/sign-in-token.service';
 import { TrayMenuUtils } from './utils/tray-menu.utils';
 
 // Tillerly Desktop at its start (D157, D180): its windows' calls registered, its tray drawn from each
-// view and the view sent to This machine, its login agent and launchers written again.
+// view, its login agent and launchers written again.
 // The dashboard's window opens at once when a person started it (from its icon, a launcher), on
-// the page of the link it was opened with if any; started at login, This machine opens only when
-// the machine must be paired. The Dock's icon, a later start and a link from outside bring the
+// the page of the link it was opened with if any; started at login, it opens on Settings › This machine
+// only when the machine must be paired. The Dock's icon, a later start and a link from outside bring the
 // dashboard's window forward.
 @Injectable()
 export class RunnerAppService implements OnApplicationBootstrap, OnApplicationShutdown {
@@ -61,15 +61,14 @@ export class RunnerAppService implements OnApplicationBootstrap, OnApplicationSh
     this.desktop.onOutsideLink((link) => this.desktop.openDashboard(this.pathOf(link)));
     this.desktop.onActivate(() => this.desktop.openDashboard(null));
     this.subscriptions.push(
-      this.views.view.subscribe((view) => this.desktop.send(view)),
       combineLatest([this.views.view, this.starts.state]).subscribe(([view, start]) =>
         this.desktop.show(view.icon, this.menu.itemsOf(view, start.phase), view.lines.phase),
       ),
     );
     this.openings[`${this.options.login}`]();
-    // Where the machine has no keyring, This machine says why the person signs in at each start.
+    // Where the machine has no keyring, its page says why the person signs in at each start.
     this.optional
-      .itemsWhen(this.tokens.keeping.value === 'memory', ['open_settings' as const])
+      .itemsWhen(this.tokens.keeping.value === 'memory', ['open_machine' as const])
       .forEach((action) => this.ipc.background(this.actions.act(action)));
     this.login
       .write()
@@ -111,11 +110,11 @@ export class RunnerAppService implements OnApplicationBootstrap, OnApplicationSh
     this.subscriptions.push(
       this.views.view
         .pipe(
-          map((view) => view.screen),
-          filter((screen) => screen === 'pairing'),
+          map((view) => view.waitsForPairing),
+          filter(Boolean),
           take(1),
         )
-        .subscribe(() => this.ipc.background(this.actions.act('open_settings'))),
+        .subscribe(() => this.ipc.background(this.actions.act('open_machine'))),
     );
   }
 }

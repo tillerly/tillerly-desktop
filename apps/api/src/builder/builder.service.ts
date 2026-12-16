@@ -251,7 +251,7 @@ export class BuilderService {
     return this.tickets.mergedWithin(tenant, window);
   }
 
-  // The Builder tickets of these keys, by their ids: a worktree's ticket opened from Settings › Runner.
+  // The Builder tickets of these keys, by their ids: a worktree's ticket opened from Settings › Worktrees.
   async refsOf(tenant: TenantRef, keys: readonly string[]): Promise<BuilderTicketRef[]> {
     return this.tickets.refsOf(tenant, keys);
   }

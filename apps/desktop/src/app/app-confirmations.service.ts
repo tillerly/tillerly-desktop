@@ -3,7 +3,7 @@ import {
   type OnApplicationBootstrap,
   type OnApplicationShutdown,
 } from '@nestjs/common';
-import { distinctUntilChanged, filter, map, type Subscription } from 'rxjs';
+import { distinctUntilChanged, map, type Subscription } from 'rxjs';
 import { assertNoRefusal } from '../common/assert';
 import type { ConfirmationAnswer } from '@tillerly/runner/protocol/control/control.types';
 import { RunnerSocket } from './control-socket/runner-socket.port';
@@ -12,12 +12,18 @@ import { RunnerWriteRefused } from './runner-app.errors';
 import { AppWordsUtils } from './utils/app-words.utils';
 
 // The Machine confirmations as the Runner app holds them (D160): a job of its Runner
-// waiting for its machine's answer opens the window by itself, in front — the window shows it over
-// any screen (AppViewUtils) —, and the member's answer and a line removed go to the Runner on its
-// control socket, the one writer of what the machine confirmed.
+// waiting for its machine's answer opens a window of its own, in front, closed once none waits; and the
+// member's answer, and a line removed on Settings › This machine, go to the Runner on its control socket,
+// the one writer of what the machine confirmed.
 @Injectable()
 export class AppConfirmationsService implements OnApplicationBootstrap, OnApplicationShutdown {
   private subscription: Subscription | null = null;
+
+  // The window by whether a job waits: opened for each one, closed after the last.
+  private readonly windows: Readonly<Record<`${boolean}`, () => void>> = {
+    true: () => this.desktop.openConfirmation(this.words.t('window.confirm.title')),
+    false: () => this.desktop.closeConfirmation(),
+  };
 
   constructor(
     private readonly socket: RunnerSocket,
@@ -30,9 +36,8 @@ export class AppConfirmationsService implements OnApplicationBootstrap, OnApplic
       .pipe(
         map((status) => status?.asking.at(0)?.id ?? null),
         distinctUntilChanged(),
-        filter((id): id is string => id !== null),
       )
-      .subscribe(() => this.desktop.openWindow(this.words.t('window.confirm.title')));
+      .subscribe((id) => this.windows[`${id !== null}`]());
   }
 
   onApplicationShutdown(): void {

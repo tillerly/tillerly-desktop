@@ -39,7 +39,7 @@ export interface AppConfig {
   // online, Vite's in development; none on a person's machine, where the application's main process
   // alone calls the API, sending no Origin.
   dashboardOrigins: readonly string[];
-  // Where a Runner reaches the control plane: the --url of the command Settings › Runner shows (D77).
+  // Where a Runner reaches the control plane: the --url of the command Settings › This machine shows (D77).
   // TILLERLY_PUBLIC_URL online; this API's port in development, not Vite's.
   controlPlaneUrl: string;
   // The control plane's names a confined session's commands never reach (D94): TILLERLY_PUBLIC_URL's.

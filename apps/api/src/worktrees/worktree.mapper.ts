@@ -10,11 +10,11 @@ import type {
   WorktreeView,
 } from './worktrees.types';
 
-// A worktree as Settings › Runner shows it: what the Runner listed, the member's project it is of,
+// A worktree as Settings › Worktrees shows it: what the Runner listed, the member's project it is of,
 // whether a session of theirs keeps it, and its deletion asked last.
 @Injectable()
 export class WorktreeMapper {
-  // The listing of a member's worktrees as Settings › Runner reads it, each worktree as toView made it.
+  // The listing of a member's worktrees as Settings › Worktrees reads it, each worktree as toView made it.
   toListingView(
     { listedAt, failure }: WorktreesState,
     answer: RunnerAnswer,

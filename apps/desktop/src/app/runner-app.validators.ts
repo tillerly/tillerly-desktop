@@ -1,19 +1,7 @@
 import { z } from 'zod';
 import { controlPlaneUrlSchema } from '@tillerly/runner/protocol/control/control.validators';
-import {
-  CONTROL_CHARACTERS,
-  DATA_DIR_VARIABLE,
-  SERVICE_ENVIRONMENT,
-} from '../service/service.constants';
-import { environmentNameSchema } from '../service/service.validators';
 import { mutableNotificationKindSchema } from '@tillerly/contracts/notifications/notifications.validators';
-import {
-  COPIED_MAX,
-  OUTSIDE_LINK_MAX,
-  OUTSIDE_LINK_PREFIX,
-  RUNNER_VALUE_MAX,
-  UNSETTABLE_VARIABLES,
-} from './runner-app.constants';
+import { OUTSIDE_LINK_MAX, OUTSIDE_LINK_PREFIX } from './runner-app.constants';
 
 // The Runner app's own contract (D157): what its window may ask of it over IPC, read in the main
 // process before anything is done with it — a renderer is untrusted —, and what it is started with.
@@ -34,40 +22,15 @@ export const appActionSchema = z.enum([
   'retry_update',
   'restart_to_update',
   'open_tillerly',
-  'open_runner',
-  'open_harness',
-  'open_policies',
-  'open_settings',
+  'open_machine',
   'show_logs',
+  // The pairing, with another's control plane (D180).
+  'pair',
   'cancel_pairing',
+  'approve_again',
   'pair_again',
   'quit',
 ]);
-
-export const dashboardPageSchema = z.enum(['runner', 'harness', 'policies']);
-
-// A value typed for a variable: whole, with no line break nor another control character a service's
-// file cannot hold.
-export const settableValueSchema = z
-  .string()
-  .min(1)
-  .max(RUNNER_VALUE_MAX)
-  .refine((value) => !CONTROL_CHARACTERS.test(value), 'A value holds no line break');
-
-// A variable the window may change: a name the Runner takes, and none the service records itself
-// (install's, from its terminal) nor one that changes how Node or the system's loader run the
-// Runner's own commands, which get the values typed in their environment.
-export const settableNameSchema = environmentNameSchema.refine(
-  (name) =>
-    !SERVICE_ENVIRONMENT.concat(DATA_DIR_VARIABLE).includes(name) &&
-    !UNSETTABLE_VARIABLES.test(name),
-  'The Runner sets this variable itself',
-);
-
-export const environmentChangeSchema = z.object({
-  set: z.array(z.object({ name: settableNameSchema, value: settableValueSchema })),
-  unset: z.array(settableNameSchema),
-});
 
 // A link from outside the application (D180): tillerly://<page>#<fragment>, which the hosted
 // hand-off page gives it. Which pages it may open is OutsideLinksUtils'.
@@ -105,7 +68,7 @@ export const appSettingsSchema = z.object({
   controlPlane: controlPlaneUrlSchema.nullable(),
 });
 
-// A kind of notification muted or shown again, from the window's Notifications: one the member
+// A kind of notification muted or shown again, from Settings › This machine: one the member
 // may mute (D161).
 export const notificationMuteSchema = z.object({
   kind: mutableNotificationKindSchema,
@@ -121,9 +84,6 @@ export const secondInstanceSchema = z
     link: outsideLinkSchema.nullable().catch(null),
   })
   .catch({ url: null, link: null });
-
-// A text the window copies: a command.
-export const copiedTextSchema = z.string().max(COPIED_MAX);
 
 // What Electron's package answers when Node requires it: its binary's path.
 export const electronPathSchema = z.string().min(1);

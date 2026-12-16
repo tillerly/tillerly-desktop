@@ -24,7 +24,6 @@ const playTheBridge = async (page: Page): Promise<void> => {
     const page = window as unknown as Record<string, object>;
     page.played = played;
     page.tillerlyDesktop = {
-      openThisMachine: () => played.asked.push('openThisMachine'),
       onUpdate: (listener: (update: object) => void) => {
         listeners.add(listener);
         listener({ phase: 'available', version: '0.9.1', percent: null });

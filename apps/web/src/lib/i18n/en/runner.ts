@@ -1,16 +1,39 @@
-// Settings › Runner (D54, D75): the member's own Runner, the machine their sessions run on. The words
-// are CONTEXT.md's: a Runner asks to be paired and prints a code, its member pairs it on this page,
-// and may revoke it.
+// Settings › This machine (D54, D206): the person's own machine, where their sessions run. The words are
+// CONTEXT.md's; with a service shared by an organization, a Runner asks to be paired and prints a code,
+// its member pairs it on this page, and may revoke it.
 export const runner = {
   page: {
-    title: 'Runner',
-    description: 'One Runner per person. All your sessions run there, and only there.',
+    title: 'This machine',
+    description: 'Where your sessions run, and what your agents may do there.',
   },
-  // The detail pane: the worktree chosen, and the way to pair another machine under it.
-  detail: {
-    open: 'Details',
-    label: 'Details',
+  // Whether the machine is ready (D205), paused (D204) or unable to run sessions, and the sessions with it.
+  head: {
+    ready: 'Ready',
+    running_one: 'Ready · {{count}} session running',
+    running_other: 'Ready · {{count}} sessions running',
+    paused: 'Paused',
+    finishing_one: 'Paused · {{count}} session finishing',
+    finishing_other: 'Paused · {{count}} sessions finishing',
+    waiting_one: 'Paused · {{count}} session waiting',
+    waiting_other: 'Paused · {{count}} sessions waiting',
+    gettingReady: 'Getting ready…',
+    failed: 'Tillerly can’t run sessions',
+    connecting: 'Connecting…',
+    offline: 'Offline',
+    notPaired: 'Not paired',
+    revoked: 'Revoked',
+    stopped: 'Stopped · queued sessions wait',
+    starting: 'Starting…',
+    stopping: 'Stopping…',
+    restarting: 'Restarting…',
+    saving: 'Saving…',
+    pairing: 'Pairing…',
+    unpairing: 'Forgetting the pairing…',
+    // The machine's name, and the application's version.
+    named: '{{name}} · Tillerly {{version}}',
   },
+  // In a browser: the machine's settings are reached from the application only.
+  elsewhere: 'Open Tillerly Desktop on that machine to change its settings.',
   none: {
     title: 'No Runner paired',
     description: 'Your queued sessions wait until you pair one.',
@@ -20,7 +43,7 @@ export const runner = {
     title: 'Getting this machine ready',
     description: 'Tillerly does it by itself. Your queued sessions wait.',
     again: 'Tillerly is getting this machine ready again. Your queued sessions wait.',
-    openDesktop: 'Open Tillerly Desktop: This machine says where it is.',
+    openDesktop: 'Open Tillerly Desktop: this page says there where it is.',
   },
   // A machine pairs itself once Tillerly Desktop is signed in there (D185, D187): the page says so, in a
   // browser as in the application. The code stays for a Runner started from a checkout, which prints one.
@@ -45,29 +68,9 @@ export const runner = {
     anotherTitle: 'Pair another machine',
     anotherDescription: 'Pairing another machine revokes {{name}}.',
   },
-  // The member's Runner beside its name: "Online · paired 21 Oct 2026 · last seen 3 minutes
-  // ago". Busy: a resolver whose session runs or waits for the member.
+  // Revoke, in the machine's head.
   status: {
-    line: '{{presence}} · paired {{paired}} · last seen {{seen}}',
-    busy: 'Resolvers busy',
-    busyValue: '{{busy}} / {{resolvers}}',
-    queued: 'Queued',
-    version: 'Version',
-    // Before its first hello, or a Runner older than the versioned wire (D117), which says none.
-    noVersion: 'Not said yet',
     revoke: 'Revoke',
-  },
-  // The slots of the member's Runner: the rows of Work's Agents.
-  slots: {
-    title: 'Slots',
-  },
-  // What the page warns of under the member's Runner.
-  // In Tillerly Desktop (D180): the application pairs this machine and starts its Runner, so the page
-  // names This machine.
-  desktop: {
-    pairsItself: 'This machine pairs itself once you’re signed in.',
-    startFromHere: 'Start it from This machine.',
-    openThisMachine: 'Open This machine',
   },
   paired: {
     offline: 'Your queued sessions wait for it: start it on {{name}}.',
@@ -78,11 +81,7 @@ export const runner = {
     update: 'Update Tillerly Desktop there, then open it again.',
     // In a browser (D187): Tillerly Desktop starts the Runner of its machine.
     openDesktop: 'Open Tillerly Desktop there: it starts its Runner.',
-  },
-  presence: {
-    online: 'Online',
-    connecting: 'Connecting',
-    offline: 'Offline',
+    seen: 'Last seen {{seen}}.',
   },
   // Pairing another machine revokes this one (D6), and a revocation stops what it runs.
   confirm: {
@@ -94,76 +93,5 @@ export const runner = {
     stops_other: 'Its {{count}} running sessions are stopped.',
     revoke: 'Revoke',
     another: 'Pair this Runner',
-  },
-  // The worktrees of the member's Runner (D84): the working copies of their tickets on its
-  // machine, which it never deletes on its own. "Not pushed": on no branch of the code host, as the
-  // clone last fetched it — a listing fetches nothing.
-  worktrees: {
-    title: 'Worktrees on this machine',
-    refresh: 'Refresh',
-    // A worktree's state in one word, on its row; its detail says it whole.
-    summary: {
-      removing: 'Deleting',
-      inUse: 'In use',
-      unread: 'Not read',
-      changed: 'Changed',
-      clean: 'Clean',
-    },
-    // The worktree chosen, in the detail pane. Delete asks first, saying what is lost.
-    detail: {
-      heading: 'Worktree · {{ticket}}',
-      choose: 'Choose a worktree to see its state.',
-      project: 'Project',
-      branch: 'Branch',
-      state: 'Git state',
-      changed: 'Last commit',
-      layout: 'Layout',
-      inUse: 'A session is queued or running here: it can be deleted once the session ends.',
-      open: 'Open the ticket',
-      delete: 'Delete the worktree',
-    },
-    // A worktree of the layout before the slots' folders (D86), kept for its owner to finish or
-    // delete.
-    oldLayout: 'Old layout',
-    noProject: 'Not a project of yours',
-    listed_one: 'Listed {{when}} · {{count}} worktree',
-    listed_other: 'Listed {{when}} · {{count}} worktrees',
-    state: {
-      inUse: 'Session queued or running',
-      // Its state is read again when the session in its slot ends.
-      busy: 'Not read: a session runs in its slot',
-      unread: 'Not read: git could not read it',
-      uncommitted: 'Changes not committed',
-      notPushed_one: '{{count}} commit not pushed',
-      notPushed_other: '{{count}} commits not pushed',
-      clean: 'Clean',
-    },
-    confirm: {
-      title: 'Delete the worktree of {{ticket}}?',
-      unread: 'Its git state was not read: any work not pushed is lost.',
-      both_one: 'Its changes not committed and its commit not pushed are lost.',
-      both_other: 'Its changes not committed and its {{count}} commits not pushed are lost.',
-      uncommitted: 'Its changes not committed are lost.',
-      notPushed_one: 'Its commit not pushed is lost.',
-      notPushed_other: 'Its {{count}} commits not pushed are lost.',
-      safe: 'Its work is on the code host: a session makes it again from its branch.',
-      // A detached worktree is on no branch to make it again from.
-      safeDetached: 'Its work is on the code host.',
-      delete: 'Delete',
-    },
-    // A deletion the Runner did not answer within a minute: it may not have heard it.
-    removalSilent: 'Your Runner did not answer: try again.',
-    empty: {
-      notListed: 'Not listed yet: your Runner lists them once it is connected.',
-      none: 'No worktree on this machine.',
-    },
-    runner: {
-      connecting: 'Your Runner is connecting: it lists its worktrees once it is online.',
-      connectingListed:
-        'Your Runner is connecting: these are its worktrees as it last listed them.',
-      offline: 'Your Runner is not connected: these are its worktrees as it last listed them.',
-      none: 'Pair a Runner to see its worktrees.',
-      silent: 'Your Runner did not answer: try again.',
-    },
   },
 } as const;

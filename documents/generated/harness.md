@@ -10,7 +10,7 @@ The prose is in [the node](../harness.md).
 
 ## Where it lives
 
-107 files, each told by its own comment, kind or name.
+108 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -87,10 +87,11 @@ The prose is in [the node](../harness.md).
 | [`apps/web/src/features/harness/HarnessPage.tsx`](../../apps/web/src/features/harness/HarnessPage.tsx) | Settings › Harness: what the member's agents run with, in setting rows saved as they change — the harness and its readiness, its account, its models, the tickets worked at once —; beside them, what it uses of the plan and what the agents cost, a sheet on a narrow window. |
 | [`apps/web/src/features/harness/api.ts`](../../apps/web/src/features/harness/api.ts) | One function per endpoint of the Harness page, typed by the contract: the harnesses, the plan usage and its Refresh, the selection, the configuration, Check, the API key and a model. |
 | [`apps/web/src/features/harness/auth-mode-sections.ts`](../../apps/web/src/features/harness/auth-mode-sections.ts) | What the configuration shows under the toggle, for the way the harness logs in: how to log in again with the account, or the API key stored here. |
+| [`apps/web/src/features/harness/cli-path.ts`](../../apps/web/src/features/harness/cli-path.ts) | The path of a harness's CLI, the machine's own setting (D206): the one it names, or none — then looked up —, and the change a path typed asks: an empty one has it looked up again. |
 | [`apps/web/src/features/harness/components/AccountLoginHint.tsx`](../../apps/web/src/features/harness/components/AccountLoginHint.tsx) | With the account login, nothing is stored here: how to log in again, in the harness itself, in the way and with the commands its plug-in names. |
 | [`apps/web/src/features/harness/components/AccountRow.tsx`](../../apps/web/src/features/harness/components/AccountRow.tsx) | The Account row: how the harness in use logs in — the account of its own login, or an API key stored here, each named with the harness's names —, saved as soon as it is chosen; under it, how to log in again, or the key. |
 | [`apps/web/src/features/harness/components/ApiKeySection.tsx`](../../apps/web/src/features/harness/components/ApiKeySection.tsx) | With an API key: how the sessions receive it, and the key stored here. |
-| [`apps/web/src/features/harness/components/CliLocation.tsx`](../../apps/web/src/features/harness/components/CliLocation.tsx) | Where the CLI is, when it is not where the Runner looks for it: shown on demand. |
+| [`apps/web/src/features/harness/components/CliLocation.tsx`](../../apps/web/src/features/harness/components/CliLocation.tsx) | Where the CLI is, when it is not where the machine looks for it: shown on demand. |
 | [`apps/web/src/features/harness/components/FailedReadingNotice.tsx`](../../apps/web/src/features/harness/components/FailedReadingNotice.tsx) | The last reading failed: why, as the harness or the API said it. |
 | [`apps/web/src/features/harness/components/HarnessApiKey.tsx`](../../apps/web/src/features/harness/components/HarnessApiKey.tsx) | The API key the harness stores here: its summary, or the form that adds or replaces it, labelled with its vendor's name. A harness's key has no expiry the member knows, so none is asked or changed. Each write says its own refusal. |
 | [`apps/web/src/features/harness/components/HarnessFacts.tsx`](../../apps/web/src/features/harness/components/HarnessFacts.tsx) | What the last check found, one fact after the other: "Version 2.1.4 · /path/to/claude · checked 3 minutes ago on MacBook". The dot is layout, not words. |
@@ -110,7 +111,7 @@ The prose is in [the node](../harness.md).
 | [`apps/web/src/features/harness/components/UsageWindows.tsx`](../../apps/web/src/features/harness/components/UsageWindows.tsx) | A bar per limit of the plan, one under the other; nothing when the reading has none. |
 | [`apps/web/src/features/harness/configuration.ts`](../../apps/web/src/features/harness/configuration.ts) | The configuration's rules the Models row and the API key form follow: which model is the default, what each model's row is — the default, enabled or turned off — and whether its switch is locked, and the scheme a harness's API key is stored with. |
 | [`apps/web/src/features/harness/facts.ts`](../../apps/web/src/features/harness/facts.ts) | The facts line of the last check, from the harness's configuration: the CLI's version, its path (or that it was not found), when it was checked and on which machine — a fact not known left out. |
-| [`apps/web/src/features/harness/form.ts`](../../apps/web/src/features/harness/form.ts) | The Harness page's controls parsed by the contract's request schemas before they are sent — the default model, the login, the CLI's path, a model's switch —: what the API would refuse with 400 REQUEST_REJECTED is said beside the field. |
+| [`apps/web/src/features/harness/form.ts`](../../apps/web/src/features/harness/form.ts) | The Harness page's controls parsed by the contract's request schemas before they are sent — the default model, the login, a model's switch —: what the API would refuse with 400 REQUEST_REJECTED is said beside the field. |
 | [`apps/web/src/features/harness/guidance.ts`](../../apps/web/src/features/harness/guidance.ts) | The names a sentence of the page puts in for a harness (D105): its name as {{harness}}, and the names of its plug-in ({{account}}, {{keyVendor}}, {{apiKeyEnv}}, {{command}}, …). The bundle names no harness; this is the one place its names are handed to it. |
 | [`apps/web/src/features/harness/harness-card.ts`](../../apps/web/src/features/harness/harness-card.ts) | What a harness is, as a choice of the Harness row: the one the sessions run on, one that can be chosen instead, or one the service cannot run yet (no adapter, or not available). |
 | [`apps/web/src/features/harness/index.ts`](../../apps/web/src/features/harness/index.ts) | Re-exports: `* from ./queries`, `HARNESS_PAGE`. |
@@ -124,7 +125,7 @@ The prose is in [the node](../harness.md).
 
 ## Tests
 
-32 specs, 181 tests.
+33 specs, 182 tests.
 
 - [`apps/api/test/harnesses/claude-harness-descriptor.spec.ts`](../../apps/api/test/harnesses/claude-harness-descriptor.spec.ts) — 4 tests. Claude Code as the API knows it, with no CLI: what a Runner's report of its servers says.
   - ClaudeHarnessDescriptor.serverStatusOf: a connector authorized in Claude Code, from the Runner's report — 3
@@ -182,14 +183,16 @@ The prose is in [the node](../harness.md).
   - ClaudeVersionUtils.warningOf: a Claude Code older than the one tried (D176) — 2
 - [`apps/runner/test/harnesses/runner-harnesses.spec.ts`](../../apps/runner/test/harnesses/runner-harnesses.spec.ts) — 7 tests. `RunnerHarnessesService`, what a Runner reports of the harnesses on its machine: the first hello checks with the login the member set, a reconnection sends that report again, a revoked Runner checks again; each harness says what it found, only its member's harnesses this Runner can run reported; the machine's path run, never the control plane's (D176); a check asked again while one runs runs once more after it; the readable usage sent with the last ask heard, a refused harness not stopping the others; every text cut to the API's bounds.
   - RunnerHarnessesService: what a Runner reports of the harnesses on its machine — 7
-- [`apps/web/src/features/harness/HarnessPage.test.tsx`](../../apps/web/src/features/harness/HarnessPage.test.tsx) — 29 tests. The Harness page, MSW typed by the contract and the real English bundle, a Runner's state given as the API says it: the rows with Claude Code in use, none selected, the list refused; Check now spinning while the API awaits the Runner's answer, a Runner that never answers, offline, connecting or none; a refusal by its code for every write, each said where its control is; another harness said in its own names. In the detail pane: the plan usage — its bars, near its limit, a failed poll or reading, an API key's, one not read yet, Refresh refused or awaited — and the cost.
-  - HarnessPage: the rows — 20
+- [`apps/web/src/features/harness/HarnessPage.test.tsx`](../../apps/web/src/features/harness/HarnessPage.test.tsx) — 30 tests. The Harness page, MSW typed by the contract and the real English bundle, a Runner's state given as the API says it: the rows with Claude Code in use, none selected, the list refused; Check now spinning while the API awaits the Runner's answer, a Runner that never answers, offline, connecting or none; a refusal by its code for every write, each said where its control is; another harness said in its own names. In the detail pane: the plan usage — its bars, near its limit, a failed poll or reading, an API key's, one not read yet, Refresh refused or awaited — and the cost.
+  - HarnessPage: the rows — 21
   - HarnessPage: the plan usage and the cost, in the detail pane — 9
+- [`apps/web/src/features/harness/cli-path.test.ts`](../../apps/web/src/features/harness/cli-path.test.ts) — 2 tests. The CLI's path, the machine's own setting (D206): the one its settings name for the harness, none when they name none or are not read; a path typed sets it, an emptied one has it looked up again.
+  - the path of the CLI on this machine — 2
 - [`apps/web/src/features/harness/configuration.test.ts`](../../apps/web/src/features/harness/configuration.test.ts) — 4 tests. The Models row (`modelRowOf`, `isDefaultModel`): the default locked on, an enabled model offered as the default, one turned off not; a default turned off still the default; none with no default.
   - modelRowOf — 2
   - isDefaultModel — 2
-- [`apps/web/src/features/harness/form.test.ts`](../../apps/web/src/features/harness/form.test.ts) — 7 tests. Every body the Harness page sends: the default model, or none for Choose a model; only the auth mode, nothing for the pressed one pressed again; the CLI path trimmed, null when emptied; only `enabled` for a model.
-  - the configuration controls — 6
+- [`apps/web/src/features/harness/form.test.ts`](../../apps/web/src/features/harness/form.test.ts) — 5 tests. Every body the Harness page sends: the default model, or none for Choose a model; only the auth mode, nothing for the pressed one pressed again; only `enabled` for a model.
+  - the configuration controls — 4
   - the models — 1
 - [`apps/web/src/features/harness/guidance.test.ts`](../../apps/web/src/features/harness/guidance.test.ts) — 2 tests. The words of the Harness page from the names of the harness in use (D105), with the real bundle: Claude Code's read as they always did; another harness's leave no word of Claude.
   - The words of the Harness page, from the names of the harness in use (D105) — 2

@@ -181,7 +181,7 @@ waits for.
 
 Once the ticket is merged or declined, its resolver has the Runner remove its worktree. One left
 behind — a session that ended before it saw the merge, or one of an older layout — is
-listed on Settings › Runner with what it still holds, and its owner deletes it there (D84).
+listed on Settings › Worktrees with what it still holds, and its owner deletes it there (D84).
 
 ## Why only two gates
 

@@ -23,7 +23,7 @@ import { PolicyCommandsModule } from '../confirmations/policy-commands.module';
 import { PolicyCommandsService } from '../confirmations/policy-commands.service';
 import { ConfigCommandsModule } from '../machine-settings/config-commands.module';
 import { ConfigCommandsService } from '../machine-settings/config-commands.service';
-import { CONFIG_COMMAND } from '../machine-settings/machine-settings.constants';
+import { CONFIG_COMMAND } from '../protocol/machine-settings/machine-settings.constants';
 import type { ConfigArguments } from '../machine-settings/machine-settings.types';
 import { configArgumentsSchema } from '../machine-settings/machine-settings.validators';
 import { RUNNER_USAGE, VERSION_COMMAND } from './runner.constants';
@@ -38,7 +38,7 @@ import { runnerArgumentsSchema } from './runner.validators';
 // server of its tools (D86, TicketToolsServer). It connects to the control plane its pairing names,
 // with the token it was given (<dataDir>/runner/credentials.json), and refuses to start with a --url
 // naming another (RunnerPairingService). Not paired, it asks the control plane it was started with —
-// --url, else this installation's API —, prints the code its member approves on Settings › Runner
+// --url, else this installation's API —, prints the code its member approves on Settings › This machine
 // (D75), and opens the browser on its link (D77) unless --no-browser. It is not watched: a change to
 // its code needs it started again. Started by its service of the user (--service), which Tillerly
 // Desktop writes and starts (D200), it never asks to be paired: with no credentials it ends with 0,
@@ -131,15 +131,15 @@ const runPolicyCommand = (args: string[]): void => {
 };
 
 // tillerly-runner config show | <harness>-path <path> | <harness>-path --unset | cache|no-read|variable
-// add|remove <value>: the machine's settings written by the Runner (D176), printed; nothing of the
-// Runner starts.
+// add|remove <value>, with --json for Tillerly Desktop (D206): the machine's settings written by the
+// Runner (D176), printed; nothing of the Runner starts.
 const configArgumentsOf = (args: string[]): ConfigArguments => {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
-    options: { unset: { type: 'boolean' } },
+    options: { unset: { type: 'boolean' }, json: { type: 'boolean' } },
   });
-  return configArgumentsSchema.parse({ positionals, unset: values.unset });
+  return configArgumentsSchema.parse({ positionals, unset: values.unset, json: values.json });
 };
 
 const runConfig = async (args: ConfigArguments): Promise<void> => {

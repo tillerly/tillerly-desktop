@@ -139,6 +139,7 @@ const FEATURE_LAYERS = [
   [
     'credentials',
     'desktop-start',
+    'machine',
     'members',
     'my-runner',
     'overview',
@@ -154,7 +155,7 @@ const FEATURE_LAYERS = [
   ['plans'],
   ['builder'],
   ['delivery', 'triage'],
-  ['runner'],
+  ['runner', 'worktrees'],
 ];
 const FEATURE_ZONES = FEATURE_LAYERS.flatMap((layer, depth) => {
   const below = FEATURE_LAYERS.slice(0, depth).flat();

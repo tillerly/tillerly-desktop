@@ -1,16 +1,28 @@
-import type { DesktopStart, DesktopUpdate } from '@tillerly/desktop/bridge/bridge.types';
+import type {
+  DesktopMachine,
+  DesktopStart,
+  DesktopUpdate,
+  MachineAction,
+  MachineChange,
+  MachineMute,
+} from '@tillerly/desktop/bridge/bridge.types';
 
 // Tillerly Desktop, as the dashboard knows it (D180): the bridge its window exposes,
-// window.tillerlyDesktop, read here alone — This machine opened, its update followed, downloaded and
+// window.tillerlyDesktop, read here alone — the person's machine followed, acted on and changed (D206),
+// its update followed, downloaded and
 // installed by a restart (D173), and this machine's API's start followed, tried again and its copy
 // shown (D184). Its presence says the dashboard runs in the application; in a
-// browser — development, the end-to-end specs, the super admin's — it is absent. The bridge is frozen
-// and grows by addition only; the application declares the same
+// browser — development, the end-to-end specs, the super admin's — it is absent. The
+// application declares the same
 // (apps/desktop/src/app/ipc.constants.ts, runner-app.interface.ts).
 export const DESKTOP_BRIDGE = 'tillerlyDesktop';
 
 export interface TillerlyDesktopBridge {
-  openThisMachine(): void;
+  onMachine(listener: (machine: DesktopMachine) => void): () => void;
+  actOnMachine(action: MachineAction): void;
+  changeMachine(change: MachineChange): Promise<boolean>;
+  muteNotification(change: MachineMute): void;
+  forgetConfirmation(id: string): void;
   onUpdate(listener: (update: DesktopUpdate) => void): () => void;
   downloadUpdate(): void;
   restartToUpdate(): void;
@@ -39,10 +51,29 @@ const bridgeOf = (): TillerlyDesktopBridge | undefined =>
 
 export const clientOf = (): DashboardClient => (bridgeOf() === undefined ? 'browser' : 'desktop');
 
-// This machine, the application's window of the Runner, opened from the dashboard. Nothing in a
-// browser, which has none.
-export const openThisMachine = (): void => {
-  bridgeOf()?.openThisMachine();
+// The person's machine (D206): the listener told it now and at each change, until the call returned. In a
+// browser, nothing is ever told.
+export const followMachine = (listener: (machine: DesktopMachine) => void): (() => void) =>
+  bridgeOf()?.onMachine(listener) ?? (() => undefined);
+
+// What the application offers of the machine, asked by the person. Nothing in a browser.
+export const actOnMachine = (action: MachineAction): void => {
+  bridgeOf()?.actOnMachine(action);
+};
+
+// A change of the machine's settings: whether it was done. What opens the sandbox wider is confirmed in
+// the application's own dialog; a browser changes nothing.
+export const changeMachine = (change: MachineChange): Promise<boolean> =>
+  bridgeOf()?.changeMachine(change) ?? Promise.resolve(false);
+
+// A kind of notification muted, or shown again, on every machine of the person (D161).
+export const muteNotification = (change: MachineMute): void => {
+  bridgeOf()?.muteNotification(change);
+};
+
+// A command this machine confirmed, asked again from now on (D160).
+export const forgetConfirmation = (id: string): void => {
+  bridgeOf()?.forgetConfirmation(id);
 };
 
 // Its update: the listener told the state now and at each change, until the call returned. In

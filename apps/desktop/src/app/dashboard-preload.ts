@@ -1,17 +1,35 @@
 // The preload of the dashboard's window (D180): the bridge `window.tillerlyDesktop`, with no Node.
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
-import type { DesktopStart, DesktopUpdate } from '../bridge/bridge.types';
+import type { DesktopMachine, DesktopStart, DesktopUpdate } from '../bridge/bridge.types';
 import { DESKTOP_BRIDGE, DESKTOP_CHANNELS } from './ipc.constants';
 import type { TillerlyDesktopBridge } from './runner-app.interface';
 
 // The dashboard's preload (D180): the bridge, window.tillerlyDesktop, in a sandbox with no Node —
-// This machine opened, Tillerly Desktop's update followed, downloaded and installed, and this
+// the person's machine followed, acted on and changed (D206), Tillerly Desktop's update followed, downloaded and installed, and this
 // machine's API's start followed, tried again, its copy shown. The main process answers it to the
 // dashboard's window alone (AppIpcService). Everything else the dashboard does goes through /api on
 // its own origin, or the web's own interfaces.
 const bridge: TillerlyDesktopBridge = {
-  openThisMachine: () => {
-    void ipcRenderer.invoke(DESKTOP_CHANNELS.openThisMachine);
+  // Told the machine now, then at each change, until the call returned.
+  onMachine: (listener) => {
+    const pushed = (_event: IpcRendererEvent, machine: DesktopMachine): void => listener(machine);
+    ipcRenderer.on(DESKTOP_CHANNELS.machine, pushed);
+    void ipcRenderer
+      .invoke(DESKTOP_CHANNELS.machine)
+      .then((machine: DesktopMachine) => listener(machine));
+    return () => {
+      ipcRenderer.removeListener(DESKTOP_CHANNELS.machine, pushed);
+    };
+  },
+  actOnMachine: (action) => {
+    void ipcRenderer.invoke(DESKTOP_CHANNELS.actOnMachine, action);
+  },
+  changeMachine: (change) => ipcRenderer.invoke(DESKTOP_CHANNELS.changeMachine, change),
+  muteNotification: (change) => {
+    void ipcRenderer.invoke(DESKTOP_CHANNELS.muteNotification, change);
+  },
+  forgetConfirmation: (id) => {
+    void ipcRenderer.invoke(DESKTOP_CHANNELS.forgetConfirmation, id);
   },
   // Told the state now, then at each change the main process pushes, until the call returned.
   onUpdate: (listener) => {

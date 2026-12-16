@@ -32,7 +32,7 @@ export const app = {
   why: {
     refused: 'Tillerly did not accept this machine: {{reason}}.',
     unanswered: 'it did not answer',
-    failed: 'What runs them on this machine could not be started.',
+    command: 'What runs them on this machine could not be started.',
     ends: 'What runs them on this machine stops as soon as it starts. The logs say why.',
     silent: 'What runs them on this machine does not answer. The logs say why.',
   },
@@ -77,17 +77,12 @@ export const app = {
   },
   menu: {
     pair: 'Pair this machine…',
-    failed: 'The last command failed: see Settings of this machine',
+    failed: 'The last command failed: see Settings › This machine',
     // This machine's API did not start: Open Tillerly shows why.
     startFailed: 'Tillerly could not start',
     openTillerly: 'Open Tillerly',
-    openDashboard: 'Open in the dashboard',
-    runner: 'Runner',
-    harness: 'Harness',
-    policies: 'Policies',
-    settings: 'Settings of this machine…',
     // Quitting the app leaves the Runner as it is: the service runs it, not the app.
-    quit: 'Quit (the Runner keeps running)',
+    quit: 'Quit (your agents keep working)',
   },
   // What is asked before an action while sessions run: they fail, as Ctrl+C fails them; the
   // queued ones wait for the Runner.
@@ -114,7 +109,6 @@ export const app = {
       button: 'Update anyway',
       cancel: 'Wait',
     },
-    save: { title: 'Save, and restart the Runner?', button: 'Save' },
     // It forgets its pairing: the application pairs it again and approves it (D180).
     pair_again: {
       title: 'Pair this machine again?',
@@ -133,6 +127,46 @@ export const app = {
       unknown: 'Your Runner is paired on another machine.',
       button: 'Move them here',
       cancel: 'Keep them there',
+    },
+  },
+  // What is asked before a change of the machine (D206), in a dialog the page cannot press: what it
+  // changes, named whole, and what follows. A variable by its name, never its value.
+  change: {
+    add_cache: {
+      title: 'Let your sessions write in {{subject}}?',
+      detail:
+        'Every session on this machine can then change what is there. A program kept there may run later, outside the sandbox.',
+      button: 'Allow writing',
+    },
+    allow_link: {
+      title: 'Let your sessions follow links into {{subject}}?',
+      detail: 'A link in the folder of a session may then lead its commands there.',
+      button: 'Allow links',
+    },
+    remove_no_read: {
+      title: 'Let your sessions read {{subject}}?',
+      detail: 'This machine keeps it from them now.',
+      button: 'Allow reading',
+    },
+    set_harness_path: {
+      title: 'Run your sessions with {{subject}}?',
+      detail: 'Every session on this machine starts this program, with your login.',
+      button: 'Use it',
+    },
+    unset_harness_path: {
+      title: 'Look up {{subject}} again?',
+      detail: 'Your sessions start the one found on this machine, in place of the path you set.',
+      button: 'Look it up',
+    },
+    set_variable: {
+      title: 'Give {{subject}} to your sessions?',
+      detail: 'Every session gets its value, and so does what runs them, outside the sandbox.',
+      button: 'Give it',
+    },
+    remove_variable: {
+      title: 'Remove {{subject}}?',
+      detail: 'What runs your sessions starts again without it.',
+      button: 'Remove',
     },
   },
   // What waits for the member, told by their machine (D158): by kind, the ticket's key in the
@@ -178,8 +212,8 @@ export const app = {
       body: 'Open Work to see them.',
     },
   },
+  // The window of a Machine confirmation, the application's own (D160).
   window: {
-    title: 'Tillerly Runner',
     // A job whose member's Policy runs what this machine has not confirmed (D160): every line at
     // once; refused, a command stays in the sandbox and a secret's session does not start.
     confirm: {
@@ -199,129 +233,6 @@ export const app = {
       confirm: 'Confirm',
       // The Runner did not take the answer, the job still waiting: its answers are offered again.
       notTaken: 'The Runner did not take your answer. Try again.',
-    },
-    settingsTitle: 'Settings of this machine',
-    // Where Linux has no keyring (basic_text, D180): the sign-in is kept in memory only.
-    keeping: {
-      memory:
-        'This machine has no keyring: Tillerly keeps your sign-in until it quits, and you sign in again at each start.',
-    },
-    // A command of the Runner refused: what it said, and the command to try in a terminal.
-    failure: {
-      title: 'The last command failed',
-      command: 'To try it in a terminal:',
-      copy: 'Copy the command',
-    },
-    machine: {
-      title: 'This machine',
-      label: 'This machine',
-      paired: '{{name}} · paired with {{host}}',
-      notPaired: '{{name}} · not paired',
-      pairedOn: 'Paired on {{date}} · Runner {{version}}',
-      version: 'Runner {{version}}',
-      data: 'Data in {{dir}}',
-      pairAgain: 'Pair again…',
-    },
-    // The variables the member's sessions get beyond PATH: by name, a value never shown.
-    environment: {
-      title: 'Environment of the sessions',
-      description: 'What your Runner gives its sessions beyond PATH. Values are never shown.',
-      empty: 'No variable: your sessions get PATH and the language only.',
-      // Its variables are its service's (service env): a service installed first.
-      notInstalled: 'You can add a variable once this machine is ready.',
-      hidden: '••••••••',
-      add: 'Add a variable',
-      change: 'Change',
-      remove: 'Remove',
-      undo: 'Undo',
-      // Each row's actions, named for a screen reader by the variable they act on.
-      changeNamed: 'Change {{name}}',
-      removeNamed: 'Remove {{name}}',
-      undoNamed: 'Undo the change of {{name}}',
-      invalidValue: 'At most 4,096 characters, on one line',
-      name: 'Name',
-      value: 'Value',
-      added: 'Added',
-      changed: 'Changed',
-      removed: 'Removed',
-      addTitle: 'Add a variable',
-      changeTitle: 'Change {{name}}',
-      changeDescription: 'Type its new value: the one it has is never shown.',
-      addDescription: 'Your Runner gives it to every session it runs.',
-      confirmAdd: 'Add',
-      confirmChange: 'Change',
-      cancel: 'Cancel',
-      invalidName: 'Letters, digits and _, not starting with a digit',
-      taken: 'Already a variable: change it instead',
-      // The service's own, and those that change how Node runs the Runner's commands (settableNameSchema).
-      reserved: 'Your Runner sets this one itself: choose another name',
-      emptyValue: 'Type a value',
-      // Saving writes the service again (service env), which restarts the Runner.
-      restarts: 'Saving restarts the Runner.',
-      save: 'Save',
-      discard: 'Discard',
-    },
-    // Each kind shown or muted, kept by the control plane for the member — the same on each of
-    // their machines — and applied at once (D161). A Permission request is never muted.
-    notifications: {
-      title: 'Notifications',
-      description: 'What your machines tell you. The same on each of them.',
-      kinds: {
-        human_action: 'Needs you (human actions)',
-        build_failed: 'Build failed',
-        pull_request_opened: 'Pull request opened',
-        session_failed: 'Session failed',
-        permission_request: 'Permission requests',
-      },
-      locked: 'A session waits for your answer',
-      // Why the boxes are off, or a change was not kept.
-      problems: {
-        not_paired: 'Pair this machine to choose its notifications.',
-        unreachable: 'Cannot reach your control plane: trying again.',
-        not_saved: 'Your change was not saved: your control plane did not answer.',
-      },
-    },
-    // What this machine lets out of the sandbox (D160): each line removed is asked again at the
-    // next session that needs it.
-    confirmed: {
-      title: 'Confirmed on this machine',
-      description: 'What this machine lets out of the sandbox.',
-      none: 'No command confirmed: each is asked at the first session that needs it.',
-      // Paired again since (D160): a new pairing keeps nothing of what was confirmed.
-      again:
-        'Tillerly set this machine up again: any command you had confirmed is asked again at the first session that needs it.',
-      remove: 'Remove',
-      removeLabel: 'Remove {{command}}',
-    },
-    logs: {
-      title: 'Logs',
-      none: 'No log yet: the service writes one once it is installed.',
-      show: 'Show the logs',
-    },
-    // Not paired, or revoked: the app runs the Runner to be paired, then installs its service.
-    pairing: {
-      title: 'Pair this machine',
-      description:
-        'Your Runner runs the sessions of your tickets on this machine. Tillerly pairs it with your account once you are signed in.',
-      name: 'Name',
-      pair: 'Pair',
-      asking: 'Asking {{host}} for a code…',
-      code: 'Code',
-      cancel: 'Cancel',
-      // What the pairing says now that the application approves it itself (D180): sign in first;
-      // under way; the person kept their sessions on their other machine (the 409's No); refused, with
-      // the control plane's reason.
-      notice: {
-        sign_in: 'Sign in to Tillerly to pair this machine.',
-        pairing: 'Pairing this machine…',
-        declined: 'Your sessions stay on {{machine}}. This machine has no Runner.',
-        refused: 'This machine could not be paired: {{reason}}.',
-      },
-      openTillerly: 'Open Tillerly',
-      tryAgain: 'Try again',
-      // The reason of a refusal when the control plane did not answer.
-      unreachable: 'the control plane did not answer',
-      revoked: 'This machine was revoked on the dashboard: pair it again.',
     },
   },
 };

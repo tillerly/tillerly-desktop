@@ -23,10 +23,12 @@ import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { FAST_MS, REMOTE_MS } from '@/lib/query/cadences';
 import { actorView } from '@/mocks/fixtures/delivery';
+import { desktopMachine } from '@/mocks/fixtures/machine';
 import { CLAUDE_GUIDANCE, CODEX_GUIDANCE } from '@/mocks/fixtures/harness';
 import { myRunnerView, runnerView } from '@/mocks/fixtures/runner';
 import { apiUrl, get, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
+import { stubDesktopBridge } from '@/test/desktop-bridge';
 import { renderPage, pageInTenant } from '@/test/render';
 import { HarnessPage } from './HarnessPage';
 import type { ActorView } from '@tillerly/contracts/actors/actors.types';
@@ -270,6 +272,7 @@ const modelOf = (models: HTMLElement, name: string): HTMLElement => {
 };
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   vi.useRealTimers();
 });
 
@@ -521,12 +524,12 @@ describe('HarnessPage: the rows', () => {
     ).toBeTruthy();
   });
 
-  test('Given no Runner paired, when the page opens, then Check now says where to pair one, with a link to Settings › Runner', async () => {
+  test('Given no Runner paired, when the page opens, then Check now says where to pair one, with a link to Settings › This machine', async () => {
     serve([CLAUDE, CODEX], USAGE, myRunnerView(null));
     renderPage(<HarnessPage />, { route: '/settings/harness' });
 
     const link = await within(await rowOf('Harness')).findByRole('link', {
-      name: 'Settings › Runner',
+      name: 'Settings › This machine',
     });
     expect(link.getAttribute('href')).toBe(pageInTenant('/settings/runner'));
   });
@@ -574,6 +577,7 @@ describe('HarnessPage: the rows', () => {
 
   test('Given a default model being saved, when the CLI location is open, then its Save does not wait: each control owns its write', async () => {
     const user = userEvent.setup();
+    stubDesktopBridge(desktopMachine());
     let asked = false;
     let answer: () => void = () => undefined;
     openPage();
@@ -620,27 +624,61 @@ describe('HarnessPage: the rows', () => {
       .toEqual({ authMode: 'api_key' } satisfies UpdateHarnessConfigurationBody);
   });
 
-  test('Given an emptied CLI path, when it is saved, then null is sent, and a refusal is said under it', async () => {
+  test('Given Tillerly Desktop, when a path is typed and saved, then the application is asked to set it, and the harness is checked again once it did; emptied, to look it up (D206)', async () => {
     const user = userEvent.setup();
-    let sent: unknown;
-    openPage([claude(configurationOf({ binaryPath: '/opt/homebrew/bin/claude' })), CODEX]);
-    const harness = await rowOf('Harness');
+    const machine = (path: string | null) =>
+      desktopMachine({
+        settings: {
+          harnessPaths: path === null ? {} : { claude: path },
+          caches: [],
+          noRead: [],
+          linkAllow: [],
+        },
+      });
+    const bridge = stubDesktopBridge(machine('/opt/bin/claude'));
+    let checked = 0;
     server.use(
-      http.patch(apiUrl('/harnesses/harness-claude/configuration'), async ({ request }) => {
-        sent = await request.json();
-        return refusal(404, {
-          code: 'HARNESS_ADAPTER_MISSING',
-          message: 'No adapter for the harness claude',
-        });
+      http.post(apiUrl('/harnesses/harness-claude/check'), () => {
+        checked += 1;
+        return new HttpResponse(null, { status: 202 });
       }),
     );
-
+    openPage();
+    const harness = await rowOf('Harness');
     await user.click(within(harness).getByRole('button', { name: 'CLI location' }));
-    await user.clear(within(harness).getByLabelText('Path to the CLI'));
+    const path = within(harness).getByLabelText('Path to the CLI');
+    expect(path).toHaveProperty('value', '/opt/bin/claude');
+
+    await user.clear(path);
+    bridge.done = false;
+    await user.click(within(harness).getByRole('button', { name: 'Save' }));
+    expect(await within(harness).findByText('The path was not changed.')).toBeTruthy();
+    expect(checked).toBe(0);
+    await user.type(path, 'claude');
+    expect(within(harness).getByRole('button', { name: 'Save' })).toHaveProperty('disabled', true);
+    await user.clear(path);
+    await user.type(path, '~/bin/claude');
+    bridge.done = true;
     await user.click(within(harness).getByRole('button', { name: 'Save' }));
 
-    expect(await within(harness).findByText('No adapter for the harness claude')).toBeTruthy();
-    expect(sent).toEqual({ binaryPath: null } satisfies UpdateHarnessConfigurationBody);
+    await waitFor(() => expect(checked).toBe(1));
+    expect(bridge.asked.changes).toEqual([
+      { kind: 'unset_harness_path', harness: 'claude' },
+      { kind: 'set_harness_path', harness: 'claude', path: '~/bin/claude' },
+    ]);
+  });
+
+  test('Given a browser, when the CLI location is open, then it says the path is set in Tillerly Desktop on the machine', async () => {
+    const user = userEvent.setup();
+    openPage();
+    const harness = await rowOf('Harness');
+
+    await user.click(within(harness).getByRole('button', { name: 'CLI location' }));
+
+    expect(
+      within(harness).getByText('Open Tillerly Desktop on your machine to set it.'),
+    ).toBeTruthy();
+    expect(within(harness).queryByLabelText('Path to the CLI')).toBeNull();
   });
 
   test('Given the API key mode with no key, when a key is saved, then the body is the bearer one, and a refusal is said beside the form', async () => {

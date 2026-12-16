@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
-import type { AppView } from '@desktop/app/runner-app.interface';
+import type { ConfirmationView } from '@desktop/app/runner-app.interface';
 import { viewStore } from './view-store';
 
-// The Runner app's view, null until the main process gave the first one.
-export const useView = (): AppView | null =>
+// What the window shows, null until the main process gave the first one.
+export const useView = (): ConfirmationView | null =>
   useSyncExternalStore(viewStore.subscribe, viewStore.snapshot);

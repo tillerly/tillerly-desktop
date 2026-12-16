@@ -16,7 +16,7 @@ export const worktreeRemovalViewSchema = z.object({
   failure: z.string().nullable(),
 });
 
-// A worktree of the member's Runner, on Settings › Runner (D84): its ticket's folder, the
+// A worktree of the member's Runner, on Settings › Worktrees (D84): its ticket's folder, the
 // Builder ticket of that key (none when no Builder ticket has it), the repository and the
 // project it is of, its branch, when its last commit was made, its git state —
 // none when it was not read, and why —, whether it is of a layout before the slots' folders, whether a
@@ -38,7 +38,7 @@ export const worktreeViewSchema = z.object({
   removal: worktreeRemovalViewSchema.nullable(),
 });
 
-// Settings › Runner, the worktrees of the member's Runner as it last listed them: whether its answer
+// Settings › Worktrees, the worktrees of the member's Runner as it last listed them: whether its answer
 // to the listing asked last (Refresh) is awaited, when it last listed them, and why its last listing
 // failed, if it did.
 export const worktreesViewSchema = z.object({

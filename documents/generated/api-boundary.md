@@ -10,7 +10,7 @@ The prose is in [the node](../api-boundary.md).
 
 ## Where it lives
 
-37 files, each told by its own comment, kind or name.
+38 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -22,7 +22,7 @@ The prose is in [the node](../api-boundary.md).
 | [`apps/web/src/features/harness/api.ts`](../../apps/web/src/features/harness/api.ts) | One function per endpoint of the Harness page, typed by the contract: the harnesses, the plan usage and its Refresh, the selection, the configuration, Check, the API key and a model. |
 | [`apps/web/src/features/invitations/api.ts`](../../apps/web/src/features/invitations/api.ts) | One function per endpoint of the invitations, typed by the API's contract: the open ones, one made, its link, its revocation, and what a link does — read by its token, accepted, joined by a person with no account. |
 | [`apps/web/src/features/members/api.ts`](../../apps/web/src/features/members/api.ts) | One function per endpoint of the people, typed by the API's contract: who is asking (`GET /me`), the members of the organization, and a member's role. |
-| [`apps/web/src/features/my-runner/api.ts`](../../apps/web/src/features/my-runner/api.ts) | The person's Runner, the same in every tenant of theirs (D175): out of the tenant's routes. Settings › Runner pairs and revokes it at the same path (features/runner/api.ts). |
+| [`apps/web/src/features/my-runner/api.ts`](../../apps/web/src/features/my-runner/api.ts) | The person's Runner, the same in every tenant of theirs (D175): out of the tenant's routes. Settings › This machine pairs and revokes it at the same path (features/runner/api.ts). |
 | [`apps/web/src/features/organization-settings/api.ts`](../../apps/web/src/features/organization-settings/api.ts) | The two endpoints of Settings › Organization (D119), typed by the API's contract: the tenant's settings, and their change. |
 | [`apps/web/src/features/outcomes/api.ts`](../../apps/web/src/features/outcomes/api.ts) | GET /api/outcomes (D149): a scope's figures over a period and the one before it. |
 | [`apps/web/src/features/overview/api.ts`](../../apps/web/src/features/overview/api.ts) | The alerts of the overview, typed by the API's contract. |
@@ -33,13 +33,14 @@ The prose is in [the node](../api-boundary.md).
 | [`apps/web/src/features/policies/api.ts`](../../apps/web/src/features/policies/api.ts) | The Policies page's calls of the API, one function per endpoint, typed by the contract: the Policy, a rule and a command secret added and removed, a connector's tools (D155), and an agent's refusals. |
 | [`apps/web/src/features/prompts/api.ts`](../../apps/web/src/features/prompts/api.ts) | The requests of Prompts, through the dashboard's HTTP module: the library, a Custom prompt, its draft, versions and active one, a revision of a Default prompt, and the library of blocks. |
 | [`apps/web/src/features/registrations/api.ts`](../../apps/web/src/features/registrations/api.ts) | A registration, through the API: asked for an email, then verified by its code. |
-| [`apps/web/src/features/runner/api.ts`](../../apps/web/src/features/runner/api.ts) | The requests of Settings › Runner: the Runner asking with a code, the person's Runner paired and revoked (its read is my-runner's); the worktrees of the member's Runner read, listed again, one deleted. |
+| [`apps/web/src/features/runner/api.ts`](../../apps/web/src/features/runner/api.ts) | The requests of Settings › This machine: the Runner asking with a code, the person's Runner paired and revoked (its read is my-runner's). |
 | [`apps/web/src/features/runs/api.ts`](../../apps/web/src/features/runs/api.ts) | One function per endpoint of the runs the dashboard reads, typed by the contract: a session, its log, the viewer's active sessions, the sessions beside one, Stop or Cancel, the cost totals. |
 | [`apps/web/src/features/sign-in/api.ts`](../../apps/web/src/features/sign-in/api.ts) | The sign-in, through the API: signing in and signing out. |
 | [`apps/web/src/features/teams/api.ts`](../../apps/web/src/features/teams/api.ts) | One function per endpoint of Settings › Teams, typed by the API's contract: the teams, a new one, its name, a member put in one with a role or taken out, a member's deactivation (D74), and what every member is doing (D147). |
 | [`apps/web/src/features/tickets/api.ts`](../../apps/web/src/features/tickets/api.ts) | The tickets' path of the API, which Work's calls on a ticket read too (features/delivery/api.ts). |
 | [`apps/web/src/features/triage/api.ts`](../../apps/web/src/features/triage/api.ts) | The triages, through the API: listed by pages, one queued by hand on a project, one removed. |
 | [`apps/web/src/features/workspace/api.ts`](../../apps/web/src/features/workspace/api.ts) | One function per endpoint of the Projects page, typed by the API's contract: the member's workspace settings, their projects, the listing of their folder by their Runner, the import from a code host, where their projects come from, a project's branches on its code host and its change. |
+| [`apps/web/src/features/worktrees/api.ts`](../../apps/web/src/features/worktrees/api.ts) | The worktrees of the member's Runner: read; listed again, and one deleted, by the Runner, each answered on its own (202). |
 | [`apps/web/src/lib/clipboard/use-copy-text.ts`](../../apps/web/src/lib/clipboard/use-copy-text.ts) | A text already on screen, copied on a click: its failure is the mutation's error, shown beside the button. An invitation's link, a Runner's pairing command and its service's commands use it. |
 | [`apps/web/src/lib/form/bounds.ts`](../../apps/web/src/lib/form/bounds.ts) | An array schema keeps its bounds in its checks: its JSON Schema states them, which only zod reads — the plans' forms, the one reader, so it stays the dashboard's while the other bounds are the interface's package's (D191). |
 | [`apps/web/src/lib/form/code-steps.ts`](../../apps/web/src/lib/form/code-steps.ts) | A page that sends a code to an email, then asks for it: two steps of one page, its email first, then its code. A state machine: what moves between them, and nothing else. |

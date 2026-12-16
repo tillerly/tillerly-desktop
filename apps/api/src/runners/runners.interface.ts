@@ -50,7 +50,7 @@ export interface RunnerRecord {
   protocolVersion: number | null;
 }
 
-// What Settings › Runner says of a person's Runner beside its row: whether it is connected now, the
+// What Settings › This machine says of a person's Runner beside its row: whether it is connected now, the
 // sessions running on it, and whether its last hello was refused for its wire.
 export interface RunnerViewFacts {
   online: boolean;

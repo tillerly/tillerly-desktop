@@ -65,7 +65,7 @@ export class WorktreeUseUtils {
     return clone !== null && project !== null && this.repositories.same(clone, project);
   }
 
-  // The Builder ticket its folder names, by its id: Settings › Runner opens it; none when no
+  // The Builder ticket its folder names, by its id: Settings › Worktrees opens it; none when no
   // Builder ticket has that key.
   builderTicketOf({ folder }: ListedWorktree, refs: readonly BuilderTicketRef[]): string | null {
     return refs.find((ref) => ref.key === folder)?.id ?? null;

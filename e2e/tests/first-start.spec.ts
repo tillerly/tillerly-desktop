@@ -23,7 +23,7 @@ test.describe('The first start and Page not found, in the main pane', () => {
 
   test.afterEach(() => forgetDeveloperRunner());
 
-  test('Given no Runner paired, when the member opens a section of Settings, then the checklist says how many steps are done and its Runner row opens Settings › Runner; once a Runner is paired, its row is done, with nothing to open', async ({
+  test('Given no Runner paired, when the member opens a section of Settings, then the checklist says how many steps are done and its Runner row opens Settings › This machine; once a Runner is paired, its row is done, with nothing to open', async ({
     page,
   }) => {
     await signIn(page);
@@ -52,7 +52,9 @@ test.describe('The first start and Page not found, in the main pane', () => {
       Math.abs(((await checklist.boundingBox())?.height ?? 0) - keptHeight),
     ).toBeLessThanOrEqual(2);
     await page.unroute('**/api/projects');
-    await stepRow(page, 'Pair your Runner').getByRole('link', { name: 'Open Runner' }).click();
+    await stepRow(page, 'Pair your Runner')
+      .getByRole('link', { name: 'Open This machine' })
+      .click();
     await expect(page).toHaveURL(/\/settings\/runner$/);
 
     await seedDeveloperRunner({ name: 'acme-laptop', version: '0.3.0', protocolVersion: 2 });

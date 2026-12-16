@@ -4,7 +4,7 @@ import { inTenant } from '@/lib/query/tenant-key';
 // A person's Runner is no tenant's (D175): its reads have no tenant in their keys.
 const RUNNERS: QueryKey = ['runners'];
 
-// The query keys of Settings › Runner, every one under `all`: the person's Runner, the Runner
+// The query keys of Settings › This machine, every one under `all`: the person's Runner, the Runner
 // asking with a code, and the worktrees of the tenant shown.
 export const runnerKeys = {
   all: RUNNERS,

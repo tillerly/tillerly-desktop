@@ -10,7 +10,7 @@ The prose is in [the node](../server-state.md).
 
 ## Where it lives
 
-52 files, each told by its own comment, kind or name.
+53 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -22,7 +22,7 @@ The prose is in [the node](../server-state.md).
 | [`apps/web/src/features/harness/queries.ts`](../../apps/web/src/features/harness/queries.ts) | The harnesses and their plan usage as the dashboard reads them, polled while the API awaits the member's Runner, and each write — a harness chosen, Check, Refresh, the configuration, the API key, a model — with what it makes stale. |
 | [`apps/web/src/features/invitations/queries.ts`](../../apps/web/src/features/invitations/queries.ts) | The reads and writes of the invitations: the open ones, one made with its link copied, revoked or its link copied again (D43), what a link offers, and joining, which changes who is asking. |
 | [`apps/web/src/features/members/queries.ts`](../../apps/web/src/features/members/queries.ts) | The reads of who is asking and of the organization's people, what the viewer may do derived from them — their work, an organization admin, who manages the tenant, an entry of the phase 2 (D185) —, and a change of a member's role. |
-| [`apps/web/src/features/my-runner/queries.ts`](../../apps/web/src/features/my-runner/queries.ts) | The member's Runner, read at its CADENCE: Settings › Runner, the status line of the sidebar, and every page that asks it something. |
+| [`apps/web/src/features/my-runner/queries.ts`](../../apps/web/src/features/my-runner/queries.ts) | The member's Runner, read at its CADENCE: Settings › This machine, the status line of the sidebar, and every page that asks it something. |
 | [`apps/web/src/features/organization-settings/queries.ts`](../../apps/web/src/features/organization-settings/queries.ts) | The settings of the tenant shown (D119): read when Settings › Organization opens, and a new log retention written. |
 | [`apps/web/src/features/outcomes/queries.ts`](../../apps/web/src/features/outcomes/queries.ts) | A scope's figures: sessions finish and tickets merge while the page is open. Another period keeps the figures shown until its own arrive, so that the page does not empty at each change. |
 | [`apps/web/src/features/overview/queries.ts`](../../apps/web/src/features/overview/queries.ts) | What needs the member, on every page: read every 15 s, it moves with checks and settings. |
@@ -40,6 +40,7 @@ The prose is in [the node](../server-state.md).
 | [`apps/web/src/features/tickets/queries.ts`](../../apps/web/src/features/tickets/queries.ts) | A ticket's write that queues a resolver session: the ticket where it shows, the projects that count it, and the sessions (D197). Resume, and the answers to a stopped session's questions. |
 | [`apps/web/src/features/triage/queries.ts`](../../apps/web/src/features/triage/queries.ts) | The reads and writes of the Triage page: the triages by pages, New triage, and a triage deleted. |
 | [`apps/web/src/features/workspace/queries.ts`](../../apps/web/src/features/workspace/queries.ts) | The reads and writes of Settings › Projects: the settings and the projects, the listing of the folder by the member's Runner, the import from the code host and its branches, the source of the projects and a project's change. |
+| [`apps/web/src/features/worktrees/queries.ts`](../../apps/web/src/features/worktrees/queries.ts) | The worktrees of the member's Runner: read on mount, every FAST_MS while its answer to Refresh or to a Delete is awaited, and every SLOW_MS otherwise — a session that starts or ends changes which may be deleted. |
 | [`apps/web/src/lib/query/cadences.ts`](../../apps/web/src/lib/query/cadences.ts) | How often each kind of data is read again while its page is open. The dashboard is live by polling; a hidden tab pauses it. |
 | [`apps/web/src/lib/query/effects.ts`](../../apps/web/src/lib/query/effects.ts) | What a write of the dashboard changed, named once (D197): a write states its effects, never the keys of another feature, and this table says which reads each one makes the dashboard read again. |
 | [`apps/web/src/lib/query/keys/actors.ts`](../../apps/web/src/lib/query/keys/actors.ts) | The actors' query keys: all of them, and their list. |
@@ -57,7 +58,7 @@ The prose is in [the node](../server-state.md).
 | [`apps/web/src/lib/query/keys/plans.ts`](../../apps/web/src/lib/query/keys/plans.ts) | The query keys of Planning: the plans, their list, a plan, who can take it, and the open epics. |
 | [`apps/web/src/lib/query/keys/policies.ts`](../../apps/web/src/lib/query/keys/policies.ts) | Every key of the page under one root in the tenant shown. A write reads the Policy and what was refused again, never a connector's tools, which are read from its server, live. |
 | [`apps/web/src/lib/query/keys/prompts.ts`](../../apps/web/src/lib/query/keys/prompts.ts) | The query keys of Prompts, in the tenant shown: the library and the prompts under one root, the library of blocks under its own, so that a write of one never reads the other again. |
-| [`apps/web/src/lib/query/keys/runner.ts`](../../apps/web/src/lib/query/keys/runner.ts) | The query keys of Settings › Runner, every one under `all`: the person's Runner, the Runner asking with a code, and the worktrees of the tenant shown. |
+| [`apps/web/src/lib/query/keys/runner.ts`](../../apps/web/src/lib/query/keys/runner.ts) | The query keys of Settings › This machine, every one under `all`: the person's Runner, the Runner asking with a code, and the worktrees of the tenant shown. |
 | [`apps/web/src/lib/query/keys/runs.ts`](../../apps/web/src/lib/query/keys/runs.ts) | The sessions beside one, as the list asks GET /api/runs for them: those of a plan, a ticket or a project's triages (RunScope, features/runs/run-scope.ts). |
 | [`apps/web/src/lib/query/keys/teams.ts`](../../apps/web/src/lib/query/keys/teams.ts) | The teams, among the organization's people in the tenant shown: a write of one changes the others. |
 | [`apps/web/src/lib/query/keys/triage.ts`](../../apps/web/src/lib/query/keys/triage.ts) | The triages of the Triage page, in the tenant shown. Its projects are the workspace's (workspaceKeys.projects). |

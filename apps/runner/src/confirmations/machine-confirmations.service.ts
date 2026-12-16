@@ -135,7 +135,7 @@ export class MachineConfirmationsService {
     await this.keep([line]);
   }
 
-  // A line removed from Confirmed on this machine: asked again at the next job that needs it.
+  // A line removed from the confirmed commands: asked again at the next job that needs it.
   async forget(id: string): Promise<void> {
     assertFound(
       this.confirmed().find((line) => line.id === id),

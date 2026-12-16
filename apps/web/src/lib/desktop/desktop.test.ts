@@ -1,38 +1,44 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { desktopMachine } from '@/mocks/fixtures/machine';
+import { stubDesktopBridge } from '@/test/desktop-bridge';
 import {
   clientOf,
+  changeMachine,
+  followMachine,
   followStart,
   handsOff,
   handsOffOf,
-  openThisMachine,
   outsideLinkOf,
   showStartCopy,
   tryAgainStart,
 } from './desktop';
 
-// The dashboard in Tillerly Desktop (D180): the bridge's presence says it, and This machine
-// opens through it alone.
-const withBridge = (openThisMachine: () => void): void => {
-  vi.stubGlobal('tillerlyDesktop', { openThisMachine });
-};
+// The dashboard in Tillerly Desktop (D180): the bridge's presence says it, and the person's machine is
+// read and changed through it alone (D206).
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
 describe('lib/desktop', () => {
-  test('Given a browser, then the dashboard is not in the application, and openThisMachine does nothing', () => {
+  test('Given a browser, then the dashboard is not in the application: no machine is told, and a change of it is not done', async () => {
+    const told = vi.fn();
+
     expect(clientOf()).toBe('browser');
-    expect(() => openThisMachine()).not.toThrow();
+    followMachine(told)();
+    expect(told).not.toHaveBeenCalled();
+    expect(await changeMachine({ kind: 'remove_cache', path: '/opt/acme' })).toBe(false);
   });
 
-  test('Given the application’s bridge, then the dashboard is in it, and openThisMachine calls it', () => {
-    const opened = vi.fn();
-    withBridge(opened);
+  test('Given the application’s bridge, then the dashboard is in it, told its machine and answered each change', async () => {
+    const bridge = stubDesktopBridge(desktopMachine());
+    const told = vi.fn();
 
     expect(clientOf()).toBe('desktop');
-    openThisMachine();
-    expect(opened).toHaveBeenCalledOnce();
+    followMachine(told);
+    expect(told).toHaveBeenCalledWith(desktopMachine());
+    expect(await changeMachine({ kind: 'remove_cache', path: '/opt/acme' })).toBe(true);
+    expect(bridge.asked.changes).toEqual([{ kind: 'remove_cache', path: '/opt/acme' }]);
   });
 
   test('Given a browser, when this machine’s API’s start is followed, Try again or Show the copy asked, then nothing is told and nothing throws', () => {

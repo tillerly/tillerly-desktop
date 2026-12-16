@@ -1,5 +1,10 @@
-import type { DesktopStart, DesktopUpdate } from '../../bridge/bridge.types';
-import type { AppView, DesktopNotification, MenuItemSpec, Question } from '../runner-app.interface';
+import type { DesktopMachine, DesktopStart, DesktopUpdate } from '../../bridge/bridge.types';
+import type {
+  ConfirmationView,
+  DesktopNotification,
+  MenuItemSpec,
+  Question,
+} from '../runner-app.interface';
 import type {
   AppAction,
   AppWindow,
@@ -27,9 +32,9 @@ export abstract class Desktop {
   // The application's icon in the Dock clicked.
   abstract onActivate(listener: () => void): void;
 
-  // This machine — the Runner app's window: its settings, its pairing, its confirmations —, opened or
-  // brought forward.
-  abstract openWindow(title: string): void;
+  // The window of a Machine confirmation (D160), opened or brought forward; closed once no job waits.
+  abstract openConfirmation(title: string): void;
+  abstract closeConfirmation(): void;
 
   // The dashboard's window (D180), the main one: opened or brought forward, on a path of the
   // dashboard when one is given, else as it is. Closing it hides it.
@@ -38,8 +43,11 @@ export abstract class Desktop {
   // Every request of the dashboard's window, answered by the application's scheme.
   abstract serveDashboard(handler: (request: Request) => Promise<Response>): void;
 
-  // The view, to This machine when it is open.
-  abstract send(view: AppView): void;
+  // What a Machine confirmation's window shows, when it is open.
+  abstract sendConfirmation(view: ConfirmationView): void;
+
+  // The person's machine, to the dashboard's window when it is open: Settings › This machine.
+  abstract sendMachine(machine: DesktopMachine): void;
 
   // Tillerly Desktop's update, to the dashboard's window when it is open: its banner.
   abstract sendUpdate(update: DesktopUpdate): void;
@@ -70,8 +78,6 @@ export abstract class Desktop {
 
   // A file in the application the system opens it with: the service's logs.
   abstract openPath(path: string): Promise<void>;
-
-  abstract copy(text: string): void;
 
   // A notification of the system; a click on it opens its page in the dashboard's window (D180).
   abstract notify(notification: DesktopNotification): void;

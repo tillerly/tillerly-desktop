@@ -405,9 +405,13 @@ describe('The sidebar (D138)', () => {
     expect(sectionGroups()).toEqual([
       [
         'You',
-        ['/settings/projects', '/settings/connectors', '/settings/runner', '/settings/harness'].map(
-          inAcme,
-        ),
+        [
+          '/settings/projects',
+          '/settings/connectors',
+          '/settings/runner',
+          '/settings/worktrees',
+          '/settings/harness',
+        ].map(inAcme),
       ],
       ['Acme', ['/settings/teams', '/settings/organization'].map(inAcme)],
     ]);
@@ -429,7 +433,7 @@ describe('The sidebar (D138)', () => {
     expect(sectionGroups()).toEqual([['Acme', [inAcme('/settings/teams')]]]);
   });
 
-  test('Given the Runner online with two sessions, when the sidebar shows, then its line shows the Runner’s bot with no glyph, says so and leads to Settings › Runner', async () => {
+  test('Given the Runner online with two sessions, when the sidebar shows, then its line shows the Runner’s bot with no glyph, says so and leads to Settings › This machine', async () => {
     server.use(
       get('/me', meView()),
       get('/alerts', []),

@@ -678,7 +678,7 @@
       "id": "runner",
       "title": "Runner",
       "kind": "cross-cutting",
-      "owns": "the people's Runners and their link to the API — a Runner is a person's (D175), serving every tenant of theirs —: the Runner process that runs a person's sessions on their machine (`apps/runner`) with its pairing and credentials, what it does under the service of the user Tillerly Desktop writes (D78, D200), its control socket (D157), its connection (the stream of events, the hello, the reports and their outbox, the reconnection, its revocation), what it reports of the harnesses on its machine and of the plan usage, the tools it serves its sessions, their Permission requests and its relay of the workflow MCP server (D86, D154, D94); the protocol under `/api/runner` (endpoints, SSE events, bodies — their schemas in the Runner's protocol, `apps/runner/src/protocol/`, which the API and the dashboard import —, the pairing, the token guard); the Runners' rows (the API's `src/runners/`: the pairings Runners ask for, tokens, revocation, presence, why a member's sessions wait); Settings › Runner; the worktrees of each person's Runner (`src/worktrees/` of the API and of the Runner: listed by the Runner, kept in memory, deleted by their owner, D84); and the API's side of the link, `RemoteRunner`, bound to the `Runner` port: one stream per person, jobs pushed to their owner's Runner, outcomes followed, runs waiting for a Runner whose stream closed, runs followed again after a restart of the API.",
+      "owns": "the people's Runners and their link to the API — a Runner is a person's (D175), serving every tenant of theirs —: the Runner process that runs a person's sessions on their machine (`apps/runner`) with its pairing and credentials, what it does under the service of the user Tillerly Desktop writes (D78, D200), its control socket (D157), its connection (the stream of events, the hello, the reports and their outbox, the reconnection, its revocation), what it reports of the harnesses on its machine and of the plan usage, the tools it serves its sessions, their Permission requests and its relay of the workflow MCP server (D86, D154, D94); the protocol under `/api/runner` (endpoints, SSE events, bodies — their schemas in the Runner's protocol, `apps/runner/src/protocol/`, which the API and the dashboard import —, the pairing, the token guard); the Runners' rows (the API's `src/runners/`: the pairings Runners ask for, tokens, revocation, presence, why a member's sessions wait); Settings › This machine; Settings › Worktrees and the worktrees of each person's Runner (`src/worktrees/` of the API and of the Runner: listed by the Runner, kept in memory, deleted by their owner, D84); and the API's side of the link, `RemoteRunner`, bound to the `Runner` port: one stream per person, jobs pushed to their owner's Runner, outcomes followed, runs waiting for a Runner whose stream closed, runs followed again after a restart of the API.",
       "path": "documents/runner.md",
       "code": [
         "apps/runner/src/runner/",
@@ -766,7 +766,10 @@
         "apps/runner/src/protocol/tenants/tenants.types.ts",
         "apps/runner/src/protocol/tenants/tenants.validators.ts",
         "apps/web/src/features/my-runner/",
-        "apps/web/src/lib/i18n/en/pause.ts"
+        "apps/web/src/lib/i18n/en/pause.ts",
+        "apps/runner/src/protocol/machine-settings/",
+        "apps/web/src/features/worktrees/",
+        "apps/web/src/lib/i18n/en/worktrees.ts"
       ]
     },
     {
@@ -1238,7 +1241,7 @@
       "id": "desktop",
       "title": "Tillerly Desktop",
       "kind": "feature",
-      "owns": "Tillerly Desktop (D171, D180, D200): the package `apps/desktop` (`@tillerly/desktop`), the Electron application a person installs, in the Dock, the macOS menu bar and the Linux tray — its main process (`src/app/`) and its two windows: the dashboard's, on the application's scheme `tillerly-app://dashboard/` with `/api` forwarded by the main process and the desktop sign-in's token it keeps in `safeStorage`, the bridge `window.tillerlyDesktop` (`src/bridge/`, which the dashboard's `lib/desktop` imports), the links of `tillerly://`; this machine's API — its service installed, followed and its start shown, the start gate and the failed start's screen of the dashboard, the local sign-in with the local secret, the local end-to-end stack —; and This machine (Settings of this machine, the pairing it approves by itself, the notifications muted, Confirm on this machine and Confirmed on this machine, D160) —, its menu, the services of the user it writes and drives itself, the Runner's and the API's (`src/service/`: launchd, systemd --user and the API's supervisor, D78, D157, D184), the Runner's pairing it runs, the Runner's state it reads on the control socket, its login items, the system's notifications of what waits for its member (D158), its update (D181), its bundles, the installer and the local edition's runtime it carries (D184), and its own copies of the Runner's generic code (`src/common/`, `src/config/`, `src/control-plane/`); and the API's side of its notifications: `GET /api/runner/notifications`, the listener that tells them and their contract (`apps/api/src/notifications/`, which writes no table), the member's mutes it applies and `GET`/`PUT /api/runner/notification-mutes` (D161), the summary of a stream opened.",
+      "owns": "Tillerly Desktop (D171, D180, D200): the package `apps/desktop` (`@tillerly/desktop`), the Electron application a person installs, in the Dock, the macOS menu bar and the Linux tray — its main process (`src/app/`) and its window, the dashboard's, on the application's scheme `tillerly-app://dashboard/` with `/api` forwarded by the main process and the desktop sign-in's token it keeps in `safeStorage`, the bridge `window.tillerlyDesktop` (`src/bridge/`, which the dashboard's `lib/desktop` imports), the links of `tillerly://`; this machine's API — its service installed, followed and its start shown, the start gate and the failed start's screen of the dashboard, the local sign-in with the local secret, the local end-to-end stack —; the settings of the person's machine on Settings › This machine (D206: the variables, the confirmed commands, the notifications muted, the sandbox's folders, the CLI's path, the pairing it approves by itself), drawn by the dashboard's `features/machine/`, asked through the bridge, confirmed by the main process and written by the Runner's `config` command; the window of a Machine confirmation (D160); its menu, the services of the user it writes and drives itself, the Runner's and the API's (`src/service/`: launchd, systemd --user and the API's supervisor, D78, D157, D184), the Runner's pairing it runs, the Runner's state it reads on the control socket, its login items, the system's notifications of what waits for its member (D158), its update (D181), its bundles, the installer and the local edition's runtime it carries (D184), and its own copies of the Runner's generic code (`src/common/`, `src/config/`, `src/control-plane/`); and the API's side of its notifications: `GET /api/runner/notifications`, the listener that tells them and their contract (`apps/api/src/notifications/`, which writes no table), the member's mutes it applies and `GET`/`PUT /api/runner/notification-mutes` (D161), the summary of a stream opened.",
       "path": "documents/desktop.md",
       "code": [
         "apps/desktop/src/app/",
@@ -1287,7 +1290,11 @@
         "apps/desktop/tsconfig.json",
         "apps/desktop/tsconfig.build.json",
         "apps/desktop/vitest.config.mts",
-        "apps/api/src/notifications/notifications.validators.ts"
+        "apps/api/src/notifications/notifications.validators.ts",
+        "apps/web/src/features/machine/",
+        "apps/web/src/lib/i18n/en/machine.ts",
+        "apps/web/src/mocks/fixtures/machine.ts",
+        "apps/web/src/test/desktop-bridge.ts"
       ]
     },
     {
@@ -2557,7 +2564,7 @@
       "from": "teams",
       "to": "runner",
       "type": "depends-on",
-      "why": "a member's Runner on their row of Settings › Teams is drawn connected as Settings › Runner draws it (PRESENCE_GLYPH, through the runner barrel)"
+      "why": "a member's Runner on their row of Settings › Teams is drawn connected as Settings › This machine draws it (PRESENCE_GLYPH, through the runner barrel)"
     },
     {
       "from": "app-shell",
@@ -2683,7 +2690,7 @@
       "from": "app-shell",
       "to": "runner",
       "type": "depends-on",
-      "why": "the router mounts Settings › Runner (RUNNER_PATH, RunnerPage), and the first start's checklist reads the member's Runner (useMyRunner)"
+      "why": "the router mounts Settings › This machine and Settings › Worktrees (RUNNER_PAGE, WORKTREES_PAGE), and the first start's checklist reads the member's Runner (useMyRunner)"
     },
     {
       "from": "app-shell",
@@ -2707,7 +2714,7 @@
       "from": "runner",
       "to": "delivery",
       "type": "depends-on",
-      "why": "a worktree's deletion is refused while a session of its member is queued or running on its ticket: WorktreesService reads the member's tickets (TicketsService.byKeys) for the slot of one of a layout before the slots' folders, and their active sessions (RunQueriesService.activeOf); Settings › Runner lists the Agents' rows of Work (agentRowsOf) as its Slots, and counts the resolvers busy"
+      "why": "a worktree's deletion is refused while a session of its member is queued or running on its ticket: WorktreesService reads the member's tickets (TicketsService.byKeys) for the slot of one of a layout before the slots' folders, and their active sessions (RunQueriesService.activeOf); Settings › This machine lists the Agents' rows of Work (agentRowsOf) as its Slots, and counts the resolvers busy"
     },
     {
       "from": "runs",
@@ -2761,13 +2768,13 @@
       "from": "runner",
       "to": "builder",
       "type": "depends-on",
-      "why": "a worktree names the Builder ticket of its folder's key (BuilderService.refsOf), which Settings › Runner opens"
+      "why": "a worktree names the Builder ticket of its folder's key (BuilderService.refsOf), which Settings › This machine opens"
     },
     {
       "from": "runner",
       "to": "design-system",
       "type": "depends-on",
-      "why": "Settings › Runner is built of the shared panes, facts, glyphs and molecules: DetailPanes, FactRows, StatusGlyph, NumberedSteps"
+      "why": "Settings › This machine is built of the shared panes, facts, glyphs and molecules: DetailPanes, FactRows, StatusGlyph, NumberedSteps"
     },
     {
       "from": "teams",
@@ -2923,13 +2930,13 @@
       "from": "policies",
       "to": "desktop",
       "type": "depends-on",
-      "why": "a Machine confirmation is asked in This machine's window, Confirm on this machine, answered and removed on the control socket (D160)"
+      "why": "a Machine confirmation is asked in Tillerly Desktop's own window, Confirm on this machine, and removed on Settings › This machine, both on the control socket (D160)"
     },
     {
       "from": "desktop",
       "to": "runner",
       "type": "depends-on",
-      "why": "the Runner's state on its control socket (GET /watch) and its protocol's control/ wire, its credentials file, its pairing — the Runner's bundle run as Node in a terminal's mode —, and the Runner's bundle the services it writes run with --service (D200)"
+      "why": "the Runner's state on its control socket (GET /watch) and its protocol's control/ wire, its settings read and written by its command (the protocol's machine-settings/, D206), its credentials file, its pairing — the Runner's bundle run as Node in a terminal's mode —, and the Runner's bundle the services it writes run with --service (D200)"
     },
     {
       "from": "desktop",
@@ -2947,7 +2954,7 @@
       "from": "desktop",
       "to": "design-system",
       "type": "depends-on",
-      "why": "its window wears a copy of the dashboard's palette (D148) and of shadcn's primitives"
+      "why": "its window of a Machine confirmation wears the interface's package, and the machine's settings the dashboard's setting rows"
     },
     {
       "from": "desktop",
@@ -2959,7 +2966,7 @@
       "from": "runner",
       "to": "desktop",
       "type": "depends-on",
-      "why": "Tillerly Desktop carries the Runner, pairs it and writes its service of the user (D200); in Tillerly Desktop, Settings › Runner opens This machine through the bridge (lib/desktop, D180)"
+      "why": "Tillerly Desktop carries the Runner, pairs it and writes its service of the user (D200); Settings › This machine draws what the application tells of the machine through the bridge (features/machine, D206)"
     },
     {
       "from": "desktop",

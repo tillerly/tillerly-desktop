@@ -142,7 +142,7 @@ export const runs = {
     // again.
     fix: {
       harness: 'Fix it on Settings › Harness',
-      runner: 'Fix it on Settings › Runner',
+      runner: 'Fix it on Settings › This machine',
       // An MCP server a session was given that did not load (D182): its credential is stored there.
       connectors: 'Fix it on Settings › Connectors',
     },

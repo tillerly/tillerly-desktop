@@ -10,7 +10,7 @@ The prose is in [the node](../app-shell.md).
 
 ## Where it lives
 
-92 files, each told by its own comment, kind or name.
+94 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -72,12 +72,13 @@ The prose is in [the node](../app-shell.md).
 | [`apps/web/src/features/policies/pages.tsx`](../../apps/web/src/features/policies/pages.tsx) | Policies, in the sidebar after Outcomes (D153, D156). |
 | [`apps/web/src/features/prompts/pages.tsx`](../../apps/web/src/features/prompts/pages.tsx) | The pages of Prompts: its entry, which opens on the first actor's Library, an actor's Prompt Library, and the Prompt Studio on a Custom prompt. |
 | [`apps/web/src/features/registrations/pages.tsx`](../../apps/web/src/features/registrations/pages.tsx) | The page a person registers on, outside every tenant: they are nobody to it yet. |
-| [`apps/web/src/features/runner/pages.tsx`](../../apps/web/src/features/runner/pages.tsx) | The pages of Settings › Runner as the router declares them: the Runner's own, and the same page with a worktree chosen in its URL. |
+| [`apps/web/src/features/runner/pages.tsx`](../../apps/web/src/features/runner/pages.tsx) | Settings › This machine as the router declares it (D206): before the harness, which is checked through it. |
 | [`apps/web/src/features/runs/pages.tsx`](../../apps/web/src/features/runs/pages.tsx) | The page of a session: the sidebar has no entry for it. |
 | [`apps/web/src/features/sign-in/pages.tsx`](../../apps/web/src/features/sign-in/pages.tsx) | The page a person signs in on, outside the frame: they are nobody to it yet. |
 | [`apps/web/src/features/teams/pages.tsx`](../../apps/web/src/features/teams/pages.tsx) | Settings › Teams: the organization's people, the one section a member of no team reaches (D51). No member is chosen: the first shown is. |
 | [`apps/web/src/features/triage/pages.tsx`](../../apps/web/src/features/triage/pages.tsx) | The Triage page, in the sidebar: the triage finds the bugs the Builder starts. It shows the newest triage beside the projects. |
 | [`apps/web/src/features/workspace/pages.tsx`](../../apps/web/src/features/workspace/pages.tsx) | Settings › Projects, the first section: the first start fills it first. It goes to the first project. |
+| [`apps/web/src/features/worktrees/pages.tsx`](../../apps/web/src/features/worktrees/pages.tsx) | The pages of Settings › Worktrees as the router declares them: the list, no worktree chosen — they come from the machine, late or never —, and the same page with one chosen in its URL, so that the main pane keeps its scroll. |
 | [`apps/web/src/lib/i18n/en/shell.ts`](../../apps/web/src/lib/i18n/en/shell.ts) | The frame around every page: the sidebar, its head and its menu, Search or jump, the Runner's line, the theme, the page that is not there. |
 | [`apps/web/src/lib/pages/control-panel.ts`](../../apps/web/src/lib/pages/control-panel.ts) | Where the control panel is, at the dashboard's origin (D178): another application, which the dashboard's Vite forwards there and the dashboard reaches by a navigation of the whole page, never by its router. Written once, read by vite.config.ts too: this module imports nothing. |
 | [`apps/web/src/lib/pages/link-token.ts`](../../apps/web/src/lib/pages/link-token.ts) | The token of a link the API writes — an invitation's (`/join#<token>`), a password link's (`/password#<token>`): what follows the #, which no server logs; none when it is empty. |
@@ -96,12 +97,13 @@ The prose is in [the node](../app-shell.md).
 | [`apps/web/src/lib/pages/paths/policies.ts`](../../apps/web/src/lib/pages/paths/policies.ts) | Policies, in the sidebar after Outcomes (D153, D156): what the member's sessions may do beyond the code's permissions. |
 | [`apps/web/src/lib/pages/paths/prompts.ts`](../../apps/web/src/lib/pages/paths/prompts.ts) | The routes of Prompts and the queries of their URLs (07-PROMPTS.md, Routes): an actor's Prompt Library, the Prompt Studio on a Custom prompt, and the version, comparison and mode it opens on. |
 | [`apps/web/src/lib/pages/paths/registrations.ts`](../../apps/web/src/lib/pages/paths/registrations.ts) | The page a person registers on, outside every tenant: they are nobody to it yet. |
-| [`apps/web/src/lib/pages/paths/runner.ts`](../../apps/web/src/lib/pages/paths/runner.ts) | The paths of Settings › Runner, which its pages declare: the Runner's own and a worktree's, and the parameter the link a Runner prints fills the code with — the API builds that link (D75). |
+| [`apps/web/src/lib/pages/paths/runner.ts`](../../apps/web/src/lib/pages/paths/runner.ts) | The path of Settings › This machine (D206), and the parameter the link a Runner prints fills the code with: the API builds that link from both (D75). The router (app/) declares the same pattern. |
 | [`apps/web/src/lib/pages/paths/runs.ts`](../../apps/web/src/lib/pages/paths/runs.ts) | The router's pattern of a session's page, read by the runs feature only (`pages.tsx`, `RunList`); `runPath`, below, is what every link to a session reads. |
 | [`apps/web/src/lib/pages/paths/sign-in.ts`](../../apps/web/src/lib/pages/paths/sign-in.ts) | The page a person signs in on, outside the frame (D115). |
 | [`apps/web/src/lib/pages/paths/teams.ts`](../../apps/web/src/lib/pages/paths/teams.ts) | The section of Settings where the organization's people are: its teams, members and invitations. |
 | [`apps/web/src/lib/pages/paths/triage.ts`](../../apps/web/src/lib/pages/paths/triage.ts) | The Triage page: the router declares the same path. |
 | [`apps/web/src/lib/pages/paths/workspace.ts`](../../apps/web/src/lib/pages/paths/workspace.ts) | The path of the Projects page, the one page of this feature and a section of Settings. The router (app/) declares the same pattern; the API's alerts and the other features link to it. |
+| [`apps/web/src/lib/pages/paths/worktrees.ts`](../../apps/web/src/lib/pages/paths/worktrees.ts) | The paths of Settings › Worktrees (D84, D206), which its pages declare: the list's, and a worktree's chosen in it, shown in the detail pane. |
 | [`apps/web/src/lib/pages/route-params.ts`](../../apps/web/src/lib/pages/route-params.ts) | The parameters of the routes that have some, parsed once here with the API's own param schemas: a page below receives them typed, and a wrong URL answers "Page not found" instead of showing another page. |
 | [`apps/web/src/lib/pages/selection.ts`](../../apps/web/src/lib/pages/selection.ts) | The record a detail pane shows: the one the URL names, else none — while the list is read too —; the screen says which is shown without one. |
 | [`apps/web/src/lib/pages/tenant-paths.ts`](../../apps/web/src/lib/pages/tenant-paths.ts) | Every page of the frame is a tenant's (D174): /t/<tenantId>/<page>. A feature writes its paths as they were, /runs/<id>; a link reads them in the tenant shown (inShownTenant), a match in the tenant's route (inTenantRoute), and what a page is is read without its tenant (pagePathOf). |
@@ -118,7 +120,7 @@ The prose is in [the node](../app-shell.md).
 - [`apps/web/src/app/routes/way-home.test.ts`](../../apps/web/src/app/routes/way-home.test.ts) — 3 tests. Page not found's way back: Work for a member of a team, the teams for one of no team (D51), and outside the frame the dashboard's root, which sends each to their home.
   - membersHomeOf — 2
   - OUTSIDE_HOME — 1
-- [`apps/web/src/app/settings/FirstStartChecklist.test.tsx`](../../apps/web/src/app/settings/FirstStartChecklist.test.tsx) — 3 tests. The checklist of the first start, on Settings: its label and how many steps are done, a step done with no link, each step to do opening its section (Open Runner, Open Harness, Open Projects); its place kept while its facts load — its label and a row a step —, so the section under it does not move; no checklist once all is done.
+- [`apps/web/src/app/settings/FirstStartChecklist.test.tsx`](../../apps/web/src/app/settings/FirstStartChecklist.test.tsx) — 3 tests. The checklist of the first start, on Settings: its label and how many steps are done, a step done with no link, each step to do opening its section (Open This machine, Open Harness, Open Projects); its place kept while its facts load — its label and a row a step —, so the section under it does not move; no checklist once all is done.
   - FirstStartChecklist — 3
 - [`apps/web/src/app/settings/SettingsLayout.test.tsx`](../../apps/web/src/app/settings/SettingsLayout.test.tsx) — 1 test. Settings for a member of no team (D51): the section open shows, with no checklist of the first start, and no list of sections in the page — they are the sidebar's.
   - SettingsLayout — 1

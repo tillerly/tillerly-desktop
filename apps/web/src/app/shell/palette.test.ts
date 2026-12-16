@@ -32,6 +32,7 @@ describe('paletteOf', () => {
           '/settings/projects',
           '/settings/connectors',
           '/settings/runner',
+          '/settings/worktrees',
           '/settings/harness',
           '/settings/teams',
           '/settings/organization',

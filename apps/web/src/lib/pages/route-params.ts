@@ -12,7 +12,7 @@ export const idRouteSchema = z.object({ id: idParamSchema });
 // A ticket of a tracker, by its key: the one chosen on Start Workflow (D138).
 export const ticketKeyRouteSchema = z.object({ key: ticketKeySchema });
 
-// A worktree of the member's Runner, by the id it lists it with: the one chosen on Settings › Runner.
+// A worktree of the member's Runner, by the id it lists it with: the one chosen on Settings › Worktrees.
 export const worktreeRouteSchema = z.object({ id: worktreeIdSchema });
 
 // An actor's Prompt Library (07-PROMPTS.md): any of the four actors, as /api/prompts/active names it.

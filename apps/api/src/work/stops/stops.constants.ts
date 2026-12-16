@@ -16,7 +16,7 @@ export const FAILURE_ASKS_ITS_MEMBER: Readonly<Record<RunFailureKind, boolean>> 
 };
 
 // The page of Settings that fixes a failure: the harness's CLI, its login or its MCP servers on
-// Settings › Harness; a Runner that refused the job on Settings › Runner; an MCP server given that did
+// Settings › Harness; a Runner that refused the job on Settings › This machine; an MCP server given that did
 // not load on Settings › Connectors, where its credential is stored (D182).
 // None for a timeout or another failure: Resume, or the session's page.
 export const FIX_PAGES: Readonly<Record<RunFailureKind, FixPage | null>> = {

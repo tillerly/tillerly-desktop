@@ -30,7 +30,7 @@ on one machine. A service elsewhere is reached through the HTTPS proxy in front 
 with the service's public address, `--url https://…`, and pairs the same way. On a member's
 machine it comes with Tillerly Desktop, which brings it and its runtime and pairs the machine by
 itself once the member is signed in (D171): the Runner is never published on its own, and Settings ›
-Runner gives no command (D187). It runs on macOS and Linux for now. Its version is the application's,
+This machine gives no command (D187). It runs on macOS and Linux for now. Its version is the application's,
 released by a tag `desktop-v<version>` (D181); members update at their own pace, the service accepting
 the wire before.
 
@@ -39,7 +39,7 @@ flowchart LR
     subgraph SVC["The service"]
         Q["Queue and dispatch"]
         MCP["Workflow MCP server"]
-        DASH["Settings › Runner"]
+        DASH["Settings › This machine"]
     end
     subgraph M["The member's machine"]
         RN["Runner"]
@@ -64,10 +64,10 @@ flowchart LR
 
 A Runner that has never been paired asks the service to pair it. It is given a code and prints it
 with a link: "Not paired. To pair this Runner (dana-laptop), open <link> or enter K7QM-3XWD on
-Settings › Runner". The Runner prints it at start. Started from a terminal on a desktop, the
+Settings › This machine". The Runner prints it at start. Started from a terminal on a desktop, the
 Runner also opens the browser on that link, once per code (`--no-browser` stops it).
 
-The member opens the link, which fills the code in on **Settings › Runner**, or types it there. The
+The member opens the link, which fills the code in on **Settings › This machine**, or types it there. The
 page then names the Runner asking with that code — "Runner named “dana-laptop”", the name it gives
 itself, which whoever starts one chooses — and when it asked: a Runner the member just started asked
 just now. Only then can they choose **Pair this Runner**. Meanwhile the Runner asks every 3 seconds, with a secret only it holds,
@@ -101,8 +101,8 @@ online or not.
 
 A person has one Runner, and it runs the sessions of every tenant of theirs — their own and their
 organization's —, each job naming whose work it is ([runner](../documents/runner.md#a-persons-runner-d175-d179),
-D175). Settings › Runner shows the same Runner whichever tenant the person is in. **Pair another
-machine**, under the detail pane of Settings › Runner, with the new machine's code, revokes the
+D175). Settings › This machine shows the same Runner whichever tenant the person is in. **Pair another
+machine**, under the detail pane of Settings › This machine, with the new machine's code, revokes the
 previous one once the person confirmed it; without that confirmation the service refuses the pairing
 and names the machine still paired, when it was last seen and its sessions running, so that nobody
 moves their sessions to another machine without being asked (Tillerly Desktop asks the same in a
@@ -174,13 +174,14 @@ flowchart TD
 
 ## Online, offline, and what the member sees
 
-Settings › Runner shows the paired machine's name, **Online**, **Connecting** (paired, not seen yet)
-or **Offline**, when it was paired and last seen, its resolvers busy out of all of them, the sessions
-queued, its version and its slots — what each agent does now, as Work lists them.
+Settings › This machine says whether the machine is ready and how many sessions it runs, or that it is
+paused, **Connecting** (paired, not seen yet) or **Offline**, with its name and Tillerly's version there.
+What each agent does now is on Work. Its settings are there too, in Tillerly Desktop only
+([below](#the-machines-settings)).
 
 While the Runner is offline or unpaired, the member's queued sessions wait, each with a reason
 anyone in the organization can read: "Dana's Runner (dana-laptop) is offline: start it on that
-machine", or "Dana has no Runner paired: pair one on Settings › Runner". A session already running
+machine", or "Dana has no Runner paired: pair one on Settings › This machine". A session already running
 whose Runner disconnects waits 2 minutes for it, saying so on its page, then fails. **Check now** on
 the Harness page and the plan usage's **Refresh** are disabled, saying the Runner is not connected or
 not paired, and the last report stays on screen with the machine it came from.
@@ -196,7 +197,7 @@ A Runner started in a terminal stops when the terminal closes, and the member's 
 member can make it (D78) **a service of their user**, which the machine starts at every
 login with no terminal: a launchd agent on macOS, a unit of `systemd --user` on Linux. Tillerly
 Desktop writes it and drives it itself (D200); the Runner has no command of its service. When the Runner is
-offline, Settings › Runner says to open Tillerly Desktop on that machine (D187): the Runner is never
+offline, Settings › This machine says to open Tillerly Desktop on that machine (D187): the Runner is never
 published on its own, so the page gives no command of npm.
 
 Three choices shape it:
@@ -209,7 +210,7 @@ Three choices shape it:
   stopped until its member pairs it again.
 - **Only what it needs.** The service records the few variables the Runner
   needs (where the binary and the harness are, the data folder, the network's own authority), and those the
-  member names one by one in This machine — never the whole environment, whose tokens would sit in a file in clear.
+  member names one by one on Settings › This machine — never the whole environment, whose tokens would sit in a file in clear.
   The file is the member's only.
 
 The service is stopped and started without being uninstalled (D157):
@@ -224,15 +225,14 @@ its user can open.
 That is what the **Tillerly Desktop** reads ([desktop](../documents/desktop.md)):
 an icon in the menu bar — the tray on Linux —, a package of its own beside the Runner's (D200), so
 that nobody types a command. It pairs the machine itself — the Runner it starts asks for a
-code, the browser opens on Settings › Runner, the member approves it — and then installs the
+code, which the member approves — and then installs the
 service (it is Tillerly Desktop's shell, D180: the dashboard is its own window,
 and once the member is signed in there the application approves the code itself, no browser opened,
 asking first whether the sessions move here when their Runner runs on another machine — see
 [desktop](../documents/desktop.md#tillerly-desktops-shell-d180)); from then on Update is in its menu, asked first while sessions run — and, with a service shared by an
-organization, Stop, Start and Restart —,
-and Settings of this machine holds the variables the sessions get, by name. It writes and drives the
+organization, Stop, Start and Restart. It writes and drives the
 services itself, in its main process — one place, its own, knows launchd and systemd —, and runs the
-Runner's own command only to pair it. And it is not the Runner: quitting it leaves the Runner running.
+Runner's own command only to pair it and to change the machine's settings. And it is not the Runner: quitting it leaves the Runner running.
 
 In the local edition (D184, D185), Tillerly Desktop installed starts on **this
 machine's API**, a second service beside the Runner's with its own PostgreSQL: it installs that service
@@ -251,7 +251,7 @@ whom: a human action opened for them — a resolver's session that stopped with 
 failed, among them —, a build that failed or a pull request opened on a ticket of theirs, and another
 agent's session of theirs that failed. The service sends what happened and the page it opens; the
 app writes the words ("ACME-143 needs you", the question under it) and a click opens the page.
-Settings of this machine mutes each kind at once — a failed session of the triage or a planner is
+Settings › This machine mutes each kind at once — a failed session of the triage or a planner is
 muted until the member turns it on —, and the service keeps the mutes for the member (D161): the same on each of their machines, and what they muted is never sent. A Permission request is
 never muted: a session waits for its answer. It is live only: what happened while the app was off is
 not told again, but when the app's stream opens the service sends one summary, "3 things wait for
@@ -264,8 +264,8 @@ the service sends them in the job, so a service that was compromised could send 
 therefore runs outside the sandbox only what **its machine confirmed**: before a session starts, a
 command or a command secret this machine has not confirmed is asked of Tillerly Desktop, whose window
 **Confirm on this machine** opens by itself, in front, naming the ticket waiting and each command
-whole. Confirm, and the machine keeps it — Settings of this machine lists it under **Confirmed on this
-machine**, where Remove has it asked again —; Refuse, and the command stays in the sandbox for that
+whole. Confirm, and the machine keeps it — Settings › This machine lists it under **Confirmed
+commands**, where Remove has it asked again —; Refuse, and the command stays in the sandbox for that
 session (a command secret refused, the session does not start), asked again next time. The session
 waits for the answer within its own timeout. A machine with no Tillerly Desktop refuses at once, and the
 session's log names the command to confirm it from a terminal, `tillerly-runner policy confirm`. The
@@ -301,7 +301,7 @@ sequenceDiagram
     alt something waits for the member
       S-->>A: waiting: how many things wait, Work (to this stream only)
     end
-    A->>S: reads the member's mutes (the Notifications of Settings of this machine)
+    A->>S: reads the member's mutes (the Notifications of Settings › This machine)
     Note over S: a human action opened · a build failed · a pull request opened · a session failed · a Permission request
     S->>S: a kind the member muted? nothing sent
     S-->>A: what, on which ticket, and the page it opens (to the owner only)
@@ -320,18 +320,48 @@ flowchart LR
     X --> P
     R -- "Stop" --> Z["stopped, at login too"]
     Z -- "Start" --> L
-    A["Tillerly Desktop<br/>its menu and This machine"] -. "pairs it, then installs the service" .-> S
+    A["Tillerly Desktop<br/>its menu and Settings › This machine"] -. "pairs it, then installs the service" .-> S
     A -. "Stop · Start · Restart · Update" .-> L
     R -. "its state, control.sock" .-> A
     A -. "Confirm on this machine (D160)" .-> R
 ```
 
+## The machine's settings
+
+Some things only the machine may decide: which program is the harness, which folders a session may write
+beyond its own, which it never reads, where its links may lead, and which variables it gets. They are in a
+file only the Runner writes (D176), and the person changes them in Tillerly Desktop, on **Settings › This
+machine** — the CLI's path on Settings › Harness, beside what it is about (D206).
+
+The page shows what agents and tickets wrote, so it is not trusted to open anything by itself. It asks the
+application; the application asks the person, in a dialog the page cannot press, when the change lets a
+session reach more — or names the program, or gives it a variable —; and only then does it run the Runner's
+command, which writes the file. What closes something is done at once. The service takes no part: it never
+learns what a machine allows.
+
+```mermaid
+flowchart TD
+    P["Settings › This machine: a folder, a variable<br/>Settings › Harness: the CLI's path"] --> A["Tillerly Desktop reads the change"]
+    A --> Q{"Does it let a session reach more?"}
+    Q -- "no" --> W
+    Q -- "yes" --> D["A dialog of the application:<br/>the folder whole, a variable by its name"]
+    D -- "not confirmed" --> N["Nothing changed, what was typed stays"]
+    D -- "confirmed" --> W["The Runner's command writes the machine's settings"]
+    W -- "a variable" --> S["its value in the Runner's service, which starts again"]
+    W --> T["The page shows it; the next session has it"]
+    S --> T
+```
+
+In a browser the page says to open Tillerly Desktop: there is no way to these settings from anywhere but
+the machine ([desktop](../documents/desktop.md#settings--this-machine-d206)).
+
 ## What the Runner reads and reports besides sessions
 
 **Its configuration is the member's settings** (D56): the repositories folder of Settings ›
-Projects, and the harness's CLI path and login mode of Settings › Harness. The Runner reads them from
-the service when a job starts and before each check, so a change on the dashboard holds for the
-next session.
+Projects, and the login mode of Settings › Harness. The Runner reads them from the service when a job
+starts and before each check, so a change on the dashboard holds for the next session. Where the
+harness's CLI is belongs to the machine instead ([above](#the-machines-settings)): the program that runs
+is never named by the service.
 
 **Whether the harness is ready is the Runner's word** (D57, D73). At each hello, on **Check now**, after
 a change of the CLI or the login, and every 5 minutes, the Runner reports for each harness: where it
@@ -386,7 +416,7 @@ needs no folder at all:
   since the sandbox cannot reach it (D87), and the resolver reports that check as not run. The
   development secrets stay on the machine: a project that needs them is one of the folder.
 - **Nothing is deleted on its own.** The Runner never deletes a clone or a worktree by itself: a
-  worktree may hold work not pushed, and the machine is the member's. Settings › Runner lists its worktrees (D84,
+  worktree may hold work not pushed, and the machine is the member's. Settings › This machine lists its worktrees (D84,
   D89), old layout and new; the one chosen shows its branch,
   last commit and whether it holds changes not committed or commits not pushed, and opens its Builder
   ticket; **Delete the worktree** asks first, saying what is lost, and is refused while a session is queued or running on the ticket, on its slot, or — for
@@ -402,7 +432,7 @@ and the Runner checks the place again right before it deletes:
 ```mermaid
 sequenceDiagram
     actor M as Member
-    participant D as Settings › Runner
+    participant D as Settings › This machine
     participant S as The service
     participant R as Runner
     R->>S: its worktrees, at its hello, when a session ends and on Refresh
@@ -482,7 +512,7 @@ again. Online, a confined session's commands cannot reach the service's host at 
 
 ## Further reading
 
-- [runner](../documents/runner.md): the pairing, the protocol, the restarts, Settings › Runner,
+- [runner](../documents/runner.md): the pairing, the protocol, the restarts, Settings › This machine,
   [the Runner's tools](../documents/runner.md#the-runners-tools),
   [the relay of the workflow MCP server](../documents/runner.md#the-relay-of-the-workflow-mcp-server)
 - [workspace](../documents/workspace.md#checkouts): the checkouts, the clones and
