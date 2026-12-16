@@ -7,7 +7,7 @@ export const JOB_ACCEPT_TIMEOUT_MS = 15_000;
 
 // Why a job is not handed over: its owner's Runner is not connected. A queued run waits with the
 // reason RunnersService words instead, naming the member.
-export const RUNNER_NOT_RUNNING = "The run's owner has no Runner connected";
+export const RUNNER_NOT_RUNNING = "The run's owner has no machine connected";
 
 // What a job needs of its Runner beyond the wire it speaks (D137): each capability and the jobs
 // that need it, checked before a job is handed over, so that a member whose Runner is older has that

@@ -953,7 +953,7 @@ describe('PlanPage, Reassign (D59)', () => {
     expect(within(paolo).getByText('Payments · No project of acme/payments')).toBeTruthy();
     expect(
       within(within(dialog).getByRole('option', { name: /Sara Neri/ })).getByText(
-        'Payments and Checkout · Runner offline',
+        'Payments and Checkout · Machine offline',
       ),
     ).toBeTruthy();
     expect(

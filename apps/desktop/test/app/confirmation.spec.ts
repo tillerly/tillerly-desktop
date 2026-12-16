@@ -20,7 +20,7 @@ const SESSIONS = [
 describe('the questions before an action', () => {
   test('Given two sessions running, when the Runner is stopped, then the question names them, and says the queued ones wait', () => {
     expect(confirmations.questionOf('stop', SESSIONS)).toEqual({
-      title: 'Stop the Runner?',
+      title: 'Stop what runs your sessions?',
       detail: '2 sessions (ACME-143, ACME-150) will fail. Queued ones wait.',
       confirm: 'Stop',
       cancel: 'Cancel',

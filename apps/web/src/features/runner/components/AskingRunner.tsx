@@ -14,7 +14,7 @@ interface AskingRunnerProps {
   error: Error | null;
 }
 
-// The Runner asking with the code typed, before Pair this Runner (D77): by the name it gives itself
+// The Runner asking with the code typed, before Pair with this code (D77): by the name it gives itself
 // and when it asked. Nothing while the code is not whole.
 export const AskingRunner = (props: AskingRunnerProps) => ASKING_VIEW[props.state](props);
 

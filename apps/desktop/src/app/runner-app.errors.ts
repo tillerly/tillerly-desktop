@@ -4,7 +4,7 @@ import { RejectedError } from '../common/domain-error';
 export class RunnerAppPlatformUnsupported extends RejectedError {
   readonly code = 'RUNNER_APP_PLATFORM_UNSUPPORTED';
   constructor(platform: string) {
-    super(`No Runner app on ${platform}: macOS and Linux only`);
+    super(`No Tillerly Desktop on ${platform}: macOS and Linux only`);
   }
 }
 
@@ -13,7 +13,7 @@ export class RunnerAppPlatformUnsupported extends RejectedError {
 export class RunnerWriteRefused extends RejectedError {
   readonly code = 'RUNNER_WRITE_REFUSED';
   constructor(what: string) {
-    super(`The Runner did not take ${what}: the session ended, or the Runner stopped`);
+    super(`What runs the sessions did not take ${what}: the session ended, or it stopped`);
   }
 }
 
@@ -22,7 +22,7 @@ export class RunnerWriteRefused extends RejectedError {
 export class RunnerAppBusy extends RejectedError {
   readonly code = 'RUNNER_APP_BUSY';
   constructor(busy: string) {
-    super(`The Runner app is ${busy}: one command at a time`);
+    super(`Tillerly is ${busy}: one command at a time`);
   }
 }
 
@@ -73,7 +73,7 @@ export class ApprovalTransitionRefused extends RejectedError {
 export class ServiceCommandsNotRead extends RejectedError {
   readonly code = 'SERVICE_COMMANDS_NOT_READ';
   constructor(command: string) {
-    super(`The test Runner's ${command} printed no report`);
+    super(`The stand-in's ${command} printed no report`);
   }
 }
 
@@ -81,6 +81,6 @@ export class ServiceCommandsNotRead extends RejectedError {
 export class TestRunnerNotNamed extends RejectedError {
   readonly code = 'TEST_RUNNER_NOT_NAMED';
   constructor() {
-    super('No test Runner is named: the services are the machine’s');
+    super('No stand-in is named: the services are the machine’s');
   }
 }

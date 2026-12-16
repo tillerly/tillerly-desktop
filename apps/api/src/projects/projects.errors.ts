@@ -22,7 +22,7 @@ export class ScanOfAnotherFolder extends ConflictError {
   readonly code = 'SCAN_OF_ANOTHER_FOLDER';
 
   constructor(root: string) {
-    super(`Your folder changed while your Runner listed ${root}: list the new one`);
+    super(`Your folder changed while your machine listed ${root}: list the new one`);
   }
 }
 

@@ -441,7 +441,7 @@ const config = (words: readonly string[], unset: boolean): void => {
   }
   const next = changed(settings, words, unset);
   if (next === null) {
-    process.stderr.write(`${words.join(' ')} is no setting of this Runner\n`);
+    process.stderr.write(`${words.join(' ')} is no setting of this machine\n`);
     process.exit(1);
   }
   record(['config'].concat(words, unset ? ['--unset'] : []), []);

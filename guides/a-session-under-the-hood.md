@@ -68,8 +68,8 @@ must fix and shown on the session's page:
 
 - "payments is disabled: enable it on Settings › Projects, or cancel this run"
 - "Resolver 3 of Dana is off: raise the resolvers on Settings › Harness"
-- "Dana has no Runner paired: pair one on Settings › This machine"
-- "Dana's Runner (dana-laptop) is offline: start it on that machine"
+- "Dana's machine is not set up yet: see Settings › This machine"
+- "Dana's machine (dana-laptop) is offline: open Tillerly Desktop on it"
 - the **harness** (the agent CLI, Claude Code today) is not logged in, a connector's credential
   expired, no default model is chosen, or the harness cannot guarantee what the agent may do
   (below).
@@ -106,7 +106,7 @@ version (D16, replaced).
 
 ## On the Runner: the checkout and the harness
 
-The Runner takes the job and acknowledges it within 15 seconds, or the session fails ("the Runner
+The Runner takes the job and acknowledges it within 15 seconds, or the session fails ("the machine
 did not take the job"). Then:
 
 1. **The checkout** finds the working area. For a triage, the project's repository. For a resolver,
@@ -224,9 +224,9 @@ sequenceDiagram
 
 - **The Runner disconnects** (its stream drops, or the member's network). The harness keeps
   running and the Runner keeps its lines. The service waits 2 minutes, and the session's page says
-  "The Runner is not connected: the session goes on if it is back within 2 minutes". Back in time,
+  "The machine is not connected: the session goes on if it is back within 2 minutes". Back in time,
   the Runner's hello names its sessions and they are taken up as if nothing happened. Not back,
-  they fail: "The Runner stopped while the run was in progress", and a ticket's session can be
+  they fail: "The machine stopped while the run was in progress", and a ticket's session can be
   started again with **Resume**.
 - **The service restarts** (every saved file, in development). The sessions go on on the Runner,
   which keeps their lines and results until the service takes them. The service has forgotten
@@ -241,7 +241,7 @@ sequenceDiagram
 - **A timeout.** Each agent has one (half an hour; an hour for a resolver). The Runner stops the
   session: "Stopped after 60 minutes: the timeout of the actor".
 - **The Runner is revoked**, or another machine paired in its place. Its sessions end at once ("The
-  Runner was revoked while the run was in progress"), and the Runner stops them on its side.
+  machine was revoked while the run was in progress"), and the Runner stops them on its side.
 
 ## Why it works this way
 

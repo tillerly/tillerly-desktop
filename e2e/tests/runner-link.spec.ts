@@ -87,7 +87,9 @@ test.describe('The Runner on its stream: what a page asks of it, a session stopp
     runner.disconnect();
     await page.goto('/settings/projects');
     await expect(
-      page.getByText('Your Runner is not connected: start it on your machine to list the folder.'),
+      page.getByText(
+        'Your machine is not connected: open Tillerly Desktop on it to list the folder.',
+      ),
     ).toBeVisible();
     const saved = page.waitForResponse(
       (answer) => answer.url().endsWith('/workspace') && answer.request().method() === 'PATCH',

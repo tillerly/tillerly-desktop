@@ -84,7 +84,7 @@ export const REFUSAL_RULES: Record<DestinationRefusal, string> = {
   not_allowed:
     "this host is not a registry a session reaches, nor a destination of the member's Policy: add it on Policies",
 };
-export const REFUSED_PREFIX = 'Refused by the Runner';
+export const REFUSED_PREFIX = 'Refused by the machine';
 
 // The refusals a session's member may lift by answering a Permission request (D154): the
 // loopback's, as a destination rule does (D153), and a host the network's closure refuses (D202) —
@@ -100,7 +100,7 @@ export const ASKED_REFUSALS: Readonly<Record<DestinationRefusal, boolean>> = {
 // for: most clients give up a CONNECT within 30 to 120 s. Answered in time, it connects; else it
 // is refused, and the request stays pending — its answer applies to the next attempt.
 export const PERMISSION_CONNECT_HOLD_MS = 30_000;
-export const SOCKS_REFUSED = `${REFUSED_PREFIX}: a SOCKS connection — the Runner's proxy speaks HTTP only`;
+export const SOCKS_REFUSED = `${REFUSED_PREFIX}: a SOCKS connection — the machine's proxy speaks HTTP only`;
 
 // What the proxy answers, in HTTP's words: a tunnel open, a refusal, a request it cannot read, a host
 // it cannot reach.
@@ -111,7 +111,7 @@ export const ANSWER_STATUS = {
   unreachable: 502,
 } as const;
 export const MALFORMED_REQUEST =
-  "The Runner's proxy reads CONNECT host:port, or an absolute http:// URL";
+  "The machine's proxy reads CONNECT host:port, or an absolute http:// URL";
 
 // The headers that are the proxy's or one connection's, never sent on, either way, beside those a
 // `Connection` header names: node:http keeps each side's connection itself. A request's `Host` is the

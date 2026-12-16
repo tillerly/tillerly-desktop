@@ -64,16 +64,16 @@ export const worktrees = {
     delete: 'Delete',
   },
   // A deletion the Runner did not answer within a minute: it may not have heard it.
-  removalSilent: 'Your Runner did not answer: try again.',
+  removalSilent: 'Your machine did not answer: try again.',
   empty: {
-    notListed: 'Not listed yet: your Runner lists them once it is connected.',
+    notListed: 'Not listed yet: your machine lists them once it is connected.',
     none: 'No worktree on this machine.',
   },
   runner: {
-    connecting: 'Your Runner is connecting: it lists its worktrees once it is online.',
-    connectingListed: 'Your Runner is connecting: these are its worktrees as it last listed them.',
-    offline: 'Your Runner is not connected: these are its worktrees as it last listed them.',
-    none: 'Pair a Runner to see its worktrees.',
-    silent: 'Your Runner did not answer: try again.',
+    connecting: 'Your machine is connecting: it lists its worktrees once it is online.',
+    connectingListed: 'Your machine is connecting: these are its worktrees as it last listed them.',
+    offline: 'Your machine is not connected: these are its worktrees as it last listed them.',
+    none: 'No machine yet: its worktrees show here once it is set up.',
+    silent: 'Your machine did not answer: try again.',
   },
 } as const;

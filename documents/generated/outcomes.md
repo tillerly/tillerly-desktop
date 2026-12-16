@@ -62,10 +62,10 @@ The prose is in [the node](../outcomes.md).
 
 ## Tests
 
-7 specs, 44 tests.
+7 specs, 45 tests.
 
-- [`apps/api/test/integration/outcomes.spec.ts`](../../apps/api/test/integration/outcomes.spec.ts) — 6 tests. Outcomes (D149) over a range of days, through the real repositories of the modules that own each fact: a period counts each merged ticket over its whole life — its spend by agent, its pull request, its time to merge, its waits —, a week's buckets start on their Monday, a session falls on each viewer's own day, a team counts a member on her days in it, the organization every member, and a member who is no admin reads only their own.
-  - Outcomes over a range of days, through the real repositories (D149) — 6
+- [`apps/api/test/integration/outcomes.spec.ts`](../../apps/api/test/integration/outcomes.spec.ts) — 7 tests. Outcomes (D149) over a range of days, through the real repositories of the modules that own each fact: a period counts each merged ticket over its whole life — its spend by agent, its pull request, its time to merge, its waits —, a week's buckets start on their Monday, a session falls on each viewer's own day, a team counts a member on her days in it, the organization every member, and a member who is no admin reads only their own.
+  - Outcomes over a range of days, through the real repositories (D149) — 7
 - [`apps/api/test/outcomes/outcome-days.spec.ts`](../../apps/api/test/outcomes/outcome-days.spec.ts) — 5 tests. OutcomeDaysUtils, the days Outcomes reads (D149): a week and its previous one, one day alone, weeks from their Mondays, months across a year end and a leap February; an instant's day in Rome and in UTC (`dayIn`).
   - The days Outcomes reads — 5
 - [`apps/api/test/outcomes/outcome-figures.spec.ts`](../../apps/api/test/outcomes/outcome-figures.spec.ts) — 5 tests. OutcomeFiguresUtils (D149): the ledger of a started ticket and a planned one — the shared planner left out —; a period's figures, its split by agent, its medians, per ticket; an empty bucket's nulls, never 0; the groups a fact counts in, once each, a member of no stay in none; only the scope's members' facts kept.

@@ -178,7 +178,7 @@ The prose is in [the node](../prompts-and-permissions.md).
 
 ## Tests
 
-44 specs, 372 tests.
+45 specs, 374 tests.
 
 - [`apps/api/test/custom-prompts/builtin-blocks-migration.spec.ts`](../../apps/api/test/custom-prompts/builtin-blocks-migration.spec.ts) — 4 tests. The first built-in blocks, as the migration writes them on PostgreSQL: each row reads as the contract reads a block, is for actors that exist, names only placeholders its actors' sessions fill and no workflow tool of theirs; General ones are for every actor, then each actor's in the order of the prompts' library, the contract's (`actorTypeSchema`), not the dashboard's. And the database refuses a built-in block that breaks its rules. That a start of the API writes none of them back is platform-prompt-blocks.spec.ts's, on the service started whole.
   - The built-in blocks the migration wrote, on PostgreSQL — 4
@@ -216,6 +216,8 @@ The prose is in [the node](../prompts-and-permissions.md).
   - PromptRevisionMapper — 2
 - [`apps/api/test/custom-prompts/prompt-revisions.spec.ts`](../../apps/api/test/custom-prompts/prompt-revisions.spec.ts) — 6 tests. The revisions of the Default prompts on PostgreSQL: what a start records of the files as they are, a second start nothing, an edited part one more row, every earlier text still readable by its hash — and the database refuses a text under another's hash.
   - PromptRevisionsService.recordDefaults on PostgreSQL — 6
+- [`apps/api/test/custom-prompts/prompt-text.spec.ts`](../../apps/api/test/custom-prompts/prompt-text.spec.ts) — 2 tests. The words of the agents' prompts, which the dashboard's Prompts page shows as they are: no rule of the lint reads Markdown.
+  - The words of the agents’ prompts — 2
 - [`apps/api/test/custom-prompts/prompt-versions-immutability.spec.ts`](../../apps/api/test/custom-prompts/prompt-versions-immutability.spec.ts) — 4 tests. prompt_versions_immutable: a version is never updated nor deleted, whoever writes — a run that used it reads it as it ran —; it goes only with its organization.
   - A prompt version on PostgreSQL — 4
 - [`apps/api/test/isolation/custom-prompts.isolation.spec.ts`](../../apps/api/test/isolation/custom-prompts.isolation.spec.ts) — its tests made by a helper, not counted. A member's Custom prompts: theirs alone — a prompt's id, a version's id, reach none of a teammate's nor another organization's, which answer as ids that do not exist, and change nothing; the routes naming an actor change the caller's own only. The Default prompts' revisions name nobody. A member's custom blocks are theirs alone as their prompts are; the built-in ones every member reads.

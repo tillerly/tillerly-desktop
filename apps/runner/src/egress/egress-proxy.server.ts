@@ -83,7 +83,7 @@ export class EgressProxyServer {
         this.respond(
           response,
           ANSWER_STATUS.unreachable,
-          `The Runner's proxy could not send the request on: ${this.errors.messageOf(error)}`,
+          `The machine's proxy could not send the request on: ${this.errors.messageOf(error)}`,
         ),
       );
     });

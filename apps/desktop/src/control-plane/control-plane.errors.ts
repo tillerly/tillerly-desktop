@@ -6,7 +6,7 @@ export class RunnerNotPairedHere extends RejectedError {
   readonly code = 'RUNNER_NOT_PAIRED_HERE';
 
   constructor(path: string) {
-    super(`This Runner is not paired (no ${path})`);
+    super(`This machine is not paired (no ${path})`);
   }
 }
 

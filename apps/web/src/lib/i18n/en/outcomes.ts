@@ -43,7 +43,7 @@ export const outcomes = {
     followUps: 'Follow-up sessions per ticket',
     humanActions: 'Human actions per ticket',
     interrupted: 'Interrupted sessions',
-    runnerWait: 'Wait for an offline Runner',
+    runnerWait: 'Wait for an offline machine',
     sessions: 'Sessions',
   },
   // The change of a figure on the previous period: the arrow and the share, and whether that
@@ -59,7 +59,7 @@ export const outcomes = {
   },
   tiles: {
     label: 'Figures over the period',
-    // The wait for an offline Runner is measured since RunBlocked was first written (D150).
+    // The wait for an offline machine is measured since RunBlocked was first written (D150).
     measuredSince: 'Measured since {{day}}',
     notMeasured: 'Not measured yet',
   },

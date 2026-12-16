@@ -27,14 +27,14 @@ export const shell = {
   },
   // The member's Runner, under the navigation: the words of CONTEXT.md, Runner (online).
   runner: {
-    online: 'Runner online',
-    connecting: 'Runner connecting',
-    offline: 'Runner offline',
+    online: 'Machine online',
+    connecting: 'Machine connecting',
+    offline: 'Machine offline',
     // The person paused their sessions (D204): before where the Runner is, their own choice.
     paused: 'Paused',
-    none: 'No Runner paired',
+    none: 'No machine yet',
     // Its state could not be read: said without the glyph of a problem.
-    unknown: 'Runner unknown',
+    unknown: 'Machine unknown',
     sessions_one: '{{count}} session',
     sessions_other: '{{count}} sessions',
   },
@@ -72,8 +72,8 @@ export const shell = {
     progress: '{{done}} of {{total}} done',
     open: 'Open {{section}}',
     runner: {
-      done: 'Your Runner is paired',
-      todo: 'Pair your Runner',
+      done: 'Your machine is set up',
+      todo: 'Set up your machine',
     },
     harness: {
       done: 'The harness is ready, with its model',

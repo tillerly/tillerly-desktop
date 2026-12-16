@@ -61,7 +61,7 @@ describe('AppConfirmationsService (D160)', () => {
 
     socket.takes = false;
     await expect(service.answer({ id: 'asked-1', confirmed: false })).rejects.toThrow(
-      'The Runner did not take its answer',
+      'What runs the sessions did not take its answer',
     );
   });
 

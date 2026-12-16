@@ -123,7 +123,7 @@ test.describe('Policies: what each agent may do (D153, D155, D156)', () => {
     await expect(page.getByText('Runs no command: tools only.')).toBeVisible();
     await expect(page.getByRole('region', { name: 'Commands outside the sandbox' })).toHaveCount(0);
     // Every agent asks its member through the Runner's server, the Planner too (ask_permission, D154).
-    const runnerServer = tools.getByRole('button', { name: 'Show the tools of Runner' });
+    const runnerServer = tools.getByRole('button', { name: 'Show the tools of Machine' });
     await expect(runnerServer).toBeVisible();
     await expect(runnerServer).toContainText('ask_permission');
     await page.getByRole('tab', { name: /Resolver/ }).click();

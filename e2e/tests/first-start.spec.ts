@@ -52,20 +52,22 @@ test.describe('The first start and Page not found, in the main pane', () => {
       Math.abs(((await checklist.boundingBox())?.height ?? 0) - keptHeight),
     ).toBeLessThanOrEqual(2);
     await page.unroute('**/api/projects');
-    await stepRow(page, 'Pair your Runner')
+    await stepRow(page, 'Set up your machine')
       .getByRole('link', { name: 'Open This machine' })
       .click();
     await expect(page).toHaveURL(/\/settings\/runner$/);
 
     await seedDeveloperRunner({ name: 'acme-laptop', version: '0.3.0', protocolVersion: 2 });
     await page.reload();
-    const paired = stepRow(page, 'Your Runner is paired');
+    const paired = stepRow(page, 'Your machine is set up');
     await expect(paired).toBeVisible();
     await expect(paired.getByRole('link')).toHaveCount(0);
     // The offline Runner's notice says where it starts — Tillerly Desktop on that machine —, with no
     // command to copy (D187).
-    const offline = page.getByRole('alert').filter({ hasText: 'Your queued sessions wait for it' });
-    await expect(offline).toContainText('Open Tillerly Desktop there: it starts its Runner.');
+    const offline = page
+      .getByRole('alert')
+      .filter({ hasText: 'Your queued sessions wait for acme-laptop.' });
+    await expect(offline).toContainText('Open Tillerly Desktop there.');
     await expect(offline.locator('pre')).toHaveCount(0);
   });
 

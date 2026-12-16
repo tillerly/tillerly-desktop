@@ -35,7 +35,7 @@ export const prompts = {
     documentationGuide: 'how to use the documentation connected',
     logsGuide: 'how to use the logs connected',
     harnessRulesFiles: 'the rules files the harness reads',
-    repoPath: 'the repository’s folder on the Runner’s machine',
+    repoPath: 'the repository’s folder on the machine the session runs on',
     worktreesDir: 'the folder of the session’s worktrees',
     planTitle: 'the plan’s title',
     repositories: 'the plan’s repositories',

@@ -160,7 +160,7 @@ export class RunnersService {
   }
 
   // GET /api/runners/pairings/:code: which Runner asks with this code, before the person pairs it
-  // (D77). A code no Runner asks with now is refused as Pair this Runner refuses it.
+  // (D77). A code no Runner asks with now is refused as Pair with this code refuses it.
   async pairingOf({ code }: PairingCodeParams): Promise<PairingRequestView> {
     return this.mapper.toPairingRequestView(await this.openPairingOf(code, new Date()));
   }

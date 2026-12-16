@@ -18,7 +18,7 @@ export class ToolsAccessUtils {
       refusal: {
         status: 403,
         code: 'HOST_NOT_ALLOWED',
-        message: `The Runner's tools answer on ${LOCAL_HOST} only.`,
+        message: `The machine's tools answer on ${LOCAL_HOST} only.`,
       },
     },
     {

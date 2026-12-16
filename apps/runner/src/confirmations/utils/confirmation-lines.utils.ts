@@ -59,8 +59,8 @@ export class ConfirmationLinesUtils {
   // Runner app to ask — then how to confirm it from a terminal.
   refusedNoticeOf(command: string, asked: boolean): string {
     const how = asked
-      ? 'refused in the Runner app'
-      : `no Runner app to ask: confirm it with ${POLICY_CONFIRM_COMMAND} '${command}'`;
+      ? 'refused in Tillerly Desktop'
+      : `Tillerly Desktop not there to ask: confirm it with ${POLICY_CONFIRM_COMMAND} '${command}'`;
     return `${command} stays in the sandbox: not confirmed on this machine (${how})`;
   }
 

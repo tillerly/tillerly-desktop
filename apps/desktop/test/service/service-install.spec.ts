@@ -33,7 +33,7 @@ describe('What service install is refused on', () => {
 
     expect(refusal).toBeInstanceOf(ServiceRunnerNotPaired);
     expect(refusal?.message).toBe(
-      'This Runner is not paired: pair it first, then its service is installed',
+      'This machine is not paired: pair it first, then its service is installed',
     );
   });
 

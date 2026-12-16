@@ -567,7 +567,7 @@ writes what the machine confirmed itself.
   — and a write not taken (the session ended meanwhile, the line removed already, the Runner stopped) is
   refused `RUNNER_WRITE_REFUSED` ([`runner-app.errors.ts`](../apps/desktop/src/app/runner-app.errors.ts)),
   logged. The answer's channel says whether the Runner took it: not taken, the job still waiting, the
-  window offers its answers again, "The Runner did not take your answer. Try again." beside them
+  window offers its answers again, "Your answer was not taken. Try again." beside them
   (`useArmed`'s `answered` and `notTaken`); a removal's failure is logged only.
 - **Its words**: `window.confirm.*` of the app's bundle
   ([`i18n/en/app.ts`](../apps/desktop/src/app/i18n/en/app.ts)), `machine:confirmed.*` of the dashboard's;
@@ -770,7 +770,7 @@ terminal: there is no `status`, no `uninstall`, no `--env` at install.
   and env's unit alike). A new version comes with Tillerly Desktop updated, which writes the service
   again when the application has moved ([below](#the-installer-d181)).
 - **Only for a Runner paired**: with no credentials in its data directory install is refused
-  `SERVICE_RUNNER_NOT_PAIRED` ("This Runner is not paired: pair it first, then its service is
+  `SERVICE_RUNNER_NOT_PAIRED` ("This machine is not paired: pair it first, then its service is
   installed"); what the Runner does under its service with none is [runner](runner.md#the-service-of-the-user-d78)'s.
 - **Its environment**: what the application gives it — a few of its own variables (`CHILD_VARIABLES`),
   its data directory, `ELECTRON_RUN_AS_NODE=1` and the values a save sets —, of which the service

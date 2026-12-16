@@ -31,7 +31,7 @@ export class HarnessReadinessUtils {
       holds: ({ harness }) => harness.configuration.checkedAt !== null,
       refusal: () => ({
         status: 'unknown',
-        message: 'Not checked yet: your Runner checks it when it connects',
+        message: 'Not checked yet: your machine checks it when it connects',
       }),
     },
     {

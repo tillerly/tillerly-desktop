@@ -58,7 +58,7 @@ background loop — to the node that owns it.
 | GET and POST /api/prompts, GET, PATCH and DELETE (archive) /api/prompts/:id, PUT /api/prompts/:id/draft, POST /api/prompts/:id/versions, GET /api/prompts/:id/versions/:number, POST …/restore, PUT and DELETE /api/prompts/active/:actorType — a member's named Custom prompts of the four actors, their drafts, immutable versions and one active version per actor; GET /api/prompt-revisions/:hash — a Default prompt's part by its revision | [prompts-and-permissions](prompts-and-permissions.md#custom-prompts) |
 | GET and POST /api/prompt-blocks, POST /api/prompt-blocks/:id/duplicate, PATCH and DELETE /api/prompt-blocks/:id — the Prompt Studio's library of blocks, the built-in ones and the member's own; GET and POST /api/platform/prompt-blocks, PATCH and DELETE /api/platform/prompt-blocks/:id — the built-in blocks, a super admin's | [prompts-and-permissions](prompts-and-permissions.md#prompt-blocks) |
 | blocked reason 'The prompt needs these settings: …' — a placeholder without a value keeps a run queued | [prompts-and-permissions](prompts-and-permissions.md) |
-| /settings/runner — Settings › This machine: the machine's state and its sessions, Pause, Revoke, its settings in Tillerly Desktop, the code a Runner printed, Pair this Runner, Pair another machine | [runner](runner.md#the-page), [desktop](desktop.md#settings--this-machine-d206) |
+| /settings/runner — Settings › This machine: the machine's state and its sessions, Pause, Revoke, its settings in Tillerly Desktop, the code a Runner printed, Pair with this code, Pair another machine | [runner](runner.md#the-page), [desktop](desktop.md#settings--this-machine-d206) |
 | /settings/worktrees, /settings/worktrees/:id — the worktrees of the machine, Refresh, and the one chosen in the detail pane (Open the ticket, Delete the worktree) | [runner](runner.md#the-worktrees-d84) |
 | /settings/harness — setting rows: the harness with its readiness, Check now and its CLI's path, the account (auth mode, API key), the models (on or off, Make default); the plan usage and the cost by agent in the detail pane | [harness](harness.md) |
 | run blocked reasons from readiness — 'Claude Code is not logged in…', 'No default model…', 'No harness is selected…' | [harness](harness.md) |
@@ -133,7 +133,7 @@ background loop — to the node that owns it.
 | the runner process of npm run dev -w @tillerly/runner, npm run runner (`apps/runner/src/runner/main.ts`) — Not paired. To pair this Runner …, Paired with …, Connected to …, Cannot connect to …, This Runner was revoked, a job taken, its reports | [runner](runner.md) |
 | loop run-files-sweep (5 min, in the Runner process) — RunFilesSweepService.sweep, the files a killed Runner left | [runner](runner.md) |
 | /api/runner/* — a Runner's stream of events (SSE: job, cancel, check, usage) and its POSTs: pair, hello, harnesses, usage, accepted, logs, init, result, configuration; /api/runners/* — Settings › This machine | [runner](runner.md) |
-| blocked reason '<name> has no Runner paired…' or '<name>'s Runner (<machine>) is offline…' | [runner](runner.md) |
+| blocked reason '<name>'s machine is not set up yet…' or '<name>'s machine (<machine>) is offline…' | [runner](runner.md) |
 | ~/.tillerly/runner/credentials.json — a Runner's pairing: the control plane's URL and its token | [runner](runner.md) |
 | /runs/:id — a run's Cost, in dollars | [costs](costs.md) |
 | RunDispatchService.finish — the stored cost and the run log's result line | [costs](costs.md) |

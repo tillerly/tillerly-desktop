@@ -47,7 +47,7 @@ test.describe('The member’s sessions paused and resumed (D204)', () => {
     const [project] = await api.importRepositories([REPOSITORY]);
     await api.write('PATCH', `/projects/${project.id}`, { enabled: true });
     await page.goto('/plans');
-    const machine = page.getByRole('link', { name: 'Runner offline' });
+    const machine = page.getByRole('link', { name: 'Machine offline' });
     await expect(machine).toBeVisible();
 
     await page.getByRole('button', { name: PAUSE_MENU }).click();

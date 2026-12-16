@@ -8,7 +8,7 @@ export class CommandSecretNotConfirmed extends RejectedError {
 
   constructor(variable: string, command: string) {
     super(
-      `The command of $${variable} was not confirmed on this machine: confirm it in the Runner app, or with ${POLICY_CONFIRM_COMMAND} --secret ${variable} '${command}', then start the session again`,
+      `The command of $${variable} was not confirmed on this machine: confirm it in Tillerly Desktop, or with ${POLICY_CONFIRM_COMMAND} --secret ${variable} '${command}', then start the session again`,
     );
   }
 }
@@ -30,7 +30,7 @@ export class ConfirmationNotAnswered extends RejectedError {
 
   constructor(minutes: number) {
     super(
-      `Nobody confirmed on this machine, in the Runner app, what its Policy runs outside the sandbox within ${minutes} minutes`,
+      `Nobody confirmed on this machine, in Tillerly Desktop, what its Policy runs outside the sandbox within ${minutes} minutes`,
     );
   }
 }
@@ -69,7 +69,7 @@ export class MachineKeyUnreadable extends RejectedError {
 
   constructor(path: string) {
     super(
-      `${path} is not this machine's key: remove it, and every line its Runner confirmed is asked again`,
+      `${path} is not this machine's key: remove it, and every line it confirmed is asked again`,
     );
   }
 }

@@ -185,7 +185,7 @@ describe('ask_permission: a command outside the sandbox', () => {
       expect(answer).toEqual({
         blocks: 1,
         isError: false,
-        json: { behavior: 'deny', message: `Refused by the Runner: ${words}` },
+        json: { behavior: 'deny', message: `Refused by the machine: ${words}` },
       });
       expect(permissions.asked()).toEqual([]);
     },
@@ -235,7 +235,7 @@ describe('ask_permission: a command outside the sandbox', () => {
     });
     expect(confirmations.confirmed()).toEqual([]);
     expect(told).toContain(
-      `${command} stays in the sandbox: not confirmed on this machine (refused in the Runner app)`,
+      `${command} stays in the sandbox: not confirmed on this machine (refused in Tillerly Desktop)`,
     );
   });
 
@@ -251,7 +251,7 @@ describe('ask_permission: a command outside the sandbox', () => {
       message: 'Allowed by your member, but not confirmed on this machine: denied',
     });
     expect(told).toContain(
-      `${command} stays in the sandbox: not confirmed on this machine (no Runner app to ask: confirm it with tillerly-runner policy confirm '${command}')`,
+      `${command} stays in the sandbox: not confirmed on this machine (Tillerly Desktop not there to ask: confirm it with tillerly-runner policy confirm '${command}')`,
     );
   });
 
@@ -270,7 +270,7 @@ describe('ask_permission: a command outside the sandbox', () => {
       message: 'Allowed by your member, but not confirmed on this machine: denied',
     });
     expect(told).toContain(
-      `${command} stays in the sandbox: not confirmed on this machine (no Runner app to ask: confirm it with tillerly-runner policy confirm '${command}')`,
+      `${command} stays in the sandbox: not confirmed on this machine (Tillerly Desktop not there to ask: confirm it with tillerly-runner policy confirm '${command}')`,
     );
   });
 
@@ -496,7 +496,7 @@ describe('ask_permission: how a wait ends', () => {
         { kind: 'tool', target: 'x', detail: null, exact: '{}' },
         { signal: new AbortController().signal, unanswered: '' },
       ),
-    ).rejects.toThrow('No session of run run-1 asks for permissions on this Runner now');
+    ).rejects.toThrow('No session of run run-1 asks for permissions on this machine now');
   });
 
   test('Given a call waiting for its member, when its request closes — the harness killed by its timeout —, then nobody waits any more: the answer, once it comes, applies to the next call', async () => {

@@ -34,8 +34,10 @@ describe('FirstStartChecklist', () => {
     expect(screen.getByText('The repositories folder is set')).toBeTruthy();
     const rowOf = (words: string) =>
       within(screen.getByText(words).closest('li') as HTMLElement).getByRole('link');
-    expect(rowOf('Pair your Runner').getAttribute('href')).toBe(pageInTenant('/settings/runner'));
-    expect(rowOf('Pair your Runner').textContent).toBe('Open This machine');
+    expect(rowOf('Set up your machine').getAttribute('href')).toBe(
+      pageInTenant('/settings/runner'),
+    );
+    expect(rowOf('Set up your machine').textContent).toBe('Open This machine');
     expect(rowOf('Choose the harness and its model').getAttribute('href')).toBe(
       pageInTenant('/settings/harness'),
     );

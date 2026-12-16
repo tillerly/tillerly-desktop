@@ -4,7 +4,7 @@ import { RejectedError } from '../common/domain-error';
 export class ServiceRunnerNotPaired extends RejectedError {
   readonly code = 'SERVICE_RUNNER_NOT_PAIRED';
   constructor() {
-    super('This Runner is not paired: pair it first, then its service is installed');
+    super('This machine is not paired: pair it first, then its service is installed');
   }
 }
 

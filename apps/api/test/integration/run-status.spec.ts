@@ -143,7 +143,7 @@ const reasonOf = async (id: string) =>
     .blockedReason;
 
 const OFFLINE = {
-  reason: "Dora's Runner (MacBook) is offline: start it on that machine",
+  reason: "Dora's machine (MacBook) is offline: open Tillerly Desktop on it",
   code: 'runner_offline' as const,
 };
 const NO_MODEL = { reason: 'The harness has no default model', code: 'other' as const };

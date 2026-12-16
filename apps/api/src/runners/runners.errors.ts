@@ -18,7 +18,7 @@ export class PairingCodeRefused extends NotFoundError {
   readonly code = PAIRING_CODE_REFUSED;
 
   constructor() {
-    super('This code is unknown or expired: enter the one your Runner prints now');
+    super('This code is unknown or expired: enter the one your machine prints now');
   }
 }
 
@@ -37,7 +37,7 @@ export class RunnerNotPaired extends UnauthenticatedError {
   readonly code = RUNNER_REFUSALS.notPaired;
 
   constructor() {
-    super('This Runner is not paired: pair it from Settings › This machine');
+    super('This machine is not paired: pair it from Settings › This machine');
   }
 }
 
@@ -46,7 +46,7 @@ export class RunnerRevoked extends UnauthenticatedError {
   readonly code = RUNNER_REFUSALS.revoked;
 
   constructor() {
-    super('This Runner was revoked: pair it again from Settings › This machine');
+    super('This machine was revoked: pair it again from Settings › This machine');
   }
 }
 
@@ -54,7 +54,7 @@ export class NoRunnerPaired extends NotFoundError {
   readonly code = 'NO_RUNNER_PAIRED';
 
   constructor() {
-    super('You have no Runner paired');
+    super('You have no machine yet: see Settings › This machine');
   }
 }
 
@@ -64,7 +64,7 @@ export class RunnerOffline extends ConflictError {
   readonly code = 'RUNNER_OFFLINE';
 
   constructor() {
-    super('Your Runner is not connected: it can be asked once it is');
+    super('Your machine is not connected: it can be asked once it is');
   }
 }
 
@@ -74,7 +74,7 @@ export class RunnerTooOld extends RejectedError {
   readonly code = RUNNER_REFUSALS.tooOld;
 
   constructor() {
-    super(`This Runner is too old for this control plane: ${RUNNER_UPDATE}`);
+    super(`Tillerly on this machine is too old for this control plane: ${RUNNER_UPDATE}`);
   }
 }
 
@@ -86,7 +86,7 @@ export class RunnerOnAnotherMachine extends ConflictError {
 
   constructor(private readonly other: AnotherMachine) {
     super(
-      `Your Runner on ${other.machine} is paired. Pairing this one moves your sessions here, and the ${other.runningSessions} running there stop.`,
+      `Your sessions run on ${other.machine}. Pairing this one moves them here, and the ${other.runningSessions} running there stop.`,
     );
   }
 
@@ -106,7 +106,7 @@ export class RunnerAlreadyConnected extends ConflictError {
   readonly code = 'RUNNER_ALREADY_CONNECTED';
 
   constructor() {
-    super('Another Runner is connected');
+    super('This machine is already connected');
   }
 }
 

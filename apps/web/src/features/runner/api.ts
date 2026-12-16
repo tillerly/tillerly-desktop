@@ -9,7 +9,7 @@ import { MY_RUNNER_PATH } from '@/features/my-runner';
 // The requests of Settings › This machine: the Runner asking with a code, the person's Runner paired and
 // revoked (its read is my-runner's).
 //
-// The Runner asking with a code, before Pair this Runner (D77).
+// The Runner asking with a code, before Pair with this code (D77).
 export const getPairing = (code: string) =>
   http.get<PairingRequestView>(`/runners/pairings/${encodeURIComponent(code)}`);
 

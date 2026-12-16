@@ -87,7 +87,7 @@ describe("A member's row and detail", () => {
       memberActivity('member-bea', { name: 'laptop', online: false, lastSeenAt: null }, 2, 1, 3.5),
     );
     expect(facts.map((fact) => [fact.label, fact.value])).toEqual([
-      ['Runner', 'laptop · offline'],
+      ['Machine', 'laptop · offline'],
       ['Enabled projects', '2'],
       ['Active tickets', '1'],
       ['Cost, last 7 days', '$3.50'],

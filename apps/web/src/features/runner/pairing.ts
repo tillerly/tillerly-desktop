@@ -33,7 +33,7 @@ export const runnerNoticeOf = (runner: RunnerView, inApplication: boolean): Runn
 export const isWholeCode = (code: string): boolean =>
   code.replace(PAIRING_CODE_IGNORED, '').length === PAIRING_CODE_LENGTH;
 
-// What the page says of the Runner asking with the code typed, before Pair this Runner (D77): the
+// What the page says of the Runner asking with the code typed, before Pair with this code (D77): the
 // code not whole yet, being read, the Runner found, no Runner asking with it, or the API failing.
 export type AskingState = 'incomplete' | 'reading' | 'found' | 'notAsking' | 'failed';
 
@@ -59,7 +59,7 @@ const ASKING_RULES: readonly { holds: (facts: AskingFacts) => boolean; state: As
 export const askingStateOf = (facts: AskingFacts): AskingState =>
   ASKING_RULES.find(({ holds }) => holds(facts))?.state ?? 'reading';
 
-// Pair this Runner is offered only once the page has named the Runner it pairs.
+// Pair with this code is offered only once the page has named the Runner it pairs.
 export const PAIRABLE: Record<AskingState, boolean> = {
   incomplete: false,
   reading: false,
@@ -68,7 +68,7 @@ export const PAIRABLE: Record<AskingState, boolean> = {
   failed: false,
 };
 
-// What Pair this Runner sends: the code, and — when the page shows a Runner of the person's
+// What Pair with this code sends: the code, and — when the page shows a Runner of the person's
 // already, whose revocation it confirmed first — that this one replaces it. Without it, the API
 // refuses a pairing while another machine of theirs is paired (RUNNER_ON_ANOTHER_MACHINE).
 export const pairBodyOf = (code: string, replaces: RunnerView | null): PairRunnerInput => ({

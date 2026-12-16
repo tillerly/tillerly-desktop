@@ -566,7 +566,7 @@ describe("The connectors of a run and their test: a server authorized in the har
     const ready = harnessConnectors({ servers: LISTED });
     const notReady = harnessConnectors({
       ok: false,
-      message: 'Not checked yet: your Runner checks it when it connects',
+      message: 'Not checked yet: your machine checks it when it connects',
     });
 
     await ready.probes.check(OWNER, 'conn-1');
@@ -580,7 +580,7 @@ describe("The connectors of a run and their test: a server authorized in the har
       },
     ]);
     expect(notReady.statuses).toEqual([
-      { status: 'error', message: 'Not checked yet: your Runner checks it when it connects' },
+      { status: 'error', message: 'Not checked yet: your machine checks it when it connects' },
     ]);
   });
 });

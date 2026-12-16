@@ -231,6 +231,26 @@ const PRISMA_LOADED_STATICALLY = [
     message: PRISMA_LOADED_STATICALLY_MESSAGE,
   },
 ];
+// What a person reads says machine, never Runner (D205): the words of the bundles, a refusal, why a session
+// waits, a line of its log. Three places name it still: the service's own log, the endings said before,
+// which the sessions ended then keep, and 'Tillerly Runner', the name of the files the system holds.
+const MACHINE_MESSAGE =
+  'Say machine, never Runner, in what a person reads (D205): Runner is the word of the code and of its log.';
+const READ_BY_A_PERSON = [
+  'CallExpression[callee.property.name=/^(log|warn|error|debug)$/]',
+  "NewExpression[callee.name='Logger']",
+  'VariableDeclarator[id.name=/^FORMER_/]',
+]
+  .map((unread) => `:not(${unread} *)`)
+  .join('');
+const MACHINE_ON_SCREEN = [
+  'Literal[value=WORD]',
+  'TemplateElement[value.raw=WORD]',
+  'JSXText[value=WORD]',
+].map((text) => ({
+  selector: `${text.replace('WORD', '/(?<!Tillerly )\\bRunners?\\b/')}${READ_BY_A_PERSON}`,
+  message: MACHINE_MESSAGE,
+}));
 const SOURCE_SYNTAX_BUT_CASES = [
   NO_SPREAD,
   PRISMA_LOADED_STATICALLY,
@@ -239,6 +259,7 @@ const SOURCE_SYNTAX_BUT_CASES = [
   NO_SILENT_CATCH,
   NO_SKIP_DUPLICATES,
   NAMED_PARAMETER_TYPES,
+  MACHINE_ON_SCREEN,
 ].flat();
 const SOURCE_SYNTAX = SOURCE_SYNTAX_BUT_CASES.concat(CASES_CAST_ONCE);
 const PROVIDERS_SYNTAX = SOURCE_SYNTAX.concat(

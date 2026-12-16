@@ -5,7 +5,7 @@ import { RejectedError } from '../common/domain-error';
 export class ControlSocketTaken extends RejectedError {
   readonly code = 'CONTROL_SOCKET_TAKEN';
   constructor(path: string) {
-    super(`another Runner answers on ${path}: two Runners on one data directory`);
+    super(`another process answers on ${path}: two of them on one data directory`);
   }
 }
 

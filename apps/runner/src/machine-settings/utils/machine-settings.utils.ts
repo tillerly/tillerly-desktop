@@ -16,7 +16,7 @@ export class MachineSettingsUtils {
 
   // A word that names no harness's path this Runner runs.
   pathWordRefusalOf(word: string, isHarnessPath: boolean): DomainError | null {
-    return isHarnessPath ? null : new ConfigCommandRefused(`${word} is no setting of this Runner`);
+    return isHarnessPath ? null : new ConfigCommandRefused(`${word} is no setting of this machine`);
   }
 
   // A file there that did not read as settings is refused, never read as none: it may deny folders.

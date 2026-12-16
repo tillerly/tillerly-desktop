@@ -10,11 +10,11 @@ import type { WaitingReason } from '../../src/runs/views/views.interface';
 const reasons = new WaitingReasonsUtils(new OptionalUtils());
 
 const STORED_OFFLINE: WaitingReason = {
-  reason: "Bea's Runner (bea-laptop) is offline: start it on that machine",
+  reason: "Bea's machine (bea-laptop) is offline: open Tillerly Desktop on it",
   code: 'runner_offline',
 };
 const STORED_CONNECTING: WaitingReason = {
-  reason: "Bea's Runner (bea-laptop) is connecting",
+  reason: "Bea's machine (bea-laptop) is connecting",
   code: 'runner_connecting',
 };
 const STORED_PAUSED: WaitingReason = {
@@ -30,11 +30,11 @@ const BEFORE_ITS_CODE: WaitingReason = { reason: 'Your harness is not ready', co
 
 const CONNECTING: RunnerWait = {
   state: 'connecting',
-  reason: "Bea's Runner (bea-laptop) is connecting",
+  reason: "Bea's machine (bea-laptop) is connecting",
 };
 const OFFLINE: RunnerWait = {
   state: 'offline',
-  reason: "Bea's Runner (bea-laptop) is offline: start it on that machine",
+  reason: "Bea's machine (bea-laptop) is offline: open Tillerly Desktop on it",
 };
 
 const PAUSED: RunnerWait = { state: 'paused', reason: STORED_PAUSED.reason };

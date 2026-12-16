@@ -123,7 +123,10 @@ test.describe('The person’s machine in Tillerly Desktop, with another’s cont
       await window.getByRole('button', { name: 'Stop', exact: true }).click();
       await expect(state).toHaveText('Stopped · queued sessions wait');
       expect(await askedBy(app)).toEqual([
-        { title: 'Stop the Runner?', detail: '1 session (ACME-143) will fail. Queued ones wait.' },
+        {
+          title: 'Stop what runs your sessions?',
+          detail: '1 session (ACME-143) will fail. Queued ones wait.',
+        },
       ]);
       await window.getByRole('button', { name: 'Start', exact: true }).click();
 

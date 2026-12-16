@@ -132,7 +132,7 @@ describe("The test Runner's services (D200)", () => {
       CONFIG,
     );
 
-    await expect(services.api('start')).rejects.toThrow('No test Runner is named');
+    await expect(services.api('start')).rejects.toThrow('No stand-in is named');
   });
 
   test("Given an API's status that is no report, when it is read, then it is refused, naming the command", async () => {

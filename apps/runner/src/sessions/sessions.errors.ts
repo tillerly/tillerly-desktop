@@ -6,7 +6,7 @@ export class MemberPolicyRefused extends RejectedError {
   readonly code = 'MEMBER_POLICY_REFUSED';
 
   constructor(reason: string) {
-    super(`Refused by the Runner: ${reason}`);
+    super(`Refused by the machine: ${reason}`);
   }
 }
 
@@ -83,7 +83,7 @@ export class UnlistedWorkingFolder extends RejectedError {
 
   constructor(folder: string) {
     super(
-      `${folder} cannot be listed by the Runner, so the links in it cannot be checked: refused. Let your user read it (chmod u+r), or remove it, then start the session again`,
+      `${folder} cannot be listed, so the links in it cannot be checked: refused. Let your user read it (chmod u+r), or remove it, then start the session again`,
     );
   }
 }

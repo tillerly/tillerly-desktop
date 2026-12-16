@@ -5,6 +5,6 @@ export class PermissionSessionNotHeld extends NotFoundError {
   readonly code = 'PERMISSION_SESSION_NOT_HELD';
 
   constructor(runId: string) {
-    super(`No session of run ${runId} asks for permissions on this Runner now`);
+    super(`No session of run ${runId} asks for permissions on this machine now`);
   }
 }

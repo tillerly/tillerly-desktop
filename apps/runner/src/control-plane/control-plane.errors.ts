@@ -6,7 +6,7 @@ export class RunnerNotPairedHere extends RejectedError {
   readonly code = 'RUNNER_NOT_PAIRED_HERE';
 
   constructor(path: string) {
-    super(`This Runner is not paired (no ${path})`);
+    super(`This machine is not paired (no ${path})`);
   }
 }
 
@@ -30,7 +30,7 @@ export class RunnerPairedElsewhere extends RejectedError {
 
   constructor(paired: string, requested: string, credentialsPath: string) {
     super(
-      `This Runner is paired with ${paired}. To pair it with ${requested}, start it with another TILLERLY_DATA_DIR, or remove ${credentialsPath} (and revoke it on ${paired})`,
+      `This machine is paired with ${paired}. To pair it with ${requested}, start it with another TILLERLY_DATA_DIR, or remove ${credentialsPath} (and revoke it on ${paired})`,
     );
   }
 }

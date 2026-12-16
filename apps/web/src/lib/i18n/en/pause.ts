@@ -1,5 +1,5 @@
 // Pause, Resume and Stop now (D204): the person's sessions, held or ended, from the sidebar, Settings ›
-// Runner and the alert of a session that waits.
+// This machine and the alert of a session that waits.
 export const pause = {
   // The menu's button in the sidebar, which shows only its glyph.
   menu: 'Pause or resume your sessions',

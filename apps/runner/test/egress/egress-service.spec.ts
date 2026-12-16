@@ -222,7 +222,7 @@ describe('EgressService: the Runner’s proxy of a confined session (D133)', () 
     expect(answer).toMatch(/^HTTP\/1\.1 200 OK\r\n[\s\S]*\r\n\r\nokHTTP\/1\.1 403 Forbidden\r\n/);
     expect(upstream.connected).toEqual(['203.0.113.10:80']);
     expect(told).toEqual([
-      'Refused by the Runner: bitbucket.org:80 — a session never reaches this host',
+      'Refused by the machine: bitbucket.org:80 — a session never reaches this host',
     ]);
     await egress.close('run-1');
   });
@@ -245,7 +245,7 @@ describe('EgressService: the Runner’s proxy of a confined session (D133)', () 
 
       expect(answer).toMatch(/^HTTP\/1\.1 400 Bad Request\r\n/);
       expect(
-        answer.endsWith("The Runner's proxy reads CONNECT host:port, or an absolute http:// URL"),
+        answer.endsWith("The machine's proxy reads CONNECT host:port, or an absolute http:// URL"),
       ).toBe(true);
       expect(upstream.connected).toEqual([]);
       expect(told).toEqual([]);
@@ -278,9 +278,9 @@ describe('EgressService: the Runner’s proxy of a confined session (D133)', () 
       await exchange(port ?? 0, `CONNECT ${host}:${hostPort} HTTP/1.1\r\n\r\n`);
 
       expect(first).toMatch(/^HTTP\/1\.1 403 Forbidden\r\n/);
-      expect(first.endsWith(`Refused by the Runner: ${rule}`)).toBe(true);
+      expect(first.endsWith(`Refused by the machine: ${rule}`)).toBe(true);
       expect(upstream.connected).toEqual([]);
-      expect(told).toEqual([`Refused by the Runner: ${host}:${hostPort} — ${rule}`]);
+      expect(told).toEqual([`Refused by the machine: ${host}:${hostPort} — ${rule}`]);
       const report = await egress.close('run-1');
       expect(report.destinations).toEqual([
         expect.objectContaining({ host, port: hostPort, connections: 2 }),
@@ -306,7 +306,7 @@ describe('EgressService: the Runner’s proxy of a confined session (D133)', () 
 
     expect(answer).toBe('');
     expect(told).toEqual([
-      "Refused by the Runner: a SOCKS connection — the Runner's proxy speaks HTTP only",
+      "Refused by the machine: a SOCKS connection — the machine's proxy speaks HTTP only",
     ]);
     await egress.close('run-1');
   });
@@ -318,7 +318,7 @@ describe('EgressService: the Runner’s proxy of a confined session (D133)', () 
 
     expect(answer).toMatch(/^HTTP\/1\.1 403 Forbidden\r\n/);
     expect(upstream.connected).toEqual([]);
-    expect(told).toEqual([`Refused by the Runner: elsewhere.test:443 — ${NOT_ALLOWED_RULE}`]);
+    expect(told).toEqual([`Refused by the machine: elsewhere.test:443 — ${NOT_ALLOWED_RULE}`]);
     expect((await egress.close('run-1')).destinations).toEqual([
       expect.objectContaining({ host: 'elsewhere.test', port: 443, refused: 'not_allowed' }),
     ]);
@@ -457,7 +457,7 @@ describe('EgressService: a destination asked of the member while the proxy holds
       Buffer.from(first, 'latin1')
         .toString('utf8')
         .endsWith(
-          'Refused by the Runner: localhost:5432 — asked your member: try again once they answer',
+          'Refused by the machine: localhost:5432 — asked your member: try again once they answer',
         ),
     ).toBe(true);
     expect(upstream.connected).toEqual([]);
@@ -471,7 +471,7 @@ describe('EgressService: a destination asked of the member while the proxy holds
     expect(third).toMatch(/^HTTP\/1\.1 403 Forbidden\r\n/);
     expect(permissions.asked()).toHaveLength(2);
     expect(told).toContain(
-      'Refused by the Runner: localhost:5432 — asked your member: try again once they answer',
+      'Refused by the machine: localhost:5432 — asked your member: try again once they answer',
     );
     await egress.close('run-1');
   });
@@ -511,7 +511,7 @@ describe('EgressService: a destination asked of the member while the proxy holds
 
       const answer = await exchange(port ?? 0, `CONNECT ${destination} HTTP/1.1\r\n\r\n`);
 
-      expect(answer.endsWith(`Refused by the Runner: ${rule}`)).toBe(true);
+      expect(answer.endsWith(`Refused by the machine: ${rule}`)).toBe(true);
       expect(permissions.asked()).toEqual([]);
       await egress.close('run-1');
     },

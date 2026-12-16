@@ -64,10 +64,10 @@ export const harness = {
   // machine: why it cannot be asked now, or that it did not answer within a minute.
   // <runner> links to Settings › This machine.
   runner: {
-    connecting: 'Your Runner is connecting: it can be asked once it is online.',
-    offline: 'Your Runner is not connected: start it on your machine to ask it.',
-    none: 'Pair a Runner on <runner>Settings › This machine</runner>: it checks the harness and reads the usage on your machine.',
-    silent: 'Your Runner did not answer: try again.',
+    connecting: 'Your machine is connecting: it can be asked once it is online.',
+    offline: 'Your machine is not connected: open Tillerly Desktop on it to ask it.',
+    none: 'No machine yet: it checks the harness and reads the usage once <runner>Settings › This machine</runner> says it is ready.',
+    silent: 'Your machine did not answer: try again.',
   },
   // The Account row: how the harness in use logs in.
   account: {
@@ -112,7 +112,7 @@ export const harness = {
     resets: 'Resets {{when}}',
     read: 'Read {{when}}',
     // The Runner reads it when it connects, and every 5 minutes.
-    unread: 'Not read yet: your Runner reads it when it connects, and every 5 minutes.',
+    unread: 'Not read yet: your machine reads it when it connects, and every 5 minutes.',
     details: 'What uses the limits',
   },
   // The Models row: each model enabled or not for the member, one of them the default — the

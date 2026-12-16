@@ -5,7 +5,7 @@ import { askingStateOf, isWholeCode, PAIRABLE, pairBodyOf, runnerNoticeOf } from
 
 // The rules of pairing on Settings › This machine: what the page warns of under it (D117); the Runner asking with
 // the code typed and when it may be paired (D77); and whether
-// Pair this Runner replaces a Runner.
+// Pair with this code replaces a Runner.
 
 describe('What the page warns of under the Runner (D117)', () => {
   test.each([
@@ -72,7 +72,7 @@ describe('The Runner asking with the code typed (D77)', () => {
     expect(askingStateOf(facts)).toBe(state);
   });
 
-  test('Given each state, when Pair this Runner is offered, then only a Runner found can be paired', () => {
+  test('Given each state, when Pair with this code is offered, then only a Runner found can be paired', () => {
     expect(PAIRABLE).toEqual({
       incomplete: false,
       reading: false,
@@ -83,7 +83,7 @@ describe('The Runner asking with the code typed (D77)', () => {
   });
 });
 
-describe('What Pair this Runner sends', () => {
+describe('What Pair with this code sends', () => {
   test('Given no Runner paired, when a code is paired, then it replaces nothing; given one paired, whose revocation was confirmed, then it replaces it', () => {
     expect(pairBodyOf('K7QM3XWD', null)).toEqual({ code: 'K7QM3XWD', replace: false });
     expect(pairBodyOf('K7QM3XWD', runnerView())).toEqual({ code: 'K7QM3XWD', replace: true });

@@ -164,7 +164,7 @@ const behindABusySlot = (
 
 const OFFLINE: Blocked = {
   ok: false,
-  reason: "member-of-acme's Runner (acme-laptop) is offline: start it on that machine",
+  reason: "member-of-acme's machine (acme-laptop) is offline: open Tillerly Desktop on it",
   code: 'runner_offline',
   cancel: false,
 };

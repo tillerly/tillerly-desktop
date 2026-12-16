@@ -138,7 +138,7 @@ test.describe('GitLab CI: a red pipeline on a merge request, and its Fix the bui
     // connectors, with the card's token — and found what it waits for, the stack having no Runner.
     await page.goto(`/runs/${await queuedFollowUpOf(KEY)}`);
     await expect(page.getByRole('alert').filter({ hasText: /^Waiting/ })).toContainText(
-      'has no Runner paired: pair one on Settings › This machine',
+      'machine is not set up yet: see Settings › This machine',
     );
   });
 });

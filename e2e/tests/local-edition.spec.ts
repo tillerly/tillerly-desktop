@@ -62,6 +62,10 @@ const PAIRED_MS = 60_000;
 // How long a silent Runner waits for its repair in these tests: longer than a pairing takes here.
 const REPAIR_AFTER_MS = 6_000;
 const CAN_NOT_RUN = 'Tillerly can’t run sessions';
+// The sections of Settings that speak of the machine, and what none of them says: the name of what runs the
+// sessions, nor a pairing (D205).
+const SECTIONS_OF_THE_MACHINE = ['Projects', 'Worktrees', 'Harness', 'This machine'];
+const UNSAID = /\brunners?\b|\bpair(ed|ing|s)?\b/i;
 // A folder of a build tool the person lets their sessions write, and a value they give a variable.
 const CACHE = '/opt/acme/cache';
 const VALUE = 'acme-sandbox-e2e-value';
@@ -181,7 +185,7 @@ test.describe('Tillerly on this machine (D184, D185)', () => {
     expect([changed.status, await codeOf(changed)]).toEqual([403, ONLINE_ENTITLEMENT_REQUIRED]);
   });
 
-  test('Given Tillerly Desktop started on this machine, then it signs the person in by itself — no sign-in page, no cookie, the token in a 0600 file —, pairs the machine by itself, and offers none of the phase 2’s entries: no Work in, Change password nor Sign out, no other machine to pair; the page cannot ask the local sign-in', async () => {
+  test('Given Tillerly Desktop started on this machine, then it signs the person in by itself — no sign-in page, no cookie, the token in a 0600 file —, pairs the machine by itself with no page of Settings naming a Runner or a pairing, and offers none of the phase 2’s entries: no Work in, Change password nor Sign out, no other machine to pair; the page cannot ask the local sign-in', async () => {
     test.setTimeout(PAIRED_MS * 3);
     const app: ElectronApplication = await launchOnThisMachine(stack.home, stack.keychain);
     try {
@@ -221,6 +225,15 @@ test.describe('Tillerly on this machine (D184, D185)', () => {
       await expect(
         dashboard.getByRole('button', { name: /^(Revoke|Stop|Start|Restart|Pair again…)$/ }),
       ).toHaveCount(0);
+      // No page names what runs the sessions, nor speaks of a pairing (D205).
+      for (const section of SECTIONS_OF_THE_MACHINE) {
+        await dashboard
+          .getByRole('navigation', { name: 'Settings' })
+          .getByRole('link', { name: section, exact: true })
+          .click();
+        await expect(dashboard.getByRole('heading', { level: 1, name: section })).toBeVisible();
+        await expect(dashboard.locator('body')).not.toContainText(UNSAID, { useInnerText: true });
+      }
       // Settings lists no team: the phase 2's.
       await expect(dashboard.getByRole('link', { name: 'Teams' })).toHaveCount(0);
 

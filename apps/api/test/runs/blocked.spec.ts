@@ -27,9 +27,11 @@ describe('Why a queued run waits, and its code (D150)', () => {
       code: 'runner_offline',
       cancel: false,
     });
-    expect(blocked.runner({ state: 'not_paired', reason: 'Bea has no Runner paired' })).toEqual({
+    expect(
+      blocked.runner({ state: 'not_paired', reason: "Bea's machine is not set up yet" }),
+    ).toEqual({
       ok: false,
-      reason: 'Bea has no Runner paired',
+      reason: "Bea's machine is not set up yet",
       code: 'runner_not_paired',
       cancel: false,
     });

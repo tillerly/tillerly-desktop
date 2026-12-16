@@ -154,11 +154,11 @@ export const runs = {
       // D182: a server it was given — a connector's — was absent from its start, or could not be used.
       servers_missing:
         'MCP servers it was given did not load, so it stopped before its agent worked.',
-      interrupted: 'Its Runner stopped while it ran.',
+      interrupted: 'Its machine stopped while it ran.',
       harness_missing: 'Its harness did not start on this machine.',
       no_result: 'Its harness ended without a result.',
-      job_refused: 'Its Runner could not read the job: it may need an update.',
-      other: 'It failed: its Runner says why above.',
+      job_refused: 'Its machine could not read the job: it may need an update.',
+      other: 'It failed: its machine says why above.',
     },
   },
   // A session's sandbox (D133): where its commands ran and went. A destination is a host and a port
@@ -174,7 +174,7 @@ export const runs = {
     othersHint_other: 'and {{count}} more not kept',
     // The states with nothing to list, each said as what it is.
     pending: "The sandbox's summary comes when the session ends.",
-    missing: 'No summary of the sandbox: the session ended before its Runner sent one.',
+    missing: 'No summary of the sandbox: the session ended before its machine sent one.',
     none: 'This session runs no command: it has no sandbox.',
     read_only: 'No network: this session reaches no host.',
     noDestination: 'Its commands reached no host.',

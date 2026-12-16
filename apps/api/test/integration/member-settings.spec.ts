@@ -262,7 +262,7 @@ describe("A member's harness, models and folder are their own (D44, D45), on a m
     });
     expect((await harnessView(developer, 'claude')).configuration).toMatchObject({
       status: 'unknown',
-      statusMessage: 'Not checked yet: your Runner checks it when it connects',
+      statusMessage: 'Not checked yet: your machine checks it when it connects',
       checkedOn: null,
     });
     expect(await harnesses.readiness(developer)).toMatchObject({ ok: false, servers: [] });

@@ -99,7 +99,7 @@ The prose is in [the node](../testing.md).
 
 ## Tests
 
-118 specs, 829 tests.
+118 specs, 830 tests.
 
 - [`apps/api/test/budget/statement-budget.spec.ts`](../../apps/api/test/budget/statement-budget.spec.ts) — 8 tests. The statement budget (D122): what the hottest requests send PostgreSQL, counted on the service as main.ts starts it, so that a statement per row of a list — an N+1 — fails here before a load test measures it. A request is called once to warm what it reads once per process, then counted.
   - The statement budget of the hottest requests (D122), on the service started whole — 8
@@ -184,8 +184,8 @@ The prose is in [the node](../testing.md).
   - Changing one's password, a route of the phase 2 a super admin keeps — 2
 - [`apps/api/test/integration/outbox.spec.ts`](../../apps/api/test/integration/outbox.spec.ts) — 7 tests. The outbox on a migrated PostgreSQL database: an event commits with its fact, and a failed write leaves neither; a write in a transaction another module opened is dispatched after its commit, on the service's own client, and nothing after a rollback; `markHandled` keeps the first time; a ticket's timeline holds only its events, newest first, the names it does not show taking none of its limit.
   - The outbox, on a migrated PostgreSQL database — 7
-- [`apps/api/test/integration/outcomes.spec.ts`](../../apps/api/test/integration/outcomes.spec.ts) — 6 tests. Outcomes (D149) over a range of days, through the real repositories of the modules that own each fact: a period counts each merged ticket over its whole life — its spend by agent, its pull request, its time to merge, its waits —, a week's buckets start on their Monday, a session falls on each viewer's own day, a team counts a member on her days in it, the organization every member, and a member who is no admin reads only their own.
-  - Outcomes over a range of days, through the real repositories (D149) — 6
+- [`apps/api/test/integration/outcomes.spec.ts`](../../apps/api/test/integration/outcomes.spec.ts) — 7 tests. Outcomes (D149) over a range of days, through the real repositories of the modules that own each fact: a period counts each merged ticket over its whole life — its spend by agent, its pull request, its time to merge, its waits —, a week's buckets start on their Monday, a session falls on each viewer's own day, a team counts a member on her days in it, the organization every member, and a member who is no admin reads only their own.
+  - Outcomes over a range of days, through the real repositories (D149) — 7
 - [`apps/api/test/integration/password-resets.spec.ts`](../../apps/api/test/integration/password-resets.spec.ts) — 10 tests. A password forgotten, on the service started whole, its Mailer a fake: 202 at once whatever the email, a code sent after the answer to a person's email and nothing to any other — an email of nobody, a super admin's —; the code right setting the password, every sign-in of the person ended and one begun; wrong, expired or typed past its tries refused.
   - POST /api/password-resets — 3
   - POST /api/password-resets/use — 7

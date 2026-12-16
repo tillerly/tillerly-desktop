@@ -10,7 +10,7 @@ export class ClaudeVersionUtils {
     const found = this.partsOf(version);
     const tried = this.partsOf(CLAUDE_TRIED_VERSION) ?? [];
     return found !== null && this.isBelow(found, tried)
-      ? `Claude Code ${found.join('.')} is older than ${CLAUDE_TRIED_VERSION}, the version this Runner's sandbox and permissions were tried on: update it`
+      ? `Claude Code ${found.join('.')} is older than ${CLAUDE_TRIED_VERSION}, the version Tillerly's sandbox and permissions were tried on: update it`
       : null;
   }
 

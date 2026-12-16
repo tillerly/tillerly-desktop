@@ -25,7 +25,7 @@ describe('the tray’s menu', () => {
 
     expect(labels(items)).toEqual([
       'Online · bea-macbook',
-      'tillerly.acme.example · Runner 0.3.0',
+      'tillerly.acme.example · Tillerly 0.3.0',
       '2 sessions: ACME-143, ACME-150',
       '',
       'Stop',
@@ -96,7 +96,7 @@ describe('the tray’s menu', () => {
 
     expect(labels(items).slice(0, 2)).toEqual([
       'Stopped · queued sessions wait',
-      'tillerly.acme.example · Runner 0.3.0',
+      'tillerly.acme.example · Tillerly 0.3.0',
     ]);
     expect(items.filter((item) => item.kind === 'action').map((item) => item.action)).toContain(
       'start',

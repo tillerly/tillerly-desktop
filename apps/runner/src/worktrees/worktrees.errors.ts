@@ -33,6 +33,6 @@ export class WorktreesStopped extends RejectedError {
   readonly code = 'WORKTREES_STOPPED';
 
   constructor() {
-    super('Stopped: the Runner was revoked, or is stopping');
+    super('Stopped: the machine was revoked, or is stopping');
   }
 }

@@ -32,7 +32,7 @@ describe("A member's own resolvers, a row of Settings › Harness (D58)", () => 
     ).toBeTruthy();
     expect(
       within(row).getByText(
-        'How many resolvers run on your Runner, one ticket each. Your organization allows up to 3.',
+        'How many resolvers run on your machine, one ticket each. Your organization allows up to 3.',
       ),
     ).toBeTruthy();
     expect(within(row).getByRole('button', FEWER)).toHaveProperty('disabled', false);

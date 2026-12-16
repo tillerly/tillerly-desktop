@@ -7,7 +7,7 @@ export const actors = {
   slots: {
     label: 'Tickets worked at once',
     description:
-      'How many resolvers run on your Runner, one ticket each. Your organization allows up to {{maximum}}.',
+      'How many resolvers run on your machine, one ticket each. Your organization allows up to {{maximum}}.',
     decrease: 'Work fewer tickets at once',
     increase: 'Work more tickets at once',
     // The resolvers the number makes: a ticket stays on the one that took it.

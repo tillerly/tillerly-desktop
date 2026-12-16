@@ -106,7 +106,7 @@ test.describe('GitHub Actions: a red workflow run on a pull request, and its Fix
     // connectors, with the card's token — and found what it waits for, the stack having no Runner.
     await page.goto(`/runs/${await queuedFollowUpOf(KEY)}`);
     await expect(page.getByRole('alert').filter({ hasText: /^Waiting/ })).toContainText(
-      'has no Runner paired: pair one on Settings › This machine',
+      'machine is not set up yet: see Settings › This machine',
     );
   });
 });

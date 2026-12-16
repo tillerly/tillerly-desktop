@@ -22,7 +22,7 @@ stay on each member's machine either way. The last section says what of that mov
 | --- | --- | --- |
 | **Dashboard** | The web pages the human works from: Work, Builder, Plans, Triage, Settings | In the browser |
 | **API** | The service: it keeps the data, queues the sessions, follows the pull requests, the builds and the tracker. Online it is the **control plane** | Today on the member's own machine, on `127.0.0.1` |
-| **Runner** | A process of its own on each member's machine. It takes its member's jobs, runs them, and reports back | On each member's machine |
+| **Runner** | A process of its own on each member's machine. It takes its member's jobs, runs them, and reports back. No page names it: on screen it is the member's **machine** (D205) | On each member's machine |
 | **Harness** | The agent CLI a session runs in: Claude Code today. Each member picks theirs | Started by the Runner |
 | **Agents** | Four kinds: **triage**, **resolver**, **planner**, **publisher** (see [The agents](the-agents.md)) | Inside the harness |
 | **Workflow MCP server** | The tools the agents keep their state through: claim a ticket, add a human action, save a draft | Part of the API |
@@ -171,7 +171,7 @@ to the API as it would to a remote control plane, and two Runners can be tried o
   organization admin manages the people; each member configures their own projects, connectors,
   credentials and harness (D47, D48, D44).
 - **A Runner per person** (a person's, D175): it prints a code, its person approves it on Settings ›
-  Runner, and it takes only that member's jobs. A member's sessions wait while their Runner is
+  This machine, and it takes only that member's jobs. A member's sessions wait while their Runner is
   offline, and the waiting reason names them and their machine (D54, D55, D75, D60).
 - **What a member's harness can do** — its readiness, its MCP servers, its plan usage — read by
   their Runner, on their machine (D57, D73). Each member's resolvers, up to the

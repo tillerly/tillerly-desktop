@@ -58,7 +58,9 @@ hold it.
 - **The sessions' spend** (`RunQueriesService.spendWithin`): grouped by PostgreSQL by group, period,
   bucket and agent, and over each period (`GROUPING SETS`), on `runs (tenant_id, finished_at)`:
   what they cost, how many, how many were interrupted — ended by `RUN_ENDINGS.interrupted`,
-  `runnerStopped` or `runnerRevoked` (`INTERRUPTED_ENDINGS`), never by their harness. The one read that
+  `runnerStopped` or `runnerRevoked` (`INTERRUPTED_ENDINGS`), never by their harness —, read from the
+  sentence kept on the run: one reworded keeps its former words beside it
+  (`FORMER_INTERRUPTED_ENDINGS`), which the sessions ended before hold and an older Runner still sends. The one read that
   can count hundreds of thousands of rows, so the only one PostgreSQL sums.
 - **A merged ticket** (`BuilderService.mergedWithin`): a Builder ticket whose `merge` Step is
   `done`, at that Step's `finished_at`, counted for its owner **now** (after a Reassign the work is
@@ -73,7 +75,7 @@ hold it.
 - **A pull request merged** (`DomainEventsService.ticketMergesWithin`): a ticket of Delivery
   whose `TicketStatusChanged` said `merged`, the triage's included, counted for the ticket's owner now
   (`TicketQueriesService.ownersOf`); one whose ticket is gone counts for no one.
-- **The wait for an offline Runner** (D150, `DomainEventsService.waitsWithin`): from a `RunBlocked`
+- **The wait for an offline machine** (D150, `DomainEventsService.waitsWithin`): from a `RunBlocked`
   coded `runner_offline` whose run's block before it was not one — two in a row are one wait — to the
   run's next block of another code, else its `started_at`, else its `finished_at`
   (`RunQueriesService.spansOf`); a run still waiting is not counted yet, a Runner not paired is a setup,
@@ -137,7 +139,7 @@ it getting better? Nothing to do there but read.
 - **The tiles** (`OutcomeTiles`, a group of toggle buttons): each figure of `OUTCOME_METRICS`, its total
   and its change on the previous period (`changeOf`): its arrow green or red when better or worse for
   it (`metrics.ts`'s `better`, the words saying it too), grey for Spent and Sessions; no
-  change when either figure is missing or the previous one is 0. The wait for an offline Runner says
+  change when either figure is missing or the previous one is 0. The wait for an offline machine says
   since when it is measured, or that it is not yet (`figures.ts`). Pressed, a tile is the chart's.
 - **The chart** (`OutcomeChartSection`): its title by the granularity; **Previous period** draws the
   previous period's points dashed, by their place; **Chart** or **Table** (`OutcomePointsTable`). Spent is

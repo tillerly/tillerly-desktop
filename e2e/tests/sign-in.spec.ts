@@ -177,7 +177,7 @@ test.describe('Signing in, and the pages of the frame (D115)', () => {
     for (const name of SIDEBAR_ORDER) {
       await expect(sidebar.getByRole('link', { name, exact: true })).toBeVisible();
     }
-    await expect(sidebar.getByRole('link', { name: /^Runner|Runner paired/ })).toHaveAttribute(
+    await expect(sidebar.getByRole('link', { name: /^Machine|No machine yet/ })).toHaveAttribute(
       'href',
       inATenant('/settings/runner'),
     );

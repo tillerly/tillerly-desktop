@@ -17,7 +17,7 @@ export const RUNNER_TOOLS = {
 export const RUN_ENDINGS = {
   cancelled: 'Cancelled from the dashboard',
   interrupted: 'The service stopped while the run was in progress',
-  runnerStopped: 'The Runner stopped while the run was in progress',
+  runnerStopped: 'The machine stopped while the run was in progress',
   // Its member revoked their Runner, or paired another one.
-  runnerRevoked: 'The Runner was revoked while the run was in progress',
+  runnerRevoked: 'The machine was revoked while the run was in progress',
 } as const;

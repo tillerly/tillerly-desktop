@@ -237,17 +237,17 @@ test.describe('Tillerly Desktop’s sign-in and the Runner of a person (D175)', 
     const again = await second.askToPair(SECOND_MACHINE);
     await page.goto(`/settings/runner?code=${again.code}`);
     const pairAnother = page.getByRole('region', { name: 'Pair another machine' });
-    await expect(pairAnother.getByText(`Runner named “${SECOND_MACHINE}”`)).toBeVisible();
-    await pairAnother.getByRole('button', { name: 'Pair this Runner' }).click();
+    await expect(pairAnother.getByText(`Machine named “${SECOND_MACHINE}”`)).toBeVisible();
+    await pairAnother.getByRole('button', { name: 'Pair with this code' }).click();
     const dialog = page.getByRole('alertdialog');
     await expect(dialog).toContainText(`Pairing it revokes ${FIRST_MACHINE}.`);
-    await dialog.getByRole('button', { name: 'Pair this Runner' }).click();
+    await dialog.getByRole('button', { name: 'Pair this machine' }).click();
     await expect(page.getByRole('main').getByText(SECOND_MACHINE, { exact: true })).toBeVisible();
     // The form starts over: the link's code spent and gone from the URL, nothing said of it.
     await expect(pairAnother.getByRole('textbox', { name: 'Code' })).toHaveValue('');
     await expect(page).not.toHaveURL(/code=/);
     await expect(
-      pairAnother.getByText('This code is not one a Runner is asking with.'),
+      pairAnother.getByText('This code is not one a machine is asking with.'),
     ).toHaveCount(0);
     await second.claim(again);
     expect(await first.configurationStatus()).toBe(401);

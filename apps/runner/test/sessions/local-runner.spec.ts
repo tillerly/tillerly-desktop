@@ -421,7 +421,7 @@ describe('LocalRunner.run: a job, run in this process', () => {
 
     expect(result).toMatchObject({
       result: null,
-      failure: 'The Runner stopped while the run was in progress',
+      failure: 'The machine stopped while the run was in progress',
       failureKind: 'interrupted',
     });
   });
@@ -688,7 +688,7 @@ describe('LocalRunner: its session’s Permission requests (D154)', () => {
     expect(seen).toEqual([true]);
     expect(adapter.specs[0]).toMatchObject({ asksPermissions: true, timeoutMs: 60_000 });
     expect(() => permissions.sessionOf('run-1')).toThrow(
-      'No session of run run-1 asks for permissions on this Runner now',
+      'No session of run run-1 asks for permissions on this machine now',
     );
   });
 

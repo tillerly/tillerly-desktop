@@ -152,7 +152,7 @@ const RULES: readonly LocalAccessRule[] = [
     refusal: {
       status: 401,
       code: 'RUNNER_TOKEN_REQUIRED',
-      message: 'Only a Runner can call /api/runner and /mcp, with its token.',
+      message: "Only a person's machine can call /api/runner and /mcp, with its token.",
     },
   },
   {

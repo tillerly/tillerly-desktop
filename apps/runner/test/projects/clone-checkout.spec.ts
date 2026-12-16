@@ -232,7 +232,7 @@ describe('CloneCheckout: the Runner clones a project of the code host itself (D8
     ).rejects.toMatchObject({
       code: 'PROJECT_NOT_CLONED',
       message:
-        'checkout could not be cloned: its code host gives no URL the Runner may clone it from',
+        'checkout could not be cloned: its code host gives no URL this machine may clone it from',
     });
   });
 

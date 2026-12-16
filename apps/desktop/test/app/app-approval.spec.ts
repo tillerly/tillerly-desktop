@@ -28,7 +28,7 @@ const TOKEN = 'desktop-sign-in-token-of-bea';
 const CODE = 'K7QX-M2PA';
 const ANOTHER = {
   code: 'RUNNER_ON_ANOTHER_MACHINE',
-  message: 'Your Runner is paired on bea-imac',
+  message: 'Your sessions run on bea-imac',
   machine: 'bea-imac',
   lastSeenAt: '2026-12-01T09:30:00.000Z',
   runningSessions: 2,

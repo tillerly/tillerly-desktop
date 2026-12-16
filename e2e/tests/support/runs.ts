@@ -146,7 +146,7 @@ export const blocksOf = (runId: string): Promise<SessionBlock[]> =>
 // Why a queued session waits once its target is built (D193): its member's Runner, not paired or
 // offline, as the API words it (RunnerWaitUtils) — the target's rules come before the Runner's.
 export const RUNNER_WAIT =
-  /has no Runner paired: pair one on Settings › This machine|Runner \(.+\) is offline: start it on that machine/;
+  /'s machine is not set up yet: see Settings › This machine|machine \(.+\) is offline: open Tillerly Desktop on it/;
 
 // Why a queued session waits once its member paused their sessions (D204), as the API words it.
 export const MACHINE_PAUSED = /'s machine is paused: the session starts once it is resumed/;

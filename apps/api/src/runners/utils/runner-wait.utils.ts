@@ -15,15 +15,15 @@ const WAITS: Record<RunnerWaitState | 'connected', (facts: RunnerWaitFacts) => R
     }),
     not_paired: ({ memberName }) => ({
       state: 'not_paired',
-      reason: `${memberName} has no Runner paired: pair one on Settings › This machine`,
+      reason: `${memberName}'s machine is not set up yet: see Settings › This machine`,
     }),
     connecting: ({ memberName, machine }) => ({
       state: 'connecting',
-      reason: `${memberName}'s Runner (${machine}) is connecting`,
+      reason: `${memberName}'s machine (${machine}) is connecting`,
     }),
     offline: ({ memberName, machine }) => ({
       state: 'offline',
-      reason: `${memberName}'s Runner (${machine}) is offline: start it on that machine`,
+      reason: `${memberName}'s machine (${machine}) is offline: open Tillerly Desktop on it`,
     }),
     connected: () => null,
   };

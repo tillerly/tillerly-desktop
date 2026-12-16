@@ -35,7 +35,7 @@ const heardOf = (runner: FakeRunner, kind: HeardNotification['kind']): HeardNoti
   runner.heard.filter((notification) => notification.kind === kind);
 
 // The Runner app's notifications (D158): the member pairs a Runner on Settings ›
-// Runner, its app opens GET /api/runner/notifications with the Runner's token beside the jobs'
+// This machine, its app opens GET /api/runner/notifications with the Runner's token beside the jobs'
 // stream, and a human action opened for them is told on it — its kind, its ticket, its words — with
 // the link of its item on Work, which the browser opens; a stream that opens begins with the count of
 // what waits (`waiting`, D161), and the member's mutes, kept by the API, leave out what they mute. The
@@ -65,7 +65,7 @@ test.describe('The Runner app’s notifications: what waits for the member, told
     const [project] = await api.importRepositories([REPOSITORY]);
     const asked = await runner.askToPair(name);
     await page.goto(`/settings/runner?code=${asked.code}`);
-    await page.getByRole('button', { name: 'Pair this Runner' }).click();
+    await page.getByRole('button', { name: 'Pair with this code' }).click();
     await expect(page.getByRole('main').getByText(name, { exact: true })).toBeVisible();
     await runner.claim(asked);
     return project.id;

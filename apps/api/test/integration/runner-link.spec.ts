@@ -707,7 +707,7 @@ describe('The Runner process and the API, over a real HTTP port', () => {
     expect(answers.map((answer) => answer.status)).toEqual([401, 401]);
     expect(await answers[0]?.json()).toEqual({
       code: 'RUNNER_TOKEN_REQUIRED',
-      message: 'Only a Runner can call /api/runner and /mcp, with its token.',
+      message: "Only a person's machine can call /api/runner and /mcp, with its token.",
     });
     expect(((await answers[1]?.json()) as { code: string }).code).toBe('RUNNER_NOT_PAIRED');
   });

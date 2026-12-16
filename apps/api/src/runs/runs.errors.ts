@@ -45,7 +45,7 @@ export class RunNotHeld extends NotFoundError {
   readonly code = 'RUN_NOT_HELD';
 
   constructor(id: string) {
-    super(`No Runner holds run ${id}`);
+    super(`No machine holds run ${id}`);
   }
 }
 

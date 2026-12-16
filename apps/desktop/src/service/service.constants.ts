@@ -107,7 +107,7 @@ export const SERVICE_SAID = {
   stoppedFact: 'no: stopped until it is started',
   // A service of the Runner's former name, ai-triage-runner (D124).
   former:
-    "A service of the Runner's former name, ai-triage-runner, is still installed and may hold this pairing: installing the service removes it.",
+    'A service of a former name, ai-triage-runner, is still installed and may hold this pairing: installing the service removes it.',
   notPaired: 'not paired',
   yes: 'yes',
   no: 'no',

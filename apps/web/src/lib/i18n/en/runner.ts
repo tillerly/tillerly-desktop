@@ -35,7 +35,7 @@ export const runner = {
   // In a browser: the machine's settings are reached from the application only.
   elsewhere: 'Open Tillerly Desktop on that machine to change its settings.',
   none: {
-    title: 'No Runner paired',
+    title: 'No machine paired',
     description: 'Your queued sessions wait until you pair one.',
   },
   // The person's own machine (D205): Tillerly pairs it, starts it and repairs it by itself.
@@ -57,14 +57,15 @@ export const runner = {
     // The name is the one the Runner gives itself, which whoever starts one chooses: said as
     // its name, not as a fact about the machine. When it asked is the sign that it is the one just
     // started.
-    asking: 'Runner named “{{name}}”',
+    asking: 'Machine named “{{name}}”',
     askedAt: 'Asked {{ago}}',
-    notAsking: 'This code is not one a Runner is asking with.',
-    pair: 'Pair this Runner',
+    notAsking: 'This code is not one a machine is asking with.',
+    // Beside the code, never the name of the application's own Pair this machine, on the same page.
+    pair: 'Pair with this code',
     // A Runner paired runs the member's sessions with their credentials: a code sent by somebody
     // else pairs that person's machine.
     caution:
-      'Pair only a Runner you started yourself: it runs your sessions, with your credentials.',
+      'Pair only a machine where you started Tillerly yourself: it runs your sessions, with your credentials.',
     anotherTitle: 'Pair another machine',
     anotherDescription: 'Pairing another machine revokes {{name}}.',
   },
@@ -73,25 +74,25 @@ export const runner = {
     revoke: 'Revoke',
   },
   paired: {
-    offline: 'Your queued sessions wait for it: start it on {{name}}.',
+    offline: 'Your queued sessions wait for {{name}}.',
     // Refused at its hello (D117): the Runner printed the same, and ended. The application updated
     // brings its Runner updated (D187).
     outdated:
       '{{name}} is too old for this control plane, and stopped: your queued sessions wait for it.',
     update: 'Update Tillerly Desktop there, then open it again.',
     // In a browser (D187): Tillerly Desktop starts the Runner of its machine.
-    openDesktop: 'Open Tillerly Desktop there: it starts its Runner.',
+    openDesktop: 'Open Tillerly Desktop there.',
     seen: 'Last seen {{seen}}.',
   },
   // Pairing another machine revokes this one (D6), and a revocation stops what it runs.
   confirm: {
     revokeTitle: 'Revoke {{name}}?',
-    anotherTitle: 'Pair this Runner?',
+    anotherTitle: 'Pair this machine?',
     anotherDescription: 'Pairing it revokes {{name}}.',
     stops_zero: 'It runs no session now.',
     stops_one: 'Its running session is stopped.',
     stops_other: 'Its {{count}} running sessions are stopped.',
     revoke: 'Revoke',
-    another: 'Pair this Runner',
+    another: 'Pair this machine',
   },
 } as const;

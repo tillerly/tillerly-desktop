@@ -11,7 +11,7 @@ interface PairButtonProps {
   onPair: () => void;
 }
 
-// Pair this Runner: at once when the member has none, after a dialog naming the one it revokes and the
+// Pair with this code: at once when the member has none, after a dialog naming the one it revokes and the
 // sessions that stop when they have one.
 export const PairButton = ({ replaces, disabled, busy, onPair }: PairButtonProps) => {
   const { t } = useTranslation('runner');

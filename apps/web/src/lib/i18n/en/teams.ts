@@ -28,7 +28,7 @@ export const teams = {
     member: 'Member',
     teams: 'Teams',
     role: 'Role',
-    runner: 'Runner',
+    runner: 'Machine',
     // Over a team with no one in it.
     empty: 'No one in this team yet.',
   },
@@ -59,14 +59,14 @@ export const teams = {
     addToTeam: 'Add to a team',
     chooseTeam: 'Choose a team',
     // Said under what they are doing: what a colleague sees of them.
-    note: 'Their projects, credentials and Runner are their own. You see their work, not their secrets.',
+    note: 'Their projects, credentials and machine are their own. You see their work, not their secrets.',
     passwordLink: 'Password link',
     deactivate: 'Deactivate',
     deactivateHint: 'Deactivating asks first, and is refused while they have work in progress.',
   },
   // What the member is doing, each a fact of the detail pane.
   facts: {
-    runner: 'Runner',
+    runner: 'Machine',
     runnerOnline: '{{name}} · online',
     runnerOffline: '{{name}} · offline',
     notPaired: 'Not paired yet',
@@ -137,7 +137,7 @@ export const teams = {
     openHumanActions_one: '{{count}} open item waiting for them',
     openHumanActions_other: '{{count}} open items waiting for them',
     effects:
-      '{{name}} will no longer sign in. Their Runner is revoked, their triage schedules turned off, they leave their teams, and their credentials are deleted. Their projects, connectors and history stay, with their name. Inviting their email again brings them back.',
+      '{{name}} will no longer sign in. Their machine is revoked, their triage schedules turned off, they leave their teams, and their credentials are deleted. Their projects, connectors and history stay, with their name. Inviting their email again brings them back.',
     keep: 'Keep them',
     confirm: 'Deactivate {{name}}',
     close: 'Close',

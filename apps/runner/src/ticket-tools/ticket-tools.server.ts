@@ -181,7 +181,7 @@ export class TicketToolsServer implements OnApplicationBootstrap, BeforeApplicat
       RUNNER_TOOLS.open,
       {
         description:
-          "Open the worktree of one of your tickets: the Runner fetches the code host, then makes the ticket's repository if it is not there — on its branch, from that branch on the code host when it is there, else from the base branch — and answers its path, its branch and what it was made from (null: it was there, kept as it is). Call it before you work on a ticket, instead of git fetch and git worktree add.",
+          "Open the worktree of one of your tickets: it fetches the code host, then makes the ticket's repository if it is not there — on its branch, from that branch on the code host when it is there, else from the base branch — and answers its path, its branch and what it was made from (null: it was there, kept as it is). Call it before you work on a ticket, instead of git fetch and git worktree add.",
         inputSchema: ticketToolShape,
       },
       ({ ticket }) => this.results.guarded(() => this.tools.open(session, ticket)),

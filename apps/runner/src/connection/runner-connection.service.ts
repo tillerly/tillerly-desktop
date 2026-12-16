@@ -202,7 +202,7 @@ export class RunnerConnectionService implements OnApplicationBootstrap, OnModule
     this.stopped = true;
     this.reachable = false;
     this.exit.request(
-      `This Runner (${this.config.version}) is too old for ${this.api.where()}: ${RUNNER_UPDATE}`,
+      `Tillerly on this machine (${this.config.version}) is too old for ${this.api.where()}: ${RUNNER_UPDATE}`,
     );
     return Promise.resolve();
   }

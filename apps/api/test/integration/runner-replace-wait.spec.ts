@@ -167,7 +167,7 @@ const waitOf = (id: string) =>
   });
 
 const CONNECTING_ON_SECOND = {
-  blockedReason: `developer@localhost's Runner (${SECOND}) is connecting`,
+  blockedReason: `developer@localhost's machine (${SECOND}) is connecting`,
   blockedCode: 'runner_connecting',
 };
 
@@ -180,7 +180,7 @@ describe('A replace of the Runner, and why a queued session waits (D150)', () =>
     api.start();
     await eventually(async () => (await waitOf(run)).blockedReason !== null);
     expect(await waitOf(run)).toEqual({
-      blockedReason: `developer@localhost's Runner (${FIRST}) is offline: start it on that machine`,
+      blockedReason: `developer@localhost's machine (${FIRST}) is offline: open Tillerly Desktop on it`,
       blockedCode: 'runner_offline',
     });
 

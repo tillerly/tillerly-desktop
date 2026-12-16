@@ -87,9 +87,9 @@ test.describe('Settings › This machine and Worktrees in a browser: a machine p
 
     await page.goto(`/settings/runner?code=${asked.code}`);
     // The alerts above the page, read again every 15 s.
-    const notPaired = page.getByRole('alert').filter({ hasText: /has no Runner paired/ });
+    const notPaired = page.getByRole('alert').filter({ hasText: /machine is not set up yet/ });
     await expect(notPaired).toBeVisible({ timeout: ALERTS_READ_AGAIN_MS });
-    await expect(page.getByText('Runner named “e2e-laptop”')).toBeVisible();
+    await expect(page.getByText('Machine named “e2e-laptop”')).toBeVisible();
     // In a browser the page says Tillerly Desktop pairs a machine, and gives no command of npm (D187).
     await expect(
       page.getByText(
@@ -99,21 +99,21 @@ test.describe('Settings › This machine and Worktrees in a browser: a machine p
     await expect(page.getByText(NPM)).toHaveCount(0);
     // The sidebar's line of the Runner: its bot, and on its corner the glyph of a state the bot is not
     // at work in — none paired yet, the dashed ring.
-    const none = page.getByRole('link', { name: 'No Runner paired' });
+    const none = page.getByRole('link', { name: 'No machine yet' });
     await expect(none.locator('svg.lucide-bot')).toBeVisible();
     await expect(none.locator('[data-glyph]')).toHaveAttribute('data-glyph', 'unset');
-    await page.getByRole('button', { name: 'Pair this Runner' }).click();
+    await page.getByRole('button', { name: 'Pair with this code' }).click();
     await expect(page.getByRole('heading', { name: 'Connecting…' })).toBeVisible();
     await expect(page.getByText('e2e-laptop', { exact: true })).toBeVisible();
     // Paired and not connected yet: the turning arc on the bot.
-    const connecting = page.getByRole('link', { name: 'Runner connecting' });
+    const connecting = page.getByRole('link', { name: 'Machine connecting' });
     await expect(connecting.locator('[data-glyph]')).toHaveAttribute('data-glyph', 'running');
     // The pairing reads again why the session waits (D150), and the alert says the Runner's state
     // now: within its minute of connecting, the same state as the page and the sidebar — connecting,
     // never offline beside it. The stack runs no Runner, so the spec reaches this state alone: offline
     // comes a minute after the pairing, which RunnerWaitUtils' units prove at 59 s and 61 s.
-    const waiting = page.getByRole('alert').filter({ hasText: /Runner \(e2e-laptop\)/ });
-    await expect(waiting).toContainText(/Runner \(e2e-laptop\) is connecting/, {
+    const waiting = page.getByRole('alert').filter({ hasText: /machine \(e2e-laptop\)/ });
+    await expect(waiting).toContainText(/machine \(e2e-laptop\) is connecting/, {
       timeout: ALERTS_READ_AGAIN_MS,
     });
     await expect(waiting).not.toContainText('offline');

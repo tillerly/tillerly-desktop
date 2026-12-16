@@ -71,15 +71,15 @@ describe("Why a person's session waits for their Runner", () => {
 
     expect(waitIn('not_paired')).toEqual({
       state: 'not_paired',
-      reason: 'Bea has no Runner paired: pair one on Settings › This machine',
+      reason: "Bea's machine is not set up yet: see Settings › This machine",
     });
     expect(waitIn('connecting')).toEqual({
       state: 'connecting',
-      reason: "Bea's Runner (bea-laptop) is connecting",
+      reason: "Bea's machine (bea-laptop) is connecting",
     });
     expect(waitIn('offline')).toEqual({
       state: 'offline',
-      reason: "Bea's Runner (bea-laptop) is offline: start it on that machine",
+      reason: "Bea's machine (bea-laptop) is offline: open Tillerly Desktop on it",
     });
     expect(waitIn('connected')).toBeNull();
   });

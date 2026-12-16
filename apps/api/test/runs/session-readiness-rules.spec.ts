@@ -113,12 +113,13 @@ describe('SessionReadinessRulesUtils: the first row that blocks a run decides', 
 
   test("Given an owner's Runner that is away, when the rows are read, then the run waits with its reason, coded by where the Runner is (D150), before the harness is read", async () => {
     const { facts, read } = factsOf({
-      waiting: () => Promise.resolve({ state: 'not_paired', reason: 'Bea has no Runner paired' }),
+      waiting: () =>
+        Promise.resolve({ state: 'not_paired', reason: "Bea's machine is not set up yet" }),
     });
 
     expect(await rules.blockerOf(facts)).toEqual({
       ok: false,
-      reason: 'Bea has no Runner paired',
+      reason: "Bea's machine is not set up yet",
       code: 'runner_not_paired',
       cancel: false,
     });

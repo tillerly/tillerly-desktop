@@ -7,7 +7,7 @@ import { ApprovalRulesUtils } from '../../src/app/approval/utils/approval-rules.
 const rules = new ApprovalRulesUtils(new JsonUtils());
 const OTHER = {
   code: 'RUNNER_ON_ANOTHER_MACHINE',
-  message: 'Your Runner on bea-laptop is paired.',
+  message: 'Your sessions run on bea-laptop.',
   machine: 'bea-laptop',
   lastSeenAt: null,
   runningSessions: 2,

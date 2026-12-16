@@ -150,7 +150,7 @@ The dashboard is live by polling; there is no socket and no server-sent event.
   (`features/runner/components/`) renders its `PairingForm` for the Runner it
   replaces: keyed by the Runner's `pairedAt`, a pairing would mount a new form
   before the old one's `onSuccess` ran, the code would never leave the URL, and
-  the new form would read it again and show "This code is not one a Runner is
+  the new form would read it again and show "This code is not one a machine is
   asking with." under a spent code. Key by what identifies the thing edited,
   never by a value the save changes.
 - **What must follow a write never depends on a component the write makes

@@ -4,8 +4,8 @@
 export const app = {
   // The launchers': what Spotlight and the applications' menu list.
   launcher: {
-    name: 'Tillerly Runner',
-    comment: 'Start, stop and update your Tillerly Runner',
+    name: 'Tillerly Desktop',
+    comment: 'Your agents, on this machine',
   },
   // The line that says where the Runner is: the menu's first, the window's state bar.
   phase: {
@@ -37,7 +37,7 @@ export const app = {
     silent: 'What runs them on this machine does not answer. The logs say why.',
   },
   // Where it is paired, and its version: the menu's second line.
-  where: '{{host}} · Runner {{version}}',
+  where: '{{host}} · Tillerly {{version}}',
   // The sessions it runs, by the keys of their tickets when they have some (none for a triage or a
   // plan).
   sessions_one: '1 session',
@@ -92,7 +92,7 @@ export const app = {
     fail_other: '{{count}} sessions will fail. Queued ones wait.',
     failNamed_one: '1 session ({{keys}}) will fail. Queued ones wait.',
     failNamed_other: '{{count}} sessions ({{keys}}) will fail. Queued ones wait.',
-    stop: { title: 'Stop the Runner?', button: 'Stop' },
+    stop: { title: 'Stop what runs your sessions?', button: 'Stop' },
     // Stop now (D204): the sessions end, and the pause holds the others.
     stop_now: {
       title: 'Stop your sessions now?',
@@ -100,7 +100,7 @@ export const app = {
       detail_other: 'The {{count}} sessions running stop. No other starts until you resume.',
       button: 'Stop now',
     },
-    restart: { title: 'Restart the Runner?', button: 'Restart' },
+    restart: { title: 'Restart what runs your sessions?', button: 'Restart' },
     // Restart to update while sessions run: installing restarts the Runner's service on the new
     // version.
     update: {
@@ -112,7 +112,7 @@ export const app = {
     // It forgets its pairing: the application pairs it again and approves it (D180).
     pair_again: {
       title: 'Pair this machine again?',
-      detail: 'The Runner stops and forgets its pairing; Tillerly pairs it again.',
+      detail: 'What runs your sessions stops and forgets its pairing; Tillerly pairs it again.',
       button: 'Pair again',
     },
     // The approval refused while another machine of the person's runs their Runner (D180): a
@@ -124,7 +124,7 @@ export const app = {
       running_other: 'The {{count}} sessions running on {{machine}} stop.',
       seen: '{{machine}} was last seen {{when}}.',
       neverSeen: '{{machine}} was never seen online.',
-      unknown: 'Your Runner is paired on another machine.',
+      unknown: 'Your sessions run on another machine.',
       button: 'Move them here',
       cancel: 'Keep them there',
     },
@@ -232,7 +232,7 @@ export const app = {
       refuse: 'Refuse',
       confirm: 'Confirm',
       // The Runner did not take the answer, the job still waiting: its answers are offered again.
-      notTaken: 'The Runner did not take your answer. Try again.',
+      notTaken: 'Your answer was not taken. Try again.',
     },
   },
 };

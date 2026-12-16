@@ -56,7 +56,7 @@ beforeEach(() => {
   );
 });
 
-const ASKING = 'Runner named “bea-macbook”';
+const ASKING = 'Machine named “bea-macbook”';
 // No command of npm on the page, in a browser or in the application (D187): the Runner reaches a person
 // only inside Tillerly Desktop.
 const NPM = /npm i -g|npx -y/;
@@ -108,17 +108,17 @@ describe('Settings › This machine in a browser, with none paired', () => {
 
     openPage();
 
-    expect(await screen.findByRole('heading', { name: 'No Runner paired' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'No machine paired' })).toBeTruthy();
     expect(screen.getByText('Your queued sessions wait until you pair one.')).toBeTruthy();
     expect(screen.getByText(PAIRS_ITSELF)).toBeTruthy();
     expect(screen.queryByText(NPM)).toBeNull();
     expect(screen.queryByRole('button', { name: /Copy/ })).toBeNull();
     expect(
       screen.getByText(
-        'Pair only a Runner you started yourself: it runs your sessions, with your credentials.',
+        'Pair only a machine where you started Tillerly yourself: it runs your sessions, with your credentials.',
       ),
     ).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Pair this Runner' })).toHaveProperty(
+    expect(screen.getByRole('button', { name: 'Pair with this code' })).toHaveProperty(
       'disabled',
       true,
     );
@@ -131,12 +131,12 @@ describe('Settings › This machine in a browser, with none paired', () => {
 
     await userEvent.type(await screen.findByRole('textbox', { name: 'Code' }), CODE);
     await screen.findByText(ASKING);
-    await userEvent.click(screen.getByRole('button', { name: 'Pair this Runner' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Pair with this code' }));
 
     expect(await screen.findByText('Connecting…')).toBeTruthy();
     expect(sent).toEqual([{ code: CODE, replace: false }]);
     expect(screen.queryByRole('alertdialog')).toBeNull();
-    expect(screen.queryByText(/Your queued sessions wait for it/)).toBeNull();
+    expect(screen.queryByText(/Your queued sessions wait for/)).toBeNull();
     answer(myRunnerView(runnerView()));
     expect(await screen.findByText('Ready', {}, { timeout: 4_000 })).toBeTruthy();
   });
@@ -148,7 +148,7 @@ describe('Settings › This machine in a browser, with none paired', () => {
 
     expect(await screen.findByRole('textbox', { name: 'Code' })).toHaveProperty('value', CODE);
     await screen.findByText(ASKING);
-    await userEvent.click(screen.getByRole('button', { name: 'Pair this Runner' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Pair with this code' }));
 
     expect(await screen.findByRole('heading', { name: 'Connecting…' })).toBeTruthy();
     expect(sent).toEqual([{ code: CODE, replace: false }]);
@@ -164,7 +164,7 @@ describe('Settings › This machine in a browser, with none paired', () => {
       http.put(apiUrl('/runners/mine'), () =>
         refusal(404, {
           code: 'PAIRING_CODE_REFUSED',
-          message: 'This code is unknown or expired: enter the one your Runner prints now',
+          message: 'This code is unknown or expired: enter the one your machine prints now',
         }),
       ),
     );
@@ -172,15 +172,15 @@ describe('Settings › This machine in a browser, with none paired', () => {
 
     await userEvent.type(await screen.findByRole('textbox', { name: 'Code' }), CODE);
     await screen.findByText(ASKING);
-    await userEvent.click(screen.getByRole('button', { name: 'Pair this Runner' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Pair with this code' }));
 
     expect(
       await screen.findByText(
-        /This code is unknown or expired: enter the one your Runner prints now/,
+        /This code is unknown or expired: enter the one your machine prints now/,
       ),
     ).toBeTruthy();
     expect(screen.getByRole('textbox', { name: 'Code' })).toHaveProperty('value', CODE);
-    expect(screen.getByText('No Runner paired')).toBeTruthy();
+    expect(screen.getByText('No machine paired')).toBeTruthy();
   });
 
   test('Given a whole code typed, when the page reads who asks with it, then it names the Runner as it calls itself and when it asked, and only then can it be paired', async () => {
@@ -199,7 +199,7 @@ describe('Settings › This machine in a browser, with none paired', () => {
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(read).toEqual([]);
     expect(screen.queryByText(ASKING)).toBeNull();
-    expect(screen.getByRole('button', { name: 'Pair this Runner' })).toHaveProperty(
+    expect(screen.getByRole('button', { name: 'Pair with this code' })).toHaveProperty(
       'disabled',
       true,
     );
@@ -208,7 +208,7 @@ describe('Settings › This machine in a browser, with none paired', () => {
     expect(await screen.findByText(ASKING)).toBeTruthy();
     expect(screen.getByText('Asked just now')).toBeTruthy();
     expect(read).toEqual([CODE]);
-    expect(screen.getByRole('button', { name: 'Pair this Runner' })).toHaveProperty(
+    expect(screen.getByRole('button', { name: 'Pair with this code' })).toHaveProperty(
       'disabled',
       false,
     );
@@ -220,7 +220,7 @@ describe('Settings › This machine in a browser, with none paired', () => {
       http.get(apiUrl('/runners/pairings/:code'), () =>
         refusal(404, {
           code: 'PAIRING_CODE_REFUSED',
-          message: 'This code is unknown or expired: enter the one your Runner prints now',
+          message: 'This code is unknown or expired: enter the one your machine prints now',
         }),
       ),
     );
@@ -228,8 +228,8 @@ describe('Settings › This machine in a browser, with none paired', () => {
 
     await userEvent.type(await screen.findByRole('textbox', { name: 'Code' }), CODE);
 
-    expect(await screen.findByText('This code is not one a Runner is asking with.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Pair this Runner' })).toHaveProperty(
+    expect(await screen.findByText('This code is not one a machine is asking with.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Pair with this code' })).toHaveProperty(
       'disabled',
       true,
     );
@@ -247,8 +247,8 @@ describe('Settings › This machine in a browser, with none paired', () => {
     await userEvent.type(await screen.findByRole('textbox', { name: 'Code' }), CODE);
 
     expect(await screen.findByText(/The database is locked/)).toBeTruthy();
-    expect(screen.queryByText('This code is not one a Runner is asking with.')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Pair this Runner' })).toHaveProperty(
+    expect(screen.queryByText('This code is not one a machine is asking with.')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Pair with this code' })).toHaveProperty(
       'disabled',
       true,
     );
@@ -308,10 +308,8 @@ describe('Settings › This machine in a browser, with one paired', () => {
     openPage();
 
     expect(await screen.findByRole('heading', { name: 'Offline' })).toBeTruthy();
-    expect(
-      screen.getByText('Your queued sessions wait for it: start it on MacBook-Pro-Dora.'),
-    ).toBeTruthy();
-    expect(screen.getByText(/^Open Tillerly Desktop there: it starts its Runner\./)).toBeTruthy();
+    expect(screen.getByText('Your queued sessions wait for MacBook-Pro-Dora.')).toBeTruthy();
+    expect(screen.getByText(/^Open Tillerly Desktop there\./)).toBeTruthy();
     expect(screen.queryByText(NPM)).toBeNull();
   });
 
@@ -330,7 +328,7 @@ describe('Settings › This machine in a browser, with one paired', () => {
       ),
     ).toBeTruthy();
     expect(screen.getByText('Update Tillerly Desktop there, then open it again.')).toBeTruthy();
-    expect(screen.queryByText(/start it on MacBook-Pro-Dora/)).toBeNull();
+    expect(screen.queryByText('Your queued sessions wait for MacBook-Pro-Dora.')).toBeNull();
   });
 
   test('Given a machine running two sessions, when the member revokes it, then the dialog says they stop, and only then is it revoked', async () => {
@@ -352,7 +350,7 @@ describe('Settings › This machine in a browser, with one paired', () => {
     expect(revoked).toBe(false);
     await userEvent.click(within(dialog).getByRole('button', { name: 'Revoke' }));
 
-    expect(await screen.findByText('No Runner paired')).toBeTruthy();
+    expect(await screen.findByText('No machine paired')).toBeTruthy();
     expect(revoked).toBe(true);
   });
 
@@ -371,7 +369,7 @@ describe('Settings › This machine in a browser, with one paired', () => {
     expect(within(pairing).queryByText(NPM)).toBeNull();
     await user.type(within(pairing).getByRole('textbox', { name: 'Code' }), CODE);
     await within(pairing).findByText(ASKING);
-    await user.click(within(pairing).getByRole('button', { name: 'Pair this Runner' }));
+    await user.click(within(pairing).getByRole('button', { name: 'Pair with this code' }));
     const dialog = await screen.findByRole('alertdialog');
     expect(
       within(dialog).getByText(
@@ -379,7 +377,7 @@ describe('Settings › This machine in a browser, with one paired', () => {
       ),
     ).toBeTruthy();
     expect(sent).toEqual([]);
-    await user.click(within(dialog).getByRole('button', { name: 'Pair this Runner' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Pair this machine' }));
 
     expect(await screen.findByText(/^second-machine/)).toBeTruthy();
     expect(sent).toEqual([{ code: CODE, replace: true }]);
@@ -387,7 +385,7 @@ describe('Settings › This machine in a browser, with one paired', () => {
   });
 
   // Read again before the pairing's own success, the Runner would remount the form with the link's
-  // code, spent — "This code is not one a Runner is asking with." under a pairing that worked.
+  // code, spent — "This code is not one a machine is asking with." under a pairing that worked.
   test('Given the link of another Runner, when it opens the page, then the form is open with its code; paired, it starts over empty and says nothing of the code it spent', async () => {
     const user = userEvent.setup();
     const answer = mineAnswers(myRunnerView(runnerView()));
@@ -397,16 +395,18 @@ describe('Settings › This machine in a browser, with one paired', () => {
     const pairing = await screen.findByRole('region', { name: 'Pair another machine' });
     expect(within(pairing).getByRole('textbox', { name: 'Code' })).toHaveProperty('value', CODE);
     await within(pairing).findByText(ASKING);
-    await user.click(within(pairing).getByRole('button', { name: 'Pair this Runner' }));
+    await user.click(within(pairing).getByRole('button', { name: 'Pair with this code' }));
     const dialog = await screen.findByRole('alertdialog');
-    await user.click(within(dialog).getByRole('button', { name: 'Pair this Runner' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Pair this machine' }));
 
     expect(await screen.findByText(/^second-machine/)).toBeTruthy();
     expect(sent).toEqual([{ code: CODE, replace: true }]);
     await waitFor(() =>
       expect(within(pairing).getByRole('textbox', { name: 'Code' })).toHaveProperty('value', ''),
     );
-    expect(within(pairing).queryByText('This code is not one a Runner is asking with.')).toBeNull();
+    expect(
+      within(pairing).queryByText('This code is not one a machine is asking with.'),
+    ).toBeNull();
   });
 
   test('Given the person of this machine, holding `local` alone, then no other machine is offered nor this one revoked; with none yet, or offline, Tillerly gets it ready by itself (D205)', async () => {

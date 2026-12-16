@@ -22,7 +22,7 @@ export const RUNNER_REPORT_EVERY_MS = 5 * MINUTE_MS;
 // Why a Runner forgets its credentials, as its log says it: "This Runner <reason>: …".
 export const FORGOTTEN_BECAUSE = {
   revoked: 'was revoked',
-  notPaired: 'holds a token the API knows of no Runner (re-keyed, or its rows gone)',
+  notPaired: 'holds a token the API does not know (re-keyed, or its rows gone)',
 } as const;
 
 // The mechanisms this Runner says in its hello it has (D137) — whatever wire 2 holds is taken for

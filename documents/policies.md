@@ -155,8 +155,8 @@ API does not reach, is what stops it.
   wait — a line removed from the confirmed commands meanwhile is not let out, a command secret removed
   ends the run as one refused —; confirmed, the lines are kept and the job runs them; refused — or with no
   app to ask —, **a command stays in the sandbox**, the session starting without it, and its log says so
-  ("<command> stays in the sandbox: not confirmed on this machine (refused in the Runner app)", or "(no
-  Runner app to ask: confirm it with tillerly-runner policy confirm '<command>')"); **a command secret
+  ("<command> stays in the sandbox: not confirmed on this machine (refused in Tillerly Desktop)", or "(Tillerly
+  Desktop not there to ask: confirm it with tillerly-runner policy confirm '<command>')"); **a command secret
   ends the run** before its harness, as one whose command failed: `COMMAND_SECRET_NOT_CONFIRMED`,
   naming the variable and how to confirm it, never a value.
 - **Removed** from Settings › This machine's **Confirmed commands** (`DELETE

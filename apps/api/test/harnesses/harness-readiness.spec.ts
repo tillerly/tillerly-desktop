@@ -46,7 +46,7 @@ describe("HarnessReadinessUtils.healthOf: whether a member's sessions can start,
     });
     expect(healthOf(harnessOf({ checkedAt: null, status: 'unknown' }))).toStrictEqual({
       status: 'unknown',
-      message: 'Not checked yet: your Runner checks it when it connects',
+      message: 'Not checked yet: your machine checks it when it connects',
     });
   });
 

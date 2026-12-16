@@ -383,7 +383,7 @@ describe('HarnessPage: the rows', () => {
       http.post(apiUrl('/harnesses/harness-claude/check'), () =>
         refusal(409, {
           code: 'RUNNER_OFFLINE',
-          message: 'Your Runner is not connected: it can be asked once it is',
+          message: 'Your machine is not connected: it can be asked once it is',
         }),
       ),
     );
@@ -392,7 +392,7 @@ describe('HarnessPage: the rows', () => {
     await user.click(check);
 
     expect(
-      await within(harness).findByText('Your Runner is not connected: it can be asked once it is'),
+      await within(harness).findByText('Your machine is not connected: it can be asked once it is'),
     ).toBeTruthy();
     expect(check.hasAttribute('disabled')).toBe(false);
   });
@@ -483,7 +483,9 @@ describe('HarnessPage: the rows', () => {
     await user.click(check);
     await vi.advanceTimersByTimeAsync(2 * FAST_MS);
 
-    expect(await within(harness).findByText('Your Runner did not answer: try again.')).toBeTruthy();
+    expect(
+      await within(harness).findByText('Your machine did not answer: try again.'),
+    ).toBeTruthy();
     expect(check.hasAttribute('disabled')).toBe(false);
     const settled = reads;
     await vi.advanceTimersByTimeAsync(3 * FAST_MS);
@@ -495,7 +497,7 @@ describe('HarnessPage: the rows', () => {
     serve([CLAUDE, CODEX], USAGE, myRunnerView(runnerView({ online: false, state: 'offline' })));
     renderPage(<HarnessPage />, { route: '/settings/harness' });
     const harness = await rowOf('Harness');
-    const offline = 'Your Runner is not connected: start it on your machine to ask it.';
+    const offline = 'Your machine is not connected: open Tillerly Desktop on it to ask it.';
 
     expect(await within(harness).findByText(offline)).toBeTruthy();
     expect(
@@ -519,7 +521,7 @@ describe('HarnessPage: the rows', () => {
 
     expect(
       await within(await rowOf('Harness')).findByText(
-        'Your Runner is connecting: it can be asked once it is online.',
+        'Your machine is connecting: it can be asked once it is online.',
       ),
     ).toBeTruthy();
   });
@@ -890,7 +892,7 @@ describe('HarnessPage: the plan usage and the cost, in the detail pane', () => {
 
     expect(
       await within(usage).findByText(
-        'Not read yet: your Runner reads it when it connects, and every 5 minutes.',
+        'Not read yet: your machine reads it when it connects, and every 5 minutes.',
       ),
     ).toBeTruthy();
     expect(within(usage).getByRole('button', { name: 'Refresh' })).toBeTruthy();

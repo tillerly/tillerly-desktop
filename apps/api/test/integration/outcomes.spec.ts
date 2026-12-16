@@ -63,7 +63,7 @@ import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils'
 // Outcomes (D149, GET /api/outcomes) through the real repositories of the modules that own
 // each fact, on a migrated PostgreSQL database: a ticket started with its own plan and one of a plan
 // of Plans, both merged on Tuesday 17 November 2026, their sessions, follow-ups, human actions and pull
-// request, and a wait for an offline Runner; a member who left the team; a session at midnight.
+// request, and a wait for an offline machine; a member who left the team; a session at midnight.
 
 let db: TestDatabase;
 let service: OutcomesService;
@@ -529,6 +529,37 @@ describe('Outcomes over a range of days, through the real repositories (D149)', 
         subject: { kind: 'team', id: DEVELOPMENT_SEED.teamId, name: DEVELOPMENT_SEED.teamName },
       }),
     ]);
+  });
+
+  test('Given sessions their machine or the service interrupted, said in today’s words or in those of a former version, and one its harness failed, when they are counted, then every interruption counts and the failure does not (D205)', async () => {
+    const memberId = await addMember(db.prisma, 'max');
+    const ended = (error: string, slot: number) =>
+      db.prisma.run.create({
+        data: {
+          tenantId: developer.tenantId,
+          memberId,
+          actorId: ids.resolver,
+          slot,
+          trigger: 'manual',
+          status: 'failed',
+          error,
+          queuedAt: ranOnTuesday.queuedAt,
+          startedAt: ranOnTuesday.startedAt,
+          finishedAt: ranOnTuesday.finishedAt,
+        },
+        select: { id: true },
+      });
+    await ended('The service stopped while the run was in progress', 1);
+    await ended('The machine stopped while the run was in progress', 2);
+    await ended('The machine was revoked while the run was in progress', 3);
+    await ended('The Runner stopped while the run was in progress', 4);
+    await ended('The Runner was revoked while the run was in progress', 5);
+    await ended('The harness exited with code 1 without a result', 6);
+
+    const max = signedInAs({ tenantId: developer.tenantId, memberId });
+    const view = await service.get(max, ofQuery('member', undefined));
+
+    expect(view.current.totals).toMatchObject({ sessions: 6, interruptedSessions: 5 });
   });
 
   test('Given a member who is no admin, when they ask for the team, the organization or a colleague, then each is refused; their own is read', async () => {

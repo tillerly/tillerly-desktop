@@ -20,7 +20,7 @@ export class JobReadingUtils {
   private readonly reasons: Record<JobUnreadKind, (paths: string) => string> = {
     id: (paths) =>
       `This job names a folder of this machine by ${paths}, which is not an id: refused`,
-    later: (paths) => `This Runner cannot read ${paths} of this job: ${RUNNER_UPDATE}`,
+    later: (paths) => `This machine cannot read ${paths} of this job: ${RUNNER_UPDATE}`,
   };
 
   of(data: string): JobReading {

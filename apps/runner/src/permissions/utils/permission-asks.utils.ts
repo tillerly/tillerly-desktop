@@ -86,6 +86,6 @@ export class PermissionAsksUtils {
     const limit = this.limits[ask.kind](ask.target);
     return limit === null
       ? { outcome: 'ask', ask }
-      : { outcome: 'refused', message: `Refused by the Runner: ${limit}` };
+      : { outcome: 'refused', message: `Refused by the machine: ${limit}` };
   }
 }

@@ -41,7 +41,7 @@ export const LOOPBACK_HOSTS: readonly string[] = ['localhost', '127.0.0.1'];
 export const POLICY_PROMPT = {
   title: "## What your member's Policy gives this session",
   secret:
-    "- `${{variable}}` is set in your environment by your member's Runner: use it in commands as `${{variable}}`, never print its value nor write it into a file, a commit or a comment.",
+    "- `${{variable}}` is set in your environment by your member's machine: use it in commands as `${{variable}}`, never print its value nor write it into a file, a commit or a comment.",
   command:
     '- `{{command}}` runs outside the sandbox: your member allowed it; run it exactly as written, with no other argument: any other form of it runs in the sandbox.',
 } as const;

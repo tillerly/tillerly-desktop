@@ -441,7 +441,7 @@ describe('The sidebar (D138)', () => {
     );
     openAt(HOME);
 
-    const line = await screen.findByRole('link', { name: /Runner online/ });
+    const line = await screen.findByRole('link', { name: /Machine online/ });
     expect(line.textContent).toContain('2 sessions');
     expect(line.getAttribute('href')).toBe(inAcme('/settings/runner'));
     expect(line.querySelector('svg.lucide-bot')).not.toBeNull();

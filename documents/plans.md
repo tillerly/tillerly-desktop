@@ -143,7 +143,7 @@ For a published ticket a note says "<KEY> is on Jira: saving marks it changed, a
 | `usePlans` | `list`: `['plans', 'list']` | `GET /plans?before=` (`usePagedQuery`: every page loaded read again) | 5 s (`LIVE_MS`) |
 | `usePlanEpics({ projectIds, search })` | `epics(projectIds, search)`: `['plan-epics', <ids sorted>, search]`, outside `planKeys.all` so that a plan's write does not ask the trackers again | `GET /plans/epics` | not polled: enabled with a repository, fresh a minute (`REMOTE_MS`), the previous answer kept while a search is typed, no retry |
 | `usePlan(id)` | `detail(id)`: `['plans', 'detail', id]` | `GET /plans/:id` | 1.5 s (`WATCHED_MS` of `lib/query/cadences.ts`) while a planner or publisher run is active, 5 s otherwise |
-| `usePlanAssignees(id)` | `assignees(id)`: `['plans', 'assignees', id]` | `GET /plans/:id/assignees` ([reassign](reassign.md)) | not polled: read by the open dialog of Reassign, dropped when it closes (`READ_ON_OPEN`) |
+| `usePlanAssignees(id)` | `assignees(id)`: `['plans', 'assignees', id]` | `GET /plans/:id/assignees` ([reassign](reassign.md)) | not polled: read by the open dialog of Reassign, dropped when it closes (`READ_ON_OPEN`); one whose machine is away is said "· Machine offline", and may take the plan |
 
 The repositories are the workspace's `useProjects` (15 s); the settings, its `useSettings` (not polled).
 

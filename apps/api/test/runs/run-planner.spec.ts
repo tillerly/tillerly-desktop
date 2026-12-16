@@ -373,7 +373,7 @@ const CONNECTED = { waitOf: () => Promise.resolve(null) } as unknown as Runner;
 // A Runner offline: a run waits for it, queued.
 const AWAY = {
   waitOf: (): Promise<RunnerWait> =>
-    Promise.resolve({ state: 'offline', reason: "Dora's Runner (MacBook) is offline" }),
+    Promise.resolve({ state: 'offline', reason: "Dora's machine (MacBook) is offline" }),
 } as unknown as Runner;
 
 // The keys of the connectors each prepared run asked to be ready, in order, and what of its owner's
@@ -970,7 +970,7 @@ describe('RunPlannerService.prepare: the job of a ready run', () => {
         asked.push(owner);
         return Promise.resolve({
           state: 'offline',
-          reason: "Dora's Runner (MacBook) is offline: start it on that machine",
+          reason: "Dora's machine (MacBook) is offline: open Tillerly Desktop on it",
         });
       },
     } as unknown as Runner;
@@ -979,7 +979,7 @@ describe('RunPlannerService.prepare: the job of a ready run', () => {
 
     expect(preparation).toStrictEqual({
       ok: false,
-      reason: "Dora's Runner (MacBook) is offline: start it on that machine",
+      reason: "Dora's machine (MacBook) is offline: open Tillerly Desktop on it",
       code: 'runner_offline',
       cancel: false,
     });

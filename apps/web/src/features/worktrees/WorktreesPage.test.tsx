@@ -221,7 +221,7 @@ describe("Settings › Worktrees, the worktrees of the member's machine (D84, D2
     server.use(
       get<WorktreesView>('/worktrees', listed),
       http.delete(apiUrl('/worktrees/:id'), () =>
-        refusal(409, { code: 'RUNNER_OFFLINE', message: 'Your Runner is not connected' }),
+        refusal(409, { code: 'RUNNER_OFFLINE', message: 'Your machine is not connected' }),
       ),
     );
     const user = userEvent.setup();
@@ -233,7 +233,7 @@ describe("Settings › Worktrees, the worktrees of the member's machine (D84, D2
       within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }),
     );
 
-    expect(await within(detail).findByText(/Your Runner is not connected/)).toBeTruthy();
+    expect(await within(detail).findByText(/Your machine is not connected/)).toBeTruthy();
   });
 
   test('Given one deletion awaited and another the Runner failed, when the page reads them, then the first is Deleting and cannot be pressed, the other says why, and Refresh is not awaited', async () => {
@@ -313,7 +313,7 @@ describe("Settings › Worktrees, the worktrees of the member's machine (D84, D2
     expect(screen.getByRole('button', { name: 'Refresh' })).toHaveProperty('disabled', true);
     expect(
       screen.getByText(
-        'Your Runner is not connected: these are its worktrees as it last listed them.',
+        'Your machine is not connected: these are its worktrees as it last listed them.',
       ),
     ).toBeTruthy();
     const detail = await detailOf(user, 'PAY-123');
@@ -330,7 +330,7 @@ describe("Settings › Worktrees, the worktrees of the member's machine (D84, D2
     openPage();
 
     expect(
-      await screen.findByText('Not listed yet: your Runner lists them once it is connected.'),
+      await screen.findByText('Not listed yet: your machine lists them once it is connected.'),
     ).toBeTruthy();
     expect(screen.queryByText(/these are its worktrees as it last listed them/)).toBeNull();
   });

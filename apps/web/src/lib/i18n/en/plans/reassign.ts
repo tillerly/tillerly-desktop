@@ -44,7 +44,7 @@ export const reassignWords = {
     line: {
       none: '{{teams}}',
       missing: '{{teams}} · No project of {{repositories}}',
-      offline: '{{teams}} · Runner offline',
+      offline: '{{teams}} · Machine offline',
     },
     // The control plane cannot know what a machine holds.
     unpushed: "Changes not pushed from {{name}}'s machine stay there.",

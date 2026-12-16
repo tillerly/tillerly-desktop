@@ -252,7 +252,7 @@ describe('RemoteRunner: no Runner, no job', () => {
     expect(() => first.remote.open(first.runner)).not.toThrow();
     first.connect();
 
-    expect(() => first.remote.open(first.runner)).toThrow('Another Runner is connected');
+    expect(() => first.remote.open(first.runner)).toThrow('This machine is already connected');
     expect(() => first.connect(BEA)).not.toThrow();
     await first.greet();
     await expect(first.greet()).rejects.toMatchObject({ code: 'RUNNER_ALREADY_GREETED' });

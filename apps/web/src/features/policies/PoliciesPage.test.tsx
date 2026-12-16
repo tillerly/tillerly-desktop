@@ -96,7 +96,7 @@ describe('Policies by agent (D155)', () => {
     expect(await screen.findByRole('tab', { name: /Resolver/, selected: true })).toBeTruthy();
     const tools = screen.getByRole('region', { name: 'Tools' });
     expect(within(tools).getByRole('button', { name: 'Show the tools of Tillerly' })).toBeTruthy();
-    expect(within(tools).getByRole('button', { name: 'Show the tools of Runner' })).toBeTruthy();
+    expect(within(tools).getByRole('button', { name: 'Show the tools of Machine' })).toBeTruthy();
     await user.click(within(tools).getByRole('button', { name: 'Show the tools of Acme tools' }));
     expect(within(tools).getByText('search')).toBeTruthy();
     expect(

@@ -107,7 +107,7 @@ export class CloneCheckout extends Checkout {
       () =>
         new ProjectNotCloned(
           project.name,
-          'its code host gives no URL the Runner may clone it from',
+          'its code host gives no URL this machine may clone it from',
         ),
     );
     const place = this.placeOf(project, cloneUrl);

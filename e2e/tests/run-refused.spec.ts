@@ -13,7 +13,7 @@ const SESSION_ID = 'e2e-refused-session';
 // What the member's Runner said of a job it could not read (D137): the paths, and how to update —
 // Tillerly Desktop, never a command of npm (D187).
 const UPDATE = 'update Tillerly Desktop, then open it again';
-const REFUSAL = `This Runner cannot read policy.git.access of this job: ${UPDATE}`;
+const REFUSAL = `This machine cannot read policy.git.access of this job: ${UPDATE}`;
 const NPM = /npm i -g|npx -y/;
 
 // A session whose Runner refused its job at once, rather than leaving it to time out (D137).
@@ -27,7 +27,7 @@ test.describe('The run page: a job its Runner could not read (D137)', () => {
     await page.goto(`/runs/${SESSION_ID}`);
 
     const notice = page.getByRole('alert').filter({ hasText: 'Failed' });
-    await expect(notice).toContainText('This Runner cannot read policy.git.access of this job');
+    await expect(notice).toContainText('This machine cannot read policy.git.access of this job');
     await expect(notice).toContainText(UPDATE);
     await expect(notice).not.toContainText(NPM);
   });

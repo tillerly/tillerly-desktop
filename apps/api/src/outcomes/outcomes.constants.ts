@@ -14,13 +14,20 @@ export const TOTAL_GROUP = 'total';
 // The agents a period's spend is split among, in the order the dashboard shows them.
 export const OUTCOME_AGENTS: readonly ActorType[] = actorTypeSchema.options;
 
+// The endings as they were said before the word was machine (D205): the sessions ended then keep them,
+// and a Runner older than that still reports them.
+const FORMER_INTERRUPTED_ENDINGS: readonly string[] = [
+  'The Runner stopped while the run was in progress',
+  'The Runner was revoked while the run was in progress',
+];
+
 // The endings of a session that its Runner or the service broke, never its harness: the interrupted
 // sessions of the guardrails (online.md#why).
-export const INTERRUPTED_ENDINGS: readonly string[] = [
+export const INTERRUPTED_ENDINGS: readonly string[] = FORMER_INTERRUPTED_ENDINGS.concat([
   RUN_ENDINGS.interrupted,
   RUN_ENDINGS.runnerStopped,
   RUN_ENDINGS.runnerRevoked,
-];
+]);
 
 // The wait Outcomes counts: for the owner's Runner, paired and offline (D150). A Runner not paired is
 // a setup to finish, not a laptop closed.

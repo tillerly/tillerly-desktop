@@ -289,7 +289,7 @@ describe('Settings › This machine, and why a session waits', () => {
     expect((await runners.mine(beaUser)).runner).toMatchObject({ state: 'connecting' });
     await expect(runners.waitOf(bea)).resolves.toEqual({
       state: 'connecting',
-      reason: "pairing-bea's Runner (bea-laptop) is connecting",
+      reason: "pairing-bea's machine (bea-laptop) is connecting",
     });
     // Its minute of connecting passed, still never seen: offline.
     await db.prisma.runner.updateMany({
@@ -299,12 +299,12 @@ describe('Settings › This machine, and why a session waits', () => {
     expect((await runners.mine(beaUser)).runner).toMatchObject({ state: 'offline' });
     await expect(runners.waitOf(bea)).resolves.toEqual({
       state: 'offline',
-      reason: "pairing-bea's Runner (bea-laptop) is offline: start it on that machine",
+      reason: "pairing-bea's machine (bea-laptop) is offline: open Tillerly Desktop on it",
     });
     await db.prisma.runner.deleteMany({ where: { userId: beaUser.userId } });
     await expect(runners.waitOf(bea)).resolves.toEqual({
       state: 'not_paired',
-      reason: 'pairing-bea has no Runner paired: pair one on Settings › This machine',
+      reason: "pairing-bea's machine is not set up yet: see Settings › This machine",
     });
   });
 });
@@ -403,7 +403,7 @@ describe('The Runner asking with a code, before its member pairs it (D77)', () =
     });
   });
 
-  test('Given a code that cannot be one, no Runner printed, has expired or was paired already, when it is read, then it is refused as Pair this Runner refuses it', async () => {
+  test('Given a code that cannot be one, no Runner printed, has expired or was paired already, when it is read, then it is refused as Pair with this code refuses it', async () => {
     const expired = await runners.requestPairing({ name: 'expired' });
     await db.prisma.runnerPairing.updateMany({ data: { expiresAt: new Date(Date.now() - 1) } });
     const approved = await runners.requestPairing({ name: 'approved' });

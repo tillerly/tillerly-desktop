@@ -85,7 +85,7 @@ export class RunnerPairingService implements OnModuleInit {
     this.reachable = true;
     this.asked.next({ controlPlane: url, code: pairing.code, approveUrl: pairing.approveUrl });
     this.logger.log(
-      `Not paired. To pair this Runner (${name}), open ${pairing.approveUrl} or enter ${pairing.code} on Settings › This machine`,
+      `Not paired. To pair this machine (${name}), open ${pairing.approveUrl} or enter ${pairing.code} on Settings › This machine`,
     );
     this.browser.open(pairing.approveUrl);
     let answer = PENDING;

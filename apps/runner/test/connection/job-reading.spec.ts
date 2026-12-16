@@ -64,7 +64,7 @@ describe('JobReadingUtils: a job, as this Runner reads it (D137)', () => {
     expect(read).toEqual({
       outcome: 'unread',
       runId: 'run-7',
-      reason: `This Runner cannot read policy.git.access, unreachableHosts of this job: ${RUNNER_UPDATE}`,
+      reason: `This machine cannot read policy.git.access, unreachableHosts of this job: ${RUNNER_UPDATE}`,
     });
     expect(JSON.stringify(read)).not.toContain('stacked_branches');
     expect(JSON.stringify(read)).not.toContain('secret');

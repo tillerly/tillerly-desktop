@@ -724,7 +724,7 @@ describe('ProjectsPage', () => {
     await waitFor(() => expect(sent).toEqual([{ reposRoot: '/Users/you/projects' }]));
     expect(
       screen.getByText(
-        'Your Runner is not connected: start it on your machine to list the folder.',
+        'Your machine is not connected: open Tillerly Desktop on it to list the folder.',
       ),
     ).toBeTruthy();
     expect(asked).not.toHaveBeenCalled();
@@ -772,7 +772,7 @@ describe('ProjectsPage', () => {
     server.use(get<ScanView>('/projects/scan', scanOf('silent')));
     openPage();
 
-    expect(await screen.findByText('Your Runner did not answer: try again.')).toBeTruthy();
+    expect(await screen.findByText('Your machine did not answer: try again.')).toBeTruthy();
   });
 
   test('Given a repository that left the folder meanwhile, when it is enabled, then only enabled is sent and the refusal is said in its row', async () => {
@@ -865,7 +865,7 @@ describe("ProjectsPage: where the member's projects come from", () => {
     expect(sent).toEqual([{ source: 'code_host' }]);
     expect(
       screen.getByText(
-        'Your Runner clones them in a folder of its own, and fetches them before each session.',
+        'Your machine clones them in a folder of its own, and fetches them before each session.',
       ),
     ).toBeTruthy();
     expect(screen.queryByRole('textbox', { name: 'Repositories folder' })).toBeNull();

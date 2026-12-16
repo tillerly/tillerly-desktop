@@ -191,10 +191,10 @@ their Runner checks on their machine and reports (D57, D73).
 
 A session is **queued**, then **running**, then **succeeded**, **failed** or **cancelled**. A queued
 session that cannot start shows a **blocked reason**, written as what the human must fix: "Alex's
-Runner (laptop) is offline: start it on that machine", "Resolver 3 of Alex is off: raise the
+machine (laptop) is offline: open Tillerly Desktop on it", "Resolver 3 of Alex is off: raise the
 resolvers on Settings › Harness", "acme-payments has no Logs and Tickets connector: choose it on
 Settings › Projects", "No default model: choose one on the Harness page". A running session can
-show one too: "The Runner is not connected: the session goes on if it is back within 2 minutes".
+show one too: "The machine is not connected: the session goes on if it is back within 2 minutes".
 A session with nothing left to do is cancelled instead: a plan turn with no new message, a
 follow-up on a ticket merged meanwhile. The alert banner repeats the blocked reasons of the
 member's own sessions. The **run log** shows each step the agent wrote, each tool call, the tools

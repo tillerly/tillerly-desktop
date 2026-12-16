@@ -26,7 +26,7 @@ export class RunnersController {
     return this.runners.mine(user);
   }
 
-  // The Runner asking with a code, named before Pair this Runner (D77): read only.
+  // The Runner asking with a code, named before Pair with this code (D77): read only.
   @Get('pairings/:code')
   pairing(
     @Param(new ZodValidationPipe(pairingCodeParamsSchema)) params: PairingCodeParams,
@@ -34,7 +34,7 @@ export class RunnersController {
     return this.runners.pairingOf(params);
   }
 
-  // Pair this Runner: the code a Runner printed makes it the person's (D75); `replace` revokes the one
+  // Pair with this code: the code a Runner printed makes it the person's (D75); `replace` revokes the one
   // of their other machine, else a pairing while it is paired is refused RUNNER_ON_ANOTHER_MACHINE.
   @Put(MY_RUNNER)
   pair(

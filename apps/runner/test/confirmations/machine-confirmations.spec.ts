@@ -75,13 +75,13 @@ describe('MachineConfirmationsService (D160)', () => {
 
     expect(machine.grants).toStrictEqual(grantsOf([]));
     expect(told).toEqual([
-      `${COMMAND} stays in the sandbox: not confirmed on this machine (no Runner app to ask: confirm it with tillerly-runner policy confirm '${COMMAND}')`,
+      `${COMMAND} stays in the sandbox: not confirmed on this machine (Tillerly Desktop not there to ask: confirm it with tillerly-runner policy confirm '${COMMAND}')`,
     ]);
   });
 
   test('Given no Runner app watching, when a job has a command secret this machine has not confirmed, then the run ends before its harness, naming the command that confirms it', async () => {
     await expect(confirmations.grantsOf(requestOf(grantsOf([], [SECRET])))).rejects.toThrow(
-      `The command of $GCP_TOKEN was not confirmed on this machine: confirm it in the Runner app, or with tillerly-runner policy confirm --secret GCP_TOKEN '${SECRET.command}'`,
+      `The command of $GCP_TOKEN was not confirmed on this machine: confirm it in Tillerly Desktop, or with tillerly-runner policy confirm --secret GCP_TOKEN '${SECRET.command}'`,
     );
   });
 
@@ -113,7 +113,7 @@ describe('MachineConfirmationsService (D160)', () => {
 
     expect((await granted).grants.commands).toEqual([]);
     expect(told).toEqual([
-      `${COMMAND} stays in the sandbox: not confirmed on this machine (refused in the Runner app)`,
+      `${COMMAND} stays in the sandbox: not confirmed on this machine (refused in Tillerly Desktop)`,
     ]);
     expect(linesConfirmed()).toEqual([]);
     const again = confirmations.grantsOf(requestOf(grantsOf([COMMAND])));
@@ -166,7 +166,7 @@ describe('MachineConfirmationsService (D160)', () => {
 
     expect((await granted).grants.commands).toEqual([]);
     expect(told).toEqual([
-      `${COMMAND} stays in the sandbox: not confirmed on this machine (no Runner app to ask: confirm it with tillerly-runner policy confirm '${COMMAND}')`,
+      `${COMMAND} stays in the sandbox: not confirmed on this machine (Tillerly Desktop not there to ask: confirm it with tillerly-runner policy confirm '${COMMAND}')`,
     ]);
     expect(confirmations.asking.value).toEqual([]);
   });
@@ -183,7 +183,7 @@ describe('MachineConfirmationsService (D160)', () => {
 
     expect((await granted).grants.commands).toEqual([COMMAND]);
     expect(told).toEqual([
-      `${kubectl} stays in the sandbox: not confirmed on this machine (refused in the Runner app)`,
+      `${kubectl} stays in the sandbox: not confirmed on this machine (refused in Tillerly Desktop)`,
     ]);
   });
 

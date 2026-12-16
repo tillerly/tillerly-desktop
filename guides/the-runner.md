@@ -5,6 +5,10 @@ how it is paired to its member, how it stays connected to the service, what it r
 the code its agents work on comes from. What happens inside one session is in
 [one session, under the hood](a-session-under-the-hood.md).
 
+On screen the word is **machine**, never Runner (D205): the member has a machine their sessions run on,
+and nothing on it to start, stop or pair. This guide says Runner because it tells what is behind that
+word.
+
 ## What the Runner is, and why it lives on the member's machine
 
 Every **session** (one execution of an agent) runs a **harness**: an agent CLI, Claude Code today.
@@ -63,14 +67,14 @@ flowchart LR
 ## Pairing: a code, a link, one click
 
 A Runner that has never been paired asks the service to pair it. It is given a code and prints it
-with a link: "Not paired. To pair this Runner (dana-laptop), open <link> or enter K7QM-3XWD on
+with a link: "Not paired. To pair this machine (dana-laptop), open <link> or enter K7QM-3XWD on
 Settings › This machine". The Runner prints it at start. Started from a terminal on a desktop, the
 Runner also opens the browser on that link, once per code (`--no-browser` stops it).
 
 The member opens the link, which fills the code in on **Settings › This machine**, or types it there. The
-page then names the Runner asking with that code — "Runner named “dana-laptop”", the name it gives
+page then names the Runner asking with that code — "Machine named “dana-laptop”", the name it gives
 itself, which whoever starts one chooses — and when it asked: a Runner the member just started asked
-just now. Only then can they choose **Pair this Runner**. Meanwhile the Runner asks every 3 seconds, with a secret only it holds,
+just now. Only then can they choose **Pair with this code**. Meanwhile the Runner asks every 3 seconds, with a secret only it holds,
 whether it was approved. Its next asking gets its token, once. It saves the token and the service's
 address in its data folder (`~/.tillerly` by default), readable by the member only, and
 connects.
@@ -108,7 +112,7 @@ and names the machine still paired, when it was last seen and its sessions runni
 moves their sessions to another machine without being asked (Tillerly Desktop asks the same in a
 dialog of its own); **Revoke** does it alone. Both ask first, naming the sessions they stop,
 and are allowed even while sessions run: a lost or broken machine must never block a new one. The
-revoked Runner's sessions end at once ("The Runner was revoked while the run was in progress"). The
+revoked Runner's sessions end at once ("The machine was revoked while the run was in progress"). The
 Runner, told it was revoked, stops them on its side, forgets its token and prints a new code,
 without exiting.
 
@@ -180,8 +184,8 @@ What each agent does now is on Work. Its settings are there too, in Tillerly Des
 ([below](#the-machines-settings)).
 
 While the Runner is offline or unpaired, the member's queued sessions wait, each with a reason
-anyone in the organization can read: "Dana's Runner (dana-laptop) is offline: start it on that
-machine", or "Dana has no Runner paired: pair one on Settings › This machine". A session already running
+anyone in the organization can read: "Dana's machine (dana-laptop) is offline: open Tillerly Desktop
+on it", or "Dana's machine is not set up yet: see Settings › This machine". A session already running
 whose Runner disconnects waits 2 minutes for it, saying so on its page, then fails. **Check now** on
 the Harness page and the plan usage's **Refresh** are disabled, saying the Runner is not connected or
 not paired, and the last report stays on screen with the machine it came from.

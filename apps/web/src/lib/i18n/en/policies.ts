@@ -53,7 +53,7 @@ export const policies = {
     secret: {
       title: 'Command secrets',
       description:
-        'A variable your Runner fills before each session with what a command of yours prints. The agent uses it by its name.',
+        'A variable your machine fills before each session with what a command of yours prints. The agent uses it by its name.',
       empty: 'None: add one when an agent needs a token a command of yours prints.',
       add: 'Add a secret',
     },
@@ -61,7 +61,8 @@ export const policies = {
   // The servers of the tools.
   servers: {
     workflow: 'Tillerly',
-    runner: 'Runner',
+    // What its tools do of the code host, they do on the person's machine.
+    runner: 'Machine',
     connector: '{{key}}',
     more_one: '{{tools}} and {{count}} more',
     more_other: '{{tools}} and {{count}} more',

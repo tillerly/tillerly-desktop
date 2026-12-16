@@ -4,7 +4,7 @@ import { i18n } from '@/lib/i18n/i18n';
 import type { OutcomeMetric } from './metrics';
 import { dayIn } from './periods';
 
-// What a tile says under its figure, beyond its change: the wait for an offline Runner is measured
+// What a tile says under its figure, beyond its change: the wait for an offline machine is measured
 // since RunBlocked was first written (D150), and is not measured at all before.
 const HINT: Record<OutcomeMetric, (view: OutcomesView) => string | null> = {
   spent: () => null,

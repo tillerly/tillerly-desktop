@@ -671,7 +671,7 @@ describe('RunPage, the destinations (D133)', () => {
     [
       'a session whose Runner sent no summary',
       endedWith(null),
-      'No summary of the sandbox: the session ended before its Runner sent one.',
+      'No summary of the sandbox: the session ended before its machine sent one.',
     ],
     [
       'a session that ran no command',

@@ -30,7 +30,7 @@ export const workspace = {
     lead: 'Take them from your code host',
     // With the code host, no folder of the member's is read: the Runner keeps its own clones (D83).
     clonedByRunner:
-      'Your Runner clones them in a folder of its own, and fetches them before each session.',
+      'Your machine clones them in a folder of its own, and fetches them before each session.',
     open: 'Import from the code host',
     title: 'Import from the code host',
     description:
@@ -72,10 +72,10 @@ export const workspace = {
     // not it can. Shown whenever it cannot, folder saved or not, so the note never says it is.
     // <runner> links to Settings › This machine.
     runner: {
-      connecting: 'Your Runner is connecting: list the folder once it is online.',
-      offline: 'Your Runner is not connected: start it on your machine to list the folder.',
-      none: 'Pair a Runner on <runner>Settings › This machine</runner>: it lists the folder on your machine.',
-      silent: 'Your Runner did not answer: try again.',
+      connecting: 'Your machine is connecting: list the folder once it is online.',
+      offline: 'Your machine is not connected: open Tillerly Desktop on it to list the folder.',
+      none: 'No machine yet: it lists the folder once <runner>Settings › This machine</runner> says it is ready.',
+      silent: 'Your machine did not answer: try again.',
     },
   },
   projects: {

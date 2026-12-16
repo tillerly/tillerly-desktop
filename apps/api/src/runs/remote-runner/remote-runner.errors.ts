@@ -21,12 +21,12 @@ export class RunnerNotRunning extends RejectedError {
   }
 }
 
-// The Runner did not take the job in time: the stream it was written on was gone.
+// The machine did not take the job in time: the stream it was written on was gone.
 export class JobNotTaken extends RejectedError {
   readonly code = 'JOB_NOT_TAKEN';
 
   constructor() {
-    super('The Runner did not take the job');
+    super('The machine did not take the job');
   }
 }
 
@@ -45,6 +45,6 @@ export class RunnerLacksCapability extends RejectedError {
   readonly code = 'RUNNER_LACKS_CAPABILITY';
 
   constructor(capability: string) {
-    super(`The Runner of this session's owner cannot run it (${capability}): ${RUNNER_UPDATE}`);
+    super(`The machine of this session's owner cannot run it (${capability}): ${RUNNER_UPDATE}`);
   }
 }

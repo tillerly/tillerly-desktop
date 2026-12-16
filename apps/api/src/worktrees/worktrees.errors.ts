@@ -5,7 +5,7 @@ export class WorktreeNotListed extends NotFoundError {
   readonly code = 'WORKTREE_NOT_LISTED';
 
   constructor() {
-    super('This worktree is not in the last listing of your Runner: refresh it');
+    super('This worktree is not in the last listing of your machine: refresh it');
   }
 }
 

@@ -20,7 +20,7 @@ export const QUEUE_FOLLOW_UP_ATTEMPTS = 3;
 export const RUNNER_GRACE_MS = 20_000;
 
 // Why a running run is unattended while it waits for its Runner, as the human must fix it.
-export const RUNNER_DISCONNECTED = `The Runner is not connected: the session goes on if it is back within ${RUNNER_RECONNECT_TOLERANCE_MS / MINUTE_MS} minutes`;
+export const RUNNER_DISCONNECTED = `The machine is not connected: the session goes on if it is back within ${RUNNER_RECONNECT_TOLERANCE_MS / MINUTE_MS} minutes`;
 
 // Who started a session, as a refusal says it.
 export const TRIGGER_WORDS: Record<RunTrigger, string> = {

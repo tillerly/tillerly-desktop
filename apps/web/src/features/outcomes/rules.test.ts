@@ -131,7 +131,7 @@ describe('The chart and the breakdown', () => {
     ).toEqual(['c', 'b', 'a']);
   });
 
-  test('Given the wait for an offline Runner, when it was never measured or measured after the period began, then its tile says so', () => {
+  test('Given the wait for an offline machine, when it was never measured or measured after the period began, then its tile says so', () => {
     expect(tileHintOf('runnerWait', outcomesView())).toBe('Not measured yet');
     expect(
       tileHintOf('runnerWait', outcomesView({ runnerWaitSince: '2026-11-18T23:30:00Z' })),

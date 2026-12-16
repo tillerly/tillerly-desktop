@@ -154,6 +154,12 @@ the documents, the guides, `README.md`, `design/` and `.claude/skills/`. No type
 inside a sentence, so nothing fails: an alert went on sending the person to a section the same change
 had renamed, and only a video showed it.
 
+**Before a sentence is reworded, who compares or keeps it is grepped**: a message stored on a row and
+matched later, a prefix a reader cuts, a word a query counts. Outcomes counts the interrupted sessions by
+the sentence each ended with (`INTERRUPTED_ENDINGS`), so a sentence reworded alone would have dropped
+every session already ended from the count, with every test green: the former sentences stay beside the
+new ones, with a test that holds both.
+
 **A command removed takes with it what only it called.** A command, a route or an entry point
 deleted leaves behind the code it was the only caller of, and the compiler says nothing: an export
 nobody imports is not an error. Each function, method, constant and port the removed code called is
@@ -257,7 +263,10 @@ something is gone first makes it exist**: the session's preparation spec
 asserted a run's files removed after a refusal, and stayed green with the
 removal inverted, because no start had written a file. The start now writes
 `mcp.json` into the run's folder, the refusal test reads the TMPDIR it made, and
-each inverted fails. **An inversion that removes the only use of a parameter
+each inverted fails. **An inversion of a text changes one the test
+shows**: the check that no page names the Runner stayed green with "Machine online" inverted, because the
+sidebar of that test says "Machine connecting". Read the words on the screenshot first, then invert one
+of them. **An inversion that removes the only use of a parameter
 does not compile** (`noUnusedParameters`): the end-to-end stack stops before
 its first test. Replace the line with a use that writes nothing
 (`await Promise.resolve(givenBy);`), and read in the stack's log that the spec
@@ -391,7 +400,7 @@ viewport's 1280 × 720), passed or failed, and the review watches it.
    - An assertion after an action reads what the action changed: a state already
      on screen before it is asserted before the action, and after it the spec
      waits for the action's own answer. The Runner's link spec asserted "Your
-     Runner is not connected" after Save and list, a note the page showed on
+     machine is not connected" after Save and list, a note the page showed on
      load, and ended before the save answered, its button still spinning in the
      last frame: it now asserts the note first, waits for the folder's save and
      its button settled, then reads the Runner's stream.
