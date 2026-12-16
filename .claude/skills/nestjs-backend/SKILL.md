@@ -1030,6 +1030,12 @@ ones you actually checked:
       package before the gate, not only the one it lives in — the API's
       integration tests (`runner-link.spec.ts`) build the Runner's
       `LocalRunner`, and only the whole typecheck finds them
+- [ ] an interface gained a field: the literals that build it grepped in every
+      package, by a field beside it (`serviceApiDir:`), not only `new X(` —
+      the Runner's configuration is written whole by hand in the API's
+      integration tests (`runner-link.spec.ts`) and in the Runner's session
+      fixtures (`local-runner-fixtures.ts`), and a typecheck stopped at the
+      first workspace never reaches them
 - [ ] `npm run lint` passes, and a suppression the change made useless is
       pruned (`npm run lint:prune`, D165)
 - [ ] a background loop extends `PeriodicJob` — `TenantPeriodicJob` when it

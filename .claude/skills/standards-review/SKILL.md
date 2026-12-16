@@ -182,6 +182,16 @@ part of it — a `.catch(` whose handler takes no argument and returns `[]`, `nu
 check, and whether the attacker chooses the failure, is read. A **Blocker** when the check guards a
 secret or a boundary.
 
+**A security check refuses before it uses what it checks.** Every step a check takes before its
+refusal is reached is done for whoever chose the value: a host a session names, looked up before
+the closed network refuses it, has already carried its name out to the resolver, a channel the
+closure was there to close. So the egress proxy refuses a host outside the registries and the
+Policy's destinations by its name alone, and looks up only what it admits
+(`EgressProxyServer.admit`); a name is refused before it is logged, a path before it is opened. In
+every check the change adds, read the order of its steps, and ask of each one before the refusal:
+*what does this do with a value the attacker chose?* A test proves the order: the refused value
+reaches no lookup, no log, no open.
+
 **A large change is reviewed in parallel.** When it touches more than one
 package, or more than about fifteen files, give each area to its own agent
 (`Agent`, `general-purpose`), in one message: the backend files with
