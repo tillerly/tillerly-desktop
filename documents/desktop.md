@@ -1091,7 +1091,14 @@ package keeps its own, which its hello tells.
 - **The end-to-end specs give Electron `--use-mock-keychain`** (and the fake Runner's update starts the
   app again with it): without it, the application under test would make **Tillerly Safe Storage** in
   the machine's real Keychain, and a binary of another worktree reading it would raise a dialog.
-- **safeStorage's synchronous calls are deprecated in Electron 45** ("isEncryptionAvailable is
+- **The application stays on Electron 44: on 45 a window dragged to another display goes back.** After
+  a drag by its title bar to a second display, Electron 45 keeps the window's old place
+  (`getBounds()`), so the green button or a double click on the title bar sends it back to the display it came
+  from ([electron#55518](https://github.com/electron/electron/issues/55518), open and
+  marked as waiting on Chromium). Only a real drag does it: a window moved by `setBounds` is right on both, so no
+  test proves the fix. `tillerly-desktop.spec.ts` holds the major (`ELECTRON_MAJOR`); a later one is
+  tried by hand on two displays first — drag, double click, green button.
+- **safeStorage's synchronous calls are deprecated from Electron 45 on** ("isEncryptionAvailable is
   deprecated", printed in the app's log): `ElectronKeychain` uses `isAsyncEncryptionAvailable`,
   `encryptStringAsync` and `decryptStringAsync`, and `SignInTokenService` reads where the token is kept in
   its `onModuleInit`, which Nest awaits before the application starts.
@@ -1138,7 +1145,7 @@ package keeps its own, which its hello tells.
   undefined. `npm run app` and `app:dev` start Electron with `env -u ELECTRON_RUN_AS_NODE`; so does a
   start by hand. The services' programs and the Runner it pairs are given it on purpose
   (`RUN_AS_NODE_VARIABLE`): they are the binary run as Node.
-- **Electron downloads its binary the first time it is asked for, not at install.** Electron 45 has
+- **Electron downloads its binary the first time it is asked for, not at install.** Its package has
   no postinstall: `npm install` downloads nothing, and the first `npm run app -w @tillerly/desktop` of a
   checkout prints "Downloading Electron binary..." and waits (about 100 MB). Tillerly Desktop installed carries
   its own.

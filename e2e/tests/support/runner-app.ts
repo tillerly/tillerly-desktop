@@ -261,6 +261,10 @@ export const answerQuestions = (app: ElectronApplication, confirmed: boolean): P
 export const cookiesOf = (app: ElectronApplication): Promise<number> =>
   app.evaluate(async ({ session }) => (await session.defaultSession.cookies.get({})).length);
 
+// The major of the Electron the application runs on, read in its main process.
+export const electronMajorOf = (app: ElectronApplication): Promise<string | undefined> =>
+  app.evaluate(() => process.versions.electron.split('.')[0]);
+
 // A link of tillerly:// given to the application as macOS gives it: its open-url event.
 export const openOutsideLink = (app: ElectronApplication, link: string): Promise<void> =>
   app.evaluate(({ app: electron }, given) => {

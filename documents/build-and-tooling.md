@@ -864,24 +864,25 @@ sequenceDiagram
 - **`@nestjs/event-emitter` 12.0.1** (peer `@nestjs/common` and `@nestjs/core` `^11 || ^12`, with `eventemitter2`) is the outbox's emitter ([domain-events](domain-events.md)). Its listeners are registered through `DomainEventsService.on`, never with `@OnEvent`, whose errors the library swallows by default.
 - **esbuild 0.28.2** is a devDependency of `apps/runner` (D117): it bundles the Runner's package,
   never the code `npm run dev` runs. Vite and `tsx` bring the same version.
-- **`electron` 45.4.1 is a devDependency of `apps/runner`** (D157, D181): electron-builder refuses
+- **`electron` 44.12.2 is a devDependency of `apps/desktop`** (D157, D181), and stays on 44
+  ([why](desktop.md#gotchas)): electron-builder refuses
   it among `dependencies`, and the installer carries its binary; in the repository `npm run app` and
-  `app:dev` start it from `node_modules`. Since Electron 45 its package has no postinstall: its binary (about 100 MB) is
+  `app:dev` start it from `node_modules`. Its package has no postinstall: its binary (about 100 MB) is
   downloaded the first time `require('electron')` resolves it, never by `npm ci`. Its main process's
   other runtime, `i18next`, is a dependency; the window's React, Radix and Tailwind are
   devDependencies, inlined by Vite into `bundle/window`.
 - **`electron-builder` 26.18.0 (a devDependency) and `electron-updater` 6.8.11 (a dependency) of
-  `apps/runner`** (D181): the first makes the installers (`npm run package`), its
+  `apps/desktop`** (D181): the first makes the installers (`npm run package`), its
   `@electron/asar` read by nothing of ours at runtime; the second, in the application, reads the
   feed. electron-builder brings its own tree (`app-builder-lib`, `dmg-builder`, about 225 packages);
   a DMG's build downloads its `dmgbuild` bundle once, into electron-builder's cache.
 - **`@embedded-postgres/darwin-arm64`, `darwin-x64`, `linux-x64` and `linux-arm64` 18.6.0-beta.19
-  are optional dependencies of `apps/runner`** (D184; MIT, zonky's binaries): the
+  are optional dependencies of `apps/desktop`** (D184; MIT, zonky's binaries): the
   PostgreSQL 18.6 the installer carries — their binaries only, their JavaScript never loaded. npm
   installs the one of its machine (`os`, `cpu`; macOS's is universal, so either serves both
   architectures) and its postinstall makes the Linux libraries' links. `npm run package` stages them
   pruned outside the archive ([desktop](desktop.md#the-installer-d181)), electron-builder keeps
-  the packages out of it (`!node_modules/@embedded-postgres/**`); the Runner's tests run them, in a
+  the packages out of it (`!node_modules/@embedded-postgres/**`); Tillerly Desktop's tests run them, in a
   temporary folder (`test/service/api/`, `test/packaging/`). The Prisma CLI and its schema engine,
   devDependencies of `apps/api`, are staged into the installer too, to what `migrate deploy` loads.
 - **`@nestjs/testing` 12.1.2** is a devDependency of `apps/api` (D121), at

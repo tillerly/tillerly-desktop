@@ -15,6 +15,7 @@ import {
   dashboardOf,
   DESKTOP_VERSION,
   dataDirOf,
+  electronMajorOf,
   launchRunnerApp,
   openedBy,
   openOutsideLink,
@@ -39,6 +40,10 @@ import { forgetDeveloperRunner, seedDeveloperRunner } from './support/runners';
 // A page a vendor's link names, which the application hands to the browser.
 const VENDOR_PAGE = 'https://docs.acme.example/runbook';
 const ELSEWHERE = 'https://elsewhere.acme.example/';
+// The Electron the application runs on. On 45 a window dragged by its title bar to another display
+// goes back to the first one when it is zoomed or made full screen (electron/electron#55518), and no
+// test can drag a title bar: a later major is tried by hand on two displays, then written here.
+const ELECTRON_MAJOR = '44';
 // The pairing, its approval and the service's start take a few seconds each.
 const PAIRED_MS = 30_000;
 // The other machine of the member's, paired before this one.
@@ -114,6 +119,7 @@ test.describe('Tillerly Desktop: the dashboard in the application (D180)', () =>
         cookie: '',
       });
       expect(await cookiesOf(app)).toBe(0);
+      expect(await electronMajorOf(app)).toBe(ELECTRON_MAJOR);
 
       // A new window asked by the page, and a navigation elsewhere: the browser's, never the
       // application's.
