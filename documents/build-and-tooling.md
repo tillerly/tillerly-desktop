@@ -86,14 +86,14 @@ is one of each ([harness](harness.md)).
 
 | Package | Path | Module system | Role |
 | --- | --- | --- | --- |
-| `tillerly` (private) | [`package.json`](../package.json) | — | Declares the workspaces `packages/ui`, `apps/runner`, `apps/desktop`, `apps/api`, `apps/web`, `apps/admin` and `e2e`, `engines.node: ">=22"`, the devDependencies `concurrently` 10.0.5 and `prettier` 3.9.9, and the scripts below |
-| `@tillerly/api` (private) | [`apps/api/package.json`](../apps/api/package.json) | CommonJS (no `"type"`) | `@tillerly/runner` 0.1.0 (the workspace link, for its protocol), NestJS 12, `@nestjs/throttler` 6.7.1 (the rate limits, D97), Prisma 7 + `@prisma/adapter-pg` 7.10.0 (and `pg`, its dependency; D109), `@modelcontextprotocol/sdk`, zod 4; dev: Nest CLI, Prisma CLI, TypeScript 6.0.3, Vitest 5.0.3, `tsx`, `@nestjs/testing` 12.1.2 (D121) |
+| `tillerly` (private) | [`package.json`](../package.json) | — | Declares the workspaces `packages/ui`, `apps/runner`, `apps/desktop`, `apps/api`, `apps/web`, `apps/admin` and `e2e`, `engines.node: ">=22"`, the devDependencies `concurrently` 10.1.0 and `prettier` 3.9.9, and the scripts below |
+| `@tillerly/api` (private) | [`apps/api/package.json`](../apps/api/package.json) | CommonJS (no `"type"`) | `@tillerly/runner` 0.1.0 (the workspace link, for its protocol), NestJS 12, `@nestjs/throttler` 6.7.1 (the rate limits, D97), Prisma 7 + `@prisma/adapter-pg` 7.10.1 (and `pg`, its dependency; D109), `@modelcontextprotocol/sdk`, zod 4; dev: Nest CLI, Prisma CLI, TypeScript 6.0.3, Vitest 5.0.3, `tsx`, `@nestjs/testing` 12.7.2 (D121) |
 | `@tillerly/runner` (private, D187: Tillerly Desktop's part, published on its own to no registry; [below](#the-runners-package-d117)) | [`apps/runner/package.json`](../apps/runner/package.json) | CommonJS (no `"type"`) | `@nestjs/common`, `@nestjs/core`, `@nestjs/schedule`, `@modelcontextprotocol/sdk`, `reflect-metadata`, `rxjs`, zod 4 — no package of the repository, no Prisma, no database, no Electron; dev: TypeScript 6.0.3, Vitest 5.0.3, esbuild 0.28.2 (its bundle). Version 0.1.0, its own, which its hello tells. Its `exports` open one door, `./protocol/*`: `@tillerly/runner/protocol/<folder>/<file>` is `dist/protocol/<folder>/<file>.js`, its types `dist/protocol/<folder>/<file>.d.ts`; Node refuses any other path of the package (`ERR_PACKAGE_PATH_NOT_EXPORTED`). Its `bin` is `tillerly-runner` (`bundle/main.js`, the shebang of `src/runner/main.ts` kept), its `files` the `bundle` alone, no `publishConfig`, its `engines.node` `>=22.12` (the CommonJS that can `require()` NestJS 12's ESM) and its `os` `darwin` and `linux` (npm refuses it on Windows); [`package.spec.ts`](../apps/runner/test/runner/package.spec.ts) holds the manifest to it — private, with no `publishConfig` —, its name, its command and Node to the protocol's `RUNNER_PACKAGE`, `RUNNER_BIN` and `RUNNER_NODE_MIN` |
-| `@tillerly/desktop` (private, D200: Tillerly Desktop; [below](#tillerly-desktops-package-d200)) | [`apps/desktop/package.json`](../apps/desktop/package.json) | CommonJS (no `"type"`) | the Runner's runtime dependencies, `@napi-rs/keyring` 2.1.2 (D186), `electron-updater` 6.8.11 and `i18next` 26.4.2, `@embedded-postgres/<platform>` as optional dependencies (the installer's PostgreSQL); dev: `electron` 44.12.2, `electron-builder`, esbuild 0.28.2, TypeScript 6.0.3, Vitest 5.0.3, and the window of a Machine confirmation, bundled by Vite, at the dashboard's versions: Vite 8.3.1, `@vitejs/plugin-react`, React 19.3.0, `react-i18next`, Tailwind 4.3.3 (`@tailwindcss/vite`, `tw-animate-css`), `radix-ui`, `class-variance-authority`, `cn`, `lucide-react`, `shadcn`, `@fontsource-variable/geist`. No `bin`, no `exports`: its `main` is `bundle/desktop/main.js`, and the dashboard reads its bridge by its sources through an alias. Version 0.1.0, the application's (`packageVersionOf`) |
+| `@tillerly/desktop` (private, D200: Tillerly Desktop; [below](#tillerly-desktops-package-d200)) | [`apps/desktop/package.json`](../apps/desktop/package.json) | CommonJS (no `"type"`) | the Runner's runtime dependencies, `@napi-rs/keyring` 2.1.2 (D186), `electron-updater` 6.8.11 and `i18next` 26.4.2, `@embedded-postgres/<platform>` as optional dependencies (the installer's PostgreSQL); dev: `electron` 44.12.2, `electron-builder`, esbuild 0.28.2, TypeScript 6.0.3, Vitest 5.0.3, and the window of a Machine confirmation, bundled by Vite, at the dashboard's versions: Vite 8.4.4, `@vitejs/plugin-react`, React 19.3.0, `react-i18next`, Tailwind 4.3.3 (`@tailwindcss/vite`, `tw-animate-css`), `radix-ui`, `class-variance-authority`, `cn`, `lucide-react`, `shadcn`, `@fontsource-variable/geist`. No `bin`, no `exports`: its `main` is `bundle/desktop/main.js`, and the dashboard reads its bridge by its sources through an alias. Version 0.1.0, the application's (`packageVersionOf`) |
 | `@tillerly/e2e` (private, D131) | [`e2e/package.json`](../e2e/package.json) | CommonJS (no `"type"`) | dev only: `@playwright/test` 1.64.1, `pg` 8.23.1 (its database made again at each run), TypeScript 6.0.3; scripts `e2e` (`playwright test`) and `typecheck`. It imports no package of the repository ([below](#the-package-boundaries-check)) |
 | `@tillerly/ui` (private, D178) | [`packages/ui/package.json`](../packages/ui/package.json) | ESM (`"type": "module"`) | As `peerDependencies`, React and React DOM 19, i18next and react-i18next, react-router 8 — the applications' own, also its `devDependencies` for its tests —; as `dependencies`, the shadcn/ui runtime (`radix-ui`, `class-variance-authority`, `cn`, `lucide-react`, `cmdk`, `sonner`, `next-themes`, `@shadcn/react`, `react-resizable-panels`, `react-day-picker`, `recharts`), CodeMirror and Lezer (the editor's organisms), `react-markdown` + `remark-gfm`, Tailwind 4 and the theme's CSS (`tw-animate-css`, `shadcn`, the Geist fonts), at the dashboard's versions; dev: TypeScript, Vitest, jsdom, Testing Library. No `exports`, nothing built: an application reads its sources through the alias `@tillerly/ui/*`, as it reads the Runner's protocol; scripts `typecheck` and `test` |
-| `@tillerly/web` (private) | [`apps/web/package.json`](../apps/web/package.json) | ESM (`"type": "module"`) | `@tillerly/ui` 0.1.0 (the workspace link), React 19, react-router 8, TanStack Query 5, i18next 26 + react-i18next 17, zod 4 (the contract's validators), Tailwind CSS 4, shadcn/ui runtime; dev: Vite 8.3.1, TypeScript 6.0.3, Vitest 5.0.3, jsdom, Testing Library, MSW 3 |
-| `@tillerly/admin` (private, D178) | [`apps/admin/package.json`](../apps/admin/package.json) | ESM (`"type": "module"`) | `@tillerly/ui` 0.1.0, React 19, react-router 8, TanStack Query 5, i18next + react-i18next, zod 4, next-themes, lucide-react, the CodeMirror view its block's editor names, Tailwind 4; dev: Vite 8.3.1, `@vitejs/plugin-react`, TypeScript, Vitest, jsdom, Testing Library, MSW 3 — the dashboard's versions. Scripts `dev`, `build`, `typecheck`, `preview`, `test`. Reads the API's contracts as `@tillerly/contracts/*` and the package from their sources, as the dashboard does ([admin](admin.md)) |
+| `@tillerly/web` (private) | [`apps/web/package.json`](../apps/web/package.json) | ESM (`"type": "module"`) | `@tillerly/ui` 0.1.0 (the workspace link), React 19, react-router 8, TanStack Query 5, i18next 26 + react-i18next 17, zod 4 (the contract's validators), Tailwind CSS 4, shadcn/ui runtime; dev: Vite 8.4.4, TypeScript 6.0.3, Vitest 5.0.3, jsdom, Testing Library, MSW 3 |
+| `@tillerly/admin` (private, D178) | [`apps/admin/package.json`](../apps/admin/package.json) | ESM (`"type": "module"`) | `@tillerly/ui` 0.1.0, React 19, react-router 8, TanStack Query 5, i18next + react-i18next, zod 4, next-themes, lucide-react, the CodeMirror view its block's editor names, Tailwind 4; dev: Vite 8.4.4, `@vitejs/plugin-react`, TypeScript, Vitest, jsdom, Testing Library, MSW 3 — the dashboard's versions. Scripts `dev`, `build`, `typecheck`, `preview`, `test`. Reads the API's contracts as `@tillerly/contracts/*` and the package from their sources, as the dashboard does ([admin](admin.md)) |
 
 Every version in the `package.json` files is exact (no `^` or `~`). One `package-lock.json`
 (lockfile version 3) sits at the root; every package is hoisted to the root `node_modules/`, where
@@ -114,7 +114,7 @@ as text, and no generated file lists them ([the releases](#the-releases-d126)).
 
 - [`.nvmrc`](../.nvmrc) pins `24`. The root `engines.node` is `>=22`; neither app declares `engines`.
 - The toolchain asks for more than `>=22`: `vitest` 5.0.3 declares `^22.12.0 || ^24.0.0 || >=26.0.0`,
-  `prisma` 7.10.0 `^20.19 || ^22.12 || >=24.0`, `vite` 8.3.1 `^20.19.0 || >=22.12.0` (their
+  `prisma` 7.10.1 `^20.19 || ^22.12 || >=24.0`, `vite` 8.4.4 `^20.19.0 || >=22.12.0` (their
   `package.json` under `node_modules/`).
 - `@nestjs/core` 12 is `"type": "module"` while `apps/api` compiles to CommonJS: the API works only
   on a Node that can `require()` ESM, which the backend skill puts at 22.12
@@ -282,7 +282,7 @@ information with it, so the next compile starts from nothing and emits every fil
 trap the backend skill states as a fact ([`SKILL.md`](../.claude/skills/nestjs-backend/SKILL.md),
 "`incremental` and `deleteOutDir` disagree"): `dist/` deleted, the build information kept beside the
 tsconfig, `tsc` believing unchanged files already emitted and reporting success while emitting nothing
-for them. The installed `@nestjs/cli` 12.0.8 also deletes the build information it resolves
+for them. The installed `@nestjs/cli` 12.0.15 also deletes the build information it resolves
 (`deleteOutDirIfEnabled`, for `nest build`; no script runs `nest start`). A compile outside
 the CLI — `npm run dev`'s `tsc` — deletes nothing, and after `dist/` was removed by hand
 (`rm -rf apps/api/dist && npx tsc -p tsconfig.build.json`) it rebuilds everything too, the build
@@ -384,7 +384,7 @@ browser ─► http://localhost:5173  (Vite, HMR)       (no dashboard: D106, the
 - Prettier does not break a string, a comment or a test's name: thousands of lines of the two apps'
   sources are still longer than 100 characters, most of them test names.
 - **ESLint holds the rules a machine can read** (D165): `eslint` 10.15.0,
-  `typescript-eslint` 8.74.0 and `eslint-plugin-sonarjs` 4.2.2, root devDependencies, configured in
+  `typescript-eslint` 8.74.0 and `eslint-plugin-sonarjs` 4.2.3, root devDependencies, configured in
   [`eslint.config.mjs`](../eslint.config.mjs) for every package's `src/` and `test/`, for `e2e/` and
   the programs the end-to-end tests start by their path (the `.mts` of `e2e/vendors/` and
   `apps/desktop/e2e/support/`), for the confirmation's window (`apps/desktop/window/src/`) — not the vendored primitives (`packages/ui/src/atoms/`), the
@@ -848,10 +848,10 @@ sequenceDiagram
   types. Mailpit, its development server, is an image of `compose.yaml`, pinned too
   (`axllent/mailpit:v1.33.1`).
 
-- **`shadcn` 4.21.0 is a runtime dependency of `apps/web`.** It is the shadcn CLI. It is installed
+- **`shadcn` 4.24.1 is a runtime dependency of `apps/web`.** It is the shadcn CLI. It is installed
   because [`ui/global.css`](../packages/ui/src/global.css) imports `shadcn/tailwind.css`, the only part of it
   that reaches the bundle. It brings the CLI's own dependency tree into the install (Babel, `ts-morph`,
-  `@modelcontextprotocol/sdk`, `execa`, and a nested `zod` 3.25.76 and `cn` 0.2.6 under
+  `@modelcontextprotocol/server`, `execa`, and a nested `cn` 0.2.6 under
   `node_modules/shadcn/node_modules/`).
 - **`cn` 0.4.0** (from `shadcn-ui/cn`, "Drop-in replacement for clsx + tailwind-merge") is the class
   merger. [`lib/utils.ts`](../packages/ui/src/lib/utils.ts) re-exports it, and the vendored files of
@@ -886,15 +886,15 @@ sequenceDiagram
   the packages out of it (`!node_modules/@embedded-postgres/**`); Tillerly Desktop's tests run them, in a
   temporary folder (`test/service/api/`, `test/packaging/`). The Prisma CLI and its schema engine,
   devDependencies of `apps/api`, are staged into the installer too, to what `migrate deploy` loads.
-- **`@nestjs/testing` 12.1.2** is a devDependency of `apps/api` (D121), at
+- **`@nestjs/testing` 12.7.2** is a devDependency of `apps/api` (D121), at
   `@nestjs/core`'s version: the isolation audit starts the whole `AppModule` with it and replaces
   the configuration and the vendors' clients (`overrideProvider`,
   [`isolation-app.ts`](../apps/api/test/isolation/isolation-app.ts)); no other spec uses it, the rest
   build what they test with `new` ([testing](testing.md#layout-and-style)).
 - **`tsx` 4.23.15** is a devDependency of `apps/api` that no script or configuration file of the
   repository invokes.
-- **Two zod majors** in the tree: 4.6.5 (every package: the web imports the API's request schemas and
-  the protocol's, so it must resolve the same major) and 3.25.76 (under `shadcn`).
+- **One zod** in the tree, 4.6.7, for every package: the web imports the API's request schemas and the
+  protocol's, so it must resolve the same major.
 
 ## Gotchas
 

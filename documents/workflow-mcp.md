@@ -46,7 +46,7 @@ What other nodes hold of it: where the Runner relays and the header it sends the
 
   Nest has already parsed the JSON body, and it is passed as `req.body`. Both the server and the transport are closed when the response closes.
 - **Failures.** A failure while handling the request is logged as "Request of run {runId} failed: …". If no header has been sent yet, the controller answers `500` with the JSON-RPC error "Internal error".
-- **SDK version.** `@modelcontextprotocol/sdk` 1.31.0.
+- **SDK version.** `@modelcontextprotocol/sdk` 1.32.2.
 
 ## The run token
 

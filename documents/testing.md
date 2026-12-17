@@ -21,7 +21,7 @@ The specs of the Runner's own code are in `apps/runner/test` — its harness ada
 
 Nothing else is configured: no `globals` (every spec imports `describe`, `expect`, `test` from `vitest`), no setup file, no plugin (neither `unplugin-swc` nor `@swc/core` is installed), no coverage provider (`coverage/` is in `.gitignore`, but no `@vitest/coverage-*` package is installed), no time zone or environment variable pinned. The file is `.mts` in a package without `"type": "module"`, so Node loads it as ESM.
 
-- **Versions**: Vitest 5.0.3, running on the hoisted Vite 8.3.1.
+- **Versions**: Vitest 5.0.3, running on the hoisted Vite 8.4.4.
 - **Commands**: `npm test` at the root runs `npm run test -w @tillerly/api`, which is `vitest run`, then the Runner's, Tillerly Desktop's, the interface package's, the web's and the control panel's ([build-and-tooling](build-and-tooling.md)). `npm run verify` runs it between the typecheck and the documents check. The API's suite needs PostgreSQL running (`npm run db:up`, which `verify` runs first): the global setup migrates the template once, and each integration suite copies it. It prints log lines on purpose: the `WARN [LocalAccess] Refused …` of the refusals the middleware spec provokes, and the failures the logging specs spy on.
 - **Typecheck**: `apps/api/tsconfig.json`, `apps/runner/tsconfig.json` and `apps/desktop/tsconfig.json` include `test` and `vitest.config.mts`, so `npm run typecheck` checks the specs. `tsconfig.build.json` excludes `test`, so they are never compiled into `dist/`.
 
