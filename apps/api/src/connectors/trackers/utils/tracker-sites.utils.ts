@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { TRAILING_SLASHES } from '../../../common/common.constants';
 import { SiteUrlUtils } from '../../../common/utils/site-url.utils';
 import type { Rule } from '../../../common/common.interface';
 import type { DomainError } from '../../../common/domain-error';
@@ -43,7 +44,7 @@ export class TrackerSitesUtils {
 
   // The site of a connector of a tracker: its own URL, nothing else; null when it has none.
   siteOf(connection: TrackerConnection): string | null {
-    return connection.url?.trim().replace(/\/+$/, '') || null;
+    return connection.url?.trim().replace(TRAILING_SLASHES, '') || null;
   }
 
   // The refusal of a project whose tickets cannot be read.

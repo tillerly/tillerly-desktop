@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { TRAILING_SLASHES } from '../../common/common.constants';
 import { ErrorUtils } from '../../common/utils/error.utils';
 import type { EpicSearch, SitedRepository } from '../plans.interface';
 import type { TrackerEpic } from '../../connectors/trackers/trackers.types';
@@ -20,7 +21,7 @@ export class PlanEpicsUtils {
       if (!tracker || !siteUrl || !projectKey) {
         continue;
       }
-      const site = siteUrl.replace(/\/+$/, '');
+      const site = siteUrl.replace(TRAILING_SLASHES, '');
       const id = `${tracker} ${site}`;
       const search = searches.get(id) ?? { tracker, siteUrl: site, projectKeys: [] };
       searches.set(id, {

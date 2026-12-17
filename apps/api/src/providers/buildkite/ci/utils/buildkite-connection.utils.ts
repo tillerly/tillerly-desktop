@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { assertFound } from '../../../../common/assert';
+import { TRAILING_SLASHES } from '../../../../common/common.constants';
 import type { DomainError } from '../../../../common/domain-error';
 import type { ClientConnection } from '../../../../connectors/vendors/vendors.interface';
 import { VendorFailureSentencesUtils } from '../../../../connectors/vendors/utils/vendor-failure-sentences.utils';
@@ -34,7 +35,7 @@ export class BuildkiteConnectionUtils {
       this.sentences.connectionOf(this.strategy, null),
     );
     const baseUrl = assertFound(url, () => this.noUrl());
-    return { baseUrl: baseUrl.replace(/\/+$/, ''), headers };
+    return { baseUrl: baseUrl.replace(TRAILING_SLASHES, ''), headers };
   }
 
   // The error of a request that never reached Buildkite, for its builds and its logs alike.

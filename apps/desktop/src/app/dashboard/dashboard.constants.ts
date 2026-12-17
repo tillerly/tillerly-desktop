@@ -45,8 +45,9 @@ export const API_PREFIX = '/api/';
 // process signs in with.
 export const LOCAL_SIGN_IN_ROUTE = `/${API}/${LOCAL_SIGN_IN_PATH}`;
 export const PAGE_REFUSED_PATHS: readonly string[] = [LOCAL_SIGN_IN_ROUTE];
-// The slashes a path ends with, which the API's router ignores.
-export const TRAILING_SLASHES = /\/+$/;
+// The slashes a path ends with, which the API's router ignores, read from the first of them: a path
+// of nothing but slashes is read once.
+export const TRAILING_SLASHES = /(?<!\/)\/+$/;
 
 // The page every other path is answered with: the dashboard's router reads the path.
 export const DASHBOARD_INDEX = 'index.html';

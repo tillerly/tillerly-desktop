@@ -26,12 +26,26 @@ const connector = (key: string, url: string | null, builtIn = false): ConnectorF
   credential: null,
 });
 
+// A URL typed on a card has no bound: slashes enough that a run of them read again from each of its
+// slashes takes seconds, and far over what reading it once takes.
+const MANY_SLASHES = '/'.repeat(100_000);
+const READ_AT_ONCE_MS = 500;
+
 const BUILT_IN = connector('jira', 'https://acme.atlassian.net', true);
 const OTHER = connector('jira-other', 'https://other.atlassian.net/');
 
 describe('TrackerSitesUtils.connectorFor: every Jira connector is a site', () => {
   test('Given a connector added for a site, when a project of that site is read, then it is read with that connector, whatever the case and the trailing slash', () => {
     expect(sites.connectorFor('https://Other.atlassian.net', [BUILT_IN, OTHER])).toBe(OTHER);
+  });
+
+  test('Given a site whose URL holds a hundred thousand slashes before its last letter, when it is compared, then it is read at once', () => {
+    const startedAt = performance.now();
+
+    expect(
+      sites.connectorFor(`https://acme.atlassian.net${MANY_SLASHES}x`, [BUILT_IN, OTHER]),
+    ).toBeNull();
+    expect(performance.now() - startedAt).toBeLessThan(READ_AT_ONCE_MS);
   });
 
   test('Given the built-in connector’s site, when a project of it is read, then the built-in connector reads it', () => {

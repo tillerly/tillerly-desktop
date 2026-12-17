@@ -140,7 +140,7 @@ The prose is in [the node](../providers.md).
 | [`apps/api/src/providers/gitlab/code-host/utils/gitlab-cursor.utils.ts`](../../apps/api/src/providers/gitlab/code-host/utils/gitlab-cursor.utils.ts) | GitLab's cursors, opaque to the domain. A note's is its creation time and its id, `<created_at>\|<id>`, ordered by the id alone — the notes of GitLab have one space of ids, which grow. A page's is its number; a branch's page is where it starts in the branches read. |
 | [`apps/api/src/providers/gitlab/code-host/utils/gitlab-review.utils.ts`](../../apps/api/src/providers/gitlab/code-host/utils/gitlab-review.utils.ts) | What GitLab's merge requests and their discussions mean for the service: the commit a merge request landed as, and the notes a review reads. |
 | [`apps/api/src/providers/gitlab/gitlab-failure.strategy.ts`](../../apps/api/src/providers/gitlab/gitlab-failure.strategy.ts) | How a GitLab connection fails (D196): GitLab's token, said in the models' sentences, as the error of the port that reads (the code host's, the tracker's, the CI's). |
-| [`apps/api/src/providers/gitlab/gitlab.constants.ts`](../../apps/api/src/providers/gitlab/gitlab.constants.ts) | Constants: `GITLAB_CONNECTOR_KEY`, `GITLAB_NAME`, `GITLAB_DEFAULT_API_URL`, `GITLAB_REST_PATH`, `GITLAB_GRAPHQL_PATH`, `GITLAB_TRAILING_SLASHES`, `GITLAB_NEXT_PAGE_HEADER`, `GITLAB_FIRST_PAGE`, `GITLAB_QUERY_REFUSED_STATUS`, `GITLAB_SITE_URL`, `GITLAB_CI_CONFIG_FILES`, `GITLAB_REMOTE`, `GITLAB_REFUSED_STATUSES`, `GITLAB_UNAUTHORIZED_STATUS`, `GITLAB_FORBIDDEN_STATUS`, `GITLAB_NOT_FOUND_STATUS`, `GITLAB_RATE_LIMIT_STATUS`, `GITLAB_WHOLE_READ_STATUSES`, `GITLAB_SECOND_MS`, `GITLAB_MCP`, `GITLAB_CONNECTOR`. |
+| [`apps/api/src/providers/gitlab/gitlab.constants.ts`](../../apps/api/src/providers/gitlab/gitlab.constants.ts) | Constants: `GITLAB_CONNECTOR_KEY`, `GITLAB_NAME`, `GITLAB_DEFAULT_API_URL`, `GITLAB_REST_PATH`, `GITLAB_GRAPHQL_PATH`, `GITLAB_NEXT_PAGE_HEADER`, `GITLAB_FIRST_PAGE`, `GITLAB_QUERY_REFUSED_STATUS`, `GITLAB_SITE_URL`, `GITLAB_CI_CONFIG_FILES`, `GITLAB_REMOTE`, `GITLAB_REFUSED_STATUSES`, `GITLAB_UNAUTHORIZED_STATUS`, `GITLAB_FORBIDDEN_STATUS`, `GITLAB_NOT_FOUND_STATUS`, `GITLAB_RATE_LIMIT_STATUS`, `GITLAB_WHOLE_READ_STATUSES`, `GITLAB_SECOND_MS`, `GITLAB_MCP`, `GITLAB_CONNECTOR`. |
 | [`apps/api/src/providers/gitlab/gitlab.interface.ts`](../../apps/api/src/providers/gitlab/gitlab.interface.ts) | Interfaces: `GitLabErrorKind`, `GitLabQuery`, `GitLabPage`. |
 | [`apps/api/src/providers/gitlab/gitlab.plugin.ts`](../../apps/api/src/providers/gitlab/gitlab.plugin.ts) | GitLab, one account and one fine-grained token (D162): gitlab.com, the projects' code host, read-only, through the CodeHost port; its issues, the ticket tracker of the projects whose Tickets are on it, read-only, through the TicketTracker port, the agents writing the issues through GitLab's MCP server with the same token; its pipelines, a CI provider, read-only through the CiProvider port, a Fix the build session reading a red one's logs through the MCP server. |
 | [`apps/api/src/providers/gitlab/gitlab.types.ts`](../../apps/api/src/providers/gitlab/gitlab.types.ts) | Types: `GitLabGraphQlError`. |
@@ -167,7 +167,7 @@ The prose is in [the node](../providers.md).
 
 ## Tests
 
-26 specs, 261 tests.
+26 specs, 264 tests.
 
 - [`apps/api/test/connectors/adf.spec.ts`](../../apps/api/test/connectors/adf.spec.ts) — 4 tests. AdfUtils.toMarkdown: a description with a heading, marks, a list and code the same in markdown; a nested list indented; no description empty; an unknown node's text kept.
   - AdfUtils.toMarkdown — 4
@@ -244,15 +244,15 @@ The prose is in [the node](../providers.md).
   - sprintFieldOf — 2
   - sprintsOf — 3
   - currentSprintOf — 4
-- [`apps/api/test/connectors/repository-url.spec.ts`](../../apps/api/test/connectors/repository-url.spec.ts) — 14 tests. A git remote read once, in the core (D164): its host and its path, a code host's repository by the host it declares and its path's shape, and two remotes compared.
-  - RepositoryUrlUtils.partsOf: a remote’s host and path — 2
+- [`apps/api/test/connectors/repository-url.spec.ts`](../../apps/api/test/connectors/repository-url.spec.ts) — 16 tests. A git remote read once, in the core (D164): its host and its path, a code host's repository by the host it declares and its path's shape, and two remotes compared.
+  - RepositoryUrlUtils.partsOf: a remote’s host and path — 4
   - RepositoryUrlUtils.pathOn: a code host’s repository by the host it declares — 2
   - RepositoryUrlUtils.same — 10
 - [`apps/api/test/connectors/ticket-trackers.spec.ts`](../../apps/api/test/connectors/ticket-trackers.spec.ts) — 12 tests. The ticket trackers (TicketTrackersService): the page of a ticket, the adapter's own; the adapter and the site of a project's Tickets connector; NO_TICKET_TRACKER and TICKET_SITE_NOT_SET refused; and the project a project's tickets are read in, a Jira key refused as GitHub's Issues repository.
   - TicketTrackersService — 9
   - TicketTrackersService: the project a project’s tickets are read in — 3
-- [`apps/api/test/connectors/tracker-sites.spec.ts`](../../apps/api/test/connectors/tracker-sites.spec.ts) — 5 tests. TrackerSitesUtils over the real SiteUrlUtils: a project of a site read with the connector added for it, whatever the case and the trailing slash; the built-in connector's site with it; the site added first when both have one URL; a site no connector has, or no site, none — never the built-in one; a connector's site its URL without its trailing slashes, none without one.
-  - TrackerSitesUtils.connectorFor: every Jira connector is a site — 4
+- [`apps/api/test/connectors/tracker-sites.spec.ts`](../../apps/api/test/connectors/tracker-sites.spec.ts) — 6 tests. TrackerSitesUtils over the real SiteUrlUtils: a project of a site read with the connector added for it, whatever the case and the trailing slash; the built-in connector's site with it; the site added first when both have one URL; a site no connector has, or no site, none — never the built-in one; a connector's site its URL without its trailing slashes, none without one.
+  - TrackerSitesUtils.connectorFor: every Jira connector is a site — 5
   - TrackerSitesUtils.siteOf — 1
 - [`apps/api/test/connectors/vendor-connections.spec.ts`](../../apps/api/test/connectors/vendor-connections.spec.ts) — 4 tests. The connection the domain gives a provider (D130), over stored connectors: its name, its URL and the headers of its scheme, never the secret; no connector, no credential or an expired one refused in the provider's words; on a tracker's site, the one a human added; and what a member has, the secret unread.
   - VendorConnections: the connection the domain gives a provider (D130) — 4

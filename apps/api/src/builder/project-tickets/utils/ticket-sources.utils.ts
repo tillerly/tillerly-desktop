@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { TRAILING_SLASHES } from '../../../common/common.constants';
 import type { Rule } from '../../../common/common.interface';
 import { ErrorUtils } from '../../../common/utils/error.utils';
 import type { TrackerSearchAnswer } from '../../../connectors/trackers/trackers.interface';
@@ -180,7 +181,7 @@ export class TicketSourcesUtils {
             projectName: project.name,
             codeHost,
             tracker: tickets.tracker,
-            siteUrl: siteUrl.replace(/\/+$/, ''),
+            siteUrl: siteUrl.replace(TRAILING_SLASHES, ''),
             projectKey: tickets.projectKey,
             label: tickets.label,
           },

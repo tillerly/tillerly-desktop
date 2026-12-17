@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import type { z } from 'zod';
 import { assertFound, assertNoRefusal } from '../../../common/assert';
+import { TRAILING_SLASHES } from '../../../common/common.constants';
 import {
   GITLAB_CONNECTOR_KEY,
   GITLAB_DEFAULT_API_URL,
   GITLAB_GRAPHQL_PATH,
   GITLAB_NEXT_PAGE_HEADER,
   GITLAB_REST_PATH,
-  GITLAB_TRAILING_SLASHES,
 } from '../gitlab.constants';
 import type { GitLabErrorKind, GitLabPage, GitLabQuery } from '../gitlab.interface';
 import { graphQlAnswerSchema } from '../gitlab.validators';
@@ -125,7 +125,7 @@ export class GitLabApiUtils {
       this.sentences.connectionOf(this.strategy, kind),
     );
     return {
-      baseUrl: (url ?? GITLAB_DEFAULT_API_URL).replace(GITLAB_TRAILING_SLASHES, ''),
+      baseUrl: (url ?? GITLAB_DEFAULT_API_URL).replace(TRAILING_SLASHES, ''),
       headers,
     };
   }

@@ -1,3 +1,4 @@
+import { REMOTE_URL_MAX_CHARS } from '@tillerly/runner/protocol/projects/projects.constants';
 import { describe, expect, test } from 'vitest';
 import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils';
 import { BITBUCKET_REMOTE } from '../../src/providers/atlassian/code-host/bitbucket.constants';
@@ -7,6 +8,10 @@ import { GITLAB_REMOTE } from '../../src/providers/gitlab/gitlab.constants';
 // A git remote read once, in the core (D164): its host and its path, a code host's
 // repository by the host it declares and its path's shape, and two remotes compared.
 const urls = new RepositoryUrlUtils();
+
+// Far over what a remote's reading takes, far under the seconds a run of slashes read again from each
+// of its slashes took.
+const READ_AT_ONCE_MS = 500;
 
 describe('RepositoryUrlUtils.partsOf: a remote’s host and path', () => {
   test.each([
@@ -31,6 +36,24 @@ describe('RepositoryUrlUtils.partsOf: a remote’s host and path', () => {
     'Given %j, a folder used as a remote, when it is read, then it names no host',
     (remote) => {
       expect(urls.partsOf(remote)).toBeNull();
+    },
+  );
+
+  test('Given a host followed by slashes alone, when it is read, then it names no repository', () => {
+    expect(urls.partsOf('git@github.com://')).toBeNull();
+  });
+
+  test.each([
+    ['a URL', 'https://github.com/'],
+    ['the SSH form', 'git@github.com:'],
+  ])(
+    'Given %s as long as a Runner may list one, all slashes but its last letters, when it is read, then it is read at once: a clone’s remote never holds the service',
+    (_form, host) => {
+      const remote = `${host}${'/'.repeat(REMOTE_URL_MAX_CHARS - host.length - 2)} x`;
+      const startedAt = performance.now();
+
+      expect(urls.pathOn(remote, GITHUB_REMOTE)).toBeNull();
+      expect(performance.now() - startedAt).toBeLessThan(READ_AT_ONCE_MS);
     },
   );
 });

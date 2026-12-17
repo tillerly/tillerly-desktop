@@ -22,6 +22,9 @@ describe('--url', () => {
     expect(runnerArgumentsSchema.parse({ url: 'HTTPS://TILLERLY.acme.example/' }).url).toBe(
       'https://tillerly.acme.example',
     );
+    expect(runnerArgumentsSchema.parse({ url: 'https://tillerly.acme.example/app///' }).url).toBe(
+      'https://tillerly.acme.example/app',
+    );
   });
 
   test.each([

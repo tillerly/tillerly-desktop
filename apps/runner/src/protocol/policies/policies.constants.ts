@@ -143,8 +143,9 @@ export const NEVER_OUTSIDE_THE_SANDBOX: readonly string[] = Object.values(
 ).flat();
 
 // What a program's name drops before it is compared (NEVER_OUTSIDE_THE_SANDBOX): its version, the
-// digits and dots it ends with (`python3.12`, `perl5.34`, `pip3`).
-export const PROGRAM_VERSION = /[\d.]+$/;
+// digits and dots it ends with (`python3.12`, `perl5.34`, `pip3`), read from the first of them: the
+// command is an agent's, as long as it writes it.
+export const PROGRAM_VERSION = /(?<![\d.])[\d.]+$/;
 
 // A variable of a command secret: upper-case letters, digits and `_`.
 export const SECRET_VARIABLE = /^[A-Z][A-Z0-9_]{1,63}$/;

@@ -10,8 +10,9 @@ import { CONFIRMATION_ID_MAX } from './control.constants';
 // The control plane a Runner pairs with, without a trailing slash.
 export const controlPlaneUrlSchema = z
   .url({ protocol: /^https?$/ })
-  // One spelling of one control plane: the scheme and the host in lower case, no trailing slash.
-  .transform((url) => new URL(url).href.replace(/\/+$/, ''));
+  // One spelling of one control plane: the scheme and the host in lower case, no trailing slash,
+  // the slashes read from the first of them (a URL's length has no bound).
+  .transform((url) => new URL(url).href.replace(/(?<!\/)\/+$/, ''));
 
 // What the Runner keeps of its pairing (<dataDir>/runner/credentials.json, D71).
 export const runnerCredentialsSchema = z.object({

@@ -93,9 +93,7 @@ rule reads that file. The programs the end-to-end tests start by their path
 extension outside every glob, until one was moved and named. The second ranks every function of the change by how hard it is
 to follow: read the highest whole, even under the limit — accumulators re-decided
 after each step, a `?.` or a `??` on what a schema could settle, a branch a
-table would name. On `scripts/`, which the configuration lints without the
-`sonarjs` plugin, the second command fails on its unknown rule: rank there with
-`'{"complexity":["error",2]}'` alone. **A defect the review finds that a machine can see becomes a
+table would name. It ranks the scripts' JavaScript the same way. **A defect the review finds that a machine can see becomes a
 rule of `eslint.config.mjs`**, its comment naming the defect it is there for —
 never who asked for it, or when —, its threshold measured on the defect itself,
 before it is fixed: the next change cannot write it again. **A new rule's

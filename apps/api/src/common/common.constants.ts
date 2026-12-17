@@ -66,10 +66,15 @@ export const SECRET_BOX_VERSION = 'v1';
 
 // A git remote (D164), in its two forms, each read as its host then its path, the path with no
 // `.git` and no slash at its end: a URL with a scheme — a user, a port, then `/` and the path —, and
-// the SSH form `user@host:path`, its user optional. A local folder matches neither.
+// the SSH form `user@host:path`, its user optional. A local folder matches neither. The path starts
+// at no slash, and the slashes at its end are read from the first of them: each run of slashes is
+// read once, or a remote of 2,048 characters, all slashes, holds the process for seconds.
 export const GIT_URL_REMOTE =
-  /^[a-z][a-z0-9+.-]*:\/\/(?:[^@/\s]+@)?([^/:\s]+)(?::\d+)?\/+(\S+?)(?:\.git)?\/*$/i;
-export const GIT_SSH_REMOTE = /^(?:[^@/\s:]+@)?([^/:\s]+):\/*(\S+?)(?:\.git)?\/*$/;
+  /^[a-z][a-z0-9+.-]*:\/\/(?:[^@/\s]+@)?([^/:\s]+)(?::\d+)?\/+([^/\s]\S*?)(?:\.git)?(?<!\/)\/*$/i;
+export const GIT_SSH_REMOTE = /^(?:[^@/\s:]+@)?([^/:\s]+):\/*([^/\s]\S*?)(?:\.git)?(?<!\/)\/*$/;
+// The slashes a URL typed on a card may end with, which no path is joined after (D166), read from
+// the first of them: a URL's length has no bound.
+export const TRAILING_SLASHES = /(?<!\/)\/+$/;
 // A host's SSH endpoint, `ssh.` or `altssh.` before a domain of two labels or more: the host it
 // serves is what follows. `ssh.example` has no other label, and is a host of its own.
 export const SSH_ENDPOINT = /^(?:alt)?ssh\.(?=[^.]+\.[^.]+)/;

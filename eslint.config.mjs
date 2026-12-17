@@ -317,6 +317,40 @@ const TYPESCRIPT_FILES = [
   'apps/desktop/window/src/**/*.{ts,tsx}',
 ];
 const JAVASCRIPT_FILES = ['**/*.{js,mjs,cjs}'];
+const TEST_FILES = [
+  'apps/*/test/**/*.{ts,tsx}',
+  'apps/*/src/**/*.test.{ts,tsx}',
+  'packages/*/src/**/*.test.{ts,tsx}',
+  'e2e/**/*.{ts,mts}',
+  'apps/desktop/e2e/**/*.mts',
+];
+// The sources SonarQube's set reads: neither the tests nor what they stand on.
+const NOT_FOR_SONAR = TEST_FILES.concat('apps/*/src/test/**/*.{ts,tsx}');
+// A function's limits, the same in the sources and in the scripts, which no type is read of.
+const FUNCTION_LIMITS = {
+  'sonarjs/cognitive-complexity': ['error', COGNITIVE_COMPLEXITY],
+  complexity: ['error', { max: CYCLOMATIC_COMPLEXITY }],
+};
+// The rules of SonarQube's recommended set that find no defect here (D165), each with what it took
+// for one when its sites were read.
+const SONAR_RULES_OFF = {
+  // A part of a split or of a destructured list compared with undefined: its type never says it may
+  // be missing, the value may be.
+  'sonarjs/different-types-comparison': 'off',
+  // A guard that answers true or throws, as Nest asks of it.
+  'sonarjs/no-invariant-returns': 'off',
+  // A sort of keys or file names by code unit, the same on every machine; localeCompare is not.
+  'sonarjs/no-alphabetical-sort': 'off',
+  // no-nested-ternary reads it already.
+  'sonarjs/no-nested-conditional': 'off',
+  // A constant named for a password, never one: the encoding of a password link's hash, the hash of
+  // nobody's password. A secret written in a source is no-hardcoded-secrets', which stays on.
+  'sonarjs/no-hardcoded-passwords': 'off',
+  // The link-local ranges the egress proxy refuses; the transport of the SMTP URL the service is
+  // configured with.
+  'sonarjs/no-hardcoded-ip': 'off',
+  'sonarjs/no-clear-text-protocols': 'off',
+};
 const NO_BARE_SCANNER = {
   object: 'ts',
   property: 'createScanner',
@@ -338,7 +372,8 @@ const PACKAGE_WORDS = [
 const DUPLICATE_STRING_THRESHOLD = 3;
 // ESLint's configuration of the whole repository (D165): what no rule reads, then the rules of
 // every TypeScript file — complexity, no spread, the typed rules —, and the syntax each package or
-// kind of file refuses, every rule's message the defect it is there for.
+// kind of file refuses, every rule's message the defect it is there for. SonarQube's recommended set
+// comes first, on the sources alone: a block after it overrides its thresholds.
 export default tseslint.config(
   {
     ignores: [
@@ -356,6 +391,15 @@ export default tseslint.config(
   },
   {
     files: TYPESCRIPT_FILES,
+    ignores: NOT_FOR_SONAR,
+    plugins: { sonarjs },
+    rules: sonarjs.configs.recommended.rules,
+  },
+  { files: TYPESCRIPT_FILES, ignores: NOT_FOR_SONAR, rules: SONAR_RULES_OFF },
+  { files: TYPESCRIPT_FILES, ignores: TEST_FILES, rules: FUNCTION_LIMITS },
+  { files: JAVASCRIPT_FILES, plugins: { sonarjs }, rules: FUNCTION_LIMITS },
+  {
+    files: TYPESCRIPT_FILES,
     languageOptions: {
       parser: tseslint.parser,
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
@@ -363,8 +407,6 @@ export default tseslint.config(
     linterOptions: { reportUnusedDisableDirectives: 'error' },
     plugins: { '@typescript-eslint': tseslint.plugin, sonarjs },
     rules: {
-      'sonarjs/cognitive-complexity': ['error', COGNITIVE_COMPLEXITY],
-      complexity: ['error', { max: CYCLOMATIC_COMPLEXITY }],
       'max-depth': ['error', MAX_DEPTH],
       'no-nested-ternary': 'error',
       'sonarjs/no-duplicate-string': ['error', { threshold: DUPLICATE_STRING_THRESHOLD }],
@@ -524,16 +566,8 @@ export default tseslint.config(
     },
   },
   {
-    files: [
-      'apps/*/test/**/*.{ts,tsx}',
-      'apps/*/src/**/*.test.{ts,tsx}',
-      'packages/*/src/**/*.test.{ts,tsx}',
-      'e2e/**/*.{ts,mts}',
-      'apps/desktop/e2e/**/*.mts',
-    ],
+    files: TEST_FILES,
     rules: {
-      'sonarjs/cognitive-complexity': 'off',
-      complexity: 'off',
       'sonarjs/no-duplicate-string': 'off',
       'no-restricted-syntax': ['error'].concat(NO_SPREAD, NO_UNCHECKED_CUT, NAMED_PARAMETER_TYPES),
     },

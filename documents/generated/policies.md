@@ -129,7 +129,7 @@ The prose is in [the node](../policies.md).
 
 ## Tests
 
-17 specs, 171 tests.
+17 specs, 172 tests.
 
 - [`apps/api/test/integration/permission-requests.spec.ts`](../../apps/api/test/integration/permission-requests.spec.ts) — 31 tests. The Permission requests (D154) on the service started whole over a migrated PostgreSQL database: a request posted by the member's Runner for a run it holds, stored once by its id, one pending by run, kind and target; answered on the dashboard once, for the session, always — a rule of their Policy for the run's agent, in the same transaction — or deny, once, only while pending and its run running; closed with its run (RunFinished); the answer pushed to a Runner that said it asks (PERMISSION_REQUESTS_CAPABILITY) and sent again at its hello; the Runner app told.
   - A Permission request asked (D154) — 3
@@ -151,8 +151,8 @@ The prose is in [the node](../policies.md).
   - PermissionRequestMapper (D154) — 5
 - [`apps/api/test/policies/code-grants.spec.ts`](../../apps/api/test/policies/code-grants.spec.ts) — 5 tests. What the code gives each agent before any rule (D155), by MCP server: the workflow's, the Runner's, and one per server the integrations of the member's connectors name.
   - CodeGrantsUtils: what the code gives an agent, by MCP server (D155) — 5
-- [`apps/api/test/policies/policies.spec.ts`](../../apps/api/test/policies/policies.spec.ts) — 15 tests. Proves the code's fixed limits on a member's Policy by kind (D153), and its room alone as Always's transaction counts it; a command written as a line refused by the schema; the note a session's prompt is given; the mapper's rows, views, connector tools and refusals (D155); and the capability a job of the member's Policy needs of its Runner.
-  - The code's fixed limits on a member's Policy (D153) — 8
+- [`apps/api/test/policies/policies.spec.ts`](../../apps/api/test/policies/policies.spec.ts) — 16 tests. Proves the code's fixed limits on a member's Policy by kind (D153), and its room alone as Always's transaction counts it; a command written as a line refused by the schema; the note a session's prompt is given; the mapper's rows, views, connector tools and refusals (D155); and the capability a job of the member's Policy needs of its Runner.
+  - The code's fixed limits on a member's Policy (D153) — 9
   - What a session is told of its member's Policy — 2
   - PolicyMapper: a rule as one row (D153) — 2
   - PolicyMapper: a connector's tools and the refusals, as the page reads them (D155) — 2

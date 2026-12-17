@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { z } from 'zod';
+import { TRAILING_SLASHES } from '../../../common/common.constants';
 import {
   BITBUCKET_ANY_STATE,
   BITBUCKET_BRANCH_PAGE,
@@ -302,7 +303,7 @@ export class BitbucketClient extends CodeHost {
       BITBUCKET_CONNECTOR_KEY,
       this.sentences.connectionOf(this.strategy, null),
     );
-    return { baseUrl: (url ?? BITBUCKET_DEFAULT_API_URL).replace(/\/+$/, ''), headers };
+    return { baseUrl: (url ?? BITBUCKET_DEFAULT_API_URL).replace(TRAILING_SLASHES, ''), headers };
   }
 
   // A failure of one repository's read — a 403 or a 404 on it, an answer that does not parse —, kept as

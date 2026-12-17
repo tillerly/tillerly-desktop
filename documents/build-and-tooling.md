@@ -137,6 +137,9 @@ beyond either:
   desktop's.
 - `npm run lint` runs ESLint with an 8 GB heap (`NODE_OPTIONS=--max-old-space-size=8192`): the typed
   rules load a program per package.
+- **A new version of `eslint-plugin-sonarjs` may bring rules**: its recommended set is taken whole, so
+  a rule added to it is on at the upgrade, and `npm run lint` names its sites — read, then fixed,
+  suppressed or the rule put in `SONAR_RULES_OFF` with its reason.
 - `npm test` and `npm run build` are sequential (`&&`): a failing suite, or a failing build, skips the
   next.
 - `npm run e2e` builds into `e2e/.stack/` and starts on 4191, 4192 and 4194, the vendors faked on 4193 —
@@ -391,11 +394,12 @@ browser ─► http://localhost:5173  (Vite, HMR)       (no dashboard: D106, the
   generated client, `dist/`, a package's `bundle/`. `npm run lint` runs it, typed
   (`projectService`), with an 8 GB heap, and `npm run verify` runs it after the format check.
   Each rule is there because a defect of its kind was written and a review found it, and its comment
-  in the configuration says which:
+  in the configuration says which — but SonarQube's, which come in as a set:
 
   | Rule | What it refuses |
   |---|---|
-  | `sonarjs/cognitive-complexity` (6), `complexity` (8), `max-depth` (3), `no-nested-ternary` | a function hard to follow: the first `ticketsOf` of GitLab's tracker measured 7 and 11, rewritten 1 and 2. Off for the complexity of tests, which are lists of cases |
+  | `sonarjs/cognitive-complexity` (6), `complexity` (8), `max-depth` (3), `no-nested-ternary` | a function hard to follow: the first `ticketsOf` of GitLab's tracker measured 7 and 11, rewritten 1 and 2. The two complexities hold the scripts' JavaScript too (`FUNCTION_LIMITS`, `JAVASCRIPT_FILES`), and are off in the tests, which are lists of cases |
+  | `sonarjs.configs.recommended`, in the sources only (`NOT_FOR_SONAR`: the tests and `src/test/` left out) | what SonarQube's recommended set reads: a pattern whose time grows faster than its text (`super-linear-regex`), a template inside a template, a parameter that picks what a method does, an API deprecated, a `sort` or a `reverse` that changes its list while it is read as a value. Less the seven of `SONAR_RULES_OFF`, each with why beside it: `different-types-comparison`, `no-invariant-returns`, `no-alphabetical-sort`, `no-nested-conditional` (`no-nested-ternary` reads it), `no-hardcoded-passwords` (`no-hardcoded-secrets` stays), `no-hardcoded-ip`, `no-clear-text-protocols`. It comes before the other blocks, which set the cognitive limit at 6 over its 15 |
   | `sonarjs/no-duplicate-string` (3) | a literal written three times or more: named once, a constant or a util (CLAUDE.md, "Every file read and rewritten"). Off in the tests, whose cases say their own words |
   | `no-restricted-syntax`, the no-spread selectors | a spread, a JSX spread, a destructuring rest, a merge by `Object.assign` (CLAUDE.md §3) |
   | `no-restricted-syntax`, the unchecked cut | `slice` or `substring` at an `indexOf`: -1 cuts in silence |
@@ -430,8 +434,12 @@ browser ─► http://localhost:5173  (Vite, HMR)       (no dashboard: D106, the
   alone (`.prettierignore`). A rule added later lists what predates it the same way, once every site
   was read: a site of a security check is fixed, never suppressed — the silent catch's in the
   Runner's denials of its worktrees and of a repository's `.mcp.json` ([runner](runner.md#against-a-compromised-control-plane-d176))
-  —, and the benign ones (a listing passing over a folder it cannot read) are suppressed with
-  `eslint . --suppress-all`, after `npm run lint:prune` drops what the fixes emptied. A new rule's
+  —, and the benign ones (a listing passing over a folder it cannot read) are suppressed, after
+  `npm run lint:prune` drops what the fixes emptied, with `eslint . --suppress-rule <rule>` for each new
+  rule: `--suppress-all` would list too what another session working in the tree has just broken. Of
+  SonarQube's slow patterns, those that read a text of no bound or of somebody else's were rewritten —
+  a git remote, a URL's trailing slashes, a command's program —; the nine listed read the code's own
+  constants, what a program of the machine or the harness says, or a text in its reader's own browser. A new rule's
   selectors are tried on every syntactic form of its defect first (`standards-review`).
 
 ## The package boundaries check
@@ -1029,6 +1037,9 @@ sequenceDiagram
 - **Violations of the lint's rules that predate them** (D165) — listed in `eslint-suppressions.json`,
   which counts them by file and rule: spreads and destructuring rests ("The no-spread rule") the most,
   then conditions on what is never missing, functions over the cyclomatic or the cognitive limit,
+  in the sources and in ten functions of the scripts (`check-boundaries.mjs`, `check-documents.mjs`,
+  `contracts.mjs` the hardest to follow), what SonarQube's set found the day it came in (templates
+  inside templates and parameters that pick a behaviour the most),
   literals written three times, defaults read outside a schema in the providers, non-null assertions,
   duplicate imports, promises nobody awaits, and three contract files importing what a contract may
   not (`connector-plugin.interface.ts`, Nest and four ports; `vendors/vendors.interface.ts`,

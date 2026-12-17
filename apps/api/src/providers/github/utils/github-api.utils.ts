@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { z } from 'zod';
+import { TRAILING_SLASHES } from '../../../common/common.constants';
 import { GITHUB_CONNECTOR_KEY, GITHUB_DEFAULT_API_URL } from '../github.constants';
 import type { GitHubErrorKind, GitHubQuery, GraphQlRead } from '../github.interface';
 import { graphQlAnswerSchema } from '../github.validators';
@@ -92,6 +93,6 @@ export class GitHubApiUtils {
       GITHUB_CONNECTOR_KEY,
       this.sentences.connectionOf(this.strategy, kind),
     );
-    return { baseUrl: (url ?? GITHUB_DEFAULT_API_URL).replace(/\/+$/, ''), headers };
+    return { baseUrl: (url ?? GITHUB_DEFAULT_API_URL).replace(TRAILING_SLASHES, ''), headers };
   }
 }

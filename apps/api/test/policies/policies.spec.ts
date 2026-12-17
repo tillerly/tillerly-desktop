@@ -32,6 +32,9 @@ const codeGrants = new CodeGrantsUtils(
 const API_PORT = 4100;
 
 // The refusal code of a rule, or null: what the code's fixed limits say of it.
+// Far over what reading a name once takes, far under what reading it again from each digit does.
+const READ_AT_ONCE_MS = 500;
+
 const refusalOf = (body: AddPolicyRuleBody, integrated = false, held = 0): string | null =>
   limits.refusalOf(limits.factsOfRule(body, integrated, API_PORT, held))?.code ?? null;
 
@@ -54,6 +57,14 @@ describe("The code's fixed limits on a member's Policy (D153)", () => {
       expect(refusalOf({ kind: 'command', command, agents: ['resolver'] })).toBe(code);
     },
   );
+
+  test('Given a program’s name of a hundred thousand digits before its last letter, when its version is dropped, then it is read at once', () => {
+    const name = `${'1'.repeat(100_000)}x`;
+    const startedAt = performance.now();
+
+    expect(limits.programOf(`${name} --help`)).toBe(name);
+    expect(performance.now() - startedAt).toBeLessThan(READ_AT_ONCE_MS);
+  });
 
   test('Given a Policy that holds as many lines of a kind as a session carries, when one more is added, then it is refused, naming the most; a tool has no bound', () => {
     const command: AddPolicyRuleBody = {

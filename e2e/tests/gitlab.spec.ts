@@ -11,16 +11,17 @@ import { signIn, StackApi, WORKING_TOKEN } from './support/stack-api';
 import type { BranchPageRow, ImportablePageRow } from './support/support.interface';
 
 // GitLab as a code host on the fake GitLab (D162, D166): a fine-grained token connected, its secret
-// never shown, its help saying where it is made; a legacy token its MCP server refuses said refused
-// in GitLab's words; and an import from GitLab beside Bitbucket's and GitHub's, its branches in the
-// order of their commits.
+// never shown, its help saying where it is made, whatever slashes the card's URL ends with; a legacy
+// token its MCP server refuses said refused in GitLab's words; and an import from GitLab beside
+// Bitbucket's and GitHub's, its branches in the order of their commits.
 
 // GitLab's card on the fake GitLab, with no credential: what the member opens to connect a token.
-const openEmptyGitLabCard = async (page: Page) => {
+// The URL is the fake's own unless a test writes it another way.
+const openEmptyGitLabCard = async (page: Page, url = `${VENDORS_URL}${GITLAB_PATH}`) => {
   await signIn(page);
   const api = new StackApi(page);
   const gitlab = await api.connector('gitlab');
-  await api.write('PATCH', `/connectors/${gitlab.id}`, { url: `${VENDORS_URL}${GITLAB_PATH}` });
+  await api.write('PATCH', `/connectors/${gitlab.id}`, { url });
   if (gitlab.credential !== null) {
     await api.write('DELETE', `/connectors/${gitlab.id}/credential`);
   }
@@ -50,6 +51,21 @@ test.describe('GitLab as a code host: its token tested, its projects imported', 
     // The test asked GitLab's MCP server too, under the card's URL, as the agents reach it (D166).
     await expect(detail).toContainText("The agents can use GitLab's MCP server: 5 tools");
     await expect(detail).not.toContainText(WORKING_TOKEN);
+  });
+
+  test('Given a GitLab URL that ends with slashes, when the member connects its token and imports from it, then the token is accepted, the agents’ MCP server is reached and its projects are listed: no path is joined after a slash (D166)', async ({
+    page,
+  }) => {
+    const detail = await openEmptyGitLabCard(page, `${VENDORS_URL}${GITLAB_PATH}///`);
+    await detail.getByLabel(/token/i).fill(WORKING_TOKEN);
+    await detail.getByRole('button', { name: 'Connect' }).click();
+
+    await expect(connectorRowOf(page, 'GitLab')).toContainText('Connected');
+    await expect(detail).toContainText("The agents can use GitLab's MCP server: 5 tools");
+    const listed = await new StackApi(page).get<ImportablePageRow>(
+      '/projects/import?codeHost=gitlab',
+    );
+    expect(listed.repositories.map(({ slug }) => slug)).toEqual(FAKE_GITLAB_PROJECTS);
   });
 
   test('Given a legacy token, which GitLab’s REST API takes and its MCP server refuses, when the member connects it, then its row says it is refused, and its detail says the agents’ MCP server refused it, in GitLab’s words (D166)', async ({

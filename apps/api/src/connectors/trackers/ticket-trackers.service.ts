@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { raise } from '../../common/assert';
+import { TRAILING_SLASHES } from '../../common/common.constants';
 import { Registry } from '../../common/registry';
 import { NO_TICKET_KEY_EXAMPLE, TICKET_TRACKERS } from './trackers.constants';
 import { TrackerAdapterMissing, TrackerProjectKeyRefused, TrackerUnknown } from './trackers.errors';
@@ -76,7 +77,7 @@ export class TicketTrackersService {
   // or a tracker the service has no adapter for.
   at({ tracker, siteUrl }: TrackerAt): TrackerOfProject | null {
     const found = (tracker && siteUrl.trim() && this.of(tracker)) || null;
-    return found && { tracker: found, siteUrl: siteUrl.trim().replace(/\/+$/, '') };
+    return found && { tracker: found, siteUrl: siteUrl.trim().replace(TRAILING_SLASHES, '') };
   }
 
   // The site the tickets of a Tickets connector are on, its URL: null for none.

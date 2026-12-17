@@ -1,10 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { TRAILING_SLASHES } from '../../common/common.constants';
 import {
   CONNECTOR_CATALOGUE,
   CUSTOM_CONNECTOR_GROUP,
   NO_GUIDANCE,
   NO_MINIMUM_TOOLS,
-  TRAILING_SLASHES,
 } from '../connectors.constants';
 import type {
   AgentMcpServer,

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { z } from 'zod';
+import { TRAILING_SLASHES } from '../../../common/common.constants';
 import type { TtlEntry } from '../../../common/common.interface';
 import { TtlCacheUtils } from '../../../common/utils/ttl-cache.utils';
 import { OptionalUtils } from '../../../common/utils/optional.utils';
@@ -188,7 +189,7 @@ export class JiraClient extends TicketTracker {
   // A ticket is at browse/<KEY> on its site: the whole key in one slot.
   ticketUrlTemplate(siteUrl: string): TicketUrlTemplate {
     return {
-      template: `${siteUrl.replace(/\/+$/, '')}/${JIRA_TICKET_PATH}${TICKET_KEY_SLOT}`,
+      template: `${siteUrl.replace(TRAILING_SLASHES, '')}/${JIRA_TICKET_PATH}${TICKET_KEY_SLOT}`,
       keyPattern: null,
     };
   }
@@ -308,6 +309,6 @@ export class JiraClient extends TicketTracker {
     if (!baseUrl) {
       throw new JiraError(`${name} has no site URL: set its Site URL on the Connectors page`);
     }
-    return { baseUrl: baseUrl.replace(/\/+$/, ''), headers };
+    return { baseUrl: baseUrl.replace(TRAILING_SLASHES, ''), headers };
   }
 }

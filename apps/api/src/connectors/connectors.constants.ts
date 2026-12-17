@@ -44,6 +44,3 @@ export const VENDOR_TIMEOUT_MS = 20_000;
 
 // The statuses of a vendor's answer that refuse the credential: a connection test marks it refused.
 export const REFUSED_STATUSES: readonly number[] = [401, 403];
-
-// The slashes a URL typed on a card may end with, which no path is joined after (D166).
-export const TRAILING_SLASHES = /\/+$/;

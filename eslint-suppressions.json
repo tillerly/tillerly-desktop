@@ -1,4 +1,12 @@
 {
+  ".claude/skills/standards-review/scan.mjs": {
+    "complexity": {
+      "count": 1
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    }
+  },
   "apps/api/src/actors/actor.mapper.ts": {
     "no-restricted-syntax": {
       "count": 1
@@ -68,6 +76,11 @@
       "count": 1
     }
   },
+  "apps/api/src/common/utils/optional.utils.ts": {
+    "sonarjs/no-selector-parameter": {
+      "count": 1
+    }
+  },
   "apps/api/src/common/utils/pagination.utils.ts": {
     "no-restricted-syntax": {
       "count": 1
@@ -131,6 +144,11 @@
       "count": 1
     }
   },
+  "apps/api/src/connectors/utils/auth-headers.utils.ts": {
+    "sonarjs/no-nested-template-literals": {
+      "count": 1
+    }
+  },
   "apps/api/src/connectors/utils/connector-names.utils.ts": {
     "no-nested-ternary": {
       "count": 1
@@ -154,6 +172,39 @@
   "apps/api/src/credentials/prisma/prisma-credential.repository.ts": {
     "no-restricted-syntax": {
       "count": 4
+    }
+  },
+  "apps/api/src/credentials/utils/credential-problem.utils.ts": {
+    "sonarjs/no-nested-template-literals": {
+      "count": 1
+    }
+  },
+  "apps/api/src/custom-prompts/custom-prompts.errors.ts": {
+    "sonarjs/no-nested-template-literals": {
+      "count": 1
+    }
+  },
+  "apps/api/src/custom-prompts/prompt-blocks/prompt-block.mapper.ts": {
+    "sonarjs/no-identical-functions": {
+      "count": 1
+    }
+  },
+  "apps/api/src/custom-prompts/prompt-blocks/prompt-blocks.errors.ts": {
+    "sonarjs/no-nested-template-literals": {
+      "count": 1
+    }
+  },
+  "apps/api/src/custom-prompts/utils/custom-prompt-rules.utils.ts": {
+    "sonarjs/no-selector-parameter": {
+      "count": 1
+    }
+  },
+  "apps/api/src/custom-prompts/utils/prompt-block-rules.utils.ts": {
+    "sonarjs/no-selector-parameter": {
+      "count": 1
+    },
+    "sonarjs/reduce-initial-value": {
+      "count": 1
     }
   },
   "apps/api/src/deactivation/deactivation.mapper.ts": {
@@ -222,8 +273,16 @@
       "count": 7
     }
   },
+  "apps/api/src/invitations/utils/invitation-rules.utils.ts": {
+    "sonarjs/no-selector-parameter": {
+      "count": 1
+    }
+  },
   "apps/api/src/mcp/mcp.validators.ts": {
     "no-restricted-syntax": {
+      "count": 2
+    },
+    "sonarjs/deprecation": {
       "count": 2
     }
   },
@@ -293,6 +352,11 @@
       "count": 3
     }
   },
+  "apps/api/src/permission-requests/utils/always-rule.utils.ts": {
+    "sonarjs/prefer-regexp-exec": {
+      "count": 1
+    }
+  },
   "apps/api/src/plans/drafts/plan-drafts.service.ts": {
     "complexity": {
       "count": 1
@@ -335,11 +399,19 @@
     },
     "sonarjs/cognitive-complexity": {
       "count": 1
+    },
+    "sonarjs/no-nested-template-literals": {
+      "count": 1
     }
   },
   "apps/api/src/plans/plan.mapper.ts": {
     "no-restricted-syntax": {
       "count": 7
+    }
+  },
+  "apps/api/src/plans/plans.types.ts": {
+    "sonarjs/redundant-type-aliases": {
+      "count": 1
     }
   },
   "apps/api/src/plans/prisma/prisma-plan-conversation.repository.ts": {
@@ -390,6 +462,16 @@
       "count": 2
     }
   },
+  "apps/api/src/policies/policy.mapper.ts": {
+    "sonarjs/no-misleading-array-reverse": {
+      "count": 1
+    }
+  },
+  "apps/api/src/prisma/prisma-transactions.ts": {
+    "sonarjs/void-use": {
+      "count": 1
+    }
+  },
   "apps/api/src/projects/prisma/prisma-project.repository.ts": {
     "no-restricted-syntax": {
       "count": 22
@@ -431,10 +513,16 @@
   "apps/api/src/projects/utils/scan-plan.utils.ts": {
     "no-restricted-syntax": {
       "count": 4
+    },
+    "sonarjs/no-misleading-array-reverse": {
+      "count": 1
     }
   },
   "apps/api/src/providers/atlassian/code-host/bitbucket.client.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
+      "count": 2
+    },
+    "sonarjs/no-nested-template-literals": {
       "count": 2
     }
   },
@@ -451,6 +539,11 @@
       "count": 2
     }
   },
+  "apps/api/src/providers/atlassian/code-host/utils/bitbucket-query.utils.ts": {
+    "sonarjs/no-nested-template-literals": {
+      "count": 1
+    }
+  },
   "apps/api/src/providers/atlassian/code-host/utils/bitbucket-refusal.utils.ts": {
     "no-nested-ternary": {
       "count": 1
@@ -462,6 +555,12 @@
   "apps/api/src/providers/atlassian/tracker/jira.client.ts": {
     "no-restricted-syntax": {
       "count": 3
+    },
+    "sonarjs/no-nested-template-literals": {
+      "count": 1
+    },
+    "sonarjs/prefer-regexp-exec": {
+      "count": 1
     }
   },
   "apps/api/src/providers/atlassian/tracker/jira.constants.ts": {
@@ -488,6 +587,9 @@
   "apps/api/src/providers/atlassian/tracker/utils/jira-jql.utils.ts": {
     "no-restricted-syntax": {
       "count": 1
+    },
+    "sonarjs/no-nested-template-literals": {
+      "count": 3
     }
   },
   "apps/api/src/providers/github/ci/github-actions.client.ts": {
@@ -539,6 +641,14 @@
   },
   "apps/api/src/providers/github/utils/github-failure.utils.ts": {
     "no-restricted-syntax": {
+      "count": 1
+    },
+    "sonarjs/no-nested-template-literals": {
+      "count": 1
+    }
+  },
+  "apps/api/src/providers/gitlab/utils/gitlab-failure.utils.ts": {
+    "sonarjs/no-nested-template-literals": {
       "count": 1
     }
   },
@@ -593,6 +703,9 @@
   "apps/api/src/runs/dispatch/run-log.writer.ts": {
     "no-restricted-syntax": {
       "count": 2
+    },
+    "sonarjs/no-async-constructor": {
+      "count": 1
     }
   },
   "apps/api/src/runs/plannable-run.mapper.ts": {
@@ -639,6 +752,9 @@
     },
     "sonarjs/cognitive-complexity": {
       "count": 1
+    },
+    "sonarjs/no-nested-template-literals": {
+      "count": 4
     }
   },
   "apps/api/src/runs/prisma/prisma-run-lifecycle.repository.ts": {
@@ -714,6 +830,9 @@
   "apps/api/src/runs/utils/run-outcome.utils.ts": {
     "no-nested-ternary": {
       "count": 1
+    },
+    "sonarjs/no-nested-template-literals": {
+      "count": 1
     }
   },
   "apps/api/src/runs/views/run-view.mapper.ts": {
@@ -757,6 +876,11 @@
       "count": 2
     }
   },
+  "apps/api/src/users/users.validators.ts": {
+    "sonarjs/concise-regex": {
+      "count": 1
+    }
+  },
   "apps/api/src/work/builds/prisma/prisma-build.repository.ts": {
     "no-restricted-syntax": {
       "count": 1
@@ -773,6 +897,9 @@
     },
     "no-restricted-syntax": {
       "count": 5
+    },
+    "sonarjs/no-misleading-array-reverse": {
+      "count": 1
     }
   },
   "apps/api/src/work/tickets/prisma/prisma-followed-ticket.repository.ts": {
@@ -1423,6 +1550,16 @@
       "count": 2
     }
   },
+  "apps/desktop/scripts/draw-icons.mjs": {
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/app/local-api/utils/local-api-rules.utils.ts": {
+    "sonarjs/no-selector-parameter": {
+      "count": 1
+    }
+  },
   "apps/desktop/src/app/utils/app-view.utils.ts": {
     "complexity": {
       "count": 1
@@ -1431,8 +1568,21 @@
       "count": 1
     }
   },
+  "apps/desktop/src/app/utils/app-words.utils.ts": {
+    "sonarjs/no-async-constructor": {
+      "count": 1
+    }
+  },
   "apps/desktop/src/app/utils/login-files.utils.ts": {
     "sonarjs/no-duplicate-string": {
+      "count": 1
+    },
+    "sonarjs/no-nested-template-literals": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/bridge/bridge.validators.ts": {
+    "sonarjs/concise-regex": {
       "count": 1
     }
   },
@@ -1456,11 +1606,26 @@
       "count": 1
     }
   },
+  "apps/desktop/src/common/utils/optional.utils.ts": {
+    "sonarjs/no-selector-parameter": {
+      "count": 1
+    }
+  },
   "apps/desktop/src/common/utils/process.utils.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },
     "complexity": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/service/launchd/launchd.constants.ts": {
+    "sonarjs/super-linear-regex": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/service/systemd/systemd.constants.ts": {
+    "sonarjs/concise-regex": {
       "count": 1
     }
   },
@@ -1472,6 +1637,9 @@
   "apps/desktop/src/service/utils/systemd-unit.utils.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 2
+    },
+    "sonarjs/no-nested-template-literals": {
+      "count": 1
     }
   },
   "apps/runner/src/common/json-file.service.ts": {
@@ -1486,6 +1654,11 @@
   },
   "apps/runner/src/common/utils/coalesce.utils.ts": {
     "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/common/utils/optional.utils.ts": {
+    "sonarjs/no-selector-parameter": {
       "count": 1
     }
   },
@@ -1541,6 +1714,14 @@
   "apps/runner/src/control/utils/control-access.utils.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
+    },
+    "sonarjs/prefer-regexp-exec": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/control/utils/control-socket.utils.ts": {
+    "sonarjs/no-selector-parameter": {
+      "count": 1
     }
   },
   "apps/runner/src/egress/utils/proxy-target.utils.ts": {
@@ -1550,6 +1731,9 @@
   },
   "apps/runner/src/harnesses/claude/claude-harness.adapter.ts": {
     "no-duplicate-imports": {
+      "count": 1
+    },
+    "sonarjs/no-nested-template-literals": {
       "count": 1
     }
   },
@@ -1561,6 +1745,9 @@
   "apps/runner/src/harnesses/claude/claude.constants.ts": {
     "no-restricted-syntax": {
       "count": 11
+    },
+    "sonarjs/super-linear-regex": {
+      "count": 2
     }
   },
   "apps/runner/src/harnesses/claude/utils/claude-event-parser.utils.ts": {
@@ -1579,6 +1766,14 @@
   "apps/runner/src/harnesses/claude/utils/claude-usage.utils.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 2
+    },
+    "sonarjs/no-nested-template-literals": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/harnesses/claude/utils/claude-version.utils.ts": {
+    "sonarjs/super-linear-regex": {
+      "count": 1
     }
   },
   "apps/runner/src/harnesses/harness-adapters.module.ts": {
@@ -1596,9 +1791,17 @@
       "count": 4
     }
   },
+  "apps/runner/src/machine-settings/utils/machine-settings.utils.ts": {
+    "sonarjs/no-selector-parameter": {
+      "count": 2
+    }
+  },
   "apps/runner/src/projects/clone-checkout/clone-checkout.adapter.ts": {
     "no-restricted-syntax": {
       "count": 3
+    },
+    "sonarjs/no-selector-parameter": {
+      "count": 1
     }
   },
   "apps/runner/src/projects/clone-turns.service.ts": {
@@ -1656,6 +1859,26 @@
       "count": 2
     }
   },
+  "apps/runner/src/protocol/machine-settings/machine-settings.validators.ts": {
+    "sonarjs/concise-regex": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/protocol/policies/policies.constants.ts": {
+    "sonarjs/regex-complexity": {
+      "count": 2
+    }
+  },
+  "apps/runner/src/protocol/projects/projects.constants.ts": {
+    "sonarjs/regex-complexity": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/protocol/work/work.constants.ts": {
+    "sonarjs/concise-regex": {
+      "count": 1
+    }
+  },
   "apps/runner/src/runner/runner-console.logger.ts": {
     "no-restricted-syntax": {
       "count": 1
@@ -1681,11 +1904,21 @@
       "count": 1
     }
   },
+  "apps/runner/src/sessions/utils/caseless-glob.utils.ts": {
+    "sonarjs/super-linear-regex": {
+      "count": 1
+    }
+  },
   "apps/runner/src/sessions/utils/prompt-renderer.utils.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },
     "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/runner/src/sessions/utils/run-outcome.utils.ts": {
+    "sonarjs/no-nested-template-literals": {
       "count": 1
     }
   },
@@ -1734,6 +1967,9 @@
     },
     "no-restricted-syntax": {
       "count": 6
+    },
+    "sonarjs/no-misleading-array-reverse": {
+      "count": 1
     }
   },
   "apps/runner/test/control-plane/pairing-browser.spec.ts": {
@@ -1883,6 +2119,9 @@
   "apps/web/src/features/builder/ticket-groups.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
+    },
+    "sonarjs/use-type-alias": {
+      "count": 1
     }
   },
   "apps/web/src/features/builder/unconfigured-notice.ts": {
@@ -1930,6 +2169,16 @@
   },
   "apps/web/src/features/delivery/message-parts.ts": {
     "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/desktop-start/components/StartGate.tsx": {
+    "sonarjs/function-return-type": {
+      "count": 1
+    }
+  },
+  "apps/web/src/features/desktop-update/components/UpdateGate.tsx": {
+    "sonarjs/function-return-type": {
       "count": 1
     }
   },
@@ -2060,6 +2309,12 @@
     },
     "no-restricted-syntax": {
       "count": 2
+    },
+    "sonarjs/regex-complexity": {
+      "count": 1
+    },
+    "sonarjs/super-linear-regex": {
+      "count": 2
     }
   },
   "apps/web/src/features/plans/plan-status.test.ts": {
@@ -2097,6 +2352,11 @@
       "count": 1
     }
   },
+  "apps/web/src/features/prompts/queries.ts": {
+    "sonarjs/deprecation": {
+      "count": 1
+    }
+  },
   "apps/web/src/features/prompts/studio/StudioPage.tsx": {
     "no-restricted-syntax": {
       "count": 1
@@ -2105,6 +2365,9 @@
   "apps/web/src/features/prompts/studio/components/SaveVersionDialog.tsx": {
     "no-restricted-syntax": {
       "count": 1
+    },
+    "sonarjs/deprecation": {
+      "count": 2
     }
   },
   "apps/web/src/features/prompts/studio/slash.ts": {
@@ -2334,6 +2597,11 @@
       "count": 1
     }
   },
+  "packages/ui/src/lib/form/use-schema-form.ts": {
+    "sonarjs/deprecation": {
+      "count": 2
+    }
+  },
   "packages/ui/src/molecules/BoundedTextarea.tsx": {
     "no-restricted-syntax": {
       "count": 2
@@ -2352,6 +2620,11 @@
   "packages/ui/src/molecules/ConfirmDialog.tsx": {
     "no-restricted-syntax": {
       "count": 2
+    }
+  },
+  "packages/ui/src/molecules/LabelledBadge.tsx": {
+    "sonarjs/prefer-read-only-props": {
+      "count": 1
     }
   },
   "packages/ui/src/molecules/PasswordInput.tsx": {
@@ -2379,6 +2652,21 @@
       "count": 1
     }
   },
+  "packages/ui/src/organisms/Async.tsx": {
+    "sonarjs/prefer-read-only-props": {
+      "count": 1
+    }
+  },
+  "packages/ui/src/organisms/ColumnHeads.tsx": {
+    "sonarjs/prefer-read-only-props": {
+      "count": 1
+    }
+  },
+  "packages/ui/src/organisms/PanesAsync.tsx": {
+    "sonarjs/prefer-read-only-props": {
+      "count": 1
+    }
+  },
   "packages/ui/src/organisms/code-editor-theme.ts": {
     "sonarjs/no-duplicate-string": {
       "count": 11
@@ -2389,8 +2677,52 @@
       "count": 1
     }
   },
+  "packages/ui/src/organisms/section-outline.ts": {
+    "sonarjs/super-linear-regex": {
+      "count": 2
+    }
+  },
   "packages/ui/src/organisms/text-compare.ts": {
     "sonarjs/no-duplicate-string": {
+      "count": 1
+    }
+  },
+  "scripts/check-boundaries.mjs": {
+    "complexity": {
+      "count": 2
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 2
+    }
+  },
+  "scripts/check-documents.mjs": {
+    "complexity": {
+      "count": 2
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 3
+    }
+  },
+  "scripts/check-retro.mjs": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "scripts/contracts.mjs": {
+    "complexity": {
+      "count": 1
+    },
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    }
+  },
+  "scripts/documents/file-rows.mjs": {
+    "sonarjs/cognitive-complexity": {
+      "count": 1
+    }
+  },
+  "scripts/documents/spec-rows.mjs": {
+    "sonarjs/cognitive-complexity": {
       "count": 1
     }
   }

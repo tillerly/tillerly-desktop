@@ -10,8 +10,6 @@ export const GITLAB_DEFAULT_API_URL = 'https://gitlab.com/api/v4';
 // The REST API's path under a GitLab's address, which its GraphQL API's replaces.
 export const GITLAB_REST_PATH = /\/api\/v4$/;
 export const GITLAB_GRAPHQL_PATH = '/api/graphql';
-// The slashes a URL typed on the card may end with, which no path is joined after.
-export const GITLAB_TRAILING_SLASHES = /\/+$/;
 // The header GitLab names the next page of a list in; empty or absent on the last page.
 export const GITLAB_NEXT_PAGE_HEADER = 'x-next-page';
 // The page a list read by its pages begins at: GitLab counts them from 1.
