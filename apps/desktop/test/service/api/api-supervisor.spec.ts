@@ -316,6 +316,26 @@ describe.runIf(POSTGRES_HERE)("The API's service on a real PostgreSQL", () => {
   );
 
   test(
+    'Given PostgreSQL ending once ready, when the service watches it, then its run ends as crashed — its service restarts both — and the API, which would answer nothing, is stopped',
+    async () => {
+      // given
+      const supervisor = bench.supervisor();
+      expect(await supervisor.start()).toBe('ready');
+      const api = (await read(given, givenSchema)).pid;
+      const watching = supervisor.watch();
+
+      // when: an immediate shutdown, as a crash leaves the cluster
+      const postmaster = await readFile(join(bench.paths.cluster, 'postmaster.pid'), 'utf8');
+      process.kill(Number(postmaster.split('\n')[0]), 'SIGQUIT');
+
+      // then
+      expect(await watching).toBe('crashed');
+      expect(() => process.kill(api, 0)).toThrow('ESRCH');
+    },
+    START_MS,
+  );
+
+  test(
     'Given an older application on a database a newer one migrated, when the service starts, then it refuses before PostgreSQL starts, no copy taken',
     async () => {
       // given

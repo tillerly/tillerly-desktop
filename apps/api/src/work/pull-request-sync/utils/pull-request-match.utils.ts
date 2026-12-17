@@ -14,11 +14,11 @@ import type { PullRequestOutcome } from '../pull-request-sync.types';
 export class PullRequestMatchUtils {
   constructor(private readonly optional: OptionalUtils) {}
 
-  // The pull request of the ticket's lifecycle among some: of its branch, the newest — an open one
-  // whenever it was created, so that a ticket started on an existing branch takes its open pull
-  // request (D136); a merged or closed one only when created since the ticket was claimed — a branch
-  // name comes back, with the pull request of the lifecycle before. A pull request whose creation the
-  // code host does not say is taken.
+  // The pull request of the ticket's lifecycle among some: of its branch, an open one before any other,
+  // then the newest. An open one counts whenever it was created, so that a ticket started on an
+  // existing branch takes its open pull request (D136); a merged or closed one only when created since
+  // the ticket was claimed — a branch name comes back, with the pull request of the lifecycle before.
+  // One whose creation the code host does not say is taken, after those it dates.
   ofLifecycle(
     pullRequests: readonly PullRequest[],
     { branch, claimedAt }: Pick<FollowedTicket, 'branch' | 'claimedAt'>,
@@ -31,7 +31,18 @@ export class PullRequestMatchUtils {
           pr.createdOn === null ||
           Date.parse(pr.createdOn) >= claimedAt.getTime(),
       )
-      .sort((a, b) => Date.parse(b.createdOn ?? '') - Date.parse(a.createdOn ?? ''))[0];
+      .sort(
+        (a, b) =>
+          Number(b.state === OPEN_PULL_REQUEST_STATE) -
+            Number(a.state === OPEN_PULL_REQUEST_STATE) ||
+          this.createdAtOf(b) - this.createdAtOf(a),
+      )
+      .at(0);
+  }
+
+  // When it was created, to compare: the beginning of time when the code host does not say.
+  private createdAtOf({ createdOn }: PullRequest): number {
+    return createdOn === null ? 0 : Date.parse(createdOn);
   }
 
   // The pull request the ticket already has, among some.

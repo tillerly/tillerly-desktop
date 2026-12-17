@@ -33,13 +33,15 @@ The prose is in [the node](../overview.md).
 
 ## Tests
 
-3 specs, 11 tests.
+4 specs, 14 tests.
 
 - [`apps/api/test/overview/harness-alerts.spec.ts`](../../apps/api/test/overview/harness-alerts.spec.ts) — 3 tests. AlertsService's alerts of the harness, as the Harness page shows it: one the readiness refuses for what the API judges though its Runner reported it ready, a usage limit near its end — none with an API key —, and no harness chosen.
   - AlertsService: the harness, as the Harness page shows it — 3
 - [`apps/api/test/overview/waiting-reasons.spec.ts`](../../apps/api/test/overview/waiting-reasons.spec.ts) — 6 tests. The waiting sessions' alert at read time: a wait for the person's Runner is said by the Runner's state now, never by the sentence stored when the session was prepared; any other wait, and one stored before its code was, by its sentence.
   - The waiting sessions' reasons, read at read time — 4
   - The sessions the person's pause holds (D204) — 2
+- [`apps/api/test/overview/work-alerts.spec.ts`](../../apps/api/test/overview/work-alerts.spec.ts) — 3 tests. AlertRulesUtils.workAlerts: what the first start lacks — the repositories folder, asked only of a member whose projects come from one; then a project enabled, wherever they come from — and what waits for the human.
+  - AlertRulesUtils.workAlerts — 3
 - [`apps/web/src/features/overview/alert-rules.test.ts`](../../apps/web/src/features/overview/alert-rules.test.ts) — 2 tests. What the alert banner shows: only the errors and the warnings, in their order, and two alerts with one title told apart by their message.
   - urgentAlertsOf — 1
   - alertKeyOf — 1

@@ -190,6 +190,7 @@ export class HttpControlPlane extends ControlPlane {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(RUNNER_REQUEST_TIMEOUT_MS),
     });
     await this.assertOk(response);
     return response.json();

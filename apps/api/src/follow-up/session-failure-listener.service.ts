@@ -1,7 +1,6 @@
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import type { ActorType } from '../actors/actors.types';
 import { ErrorUtils } from '../common/utils/error.utils';
-import { OptionalUtils } from '../common/utils/optional.utils';
 import { RunEventsService } from '../runs/dispatch/run-events.service';
 import type { RunFinishedEvent } from '../runs/runs.interface';
 import { RunsService } from '../runs/views/runs.service';
@@ -26,7 +25,6 @@ export class SessionFailureListener implements OnModuleInit {
     private readonly events: RunEventsService,
     private readonly runs: RunsService,
     private readonly stops: SessionStopsService,
-    private readonly optional: OptionalUtils,
     private readonly errors: ErrorUtils,
   ) {}
 
@@ -40,35 +38,23 @@ export class SessionFailureListener implements OnModuleInit {
     );
   }
 
-  // A failed session of a project, with its kind: its ticket is the one it worked on, else the one it
-  // followed up, else the one it was started for.
+  // A failed session of a project, with its kind: which ticket it asks about is the stops' to say, from
+  // those it worked on and the one it followed up, else the one it was started for.
   private async resolverEnded(event: RunFinishedEvent): Promise<void> {
-    const failed = this.optional
-      .itemsWhen(event.status === 'failed', [event])
-      .flatMap((ended) =>
-        this.optional
-          .listOf(ended.projectId)
-          .flatMap((projectId) =>
-            this.optional
-              .listOf(ended.failureKind)
-              .map((failureKind) => ({ projectId, failureKind })),
-          ),
-      );
-    for (const { projectId, failureKind } of failed) {
-      await this.stops.failed({
-        owner: event.owner,
-        projectId,
-        slot: event.slot,
-        runId: event.runId,
-        ticketKey: await this.ticketKeyOf(event),
-        failureKind,
-        error: event.error ?? '',
-      });
+    const { owner, projectId, slot, runId, status, failureKind, error } = event;
+    if (status !== 'failed' || !projectId || !failureKind) {
+      return;
     }
-  }
-
-  private async ticketKeyOf(event: RunFinishedEvent): Promise<string | null> {
-    const run = await this.runs.get(event.owner, event.runId);
-    return run.ticketKeys[0] ?? run.followUpTicketKey ?? run.targetTicketKey;
+    const run = await this.runs.get(owner, runId);
+    await this.stops.failed({
+      owner,
+      projectId,
+      slot,
+      runId,
+      ticketKeys: run.ticketKeys,
+      startedFor: run.followUpTicketKey ?? run.targetTicketKey,
+      failureKind,
+      error: error ?? '',
+    });
   }
 }

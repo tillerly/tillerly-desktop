@@ -4,13 +4,14 @@ import { setFlagsFromString } from 'node:v8';
 import { runInNewContext } from 'node:vm';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { BearerUtils } from '../../src/common/utils/bearer.utils';
+import { RUNNER_REQUEST_TIMEOUT_MS } from '../../src/control-plane/control-plane.constants';
 import { HttpControlPlane } from '../../src/control-plane/http/http-control-plane.adapter';
 import type { RunnerCredentialsUtils } from '../../src/control-plane/utils/runner-credentials.utils';
 import { SseParserUtils } from '../../src/control-plane/utils/sse-parser.utils';
 
 // HttpControlPlane, the Runner's edge to the API over HTTP: what each answer to a report means to
 // the outbox — a rate limit sent again, never dropped —, a session's call relayed to the workflow
-// MCP server with both tokens (D94), and the stream of events held open until the Runner reads it.
+// MCP server with both tokens (D94), a pairing's requests timed as any other, and the stream of events held open until the Runner reads it.
 
 // The Runner paired with an API whose every answer to a report is the status the test gives.
 const answering = (status: number) => {
@@ -22,7 +23,10 @@ const answering = (status: number) => {
   return new HttpControlPlane(credentials, new BearerUtils(), new SseParserUtils());
 };
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 describe("HttpControlPlane.report: what the API's answer to a report means to the outbox", () => {
   test.each([
@@ -90,6 +94,36 @@ describe("HttpControlPlane.relay: a session's call to the workflow MCP server (D
       contentType: 'application/json',
       body: '{"jsonrpc":"2.0","id":1,"result":{}}',
     });
+  });
+});
+
+describe('HttpControlPlane: the two requests of a pairing (D75)', () => {
+  test('Given an API that takes the request and never answers, when a pairing is asked or claimed, then it fails after RUNNER_REQUEST_TIMEOUT_MS, as every other request does, and the Runner can ask again', async () => {
+    const timeouts: number[] = [];
+    vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => {
+      timeouts.push(ms);
+      return AbortSignal.abort(new DOMException('The operation timed out', 'TimeoutError'));
+    });
+    // As fetch does: it settles only by its signal.
+    vi.stubGlobal('fetch', (_url: string, init: RequestInit) =>
+      init.signal?.aborted === true
+        ? Promise.reject(init.signal.reason as Error)
+        : new Promise<Response>(() => undefined),
+    );
+    const controlPlane = new HttpControlPlane(
+      { read: () => null, path: '/nowhere' } as unknown as RunnerCredentialsUtils,
+      new BearerUtils(),
+      new SseParserUtils(),
+    );
+    const url = 'https://tillerly.acme.example';
+
+    await expect(controlPlane.requestPairing(url, { name: 'bea-mac' })).rejects.toThrow(
+      'timed out',
+    );
+    await expect(controlPlane.claimPairing(url, { secret: 'a'.repeat(43) })).rejects.toThrow(
+      'timed out',
+    );
+    expect(timeouts).toEqual([RUNNER_REQUEST_TIMEOUT_MS, RUNNER_REQUEST_TIMEOUT_MS]);
   });
 });
 

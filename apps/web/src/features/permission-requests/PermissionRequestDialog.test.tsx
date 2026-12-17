@@ -109,6 +109,29 @@ describe('The Permission request dialog (D154)', () => {
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
   });
 
+  test('Given the last request waiting, when its answer takes the dialog away before the answer is read — the requests read again first —, then the toast is said all the same', async () => {
+    const api = answering([COMMAND]);
+    let answer = (): void => undefined;
+    const held = new Promise<void>((resolve) => (answer = resolve));
+    server.use(
+      http.post(apiUrl('/permission-requests/:id/answer'), async () => {
+        api.waiting.now = [];
+        await held;
+        return HttpResponse.json(COMMAND);
+      }),
+    );
+    const { client } = renderPage(<Frame />);
+    await dialog();
+    await enabled('Once');
+    await userEvent.click(screen.getByRole('button', { name: 'Once' }));
+
+    await client.refetchQueries();
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+    answer();
+
+    expect(await screen.findByText(/^Allowed once/)).toBeTruthy();
+  });
+
   test('Given a tool whose Always is not offered, when it is shown, then its arguments are there, Always is absent with why, and no warning of the sandbox', async () => {
     answering([TOOL]);
     renderPage(<Frame />);

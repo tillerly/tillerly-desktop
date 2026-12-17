@@ -90,7 +90,7 @@ export const FirstStartChecklist = () => {
   const items = checklistOf({
     runner: mine.runner,
     harnesses,
-    reposRoot: settings.reposRoot,
+    workspace: settings,
     projects,
   });
   if (allDone(items)) {

@@ -23,7 +23,7 @@ import { arrangeTenants, type Person, type Tenants } from '../isolation/tenants'
 // that asks nothing `HUMAN_ACTION_NOT_ASKED`, a ticket resumed meanwhile `TICKET_NOT_WAITING`, each
 // writing nothing; two answers at the same instant, one written; failed resolver sessions told
 // through `RunEventsService` — `harness_missing` asks its member with its words, `interrupted`, a
-// cancel and a success do not —, and the run's page with its stop, `fixPage: 'harness'`; a session
+// cancel and a success do not, and one that worked on two tickets asks on the one left in progress —, and the run's page with its stop, `fixPage: 'harness'`; a session
 // that asked, its page's Why it stopped.
 let app: IsolationApp;
 let tenants: Tenants;
@@ -370,6 +370,26 @@ describe('A resolver’s session that stops asks its member (D159), on the servi
     );
     const later = await app.get(RunsService).get(ownerOf(tenants.developer), missing);
     expect(later.stop).toMatchObject({ open: false, failureKind: 'harness_missing' });
+  });
+
+  test('Given a session that worked on two tickets and failed on the second, when its end is told, then the human action is on the second, though the first was linked first and changed since', async () => {
+    const prisma = app.db.prisma;
+    const first = await heldTicket(tenants.developer);
+    const secondId = await ticketOf(prisma, tenants.developer, first.projectId);
+    await prisma.runTicket.create({ data: { runId: first.runId, ticketId: first.ticketId } });
+    await prisma.runTicket.create({ data: { runId: first.runId, ticketId: secondId } });
+    await prisma.ticket.update({ where: { id: first.ticketId }, data: { status: 'pushed' } });
+    const second = await prisma.ticket.findUniqueOrThrow({ where: { id: secondId } });
+
+    await app
+      .get(RunEventsService)
+      .emitFinished(finishedEvent(tenants.developer, first, { status: 'failed', kind: 'timeout' }));
+
+    const asked = await prisma.humanAction.findMany({
+      where: { runId: first.runId },
+      select: { ticketKey: true },
+    });
+    expect(asked).toEqual([{ ticketKey: second.key }]);
   });
 
   test('Given a session that asked, when its page is read, then Why it stopped is there: what it tried and its questions', async () => {

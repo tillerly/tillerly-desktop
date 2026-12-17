@@ -12,7 +12,7 @@ import { harnessView } from './settings-fixtures';
 // with no link, each step to do opening its section (Open This machine, Open Harness, Open Projects); its
 // place kept while its facts load — its label and a row a step —, so the section under it does not
 // move; no checklist once all is done.
-const SETTINGS = { reposRoot: '/Users/you/projects' };
+const SETTINGS = { reposRoot: '/Users/you/projects', projectsSource: 'folder' };
 
 describe('FirstStartChecklist', () => {
   test('Given no Runner, no harness and no project with its tickets, when Settings opens, then the checklist says how many steps are done, and each step to do opens its section of Settings', async () => {
@@ -31,7 +31,7 @@ describe('FirstStartChecklist', () => {
       await screen.findByRole('heading', { level: 2, name: 'Before the agents can work' }),
     ).toBeTruthy();
     expect(screen.getByText('1 of 4 done')).toBeTruthy();
-    expect(screen.getByText('The repositories folder is set')).toBeTruthy();
+    expect(screen.getByText('Where your repositories come from is set')).toBeTruthy();
     const rowOf = (words: string) =>
       within(screen.getByText(words).closest('li') as HTMLElement).getByRole('link');
     expect(rowOf('Set up your machine').getAttribute('href')).toBe(
@@ -47,7 +47,7 @@ describe('FirstStartChecklist', () => {
     );
     expect(
       within(
-        screen.getByText('The repositories folder is set').closest('li') as HTMLElement,
+        screen.getByText('Where your repositories come from is set').closest('li') as HTMLElement,
       ).queryByRole('link'),
     ).toBeNull();
   });

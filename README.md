@@ -42,7 +42,7 @@ On your machine, Tillerly is yours alone: it offers no teams, no invitations and
 
 ## Getting started
 
-Until the agents can work, **Settings** opens with a checklist: your machine, the harness, the repositories folder, a project with its tickets.
+Until the agents can work, **Settings** opens with a checklist: your machine, the harness, the repositories folder — none when your projects come from your code host —, a project with its tickets.
 
 1. **Settings › This machine**: Tillerly Desktop sets this machine up by itself, and the page says **Ready**. Until then, every session waits with "<you>'s machine is not set up yet: see Settings › This machine"; while it does not answer, with "<you>'s machine (<its name>) is offline: open Tillerly Desktop on it". There is nothing to start: Tillerly Desktop gets it ready again by itself, and says **Tillerly can't run sessions**, and why, when it cannot.
 2. **Settings › Harness**: Tillerly finds Claude Code on your machine and checks it — whether it starts, is logged in, and which MCP servers it is connected to — and says on which machine it checked; **Check now** asks it again. Turn on the models you want and make one the default, the model of every agent, and choose how many tickets your machine works at once (your resolvers), up to the most set on **Settings › Personal settings** (**Tickets worked at once**, 1 to 5: see [Personal settings](#personal-settings)). Lowering it makes the tickets of the resolvers turned off wait until you raise it again. Beside them, what your account has used of its plan, and what the agents cost, by agent.

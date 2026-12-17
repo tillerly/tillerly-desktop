@@ -26,7 +26,7 @@ import {
 
 // `RunnerHarnessesService`, what a Runner reports of the harnesses on its machine: the first hello
 // checks with the login the member set, a reconnection sends that report again, a revoked Runner
-// checks again; each harness says what it found, only its member's harnesses this Runner can run
+// checks again, what was under way neither kept nor sent; each harness says what it found, only its member's harnesses this Runner can run
 // reported; the machine's path run, never the control plane's (D176); a check asked again while one
 // runs runs once more after it; the readable usage sent with the last ask heard, a refused harness
 // not stopping the others; every text cut to the API's bounds.
@@ -232,6 +232,50 @@ describe('RunnerHarnessesService: what a Runner reports of the harnesses on its 
       [later, '/opt/new'],
       [later, '/opt/new'],
     ]);
+  });
+
+  test('Given the Runner revoked while a check runs, when the check ends, then it is neither sent nor kept: the next hello checks again', async () => {
+    const checks: HarnessCheckInput[] = [];
+    let open = (): void => undefined;
+    const gate = new Promise<void>((resolve) => (open = resolve));
+    const { api, sent } = apiOf({ claude: { authMode: 'account' } });
+    const service = serviceOf(api, [adapterOf('claude', {}, checks, gate)]);
+
+    const report = service.sendReport();
+    await vi.waitFor(() => expect(checks).toHaveLength(1));
+    service.forget();
+    open();
+    await report;
+
+    expect(sent.harnesses).toEqual([]);
+    await service.latest();
+    expect(checks).toHaveLength(2);
+  });
+
+  test('Given the Runner revoked while it reads the plan usage, when the reading ends, then it is not sent', async () => {
+    let read = (): void => undefined;
+    let reading = false;
+    const usage = new Promise<object>((resolve) => {
+      read = () => resolve({ windows: [], details: null });
+    });
+    const { api, sent } = apiOf({ claude: { authMode: 'account' } });
+    const adapter = {
+      key: 'claude',
+      resolveBinary: () => Promise.resolve('/opt/claude'),
+      readUsage: () => {
+        reading = true;
+        return usage;
+      },
+    } as unknown as HarnessAdapter;
+    const service = serviceOf(api, [adapter]);
+
+    const sending = service.sendUsage();
+    await vi.waitFor(() => expect(reading).toBe(true));
+    service.forget();
+    read();
+    await sending;
+
+    expect(sent.usage).toEqual([]);
   });
 
   test('Given harnesses on the account that read their usage, one on the API key, one that cannot tell and one the API refuses, when the usage is sent, then the readable ones on the account are read and sent with the last ask heard, and a refused one does not stop the others', async () => {

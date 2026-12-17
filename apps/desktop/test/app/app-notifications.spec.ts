@@ -175,6 +175,33 @@ describe('AppMutesService (D161)', () => {
     expect(mutes.mutes.value).toEqual({ muted: ['pull_request_opened'], problem: null });
   });
 
+  test('Given two boxes changed one right after the other, when the first is still being saved, then the second is written over what the first left: neither is lost', async () => {
+    mutes.onApplicationBootstrap();
+    await settled();
+
+    await Promise.all([
+      mutes.mute({ kind: 'build_failed', muted: true }),
+      mutes.mute({ kind: 'pull_request_opened', muted: true }),
+    ]);
+
+    const both = ['session_failed', 'build_failed', 'pull_request_opened'];
+    expect(new Set(store.kept.muted)).toEqual(new Set(both));
+    expect(mutes.mutes.value).toEqual({ muted: store.kept.muted, problem: null });
+  });
+
+  test('Given a change asked before the mutes were read, when the read fails, then the change is refused, and the next one is taken once they are', async () => {
+    store.failure = new ApiRefused(503, null, 'no mutes');
+    mutes.onApplicationBootstrap();
+    await expect(mutes.mute({ kind: 'build_failed', muted: true })).rejects.toThrow(
+      NotificationMutesNotRead,
+    );
+
+    store.failure = null;
+    stream.opens.next();
+    await mutes.mute({ kind: 'build_failed', muted: true });
+    expect(store.kept.muted).toContain('build_failed');
+  });
+
   test('Given the control plane refusing a change, then the mutes stay as they were and the view says it was not saved', async () => {
     mutes.onApplicationBootstrap();
     await settled();

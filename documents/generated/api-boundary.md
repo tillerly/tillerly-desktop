@@ -55,7 +55,7 @@ The prose is in [the node](../api-boundary.md).
 
 ## Tests
 
-7 specs, 22 tests.
+7 specs, 26 tests.
 
 - [`apps/web/src/lib/form/bounds.test.ts`](../../apps/web/src/lib/form/bounds.test.ts) — 1 test. An array schema's bounds as a refused field's sentence states them, read off its JSON Schema; a bound it lacks is none.
   - the bounds of an array schema — 1
@@ -64,8 +64,9 @@ The prose is in [the node](../api-boundary.md).
 - [`apps/web/src/lib/form/form.test.ts`](../../apps/web/src/lib/form/form.test.ts) — 2 tests. What only the dashboard's forms call: `soleOptionOf` takes the one option of a list of one; `orNull` and `inputValueOf` are the two directions of an empty input, the API's null.
   - soleOptionOf — 1
   - an empty input and the API’s null — 1
-- [`apps/web/src/lib/form/use-edits.test.ts`](../../apps/web/src/lib/form/use-edits.test.ts) — 6 tests. A form's values field by field: `useEdits` (a field changed, the others theirs; reset after a save), `useKeyedEdits` (each record its own edits, another chosen starting with none, a reset of a record left never touching the one chosen since) and `withField` (a copy with one field written, the values given unchanged).
+- [`apps/web/src/lib/form/use-edits.test.ts`](../../apps/web/src/lib/form/use-edits.test.ts) — 10 tests. A form's values field by field: `useEdits` (a field changed, the others theirs; reset to its start; a save that keeps what was typed since it was sent), `useKeyedEdits` (each record its own edits, another chosen starting with none, a reset of a record left never touching the one chosen since) and `withField` (a copy with one field written, the values given unchanged).
   - useEdits — 2
+  - useEdits and useKeyedEdits: what follows a save — 4
   - useKeyedEdits — 2
   - useKeyedEdits: a reset of a record left — 1
   - withField — 1

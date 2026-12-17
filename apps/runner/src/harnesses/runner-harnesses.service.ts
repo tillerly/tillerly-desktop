@@ -6,7 +6,7 @@ import type { RunnerConfig } from '../config/config.interface';
 import { HarnessAdapters } from './harness-adapters';
 import { HarnessBinaries } from './harness-binaries.port';
 import { LOGIN_HAS_PLAN } from '../protocol/harnesses/harnesses.constants';
-import { HarnessBinaryNotFound, HarnessUsageNotTold } from './harnesses.errors';
+import { HarnessBinaryNotFound, HarnessesForgotten, HarnessUsageNotTold } from './harnesses.errors';
 import type { HarnessReport, HarnessUsageReport } from '../protocol/harnesses/harnesses.types';
 import type { HarnessRequest } from '../protocol/runners/runners.types';
 import { ControlPlane } from '../control-plane/control-plane.port';
@@ -30,6 +30,8 @@ export class RunnerHarnessesService {
   private last: HarnessReport[] | null = null;
   // The last ask of each kind heard on the stream, by the API's clock.
   private asks: Record<HarnessRequest, Date | null> = { check: null, usage: null };
+  // Aborted by a revocation: what was read for the member before is neither kept nor sent.
+  private member = new AbortController();
   private readonly check: () => Promise<HarnessCheckRun>;
   private readonly read: () => Promise<void>;
 
@@ -56,8 +58,11 @@ export class RunnerHarnessesService {
     this.asks = { ...this.asks, [request]: askedAt };
   }
 
-  // Revoked: nothing checked for the member it was paired to is told the next one.
+  // Revoked: nothing checked for the member it was paired to is told the next one, a check or a
+  // reading under way included.
   forget(): void {
+    this.member.abort(new HarnessesForgotten());
+    this.member = new AbortController();
     this.last = null;
     this.asks = { check: null, usage: null };
   }
@@ -65,8 +70,10 @@ export class RunnerHarnessesService {
   // A check now, sent (a check event, after a hello, every RUNNER_REPORT_EVERY_MS). A failure is
   // logged: the next one sends it again.
   async sendReport(): Promise<void> {
+    const member = this.member.signal;
     try {
       const { reports, askedAt } = await this.check();
+      member.throwIfAborted();
       await this.api.harnesses({ harnesses: reports, askedAt });
     } catch (error) {
       this.logger.warn(`Could not report the harnesses: ${this.errors.messageOf(error)}`);
@@ -84,21 +91,24 @@ export class RunnerHarnessesService {
   // The harnesses its member has that this Runner can run, each with the path and the login they set.
   private async checkAll(): Promise<HarnessCheckRun> {
     const askedAt = this.asks.check;
+    const member = this.member.signal;
     const reports = await Promise.all(
       (await this.configured()).map((harness) => this.checkOne(harness)),
     );
+    member.throwIfAborted();
     this.last = reports;
     return { reports, askedAt };
   }
 
   private async readAll(): Promise<void> {
     const askedAt = this.asks.usage;
+    const member = this.member.signal;
     const readable = (await this.configured()).filter(
       (harness) =>
         LOGIN_HAS_PLAN[harness.authMode] && this.registry.get(harness.key).readUsage !== undefined,
     );
     for (const harness of readable) {
-      await this.sendReading(harness, askedAt);
+      await this.sendReading(harness, askedAt, member);
     }
   }
 
@@ -152,9 +162,14 @@ export class RunnerHarnessesService {
   }
 
   // One harness's reading: what it read, or why it could not.
-  private async sendReading(harness: ConfiguredHarness, askedAt: Date | null): Promise<void> {
+  private async sendReading(
+    harness: ConfiguredHarness,
+    askedAt: Date | null,
+    member: AbortSignal,
+  ): Promise<void> {
     try {
       const reading = this.bounds.reading(await this.readingOf(harness));
+      member.throwIfAborted();
       await this.api.usage({ key: harness.key, askedAt, reading });
     } catch (error) {
       this.logger.warn(

@@ -6,6 +6,7 @@ import type { FolderScan } from '../protocol/projects/projects.types';
 import { RepositoryScannerUtils } from './utils/repository-scanner.utils';
 import { ControlPlane } from '../control-plane/control-plane.port';
 import { CoalesceUtils } from '../common/utils/coalesce.utils';
+import { ScanForgotten } from './projects.errors';
 import type { HeardAsk } from '../connection/connection.interface';
 
 // The listing of its person's repositories folder, on this machine (D85, D179): asked on the
@@ -21,6 +22,8 @@ export class RunnerScanService {
   private readonly logger = new Logger('Runner');
   // The last ask heard on the stream, by the API's clock, and the tenant that asked it.
   private asked: HeardAsk | null = null;
+  // Aborted by a revocation: the folder of the person before is not sent.
+  private person = new AbortController();
   private readonly scan: () => Promise<void>;
 
   constructor(
@@ -37,8 +40,11 @@ export class RunnerScanService {
     this.asked = ask;
   }
 
-  // Revoked: no ask of the person it was paired to is answered for the next one.
+  // Revoked: no ask of the person it was paired to is answered for the next one, one under way
+  // included.
   forget(): void {
+    this.person.abort(new ScanForgotten());
+    this.person = new AbortController();
     this.asked = null;
   }
 
@@ -53,10 +59,13 @@ export class RunnerScanService {
   private async scanAndSend(): Promise<void> {
     const askedAt = this.asked?.askedAt ?? null;
     const tenantId = this.asked?.tenantId ?? null;
+    const person = this.person.signal;
     const scan = await this.listing().catch((error: unknown) => this.failureOf(error));
-    await this.api
-      .scan({ askedAt, tenantId, scan })
-      .catch((error: unknown) => this.api.scan({ askedAt, tenantId, scan: this.failureOf(error) }));
+    person.throwIfAborted();
+    await this.api.scan({ askedAt, tenantId, scan }).catch((error: unknown) => {
+      person.throwIfAborted();
+      return this.api.scan({ askedAt, tenantId, scan: this.failureOf(error) });
+    });
   }
 
   // The folder and the folders of the member's projects, read from the control plane, then listed.

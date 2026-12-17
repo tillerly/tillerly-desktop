@@ -93,6 +93,21 @@ export const outlineOf = (text: string): Outline => {
   return { preamble: first > 0 ? { from: 0, to: first } : null, sections };
 };
 
+// What names each section whatever stands before it, in the order of the sections: the headings it is
+// under and its own, and which of those that read the same it is. A position moves with every change
+// above it; this stays the section's when one is inserted above it or it moves among its siblings.
+export const sectionNamesOf = (sections: readonly OutlineSection[]): string[] => {
+  const seen = new Map<string, number>();
+  let under: OutlineSection[] = [];
+  return sections.map((section) => {
+    under = under.filter((parent) => parent.level < section.level).concat(section);
+    const path = JSON.stringify(under.map((heading) => heading.title));
+    const nth = seen.get(path) ?? 0;
+    seen.set(path, nth + 1);
+    return `${nth} ${path}`;
+  });
+};
+
 // The sections a section is moved among: those of its level under the same parent, side by side.
 const siblingBefore = (sections: readonly OutlineSection[], section: OutlineSection) =>
   sections.find((other) => other.level === section.level && other.to === section.from) ?? null;

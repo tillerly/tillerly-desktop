@@ -67,6 +67,8 @@ interface Held {
   library: PromptLibraryView;
   prompt: PromptView;
   draft: DraftAnswer;
+  // What a save of the draft waits for before it is answered, when a test holds it.
+  saving?: Promise<void>;
 }
 
 const savedDraft = () => HttpResponse.json({ updatedAt: SAVED_AT } satisfies DraftSavedView);
@@ -87,6 +89,7 @@ const answering = (held: Held): Sent => {
     http.put(apiUrl('/prompts/:id/draft'), async ({ request }) => {
       const body = (await request.json()) as SaveDraftBody;
       sent.drafts.push(body);
+      await held.saving;
       return draftAnswers[held.draft](body);
     }),
     http.post(apiUrl('/prompts/:id/versions'), async ({ request }) => {
@@ -281,6 +284,51 @@ describe(
       expect(sent.drafts).toEqual([
         { text: 'Resolve carefully. Always.', expectedUpdatedAt: DRAFT_CHANGED_AT },
       ]);
+    });
+
+    test('Given a change on its way to the server, when it is undone before the answer, then the header says Unsaved changes — the server is about to hold the change —, and the text undone to is sent after it', async () => {
+      const state = held(careful('Resolve carefully.'));
+      let answer = (): void => undefined;
+      state.saving = new Promise<void>((resolve) => (answer = resolve));
+      const sent = answering(state);
+      openStudio();
+      const view = await editorOf();
+      typeAtEnd(view, ' Always.');
+      await waitFor(() => within(draftState()).getByText('Saving…'), AFTER_AUTOSAVE);
+
+      view.dispatch({
+        changes: { from: 'Resolve carefully.'.length, to: view.state.doc.length, insert: '' },
+        userEvent: 'undo',
+      });
+
+      await within(draftState()).findByText('Unsaved changes');
+      answer();
+      await waitFor(() => within(draftState()).getByText('Draft saved'), AFTER_AUTOSAVE);
+      expect(sent.drafts.map((draft) => draft.text)).toEqual([
+        'Resolve carefully. Always.',
+        'Resolve carefully.',
+      ]);
+    });
+
+    test('Given a save that failed, when the change is undone to what the server holds, then the header says Draft saved: nothing is left to send', async () => {
+      const state = held(careful('Resolve carefully.'));
+      let answer = (): void => undefined;
+      state.saving = new Promise<void>((resolve) => (answer = resolve));
+      state.draft = 'down';
+      const sent = answering(state);
+      openStudio();
+      const view = await editorOf();
+      typeAtEnd(view, ' Always.');
+      await waitFor(() => within(draftState()).getByText('Saving…'), AFTER_AUTOSAVE);
+      view.dispatch({
+        changes: { from: 'Resolve carefully.'.length, to: view.state.doc.length, insert: '' },
+        userEvent: 'undo',
+      });
+      answer();
+
+      await waitFor(() => within(draftState()).getByText('Draft not saved'));
+      await waitFor(() => within(draftState()).getByText('Draft saved'), AFTER_AUTOSAVE);
+      expect(sent.drafts).toHaveLength(1);
     });
 
     test('Given the draft saved in another tab, when this one saves, then it says Changed elsewhere, sends nothing more, and Load the saved draft shows what the other tab saved', async () => {

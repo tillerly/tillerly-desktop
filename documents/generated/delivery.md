@@ -10,7 +10,7 @@ The prose is in [the node](../delivery.md).
 
 ## Where it lives
 
-76 files, each told by its own comment, kind or name.
+77 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -27,10 +27,11 @@ The prose is in [the node](../delivery.md).
 | [`apps/api/src/work/stops/session-stops.service.ts`](../../apps/api/src/work/stops/session-stops.service.ts) | A resolver's session that stops asks its member, not the ticket (D159): its questions are a human action of theirs, answered in Work; a session that failed is one too, saying why. Nothing of it is written on the tracker. |
 | [`apps/api/src/work/stops/stops.constants.ts`](../../apps/api/src/work/stops/stops.constants.ts) | Constants: `FAILURE_ASKS_ITS_MEMBER`, `FIX_PAGES`, `COULD_NOT_GO_ON`. |
 | [`apps/api/src/work/stops/stops.errors.ts`](../../apps/api/src/work/stops/stops.errors.ts) | Refusals: `HumanActionNotAsked`, `HumanActionAnswered`, `HumanActionAnswersMismatch`, `TicketNotWaiting`, `SessionStillRunning`. |
-| [`apps/api/src/work/stops/stops.interface.ts`](../../apps/api/src/work/stops/stops.interface.ts) | Interfaces: `AskInput`, `AnswerFacts`, `AskedHumanAction`, `TicketAnswers`, `FailedSessionInput`. |
+| [`apps/api/src/work/stops/stops.interface.ts`](../../apps/api/src/work/stops/stops.interface.ts) | Interfaces: `AskInput`, `AnswerFacts`, `AskedHumanAction`, `TicketAnswers`, `FailedSessionInput`, `FailedTicketFacts`. |
 | [`apps/api/src/work/stops/stops.types.ts`](../../apps/api/src/work/stops/stops.types.ts) | Types: `FixPage`, `AnswerQuestionsBody`, `SessionStopView`, `StopQuestionView`. |
 | [`apps/api/src/work/stops/stops.validators.ts`](../../apps/api/src/work/stops/stops.validators.ts) | Schemas: `fixPageSchema`, `answerQuestionsBodySchema`, `stopQuestionViewSchema`, `sessionStopViewSchema`. |
 | [`apps/api/src/work/stops/utils/answer-rules.utils.ts`](../../apps/api/src/work/stops/utils/answer-rules.utils.ts) | What answering a stopped session's questions is refused on, in this order (D159): a human action of no organization's, another member's, one that asks nothing, one answered or done already, answers that are not one for each of its questions, a ticket that no longer waits for them, or whose session that asked still runs. The write holds the owner and "not done" again. |
+| [`apps/api/src/work/stops/utils/failed-ticket.utils.ts`](../../apps/api/src/work/stops/utils/failed-ticket.utils.ts) | The ticket a failed resolver session asks its member about. A session may have worked on several, one after the other: the one it left in progress, else waiting for its member, else the last one changed; with none it claimed, the one it was started for. |
 | [`apps/api/src/work/tickets/followed-ticket.repository.ts`](../../apps/api/src/work/tickets/followed-ticket.repository.ts) | The tickets followed on the code host and on their tracker: what the pull request watch (its pull request sync and its review listener) and the answer listener read and write of them, and the pull requests the resolvers' tickets track. The same table as TicketRepository's, the loops' share of it. |
 | [`apps/api/src/work/tickets/prisma/prisma-followed-ticket.repository.ts`](../../apps/api/src/work/tickets/prisma/prisma-followed-ticket.repository.ts) | The loops' share of the tickets' table: the organizations with work and the tickets each loop follows, the sync's writes on the ticket as it read it, the review cursor, and the open tickets with a branch on a repository of a code host (D136). |
 | [`apps/api/src/work/tickets/prisma/prisma-ticket.queries.ts`](../../apps/api/src/work/tickets/prisma/prisma-ticket.queries.ts) | The tickets' queries, stated once: the index that holds one open ticket per branch (D136), and the tickets each follow-up loop works on — the pull requests the watch follows, the tickets waiting for answers. |
@@ -93,10 +94,10 @@ The prose is in [the node](../delivery.md).
 
 ## Tests
 
-24 specs, 98 tests.
+25 specs, 103 tests.
 
-- [`apps/api/test/integration/session-stops.spec.ts`](../../apps/api/test/integration/session-stops.spec.ts) — 8 tests. A resolver's session that stops asks its member, not the ticket (D159), on the service started whole over a migrated PostgreSQL database: ask_questions makes the ticket wait and the human action hold its questions; the answers, through POST /api/tenants/:tenantId/human-actions/:id/answers, are written once and resume the ticket; a failed session asks its member, but for a cancel and an interruption; the run's page says why it stopped.
-  - A resolver’s session that stops asks its member (D159), on the service started whole — 8
+- [`apps/api/test/integration/session-stops.spec.ts`](../../apps/api/test/integration/session-stops.spec.ts) — 9 tests. A resolver's session that stops asks its member, not the ticket (D159), on the service started whole over a migrated PostgreSQL database: ask_questions makes the ticket wait and the human action hold its questions; the answers, through POST /api/tenants/:tenantId/human-actions/:id/answers, are written once and resume the ticket; a failed session asks its member, but for a cancel and an interruption; the run's page says why it stopped.
+  - A resolver’s session that stops asks its member (D159), on the service started whole — 9
 - [`apps/api/test/integration/ticket-summary.spec.ts`](../../apps/api/test/integration/ticket-summary.spec.ts) — 4 tests. The summary and the plan a Delivery ticket lists, from the session that claimed it, on a migrated PostgreSQL database: a planned session's claim records them, a claim of no planned session leaves them null, a session started for one ticket records nothing of another it claims, and a merged ticket claimed again keeps the summary it knows.
   - The summary and the plan a Delivery ticket lists, on a migrated PostgreSQL database — 4
 - [`apps/api/test/integration/ticket-waiting.spec.ts`](../../apps/api/test/integration/ticket-waiting.spec.ts) — 2 tests. Since when a ticket waits for an answer, on a migrated PostgreSQL database: `waitingSince` is recorded when a ticket is set `needs_human`, kept by a write that sets no status, and cleared by each statement that sets another.
@@ -104,6 +105,8 @@ The prose is in [the node](../delivery.md).
 - [`apps/api/test/work/closure.spec.ts`](../../apps/api/test/work/closure.spec.ts) — 9 tests. A resolver closes a ticket only as its code host says its pull request is closed: `ClosureRulesUtils` allows merged on a merged pull request and declined on one closed unmerged, and refuses the rest — merged on one closed unmerged, one still open (with its real state), declined on a merged one, none to read —; and `TicketsService.updateOwn` over stand-ins writes nothing while the pull request is open, writes once it is merged, and asks the code host nothing for a status that closes nothing. `CodeHostsService` is built with the real `RepositoryUrlUtils` (D164).
   - ClosureRulesUtils.refusalOf — 6
   - TicketsService.updateOwn: a resolver's closing status is checked on its code host — 3
+- [`apps/api/test/work/failed-ticket.spec.ts`](../../apps/api/test/work/failed-ticket.spec.ts) — 4 tests. FailedTicketUtils.keyOf: the ticket a failed session asks its member about — of those it worked on, the one left in progress, the last changed when two are, else the one waiting for its member; with neither, the last changed; with none worked on, the one it was started for, or none.
+  - FailedTicketUtils.keyOf — 4
 - [`apps/api/test/work/planned-ticket.spec.ts`](../../apps/api/test/work/planned-ticket.spec.ts) — 3 tests. `PlannedTicketUtils`: what a claim records from the session's run — the summary of the ticket it was started for, none for another key or a session started for none; the branch its job named, the one chosen at Start else a new one, none for another key (D136) —, and the plan a ticket implements, the newest planned session's.
   - PlannedTicketUtils — 3
 - [`apps/api/test/work/resolver-tickets.spec.ts`](../../apps/api/test/work/resolver-tickets.spec.ts) — 2 tests. `ResolverTicketsUtils`, what a resolver's slot sees and may do: its own open tickets apart from those other resolvers hold, and of a repository's open pull requests only those of an open ticket's branch, whatever its name, each with that ticket (D136).

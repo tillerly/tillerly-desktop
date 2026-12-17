@@ -20,6 +20,7 @@ import {
   OUTLINE_INDENT,
   outlineKeyActionOf,
   outlineOf,
+  sectionNamesOf,
   type Outline,
   type OutlineEdit,
   type OutlineSection,
@@ -296,7 +297,9 @@ export const SectionOutline = ({
 }: SectionOutlineProps) => {
   const outline = outlineOf(text);
   const list = useRef<HTMLOListElement>(null);
-  const [unfolded, setUnfolded] = useState<ReadonlySet<number>>(new Set());
+  // The sections open, by what names them: their positions move with every change above them.
+  const names = sectionNamesOf(outline.sections);
+  const [unfolded, setUnfolded] = useState<ReadonlySet<string>>(new Set());
   const [dragged, setDragged] = useState<OutlineSection | null>(null);
   // Where the section moved starts once moved: its row takes the focus again.
   const [focusAt, setFocusAt] = useState<number | null>(null);
@@ -328,12 +331,12 @@ export const SectionOutline = ({
     const row = outline.sections.at(Math.max(0, Math.min(outline.sections.length - 1, index)));
     list.current?.querySelector<HTMLElement>(`[data-section-from="${String(row?.from)}"]`)?.focus();
   };
-  const fold = (from: number, folded: boolean) => {
+  const fold = (name: string, folded: boolean) => {
     const next = new Set(unfolded);
     if (folded) {
-      next.delete(from);
+      next.delete(name);
     } else {
-      next.add(from);
+      next.add(name);
     }
     setUnfolded(next);
   };
@@ -349,8 +352,8 @@ export const SectionOutline = ({
             text={text}
             readOnly={readOnly}
             words={words}
-            folded={!unfolded.has(section.from)}
-            onFold={(folded) => fold(section.from, folded)}
+            folded={!unfolded.has(names[index])}
+            onFold={(folded) => fold(names[index], folded)}
             onEdit={(change) => edit(change, section.title)}
             onOpen={onOpen}
             onFocusRow={(step) => focusRow(index + step)}

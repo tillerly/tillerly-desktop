@@ -59,6 +59,8 @@ export class LocalApiService implements OnApplicationBootstrap, OnApplicationShu
   // The step the service refused, what a failed start says and Try again asks; null when it was taken, and
   // once the API is ready.
   private refused: RefusedStep | null = null;
+  // Try again's command on its way.
+  private retrying = false;
 
   // What follows a read, by its step: the command it asks of the service, or the URL used.
   private readonly steps: Readonly<
@@ -115,7 +117,10 @@ export class LocalApiService implements OnApplicationBootstrap, OnApplicationShu
   async tryAgain(): Promise<void> {
     assertNoRefusal(this.rules.unlessFailed(this.state.value.phase, TRY_AGAIN));
     this.move('starting', null);
-    await this.ask(this.refused?.step ?? 'start');
+    this.retrying = true;
+    await this.ask(this.refused?.step ?? 'start').finally(() => {
+      this.retrying = false;
+    });
     await this.read();
   }
 
@@ -147,12 +152,13 @@ export class LocalApiService implements OnApplicationBootstrap, OnApplicationShu
         answers: await this.answers(url),
         taken: this.taken,
         refused: this.refused !== null,
+        retrying: this.retrying,
       });
       this.taken.add(step);
       await this.steps[step](url);
       this.move(
         this.rules.nextOf(this.state.value.phase, step),
-        report.failure ?? this.refused?.failure ?? null,
+        this.rules.failureOf(step, report, this.refused),
       );
     } catch (error) {
       this.logger.warn(`This machine's API was not read: ${this.errors.messageOf(error)}`);

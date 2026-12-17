@@ -16,6 +16,26 @@ export const SSH_ENDPOINT = /^(?:alt)?ssh\.(?=[^./]+\.[^/]+(?:\/|$))/;
 // hook or an IDE task exports, would make every folder one repository).
 export const GIT_ENVIRONMENT_PREFIX = 'GIT_';
 
+// Of those variables, the ones that point git at another repository, index, object store or history than
+// the folder it is run in (`git rev-parse --local-env-vars`, less its configuration's, and its namespace): dropped even from
+// a git that reaches the code host with the machine's login, whose others — an SSH command, an askpass, a
+// configuration of the environment that carries a credential — it needs.
+export const GIT_REPOSITORY_VARIABLES: readonly string[] = [
+  'GIT_ALTERNATE_OBJECT_DIRECTORIES',
+  'GIT_COMMON_DIR',
+  'GIT_DIR',
+  'GIT_GRAFT_FILE',
+  'GIT_IMPLICIT_WORK_TREE',
+  'GIT_INDEX_FILE',
+  'GIT_NAMESPACE',
+  'GIT_NO_REPLACE_OBJECTS',
+  'GIT_OBJECT_DIRECTORY',
+  'GIT_PREFIX',
+  'GIT_REPLACE_REF_BASE',
+  'GIT_SHALLOW_FILE',
+  'GIT_WORK_TREE',
+];
+
 // Why git failed when it said nothing on its standard error (GitUtils.reasonOf).
 export const GIT_FAILED = 'git failed';
 

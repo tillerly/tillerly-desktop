@@ -160,7 +160,7 @@ The prose is in [the node](../design-system.md).
 
 ## Tests
 
-23 specs, 84 tests.
+24 specs, 89 tests.
 
 - [`apps/web/src/app/badge-tones.test.ts`](../../apps/web/src/app/badge-tones.test.ts) — 3 tests. One tone per state, on every page (CONTEXT.md, Dashboard): the tables of several features that say the same word.
   - one tone per state — 3
@@ -199,6 +199,9 @@ The prose is in [the node](../design-system.md).
   - SchemaField’s frames — 2
 - [`packages/ui/src/organisms/MarkdownPreview.test.tsx`](../../packages/ui/src/organisms/MarkdownPreview.test.tsx) — 4 tests. A Markdown text rendered for reading (D168): HTML reads as text and makes no element, an image is its words and its address and is never loaded, GitHub's tables and headings are made, and a javascript: link loses its address.
   - MarkdownPreview — 4
+- [`packages/ui/src/organisms/SectionOutline.test.tsx`](../../packages/ui/src/organisms/SectionOutline.test.tsx) — 5 tests. The outline's sections open and folded: one open stays open when a section is inserted above it or it moves, and no other opens in its place. `sectionNamesOf`: what names a section whatever stands before it — its path of headings, two that read the same told apart.
+  - SectionOutline: the sections open — 3
+  - sectionNamesOf — 2
 - [`packages/ui/src/organisms/block-drop.test.ts`](../../packages/ui/src/organisms/block-drop.test.ts) — 3 tests. A block dragged from a list and dropped on the editor, with no word of a prompt (D178): it goes where it is dropped, as paragraphs of its own, and never into a text that cannot be typed in.
   - blockDropExtension — 2
   - startBlockDrag — 1

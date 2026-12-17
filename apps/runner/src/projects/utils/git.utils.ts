@@ -3,14 +3,20 @@ import { TextUtils } from '../../common/utils/text.utils';
 import type { ExecResult } from '../../common/common.interface';
 import { EnvironmentUtils } from '../../common/utils/environment.utils';
 import { ProcessUtils } from '../../common/utils/process.utils';
-import { GIT_ENVIRONMENT_PREFIX, GIT_FAILED, MANAGED_GIT_CONFIG } from '../projects.constants';
+import {
+  GIT_ENVIRONMENT_PREFIX,
+  GIT_FAILED,
+  GIT_REPOSITORY_VARIABLES,
+  MANAGED_GIT_CONFIG,
+} from '../projects.constants';
 import type { GitRun } from '../projects.interface';
 
 // Every git the Runner runs, through one door: never a shell, an argument array; always a
 // timeout; MANAGED_GIT_CONFIG before the arguments — no repository by an `ext::` command or a local
 // path, none of a clone's hooks nor its fsmonitor, no submodule, no maintenance —; and, unless the
 // machine's git login is needed (a clone, a fetch, a push), none of the Runner's own `GIT_*`
-// variables: a `GIT_DIR` a hook or an IDE task exported would make every folder one repository.
+// variables: a `GIT_DIR` a hook or an IDE task exported would make every folder one repository. With
+// the login too, what names another repository is left out.
 // HOME and PATH stay, and with them the member's own git configuration.
 @Injectable()
 export class GitUtils {
@@ -41,9 +47,11 @@ export class GitUtils {
   }
 
   // The environment of a git that reaches the code host with the machine's git login: the Runner's
-  // own whole — an SSH command or an askpass it names —, and what the command adds.
+  // own — an SSH command or an askpass it names —, without what would point git at another repository
+  // (GIT_REPOSITORY_VARIABLES), and what the command adds.
   withLogin(added: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
-    return { ...process.env, ...added };
+    const own = this.environment.without(process.env, { names: GIT_REPOSITORY_VARIABLES });
+    return Object.fromEntries(Object.entries(own).concat(Object.entries(added)));
   }
 
   // A branch of the code host as a clone last fetched it, by its full ref — never an argument git

@@ -16,10 +16,10 @@ import { useSaveDomainTerm } from '../queries';
 const TermFields = ({ planId }: { planId: string }) => {
   const { t } = useTranslation('plans');
   const save = useSaveDomainTerm();
-  const { edits: values, edit, reset } = useEdits<DomainTermBody>(EMPTY_TERM);
+  const { edits: values, edit, saved } = useEdits<DomainTermBody>(EMPTY_TERM);
   const form = useSchemaForm(
     () => parseTermForm(values),
-    (body) => save.mutate({ planId, body }, { onSuccess: () => reset() }),
+    (body) => save.mutate({ planId, body }, { onSuccess: () => saved(values) }),
     TERM_ISSUES,
   );
 

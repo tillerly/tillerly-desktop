@@ -193,6 +193,38 @@ describe('/api forwarded to the control plane', () => {
     expect(tokens.token()).toBeNull();
   });
 
+  test.each([
+    ['a 401', '/api/me', 'GET', 401],
+    ['a sign-out', '/api/sign-in', 'DELETE', 204],
+  ])(
+    'Given %s that answers a request of the sign-in before, when the person signed in again meanwhile, then the new token stays',
+    async (_answer, path, method, status) => {
+      await tokens.keep({ token: TOKEN, controlPlane: CONTROL_PLANE });
+      const next = { token: 'the-sign-in-after', controlPlane: CONTROL_PLANE };
+      let kept = Promise.resolve();
+      network.answering(() => {
+        kept = tokens.keep(next);
+        return answered(status);
+      });
+
+      await desktop.served?.(pageAsks(path, method));
+      // Its file written too, before the folder goes.
+      await kept;
+
+      expect(tokens.token()).toBe(next.token);
+    },
+  );
+
+  test('Given a sign-in of another control plane still held, when this one answers 401 to a request sent with none, then it is forgotten: held, it would count as signed in and nobody would sign in here', async () => {
+    await tokens.keep({ token: TOKEN, controlPlane: 'https://other.acme.example' });
+    network.answering(() => answered(401));
+
+    await desktop.served?.(pageAsks('/api/me'));
+
+    expect(network.sent.at(0)?.headers.authorization).toBeUndefined();
+    expect(tokens.token()).toBeNull();
+  });
+
   test('Given a sign-in kept, when the person signs out, then the token is forgotten once the control plane answered; a sign-out refused keeps it', async () => {
     await tokens.keep({ token: TOKEN, controlPlane: CONTROL_PLANE });
     network.answering(() => answered(500)).answering(() => answered(204));

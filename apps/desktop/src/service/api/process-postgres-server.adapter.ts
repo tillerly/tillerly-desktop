@@ -29,6 +29,8 @@ import { ServiceChildUtils } from './utils/service-child.utils';
 @Injectable()
 export class ProcessPostgresServer extends PostgresServer {
   private running: ServiceChild | null = null;
+  // The stop under way, which everyone who asks one waits for: the API's ends before PostgreSQL's starts.
+  private stopping: Promise<void> | null = null;
 
   private readonly refusals: Readonly<
     Record<ChildWait, (child: ServiceChild) => DomainError | null>
@@ -68,7 +70,14 @@ export class ProcessPostgresServer extends PostgresServer {
     return this.running?.ended ?? new Promise<ChildEnd>(() => undefined);
   }
 
-  async stop(): Promise<void> {
+  stop(): Promise<void> {
+    this.stopping ??= this.stopRunning().finally(() => {
+      this.stopping = null;
+    });
+    return this.stopping;
+  }
+
+  private async stopRunning(): Promise<void> {
     const running = this.running;
     this.running = null;
     await (running === null ? Promise.resolve() : this.children.stop(running, 'SIGINT'));

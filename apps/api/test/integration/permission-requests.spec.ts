@@ -74,7 +74,7 @@ const viewSchema = z.object({
   alwaysOffered: z.boolean(),
 });
 const viewsSchema = z.array(viewSchema);
-const refusalSchema = z.object({ code: z.string() });
+const refusalSchema = z.object({ code: z.string(), message: z.string() });
 const ruleSchema = z.object({ id: z.string(), kind: z.string(), agents: z.array(z.string()) });
 const policySchema = z.object({ rules: z.array(z.looseObject({ id: z.string() })) });
 const idSchema = z.object({ id: z.string() });
@@ -478,6 +478,21 @@ describe('A Permission request whose session ends', () => {
     expect(answered.status).toBe(409);
     expect(codeOf(answered)).toBe('PERMISSION_REQUEST_SESSION_ENDED');
     expect(await rowOf(asked.id)).toMatchObject({ status: 'pending', answer: null });
+  });
+
+  test('Given a session whose end is written while its Runner still holds it, when it asks, then the refusal names the request, not the session', async () => {
+    const run = await sessionOf('resolver');
+    await app
+      .get(RunLifecycleRepository)
+      .cancel({ tenantId: tenants.developer.tenantId }, run.runId, 'Cancelled', new Date());
+    const asked = askedOf('command', 'gcloud auth list');
+
+    const refused = refusalSchema.parse((await ask(run.runId, asked)).body);
+    await stopped(run.runId);
+
+    expect(refused.code).toBe('PERMISSION_REQUEST_SESSION_ENDED');
+    expect(refused.message).toContain(asked.id);
+    expect(refused.message).not.toContain(run.runId);
   });
 
   test('Given a running session, when requests are posted while its end is written, then each is stored or refused PERMISSION_REQUEST_SESSION_ENDED, and none is left pending on the ended run', async () => {

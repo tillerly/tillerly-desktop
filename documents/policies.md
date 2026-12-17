@@ -535,7 +535,8 @@ session (D51): the frame's tables `PERMISSION_DIALOG_OF` and `PERMISSION_LINE_OF
   not offer it, with why. Its answers stay off `ARMED_AFTER_MS` (800 ms) once a request is shown
   (`useArmed`), and while one is on its way: a click meant for a request answered elsewhere a moment ago
   never answers the one that took its place. A toast says what the answer did — a command allowed:
-  "Confirm it on your machine" —; a refusal (`409 PERMISSION_REQUEST_ANSWERED`,
+  "Confirm it on your machine" —, and follows the answer's promise, not the mutation's callbacks: the last
+  request answered takes the dialog away, and a component gone runs none; a refusal (`409 PERMISSION_REQUEST_ANSWERED`,
   `PERMISSION_REQUEST_SESSION_ENDED`) is a toast in the API's words — written for the member, the request's id last —, and what waits is read again.
 - **Later** (and Escape) puts aside the requests shown: the dialog opens again by itself only
   for a request it has not shown yet. What is put aside is kept in memory by

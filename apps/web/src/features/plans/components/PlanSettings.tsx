@@ -36,7 +36,7 @@ const SummaryPreview = ({ summary }: { summary: string | null }) => {
 export const PlanSettings = ({ plan }: { plan: PlanDetailView }) => {
   const { t } = useTranslation('plans');
   const update = useUpdatePlan();
-  const { edits, edit, reset } = useEdits<PlanEdits>(NO_PLAN_EDITS);
+  const { edits, edit, saved } = useEdits<PlanEdits>(NO_PLAN_EDITS);
   const values = withPlanEdits(plan, edits);
   const locked = epicLockedOf(plan);
 
@@ -46,9 +46,9 @@ export const PlanSettings = ({ plan }: { plan: PlanDetailView }) => {
       update.mutate(
         { id: plan.id, body },
         {
-          // The form shows what the API stored, read again by the write.
+          // The form shows what the API stored, read again by the write, and what was typed since.
           onSuccess: () => {
-            reset();
+            saved(edits);
             toast.success(t('planForm.saved'));
           },
         },

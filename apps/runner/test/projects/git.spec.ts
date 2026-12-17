@@ -7,7 +7,8 @@ import { gitUtils } from '../common/runner-utils';
 
 // GitUtils, the one door of every git the Runner runs, driven with the machine's processes
 // recorded: MANAGED_GIT_CONFIG before the arguments, a timeout and none of the Runner's GIT_*
-// variables, the whole environment for a command that needs the git login, a branch's remote ref,
+// variables; for a command that needs the git login, the environment less what names another
+// repository; a branch's remote ref,
 // and a failure's reason.
 
 // The machine's processes, recorded: what git was asked, with what environment.
@@ -53,7 +54,7 @@ describe('GitUtils: every git of the Runner, through one door', () => {
     expect(call.env?.PATH).toBe(process.env.PATH);
   });
 
-  test('Given a command that reaches the code host, when it runs with the login, then the Runner’s environment is whole, with what it adds', async () => {
+  test('Given a command that reaches the code host, when it runs with the login, then it has the Runner’s environment and what it adds, without what names another repository', async () => {
     const processes = new RecordedProcesses();
     const git = gitUtils(processes);
 
@@ -62,10 +63,14 @@ describe('GitUtils: every git of the Runner, through one door', () => {
       env: git.withLogin({ GIT_ALTERNATE_OBJECT_DIRECTORIES: '/objects' }),
     });
 
-    expect(processes.calls[0]?.env).toMatchObject({
+    const env = processes.calls[0]?.env ?? {};
+    expect(env).toMatchObject({
+      PATH: process.env.PATH,
       GIT_SSH_COMMAND: '/elsewhere/GIT_SSH_COMMAND',
       GIT_ALTERNATE_OBJECT_DIRECTORIES: '/objects',
     });
+    expect(env).not.toHaveProperty('GIT_DIR');
+    expect(env).not.toHaveProperty('GIT_WORK_TREE');
   });
 
   test('Given a branch or none, when its remote ref is asked, then it is the full ref of the remote-tracking branch, the default one with none', () => {

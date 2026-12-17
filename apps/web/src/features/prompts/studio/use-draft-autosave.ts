@@ -40,6 +40,8 @@ export const useDraftAutosave = (
   const [savedAt, setSavedAt] = useState(draft.updatedAt);
   const server = useRef<ServerDraft>({ text: draft.text, updatedAt: draft.updatedAt });
   const typed = useRef(draft.text);
+  // The text a save is sending now: what the server will hold, though it holds another still.
+  const sending = useRef<string | null>(null);
   const paused = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const queue = useRef<Promise<boolean>>(Promise.resolve(true));
@@ -70,16 +72,35 @@ export const useDraftAutosave = (
 
   const send = async (): Promise<boolean> => {
     const text = typed.current;
-    if (paused.current || text === server.current.text || !fitsTheBound(text)) {
-      return !paused.current && text === server.current.text;
+    if (paused.current) {
+      return false;
+    }
+    // Nothing to send: the server has this text, whatever became of the save before.
+    if (text === server.current.text) {
+      setState('saved');
+      return true;
+    }
+    if (!fitsTheBound(text)) {
+      return false;
     }
     setState('saving');
+    sending.current = text;
     return save
       .mutateAsync({
         id: promptId,
         body: { text, expectedUpdatedAt: server.current.updatedAt },
       })
+      .finally(() => {
+        sending.current = null;
+      })
       .then((answer) => saved(text, answer.updatedAt), refused);
+  };
+
+  // The state of a text just typed: while a save is on its way, going back to what the server holds is a
+  // change too, since the save is about to replace it.
+  const stateOf = (text: string): SaveStateKind => {
+    const settled: SaveStateKind = sending.current === null ? 'saved' : 'saving';
+    return text === (sending.current ?? server.current.text) ? settled : 'unsaved';
   };
 
   const saveNow = (): Promise<boolean> => {
@@ -94,7 +115,7 @@ export const useDraftAutosave = (
     if (!enabled || paused.current) {
       return;
     }
-    setState(text === server.current.text ? 'saved' : 'unsaved');
+    setState(stateOf(text));
     timer.current = setTimeout(() => void saveNow(), DRAFT_AUTOSAVE_MS);
   };
 

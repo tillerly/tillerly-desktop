@@ -72,7 +72,7 @@ The prose is in [the node](../harness.md).
 | [`apps/runner/src/harnesses/harness-registry.ts`](../../apps/runner/src/harnesses/harness-registry.ts) | What the Runner knows of each harness, by key: its adapters — the harness specialisation of Registry. A new harness is one more in the list; no registry changes. |
 | [`apps/runner/src/harnesses/harness.port.ts`](../../apps/runner/src/harnesses/harness.port.ts) | What the Runner needs from an agent CLI to run it. Claude Code is the first; another harness (OpenAI Codex, ...) is one more subclass, provided under HARNESS_ADAPTERS, beside its HarnessDescriptor. |
 | [`apps/runner/src/harnesses/harnesses.constants.ts`](../../apps/runner/src/harnesses/harnesses.constants.ts) | Constants: `HARNESS_ADAPTERS`. |
-| [`apps/runner/src/harnesses/harnesses.errors.ts`](../../apps/runner/src/harnesses/harnesses.errors.ts) | Refusals: `HarnessAdapterMissing`, `HarnessUsageNotTold`, `HarnessBinaryNotFound`. |
+| [`apps/runner/src/harnesses/harnesses.errors.ts`](../../apps/runner/src/harnesses/harnesses.errors.ts) | Refusals: `HarnessAdapterMissing`, `HarnessUsageNotTold`, `HarnessBinaryNotFound`, `HarnessesForgotten`. |
 | [`apps/runner/src/harnesses/harnesses.interface.ts`](../../apps/runner/src/harnesses/harnesses.interface.ts) | Interfaces: `FileDenial`, `HarnessSandbox`, `HarnessRunSpec`, `HarnessInvocation`, `PermissionVerdict`, `HarnessPermissionPrompt`, `HarnessEventParser`, `HarnessCheckInput`, `HarnessStartInput`, `UsageInput`, `HarnessAdapterShape`, `HarnessCheckRun`. |
 | [`apps/runner/src/harnesses/harnesses.module.ts`](../../apps/runner/src/harnesses/harnesses.module.ts) | The harnesses on this Runner's machine: their adapters (HarnessAdaptersModule), where each CLI is — the path the machine's settings name (D176), else the adapter's own detection — and what it reports of them and of the plan usage. |
 | [`apps/runner/src/harnesses/harnesses.types.ts`](../../apps/runner/src/harnesses/harnesses.types.ts) | Types: `ConfiguredHarness`, `PermissionPromptCall`, `PermissionPromptReading`, `FileDenialAccess`, `FileDenialScope`. |
@@ -125,7 +125,7 @@ The prose is in [the node](../harness.md).
 
 ## Tests
 
-33 specs, 182 tests.
+33 specs, 184 tests.
 
 - [`apps/api/test/harnesses/claude-harness-descriptor.spec.ts`](../../apps/api/test/harnesses/claude-harness-descriptor.spec.ts) — 4 tests. Claude Code as the API knows it, with no CLI: what a Runner's report of its servers says.
   - ClaudeHarnessDescriptor.serverStatusOf: a connector authorized in Claude Code, from the Runner's report — 3
@@ -181,8 +181,8 @@ The prose is in [the node](../harness.md).
   - ClaudeServerListService: the servers Claude Code loads by itself — 10
 - [`apps/runner/test/harnesses/claude-version.spec.ts`](../../apps/runner/test/harnesses/claude-version.spec.ts) — 2 tests. `ClaudeVersionUtils.warningOf` (D176): a Claude Code older than the one tried warns; the same version, a newer one or an unknown one does not.
   - ClaudeVersionUtils.warningOf: a Claude Code older than the one tried (D176) — 2
-- [`apps/runner/test/harnesses/runner-harnesses.spec.ts`](../../apps/runner/test/harnesses/runner-harnesses.spec.ts) — 7 tests. `RunnerHarnessesService`, what a Runner reports of the harnesses on its machine: the first hello checks with the login the member set, a reconnection sends that report again, a revoked Runner checks again; each harness says what it found, only its member's harnesses this Runner can run reported; the machine's path run, never the control plane's (D176); a check asked again while one runs runs once more after it; the readable usage sent with the last ask heard, a refused harness not stopping the others; every text cut to the API's bounds.
-  - RunnerHarnessesService: what a Runner reports of the harnesses on its machine — 7
+- [`apps/runner/test/harnesses/runner-harnesses.spec.ts`](../../apps/runner/test/harnesses/runner-harnesses.spec.ts) — 9 tests. `RunnerHarnessesService`, what a Runner reports of the harnesses on its machine: the first hello checks with the login the member set, a reconnection sends that report again, a revoked Runner checks again, what was under way neither kept nor sent; each harness says what it found, only its member's harnesses this Runner can run reported; the machine's path run, never the control plane's (D176); a check asked again while one runs runs once more after it; the readable usage sent with the last ask heard, a refused harness not stopping the others; every text cut to the API's bounds.
+  - RunnerHarnessesService: what a Runner reports of the harnesses on its machine — 9
 - [`apps/web/src/features/harness/HarnessPage.test.tsx`](../../apps/web/src/features/harness/HarnessPage.test.tsx) — 30 tests. The Harness page, MSW typed by the contract and the real English bundle, a Runner's state given as the API says it: the rows with Claude Code in use, none selected, the list refused; Check now spinning while the API awaits the Runner's answer, a Runner that never answers, offline, connecting or none; a refusal by its code for every write, each said where its control is; another harness said in its own names. In the detail pane: the plan usage — its bars, near its limit, a failed poll or reading, an API key's, one not read yet, Refresh refused or awaited — and the cost.
   - HarnessPage: the rows — 21
   - HarnessPage: the plan usage and the cost, in the detail pane — 9

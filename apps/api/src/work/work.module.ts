@@ -30,6 +30,7 @@ import { TicketWaitingUtils } from './tickets/utils/ticket-waiting.utils';
 import { WorkController } from './work.controller';
 import { SessionStopsService } from './stops/session-stops.service';
 import { AnswerRulesUtils } from './stops/utils/answer-rules.utils';
+import { FailedTicketUtils } from './stops/utils/failed-ticket.utils';
 
 // The resolvers' tickets: what they hold, decide and are followed by (the pull request sync, the
 // review and answer listeners read the followed ones).
@@ -57,7 +58,7 @@ const HUMAN_ACTIONS: Provider[] = [
 ];
 
 // A resolver's session that stops asks its member, not the ticket (D159).
-const STOPS: Provider[] = [SessionStopsService, AnswerRulesUtils];
+const STOPS: Provider[] = [SessionStopsService, AnswerRulesUtils, FailedTicketUtils];
 
 // The CI builds of the open pull requests' head commits.
 const BUILDS: Provider[] = [

@@ -115,8 +115,11 @@ export class AlertRulesUtils {
     ]);
   }
 
+  // What the first start lacks — the folder, only for who lists their projects from one; then a project
+  // enabled, wherever they come from — and what waits for the human.
   workAlerts({ workspace, enabledProjects, openHumanActions }: WorkAlertFacts): Alert[] {
-    const setup: Alert[] = !workspace.reposRoot
+    const folderMissing = workspace.projectsSource === 'folder' && !workspace.reposRoot;
+    const setup: Alert[] = folderMissing
       ? [
           {
             level: 'info',

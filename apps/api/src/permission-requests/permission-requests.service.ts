@@ -42,12 +42,12 @@ export class PermissionRequestsService {
   // What a Runner's post came to, as a refusal: none when it is stored, now or before (a post sent
   // again, through its outbox).
   private readonly askRefusals: Readonly<
-    Record<PermissionAskOutcome, (runId: string) => DomainError | null>
+    Record<PermissionAskOutcome, (runId: string, requestId: string) => DomainError | null>
   > = {
     added: () => null,
     known: () => null,
     pending_already: (runId) => new PermissionRequestPending(runId),
-    run_ended: (runId) => new PermissionRequestSessionEnded(runId),
+    run_ended: (_runId, requestId) => new PermissionRequestSessionEnded(requestId),
   };
 
   constructor(
@@ -67,7 +67,7 @@ export class PermissionRequestsService {
   async ask(runner: PairedRunnerRef, runId: string, asked: PermissionAsked): Promise<void> {
     this.channel.assertHeldBy(runner, runId);
     const outcome = await this.requests.add({ runId, asked });
-    assertNoRefusal(this.askRefusals[outcome](runId));
+    assertNoRefusal(this.askRefusals[outcome](runId, asked.id));
   }
 
   // The member's requests of a status, of a run or both, oldest first, each saying whether Always is

@@ -34,8 +34,8 @@ import { SocketFolderUtils } from './utils/socket-folder.utils';
 // ApiStartRulesUtils. Before the API starts, the keychain it reads is read: locked, the start waits
 // for it (start-waiting.json, read again every KEYCHAIN_WAIT_MS) and goes on once unlocked. A start that
 // fails writes start-failure.json, stops what it started and ends the run with 'failed' (exit 0:
-// left stopped until the application's Try again); ready, it clears it and watches the API — which
-// ending is 'crashed' (exit 1: restarted) — until its service stops it ('stopped').
+// left stopped until the application's Try again); ready, it clears it and watches the API and its
+// PostgreSQL — either ending is 'crashed' (exit 1: restarted) — until its service stops it ('stopped').
 @Injectable()
 export class ApiSupervisorService implements OnApplicationShutdown {
   private readonly logger = new Logger('ApiService');
@@ -256,12 +256,15 @@ export class ApiSupervisorService implements OnApplicationShutdown {
     return Promise.resolve(end);
   }
 
-  // Ready: until the API ends (restarted by the service, PostgreSQL stopped first) or the service stops.
+  // Ready: until the API or PostgreSQL ends — both restarted by the service, the one left stopped first:
+  // an API without its database answers nothing — or the service stops.
   async watch(): Promise<ApiServiceEnd> {
     const end = await Promise.race([
       this.api.ended().then(() => 'crashed' as const),
+      this.postgres.ended().then(() => 'crashed' as const),
       this.stopping,
     ]);
+    await this.api.stop();
     await this.postgres.stop();
     return end;
   }

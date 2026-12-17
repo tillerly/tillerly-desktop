@@ -27,3 +27,13 @@ export class HarnessBinaryNotFound extends RejectedError {
     );
   }
 }
+
+// What the Runner was checking or reading of the harnesses when it was revoked: neither kept nor sent,
+// the next member's Runner checks for them.
+export class HarnessesForgotten extends RejectedError {
+  readonly code = 'HARNESSES_FORGOTTEN';
+
+  constructor() {
+    super('Stopped: the machine was revoked');
+  }
+}

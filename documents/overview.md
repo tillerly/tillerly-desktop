@@ -83,11 +83,11 @@ runs coded for their Runner or for the pause say no reason (`WaitingReasonsUtils
 
 ### Work
 
-From the viewer's repositories folder (D45, `SettingsService.getWorkspace(viewer)`), `ProjectQueriesService.countEnabled(viewer)` and `HumanActionsService.countOpen(viewer)`, read at once, by `AlertRulesUtils.workAlerts`:
+From the viewer's repositories folder and where their projects come from (D45, `SettingsService.getWorkspace(viewer)`), `ProjectQueriesService.countEnabled(viewer)` and `HumanActionsService.countOpen(viewer)`, read at once, by `AlertRulesUtils.workAlerts`:
 
 | Condition | Level | Title | Message | Link |
 | --- | --- | --- | --- | --- |
-| no repositories folder | info | No repositories folder | Set the folder that holds your repositories | `/settings/projects` |
+| projects from a folder, and none set | info | No repositories folder | Set the folder that holds your repositories | `/settings/projects` |
 | else, no enabled project | info | No project enabled | Choose the repositories the agents work on | `/settings/projects` |
 | open human actions | info | `<N>` items need you | Pull requests to open, comments to answer, decisions to take | `/work` |
 
@@ -95,7 +95,7 @@ From the viewer's repositories folder (D45, `SettingsService.getWorkspace(viewer
 
 - **An alert is computed, never stored**: every call of `GET /api/alerts` reads the current rows; nothing marks an alert as seen or dismissed.
 - **Most urgent first**: `LEVEL_ORDER` (`error` 0, `warning` 1, `info` 2).
-- **An expired credential hides its other alerts**; a not-ready harness hides the usage alerts; a missing folder hides "No project enabled".
+- **An expired credential hides its other alerts**; a not-ready harness hides the usage alerts; a missing folder hides "No project enabled" — never for who takes their projects from the code host (D83), who needs no folder.
 - **A connector problem is not repeated for a refused credential**: the connector warning is skipped when its credential is refused, which the credential alert already says.
 - **Within a level, the order is the groups' and their owners'**: the harness first, then the credentials, the connectors in the order of the Connectors page (built-in first, then by name), the runs, the work.
 
@@ -125,8 +125,8 @@ From the viewer's repositories folder (D45, `SettingsService.getWorkspace(viewer
 
 ## Tests
 
-`UsageAlertsUtils.alertsOf` is tested in a spec of the harness, [`claude-usage.spec.ts`](../apps/api/test/harnesses/claude-usage.spec.ts), built with `new`: a window at 92 % warns with its reset time, one at 100 % errs with "it resets" and no time, one at 40 % says nothing (the rest of the file is [harness](harness.md)'s). `AlertsService` is tested with `new` over stand-ins of its sources. The banner is tested by the shell ([`AlertBanner.test.tsx`](../apps/web/src/app/shell/AlertBanner.test.tsx), [app-shell](app-shell.md)).
+`UsageAlertsUtils.alertsOf` is tested in a spec of the harness, [`claude-usage.spec.ts`](../apps/api/test/harnesses/claude-usage.spec.ts), built with `new`: a window at 92 % warns with its reset time, one at 100 % errs with "it resets" and no time, one at 40 % says nothing (the rest of the file is [harness](harness.md)'s). `AlertsService` is tested with `new` over stand-ins of its sources. `AlertRulesUtils.workAlerts` has its own, [`work-alerts.spec.ts`](../apps/api/test/overview/work-alerts.spec.ts): the folder asked only of who lists projects from one. The banner is tested by the shell ([`AlertBanner.test.tsx`](../apps/web/src/app/shell/AlertBanner.test.tsx), [app-shell](app-shell.md)).
 
-Not tested: `AlertRulesUtils`, a pure util (each condition, the suppressions between them, the plurals); `AlertsService` beyond the harness's alerts (the group order, the level sort, the other links).
+Not tested: the rest of `AlertRulesUtils`, a pure util (each condition, the suppressions between them, the plurals); `AlertsService` beyond the harness's alerts (the group order, the level sort, the other links).
 
 Every spec, what it proves and its describes: [generated/overview.md](generated/overview.md#tests).

@@ -6,7 +6,8 @@ import { signIn, StackApi } from './support/stack-api';
 
 // Settings › Projects, driven in the browser on the stack with the vendors faked: repositories
 // imported from the code host past its first page, a base branch chosen past the picker's first
-// page or by its name, a change not saved asked about before another project (D120), and the clones
+// page or by its name, a change not saved asked about before another project (D120), one made while the
+// save before it is on its way kept in the form, and the clones
 // of a folder read as their code host's repositories from their remote (D164).
 //
 // The fake code host's repositories are more than one page of the import (50), its branches more than
@@ -33,6 +34,10 @@ test.describe('Settings › Projects: a repository imported from the code host, 
     await dialog.getByRole('button', { name: 'Import' }).click();
 
     await expect(page.getByRole('switch', { name: 'Enable service-55' })).not.toBeChecked();
+    // Their machine clones them: the first start's checklist asks no folder of them.
+    const checklist = page.getByRole('region', { name: 'Before the agents can work' });
+    await expect(checklist.getByText('Where your repositories come from is set')).toBeVisible();
+    await expect(checklist.getByText('Set the folder of your repositories')).toHaveCount(0);
   });
 
   test('Given an imported project, when the member loads more branches and saves one of the second page, then it is the base branch its form and its row show', async ({
@@ -73,6 +78,40 @@ test.describe('Settings › Projects: a repository imported from the code host, 
     await expect(page.getByRole('option', { name: 'release/58' })).toBeVisible();
     await expect(page.getByRole('option', { name: 'release/49' })).toHaveCount(0);
     await expect(page.getByRole('option', { name: 'Load more branches' })).toHaveCount(0);
+  });
+
+  test('Given a save on its way, when the member changes the form again before it is answered, then what they changed stays in the form, to save or discard, and the API has what was saved', async ({
+    page,
+  }) => {
+    await new StackApi(page).importRepositories(['acme/service-35']);
+    await page.reload();
+    const detail = await chooseProject(page, 'service-35');
+    const follow = detail.getByRole('switch', { name: 'Follow comments' });
+    const discard = detail.getByRole('button', { name: 'Discard' });
+    await expect(follow).toBeChecked();
+    // The save held on its way, as a slow API holds it.
+    let letThrough = (): void => undefined;
+    const held = new Promise<void>((resolve) => {
+      letThrough = resolve;
+    });
+    await page.route(/\/projects\/[^/]+$/, async (route) => {
+      await (route.request().method() === 'PATCH' ? held : Promise.resolve());
+      await route.continue();
+    });
+
+    await follow.click();
+    await detail.getByRole('button', { name: 'Save' }).click();
+    await follow.click();
+    await expect(follow).toBeChecked();
+    letThrough();
+
+    await expect(page.getByText('service-35 saved')).toBeVisible();
+    // The API has it off; the form keeps it on, a change of its own.
+    await expect(discard).toBeEnabled();
+    await expect(follow).toBeChecked();
+    await discard.click();
+    await expect(follow).not.toBeChecked();
+    await expect(discard).toBeDisabled();
   });
 
   test('Given a change not saved, when the member chooses another project, then it asks first: Keep editing stays with the change, Discard goes to the other, the change gone', async ({

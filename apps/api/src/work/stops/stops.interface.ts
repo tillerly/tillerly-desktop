@@ -1,7 +1,7 @@
 import type { RunFailureKind } from '@tillerly/runner/protocol/runs/runs.types';
 import type { OwnerRef } from '../../tenancy/tenancy.interface';
 import type { PlanQuestionInput } from '../../plans/plans.types';
-import type { TicketSessions } from '../work.interface';
+import type { TicketRecord, TicketSessions } from '../work.interface';
 
 // What a resolver asks through ask_questions: its ticket, what it tried, 1 to 3 questions.
 export interface AskInput {
@@ -46,7 +46,16 @@ export interface FailedSessionInput {
   projectId: string;
   slot: number;
   runId: string;
-  ticketKey: string | null;
+  // The tickets it worked on, in no order, and the one it followed up or was started for.
+  ticketKeys: readonly string[];
+  startedFor: string | null;
   failureKind: RunFailureKind;
   error: string;
+}
+
+// What says which ticket a failed session asks about: those it worked on as they are now, and the one
+// it was started for.
+export interface FailedTicketFacts {
+  worked: readonly Pick<TicketRecord, 'key' | 'status' | 'updatedAt'>[];
+  startedFor: string | null;
 }

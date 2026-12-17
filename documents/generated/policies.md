@@ -129,12 +129,12 @@ The prose is in [the node](../policies.md).
 
 ## Tests
 
-17 specs, 172 tests.
+18 specs, 176 tests.
 
-- [`apps/api/test/integration/permission-requests.spec.ts`](../../apps/api/test/integration/permission-requests.spec.ts) — 31 tests. The Permission requests (D154) on the service started whole over a migrated PostgreSQL database: a request posted by the member's Runner for a run it holds, stored once by its id, one pending by run, kind and target; answered on the dashboard once, for the session, always — a rule of their Policy for the run's agent, in the same transaction — or deny, once, only while pending and its run running; closed with its run (RunFinished); the answer pushed to a Runner that said it asks (PERMISSION_REQUESTS_CAPABILITY) and sent again at its hello; the Runner app told.
+- [`apps/api/test/integration/permission-requests.spec.ts`](../../apps/api/test/integration/permission-requests.spec.ts) — 32 tests. The Permission requests (D154) on the service started whole over a migrated PostgreSQL database: a request posted by the member's Runner for a run it holds, stored once by its id, one pending by run, kind and target; answered on the dashboard once, for the session, always — a rule of their Policy for the run's agent, in the same transaction — or deny, once, only while pending and its run running; closed with its run (RunFinished); the answer pushed to a Runner that said it asks (PERMISSION_REQUESTS_CAPABILITY) and sent again at its hello; the Runner app told.
   - A Permission request asked (D154) — 3
   - A Permission request answered — 9
-  - A Permission request whose session ends — 5
+  - A Permission request whose session ends — 6
   - Posts and answers at once — 4
   - A session’s requests on its page — 4
   - The answer on the Runner’s stream — 3
@@ -173,12 +173,14 @@ The prose is in [the node](../policies.md).
   - MemberPolicyUtils, OutsideCommandsUtils and RedactionUtils — 3
 - [`apps/runner/test/sessions/session-grants.spec.ts`](../../apps/runner/test/sessions/session-grants.spec.ts) — 3 tests. What a session runs outside its sandbox (D193): what its machine confirmed of its member's Policy (D160), its command secrets' values known before its Permission requests open (D153, D154), and those requests forgotten once its harness is over, whatever ended it.
   - SessionGrantsService.within: what a session runs outside its sandbox (D193) — 3
-- [`apps/web/src/features/permission-requests/PermissionRequestDialog.test.tsx`](../../apps/web/src/features/permission-requests/PermissionRequestDialog.test.tsx) — 7 tests. Proves the Permission request dialog in the frame (D154): a command shown whole with the warning and the machine's confirmation, a tool whose Always is not offered, Later and the sidebar's line bringing requests back, a new request reopening it, a request answered elsewhere, an answer refused as already given, and nothing shown when nothing waits.
-  - The Permission request dialog (D154) — 7
+- [`apps/web/src/features/permission-requests/PermissionRequestDialog.test.tsx`](../../apps/web/src/features/permission-requests/PermissionRequestDialog.test.tsx) — 8 tests. Proves the Permission request dialog in the frame (D154): a command shown whole with the warning and the machine's confirmation, a tool whose Always is not offered, Later and the sidebar's line bringing requests back, a new request reopening it, a request answered elsewhere, an answer refused as already given, and nothing shown when nothing waits.
+  - The Permission request dialog (D154) — 8
 - [`apps/web/src/features/permission-requests/requests.test.ts`](../../apps/web/src/features/permission-requests/requests.test.ts) — 5 tests. Proves the rules of the Permission requests on the dashboard (D154): what the dialog shows once Later put one aside, a session's line, the answers offered, the toast after each answer, and a request's state on its session's page.
   - What the dialog shows (D154) — 3
   - The toast after an answer — 1
   - A request on its session’s page — 1
+- [`apps/web/src/features/permission-requests/use-armed.test.ts`](../../apps/web/src/features/permission-requests/use-armed.test.ts) — 2 tests. `useArmed`: a request's answers on a moment after it is shown, off while one is on its way, on again once it is refused — and those of a request shown meanwhile left as they are.
+  - useArmed — 2
 - [`apps/web/src/features/policies/PoliciesPage.test.tsx`](../../apps/web/src/features/policies/PoliciesPage.test.tsx) — 14 tests. Proves the Policies page against MSW (D155): a tab per agent with its tools by server, its lines and its refusals; a refused host allowed; tools picked from a server, or from the code's list when it cannot be read; a refusal said and the Policy read again; the removals; a command written as a line refused before it is sent; and the page's rules — the tabs, the servers, the picker, a refused tool's Allow.
   - Policies by agent (D155) — 9
   - The rules of the page — 5

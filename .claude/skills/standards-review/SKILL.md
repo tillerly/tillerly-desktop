@@ -287,6 +287,16 @@ invitation accepted by a person the fixture made with their entitlement stayed
 green with the acceptance's gift removed. The test deletes the row first, or
 starts from a person made without it, and only then asserts it written.
 
+**A test waits for every write it starts, and asserts the result after the
+wait.** A write nobody awaits ends before the assertion on a free machine and
+after it on a loaded one: a spec of the Runner's pairing read `connecting` for
+`offline` in the gate alone, and one of Tillerly Desktop removed its folder
+while the sign-in's token was still being written there (`ENOTEMPTY`). The test
+waits for the write itself, never for a time. A helper that waits and gives up
+in silence, as `eventually` of `runner-restart.spec.ts` does, proves nothing:
+the assertion follows it. Delaying the write in the source, for one run, shows
+whether the test waits for it.
+
 **A failure that does not come back is a finding until its cause is named**,
 never flakiness to run again: an `ENOENT` in the copy's staging folder, seen
 once and let go, came back as eight tests failed in the gate — a Runner of the

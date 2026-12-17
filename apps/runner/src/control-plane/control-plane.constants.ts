@@ -29,7 +29,7 @@ export const POST_ANSWERS: readonly PostAnswer[] = [
 ];
 
 // A request of the Runner to the API that has no answer after this long fails, and is sent again as
-// any failure is: a report, a hello, its configuration. The stream of events is the one request
+// any failure is: a report, a hello, its configuration, a request of its pairing. The stream of events is the one request
 // without, open until either side closes it.
 export const RUNNER_REQUEST_TIMEOUT_MS = 30_000;
 

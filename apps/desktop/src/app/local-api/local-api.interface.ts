@@ -20,6 +20,8 @@ export interface LocalApiFacts {
   taken: ReadonlySet<LocalApiStep>;
   // Whether the step last asked of the service was refused (an install launchd did not take).
   refused: boolean;
+  // Whether Try again's command is on its way: the failure read meanwhile is the one it was asked of.
+  retrying: boolean;
 }
 
 // A step of the API's service the system refused, and what the failed start says of it.

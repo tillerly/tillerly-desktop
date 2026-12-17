@@ -80,7 +80,8 @@ export const shell = {
       todo: 'Choose the harness and its model',
     },
     folder: {
-      done: 'The repositories folder is set',
+      // Said of a folder set and of the code host alike (D83).
+      done: 'Where your repositories come from is set',
       todo: 'Set the folder of your repositories',
     },
     project: {

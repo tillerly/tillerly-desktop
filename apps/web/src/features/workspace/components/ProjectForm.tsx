@@ -56,7 +56,7 @@ interface ProjectFormProps {
 export const ProjectForm = ({ project, projects, connectors, editing }: ProjectFormProps) => {
   const { t } = useTranslation('workspace');
   const update = useUpdateProject();
-  const { edits, edit, reset } = editing;
+  const { edits, edit, reset, saved } = editing;
   const values = withProjectEdits(project, edits);
   const form = useSchemaForm(
     () => projectBody(values),
@@ -64,9 +64,9 @@ export const ProjectForm = ({ project, projects, connectors, editing }: ProjectF
       update.mutate(
         { id: project.id, body },
         {
-          // The form shows what the API stored, read again by the write.
+          // The form shows what the API stored, read again by the write, and what was typed since.
           onSuccess: () => {
-            reset();
+            saved(edits);
             toast.success(t('configure.saved', { name: project.name }));
           },
         },

@@ -1,5 +1,6 @@
 import { useInfiniteQuery, type QueryKey } from '@tanstack/react-query';
 import { LIVE_MS } from './cadences';
+import { pageInTurn } from './page-in-turn';
 import type { Page } from '@tillerly/contracts/common/common.types';
 
 // A list the API sends by pages, read with TanStack Query: the function that reads one page before
@@ -17,13 +18,15 @@ interface PagedQueryOptions<T> {
 
 // A list the API sends by pages (Page<T>, newest first): its data is the items of the pages loaded
 // so far, fetchNextPage loads one more, and every loaded page is read again while live.
-export const usePagedQuery = <T>({ queryKey, readPage, enabled = true }: PagedQueryOptions<T>) =>
-  useInfiniteQuery({
+export const usePagedQuery = <T>({ queryKey, readPage, enabled = true }: PagedQueryOptions<T>) => {
+  const queryFn = pageInTurn(readPage);
+  return useInfiniteQuery({
     queryKey,
-    queryFn: ({ pageParam }) => readPage(pageParam),
+    queryFn,
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.next ?? undefined,
     select: (data) => data.pages.flatMap((page) => page.items),
     refetchInterval: LIVE_MS,
     enabled,
   });
+};

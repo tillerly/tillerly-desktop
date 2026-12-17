@@ -53,3 +53,12 @@ export class ProjectNotCheckedOut extends RejectedError {
     super(`${name} cannot be checked out on this machine: it is not in the repositories folder`);
   }
 }
+
+// The folder the Runner was listing when it was revoked: the listing is not sent.
+export class ScanForgotten extends RejectedError {
+  readonly code = 'SCAN_FORGOTTEN';
+
+  constructor() {
+    super('Stopped: the machine was revoked');
+  }
+}

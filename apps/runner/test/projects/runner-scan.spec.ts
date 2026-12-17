@@ -193,4 +193,34 @@ describe("RunnerScanService: the member's folder, listed on the Runner's machine
 
     expect(sent.map((body) => body.askedAt)).toEqual([null]);
   });
+
+  test('Given the Runner revoked while its listing is being sent, when the API refuses it, then the refusal is not sent in its place', async () => {
+    const service = scans();
+    // Revoked as the listing reaches the API, whose refusal comes back after.
+    refusals.shift = () => {
+      service.forget();
+      return new ApiRefused(401, 'RUNNER_REVOKED', 'Revoked');
+    };
+    service.heard({ askedAt: ASKED, tenantId: TENANT });
+
+    await service.send();
+
+    expect(sent).toHaveLength(1);
+  });
+
+  test('Given the Runner revoked while it lists the folder, when the listing ends, then it is not sent: it is the last member’s', async () => {
+    let answer = (): void => undefined;
+    const answered = new Promise<unknown>((resolve) => {
+      answer = () => resolve({ repositoriesFolder: folder, projectPaths, harnesses: [] });
+    });
+    const service = scans(() => answered);
+    service.heard({ askedAt: ASKED, tenantId: TENANT });
+
+    const listing = service.send();
+    service.forget();
+    answer();
+    await listing;
+
+    expect(sent).toEqual([]);
+  });
 });

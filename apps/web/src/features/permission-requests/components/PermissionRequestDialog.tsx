@@ -68,17 +68,16 @@ const RequestDialog = ({ shown, onLater }: RequestDialogProps) => {
   const off = !armed.armed || answer.isPending;
   const respond = (given: PermissionAnswer) => {
     armed.disarm();
-    answer.mutate(
-      { id: request.id, answer: given },
-      {
-        onSuccess: () => {
-          const said = answeredToastOf(request.kind, given);
-          toast.success(said.title, { description: said.description });
-        },
-        onError: (error) => {
-          toast.error(errorSentence(error));
-          armed.rearm();
-        },
+    // What follows hangs on the promise, not on the mutation's callbacks: the last request answered takes
+    // the dialog away as the queries are read again, and an unmounted component's callbacks never run.
+    void answer.mutateAsync({ id: request.id, answer: given }).then(
+      () => {
+        const said = answeredToastOf(request.kind, given);
+        toast.success(said.title, { description: said.description });
+      },
+      (error: unknown) => {
+        toast.error(errorSentence(error));
+        armed.rearm();
       },
     );
   };

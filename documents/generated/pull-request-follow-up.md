@@ -56,7 +56,7 @@ The prose is in [the node](../pull-request-follow-up.md).
 
 ## Tests
 
-9 specs, 78 tests.
+9 specs, 80 tests.
 
 - [`apps/api/test/follow-up/pull-request-watch.spec.ts`](../../apps/api/test/follow-up/pull-request-watch.spec.ts) — 17 tests. The pull request watch (D192), whole — its walk, the pull request sync and the review listener — over stand-ins of its edges, its code host read one repository at a time as Bitbucket reads them (`readingOneByOne`): - only the organizations with followed tickets read, one after the other; - each owner's open pull requests read once per code host, both steps acting on that one read; each pull request read with its ticket owner's credential (D31); - the review listener only on the tickets whose pull request is open, on an enabled, present project with a resolver following its comments; - a pull request id unknown, a repository refused and a pull request's comments refused each logged and skipped, no credential ending the organization's share in silence; - a pull request opened and merged between two ticks, one of the lifecycle before the claim writing nothing, an open one created before the claim taken (D136); `refresh` reading only the ticket's own pull request and throwing a code host's failure; - over Bitbucket's own adapter, its answers stubbed: the comments after the newest handled cursor reviewed, a bare id kept from before the cursors reviewing none twice.
   - PullRequestWatchService: only the organizations with followed tickets are read — 1
@@ -84,8 +84,9 @@ The prose is in [the node](../pull-request-follow-up.md).
 - [`apps/api/test/work/build-sync-failure.spec.ts`](../../apps/api/test/work/build-sync-failure.spec.ts) — 3 tests. `BuildSyncFailureUtils`: a repository the token does not read, a 5xx or a CI not reachable is one ticket's failure, skipped; a credential refused or a rate limit ends its owner's tick.
   - BuildSyncFailureUtils.endsTick: a failure of one ticket, or of every ticket of its owner — 2
   - BuildSyncFailureUtils.isolate: one ticket’s share of the tick — 1
-- [`apps/api/test/work/pull-request-match.spec.ts`](../../apps/api/test/work/pull-request-match.spec.ts) — 3 tests. `PullRequestMatchUtils.movedHeadsOf`: the head a ticket's pull request moved to, as the code host abbreviates it — none when the code host says no head, or when it still prefixes the head the ticket holds; the abbreviation when the ticket holds none, or another commit.
+- [`apps/api/test/work/pull-request-match.spec.ts`](../../apps/api/test/work/pull-request-match.spec.ts) — 5 tests. `PullRequestMatchUtils.movedHeadsOf`: the head a ticket's pull request moved to, as the code host abbreviates it — none when the code host says no head, or when it still prefixes the head the ticket holds; the abbreviation when the ticket holds none, or another commit.
   - PullRequestMatchUtils.movedHeadsOf — 3
+  - PullRequestMatchUtils.ofLifecycle — 2
 - [`apps/api/test/work/resumable.spec.ts`](../../apps/api/test/work/resumable.spec.ts) — 9 tests. What Resume starts (`TicketSessionsUtils.resumeAsOf`): a fix of a red build, a review of an open pull request with a green, running or no build, nothing with a session on it, a resumption of a ticket waiting for a human or left in progress, nothing on a pushed, merged, declined or cancelled one; what a follow-up is (`followUpKindOf`); and the session that ended last (`lastEndedOf`).
   - TicketSessionsUtils.resumeAsOf — 5
   - TicketSessionsUtils.followUpKindOf — 3

@@ -11,11 +11,13 @@ import {
   RUNNER_PATH,
   RUNNER_ROUTES,
 } from '@tillerly/runner/protocol/runs/remote-runner/remote-runner.constants';
+import { MUTES_TIMEOUT_MS } from '../runner-app.constants';
 import { NotificationMutesStore } from './notification-mutes.port';
 
 // GET and PUT /api/runner/notification-mutes (D161), with the Runner's token as its credentials
 // hold it — read again at each call, as the stream does —, the answer read with the protocol's schema.
-// Not paired: RunnerNotPairedHere; refused or unreadable: ApiRefused.
+// Not paired: RunnerNotPairedHere; refused or unreadable: ApiRefused. One with no answer fails after
+// MUTES_TIMEOUT_MS: the mutes' requests run one at a time, and the next waits for it.
 @Injectable()
 export class HttpNotificationMutes extends NotificationMutesStore {
   constructor(
@@ -48,6 +50,7 @@ export class HttpNotificationMutes extends NotificationMutesStore {
           'Content-Type': 'application/json',
         },
         body,
+        signal: AbortSignal.timeout(MUTES_TIMEOUT_MS),
       },
     );
     const text = await response.text();

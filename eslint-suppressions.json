@@ -260,11 +260,6 @@
       "count": 1
     }
   },
-  "apps/api/src/follow-up/session-failure-listener.service.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "apps/api/src/harnesses/harness.mapper.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 2
@@ -1923,7 +1918,7 @@
   },
   "apps/runner/src/projects/utils/git.utils.ts": {
     "no-restricted-syntax": {
-      "count": 4
+      "count": 2
     }
   },
   "apps/runner/src/projects/utils/local-secrets.utils.ts": {
@@ -1998,14 +1993,6 @@
   },
   "apps/runner/src/sessions/utils/caseless-glob.utils.ts": {
     "sonarjs/super-linear-regex": {
-      "count": 1
-    }
-  },
-  "apps/runner/src/sessions/utils/prompt-renderer.utils.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
       "count": 1
     }
   },

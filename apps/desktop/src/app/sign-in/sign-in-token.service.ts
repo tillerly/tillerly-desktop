@@ -16,7 +16,7 @@ import { signInFileSchema } from './sign-in.validators';
 // has no keyring, in memory only, never written. Held with the control plane that issued it, and given
 // for that one only (`tokenFor`), whatever the order in which another is named and this one forgotten.
 // Forgotten when the control plane says the sign-in ended (401) and when the person signs out
-// (ControlPlaneForwarder).
+// (ControlPlaneForwarder), if it is still the one held when the request was sent.
 @Injectable()
 export class SignInTokenService implements OnModuleInit {
   private readonly logger = new Logger('RunnerApp');
@@ -78,6 +78,23 @@ export class SignInTokenService implements OnModuleInit {
   async forget(): Promise<void> {
     this.current.next(null);
     await this.files.remove(this.path());
+  }
+
+  // What is held now, whichever control plane issued it: what `ended` is told was held when a request
+  // was sent.
+  held(): HeldSignIn | null {
+    return this.current.value;
+  }
+
+  // The control plane answered that the sign-in of a request ended: what was held when it was sent is
+  // forgotten, unless another was issued since — an answer that comes late says nothing of the sign-in
+  // after it. Held of another control plane, and so never sent, it is forgotten too: kept, it would
+  // count as signed in, and the sign-in this control plane asks for would never be made.
+  async ended(held: HeldSignIn | null): Promise<void> {
+    if (held !== this.current.value) {
+      return;
+    }
+    await this.forget();
   }
 
   private async heldOf({ ciphertext, controlPlane }: SignInFile): Promise<HeldSignIn | null> {

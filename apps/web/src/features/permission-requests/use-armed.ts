@@ -17,6 +17,7 @@ export const useArmed = (id: string): { armed: boolean; disarm: () => void; rear
   return {
     armed: armedId === id,
     disarm: () => setArmedId(null),
-    rearm: () => setArmedId(id),
+    // Another request shown since, and armed, stays so: the refusal was the one before's.
+    rearm: () => setArmedId((current) => current ?? id),
   };
 };

@@ -424,7 +424,7 @@ browser ─► http://localhost:5173  (Vite, HMR)       (no dashboard: D106, the
   | `no-restricted-syntax`, in `apps/web/src` (`KEYS_AT_MODULE_LOAD`) | a key object read in a module's top-level declaration and not inside a function (`READ_WHEN_CALLED`): read at load, it is in no tenant (D174); the effects' table, functions over the keys, is read when a write runs |
   | `no-restricted-syntax`, in the API's `*.constants.ts`: a `z` call, a `…SchemaOf` factory, any method of a schema (`.extend`, `.array`, `.merge`, `.refine`, a parse…), by its name or a namespace's | a schema built in a constants file: a schema is named in its module's validators |
   | `no-duplicate-imports` (`allowSeparateTypeImports`) | one module imported on two lines of the same kind |
-  | `no-restricted-syntax`, in `apps/web/src` and `apps/admin/src` (D178) | an inline `onCloseAutoFocus` handler — the same focus-return written eight times: `focusBackTo` of `@tillerly/ui` (one suppression, `PromptRowMenu`'s, which does more) —; a component's `error` prop typed `unknown`, though TanStack Query gives `Error \| null` (the panel's `MeNotReadPage`; four dashboard files suppressed: `CredentialForm`, `AccessGate`, the Studio's `StudioPage` and `SaveVersionDialog`); `window.location.replace(…)`, `.assign(…)` or `.href =` outside `lib/pages/whole-page.ts`, the one place an application leaves itself, which its tests mock |
+  | `no-restricted-syntax`, in `apps/web/src` and `apps/admin/src` (D178) | an inline `onCloseAutoFocus` handler — the same focus-return written eight times: `focusBackTo` of `@tillerly/ui` (one suppression, `PromptRowMenu`'s, which does more) —; a component's `error` prop typed `unknown`, though TanStack Query gives `Error \| null` (the panel's `MeNotReadPage`; four dashboard files suppressed: `CredentialForm`, `AccessGate`, the Studio's `StudioPage` and `SaveVersionDialog`); `window.location.replace(…)`, `.assign(…)` or `.href =` outside `lib/pages/whole-page.ts`, the one place an application leaves itself, which its tests mock; a function written as the `queryFn` of an infinite query (`PAGES_READ_IN_TURN`) — its pages went on after the list was left, in the tenant shown by then: `pageInTurn` of `lib/query/page-in-turn.ts`, which stops with it |
   | `no-restricted-syntax` and `no-restricted-imports`, in `packages/ui/src` (D178) | `useTranslation()` with no namespace and no type argument — the package read the application's default namespace —, a literal key of an application's bundle (`common:`, `shell:`, `errors:`), the same `onCloseAutoFocus`, and an import of `react-router` (the package does not route; `Trail`'s is suppressed, a gap of [design-system](design-system.md#against-the-standards)) |
 
 - **What predates a rule is listed, not fixed**: [`eslint-suppressions.json`](../eslint-suppressions.json),
@@ -1062,7 +1062,8 @@ sequenceDiagram
   an invitation's draft and of three helpers of the API's integration tests (the members signed in
   as, an organization listed); the network's closure (D202) left none in the Runner's proxy, whose
   admission it split into the lookup and the address's check; the pause (D204) took the spread out of
-  the plan usage's alerts.
+  the plan usage's alerts; the listener of the failed sessions and the Runner's filling of a prompt have
+  none left.
 - **Node range looser than the stack** (`SKILL.md`, "NestJS 12 is ESM-only … Node ≥ 22.12") — root
   `engines.node` is `>=22`, and Vitest, Prisma and Vite declare 22.12 → `engines.node` that matches
   the toolchain (`^22.12.0 || >=24`).

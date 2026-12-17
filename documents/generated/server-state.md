@@ -10,7 +10,7 @@ The prose is in [the node](../server-state.md).
 
 ## Where it lives
 
-53 files, each told by its own comment, kind or name.
+54 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -63,6 +63,7 @@ The prose is in [the node](../server-state.md).
 | [`apps/web/src/lib/query/keys/teams.ts`](../../apps/web/src/lib/query/keys/teams.ts) | The teams, among the organization's people in the tenant shown: a write of one changes the others. |
 | [`apps/web/src/lib/query/keys/triage.ts`](../../apps/web/src/lib/query/keys/triage.ts) | The triages of the Triage page, in the tenant shown. Its projects are the workspace's (workspaceKeys.projects). |
 | [`apps/web/src/lib/query/keys/workspace.ts`](../../apps/web/src/lib/query/keys/workspace.ts) | The keys of the workspace's reads, in the tenant shown: the settings, the projects and the folder's listing under one prefix; the code host's repositories and branches outside it. |
+| [`apps/web/src/lib/query/page-in-turn.ts`](../../apps/web/src/lib/query/page-in-turn.ts) | The query function of a list read by pages, from the function that reads one page at a cursor: the one way an infinite query reads (the lint refuses another). TanStack Query asks the pages one after the other, each in the tenant shown when it is asked (lib/http/tenant.ts): a list left half read — another tenant shown, another page — stops there and keeps what it had. Reading the signal is what tells it to stop: unread, it would go on, and put the pages of the tenant shown now among those of the one before. |
 | [`apps/web/src/lib/query/tenant-key.ts`](../../apps/web/src/lib/query/tenant-key.ts) | The root of every key of a read in a tenant (D174): the tenant shown, first, then the feature's own segments. A read of another tenant is another entry, so a switch never shows another tenant's rows, switching back finds its own at once, and a read that answers after a switch lands in its own tenant's entry. A read of the person's own (who is asking, their Runner) is the same in every tenant: its key has no tenant. A feature's key object reads it when a key is asked for — a getter or a function —, never at module load, when no tenant is shown yet. |
 | [`apps/web/src/lib/query/use-change-of-person.ts`](../../apps/web/src/lib/query/use-change-of-person.ts) | A write that changes who is asking — signing in or out, joining, accepting an invitation (D115) —: every read was the person's before, so none is kept, and each is read again by whoever asks for it. Not useWrite's prefixes: no prefix names "everything a person read". |
 | [`apps/web/src/lib/query/use-paged-query.ts`](../../apps/web/src/lib/query/use-paged-query.ts) | A list the API sends by pages, read with TanStack Query: the function that reads one page before a cursor, and the hook that loads the next one and reads the loaded ones again while live. |
@@ -70,11 +71,15 @@ The prose is in [the node](../server-state.md).
 
 ## Tests
 
-3 specs, 6 tests.
+5 specs, 9 tests.
 
 - [`apps/web/src/lib/query/effects.test.ts`](../../apps/web/src/lib/query/effects.test.ts) — 2 tests. What each effect makes the dashboard read again (D197), through `invalidatedBy`: a write that states the effect alone, run through the app's query client holding a read under every probe. A Record over the effects, so an effect added without its row does not compile.
   - the effects of a write — 2
+- [`apps/web/src/lib/query/page-in-turn.test.ts`](../../apps/web/src/lib/query/page-in-turn.test.ts) — 2 tests. `pageInTurn`: a page read at its cursor; none once the list was stopped, whose signal it reads.
+  - pageInTurn — 2
 - [`apps/web/src/lib/query/tenant-key.test.ts`](../../apps/web/src/lib/query/tenant-key.test.ts) — 2 tests. `inTenant`, the key of a read in a tenant: the tenant shown is its first segment, so the same read keyed in two tenants has two keys.
   - the key of a read in a tenant — 2
 - [`apps/web/src/lib/query/use-change-of-person.test.tsx`](../../apps/web/src/lib/query/use-change-of-person.test.tsx) — 2 tests. `useChangeOfPerson` (D115), with the app's query client: a change of person that succeeds keeps none of the reads of the person before; a refused one keeps them, the person still who they were.
   - useChangeOfPerson (D115) — 2
+- [`apps/web/src/lib/query/use-paged-query.test.tsx`](../../apps/web/src/lib/query/use-paged-query.test.tsx) — 1 test. `usePagedQuery` read again when another tenant is shown meanwhile (D174): the pages are asked one after the other in the tenant shown, so a list half read stops there, asks nothing more and keeps what it had — never the rows of one tenant among another's.
+  - usePagedQuery — 1

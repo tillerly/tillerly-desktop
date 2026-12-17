@@ -89,7 +89,7 @@ sequenceDiagram
     C-->>M: Tillerly-Sign-In-Token
     M->>K: kept: its ciphertext in sign-in.json (0600), or in memory on basic_text
     M-->>W: the answer, the token and any cookie stripped
-    Note over M: a 401 or a sign-out answered forgets the token
+    Note over M: a 401 or a sign-out answered forgets the token held when it was sent, another control plane's included
     M->>R: not paired and signed in: the pairing started by itself, once (AppAutoPairingService)
     R-->>M: a code on the control socket
     M->>C: PUT /api/runners/mine {code}, the bearer (AppApprovalService)
@@ -229,7 +229,7 @@ dashboard's window.
   an update ([below](#update-d181)); not installed, it never installs nor restarts. A step the system refuses (launchd's
   `Bootstrap failed`), with an API that does not answer, is a failed start of the kind `api` saying the
   first line of what it said (`LocalApiRulesUtils.refusedOf`): Try again asks that step once more, where
-  after a failed start of the service it starts the service. The refusal is over once the API is ready. A start that waits
+  after a failed start of the service it starts the service. The refusal is over once the API is ready. A failure still named while the service **runs** is the one of the start before: the service removes it once its migration passed or it is ready, so the start is said starting, with nothing failed, until the service ends — failed then, with the new failure — or is ready; nothing is sent to the API meanwhile, and while Try again's command is on its way no read says the failure it was asked of. A start that waits
   for the system's keychain, locked (`waiting` in the status, the service's `start-waiting.json`,
   [below](#the-applications-api-service-d184)), is the phase `waiting_keychain`, read every 2 s
   until the service goes on; nothing is asked of the service, which goes on by itself once the keychain
@@ -241,12 +241,12 @@ stateDiagram-v2
     reading --> installing: installed, the service not running
     reading --> starting
     reading --> ready: the API answers its health on 127.0.0.1
-    reading --> failed: start-failure.json named
+    reading --> failed: start-failure.json named, the service ended
     installing --> starting: install asked
     starting --> installing: installed, stopped (moved)
     starting --> starting: restart (another version), or not answering yet
     starting --> ready
-    starting --> failed: start-failure.json named, or an install or a restart refused
+    starting --> failed: start-failure.json named, the service ended, or an install or a restart refused
     starting --> waiting_keychain: the service waits for the keychain, locked
     waiting_keychain --> starting: the keychain unlocked, the service goes on
     waiting_keychain --> ready
@@ -303,7 +303,7 @@ sequenceDiagram
     C-->>M: installed, running, url, version, failure
     alt installed, not running
         M->>C: api(install), once
-    else failure named
+    else failure named, not running
         M-->>W: failed: kind, first line, the copy
         W->>M: tryAgain() → api(start), starting
     end
@@ -753,7 +753,9 @@ column's `CHECK`. The app reads them through the port `NotificationMutesStore`
 start and at each opening of the stream — a machine just paired, the control plane back —, and writes
 the whole list a box makes (`NotificationMutesUtils.changed`) from the page's call
 `muteNotification(change)` on the channel `tillerly-desktop:mute-notification`, read by `notificationMuteSchema` (a mutable kind) in the main
-process; a box changed before a read is refused (`NOTIFICATION_MUTES_NOT_READ`). The view carries them
+process; a box changed before a read is refused (`NOTIFICATION_MUTES_NOT_READ`). Its requests run one at a
+time, each failing after 30 s with no answer (`MUTES_TIMEOUT_MS`), in the order asked: the list is replaced whole, so two boxes changed at once would each be written
+over the list before either. The view carries them
 as `AppView.mutes`, `{ muted | null, problem | null }`: not read, `muted` is null and `problem` says why
 — `not_paired` (no credentials), `unreachable` (the control plane did not answer) —; a change not taken
 keeps the mutes as they were, with `not_saved`. **Notifications on Settings › This machine**
@@ -958,7 +960,7 @@ stateDiagram-v2
 - **postgres_starting**: `postgres` itself as the child — never `pg_ctl`'s daemon — on the cluster, `-k <socket folder> -p 5432 -c listen_addresses= -c unix_socket_permissions=0700` (**no TCP**), ready once `postmaster.pid`'s last line says `ready` (60 s at most); stopped by a fast shutdown (SIGINT).
 - **migrating**: the bundled Prisma CLI run as Node by the same binary, `migrate deploy --config <prisma>/prisma.config.mjs` (the installer's [`api-prisma.config.mjs`](../apps/desktop/scripts/api-prisma.config.mjs): `postgresql://tillerly@localhost/tillerly?host=<socket folder>`), given `PRISMA_SCHEMA_ENGINE_BINARY` (the engine outside the archive), the socket, and `CHECKPOINT_DISABLE` and `PRISMA_HIDE_UPDATE_MESSAGE` — the CLI asks the network nothing. A failure's first line is the migration Prisma names and the database's error (`Migration 20261205… failed: ERROR: …`, `MigrationsUtils.firstLineOf`).
 - **api_starting**: first the keychain the API reads — the item `app.tillerly.desktop` / `local-secret` read, its value never kept ([`ApiKeychain`](../apps/desktop/src/service/api/api-keychain.port.ts), [`KeyringApiKeychain`](../apps/desktop/src/service/api/keyring-api-keychain.adapter.ts); none there yet, at the first start, is no refusal): locked, the start waits for it (**keychain_waiting**: `start-waiting.json`, `{ for: "keychain", firstLine }`, written, the keychain read again every `KEYCHAIN_WAIT_MS` = 2 s, `PauseUtils.until`, the file removed once it reads) — a lingering user's service started at boot, before anyone unlocks the keychain, would otherwise fail and stay stopped; a service stopped while it waits ends with its process. Then the port kept refused when another program holds it (`ApiPortUtils.refusalOf`: another port would unpair the Runner); then `<binary> <asar>/bundle/api/dist/app/main.js` given **exactly the frozen interface's environment** (`ApiEnvironmentUtils.apiOf`): `ELECTRON_RUN_AS_NODE=1`, `TILLERLY_ENV=production`, `TILLERLY_SECRETS=keychain`, `TILLERLY_PORT`, `TILLERLY_DATA_DIR` (`<the application's folder>/api`), `TILLERLY_DATABASE_SOCKET` — no `DATABASE_URL`, nothing secret —, and only `PATH`, `HOME`, `USER`, `LOGNAME`, `LANG`, `TMPDIR`, `XDG_RUNTIME_DIR` and `DBUS_SESSION_BUS_ADDRESS` of its own (what a process of the user needs to reach the keychain, the Secret Service on Linux). Ready once its port takes a connection (120 s at most). The API reads and makes its secrets itself; the service never reads one.
-- **A failed start**: `start-failure.json`, `{ kind: "migration" | "postgres" | "api", firstLine, backup }` (`startFailureSchema`: the kind the error says, else the state's, `FAILURE_KINDS`), the children stopped, and the process ends with **0**, which launchd's `KeepAlive`/`SuccessfulExit` and systemd's `Restart=on-failure` leave stopped until the application's Try again (the step `start`). The file is removed once the migration it names passed — before the wait for the keychain: a service stopped there, its machine restarted, would otherwise put the copy back over a cluster migrated since — and, for any other failure, once ready; an API that ends afterwards stops PostgreSQL and ends the process with **1**, which they restart (`API_SERVICE_EXIT_CODES`). Stopped by its service (SIGTERM), the API then PostgreSQL are stopped (`onApplicationShutdown`).
+- **A failed start**: `start-failure.json`, `{ kind: "migration" | "postgres" | "api", firstLine, backup }` (`startFailureSchema`: the kind the error says, else the state's, `FAILURE_KINDS`), the children stopped, and the process ends with **0**, which launchd's `KeepAlive`/`SuccessfulExit` and systemd's `Restart=on-failure` leave stopped until the application's Try again (the step `start`). The file is removed once the migration it names passed — before the wait for the keychain: a service stopped there, its machine restarted, would otherwise put the copy back over a cluster migrated since — and, for any other failure, once ready; an API that ends afterwards — or PostgreSQL, without which the API answers nothing — stops the other and ends the process with **1**, which they restart (`API_SERVICE_EXIT_CODES`). Stopped by its service (SIGTERM), the API then PostgreSQL are stopped (`onApplicationShutdown`): whoever asks a stop already under way waits for it, so PostgreSQL is told only once the API ended.
 - **Where it finds its programs** (`ApiPathsUtils`, `ApiPathsModule`): Resources, two folders above the folder of its bundles in `app.asar` — `postgres/bin`, `prisma/schema-engine` (outside the archive, by architecture), `app.asar/bundle/api/dist/app/main.js`, the CLI in `app.asar/bundle/api/node_modules/prisma`, and the schema, migrations and configuration in `app.asar.unpacked/bundle/api/prisma` (the schema engine reads them from the disk). How they get there: [below](#the-installer-d181).
 - **Who reaches PostgreSQL**: a confined session cannot open a Unix socket (its sandbox's `allowAllUnixSockets: false`, D160) and is denied the application's folder — the Runner's data directory in the application's edition, so its denial covers `api/`, the cluster and `backups/`; an unconfined process of the user could read the cluster's files anyway, so a password on the socket would protect nothing more.
 

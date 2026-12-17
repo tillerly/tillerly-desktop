@@ -304,6 +304,18 @@ const PROVIDERS_SYNTAX = SOURCE_SYNTAX.concat(
   VIEWS_ARE_SCHEMAS,
 );
 const NO_DUPLICATE_IMPORTS = ['error', { allowSeparateTypeImports: true }];
+// An infinite query whose pages go on after the list was left: two pages read again while another tenant
+// was shown put its rows among the first one's. A function written as its queryFn, or one that reads the
+// page asked and not the signal that stops the list.
+const PAGES_READ_IN_TURN = [
+  "CallExpression[callee.name=/^(useInfiniteQuery|infiniteQueryOptions)$/] Property[key.name='queryFn'] > :matches(ArrowFunctionExpression, FunctionExpression)",
+  "ObjectPattern:has(> Property[key.name='pageParam']):not(:has(> Property[key.name='signal']))",
+  "MemberExpression[property.name='pageParam']",
+].map((selector) => ({
+  selector,
+  message:
+    'Read the pages of a list with pageInTurn of lib/query/page-in-turn.ts, which stops with it.',
+}));
 const FOCUS_BACK = {
   selector:
     "JSXAttribute[name.name='onCloseAutoFocus'] > JSXExpressionContainer > ArrowFunctionExpression",
@@ -524,6 +536,7 @@ export default tseslint.config(
       'no-restricted-syntax': ['error'].concat(
         SOURCE_SYNTAX,
         FOCUS_BACK,
+        PAGES_READ_IN_TURN,
         ERROR_PROP_UNKNOWN,
         WINDOW_LOCATION,
       ),
@@ -536,6 +549,7 @@ export default tseslint.config(
       'no-restricted-syntax': ['error'].concat(
         SOURCE_SYNTAX,
         FOCUS_BACK,
+        PAGES_READ_IN_TURN,
         ERROR_PROP_UNKNOWN,
         WINDOW_LOCATION,
         KEYS_AT_MODULE_LOAD,
@@ -614,6 +628,7 @@ export default tseslint.config(
       'no-restricted-syntax': ['error'].concat(
         SOURCE_SYNTAX_BUT_CASES,
         FOCUS_BACK,
+        PAGES_READ_IN_TURN,
         ERROR_PROP_UNKNOWN,
         WINDOW_LOCATION,
         KEYS_AT_MODULE_LOAD,

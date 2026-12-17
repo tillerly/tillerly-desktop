@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { RUNNER_CONNECTING_MS } from '../../src/runners/runners.constants';
 import type { RunnerLinkFixture } from '../runners/runner-owners-fixtures';
 import type { RunnersService } from '../../src/runners/runners.service';
@@ -274,7 +274,6 @@ describe('Settings › This machine, and why a session waits', () => {
     const online = await runners.mine(developerUser);
     const reasonOnline = await runners.waitOf(developer);
     link.leave(runner);
-    const offline = await runners.mine(developerUser);
 
     expect(online).toEqual({
       runner: expect.objectContaining({ name: MACHINE, online: true, runningSessions: 1 }),
@@ -283,8 +282,14 @@ describe('Settings › This machine, and why a session waits', () => {
     });
     expect(reasonOnline).toBeNull();
     expect(online.runner).toMatchObject({ state: 'online' });
-    // Seen once, then gone: offline at once, whenever it was paired.
-    expect(offline.runner).toMatchObject({ online: false, state: 'offline' });
+    // Seen once, then gone: offline whenever it was paired, once when it was seen is written — waited
+    // for by nobody, so a read at the same instant may still say connecting.
+    await vi.waitFor(async () =>
+      expect((await runners.mine(developerUser)).runner).toMatchObject({
+        online: false,
+        state: 'offline',
+      }),
+    );
     // Bea's, paired a moment ago and never seen: connecting, the same in her page and her wait.
     expect((await runners.mine(beaUser)).runner).toMatchObject({ state: 'connecting' });
     await expect(runners.waitOf(bea)).resolves.toEqual({
@@ -497,6 +502,9 @@ describe('A second machine of the person asks (D175)', () => {
     expect(waits).toEqual([null, null]);
     expect(organization.get(developer.memberId)).toMatchObject({ name: 'one-machine' });
     expect(own.get(alone.memberId)).toMatchObject({ name: 'one-machine' });
-    await expect(runners.waitOf(alone)).resolves.toMatchObject({ state: 'offline' });
+    // Once when it was last seen is written, as above.
+    await vi.waitFor(async () =>
+      expect(await runners.waitOf(alone)).toMatchObject({ state: 'offline' }),
+    );
   });
 });

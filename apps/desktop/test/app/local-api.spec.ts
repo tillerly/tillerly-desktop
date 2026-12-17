@@ -18,6 +18,7 @@ import type { LocalApiFacts, ShownStartFacts } from '../../src/app/local-api/loc
 import type { LocalApiStep } from '../../src/app/local-api/local-api.types';
 import { LocalSecretStore } from '../../src/app/local-api/local-secret.port';
 import { LocalSignInService } from '../../src/app/local-api/local-sign-in.service';
+import { LOCAL_API_READ_EVERY_MS } from '../../src/app/local-api/local-api.constants';
 import { LocalApiRulesUtils } from '../../src/app/local-api/utils/local-api-rules.utils';
 import { LocalSecretChoiceUtils } from '../../src/app/local-api/utils/local-secret-choice.utils';
 import type { AppOptions } from '../../src/app/runner-app.types';
@@ -179,6 +180,7 @@ describe('what a read of this machine’s API leads to', () => {
     answers,
     taken: new Set(taken),
     refused,
+    retrying: false,
   });
 
   test.each<[string, LocalApiFacts, LocalApiStep]>([
@@ -194,13 +196,22 @@ describe('what a read of this machine’s API leads to', () => {
       'ready',
     ],
     [
-      'a failed start, though the API answers',
+      'a failed start, its service ended, though something answers at its URL',
+      factsOf(
+        true,
+        apiReportOf(false, VERSION, { kind: 'api', firstLine: 'x', backup: null }),
+        true,
+      ),
+      'failed',
+    ],
+    [
+      'a failure named while its service runs: its next start, not over yet',
       factsOf(
         true,
         apiReportOf(true, VERSION, { kind: 'api', firstLine: 'x', backup: null }),
         true,
       ),
-      'failed',
+      'wait',
     ],
     [
       'installed, its service not installed',
@@ -511,6 +522,54 @@ describe('this machine’s API at the application’s start', () => {
 
     await vi.waitFor(() => expect(starts.state.value.phase).toBe('ready'), READ_MS);
   });
+
+  test('Given a failed start tried again, when its service runs with the failure before still named, then the start is starting and says nothing failed until it is over: ready, or failed with the new failure', async () => {
+    await keepEndpoint();
+    const options = optionsOf(null, false);
+    const starts = startsOf(options, settingsOf(options));
+    const before: StartFailure = { kind: 'migration', firstLine: 'the one before', backup: null };
+    services.apiService = apiReportOf(false, VERSION, before);
+    starts.onApplicationBootstrap();
+    await vi.waitFor(() => expect(starts.state.value.phase).toBe('failed'));
+
+    services.apiService = apiReportOf(true, VERSION, before);
+    await starts.tryAgain();
+    expect(starts.state.value).toEqual({ phase: 'starting', failure: null, version: VERSION });
+    expect(network.sent).toEqual([]);
+
+    const after: StartFailure = { kind: 'api', firstLine: 'the new one', backup: null };
+    services.apiService = apiReportOf(false, VERSION, after);
+    await vi.waitFor(() => expect(starts.state.value.phase).toBe('failed'), READ_MS);
+    expect(starts.state.value.failure).toEqual(after);
+  });
+
+  test('Given Try again whose command takes its time, when the start is read meanwhile, then it says starting, never the failure it was asked of', async () => {
+    await keepEndpoint();
+    const options = optionsOf(null, false);
+    const starts = startsOf(options, settingsOf(options));
+    const before: StartFailure = { kind: 'migration', firstLine: 'the one before', backup: null };
+    services.apiService = apiReportOf(false, VERSION, before);
+    starts.onApplicationBootstrap();
+    await vi.waitFor(() => expect(starts.state.value.phase).toBe('failed'));
+    let done = (): void => undefined;
+    vi.spyOn(services, 'api').mockReturnValue(
+      new Promise((resolve) => (done = () => resolve({ ok: true, said: 'Started.' }))),
+    );
+    const read = vi.spyOn(services, 'apiReport');
+    const phases = phasesOf(starts);
+
+    const trying = starts.tryAgain();
+    // The read the failed phase had set for later, while the command is still on its way.
+    await vi.waitFor(() => expect(read).toHaveBeenCalled(), 2 * LOCAL_API_READ_EVERY_MS.failed);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(starts.state.value).toEqual({ phase: 'starting', failure: null, version: VERSION });
+    services.apiService = apiReportOf(true, VERSION);
+    network.answering(healthy).answering(healthy);
+    done();
+    await trying;
+
+    expect(phases).toEqual(['failed', 'starting', 'ready']);
+  }, 15_000);
 
   test('Given an install its system refuses, when the application starts, then the start fails with what the system said, rather than starting for ever; Try again installs it again, and the API answering, it is ready', async () => {
     const options = optionsOf(null, true);

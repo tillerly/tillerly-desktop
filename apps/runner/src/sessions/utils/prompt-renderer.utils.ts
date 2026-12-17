@@ -1,24 +1,19 @@
 import { Injectable } from '@nestjs/common';
-import type { RenderedPrompt, RenderInput } from '../../protocol/runs/runs.interface';
+import type { RenderInput } from '../../protocol/runs/runs.interface';
 
 const PLACEHOLDER = /\{\{\s*([a-zA-Z][a-zA-Z0-9]*)\s*\}\}/g;
 
-// The prompt renderer: a prompt's {{name}} placeholders filled, an unknown or empty value reported
-// as missing; the Runner's own copy of the API's (D96).
+// The last filling of a prompt: the {{name}} placeholders the API left for this machine — its paths
+// — filled; any other left as written.
 @Injectable()
 export class PromptRendererUtils {
-  // Fills the {{name}} placeholders of a prompt. An unknown or empty value is reported as missing,
-  // so a run never starts with a half-filled prompt.
-  render({ template, variables }: RenderInput): RenderedPrompt {
-    const missing = new Set<string>();
-    const text = template.replace(PLACEHOLDER, (placeholder, name: string) => {
-      const value = variables[name];
-      if (value === undefined || value === '') {
-        missing.add(name);
-        return placeholder;
-      }
-      return String(value);
-    });
-    return { text, missing: [...missing] };
+  // A name this machine has no value for is no fault: the API refuses a session whose prompt lacks
+  // one of its own before it sends the job, and what it sends holds the words of a member and of a
+  // ticket, which may write {{name}} themselves.
+  render({ template, variables }: RenderInput): string {
+    const values = new Map(Object.entries(variables).filter(([, value]) => value !== ''));
+    return template.replace(PLACEHOLDER, (placeholder, name: string) =>
+      String(values.get(name) ?? placeholder),
+    );
   }
 }

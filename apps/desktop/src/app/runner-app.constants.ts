@@ -91,6 +91,10 @@ export const APP_ELECTRON_DIR = 'runner/electron';
 // not paired yet, revoked, paired again —, or the control plane out of reach.
 export const NOTIFICATIONS_RETRY_MS = 10_000;
 
+// A request of the mutes with no answer after this long fails, as the Runner's to the API do: they run
+// one at a time, and one that hung — the machine asleep, a connection half open — would hold the next.
+export const MUTES_TIMEOUT_MS = 30_000;
+
 // Tillerly Desktop's update as a state machine: each phase, and where each step
 // takes it — a step not listed leaves it where it is. A newer version shows again from none and after
 // a failure; a download starts only from available or failed, which the person asked for, and

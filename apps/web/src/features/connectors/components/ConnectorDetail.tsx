@@ -142,7 +142,7 @@ export const ConnectorDetail = ({ connector, editing }: ConnectorDetailProps) =>
   const { t } = useTranslation('connectors');
   const save = useSaveConnectorForm();
   const check = useCheckConnector();
-  const { edits, edit, reset } = editing;
+  const { edits, edit, reset, saved } = editing;
   const values = withConnectorEdits(connector, edits);
   const changed = connectorFormChanged(connector, values);
   const label = t('card.credentialLabel', { name: connector.name });
@@ -155,7 +155,7 @@ export const ConnectorDetail = ({ connector, editing }: ConnectorDetailProps) =>
       // The toast follows the promise: it is said even once another connector is shown.
       void save.mutateAsync({ id: connector.id, saves }).then(
         () => {
-          reset();
+          saved(edits);
           toast.success(t('detail.saved', { name: connector.name }));
         },
         () => undefined,

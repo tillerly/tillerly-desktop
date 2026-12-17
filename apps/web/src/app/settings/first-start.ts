@@ -4,15 +4,17 @@ import { PROJECTS_PATH } from '@/lib/pages/paths/workspace';
 import type { HarnessView } from '@tillerly/contracts/harnesses/harnesses.types';
 import type { ProjectView } from '@tillerly/contracts/projects/projects.types';
 import type { RunnerView } from '@tillerly/contracts/runners/runners.types';
+import type { WorkspaceSettings } from '@tillerly/contracts/settings/settings.types';
 
 // What the agents need before they can work, in the order the first start fills it: the member's
-// Runner, the harness, the folder, a project with its tickets.
+// Runner, the harness, the folder — unless their projects come from their code host, which needs none —,
+// a project with its tickets.
 export type FirstStartStep = 'runner' | 'harness' | 'folder' | 'project';
 
 export interface FirstStartFacts {
   runner: RunnerView | null;
   harnesses: readonly HarnessView[];
-  reposRoot: string | null;
+  workspace: WorkspaceSettings;
   projects: readonly ProjectView[];
 }
 
@@ -29,6 +31,10 @@ const harnessReady = ({ harnesses }: FirstStartFacts): boolean =>
       selected && configuration?.status === 'ok' && configuration.defaultModelId !== null,
   );
 
+// Where the repositories are is known: the code host, or the folder set.
+const repositoriesPlaced = ({ projectsSource, reposRoot }: WorkspaceSettings): boolean =>
+  projectsSource === 'code_host' || reposRoot !== null;
+
 const STEPS: readonly {
   step: FirstStartStep;
   done: (facts: FirstStartFacts) => boolean;
@@ -36,7 +42,7 @@ const STEPS: readonly {
 }[] = [
   { step: 'runner', done: ({ runner }) => runner !== null, to: RUNNER_PATH },
   { step: 'harness', done: harnessReady, to: HARNESS_PATH },
-  { step: 'folder', done: ({ reposRoot }) => reposRoot !== null, to: PROJECTS_PATH },
+  { step: 'folder', done: ({ workspace }) => repositoriesPlaced(workspace), to: PROJECTS_PATH },
   {
     step: 'project',
     done: ({ projects }) =>

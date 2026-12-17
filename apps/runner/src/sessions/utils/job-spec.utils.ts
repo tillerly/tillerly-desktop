@@ -34,7 +34,7 @@ export class JobSpecUtils {
   }: JobSpecInput): HarnessRunSpec {
     return {
       binaryPath,
-      prompt: this.renderer.render({ template: job.prompt, variables: area.paths }).text,
+      prompt: this.renderer.render({ template: job.prompt, variables: area.paths }),
       model: job.model,
       cwd: area.cwd,
       addDirs: area.addDirs,

@@ -19,7 +19,7 @@ import { SignInEventsUtils } from './utils/sign-in-events.utils';
 // The dashboard's /api, forwarded by the main process to the control plane (D175, D180):
 // every request says Tillerly-Client: desktop/<version>, the five that begin a sign-in the machine's
 // name, the others the sign-in's bearer once there is one; the answer's Tillerly-Sign-In-Token is kept
-// in the keychain and never reaches the page; a 401 forgets the token — the dashboard's own
+// in the keychain and never reaches the page; a 401 forgets the token held when it was sent — the dashboard's own
 // NOT_SIGNED_IN takes the page to its sign-in —, and so does a sign-out answered.
 @Injectable()
 export class ControlPlaneForwarder {
@@ -29,13 +29,14 @@ export class ControlPlaneForwarder {
   readonly answered = new Subject<ForwardedAnswer>();
 
   // What each event of the sign-in does to the token kept.
-  private readonly reactions: Readonly<Record<SignInEvent, (issued: HeldSignIn) => Promise<void>>> =
-    {
-      issued: (issued) => this.tokens.keep(issued),
-      ended: () => this.tokens.forget(),
-      signed_out: () => this.tokens.forget(),
-      none: () => Promise.resolve(),
-    };
+  private readonly reactions: Readonly<
+    Record<SignInEvent, (issued: HeldSignIn, held: HeldSignIn | null) => Promise<void>>
+  > = {
+    issued: (issued) => this.tokens.keep(issued),
+    ended: (_issued, held) => this.tokens.ended(held),
+    signed_out: (_issued, held) => this.tokens.ended(held),
+    none: () => Promise.resolve(),
+  };
 
   constructor(
     private readonly network: AppNetwork,
@@ -55,6 +56,7 @@ export class ControlPlaneForwarder {
       method: request.method,
       path: new URL(request.path, DASHBOARD_ORIGIN).pathname,
     };
+    const held = this.tokens.held();
     const answer = await this.network.send(
       new Request(`${controlPlane}${request.path}`, {
         method: request.method,
@@ -69,10 +71,10 @@ export class ControlPlaneForwarder {
       }),
     );
     const token = this.headers.tokenOf(answer.headers);
-    await this.reactions[this.events.eventOf({ route, status: answer.status, token })]({
-      token: token ?? '',
-      controlPlane,
-    });
+    await this.reactions[this.events.eventOf({ route, status: answer.status, token })](
+      { token: token ?? '', controlPlane },
+      held,
+    );
     this.answered.next({ route, status: answer.status });
     return new Response(answer.body, {
       status: answer.status,

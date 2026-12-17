@@ -14,6 +14,7 @@ import { COULD_NOT_GO_ON, FAILURE_ASKS_ITS_MEMBER } from './stops.constants';
 import { HumanActionAnswered } from './stops.errors';
 import type { AskInput, AskedHumanAction, FailedSessionInput } from './stops.interface';
 import { AnswerRulesUtils } from './utils/answer-rules.utils';
+import { FailedTicketUtils } from './utils/failed-ticket.utils';
 
 // A resolver's session that stops asks its member, not the ticket (D159): its questions are a human
 // action of theirs, answered in Work; a session that failed is one too, saying why. Nothing of it is
@@ -30,7 +31,10 @@ export class SessionStopsService {
         projectId: input.projectId,
         actorType: 'resolver',
         slot: input.slot,
-        ticketKey: input.ticketKey,
+        ticketKey: this.failedTickets.keyOf({
+          worked: await this.ticketQueries.byKeys(input.owner, input.ticketKeys),
+          startedFor: input.startedFor,
+        }),
         pullRequestId: null,
         runId: input.runId,
         message: `${COULD_NOT_GO_ON}\n${input.error}`,
@@ -45,6 +49,7 @@ export class SessionStopsService {
     private readonly humanActions: HumanActionRepository,
     private readonly ticketQueries: TicketQueriesService,
     private readonly rules: AnswerRulesUtils,
+    private readonly failedTickets: FailedTicketUtils,
     private readonly optional: OptionalUtils,
     private readonly transactions: Transactions,
   ) {}

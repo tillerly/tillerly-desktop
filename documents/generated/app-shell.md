@@ -36,7 +36,7 @@ The prose is in [the node](../app-shell.md).
 | [`apps/web/src/app/settings/FirstStartChecklist.tsx`](../../apps/web/src/app/settings/FirstStartChecklist.tsx) | What the agents still need, across the top of every section of Settings — like the alerts' rows, above the section's own header (D138) —: its label and how many steps are done, then a row a step, until all of it is done. Its place kept while the facts load; nothing when one of them cannot be read: each section says that itself. |
 | [`apps/web/src/app/settings/SettingsLayout.tsx`](../../apps/web/src/app/settings/SettingsLayout.tsx) | Settings: the checklist of the first start while something is missing, then the section open. The sections are listed in the sidebar (SettingsSectionList, D138); each is a route of its own. A member of no team has only the teams (D51). It takes the main pane's height, as a page of the frame does: a section of two panes (Projects) fills what the checklist leaves, each pane scrolling on its own; a section of one is as tall as it is, and the main pane scrolls it. |
 | [`apps/web/src/app/settings/SettingsSectionList.tsx`](../../apps/web/src/app/settings/SettingsSectionList.tsx) | The list of Settings in the sidebar, under the navigation, while a section is open (D138): **You** — the member's own settings —, then the organization's, named after it. A section that holds what blocks the agents carries its glyph. Each section is a route of its own, so a reload, a link or Back keeps it. |
-| [`apps/web/src/app/settings/first-start.ts`](../../apps/web/src/app/settings/first-start.ts) | What the agents need before they can work, in the order the first start fills it: the member's Runner, the harness, the folder, a project with its tickets. |
+| [`apps/web/src/app/settings/first-start.ts`](../../apps/web/src/app/settings/first-start.ts) | What the agents need before they can work, in the order the first start fills it: the member's Runner, the harness, the folder — unless their projects come from their code host, which needs none —, a project with its tickets. |
 | [`apps/web/src/app/settings/labels.ts`](../../apps/web/src/app/settings/labels.ts) | How each step of the first start reads, done and to do, and the section of Settings that does it. |
 | [`apps/web/src/app/settings/section-marks.ts`](../../apps/web/src/app/settings/section-marks.ts) | The glyph beside a section of Settings that holds what blocks the agents (D138): the most severe alert whose **Fix it** leads there — the API answers them most severe first —, or none. Alerts not read yet, or not readable, mark nothing: the banner says nothing either. |
 | [`apps/web/src/app/settings/sections.ts`](../../apps/web/src/app/settings/sections.ts) | The sections of Settings, in the order of PAGES: the order the first start fills them, the Runner before the harness, which is checked through it. |
@@ -111,7 +111,7 @@ The prose is in [the node](../app-shell.md).
 
 ## Tests
 
-20 specs, 80 tests.
+20 specs, 81 tests.
 
 - [`apps/web/src/app/routes/NotFoundPage.test.tsx`](../../apps/web/src/app/routes/NotFoundPage.test.tsx) — 1 test. Page not found: an address no page answers says so, with the address asked under it and the way home it is given.
   - NotFoundPage — 1
@@ -124,8 +124,8 @@ The prose is in [the node](../app-shell.md).
   - FirstStartChecklist — 3
 - [`apps/web/src/app/settings/SettingsLayout.test.tsx`](../../apps/web/src/app/settings/SettingsLayout.test.tsx) — 1 test. Settings for a member of no team (D51): the section open shows, with no checklist of the first start, and no list of sections in the page — they are the sidebar's.
   - SettingsLayout — 1
-- [`apps/web/src/app/settings/first-start.test.ts`](../../apps/web/src/app/settings/first-start.test.ts) — 4 tests. What the agents still need (`checklistOf`, `doneCountOf`): everything done; nothing done, each step to do in the order of the first start — the Runner first — with where it is done; a harness with no model and a disabled project with tickets counting for nothing; the steps done counted.
-  - checklistOf — 3
+- [`apps/web/src/app/settings/first-start.test.ts`](../../apps/web/src/app/settings/first-start.test.ts) — 5 tests. What the agents still need (`checklistOf`, `doneCountOf`): everything done; nothing done, each step to do in the order of the first start — the Runner first — with where it is done; a harness with no model and a disabled project with tickets counting for nothing; no folder asked of who takes their projects from the code host; the steps done counted.
+  - checklistOf — 4
   - doneCountOf — 1
 - [`apps/web/src/app/settings/section-marks.test.ts`](../../apps/web/src/app/settings/section-marks.test.ts) — 2 tests. The mark of a section of Settings (D138): the glyph of the most severe alert that leads to it, none when none does, and nothing while the alerts are not read.
   - sectionMarkOf — 2

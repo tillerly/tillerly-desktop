@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { REMOTE_MS, SLOW_MS } from '@/lib/query/cadences';
+import { pageInTurn } from '@/lib/query/page-in-turn';
 import { useWrite } from '@/lib/query/use-write';
 import { applyEffects, type WriteEffect } from '@/lib/query/effects';
 import { answerOf, isAwaiting, pollingOf, useRunnerAsk } from '@/features/my-runner';
@@ -109,15 +110,18 @@ const importableOptions = <T>(
   codeHost: string,
   query: string,
   select: (data: InfiniteData<ImportablePage, string | null>) => T,
-) =>
-  infiniteQueryOptions({
+) => {
+  const queryFn = pageInTurn((page: string | null) =>
+    listImportable({ codeHost: codeHost || undefined, query, cursor: cursorOf(page) }),
+  );
+  return infiniteQueryOptions({
     queryKey: workspaceKeys.importable(codeHost, query),
-    queryFn: ({ pageParam }) =>
-      listImportable({ codeHost: codeHost || undefined, query, cursor: cursorOf(pageParam) }),
+    queryFn,
     initialPageParam: FIRST_PAGE,
     getNextPageParam: (last) => last.nextCursor,
     select,
   });
+};
 
 // The repositories of the code host a search finds, a page at a time, while the import dialog is
 // open (its form exists only then): read at each search and each Load more, never polled. A new
@@ -138,10 +142,13 @@ export const useImportChoices = () =>
 // The branches of a project a search finds (D120), a page at a time, read while its list is open
 // (the list exists only then), never polled: the code host is asked once per search and per Load
 // more, and the last answer stays on screen while the next search's comes.
-export const useBranches = (projectId: string, query: string) =>
-  useInfiniteQuery({
+export const useBranches = (projectId: string, query: string) => {
+  const queryFn = pageInTurn((page: string | null) =>
+    listBranches(projectId, { query, cursor: cursorOf(page) }),
+  );
+  return useInfiniteQuery({
     queryKey: workspaceKeys.branches(projectId, query),
-    queryFn: ({ pageParam }) => listBranches(projectId, { query, cursor: cursorOf(pageParam) }),
+    queryFn,
     initialPageParam: FIRST_PAGE,
     getNextPageParam: (last) => last.nextCursor,
     select: (data) => data.pages.flatMap((page) => page.branches),
@@ -149,6 +156,7 @@ export const useBranches = (projectId: string, query: string) =>
     placeholderData: keepPreviousData,
     retry: false,
   });
+};
 
 // An import adds projects, as a scan does. The dialog's list is not under workspaceKeys.all, so the
 // dialog closing does not read its pages again.

@@ -348,6 +348,8 @@ describe('A Runner whose stream closes while the API lives', () => {
       blockedReason: RUNNER_DISCONNECTED,
     });
     expect(api.tokens.resolve(TOKEN_A, runner)).toMatchObject({ runId: kept });
+    // Once when it was last seen is written, which nobody waits for.
+    await eventually(async () => (await api.remote.waitOf(developer))?.state === 'offline');
     await expect(api.remote.waitOf(developer)).resolves.toMatchObject({ state: 'offline' });
   });
 

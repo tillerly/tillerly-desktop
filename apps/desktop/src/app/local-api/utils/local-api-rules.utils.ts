@@ -27,17 +27,23 @@ import { localApiUrlSchema } from '../local-api.validators';
 // read of its state leads to, the phase that follows, the URL taken, and a local sign-in refused.
 @Injectable()
 export class LocalApiRulesUtils {
-  // The first row that holds is the step; none holds: wait, it starts. A failed start is said first —
-  // nothing is sent to an API whose start failed (runner.md) —, then a start waiting for the
-  // system's keychain; installed, a service not running is
+  // The first row that holds is the step; none holds: wait, it starts. While Try again's command is on
+  // its way nothing is asked nor said. A failed start is said first —
+  // nothing is sent to an API whose start failed (runner.md) —, once its service ended: one that runs
+  // with a failure named is at its next start, whose failure is the last one's until it is over. Then a
+  // start waiting for the system's keychain; installed, a service not running is
   // installed again, once (not installed yet, or stopped), and one that started the API on another
   // version is restarted, once, as the Runner's service is after an update; then the API is used
   // once it answers on the loopback. A command its service refused, and an API that does not answer,
   // is a failed start: waiting for it would never end, and Try again asks it once more.
   private readonly rules: readonly LocalApiRule[] = [
-    { holds: (facts) => facts.report === null, step: 'wait' },
-    { holds: (facts) => facts.report?.failure !== null, step: 'failed' },
+    { holds: (facts) => facts.report === null || facts.retrying, step: 'wait' },
+    {
+      holds: (facts) => facts.report?.failure !== null && facts.report?.running !== true,
+      step: 'failed',
+    },
     { holds: (facts) => (facts.report?.waiting ?? null) !== null, step: 'keychain' },
+    { holds: (facts) => facts.report?.failure !== null, step: 'wait' },
     {
       holds: (facts) =>
         facts.packaged && facts.report?.running !== true && !facts.taken.has('install'),
@@ -57,6 +63,16 @@ export class LocalApiRulesUtils {
 
   stepOf(facts: LocalApiFacts): LocalApiStep {
     return this.rules.find((rule) => rule.holds(facts))?.step ?? 'wait';
+  }
+
+  // What a step says failed: a failed start only — what its service wrote, else the step the service
+  // refused. Any other step says nothing of the start before.
+  failureOf(
+    step: LocalApiStep,
+    report: ApiServiceReport | null,
+    refused: RefusedStep | null,
+  ): LocalApiStart['failure'] {
+    return step === 'failed' ? (report?.failure ?? refused?.failure ?? null) : null;
   }
 
   // The phase a step leads to from the phase the start is in; a move the machine does not have —
