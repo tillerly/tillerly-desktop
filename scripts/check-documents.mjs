@@ -17,17 +17,20 @@
  *                                               working tree — and in a pull request's CI, since
  *                                               TILLERLY_CHANGES_BASE (changed-paths.mjs) — has at
  *                                               least one owning node, or its generated file,
- *                                               changed with it
+ *                                               changed with it; of a package.json whose
+ *                                               dependencies' versions alone moved, only a node
+ *                                               that names a version it left (version-bumps.mjs)
  *
  * It runs from any directory: paths are resolved from the repository root.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { dirname, join, normalize, relative, resolve } from 'node:path';
+import { basename, dirname, join, normalize, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { changedPathsFrom } from './changed-paths.mjs';
+import { changedPathsFrom, contentBeforeFrom } from './changed-paths.mjs';
 import { GENERATED, GRAPH_FILE, generatedDocuments, generatedOf } from './documents/generated.mjs';
 import { matchersOf, ownersIn } from './documents/globs.mjs';
 import { generatorInput, isIgnored, isNotPublic } from './documents/repository.mjs';
+import { namesOneOf, versionsLeftBy } from './version-bumps.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 process.chdir(root);
@@ -253,6 +256,17 @@ const checkCoverage = () => {
 const changedPaths = () =>
   changedPathsFrom(root, process.env).filter((path) => existsSync(path) && statSync(path).isFile());
 
+// Which of its owners a changed file asks to move: all of them, but of a package.json whose
+// dependencies' versions alone moved, those that name a version it left.
+const askedOf = (path, owners) => {
+  const left =
+    basename(path) === 'package.json'
+      ? versionsLeftBy(contentBeforeFrom(root, path, process.env), readFileSync(path, 'utf8'))
+      : null;
+  if (left === null) return owners;
+  return owners.filter((id) => namesOneOf(readFileSync(nodesById.get(id).path, 'utf8'), left));
+};
+
 const checkAlignment = () => {
   const changed = changedPaths();
   // A node moved with its code when its prose did, or what is generated of it (D190).
@@ -271,7 +285,7 @@ const checkAlignment = () => {
     if (path.startsWith(`${DOCS}/`) || isIgnored(path)) continue;
     const owners = ownersOf(path);
     if (owners.length === 0 || owners.some((id) => touchedDocs.has(id))) continue;
-    for (const id of owners) {
+    for (const id of askedOf(path, owners)) {
       stale.set(id, (stale.get(id) ?? []).concat(path));
     }
   }

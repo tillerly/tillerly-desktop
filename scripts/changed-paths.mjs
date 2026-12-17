@@ -33,6 +33,16 @@ const committedSince = (git, base) =>
 
 const uncommitted = (git) => (hasHead(git) ? linesOf(git(['diff', '--name-only', 'HEAD'])) : []);
 
+// Where a change starts: git's merge base with `base`, or HEAD when none is named.
+const startOf = (git, base) => (base ? git(['merge-base', base, 'HEAD']) : 'HEAD');
+
+// What `path` held where the change starts, its ends trimmed, or null when it was not there.
+export const contentBeforeOf = (checkout, path, base) => {
+  const git = gitIn(checkout);
+  const held = hasHead(git) && git(['ls-tree', '--name-only', startOf(git, base), '--', path]);
+  return held ? git(['show', `${startOf(git, base)}:${path}`]) : null;
+};
+
 // Every path changed in `checkout`: the commits since `base` when one is named, the working tree
 // against HEAD, the untracked files; each once, in that order.
 export const changedPathsOf = (checkout, base) => {
@@ -47,3 +57,5 @@ export const changedPathsOf = (checkout, base) => {
 
 // The paths changed in `checkout`, against the base the environment names, if any.
 export const changedPathsFrom = (checkout, env) => changedPathsOf(checkout, env[CHANGES_BASE]);
+export const contentBeforeFrom = (checkout, path, env) =>
+  contentBeforeOf(checkout, path, env[CHANGES_BASE]);

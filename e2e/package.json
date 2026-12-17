@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "The end-to-end tests: the API and the dashboard started on their own database and ports, the vendors faked (D131).",
   "scripts": {
-    "e2e": "playwright test",
+    "e2e": "node ../scripts/check-e2e-ports.mjs && playwright test",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {

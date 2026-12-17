@@ -7,11 +7,13 @@ import {
   CHANGES_BASE,
   changedPathsFrom,
   changedPathsOf,
+  contentBeforeFrom,
+  contentBeforeOf,
 } from '../../../../scripts/changed-paths.mjs';
 
 // The paths docs:changed and e2e:changed follow (scripts/changed-paths.mjs): on a machine the working
 // tree against HEAD and the untracked files; in a pull request's CI, the commits since the base branch
-// too.
+// too. What a file held before the change is read where the change starts, the same way.
 
 const ROOT = realpathSync(mkdtempSync(join(tmpdir(), 'tillerly-changed-paths-')));
 const REPOSITORY = join(ROOT, 'repository');
@@ -81,6 +83,18 @@ describe('The paths a change moved', () => {
   test(`Given ${CHANGES_BASE} in the environment, when the paths are read, then it is the base`, () => {
     expect(changedPathsFrom(REPOSITORY, { [CHANGES_BASE]: 'main' })).toContain('committed.txt');
     expect(changedPathsFrom(REPOSITORY, {})).not.toContain('committed.txt');
+  });
+
+  test('Given a file the change edited, when what it held before is read, then it is what HEAD holds, or where the branch left its base', () => {
+    expect(contentBeforeOf(REPOSITORY, 'kept.txt', undefined)).toBe('kept.txt');
+    expect(contentBeforeOf(REPOSITORY, 'committed.txt', undefined)).toBe('committed.txt');
+    expect(contentBeforeOf(REPOSITORY, 'committed.txt', 'main')).toBeNull();
+    expect(contentBeforeFrom(REPOSITORY, 'committed.txt', { [CHANGES_BASE]: 'main' })).toBeNull();
+  });
+
+  test('Given a file the change added, or a repository with no commit yet, when what it held before is read, then there is nothing', () => {
+    expect(contentBeforeOf(REPOSITORY, 'kept.txt.edit', undefined)).toBeNull();
+    expect(contentBeforeOf(EMPTY, 'first.txt', undefined)).toBeNull();
   });
 
   test('Given a repository with no commit yet, when the paths are read, then every file is untracked and listed', () => {

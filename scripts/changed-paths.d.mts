@@ -7,3 +7,13 @@ export declare function changedPathsFrom(
   checkout: string,
   env: Readonly<Record<string, string | undefined>>,
 ): string[];
+export declare function contentBeforeOf(
+  checkout: string,
+  path: string,
+  base: string | undefined,
+): string | null;
+export declare function contentBeforeFrom(
+  checkout: string,
+  path: string,
+  env: Readonly<Record<string, string | undefined>>,
+): string | null;

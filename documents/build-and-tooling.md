@@ -143,7 +143,8 @@ beyond either:
 - `npm test` and `npm run build` are sequential (`&&`): a failing suite, or a failing build, skips the
   next.
 - `npm run e2e` builds into `e2e/.stack/` and starts on 4191, 4192 and 4194, the vendors faked on 4193 —
-  never `apps/*/dist`, 4100 or 5173 ([testing](testing.md#the-end-to-end-tests)).
+  never `apps/*/dist`, 4100 or 5173 ([testing](testing.md#the-end-to-end-tests)) —, and refuses to start
+  while one of the four is taken: another run is under way, and would lose its database.
 - `npm run db:up` hands Docker Compose `TILLERLY_DATABASE_PASSWORD` alone, from the shell or
   `apps/api/.env`; `db:down` is `docker compose down`, the volume kept ([persistence](persistence.md)).
 
@@ -624,7 +625,7 @@ and `npm run e2e` runs them.
 | Guides | a `guides/*.md` that `guides/README.md` does not link, or no `guides/README.md` while `guides/` exists. What a guide says is not checked against the code: a change that alters a flow updates its guide (`CLAUDE.md`) |
 | Coverage | a file under `apps/api/src`, `apps/api/test`, `apps/api/prisma`, `apps/api/prompts`, `apps/runner/src`, `apps/runner/test`, `apps/desktop/src`, `apps/desktop/test`, `apps/desktop/window/src`, `apps/web/src`, `apps/admin/src`, `packages/ui/src` or `e2e` that no node's `code` claims (except `apps/api/src/generated/`, `e2e/.stack/`, `e2e/node_modules/` and `.DS_Store`) |
 | Generated (D190) | a file of `documents/generated/` that is not what `npm run docs:write` would write now, or one it would not write; a file a node claims with no row, or a spec with no opening comment, named with why (the first twenty; `npm run docs:write -- --list` gives them all); a script of `package.json` with no sentence in `scripts/commands.json`, or a sentence for no script |
-| Alignment (`--changed` only) | a changed file whose owning nodes all stayed unchanged — a node moved when its prose did, or its generated file. "Changed" is `git diff --name-only HEAD` plus the untracked files git does not ignore, and with `TILLERLY_CHANGES_BASE` the commits since that branch ([`changed-paths.mjs`](../scripts/changed-paths.mjs), as the end-to-end check reads them) |
+| Alignment (`--changed` only) | a changed file whose owning nodes all stayed unchanged — a node moved when its prose did, or its generated file. "Changed" is `git diff --name-only HEAD` plus the untracked files git does not ignore, and with `TILLERLY_CHANGES_BASE` the commits since that branch ([`changed-paths.mjs`](../scripts/changed-paths.mjs), as the end-to-end check reads them). **But an update of versions**: a `package.json` whose dependencies' versions alone moved asks only the nodes that own it and name a version it left ([`version-bumps.mjs`](../scripts/version-bumps.mjs)); a dependency added, removed, moved to another field or taken from elsewhere than the registry, a script, the package's own version ask as any change |
 
 ### What is generated (D190)
 
@@ -1102,7 +1103,7 @@ documents' spec tries a row's reader on JSX text holding an apostrophe and a tem
 comment's marker, and the generation twice, its files in any order.
 
 Nothing else here is tested: not `wait-for-api`, not the build layout, not `scripts/check-retro.mjs`,
-not `scripts/check-documents.mjs` itself (its generation is), not `scripts/check-boundaries.mjs`, not
+not `scripts/check-documents.mjs` itself (its generation is, and its reading of an update of versions), not `scripts/check-boundaries.mjs`, not
 `check-build-output.mjs`, not the workflows of `.github/`, which only GitHub runs. The output check is
 itself the test of the build, and it runs only when the API is built. `npm run verify` is the only gate
 that combines the formatting check, the typecheck, the package boundaries, the tests of the three

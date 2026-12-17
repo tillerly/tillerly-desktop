@@ -10,7 +10,7 @@ The prose is in [the node](../testing.md).
 
 ## Where it lives
 
-82 files, each told by its own comment, kind or name.
+85 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -94,12 +94,15 @@ The prose is in [the node](../testing.md).
 | [`e2e/vendors/vendors.server.ts`](../../e2e/vendors/vendors.server.ts) | The fake vendors' server, on 127.0.0.1 only: the vendors' APIs the stack's connectors point at, and the control the tests set them through (the tests run in other processes than this one). |
 | [`scripts/answers.d.mts`](../../scripts/answers.d.mts) | Declarations: `VersionAnswers`, `DoorPattern`, `MetAnswer`, `AnswerMisread`, `AnswersReader`, `metAnswerOf`, `doorPatternsOf`, `doorOf`, `answersReader`. |
 | [`scripts/answers.mjs`](../../scripts/answers.mjs) | How a test reads what the API answers on a route the dashboard reads (D177), one reader for the API's integration tests and the end-to-end tests: an answer as a test met it, the route of a request, and what each supported version of the dashboard cannot read of it. |
+| [`scripts/check-e2e-ports.mjs`](../../scripts/check-e2e-ports.mjs) | Refuses an end-to-end run while another holds the stack's ports (e2e-ports.mjs): the first step of the e2e script of @tillerly/e2e, before Playwright, which empties the last run's results as it starts. |
+| [`scripts/e2e-ports.d.mts`](../../scripts/e2e-ports.d.mts) | Declarations: `PORTS`, `takenPortsOf`, `portsRefusalOf`. |
+| [`scripts/e2e-ports.mjs`](../../scripts/e2e-ports.mjs) | The ports of the end-to-end tests' stack, and who already answers on them. One stack at a time runs on a machine: a second run would empty the database and the folder of the one under way (e2e/stack/global-setup.ts) before it found its ports taken, so `npm run e2e` asks here first (check-e2e-ports.mjs). |
 | [`scripts/vitest-shared.d.mts`](../../scripts/vitest-shared.d.mts) | Declarations: `TEST_WORKERS`, `JSDOM_TEST_TIMEOUT_MS`. |
 | [`scripts/vitest-shared.mjs`](../../scripts/vitest-shared.mjs) | What every package's Vitest configuration shares: half the machine's cores as workers, and how long a test rendered in jsdom may take, as the gate runs beside the person's other work. |
 
 ## Tests
 
-119 specs, 837 tests.
+120 specs, 841 tests.
 
 - [`apps/api/test/budget/statement-budget.spec.ts`](../../apps/api/test/budget/statement-budget.spec.ts) — 8 tests. The statement budget (D122): what the hottest requests send PostgreSQL, counted on the service as main.ts starts it, so that a statement per row of a list — an N+1 — fails here before a load test measures it. A request is called once to warm what it reads once per process, then counted.
   - The statement budget of the hottest requests (D122), on the service started whole — 8
@@ -329,6 +332,8 @@ The prose is in [the node](../testing.md).
   - The sites of a ticket tracker, on a migrated PostgreSQL database — 1
 - [`apps/api/test/integration/triages.spec.ts`](../../apps/api/test/integration/triages.spec.ts) — 5 tests. The Triage page's sessions on a migrated PostgreSQL database: the triages only, newest first, with the bugs they filed; a triage that ended deleted, leaving the list and its log (D119), its cost kept in the totals; one queued or running, or already gone, not deleted; a colleague's refused `RUN_NOT_YOURS`, the list naming its owner to everyone.
   - The Triage page’s sessions, on a migrated PostgreSQL database — 5
+- [`apps/api/test/tooling/e2e-ports.spec.ts`](../../apps/api/test/tooling/e2e-ports.spec.ts) — 4 tests. The end-to-end run refused while another holds the stack's ports (scripts/e2e-ports.mjs), before it empties the database and the folder of the one under way. The ports here are the system's choice, never the stack's: a run may be under way while these tests run.
+  - The end-to-end stack's ports — 4
 - [`e2e/tests/answers-versions.spec.ts`](../../e2e/tests/answers-versions.spec.ts) — 1 test. The path every end-to-end test reads a published version's answers by (support/answers.ts), run with HEAD in a tag's place, as Playwright loads it: no tag desktop-v* exists, and none is made. No page: it proves the reader, whose answers every other spec reads.
   - A published version of the dashboard, HEAD in a tag’s place — 1
 - [`e2e/tests/builder-ticket.spec.ts`](../../e2e/tests/builder-ticket.spec.ts) — 5 tests. The page of a Builder ticket in the states a Runner and a code host would bring it to, put in the database: its rail, its stream, its ask card, its Checks and Run tabs and QA done; Read the comments on a ticket waiting on its reviewers; Reassign and Cancel in its menu; the groups of the sidebar's list; and its detail pane's width kept (D143), a sheet on a narrow window.

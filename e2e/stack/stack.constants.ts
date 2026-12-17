@@ -1,4 +1,5 @@
 import { resolve } from 'node:path';
+import { PORTS } from '../../scripts/e2e-ports.mjs';
 
 // The repository, and what the stack of the end-to-end tests builds and keeps there (git ignores
 // .stack/): the API compiled, the dashboard and the control panel built, the API's data directory, the
@@ -10,10 +11,8 @@ export const WEB_DIR = resolve(ROOT, 'apps', 'web');
 export const ADMIN_DIR = resolve(ROOT, 'apps', 'admin');
 export const RUNNER_DIR = resolve(ROOT, 'apps', 'runner');
 
-// The ports of the stack: never npm run dev's 4100, 5173 and 5174, so that both run at once (D131). The
-// control panel's is behind the dashboard's, which forwards /admin to it (D178): a test opens it at the
-// dashboard's origin, as a person does.
-export const PORTS = { api: 4191, dashboard: 4192, vendors: 4193, admin: 4194 } as const;
+// The ports of the stack, which npm run e2e asks for before anything starts (check-e2e-ports.mjs).
+export { PORTS };
 
 export const DASHBOARD_URL = `http://localhost:${PORTS.dashboard}`;
 // The control panel's own server, which the stack waits for before the first test.

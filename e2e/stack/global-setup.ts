@@ -107,12 +107,14 @@ const apiEnvironment = (): NodeJS.ProcessEnv => ({
 
 // The whole stack, started before the first test; what it returns stops it after the last.
 export default async function globalSetup(): Promise<() => Promise<void>> {
+  // First of all, before the minutes of the build: from here the vendors' port is held, and a second
+  // run finds it taken (scripts/check-e2e-ports.mjs) before it empties this one's database.
+  const vendors = await startVendors(PORTS.vendors);
   await recreateDatabase();
   runStep('migrate', NODE, [PRISMA, 'migrate', 'deploy'], API_DIR, {
     DATABASE_URL: e2eDatabaseUrl(),
   });
   build();
-  const vendors = await startVendors(PORTS.vendors);
   const api = startProcess(
     'api',
     NODE,

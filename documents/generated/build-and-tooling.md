@@ -10,7 +10,7 @@ The prose is in [the node](../build-and-tooling.md).
 
 ## Where it lives
 
-60 files, each told by its own comment, kind or name.
+62 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -48,7 +48,7 @@ The prose is in [the node](../build-and-tooling.md).
 | [`eslint-suppressions.json`](../../eslint-suppressions.json) | JSON: it holds no comment. |
 | [`eslint.config.mjs`](../../eslint.config.mjs) | ESLint's configuration of the whole repository (D165): what no rule reads, then the rules of every TypeScript file — complexity, no spread, the typed rules —, and the syntax each package or kind of file refuses, every rule's message the defect it is there for. SonarQube's recommended set comes first, on the sources alone: a block after it overrides its thresholds. |
 | [`package.json`](../../package.json) | JSON: it holds no comment. |
-| [`scripts/changed-paths.d.mts`](../../scripts/changed-paths.d.mts) | Declarations: `CHANGES_BASE`, `changedPathsOf`, `changedPathsFrom`. |
+| [`scripts/changed-paths.d.mts`](../../scripts/changed-paths.d.mts) | Declarations: `CHANGES_BASE`, `changedPathsOf`, `changedPathsFrom`, `contentBeforeOf`, `contentBeforeFrom`. |
 | [`scripts/changed-paths.mjs`](../../scripts/changed-paths.mjs) | The paths a change moved, for the checks that follow it: `docs:changed` (check-documents.mjs) and `e2e:changed` (check-e2e.mjs). On a machine, the working tree against HEAD, and the untracked files. In a pull request's CI, whose working tree is the commit under test and holds no change of its own, the commits since the base branch too: TILLERLY_CHANGES_BASE names that branch (`TILLERLY_CHANGES_BASE=origin/main npm run verify`, .github/workflows/verify.yml), and git's merge base with it is where the change starts. |
 | [`scripts/check-boundaries.mjs`](../../scripts/check-boundaries.mjs) | Keeps the packages apart: what each one may import of the others (D96, D200), read in every folder of each — its sources, its tests, its scripts, its window and its end-to-end support. |
 | [`scripts/check-dco.mjs`](../../scripts/check-dco.mjs) | The Developer Certificate of Origin's check of a pull request (CONTRIBUTING.md): every commit between the base and the head, merges aside, signed off by its author (dco.mjs). |
@@ -73,14 +73,16 @@ The prose is in [the node](../build-and-tooling.md).
 | [`scripts/public-text.mjs`](../../scripts/public-text.mjs) | What the public repository's text may not say (D187), as text in and findings out: the check of verify (check-public-text.mjs) lists them. The documentation is public with the code, and speaks only of Tillerly: never an ID of the private plans, the author by role, a file of the plans, a date, a private word, or an address someone receives mail at. D-numbers stay: they are the decision records of CONTEXT.md. |
 | [`scripts/published-contracts.d.mts`](../../scripts/published-contracts.d.mts) | Declarations: `publishedDesktops`, `answersFileOf`. |
 | [`scripts/published-contracts.mjs`](../../scripts/published-contracts.mjs) | The contracts of each published version of Tillerly Desktop (D173, D177): what a dashboard installed reads of the API, as its tag `desktop-v*` holds them. The API's integration tests (apps/api/test/compatibility/answers.ts) and the end-to-end tests (e2e/tests/support/answers.ts) parse what the API answers with today's schemas and with each version's: a field removed or changed while a version reads it fails them (addition only, D173). |
+| [`scripts/version-bumps.d.mts`](../../scripts/version-bumps.d.mts) | Declarations: `versionsLeftBy`, `namesOneOf`. |
+| [`scripts/version-bumps.mjs`](../../scripts/version-bumps.mjs) | The versions a change of a package.json left, without their range, when it moved nothing but versions; null when it changed anything else, or is new (`before` null). |
 | [`scripts/write-documents.mjs`](../../scripts/write-documents.mjs) | Writes what the code and the graph declare into `documents/generated/` (D190): every node's header, "Where it lives" and "Tests", the graph's counts, diagram and table, and the commands. `npm run docs` refuses a generated file behind what it is made from. |
 
 ## Tests
 
-5 specs, 84 tests.
+6 specs, 92 tests.
 
-- [`apps/api/test/tooling/changed-paths.spec.ts`](../../apps/api/test/tooling/changed-paths.spec.ts) — 4 tests. The paths docs:changed and e2e:changed follow (scripts/changed-paths.mjs): on a machine the working tree against HEAD and the untracked files; in a pull request's CI, the commits since the base branch too.
-  - The paths a change moved — 4
+- [`apps/api/test/tooling/changed-paths.spec.ts`](../../apps/api/test/tooling/changed-paths.spec.ts) — 6 tests. The paths docs:changed and e2e:changed follow (scripts/changed-paths.mjs): on a machine the working tree against HEAD and the untracked files; in a pull request's CI, the commits since the base branch too. What a file held before the change is read where the change starts, the same way.
+  - The paths a change moved — 6
 - [`apps/api/test/tooling/dco.spec.ts`](../../apps/api/test/tooling/dco.spec.ts) — 13 tests. The check of the Developer Certificate of Origin (scripts/dco.mjs, scripts/check-dco.mjs, .github/workflows/dco.yml): every commit of a pull request signed off by its author.
   - A commit signed off by its author — 6
   - The report of a pull request — 3
@@ -105,5 +107,8 @@ The prose is in [the node](../build-and-tooling.md).
   - The findings of a file — 1
   - What is read — 1
   - The report — 3
+- [`apps/api/test/tooling/version-bumps.spec.ts`](../../apps/api/test/tooling/version-bumps.spec.ts) — 6 tests. A package.json whose dependencies' versions alone moved (scripts/version-bumps.mjs): the documents' check asks nothing of its nodes then, but of one that names a version it left. Any other change of the file asks, as before.
+  - The versions a package.json left — 3
+  - A node that names a version left — 3
 - [`apps/runner/test/runner/package.spec.ts`](../../apps/runner/test/runner/package.spec.ts) — 6 tests. What the Runner's package holds: its bundle and nothing else, a command that runs it, the Node and the platforms it runs on, and of its code only the protocol for the workspace's other packages to import. It is never published on its own (D171, D187): Tillerly Desktop brings it.
   - The Runner package — 6
