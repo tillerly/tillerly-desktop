@@ -1,391 +1,100 @@
-> **Not published, and not ready.** It has known security gaps that are fixed before anything is
-> released. Do not use it.
+> **Not released yet.** The first version is being prepared: there is nothing to download, and it
+> is not to be relied on yet. What its security does not cover is written in
+> [the known limits](SECURITY.md#known-limits).
 
-# Tillerly
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="design/dashboard/brand/tillerly-lockup-white.svg">
+  <img src="design/dashboard/brand/tillerly-lockup-black.svg" alt="Tillerly" width="240">
+</picture>
 
-Runs AI agents on your repositories, and gives you a dashboard to set them up and follow them:
+# Hand off the work. Keep the decisions.
 
-- **Triage** reads the errors in the logs of a project and opens a bug on its ticket tracker for each new one, with the root cause and a proposed fix.
-- **Resolvers** implement the tickets you start on the Builder, or the tickets of a plan, on a new `fix/` or `feat/` branch — or on an existing branch you choose at **Start**, continuing its work and its open pull request —, push them, and then answer the review comments of their pull request: a new comment starts a review session within minutes. When a ticket needs you (a question, a decision), the resolver asks on the ticket and your answer there resumes it. Up to 5 resolvers run in parallel, each on its own tickets.
-- **Planner** grills a change with you in a chat, against the ADRs, the domain model and the code of the repositories you pick, and drafts its tickets, ADRs and domain terms.
-- **Publisher** publishes the drafts of a plan when you decide: the epic and the tickets with their blocking links on the ticket tracker, the ADR pages and the domain model in the documentation you chose.
+Tillerly is a desktop application that puts AI agents to work on your software projects. They look
+for bugs, plan changes with you, write the code and follow up on the review. You approve the plan,
+test the result and merge it. It all runs on your own computer.
 
-You choose the repositories, where the tickets, the documentation and the logs of each one are, how often its triage runs and how far back it reads, your harness and its model, and how many tickets your resolvers work at once. The dashboard has five pages: **Work** (what waits for you, your tickets and what your agents do), **Triage** (the triage of your projects), the **Builder** (your tickets, from plan to merge), **Plans**, and **Settings**; **Outcomes**, **Policies** and **Prompts** are in the sidebar beside them. It shows the log of every session and what it cost in dollars.
+**[Website](https://tillerly.dev)** · **[Documentation](https://tillerly.dev/docs/)**
 
-**Tillerly runs whole on your machine.** Tillerly Desktop, the application you install, brings the dashboard, the API with its own PostgreSQL, and what runs the agents' sessions with your harness, your git login and your credentials. What Tillerly keeps — your projects, your tickets, your sessions and their logs, your credentials, encrypted — stays on your machine; the agents reach your code host, your tracker, your documentation and your logs themselves, with your credentials.
+## Meet the agents
 
-The domain model of the service, its bounded contexts and its ubiquitous language are in [CONTEXT.md](CONTEXT.md). How it works under the hood, one flow at a time — a ticket from Start to merge, a plan, a session, the Runner, safety, the data — is told in [the guides](guides/README.md).
-
-## Install Tillerly Desktop
-
-Tillerly Desktop runs on **macOS** and on **Linux** (not on Windows: the agents' commands run in Claude Code's sandbox, which native Windows lacks). It needs:
-
-- **Claude Code**, the `claude` CLI, installed and logged in: the harness your agents run in, with your Claude login or an API key;
-- **git**, logged in to your code host over SSH — the key you push with: Tillerly clones and pushes with it.
-
-**On macOS**, download the DMG of your Mac — `arm64` for Apple silicon, `x64` for Intel — from the [releases](https://github.com/tillerly/tillerly-desktop/releases/latest), open it and drag **Tillerly** into Applications. It is signed and notarized, and it updates itself: a newer version is offered in its window, downloaded when you ask and installed when you restart it.
-
-**On Linux**, no installer is released yet: build one from a checkout of this repository, with Node 22.12 or later (`.nvmrc` pins 24):
-
-```bash
-npm install
-npm run package
-```
-
-`npm run package` writes Tillerly Desktop's installer for the machine it runs on into `apps/desktop/release/`: an AppImage on Linux, a DMG on macOS. It is unsigned unless `CSC_LINK` or `CSC_NAME` is set: an unsigned build runs only on the machine that built it, and does not update itself.
-
-**Its first start.** Tillerly Desktop starts **on this machine**: it installs and starts its own API — a service of your user with its own PostgreSQL, everything in **the application's folder** (macOS `~/Library/Application Support/Tillerly`, Linux `$XDG_DATA_HOME/tillerly`, else `~/.local/share/tillerly`) —, says _Starting Tillerly…_ while it starts, then signs you in by itself — no password: one person per machine, the system's user — and sets this machine up to run your sessions, with one more service of your user. The API's keys are made at that first start and kept in the system's keychain (Keychain on macOS, the Secret Service on Linux). The API listens on `127.0.0.1` only, on a port chosen at the first start, and its PostgreSQL on a Unix socket only, never on the network.
-
-**When the API cannot start** — an update's migration that fails, PostgreSQL that does not start — the window says what failed and, when it took one, that your data is safe in a copy taken before the update, with **Show the copy**, **Try again** (which puts the copy back and migrates again) and **Copy the details**.
-
-On your machine, Tillerly is yours alone: it offers no teams, no invitations and no sign-out (the hosted service, for working as a team, is planned and not offered yet).
-
-## Getting started
-
-Until the agents can work, **Settings** opens with a checklist: your machine, the harness, the repositories folder — none when your projects come from your code host —, a project with its tickets.
-
-1. **Settings › This machine**: Tillerly Desktop sets this machine up by itself, and the page says **Ready**. Until then, every session waits with "<you>'s machine is not set up yet: see Settings › This machine"; while it does not answer, with "<you>'s machine (<its name>) is offline: open Tillerly Desktop on it". There is nothing to start: Tillerly Desktop gets it ready again by itself, and says **Tillerly can't run sessions**, and why, when it cannot.
-2. **Settings › Harness**: Tillerly finds Claude Code on your machine and checks it — whether it starts, is logged in, and which MCP servers it is connected to — and says on which machine it checked; **Check now** asks it again. Turn on the models you want and make one the default, the model of every agent, and choose how many tickets your machine works at once (your resolvers), up to the most set on **Settings › Personal settings** (**Tickets worked at once**, 1 to 5: see [Personal settings](#personal-settings)). Lowering it makes the tickets of the resolvers turned off wait until you raise it again. Beside them, what your account has used of its plan, and what the agents cost, by agent.
-3. **Settings › Connectors**: connect your code host — Bitbucket, GitHub or GitLab, required by the resolvers — and Jira — its **Site URL**, for example `https://your-company.atlassian.net`, and its token: the Builder reads your tickets with it — add a Jira site for each other Jira site your projects use, connect Atlassian with its API token, and check Datadog. The connectors are listed by what they are for — Tickets, Code host, CI, Logs, Documentation, Other — each with its state; choose one to set it beside the list: its token (never shown again, only its last characters), its URL and its expiry, sent together by **Connect** (or **Replace the credential**, or **Save**) and tested. A credential refused or expired says it blocks your runs.
-4. **Settings › Projects**: your projects come from your folder (type its whole path, for example `/Users/you/projects`) or from your code host, as you choose under **Your projects come from**; with a token on more than one of Bitbucket, GitHub and GitLab, **Import from the code host** asks which one it lists. Enable the repositories the agents work on with the switch of each row, and choose one to configure it beside the list: its Tickets, its Documentation with the pages of its ADRs and its domain model, its Logs and its base branch, then **Save** — leaving with changes not saved asks first (see [Projects and their connectors](#projects-and-their-connectors)). The triage of a project with logs is set and started on the **Triage** page.
-5. **Policies**, in the sidebar after Outcomes (optional): what your sessions may do beyond what the code allows — a command your agents run outside the sandbox, exactly as written (such as `gcloud auth print-access-token`), a tool of one of your connectors, a host and a port your machine refuses otherwise — your sessions reach the public registries of npm, PyPI, Maven, Go, Rust, RubyGems and the containers, and nothing else unless you allow it: your company's registry, a database of your tests on `localhost` (a session that asks for another host waits while Tillerly asks you, as for a command) — and command secrets: a variable your machine fills before each session with the output of a command of yours, which the agent uses by its name and never sees. What the code always refuses — git, a shell or a chain of commands outside the sandbox, your code host, the service's port, the hidden files — is listed under it. Outside the sandbox a command reaches every file and every host of your machine: allow only what you would run yourself. Your machine confirms each one too: the first session that needs a command or a command secret it has not confirmed waits while Tillerly Desktop asks you, **Confirm on this machine** — Confirm lets it out on that machine from then on; Refuse keeps the command in the sandbox for that session (a command secret refused, the session does not start) and asks again next time. A machine with no Tillerly Desktop refuses it at once, and the session's log says to run `tillerly-runner policy confirm '<command>'` (`--secret NAME` for a command secret). Pairing the machine again asks every one again.
-6. **Prompts**, in the sidebar after Policies (optional): what each of the four agents is told, in every project of yours — its **Prompt Library**, the agents listed in the sidebar with what each runs. An agent's **Default prompt** shows Tillerly's **Core instructions**, always sent, and its **Default instructions**; **Customize default**, or **New prompt** (blank, from the default, or from one of your versions), makes a **Custom prompt** of yours. **Activate…** chooses the version your sessions of that agent run, asked first; **Back to the default** has them run the Default prompt again. A prompt's menu renames, duplicates and archives it — the one that runs is never archived. A prompt opens in the **Prompt Studio**: its text in **Edit** (the document as it reads, the default: headings and emphasis drawn, Markdown's marks shown on the line you type; `/` at the start of a line offers headings, lists and blocks), **Markdown** (its source, the placeholders marked and offered after `{{`), **Preview** (the text, or the **Effective prompt** a session is told: Tillerly's Core instructions, your text, your Policy note) **Split** or **Outline** (its sections, moved and inserted); the draft saves itself two seconds after you stop typing, and says so when another tab changed it first; **Save version** keeps it as the next version, and **Activate** has your sessions run it. **History**, in the header, opens its versions beside the document: they list the draft, every version and the Default instructions it started from: open one read-only, compare any two side by side, **Restore** an earlier one as the next version — the later ones stay — or activate it, each asked first. **Add blocks** opens the **Block library** in the same place — one panel at a time —: it lists Tillerly's built-in blocks and your own — reusable sections such as _Testing_, for one agent or several —: search them, **Insert** one at the cursor (in Outline, after the section chosen), or drag it into the text; its text is copied, so changing or deleting a block never changes a prompt. **New block** makes one of yours, and a built-in one is **Duplicated as yours** to change it. A session's page names the prompt it ran and links to that version, opened read-only.
-7. **Builder › Start Workflow**: your tickets, ready to start; **Work**: what waits for you.
-8. **Plans**: start a plan when you want to build something new (see [Plans](#plans)).
-
-## Tillerly Desktop
-
-Tillerly Desktop is in the Dock, with an icon in the macOS menu bar or the Linux tray: its window is the dashboard. From its menu: whether your machine is ready and the sessions it runs; **Pause** — the sessions running finish and none starts, yours included, until **Resume** —, and **Stop now…**, which ends them too, both in the dashboard's sidebar as well; when it can't run sessions, why and **Try again**; **Download** and then **Restart to update** when a newer Tillerly Desktop is out. With a control plane other than this machine's (`--url`), the menu also has **Stop**, **Start** and **Restart**, each asked first while sessions run, which then fail.
-
-**Settings › This machine** holds the rest of your machine, in Tillerly Desktop only:
-
-- **Variables**: what your sessions get beyond `PATH`, by name — a value is never shown. Each change starts what runs them again.
-- **Confirmed commands**: the commands and command secrets of your Policy this machine lets out of the sandbox, each with **Remove**, which has it asked again.
-- **Notifications**: what your machines tell you, by kind.
-- **Sandbox**: the folders your sessions may write beyond their own, those they never read, and where their links may lead.
-- **Logs**.
-
-What opens the sandbox wider, a variable's value and the CLI's path (on **Settings › Harness**) are confirmed in a dialog of Tillerly's own, outside the page.
-
-- It opens at every login (a login item on macOS, an autostart entry on Linux). **Quit** closes the window and leaves your agents working: services of your user run them, so the scheduled triages, the listeners and the sessions go on.
-- On Linux, GNOME shows a tray icon only with the AppIndicator extension (Ubuntu has it): without it, open Tillerly from the applications' menu: its window does everything the menu does.
-- When a session needs a command of your Policy this machine has not confirmed, its window opens by itself, in front, on **Confirm on this machine**: the ticket waiting, each command whole, and Refuse or Confirm. The session waits for your answer within its timeout.
-- It updates itself from its releases: a newer version is announced by a banner at the top of the dashboard, nothing downloads until you click **Download**, and nothing installs until **Restart to update** — which asks first while sessions run ("2 sessions are running. Updating stops them."). An unsigned build cannot update itself.
-- It tells you what waits for you, as the system's notifications, even while your sessions are paused: a human action for you ("ACME-143 needs you", with its question), a build failed or a pull request opened on a ticket of yours, and — once you turn it on — another agent's session of yours that failed (a triage, a plan's). A click opens it on the dashboard. Each kind is muted or shown again at once in **Settings › This machine › Notifications** (Tillerly keeps them for you, so the machine must be set up to change them); a Permission request is never muted — a session waits for your answer. Live only: what was told while the app was off is not told again, but when the app connects it tells you how many things wait ("3 things wait for you"), and Work is where you find them. On Linux, a desktop with no notification daemon shows none.
-
-**What runs your sessions** is a part of Tillerly of its own, called the Runner in its logs and in the documents, and named on no page: there is nothing of it to start, stop or pair. Silent for a minute, the application writes its service again and starts it, once; silent for another minute, it says so and why. To hold the work, **Pause**; to end it, **Stop now…**. If it loses its connection to the API while both keep running, its sessions go on: they show "The machine is not connected: the session goes on if it is back within 2 minutes", and they end as interrupted only if it is not back by then. It listens on nothing: it connects to the API on `127.0.0.1`.
-
-**The services.** Tillerly Desktop makes the Runner and the API two services of your user — launchd agents on macOS, units of `systemd --user` on Linux —, started whenever you log in, with no window and no terminal. It writes, starts and repairs them itself. In a terminal, the Runner's own commands:
-
-```bash
-tillerly-runner policy confirm [--secret NAME] '<command>'   # a command (or a command secret's) of your Policy confirmed on this machine
-tillerly-runner --version                                    # the Runner's version
-```
-
-- A new version comes with Tillerly Desktop updated, which writes the services again; `tillerly-runner --version` says which one is installed.
-- Its pairing lost, the Runner says why in its log and stops; Tillerly Desktop pairs it again by itself. What this machine had confirmed is then asked again.
-- The service records `PATH`, `NODE_EXTRA_CA_CERTS` and `LANG` as they are when it is written, and its data folder — never the rest of your environment. A variable your harness or your network needs (a proxy, say) is added in **This machine**; the service's file is readable by you only.
-- The logs: on macOS `~/Library/Logs/Tillerly/runner.log` and `~/Library/Logs/Tillerly/api.log` (Console.app shows them), never rotated; on Linux the journal, `journalctl --user -u tillerly-desktop-runner.service` and `journalctl --user -u tillerly-desktop-api.service`.
-- On Linux, systemd stops a user's services when they log out, unless lingering is on (`loginctl enable-linger`, which Tillerly leaves as it is): turn it on for a machine that should run your sessions with nobody logged in.
-- While it runs, the Runner tells its state on a socket of its data folder, `runner/control.sock`, which only your user can open — and no session: an agent cannot confirm its own command —: what Tillerly Desktop reads, and where it answers **Confirm on this machine**. What the machine confirmed is kept in `runner/confirmations.json`, yours only.
-- Over SSH a Mac has no login session for launchd: install Tillerly Desktop from your own session.
-
-## How it works
-
-```
-                        ┌────────────────────────────── apps/api (NestJS) ──────────────────────────────┐
- Dashboard (React) ──►  │ REST /api/*      Scheduler ─► Run queue ─► Run planner ─► Run dispatch        │
- (apps/web)             │                               one session   harness, model,  writes the       │
-                        │                               per agent     prompt, MCP,     events into      │
-                        │                               at a time     permissions      the logs         │
-                        │ /api/runner ──► jobs, cancels      ◄── log lines, results, reports            │
-                        │ MCP /mcp    ◄── the workflow tools of a session                               │
-                        │ PostgreSQL (Prisma)                                                           │
-                        └───────────────────────────────────────────────────────────────────────────────┘
-                                   ▲ HTTP, the Runner connects out: its stream of events and its POSTs
-                        ┌──────────────────── apps/runner (NestJS), on your machine ────────────────────┐
-                        │ The Runner: its pairing, its checkouts, the harness adapter ─► claude -p      │
-                        │ its tools on 127.0.0.1 (open, sync, push, remove a worktree) ◄── a session    │
-                        └───────────────────────────────────────────────────────────────────────────────┘
-
- The Runner stands alone: the API imports only its protocol (apps/runner/src/protocol), the
- wire between them — the job, the pairing, the reports; each keeps its own copy of the rest
-```
-
-- **Scheduler**: every 30 seconds it queues the triage sessions that are due, and retries the queued runs that were waiting for something.
-- **Review listener**: every 2 minutes it reads the new comments of the open pull requests of the tickets. A comment of someone else than you (the PR author, the account of your code host's token) starts a **review session** of the resolver that holds the ticket: it evaluates each comment, fixes what it can prove and may change, pushes, and adds one item for the pull request (what it fixed and in which commit, what does not apply and why, and a reply to the reviewer ready to paste), plus one for each comment that needs your decision. Its items wait for you under *Needs you* on the Work page, the reply copied with **Copy the message**. Each batch of comments starts one session, and the comments that arrive while it waits join it: a ticket has one session waiting at most, whether a review, an answer or **Resume** asked for it; your own comments start none, and the next session reads them. To have the resolver read your own review now, press **Read the comments** on the ticket's page in the Builder, while its pull request is open: it starts a review session, which evaluates your comments like a reviewer's. Turn it off per project with **Follow comments** in its configuration on Settings › Projects.
-- **A session that stops asks you, not the ticket** (D159): when a resolver cannot complete a ticket (its description leaves a question open, a decision it cannot take, its checks still fail), it asks you one to three questions, each with the answer it recommends and why, sets the ticket `needs_human` and writes nothing on its tracker. Its item on **Work** shows them with the recommendation picked, the other answers it offers and **Other** for your own words; **Answer and resume** sends them and resumes the ticket at once on its resolver, which reads them and goes on, or asks again (refused while the session that asked still runs: answer once it ends). A resolver's session that failed — its harness did not start, a timeout, its machine refused the job — is an item of Work too, saying why, with **Fix it** to the page of Settings that fixes it and **Resume**; one you cancelled, or interrupted because your machine stopped, is not. The session's page ends with **Why it stopped**. **Resume**, on the ticket's page in the Builder, restarts a ticket by hand, for example one left `in_progress` by a session that ended.
-- **Answer listener**: while a ticket's pull request is open, every 2 minutes the service reads the ticket's comments on its tracker: a comment written after its last session ended (a decision you took on a review, a change you ask for) starts a review session, or a fix of the build when its build is red, which reads the ticket's comments since the previous session started as review comments. **Follow comments** turns both listeners off.
-- **Queue**: each agent slot of each person (the triage, resolver 1, resolver 2, …) runs one session at a time, across their projects; two people's resolver 1 run at once. A ticket stays with the resolver that claimed it: its review sessions, fixes of the build and resumptions run on that resolver, so they wait their turn behind its other sessions — another ticket's review, a ticket you started — even while your other resolvers are free (D58). Several pull requests commented on at once are reviewed one after another. A slot that already has a queued or running session on a project is not queued twice: for the triage the database refuses the second, so two clicks of **New triage**, or a click and the schedule, never run two triages of one project. The planner and the publisher run one session at a time per plan, so several plans can be discussed together.
-- **Planner**: before a session starts, it checks the harness (installed, logged in), the connectors (credential present, not expired, not refused), the project (enabled, with a remote on Bitbucket, GitHub or GitLab for the resolvers) and the prompt (every `{{placeholder}}` filled). When something is missing the session stays queued, and the dashboard says what to fix.
-- **Dispatch and Runner**: the dispatch starts the session and hands its **job** to its owner's **Runner**, a process of its own on their machine, paired to them on Settings › This machine and connected to the service with the token its pairing gave it. When the service restarts, each Runner keeps its sessions running, keeps what they print, and hands both back once the service is up again — even when the Runner itself restarted meanwhile, for a session that had ended (it keeps them in `runner/` of the data folder); if a person's Runner does not come back within what is left of 2 minutes since it was last seen (at least 20 seconds), their sessions left running are marked interrupted. **Revoke** on Settings › This machine, or pairing another machine, stops the sessions the Runner runs. When only the connection drops, the service waits 2 minutes for the Runner to come back before it ends its sessions; a session stopped meanwhile is cancelled at once, and the Runner stops it when it is back. The Runner finds the repositories of a session in your repositories folder by their git remote, and the harness with the path set for this machine on Settings › Harness, or by itself. It starts the harness with a generated settings file (what the agent may do, written in the harness's own rules) and a generated MCP config (the workflow server, plus the connectors that use a stored credential). Both files are private to the user and removed when the session ends. The dispatch streams the output into the session log and stores the duration, the turns and the cost.
-- **Workflow MCP server**: the agents read and write their state, and read their project's code host, through it. Each session gets a random token, valid only while it runs, bound to its project and its agent: a resolver can change only its own tickets.
-
-| Tool | Agent | What it does |
-| --- | --- | --- |
-| `get_state` | resolver | Its tickets, the items waiting for a human, and the tickets other resolvers hold |
-| `claim_ticket` | resolver | Takes a Jira ticket, on the branch the service gives it; refused when another resolver holds it, or when another open ticket is on that branch (replaces `mkdir <worktree>`) |
-| `update_ticket` | resolver | Changes the status, last comment seen or notes of one of its tickets: never its branch, which the service gives it, nor its PR, which the service finds |
-| `add_human_action` | resolver | Adds an item to your to-do list; the same open item is never added twice |
-| `list_pull_requests`, `get_pull_request`, `list_pull_request_comments` | resolver | Reads the project's code host (`list_pull_requests`: the open pull requests of its open tickets' branches only) (Bitbucket, GitHub or GitLab), read-only, with the stored credential |
-| `claim_error_signature` | triage | Claims an error before its bug is filed, so that two triages of one repository — yours and a teammate's — never file the same bug; a bug closed and seen again is filed anew |
-| `report_created_ticket` | triage | Adds "groom this bug" to your to-do list, with **Start…** on its row: with a plan or without |
-| `get_plan`, `update_plan` | planner | The plan with its drafts; its title and the summary of the agreed design |
-| `save_ticket_draft`, `delete_ticket_draft` | planner | Ticket drafts, with their repository, order, points and blockers |
-| `save_adr_draft`, `delete_adr_draft`, `save_domain_term`, `delete_domain_term` | planner | ADR drafts and domain terms |
-| `ask_questions` | planner | Its 1 to 3 questions to you, each with its recommended answer, shown as cards above the chat's box |
-| `get_plan_for_publish` | publisher | The drafts to publish, with their Jira summary, labels, fields and links already computed |
-| `record_published`, `record_publish_error` | publisher | The Jira key or page URL of each published item, or why it failed |
-
-- **The Runner's tools**: what a resolver needs of the code host, or writes what its sandbox protects, it asks its Runner for, through an MCP server the Runner serves on `127.0.0.1` to the sessions it runs now, with the same token. Each tool takes one of the session's tickets — those its resolver holds, and the one it is started for —, never a command or a path.
-
-| Tool | What the Runner does |
+| Agent | What it does for you |
 | --- | --- |
-| `open_worktree` | Fetches the code host, then makes the ticket's worktree if it is not there: on its branch, from that branch on the code host when it is there, else from the base branch |
-| `sync_worktree` | Fetches the code host, and says where the base branch and the ticket's branch are; the resolver brings them into its worktree itself |
-| `push_branch` | Pushes the ticket's branch to the code host with your git login, never forced; the only way a resolver pushes |
-| `remove_worktree` | Deletes the ticket's worktree, once its pull request is merged or declined |
+| **Triage** | Reads the errors of your live product and files one bug for each new one, with its cause and a suggested fix |
+| **Planner** | Talks a change through with you, reads your code, and drafts the tickets to build it |
+| **Publisher** | Writes the tickets and the decisions you approved where your team keeps them |
+| **Resolver** | Builds a ticket on a branch of its own, runs your project's checks, and works through the review comments. Up to five work at once |
 
-## Projects and their connectors
+## From a ticket to finished work
 
-A project is a repository of your code host and the services it is connected to. Your projects are yours: a teammate has their own of the same repository. They all come from one place, which you choose under **Your projects come from** on **Settings › Projects**:
+Every ticket goes through the same seven steps, and you can see where each one is.
 
-- **Your folder**: the git repositories directly inside your repositories folder.
-- **Your code host**: the repositories you import with **Import from the code host**, which lists the repositories your code host credential reads (set it on Settings › Connectors), the most recently updated first, with a search and **Load more**. An imported repository starts off. Your machine clones it itself, in a folder of its own beside its data (`~/.tillerly-clones/<host>/<owner>/<repository>`), with your machine's git login over SSH — the key you push with —, and fetches it before each session: the triage and the planner read it at the tip of its base branch, the resolvers work in worktrees beside it. Its clone has no `.env` and no dependencies installed: a resolver installs them in its worktree with the repository's own command. A project that needs your local secrets to be checked belongs to your folder.
-
-Switching keeps your projects and their configuration: to the code host, they are all there; back to your folder, the folder is listed again, and a project with no clone in it shows *not in the folder* until it has one.
-
-With your folder, **Save and list repositories** saves the folder and asks your machine to list it — the service never reads a folder of yours — and the page shows what it found a few seconds later. With your machine not connected the folder is saved but not listed, and the line under it says so: choose **Save and list repositories** again once it is. It lists one project per repository of your code host: a repository with no remote on it, or a second clone of one you have, is not listed, and the line under the folder says how many were left out; a folder of more than 2,000 repositories is not listed at all. Rename or move a clone's folder, or point the setting at another folder, and its project follows it on the next listing. On **Settings › Projects**, choose the project's row: its form opens beside the list (a panel you open with **Details** on a narrow window), in groups, sent together by **Save** — **Discard** goes back to what is saved, and choosing another project or page with changes not saved asks first:
-
-- **Tickets**: the site of your tracker (the **Jira** connector, a **Jira site** you added on Settings › Connectors, or **GitHub**), the tracker's project key (for example `PAYX`; on GitHub the **Issues repository**, `owner/name`) and, optionally, a label. The Builder lists the open tickets of that project with that label: they are the tickets of this repository. On GitHub, leave the Issues repository empty to read the repository's own issues; on Jira an empty project key reads nothing, and the Builder names the project. A key of the wrong form — a Jira key as an Issues repository — is refused when you save. The agents reach the tracker with the Atlassian connector.
-- **Documentation** (optional): the documentation of the repository, Atlassian today, and, each optional, the URL of the **index of its ADRs** (each ADR a child page of it, listed in it) and of its **domain model** page. The agents read them, and a plan publishes its ADRs and domain terms there.
-- **Logs** (optional): where the triage reads the errors, Datadog today. The triage is offered only to a project with logs, on the **Triage** page: your schedule of each project, chosen on its row and saved at once (**Off**, **4 h**, **12 h** or **24 h**), how far back a triage reads from the row's menu (**Reads back at most** 1, 4, 12, 24 or 48 hours), the past triages in the sidebar with **New triage** under them to start one now whatever its schedule, and the triage you choose beside the projects, with the bugs it filed, each with **Start Workflow**. One triage of a project runs at a time; while it runs, its project's row links to its session. Each triage reads the errors since the last successful one of the project started, at most as far back as your schedule of it says — 24 hours unless you chose another — whether it starts on its schedule or by hand. **Delete** removes a past triage and its log from the page; its cost stays in the totals.
-- **Follow comments**: new comments on the pull requests of its tickets start a review, an answer on the tracker resumes a ticket that waits for you, and a new comment on the tracker of a ticket whose pull request is open starts a review (or a fix of its red build).
-
-- **Base branch**: where the branches of its tickets start from and where their pull requests go. **Follow the default branch** (the one git names for its remote, or your code host's main branch for an imported repository), or choose one of its branches on your code host, found by name: a listing or an import never changes a branch you chose.
-
-Nothing else is typed: the Datadog service is the repository's name. A connector is offered in a role only once the code integrates it for that role (its tools, which of them only read, and how the agents use them): a custom MCP server you add on Settings › Connectors reaches no agent until then.
-
-The dashboard reads the tickets with its own API tokens (the **Jira** connector and the Jira sites you add), read-only. The agents never use them: they reach the tracker through the Atlassian connector. A ticket links to the site of its project's Tickets connector.
-
-## Personal settings
-
-**Settings › Personal settings** holds what is set for your own work, a row each, saved as you change it:
-
-- **Log retention**: how long a session's log is kept after the session finishes — 30 days unless you choose 1, 7, 14, 30, 60, 90, 180 or 365 days. Every hour the service deletes the logs older than that; the session itself stays, with its status, its cost and its final report, and its page says when its log was deleted. A shorter retention asks first: the logs it leaves behind go within the hour, and nothing brings them back.
-- **Tickets worked at once**: the most tickets your resolvers work at once, 1 to 5, with − and +. On Settings › Harness you choose how many your machine works, up to it; lowering it asks first, since a choice above it is brought down to it.
-
-## Plans
-
-A plan turns an idea into Jira tickets and ADRs, then into pull requests:
-
-```
-New plan (title, repositories, an optional epic, brief)
-  └─► chat with the Planner: 1 to 3 questions per answer, each with its recommendation, answered together with a click
-        └─► drafts on the dashboard: tickets (T1…Tn, one repository each), ADRs, domain terms; you can edit them
-              └─► Publish: the Publisher creates the epic (or uses yours, or none), the tickets, their "Blocks" links, the ADR pages and the domain terms
-                    └─► Implement: each ticket gets a resolver session in its repository once its blockers are merged
-```
-
-- **The page**: the plans are listed in the sidebar while Plans is open, grouped by whose turn it is — **Needs you** (the planner asked, or it is ready to publish or to implement), **Planning**, **Implementing** and **Done** —, **New plan** at its foot (or ⌘K). A plan's page reads as one column — your brief, each answer of the planner, its open questions last — with the box you write in at the bottom; its tickets, ADRs and domain terms are beside it, under **Tickets**, **Docs** and **Details**, with **Publish** at their foot. Under the plan's title, **The planner reads** shows its repositories: **+ Add repository** adds one of yours at once, and the planner reads it from its next turn; the conversation says who added or took out what.
-- **The epic** is optional: **No epic** (the default), **New epic** (created with the plan title when you publish), or one of the open epics of your repositories' ticket tracker, found by a word of its title. A tracker that cannot be read offers none of its epics.
-- **The questions** of the planner come last in the conversation, one at a time (**Question 1 of 3**, with the arrows to move between them), the answer it recommends already picked: keep it, pick another it offers, or write your own, then **Send** them together, with a comment if you like. **Publish** waits until none is open. The answered questions are the plan's decisions. While the planner is answering, its questions can be read but not answered: it may ask again.
-- **The chat** is one conversation with the planner: each message you send starts a planner session that resumes it (`claude --resume`), so the planner remembers everything. It reads the repositories of the plan, never modifies them, and never writes to the tracker or the documentation: everything it produces is a draft in the database. If the conversation is lost, the next session replays it.
-- **Drafts** follow `ship-design`: one repository and one deployable unit per ticket; T<N> is the order of work and a ticket can only be blocked by tickets before it; Fibonacci story points; the summary is `<repository> | <impacted service> | T<N> - <title>`. A change that spans two repositories is two tickets, the second blocked by the first. ADRs follow the ADR guide of `grill-with-docs`: only for decisions that are hard to reverse, surprising without context, and the result of a real trade-off.
-- **Without a documentation page**: when no repository of the plan has a Documentation, or it names no index of the ADRs or no domain model page, **Publish** says which ADRs and terms it will leave out and asks **Publish without them**; the tickets are published, and those drafts wait for a later Publish once their page is chosen on Settings › Projects.
-- **Publishing** is safe to repeat: what is already published (it has a Jira key or a page URL) is never created again, and adding a draft to a published plan makes it a draft again. While the publisher runs, the drafts are locked.
-- **Published tickets stay editable**: edit one in the plan and it shows *Changed · publish again*, with every published ticket whose T<N> moves; **Publish changes** updates them on Jira (summary, description, priority, points, new blocking links). A published ticket keeps its repository and its type and cannot be deleted from the plan. The publisher never deletes on Jira: when a ticket loses a blocker, the Work page asks you to remove the link. ADRs and domain terms stay immutable once published: change them in the documentation.
-- **Implementing** starts a resolver session for every published ticket whose blockers are merged, on the least busy resolver. The service follows the pull requests on their code host every 2 minutes, so a merge unblocks the next tickets even when no resolver runs on that repository. A session that ends without taking its ticket is not retried by itself: the ticket shows **Start again**.
-- **Where it publishes**: the ADRs and the domain terms go to the Documentation of one repository of the plan (see [Projects and their connectors](#projects-and-their-connectors)): the first with one, or, when the plan's repositories have different documentation, the one you choose under **Publish ADRs and terms in** on the new plan or its **Details** tab. A plan with ADRs cannot be published until that repository has its ADRs' index, one with domain terms until it has its domain model page. A new plan lists the enabled repositories only. The tickets go to the tracker of each repository's project, with the label `ai-planned` and the project's own label; the story points field is found by itself on Jira, and the epic is set as the parent.
-
-## Costs
-
-Every session ends with its cost, for example `■ Finished in 3m 20s · 42 turns · $1.23`. The harness estimates it in dollars at API prices, and the dashboard shows those dollars, with no conversion. On a Claude subscription (Pro, Max, Team) the amount billed can differ.
-
-The dashboard shows the cost of each session, ticket and plan, and **Outcomes** what it bought.
-
-## Outcomes
-
-**Outcomes**, in the sidebar, measures what the agents delivered and at what cost, over any days you choose, back to the organization's first: the tickets merged through the Builder, the pull requests merged, what was spent (split by agent) and how many sessions, the time to merge, and the guardrails — the cost per merged ticket, the follow-up sessions and human actions per ticket, the sessions interrupted, the wait for an offline machine.
-
-- **Whose figures**: yours (**Me**); an organization admin also reads the organization and every team, a team's admin the teams they administer. A member reads only their own. A team counts its members on the days they were in it.
-- **The period**: Last 7, 30 or 90 days, This year, Last 12 months, All time, or any day to any day on the calendar — one day included —, by **Day**, **Week** or **Month** in your time zone (by day up to 366 days). It opens on your last 30 days, by day.
-- **The figures**: a tile each, its total over the period and how it moved from the period before it, as long — green or red when that is better or worse for it; Spent and Sessions stay grey, since more of them is not worse when more is merged. A figure with nothing to divide shows "—". Press a tile to chart it; Spent is stacked by agent. **Previous period** draws the period before it dashed, and **Table** shows the points as rows.
-- **The breakdown**, under the chart: the organization's teams, or a team's members, each with its figures over the same period. **A team's admins see each member's figures**, for the days they were in the team. A row opens its team or member.
-
-The address keeps everything you chose, so a link shows the same.
-
-## Credentials
-
-A connector is either **authorized in Claude** (a claude.ai connector of your account, connected on claude.ai) or uses a **credential stored here**. The sessions do not load an MCP server you added with `claude mcp add`: store its credential here instead — Atlassian starts that way. A session given a server that did not load stops before its agent works, and its page says which server and what to do.
-
-- Stored credentials are encrypted with AES-256-GCM. The key is in your keychain, `credentials-key`, made at Tillerly Desktop's first start — in development `~/.tillerly/secret.key`, created on first start and readable by you only: without it the stored credentials cannot be read.
-- The dashboard never shows a secret again after you save it, only its last 4 characters.
-- Set the expiry date of each token when you save it (Atlassian and Bitbucket API tokens expire within a year). The dashboard warns you 14 days before; once it expires, or once the service refuses it, the sessions that need it wait and the dashboard asks you to renew it.
-- Atlassian: a personal API token with granular scopes, sent as Basic auth (`email:token`). Your organization admin must enable API token authentication for the Rovo MCP server. With too few scopes the server hides the Jira tools: the connection test reports it.
-- Datadog: an API key and an application key, sent as the `DD_API_KEY` and `DD_APPLICATION_KEY` headers. Set the MCP endpoint of your Datadog site.
-- Bitbucket: an Atlassian API token with the read scopes for pull requests and repositories only. The resolvers never call Bitbucket themselves: the service does, for them, read-only.
-- GitHub (github.com): a fine-grained personal access token for the repositories of your projects, read-only on **Contents**, **Metadata** and **Pull requests**, sent as a bearer. A token reads the repositories of one owner (you, or one organization, which may have to approve it). The service reads GitHub for the resolvers, read-only, in one request per tick for all your open pull requests: GitHub's rate limit is shared by every token of yours, and when it is reached the service waits for its reset instead of marking the token refused.
-- GitLab (gitlab.com only): a fine-grained personal access token (never a legacy one) for the groups or the projects of your projects, sent as a bearer; it lasts a year at most. Its card lists the steps: in the **Group and project** tab, Read on Project, Branch, Commit, Merge Request, Pipeline, Job and Label, and Read, Create and Update on Work Item (the issues, their notes and their links); in the **User** tab, Read on User and on Project, and Execute on MCP tool. Its **Test** also asks GitLab's MCP server, which the agents use: a token it refuses (403) is marked refused and blocks the runs that need GitLab until a test passes. A project may be in a group of a group (`acme/platform/shop`). A merge request is shown as a pull request. The service reads GitLab for the resolvers, read-only, a project at a time; when GitLab's rate limit is reached the service waits for its reset instead of marking the token refused. A project's Tickets may be its GitLab issues: its **Issues project** is its path with its groups, left empty its own, narrowed by a label; an issue's key is `group/project#12`, its sprint its iteration (Premium), and a plan's epic one of its group's (Premium). The agents write the issues through GitLab's MCP server with the same token; it refuses any token while your top-level group turns off **Settings → General → Permissions and group features → MCP client access → Allow connection to GitLab**, on by default. Its pipelines are a CI: a red pipeline on a pull request's head commit offers **Fix the build**, whose session reads the failed jobs' logs through GitLab's MCP server, never running, retrying or cancelling a pipeline; each source of a pipeline (a push, a merge request) counts on its own. A confined session reaches neither `gitlab.com` nor `altssh.gitlab.com`, so a package of GitLab's registries does not install in it: allow its install outside the sandbox on Settings › Policies.
-- Buildkite: an API access token with the `read_builds` scope only, used by the service to follow the builds of your pull requests. Set the connector's URL to `https://api.buildkite.com/v2/organizations/<organization slug>`. Without it, nothing is read.
-- Jira: an Atlassian API token (`email:token`), used by the service only, to read the tickets of the projects on its site. Set its **Site URL** (for example `https://your-company.atlassian.net`): without one, its projects are not read.
-- Another Jira site: when a project's tickets are on another Jira site, with another account, open **Add a connector › A tracker site** on Settings › Connectors and give it a key, a name and the site's URL, then store that site's Atlassian API token in its detail and connect it. Choose it as the **Tickets** of the projects on that site.
-- Harness: Claude Code uses your Claude login, or an Anthropic API key stored here and passed to each session as `ANTHROPIC_API_KEY`. With the login, the Harness page shows the **plan usage**: the share of each limit of your plan already used (current session, current week…) and when it resets, the same as `/usage` in Claude Code. Tillerly runs `claude -p /usage` on your machine, which is a local command (no model, no token), every 5 minutes and when you click **Refresh**; from 90% of a limit the banner above every page warns you, because the agents use the same limits as you.
-
-## The Builder
-
-The Builder takes a ticket of your projects from plan to merge, through seven Steps.
-
-- **Builder tickets**, in the sidebar while you are in the Builder: the tickets in the flow, under **Needs you** (a Step waits for you, or failed), **Working** (a session works on it) and **Waiting on others** (a review, a build, another ticket), each group showing its first three. The menu on the list's heading switches between **Active**, **Done** and **Declined**. **Builder** opens on the first ticket that needs you; **Start Workflow**, at the foot of the list, opens the tickets of your projects.
-- **A ticket's page**: its summary, its key and repository; the rail of its seven Steps — press one to read what its session did, condensed, or its facts and what happened; **Show the flow** draws them as boxes joined by arrows —; and at the foot, in a black card, what it waits for from you, with its button (QA done, Read the comments, Fix the build, Open the plan…); while nothing waits for you and its pull request is open, **Read the comments** (or **Fix the build**) is at the foot on its own. Beside it, **Checks** (the build and QA of its last commit) and **Run** (the session of the Step you chose). On a narrower window they are under **Details**. **Reassign…** and **Cancel the ticket…** are in its **⋯** menu.
-- **Start Workflow** (`/builder/start`): the open tickets of the enabled projects, each read with its Tickets filter — not the epics, nor those already in the Builder —, 25 at first and more with **Load more**, those you can start first: a row shows its key, summary, type, repository and sprint, and one that cannot start is dimmed with a few words of why. Search by key or summary above the list; in the sidebar, **Code host** (with projects on more than one: GitHub, Bitbucket), **Repository** (a checkbox each, with how many tickets it reads) and **Sprint** (All, the active and the next sprints, Backlog). The address of the page keeps the filters and the ticket you chose, so a reload or a link shows the same. It names the projects it could not read (no Tickets connector) and links to Settings › Projects, and names a site that could not be read (a refused token, a site out of reach) with why, while it still lists the tickets of the other sites.
-- **A session's page** (`/runs/<id>`, reached from a ticket, a plan, a human action or a slot among Work's Agents): its log, in the page's theme with what failed in red, filtered to **All**, **Tool calls** or **Failures** (the address keeps the choice); beside it, how it was queued, its harness and model, its sandbox, when it started, how long it took and what it cost, the hosts its commands reached (never what they sent), the tools it was denied, its final report and, for a resolver's session that stopped or failed, **Why it stopped**. The sidebar lists the sessions of the same plan, ticket or project's triages. **Stop** (or **Cancel**, while queued) asks first.
-
-It is the one way to hand a ticket to the resolvers:
-
-1. **Plan & revision**: the planner reviews the ticket with you, in its plan.
-2. **Publish**: only when the revision changed the ticket.
-3. **Resolve**.
-4. **Pull request**: back to the resolver on review comments.
-5. **CI**: the Buildkite builds of the pull request's head commit.
-6. **QA**.
-7. **Merged**.
-
-**Starting a ticket.** Choose it in Start Workflow's list: beside the list (in a sheet on a narrow window) are its key — a link to the tracker —, its type and sprint, and its Start: **Starts in**, **Branch**, **With a plan** (the planner reviews it with you first) or **Without a plan** (a resolver starts on it at once), what happens next with how many of your resolver slots are free, then **Start Workflow**. The page stays where it is, for the next ticket; the toast's **Open** goes to the one you started. A bug the triage filed is started from its item on Work, with **Start…**.
-- Its repository is one of your enabled projects on the same tracker project as the ticket: those whose filter reads it come first, and when there are several you choose it there. A project's label decides which tickets are listed through it, not where they can start.
-- A project whose filter reads no ticket — a mistyped label, most often — is named above the list: check its project key and label on Settings › Projects. So is a project whose Tickets name no project, and one its tracker could not read (an Issues repository your token cannot see, or one gone): the others are still listed.
-- The page stays on the list: a message says the ticket is in the Builder, and its row's **In the Builder** opens its page when you want to.
-- An epic, a ticket of a plan, a ticket a resolver holds, a ticket already in progress on its tracker, and a done ticket cannot start: their rows say why.
-
-**How the boxes move.** Each box moves by itself as the work goes on. Two of them wait for you:
-- **the end of the revision**: Implement, or Publish when the ticket changed;
-- **QA**: press **QA done** once the build is green. A new commit opens QA again.
-
-**When a build is red.** **Fix the build** resumes the resolver on it: it reads the failed builds and pushes a fix.
-
-**While its pull request is open.** The reviewers' comments start a review session by themselves; yours do not. **Read the comments**, at the foot of the ticket's page, starts one now: the resolver reads every comment after the last it saw, yours included, fixes what it can and tells you the rest. When the build is green, QA waits for you: the page offers **QA done**, with Read the comments beside it.
-
-**Cancelling a ticket.** Until its pull request is merged, **Cancel the ticket…**, in the **⋯** menu of its page, takes a ticket out of the Builder, at any Step: its sessions stop, its plan is deleted, and the resolver lets it go. Its branch, its pull request and its status on the tracker stay as they are, for you to close or move. The ticket is offered again in the list, and starts from scratch. A ticket whose pull request was declined closes as declined, and is cancelled the same way. Only the member who started a ticket cancels it. Its pull request is read first: when the code host does not answer, the ticket is not cancelled, and you try again. The plan of a Builder ticket is deleted only this way: on the Plans page it offers **Cancel <key> in the Builder** instead of **Delete**.
-
-**Reassigning work.** When a colleague must take over — your machine is off for a while, or theirs is free — **Reassign** moves a plan to them with everything open of it: its Builder tickets, its resolvers' tickets (their branch and pull request kept), their human actions and the sessions waiting in the queue. It is on the plan's page and in the **⋯** menu of a Builder ticket's page (**Reassign its plan…** for a ticket of a plan of Plans, which moves with the whole plan). Its owner, an admin of a team they are in, and an organization admin can reassign it, to a member of a team they share. The dialog says what moves and lists who can take it: a member without a project of each repository of the plan is listed and cannot be chosen until they add it on Settings › Projects, and one whose machine is offline is said (the work waits for it). It is refused while one of its sessions is running. What you did not push stays on your machine.
-
-The service writes nothing to Jira itself.
-
-## Prompts and permissions
-
-The prompts are the code's: [apps/api/prompts/](apps/api/prompts/) holds the triage, resolver, planner and publisher prompts, a folder each: its `core.md`, the Core instructions every session receives first (the tools, the statuses, the steps the service depends on), and its `instructions.md`, the Default instructions (the role, the approach, the style), which a session receives after a `## Instructions` heading. They name no vendor, nor speak a tracker's words: each session's prompt gets the guide of the tracker, the documentation and the logs its project chose (`{{ticketsGuide}}`, `{{documentationGuide}}`, `{{logsGuide}}`, each in its provider's folder, `apps/api/src/providers/<vendor>/prompts/`), which says how to use it and what "in progress", "in review", a bug or an epic are there, or says that none is connected.
-
-Placeholders are filled for each session: `{{repoName}}`, `{{repoPath}}`, `{{codeHostRepo}}`, `{{baseBranch}}`, `{{worktreesDir}}`, `{{resolverNumber}}`, `{{resolverCount}}`, `{{triageWindow}}` (the errors the triage reads: since its project's last successful triage started, at most as far back as its member chose, 24 hours by default), `{{ticketProjectKey}}`, and what the service computes: `{{ticketKeyExample}}` (a key of the project's tracker, for the examples), `{{ciConfigFiles}}` (where a repository's CI may be configured: its code host's own, the CIs its member has a credential on, and the common ones), `{{newTicketFields}}`, `{{ticketTitleFormat}}`, `{{ticketSelection}}`, `{{ticketSummaryFormat}}`, `{{planTitle}}`, `{{repositories}}`, `{{epic}}`, `{{documentationPages}}` (the ADRs' index and the domain model of the resolver's repository; the planner reads each repository's in `{{repositories}}`). A session whose project misses what its agent needs (a resolver without Tickets, a triage without Logs) waits, and says which.
-
-What each agent may do is stated in no harness's words — whether it edits files, runs commands (in a sandbox), reads the git history or works on its own branches, and which tools of which MCP servers it calls — and the adapter of the harness writes it in its own rules: Claude Code's `settings.json` today. A session whose harness cannot guarantee what its agent may do waits, and says why. A resolver pushes only the `fix/` or `feat/` branch of one of its tickets, through Tillerly, never forced: its own git runs in its sandbox and cannot reach the code host. Your repository's own git hooks do not run in a session (the resolver runs your checks itself, in its sandbox), and nothing a session runs changes your clone. No agent reads the files git ignores in your clones (`.env`, a local configuration, `.mcp.json`…). A resolver's commands reach the network through a proxy its machine opens for the session: it refuses your code host, the control plane, your machine's own services (`127.0.0.1`) and a cloud's metadata, and it records every host they asked for — never what they sent —, which the session's page lists on its **Sandbox** card, the refused first.
-
-An agent gets the connectors of the project it works on, with the tools its role needs: the triage reads the logs and writes tickets, a resolver writes tickets and reads the documentation, the planner reads the documentation and the tickets, the publisher writes both. Which tools only read is the code's, so the planner stays read-only.
-
-The resolvers work next to the repository, in `../<repository>.tickets/slot-<n>/<ticket>` — beside your clone, or the Runner's own for a project of your code host, one folder per resolver slot —, one repository per ticket that borrows your clone's objects (its git data in `../<repository>.tickets/slot-<n>/.git-data/<ticket>`), on `fix/<ticket>` for the bugs and `feat/<ticket>` for the stories and tasks of a plan. The worktrees an earlier version made in `../<repository>.auto-resolver/` are left as they are, with anything not pushed in them: finish them, or delete them on Settings › Worktrees; a ticket resumed starts again from its pushed branch. A resolver finds how the repository checks its code in the repository itself — its instructions for agents (`CLAUDE.md`, `AGENTS.md`), its CI configuration, its build files — whatever its language, and runs its unit tests, type check, linter and format check, never the end-to-end or integration tests. Its commands run in Claude Code's sandbox (macOS, or Linux and WSL2 with `bubblewrap` installed; not native Windows): they may write in the worktree and in your tools' caches only (`~/.npm/_cacache`, yarn's, go's build cache, `~/.pnpm-store`, `~/.gradle/caches`, cargo's downloads), never a folder whose code runs later outside the sandbox — cargo's sources, go's modules, Maven's repository, what `npx` runs: a build that needs one fails naming it, the session's log names the command, and you open it yourself on that machine, knowingly, with **Allow this folder** on the session's page, on **Settings › This machine › Sandbox** or with `tillerly-runner config cache add <folder>` (for cargo `~/.cargo/registry/src`, for go `~/go/pkg/mod` and `~/go/pkg/sumdb`, for Maven `~/.m2/repository`, for npx `~/.npm/_npx`) —; their temporary folder is Claude Code's `/tmp/claude-<uid>`, shared by every session of your user; never in `~/.tillerly`, `~/.ssh` or your git configuration, and cannot read those, the files your git login keeps its credentials in (`~/.git-credentials`, `~/.netrc`, `~/.config/gh`…), nor the files git ignores in your clone (`.env`, `.mcp.json`, a local configuration, whatever their names), except inside the folders it ignores whole, such as `node_modules` or `target` — and a session whose clone, worktree or plan's folder holds a link, committed or not, to a file it may not read, to a folder holding one or to any folder outside them (Bazel's `bazel-*` and nix's `result` excepted, and any folder you allow there, or with `tillerly-runner config link-allow add <folder>`), a folder the Runner cannot list, or a folder for which you let Claude Code import files outside it, does not start: its log names the link or the folder, which you remove or open, since Claude Code follows a link a `CLAUDE.md` imports past its rules; `git` runs in it too, and it reaches every host but your code host's (`bitbucket.org` today): a dependency your repository installs from your code host does not install there, and the resolver says so among the checks it could not run. The planner's `git log`, `show` and `grep` run in a sandbox that writes nothing and reaches no host. A repository with no check is pushed anyway, and the ticket's comment and the "open the PR" item say which checks ran and which did not. A ticket goes to the resolvers of the project whose Tickets filter reads it.
-
-
-## Data
-
-**In Tillerly Desktop**, everything Tillerly keeps is in the application's folder — macOS `~/Library/Application Support/Tillerly`, Linux `$XDG_DATA_HOME/tillerly` (else `~/.local/share/tillerly`):
-
-- the Runner's data, the paths of the table below;
-- `api/`: the API's data and its PostgreSQL database, reached by a Unix socket only;
-- `backups/`: a copy of the database's folder, taken before each update that migrates it, the last three kept.
-
-The keys are not in it: they are in your keychain, under `app.tillerly.desktop` — `token-key` (the key of the tokens' hashes), `credentials-key` (the key of the stored credentials), `platform-token` and `local-secret` (what Tillerly Desktop signs you in with) —, made at the first start. No agent session reads the application's folder.
-
-**In development**, the database runs in Docker, its data in the Docker volume `db-postgres`: `npm run db:down` stops it and keeps the data; `docker volume rm tillerly_db-postgres` after it deletes them. Back it up with `pg_dump` — and the two keys apart from it (below): a backup holding them opens every credential. The rest lives in `~/.tillerly` (`TILLERLY_DATA_DIR` to change it).
-
-| Path | Content |
+| Step | What happens |
 | --- | --- |
-| `secret.key` | The key of the stored credentials, in development (in Tillerly Desktop, `credentials-key` in your keychain) |
-| `runner/credentials.json` | The pairing of the Runner of this folder: the service's address and its token, written once it is paired, readable by you only, removed when the Runner is revoked. A `runner.token` left by an earlier version is no longer used |
-| `runs/<id>/` | The settings and MCP config of a running session, removed when it ends |
-| `runner/` | What the Runner process keeps across its restarts: its pairing (above) or that one was forgotten, the result of a session the service could not take yet (so the session ends as it did, not interrupted), and the MCP servers it hides from the sessions |
-| `plans/<id>/` | The working folder of a plan's sessions; Claude Code keeps their conversation in its own folder, under your home, and the planner resumes it by its session id |
+| 1. **Plan & revision** | The planner reviews the ticket with you, and asks what it cannot decide alone. You can skip it |
+| 2. **Publish** | If the plan changed the ticket, the new version goes to your tracker, when **you** say so |
+| 3. **Resolve** | A resolver writes the code and runs the checks |
+| 4. **Pull request** | **You** open it. The resolver fixes the comments it can confirm, drafts the replies, and leaves the rest to you |
+| 5. **CI** | Your automatic build runs. If it fails, one click sends the resolver to fix it |
+| 6. **QA** | **You** try the change, and say it works |
+| 7. **Merged** | **You** merge it, and Tillerly closes its side of the ticket |
 
-In development, the key of the tokens' hashes is not in it: it is `TILLERLY_TOKEN_KEY`, in `apps/api/.env` beside the service's code, so that a copy of the database alone lets nobody try a pairing code or a token against it.
+## You stay in control
 
-Beside the data folder, the folder of the same name with `-clones` (`~/.tillerly-clones` in development, `~/Library/Application Support/Tillerly-clones` in Tillerly Desktop on macOS) holds the Runner's own clones of the projects of your code host, and their tickets' worktrees. Nothing deletes the clones; a resolver deletes a ticket's worktree once its pull request is merged or declined. **Settings › Worktrees** lists every worktree Tillerly made on your machine — the old `.auto-resolver` ones too —, each with its branch and its state in a word; choose one to see its last commit, whether it holds changes not committed or commits not pushed, and **Open the ticket** in the Builder. **Delete the worktree** removes it (and its local branch), asking first and saying what is lost; it is refused while a session of yours is queued or running on its ticket or its slot — or on any project, for a worktree of none of your projects —, and says beside it why your machine did not delete it. **Refresh** asks your machine to list them again; it also does when it connects and when a session ends.
+- **You have the last word.** Opening the pull request, replying to the reviewers and merging are yours.
+  No agent can merge.
+- **It asks you.** When an agent needs a decision, it stops, and its question waits for you with a
+  recommended answer.
+- **You see everything.** Each session shows what the agent did and an estimate of what it cost.
+- **Your data stays with you.** Your projects, logs and credentials are kept on your computer, the
+  credentials encrypted. What an agent reads goes to the AI model, through your own Claude account,
+  and it uses the services you connect with your credentials.
+- **Agents work inside limits.** The commands they run are confined by a sandbox. They write only where
+  they work and in the tools' caches, never read the usual places passwords and keys are kept, and reach only the public package
+  registries and the addresses you allow. It is a fence, not a separate computer: a command can still
+  ask your system's keychain, for one. [The known limits](SECURITY.md#known-limits) say what it does
+  not stop.
 
-Tables:
+## Works with
 
-| Table | Content |
+| For | You can use |
 | --- | --- |
-| `harnesses`, `harnesses_configurations`, `user_harnesses` | The agent CLIs (Claude Code; OpenAI Codex coming); in each of your tenants, the one you selected, its login mode and default model; and, the same in all of them, its path and what your Runner last found of it (status, version, machine, MCP servers) |
-| `models`, `models_members` | The models of each harness, and which ones each person turned off |
-| `connectors`, `credentials` | Atlassian, Datadog, Slack, Bitbucket, GitHub, GitLab, Buildkite, Jira, the other Jira sites you add and your own MCP servers; the encrypted credentials, with their expiry |
-| `builds` | The CI builds of the head commit of each open pull request, as the service last read them |
-| `domain_events` | What happened (a status, a run, a build), kept so the Builder never misses a fact, even across a restart |
-| `actors`, `actors_configurations` | The triage, the resolvers, the planner and the publisher; the organization's number of resolvers, each person's maximum |
-| `projects`, `project_connectors`, `projects_configurations`, `triage_schedules` | Each person's projects (the repositories of their folder or of their code host), whether they are enabled, their base branch (the one detected, and the one they chose); the connector of each role, with the ticket filter and the documentation's pages; Follow comments of each project; each person's triage schedule of a project |
-| `runs`, `run_logs`, `runs_tickets` | Every session, its log lines, and the tickets it worked on |
-| `tickets`, `human_actions` | The tickets of the resolvers and the items waiting for a human |
-| `plans`, `plans_projects`, `plan_messages`, `plan_questions` | The plans, their repositories (and the one they publish in), their conversation and the planner's questions with your answers |
-| `plan_tickets`, `plan_tickets_dependencies`, `plan_adrs`, `plan_domain_terms` | The drafts of a plan, their blocking chain, and what was published (Jira keys, page URLs) or changed since |
-| `members_settings`, `user_settings` | In each tenant, where a person's projects come from and how many tickets their resolvers work at once; and, the same in all of them, their repositories folder and the notifications their Tillerly Desktop does not show |
-| `organizations`, `users`, `organization_members`, `teams`, `team_members`, `invitations`, `sign_ins`, `password_links` | The organization, its people (their password as a scrypt hash, never the password; a super admin's platform role) and their roles, its teams and who is in each, the invitations (the hash of their token, the link kept encrypted), each person's sign-ins (the hash of their token — a browser's cookie, or Tillerly Desktop's, kept by the application with the name of its machine —, when it was last used, when it ends) and their open password link (the hash of its token only, and when it ends) |
-| `runners`, `runner_pairings` | Each person's Runner — one, running the sessions of all their tenants: its machine's name, its token's hash, when it was paired, last seen and revoked; and the pairings Runners ask for (the hashes of their code and secret) until they expire |
-| `builder_tickets`, `builder_steps` | The Builder tickets and the state of each of their Steps |
+| **AI agent** | Claude Code |
+| **Code** | GitHub, GitLab, Bitbucket |
+| **Tickets** | Jira, GitHub Issues, GitLab Issues |
+| **Builds** | GitHub Actions, GitLab CI/CD, Buildkite |
+| **Documentation** | Confluence |
+| **Error logs** | Datadog |
+
+## Get started
+
+You need a Mac or a Linux computer (Windows is not supported), [Claude
+Code](https://claude.com/claude-code) with your Claude account or an Anthropic API key, and git.
+
+1. Install Tillerly Desktop. The first version, for the Mac, will be on the
+   [releases page](https://github.com/tillerly/tillerly-desktop/releases). Until then, and on Linux, you
+   can [build it from the code](CONTRIBUTING.md#build-the-installer).
+2. Follow [Getting started](https://tillerly.dev/docs/), which takes you to your first ticket.
+
+Tillerly itself is free and open source. What the agents use counts on your own Claude plan or API key.
+
+## Documentation
+
+How to use Tillerly is documented at **[tillerly.dev/docs](https://tillerly.dev/docs/)**:
+
+- **Start**: [Getting started](https://tillerly.dev/docs/) ·
+  [Connectors](https://tillerly.dev/docs/connectors/)
+- **Use**: [Work](https://tillerly.dev/docs/work/) ·
+  [The Builder](https://tillerly.dev/docs/builder/) · [Plans](https://tillerly.dev/docs/plans/) ·
+  [Triage](https://tillerly.dev/docs/triage/) · [Outcomes](https://tillerly.dev/docs/outcomes/)
+- **Stay safe**: [Security and data](https://tillerly.dev/docs/security/) ·
+  [Policies](https://tillerly.dev/docs/policies/) ·
+  [Sandboxing agents](https://tillerly.dev/docs/guides/sandbox/)
 
 ## Development
 
-How to contribute — the method, the gate, the end-to-end test each change writes, the sign-off of every commit — is in [CONTRIBUTING.md](CONTRIBUTING.md); a vulnerability is reported as [SECURITY.md](SECURITY.md) says. How the code must be written is in [CLAUDE.md](CLAUDE.md) and the engineering skills of [`.claude/skills/`](.claude/skills/); what the code does, feature by feature, in [documents/GRAPH.md](documents/GRAPH.md).
+Tillerly is open source, under the [Apache License 2.0](LICENSE).
 
-Requirements: Node 22 or later (`.nvmrc` pins 24), Docker (Docker Desktop on macOS: the database runs in it), and Claude Code: the VS Code extension or the `claude` CLI, logged in.
-
-```bash
-npm install
-# Once, from the repository's folder: the key the service keeps its tokens' hashes with, the
-# platform's token and the password you sign in with, in apps/api/.env (git ignores it). It never
-# replaces a file already there.
-[ -e apps/api/.env ] || (umask 077; printf 'TILLERLY_TOKEN_KEY=%s\nTILLERLY_PLATFORM_TOKEN=%s\nTILLERLY_DEV_PASSWORD=%s\nTILLERLY_SMTP_URL=smtp://127.0.0.1:1025\n' "$(openssl rand -base64 32)" "$(openssl rand -base64 32)" "$(openssl rand -base64 18)" > apps/api/.env)
-npm run dev
-```
-
-The service does not start without that key, nor without the platform's token, what a super admin calls the platform API with, nor, in development, without `TILLERLY_DEV_PASSWORD`: the password you sign in with, 12 to 128 characters, set again at every start — replace the generated one with one of yours in the file if you like, and start again. Keep the key: changed or lost, each Runner pairs again and an invitation not yet accepted stops working.
-
-**The emails in development.** The service sends its emails — a registration's code, a password reset's — through `TILLERLY_SMTP_URL`, in development Mailpit's, which `compose.yaml` starts beside the database (`npm run db:up`, `npm run dev`): nothing leaves your machine, and its web UI shows every mail at http://127.0.0.1:8025. They are from `TILLERLY_MAIL_FROM`, `Tillerly <tillerly@localhost>` unless you set it; in production it is required.
-
-**The database** is PostgreSQL, which `npm run dev` starts in Docker. Before the first `npm run dev`, add its password and its address to `apps/api/.env`, by hand, once — the same password on both lines (hexadecimal, so that the address needs no escaping):
-
-```bash
-TILLERLY_DATABASE_PASSWORD=<openssl rand -hex 24>
-DATABASE_URL=postgresql://tillerly_user:<the same password>@127.0.0.1:5432/tillerly_db_postgres
-```
-
-Postgres takes the password when it first creates its data: changing it in the file afterwards no longer opens the database. Keep the file to yourself: it holds the key and the passwords, and no agent session reads a `.env`. [`apps/api/.env.example`](apps/api/.env.example) lists what else the file may hold: the service and the migrations read it — `TILLERLY_TOKEN_KEY`, `TILLERLY_PLATFORM_TOKEN`, `TILLERLY_DEV_PASSWORD`, `DATABASE_URL`, `TILLERLY_SMTP_URL`, `TILLERLY_MAIL_FROM`, `TILLERLY_PUBLIC_URL`, the rate limits —, never `TILLERLY_PORT` or `TILLERLY_DATA_DIR`, which Vite and the Runner read from the shell.
-
-**Signing in.** Open http://localhost:5173 and sign in as the development seed's person: the email of the first start (`TILLERLY_DEV_USER_EMAIL`, `developer@localhost` by default) and `TILLERLY_DEV_PASSWORD`. Then follow the dashboard. The development seed puts that person in an organization, so that the pages of the hosted service — Settings › Teams, the invitations, the organization's settings — are developed beside the rest; Tillerly Desktop offers none of them.
-
-**What `npm run dev` runs.** It builds the Runner, compiles the Runner and the API in watch mode, starts the API on port 4100 and the dashboard with hot reload on http://localhost:5173 — and no Runner. Port 4100 answers the API only, never the dashboard. The API restarts at every change you save to its code or to the Runner's protocol (`apps/runner/src/protocol/`, what the API and the Runner agree on); a Runner does not, so the sessions it runs go on through the restart and the dashboard shows them again within a few seconds.
-
-**The repository's Runner** is started by hand, in a second terminal: `npm run dev -w @tillerly/runner`, which waits for the API, started again after a change to its code (`apps/runner/`). Not paired, it prints a link and a code ("Not paired. To pair this machine (<machine>), open http://127.0.0.1:5173/settings/runner?code=K7QM-3XWD …"): open the link, or enter the code on Settings › This machine, and choose **Pair with this code**. It connects within a few seconds and the page shows it online. Pair only a Runner you started yourself: it runs your sessions with your credentials. Its data is `~/.tillerly`, apart from an installed Tillerly Desktop's, so the two run side by side, each with its own services, port and folders; two Runners of one data folder take turns, the second refused `RUNNER_ALREADY_CONNECTED`. Stop it with Ctrl+C, which stops the sessions still running too.
-
-**Tillerly Desktop from the checkout.** `npm run app:dev -w @tillerly/desktop` builds its bundles — the Runner's among them — and opens Tillerly Desktop on `npm run dev`'s API (`--url http://127.0.0.1:4100`) and its dashboard's Vite; the first start downloads Electron (about 100 MB), which the installer carries; `npm run app -w @tillerly/desktop` opens it on its bundles, the dashboard built into them. Started with `--url`, it signs in to that API as any dashboard does, and pairs its Runner by itself once signed in. Its end-to-end specs, through Electron, are part of `npm run e2e`.
-
-**The control panel**, `apps/admin`, is the super admin's application of the hosted service, served under `/admin` at the dashboard's address (http://localhost:5173/admin in development); a super admin is made with `TILLERLY_PLATFORM_TOKEN` of `apps/api/.env`, through the platform API (`/api/platform`), which answers on the service's own port only.
-
-**The repository's packages:**
-
-```
-apps/api         NestJS service, Prisma schema and migrations (prisma/), default prompts (prompts/), tests (test/)
-apps/runner      The Runner, the process on your machine that runs your sessions: its checkouts, its harness side, its tools; tests (test/). It imports nothing of the rest of the repository; its protocol (src/protocol/), the wire the service speaks to it, is the only part the service, the dashboard and Tillerly Desktop import
-apps/desktop     Tillerly Desktop, the application you install: its main process (src/app/), the window of a Machine confirmation (window/), the services of your user it writes for the Runner and the API (src/service/), its bridge to the dashboard (src/bridge/), its installer (scripts/); tests (test/)
-apps/web         React + Vite dashboard: features/ (one folder per page and its rules), app/ (router, shell), lib/ (HTTP, i18n)
-apps/admin       The control panel, the super admin's React + Vite app, served under /admin at the dashboard's address
-packages/ui      @tillerly/ui, the interface both apps install: shadcn/ui in atoms/, our compositions, the theme, its words, the formatters
-```
-
-Every script of the repository, and what it does: [the commands](documents/generated/commands.md),
-generated from `package.json` (D190). The commands of one package alone:
-
-| Command | What it does |
-| --- | --- |
-| `npm run db:migrate -w @tillerly/api -- --name <change>` | Creates a migration after a change to `schema.prisma`. It runs on the database of `DATABASE_URL`, yours: copy it first (`CREATE DATABASE tillerly_db_copy TEMPLATE tillerly_db_postgres`, the service stopped) and point `DATABASE_URL` at the copy |
-
-The dashboard uses only [shadcn/ui](https://ui.shadcn.com/docs/components) components. To add one, run `npx shadcn@latest add <component>` in `apps/web` or `packages/ui`: the CLI copies it into `packages/ui/src/atoms`, the interface's package both apps install. Leave those files as the CLI writes them and build on them in its `molecules`, `organisms` or the feature that needs it. Every word on screen is in an English bundle: the package's own (`packages/ui/src/i18n/`), the dashboard's (`apps/web/src/lib/i18n/en/`) and the control panel's (`apps/admin/src/lib/i18n/en/`).
-
-Environment variables: `TILLERLY_ENV` (`development` in `npm run dev`; anything else is production, which has no development seed), `TILLERLY_DEV_USER_EMAIL` (`developer@localhost`, also when set empty; development only: the email the development seed's person is given at the first start, and keeps), `TILLERLY_DEV_PASSWORD` (required in development, ignored in production: 12 to 128 characters, the password the development seed's person signs in with, set again at every start), `TILLERLY_PORT` (4100), `TILLERLY_DATA_DIR` (`~/.tillerly`), `DATABASE_URL` (required, in development too: the PostgreSQL database, `postgresql://tillerly_user:<password>@127.0.0.1:5432/tillerly_db_postgres` in development), `TILLERLY_DATABASE_PASSWORD` (the development database's password, which Docker Compose reads; set once, before the database is first created), `TILLERLY_DATABASE_POOL_SIZE` (20: the most connections the service holds to the database at once; in production, sized for the machine and under PostgreSQL's `max_connections`, 100 by default), `TILLERLY_TOKEN_KEY` (required, in development too: 32 random bytes in base64, the key of the hashes of the Runners' tokens, the pairings, the invitations and the sign-ins), `TILLERLY_PLATFORM_TOKEN` (required, in development too: 32 random bytes in base64, not the key's, what a super admin calls the platform API with, `/api/platform` on the service's own port only), `TILLERLY_CREDENTIALS_KEY` (required in production, not read in development: 32 random bytes in base64, the key of the stored credentials, which `secret.key` is in development; Tillerly Desktop's API reads it from the keychain instead), `TILLERLY_PUBLIC_URL` (required in production, not read by Tillerly Desktop's API: the `https` address a proxy serves the dashboard and the service at, used in the links the service writes and by the sessions to reach it; unset in development, where the links open http://127.0.0.1:5173), and the rate limits by address, `TILLERLY_RATE_LIMIT_PER_MINUTE` (1200 a minute on each route), `TILLERLY_RATE_LIMIT_PAIRING_PER_MINUTE` (60 a minute on each route reached without a token or a sign-in: a Runner asking to be paired, signing in, an invitation's and a password link's, `GET /api/health`), `TILLERLY_RATE_LIMIT_AUTH_FAILURES` (10 wrong tokens from an address, or wrong passwords from an address or for an email…) and `TILLERLY_RATE_LIMIT_AUTH_WINDOW_MINUTES` (…in 10 minutes, then that address, or that email's sign-in, is refused for 10). The service reads them from the shell, then from `apps/api/.env` (the shell wins); the service, the migrations, Docker Compose and the tests read that file, so `TILLERLY_PORT` and `TILLERLY_DATA_DIR` belong in the shell, where Vite and the Runner read them too. A variable set but empty is unset. Of these, the Runner reads only `TILLERLY_DATA_DIR` and `TILLERLY_PORT` (the service it asks to be paired with when started with no `--url`).
-
-To add a harness (for example OpenAI Codex), write two classes of the same key. Its descriptor, `HarnessDescriptor` ([apps/api/src/harnesses/descriptors/harness-descriptor.port.ts](apps/api/src/harnesses/descriptors/harness-descriptor.port.ts)), is what the service knows of it without running it: what of an agent's policy its rules can guarantee, whether it reads the usage of its plan, what a server's status in your Runner's report means, how it names a server's tools; add it to `HARNESS_DESCRIPTORS` in [`harness-descriptors.module.ts`](apps/api/src/harnesses/descriptors/harness-descriptors.module.ts). Its adapter, `HarnessAdapter` ([apps/runner/src/harnesses/harness.port.ts](apps/runner/src/harnesses/harness.port.ts)), is how the Runner runs it: find the CLI, check its login, write its settings and MCP config, and turn its output into log events; implement `readUsage` too when the CLI can tell the usage of its plan without a model call (and say so in the descriptor's `readsUsage`). Add it to `HARNESS_ADAPTERS` in [`harness-adapters.module.ts`](apps/runner/src/harnesses/harness-adapters.module.ts). Its plug-in, `apps/api/src/harnesses/<key>/<key>.plugin.ts` (like [Claude Code's](apps/api/src/harnesses/claude/claude.plugin.ts)), is its row of the catalogue, its models, its default model and the names the Harness page says it with — the account it logs in with, its API key's vendor and variable, its commands; add it to `HARNESS_PLUGINS` in [`harness-plugins.ts`](apps/api/src/harnesses/harness-plugins.ts), available: it appears on the Harness page, in its own words.
+- **Run it from the code, or change it**: [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Understand how it works inside**: [the guides](guides/README.md)
+- **Report a vulnerability**, privately: [SECURITY.md](SECURITY.md)
+- **Use the name or the logo**: [TRADEMARKS.md](TRADEMARKS.md)

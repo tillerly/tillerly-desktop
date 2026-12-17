@@ -5,6 +5,7 @@ import {
   commentSchema,
   pageSchema,
   pullRequestSchema,
+  repositorySchema,
 } from '../../src/providers/atlassian/code-host/bitbucket.validators';
 import { commentsPageSchema } from '../../src/providers/atlassian/tracker/jira.validators';
 import { DomainEventsService } from '../../src/domain-events/domain-events.service';
@@ -149,9 +150,16 @@ const PULL_REQUEST_WATCH = (() => {
             id: reviewed[party].pullRequest,
             title: reviewed[party].key,
             state: 'OPEN' as const,
+            source: { repository: { full_name: reviewedRepo } },
+            destination: { repository: { full_name: reviewedRepo } },
           })),
         },
       );
+      // Private: everyone who comments there is heard (D212).
+      app.vendors.answer(new RegExp(`/repositories/${reviewedRepo}$`), repositorySchema, {
+        full_name: reviewedRepo,
+        is_private: true,
+      });
       return ofEachParty(async (party) => {
         app.vendors.answer(
           new RegExp(`/pullrequests/${synced[party].pullRequest}$`),

@@ -104,7 +104,7 @@ The prose is in [the node](../builder.md).
 
 ## Tests
 
-23 specs, 234 tests.
+23 specs, 236 tests.
 
 - [`apps/api/test/builder/builder-events-listener.spec.ts`](../../apps/api/test/builder/builder-events-listener.spec.ts) — 3 tests. What the Builder does with the facts that put a plan's tickets in it (D80): the listener over the handlers it registers, no Builder ticket found by the facts of its own flow, and the entries recorded. And a head commit delivered late: the listener reads the head the ticket is at now.
   - BuilderEventsListener: the facts that put a plan’s tickets in the Builder (D80) — 2
@@ -133,9 +133,9 @@ The prose is in [the node](../builder.md).
   - TicketSourcesUtils.outcomesOf — 1
   - TicketSourcesUtils.rulesAt — 1
   - TicketSourcesUtils.readingNoneOf — 3
-- [`apps/api/test/integration/builder-start.spec.ts`](../../apps/api/test/integration/builder-start.spec.ts) — 24 tests. `BuilderService.start` over the real Builder repository on a migrated PostgreSQL database, with Planning's edges as stand-ins that write real plan rows: a start with a plan or without; Cancel until the merge — its sessions stopped, its Delivery ticket cancelled, refused once merged (`BUILDER_TICKET_MERGED`), on a code host that does not answer (`PULL_REQUEST_NOT_CHECKED`), twice at once —; a colleague's work changed by its owner only (D50); and Read the comments: a ticket whose pull request is open, with no red build and no session, resumed by its owner as a `manual` follow-up, and refused `TICKET_SESSION_ACTIVE` once one is queued.
+- [`apps/api/test/integration/builder-start.spec.ts`](../../apps/api/test/integration/builder-start.spec.ts) — 26 tests. `BuilderService.start` over the real Builder repository on a migrated PostgreSQL database, with Planning's edges as stand-ins that write real plan rows: a start with a plan or without; Cancel until the merge — its sessions stopped, its Delivery ticket cancelled, refused once merged (`BUILDER_TICKET_MERGED`), on a code host that does not answer (`PULL_REQUEST_NOT_CHECKED`), twice at once —; a colleague's work changed by its owner only (D50); and Read the comments: a ticket whose pull request is open, with no red build and no session, resumed by its owner as a `manual` follow-up, and refused `TICKET_SESSION_ACTIVE` once one is queued.
   - Start, with a plan or without, on a migrated PostgreSQL database — 5
-  - Cancel, until the merge, on a migrated PostgreSQL database — 13
+  - Cancel, until the merge, on a migrated PostgreSQL database — 15
   - A colleague's work: only its owner changes it — 5
   - Read the comments: Resume on an open pull request — 1
 - [`apps/web/src/features/builder/BuilderPage.test.tsx`](../../apps/web/src/features/builder/BuilderPage.test.tsx) — 24 tests. The Builder's pages: the Builder tickets in the sidebar by group, /builder replaced by the first ticket that needs the member or the way to start one, and a Builder ticket's page — its header, its rail, its ask card with QA done, its stream, a Step chosen and the flow's dialog.

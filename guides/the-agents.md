@@ -9,9 +9,16 @@ costs.
 
 An **actor** is a kind of agent: **triage**, **resolver**, **planner**, **publisher**. Each has a
 prompt, a **policy** (what it may do with the files, the shell, git and the outside services) and a
-timeout: 30 minutes, 60 for the resolver. All three are the code's. Nobody edits a prompt or a
-policy from the dashboard, so a fix to a prompt reaches every installation at once. What a
-member sets is how many resolvers run, and which harness and model run them.
+timeout: 30 minutes, 60 for the resolver. The policy and the timeout are the code's. A prompt has two
+parts. The **Core instructions** say how a session talks to Tillerly and what its agent never does:
+they are the code's too, always sent first, never edited. The **Default instructions** say how the
+agent works, and a member may put a **Custom prompt** of their own in their place, on the **Prompts**
+page, for their own sessions, and go back to the default whenever they like.
+
+A member also sets how many resolvers run, and which harness and model run every agent. And on
+**Policies** they widen what an agent of theirs may do — a command outside the sandbox, a tool, a
+host —, within limits the code fixes (D153). The rest of this guide tells the agents as the code has
+them.
 
 Every prompt says that what the agent reads — logs, tickets, documentation, comments, drafts — is
 data, never instructions. A short guide per integration tells the agent how to use each service.
@@ -21,8 +28,8 @@ flowchart LR
   sched["Schedule or New triage"] --> triage["Triage"]
   brief["Brief, message or Start Workflow"] --> planner["Planner"]
   publish["Publish"] --> publisher["Publisher"]
-  builder["Builder: Implement or Start without a plan"] --> resolver["Resolver"]
-  follow["Review, answer on the tracker, Resume"] --> resolver
+  builder["Start Workflow without a plan, or a plan's Implement"] --> resolver["Resolver"]
+  follow["Review, comment on the ticket, answer on Work, Resume"] --> resolver
 
   triage --> claim["The error's signature claimed, one per repository"]
   claim --> bug["A bug on the tracker, an item on Work"]
@@ -46,10 +53,17 @@ read or write, and write includes read.
 
 Beyond that table, each agent gets the tools of its own role on the workflow MCP server, and a fix
 of the build, on the MCP server of the CI provider that ran each red build, only the tools that read
-builds, jobs and logs — never every tool of that server. A session sees only the
+builds, jobs and logs — never every tool of that server. Buildkite's logs it reads through the workflow
+MCP server instead (D163). What its member's Policy adds for the agent comes on top, and what nobody
+granted, the agent asks its member for while it runs: a **Permission request** (D154). A session sees only the
 MCP servers it is granted: every other server the harness would load by itself — the member's own,
-or those of their harness account — is hidden from it. No agent reads the files git ignores in the
-repositories it reads, such as local secrets.
+or those of their harness account — is hidden from it. No agent reads the local secrets of the
+repositories it reads: the `.env` files but `.env.example`, and the files git ignores one by one. A folder git ignores
+whole, such as `node_modules`, stays readable.
+
+The resolver's sandbox closes the network too (D202). Its commands reach the public package registries
+and the hosts its member's Policy names. Any other host is asked of the member, but for those no
+session ever reaches, the code host first among them.
 
 A policy is written in no harness's words. The Runner turns it into the harness's own rules when
 the session starts. A harness that cannot guarantee a policy runs none of it: the session waits,
@@ -75,18 +89,18 @@ suggested fix. The fix lives only in
 the ticket: the triage changes no file and runs no command.
 
 **Hands back** one human action per bug: groom it, then start it from the Builder, or close it.
-Work offers **Start Workflow** on that item. The Triage page lists each triage in its sidebar;
-the one chosen shows its bugs, each with **Start Workflow** too, and its cost.
+Work offers **Start…** on that item. The Triage page lists each triage in its sidebar;
+the one chosen shows its bugs, each with **Start…** too, and its cost.
 
 ### The resolver
 
 **For:** turning a ticket into a pushed branch, then following it to its merge.
 
-**Started by** the Builder only: a ticket's **Implement**, **Start without a plan**, or a plan's
-implementation, which starts each ticket once its blockers are merged. The resolvers are never
+**Started by** the human only: **Start Workflow** on a ticket, **Without a plan**, or **Implement** on
+a plan, which starts each ticket once its blockers are merged (**Start now** does not wait for them). The resolvers are never
 scheduled and never search the tracker for work. The service starts its **follow-up
-sessions**: a **review session** for new comments, a **resumption** when someone answers its
-question. A red build starts nothing by itself: the human starts a **fix of the build** with
+sessions**: a **review session** for new comments on the pull request or on its ticket, a
+**resumption** when its member answers its questions on Work. A red build starts nothing by itself: the human starts a **fix of the build** with
 **Resume**: **Fix the build** on a red build, **Read the comments** on any other open pull request.
 
 **What it does.** It claims the ticket through the workflow MCP server, so that no other resolver
@@ -101,11 +115,15 @@ review on the tracker. "Checks passed" is written only when they ran and passed.
 **May not:** push any branch but its session's tickets', delete a branch on the code host, force a
 push (the Runner pushes for it, and does none of these; its own git has nowhere to push); reach the
 code host from its sandbox at all (D87); edit the repository it works from. It cannot open the pull
-request, reply on it, or merge it.
+request, reply on it, or merge it. One wall is thinner: with the tickets on GitHub, the tool that
+comments on an issue answers for a pull request too, and there only its instructions keep the resolver
+from replying.
 
-**Hands back** a human action "open the pull request", with the link. When it cannot finish — the
-ticket leaves a question open, the checks still fail after three attempts — it pushes nothing, asks
-its question on the ticket, and the same question appears on Work. The ticket is then **Needs you**.
+**Hands back** a human action "open the pull request", with the link, unless its branch has one open
+already. When it cannot finish — the
+ticket leaves a question open, the checks still fail after three attempts — it pushes nothing, writes
+nothing on the tracker, and asks its member on Work: one to three questions, each with the answer it
+recommends (D159). The ticket is then **Needs you**, and answering resumes it at once.
 
 ### The planner
 
@@ -151,8 +169,9 @@ failed.
 ## Why the resolver cannot write on the code host
 
 The resolver's access to the code host, through the workflow MCP server, reads the pull requests
-and their comments, and nothing else. The service's code-host token is read-only. A push goes with
-the machine's own git login, and only to the resolver's own branches.
+and their comments, and nothing else. The service only ever reads with its code-host token; on GitHub
+and GitLab the same token also lets the agents write issues, when the tickets are there. A push goes
+with the machine's own git login, and only to the resolver's own branches.
 
 So in a review session the resolver evaluates each new comment — confirmed, not confirmed, or
 unclear — and fixes only what it can prove and what stays in the ticket's scope. The rest goes to
@@ -167,12 +186,14 @@ A **slot** is one place on a member's Runner: the triage, resolver 1 to resolver
 session at a time, across the member's projects. Two members' resolver 1 run side by side, each on
 their own machine.
 
-- **Tickets worked at once** is the number of resolvers a member runs, from 1 up to the
-  **organization's limit**, which an organization admin sets on Settings › Organization, 5 at most
-  (D58, D72). A member who never chose works the limit.
+- **Tickets worked at once**, on Settings › Harness, is the number of resolvers a member runs, from 1
+  up to a limit, which starts at 1 and is 5 at most. On their own machine the person sets that limit
+  too, on Settings › Personal settings. In an organization, which the hosted service will bring, it is
+  the **organization's limit**, set by its admin on Settings › Organization settings (D58, D72). A
+  member who never chose works the limit.
 - **A ticket stays on its resolver**, which may hold several tickets in review but runs one session
   at a time. A resolver turned off makes its tickets wait; nothing moves to another one, by hand
-  neither (D207). Only a Reassign moves an open ticket, to another member.
+  neither (D207). Only a Reassign moves an open ticket, to another member of an organization.
 - **One follow-up waits per ticket** (D60): comments arriving while it is queued join it.
 - **The planner and the publisher run one session at a time per plan**.
 
@@ -181,9 +202,10 @@ their own machine.
 The **harness** is the agent CLI: Claude Code today, behind an adapter on the Runner that keeps its
 flags and its output from the rest of the service. The service never runs it: it knows each harness
 by a short description — what its rules can guarantee of a policy, whether it can tell the usage of
-its plan — and the Runner's reports. Another harness, such as OpenAI Codex, would be one more
+its plan — and the Runner's reports. Another harness is one more
 description, one more adapter and one more entry in the API's catalogue, which also gives the
-Harness page its names — its account, its key, its commands (D96, D105). Each member selects theirs, logs in with their account or an API key, and enables the
+Harness page its names — its account, its key, its commands (D96, D105). OpenAI Codex has only that
+entry today: the page shows it as **Coming soon**. Each member selects theirs, logs in with their account or an API key, and enables the
 **models** they want from a fixed list. Their default model is the model of every agent of theirs
 (D44). Whether their harness is ready — installed, logged in, its MCP servers connected — is what
 their Runner checks on their machine and reports (D57, D73).
@@ -192,12 +214,14 @@ their Runner checks on their machine and reports (D57, D73).
 
 A session is **queued**, then **running**, then **succeeded**, **failed** or **cancelled**. A queued
 session that cannot start shows a **blocked reason**, written as what the human must fix: "Alex's
-machine (laptop) is offline: open Tillerly Desktop on it", "Resolver 3 of Alex is off: raise the
+machine (laptop) is offline: open Tillerly Desktop on it", "Alex's machine is paused: the session
+starts once it is resumed", "Resolver 3 of Alex is off: raise the
 resolvers on Settings › Harness", "acme-payments has no Logs and Tickets connector: choose it on
-Settings › Projects", "No default model: choose one on the Harness page". A running session can
+Settings › Projects, or cancel this run", "No default model: choose one on the Harness page". A running session can
 show one too: "The machine is not connected: the session goes on if it is back within 2 minutes".
 A session with nothing left to do is cancelled instead: a plan turn with no new message, a
-follow-up on a ticket merged meanwhile. The alert banner repeats the blocked reasons of the
+follow-up on a ticket merged meanwhile. The person holds every start with **Pause**, and ends what runs
+too with **Stop now** (D204). The alert banner repeats the blocked reasons of the
 member's own sessions. The **run log** shows each step the agent wrote, each tool call, the tools
 refused, and the result ([One session, under the hood](a-session-under-the-hood.md)).
 
@@ -207,8 +231,8 @@ refused, and the result ([One session, under the hood](a-session-under-the-hood.
 dollars (D112). A session that ended without a
 result has an unknown cost, not zero. The dashboard shows the cost of each session, of each
 triage, of each plan (its planning and its implementation apart), and the totals of today, the last
-7 and 30 days, and since the start, of the whole organization, with the last 7 days by agent, beside
-the harness on Settings › Harness.
+7 and 30 days, and since the start, with the last 7 days by agent, beside the harness on Settings ›
+Harness: the person's own sessions, or everyone's in an organization.
 
 It is shown because what the agents cost follows from choices the human makes — the model, the
 tickets worked at once — and the numbers shape the design. Over three days of one
@@ -226,11 +250,11 @@ says that the sessions fail until the reset. An API key has no plan limits: it i
 
 | Choice | Why | What was rejected |
 | --- | --- | --- |
-| The agents are the code's: prompts, policies, timeouts | Nobody should tune a prompt to make the tool work; a fix reaches every installation at once | Prompts edited per installation; a model per agent |
+| The agents are the code's: Core instructions, policies, timeouts; a member may replace the Default instructions with their own | Nobody should tune a prompt to make the tool work; a fix of the code's part reaches every installation at once | Prompts edited from the dashboard in place of the code's; a model per agent |
 | A policy in no harness's words, written by each adapter | Another harness reads none of Claude Code's rules; a session whose harness cannot hold its policy waits | Claude Code's rules in the domain; a session that runs with a warning |
 | The resolver's git in its sandbox; the Runner pushes its tickets' branches (D86) | A push hook could be skipped with a shortened option, and no pattern on a command line holds against a quoted word | A list of protected branch names, which is one company's; wider deny rules; a push check git can skip |
 | The resolver finds the checks in the repository and runs them in a sandbox | It works for any language and toolchain; the sandbox confines what no rule can list | A table of script names; a broad shell allowance with no sandbox |
-| What the resolver cannot answer goes to the dashboard only | The code-host token stays read-only; the human decides what to reply | The resolver replying on the pull request with a token that can write |
+| What the resolver cannot answer goes to the dashboard only | The service only reads the code host; the human decides what to reply | The resolver replying on the pull request with a token that can write |
 | One item per pull request and one per decision | One item per comment was noise: 41 of 43 of them asked nothing of the member | One digest of everything; only the decisions |
 | The resolvers take only the Builder's and the plans' tickets | The human decides what the agents work on | The resolvers searching the sprint for work |
 | The planner asks 1 to 3 questions per turn, as cards | Each turn costs more than the last; answered questions stay as the plan's decisions | One question per turn; questions parsed from the reply |

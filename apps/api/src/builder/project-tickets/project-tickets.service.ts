@@ -177,9 +177,9 @@ export class ProjectTicketsService {
       () => new BranchNotOnCodeHost(branch, project.name),
     );
     const host = this.codeHosts.of(project.codeHost);
-    const [onCodeHost, open, claimedBy, chosenBy, own] = await Promise.all([
+    const [onCodeHost, destinationOf, claimedBy, chosenBy, own] = await Promise.all([
       host.branchExists(owner, { repo, branch }),
-      host.listOpenPullRequests(owner, repo),
+      host.openPullRequestInto(owner, { repo, branch }),
       this.resolverTickets.keyOnBranch(owner, branch),
       this.planQueries.keyChosenOnBranch(owner, branch),
       this.resolverTickets.findByKey(owner, { projectId: project.id, key }),
@@ -190,7 +190,7 @@ export class ProjectTicketsService {
       projectName: project.name,
       onCodeHost,
       baseBranch: project.baseBranch,
-      destinationOf: open.filter((pr) => pr.destinationBranch === branch),
+      destinationOf,
       heldBy: claimedBy ?? chosenBy,
       ownOpenBranch: this.startBranches.openBranchOf(own),
     };

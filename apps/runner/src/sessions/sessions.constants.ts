@@ -4,6 +4,8 @@ import type { SandboxNames } from './sessions.types';
 import type { LinkAllowance } from './sessions.interface';
 import { join } from 'node:path';
 import { FILE_ABSENT_CODES } from '../common/common.constants';
+import { CHECKOUT_RUNNER_COMMAND } from '../config/config.constants';
+import type { RunnerEdition } from '../config/config.types';
 
 // How many times a session whose harness loaded MCP servers nothing hid starts again, with them
 // hidden, before it fails (LocalRunner).
@@ -94,7 +96,15 @@ export const SANDBOX_REFUSAL =
 export const HINTED_LOG_KINDS: readonly LogKind[] = ['tool_error'];
 
 // The command that adds a cache on this machine, named in a session's hint.
-export const CACHE_ADD_COMMAND = 'tillerly-runner config cache add';
+export const CACHE_ADD_COMMAND = `${CHECKOUT_RUNNER_COMMAND} config cache add`;
+
+// Where a cache is allowed beside the session's page, by the Runner's edition: an installed one is on
+// no PATH; one of a checkout may have no Tillerly Desktop.
+export const CACHE_ALLOWED_ELSEWHERE: Readonly<Record<RunnerEdition, (folder: string) => string>> =
+  {
+    application: () => '',
+    development: (folder) => `, or run ${CACHE_ADD_COMMAND} ${folder}`,
+  };
 
 // The run's own temporary folder, <TMPDIR>/tillerly-run-<runId>: its TMPDIR, made private before
 // its harness and removed with its other files; `/tmp/claude-<uid>`, which Claude Code's sandbox

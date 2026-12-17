@@ -16,6 +16,7 @@ const comment = (id: string, created: string, fromIntegration = false) => ({
   id,
   created,
   fromIntegration,
+  author: null,
 });
 
 const at = (time: string) => new Date(`2026-10-01T${time}:00Z`);

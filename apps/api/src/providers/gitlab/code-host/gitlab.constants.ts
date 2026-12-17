@@ -36,8 +36,6 @@ export const GITLAB_PAGE = 100;
 // The pages read of a list that is read whole — a project's open merge requests, a merge request's
 // discussions: what is beyond them is not read.
 export const GITLAB_MAX_PAGES = 5;
-// The merge requests of a branch read at once, newest first.
-export const GITLAB_BRANCH_PAGE = 10;
 
 // The date a branch whose tip names none is ordered by: before every date, so it comes last.
 export const GITLAB_NEVER_COMMITTED = '';

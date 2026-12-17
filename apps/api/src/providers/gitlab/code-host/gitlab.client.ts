@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { z } from 'zod';
 import {
-  GITLAB_BRANCH_PAGE,
   GITLAB_HOSTS,
   GITLAB_MAX_PAGES,
   GITLAB_PAGE,
@@ -11,6 +10,7 @@ import {
 import { GitLabError } from './gitlab.errors';
 import type { GitLabPagedRead } from './gitlab.interface';
 import { GitLabMapper } from './gitlab.mapper';
+import type { GitLabMergeRequestPayload } from './gitlab.types';
 import {
   branchSchema,
   branchesSchema,
@@ -36,27 +36,29 @@ import type {
   CodeHostBranch,
   CodeHostRepository,
   CommentsQuery,
+  CommentsRead,
   CommitRef,
   PullRequest,
-  PullRequestComment,
   PullRequestRef,
   RepositoryPage,
   RepositoryPullRequests,
   RepositoryQuery,
 } from '../../../connectors/code-hosts/code-hosts.interface';
+import { HeardCommentsUtils } from '../../../connectors/vendors/utils/heard-comments.utils';
+import { VendorAbsenceUtils } from '../../../connectors/vendors/utils/vendor-absence.utils';
 import type { OwnerRef } from '../../../tenancy/tenancy.interface';
 import {
   GITLAB_CI_CONFIG_FILES,
   GITLAB_CONNECTOR_KEY,
   GITLAB_FIRST_PAGE,
   GITLAB_NAME,
-  GITLAB_NOT_FOUND_STATUS,
   GITLAB_REMOTE,
   GITLAB_REFUSED_STATUSES,
   GITLAB_SITE_URL,
 } from '../gitlab.constants';
 import type { GitLabErrorKind, GitLabPage } from '../gitlab.interface';
 import { GitLabApiUtils } from '../utils/gitlab-api.utils';
+import { GitLabAudienceUtils } from '../utils/gitlab-audience.utils';
 import { GitLabReadsUtils } from '../utils/gitlab-reads.utils';
 
 // The third CodeHost (D162): read-only access to gitlab.com with the member's fine-grained
@@ -81,6 +83,9 @@ export class GitLabClient extends CodeHost {
     private readonly cursors: GitLabCursorUtils,
     private readonly reviews: GitLabReviewUtils,
     private readonly reads: GitLabReadsUtils,
+    private readonly heard: HeardCommentsUtils,
+    private readonly absence: VendorAbsenceUtils,
+    private readonly audience: GitLabAudienceUtils,
   ) {
     super();
   }
@@ -148,10 +153,7 @@ export class GitLabClient extends CodeHost {
       branchSchema,
     ).then(
       () => true,
-      (error: unknown) =>
-        error instanceof GitLabError && error.status === GITLAB_NOT_FOUND_STATUS
-          ? false
-          : Promise.reject(error),
+      (error: unknown) => this.absence.noneOrThrow(error),
     );
   }
 
@@ -161,7 +163,7 @@ export class GitLabClient extends CodeHost {
       `${this.projectPath(repo)}/merge_requests?state=opened`,
       mergeRequestsSchema,
     );
-    return mergeRequests.map((mr) => this.mapper.toPullRequest(mr));
+    return this.ownOf(mergeRequests);
   }
 
   // One project after the other. A project GitLab answers a failure for is that project's;
@@ -187,18 +189,41 @@ export class GitLabClient extends CodeHost {
     return reads;
   }
 
-  // The newest few, newest first: a branch has few merge requests, and the newest is the one that
-  // counts.
+  // Newest first, read on while there are more: a branch has few merge requests of its own, and any
+  // number of forks may name one of theirs the same.
   async listPullRequestsOfBranch(
     owner: OwnerRef,
     { repo, branch }: BranchRef,
   ): Promise<PullRequest[]> {
-    const mergeRequests = await this.get(
+    const mergeRequests = await this.paged(
       owner,
-      `${this.projectPath(repo)}/merge_requests?state=all&order_by=created_at&sort=desc&per_page=${GITLAB_BRANCH_PAGE}&source_branch=${encodeURIComponent(branch)}`,
+      `${this.projectPath(repo)}/merge_requests?state=all&order_by=created_at&sort=desc&source_branch=${encodeURIComponent(branch)}`,
       mergeRequestsSchema,
     );
-    return mergeRequests.map((mr) => this.mapper.toPullRequest(mr));
+    return this.ownOf(mergeRequests);
+  }
+
+  // The merge requests of the project's own branches (D212): never a fork's, nor one whose project
+  // GitLab does not name, its fork deleted.
+  private ownOf(mergeRequests: readonly GitLabMergeRequestPayload[]): PullRequest[] {
+    return mergeRequests
+      .filter(
+        (mr) => mr.source_project_id !== null && mr.source_project_id === mr.target_project_id,
+      )
+      .map((mr) => this.mapper.toPullRequest(mr));
+  }
+
+  async openPullRequestInto(
+    owner: OwnerRef,
+    { repo, branch }: BranchRef,
+  ): Promise<PullRequest | null> {
+    const going = await this.get(
+      owner,
+      `${this.projectPath(repo)}/merge_requests?state=opened&target_branch=${encodeURIComponent(branch)}&per_page=1`,
+      mergeRequestsSchema,
+    );
+    const into = going.at(0);
+    return into ? this.mapper.toPullRequest(into) : null;
   }
 
   async getPullRequest(owner: OwnerRef, { repo, id }: PullRequestRef): Promise<PullRequest> {
@@ -219,22 +244,28 @@ export class GitLabClient extends CodeHost {
 
   // The notes after the cursor's id that GitLab did not write itself and whose thread is not resolved,
   // oldest first. GitLab cannot filter a merge request's discussions: they are read whole, up to
-  // GITLAB_MAX_PAGES pages, and those after the cursor kept.
-  async listComments(
-    owner: OwnerRef,
-    { repo, id, after }: CommentsQuery,
-  ): Promise<PullRequestComment[]> {
+  // GITLAB_MAX_PAGES pages, and those after the cursor kept; of them, those heard (D212).
+  async listComments(owner: OwnerRef, { repo, id, after }: CommentsQuery): Promise<CommentsRead> {
     const afterId = this.cursors.noteIdOf(after);
     const discussions = await this.paged(
       owner,
       `${this.projectPath(repo)}/merge_requests/${id}/discussions?`,
       discussionsSchema,
     );
-    return this.reviews
+    const comments = this.reviews
       .reviewedNotesOf(discussions)
       .filter(({ note }) => note.id > afterId)
-      .sort((a, b) => a.note.id - b.note.id)
-      .map((threadNote) => this.mapper.toComment(threadNote));
+      .sort((a, b) => a.note.id - b.note.id);
+    const heard = await this.heard.of({
+      comments,
+      authorOf: ({ note }) => this.mapper.userIdOf(note.author),
+      isPublic: () => this.audience.isPublic(owner, repo, this.errors),
+      mayWrite: (userId) => this.audience.mayWrite(owner, repo, userId, this.errors),
+    });
+    return {
+      comments: heard.map((threadNote) => this.mapper.toComment(threadNote)),
+      newest: this.cursors.newest(comments.map(({ note }) => this.cursors.ofNote(note))),
+    };
   }
 
   newestCursor(cursors: readonly (string | null)[]): string | null {
@@ -246,7 +277,8 @@ export class GitLabClient extends CodeHost {
     return this.mapper.toAccountIds(await this.get(owner, 'user', currentUserSchema));
   }
 
-  // Checks the token on a project's merge requests when one is known, else on the account.
+  // Checks the token on a project's merge requests when one is known, else on the account; of a project
+  // anyone sees, on its members too, which say whose notes are heard.
   async checkAccess(owner: OwnerRef, repo: string | null): Promise<string> {
     if (repo) {
       await this.get(
@@ -254,6 +286,7 @@ export class GitLabClient extends CodeHost {
         `${this.projectPath(repo)}/merge_requests?per_page=1`,
         mergeRequestsSchema,
       );
+      await this.audience.assertMembersRead(owner, repo, this.errors);
       return `Can read the merge requests of ${repo}`;
     }
     await this.get(owner, 'user', currentUserSchema);

@@ -251,7 +251,7 @@ describe('ask_permission: a command outside the sandbox', () => {
       message: 'Allowed by your member, but not confirmed on this machine: denied',
     });
     expect(told).toContain(
-      `${command} stays in the sandbox: not confirmed on this machine (Tillerly Desktop not there to ask: confirm it with tillerly-runner policy confirm '${command}')`,
+      `${command} stays in the sandbox: not confirmed on this machine (Tillerly Desktop not there to ask: confirm it with npm run runner -- policy confirm '${command}')`,
     );
   });
 
@@ -270,7 +270,7 @@ describe('ask_permission: a command outside the sandbox', () => {
       message: 'Allowed by your member, but not confirmed on this machine: denied',
     });
     expect(told).toContain(
-      `${command} stays in the sandbox: not confirmed on this machine (Tillerly Desktop not there to ask: confirm it with tillerly-runner policy confirm '${command}')`,
+      `${command} stays in the sandbox: not confirmed on this machine (Tillerly Desktop not there to ask: confirm it with npm run runner -- policy confirm '${command}')`,
     );
   });
 

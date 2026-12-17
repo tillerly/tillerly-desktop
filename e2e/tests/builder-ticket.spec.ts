@@ -9,14 +9,17 @@ import {
   sessionWaitOf,
   seedSessionLog,
 } from './support/runs';
+import { seedStoppedSession } from './support/session-stops';
 import { seedTicket } from './support/tickets';
+import { WORK } from './support/work';
 import { fakeVendors, signIn, StackApi } from './support/stack-api';
 import type { PlanRow, ProjectRow, SeededStep } from './support/support.interface';
 import { inATenant } from './support/tenant-pages';
 
 // The page of a Builder ticket in the states a Runner and a code host would bring it to, put in the
 // database: its rail, its stream, its ask card, its Checks and Run tabs and QA done; Read the
-// comments on a ticket waiting on its reviewers; Reassign and Cancel in its menu; the groups of the
+// comments on a ticket waiting on its reviewers; Reassign and Cancel in its menu, a cancel refused on a
+// ticket merged while it waited for an answer (D63); the groups of the
 // sidebar's list; and its detail pane's width kept (D143), a sheet on a narrow window.
 
 // A repository no other spec imports: the Builder tickets of these tests are put on its project.
@@ -274,6 +277,63 @@ test.describe('The page of a Builder ticket', () => {
         .getByRole('navigation', { name: 'Builder tickets' })
         .getByRole('link', { name: /ACME-202/ }),
     ).toHaveCount(0);
+  });
+
+  test('Given a ticket whose resolver stopped on a question and whose pull request was merged meanwhile, when the member cancels it, then the merge is read first: the cancel is refused saying so, the ticket is Done in the Builder, and its question no longer waits on Work', async ({
+    page,
+  }) => {
+    const project = await projectOf(page);
+    const actionId = await seedStoppedSession({
+      projectId: project.id,
+      ticketKey: 'ACME-203',
+      tried: 'Read the refunds; the ticket does not say which currency.',
+      questions: [
+        {
+          question: 'Which currency for the refunds?',
+          recommendation: "The invoice's",
+          why: 'The refund mirrors the invoice',
+          options: ["The account's"],
+        },
+      ],
+    });
+    const id = await seedBuilderTicket({
+      key: 'ACME-203',
+      summary: 'Refund in the currency of the invoice',
+      projectId: project.id,
+      status: 'active',
+      planId: null,
+      steps: { plan: DONE, publish: SKIPPED, resolve: { state: 'needs_you', detail: {} } },
+    });
+    await fakeVendors.putPullRequest({
+      repo: REPOSITORY,
+      id: 203,
+      title: 'Refund in the currency of the invoice',
+      branch: 'feat/ACME-203',
+      state: 'MERGED',
+      createdOn: new Date().toISOString(),
+      headCommit: 'ccc0203',
+    });
+
+    await page.goto(`/builder/${id}`);
+    await page.getByRole('button', { name: 'More actions on ACME-203' }).click();
+    await page.getByRole('menuitem', { name: 'Cancel the ticket…' }).click();
+    const confirm = page.getByRole('alertdialog', { name: 'Cancel ACME-203?' });
+    await confirm.getByRole('button', { name: 'Cancel ticket' }).click();
+
+    await expect(
+      page.getByText(/ACME-203 is merged: a Builder ticket is cancelled only until/),
+    ).toBeVisible();
+
+    // Merged, never cancelled: among the done ones of the Builder, its question gone from Work.
+    await page.goto('/builder');
+    const list = page.getByRole('navigation', { name: 'Builder tickets' });
+    await list.getByRole('button', { name: 'Show: Active' }).click();
+    await page.getByRole('menuitemradio', { name: /Done/ }).click();
+    await expect(list.getByRole('link', { name: /ACME-203/ })).toContainText('ACME-203 · Done');
+    await page.goto(WORK);
+    const needsYou = page.getByRole('region', { name: 'Needs you' });
+    await expect(needsYou).toBeVisible();
+    await expect(needsYou.locator(`a[href$="${actionId}"]`)).toHaveCount(0);
   });
 
   test('Given four tickets waiting on others and a merged one, when the member reads the Builder’s list, then the group shows three and how many more, which opens them; and Done in its menu lists the merged one, in the URL', async ({

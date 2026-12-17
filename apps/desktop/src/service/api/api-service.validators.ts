@@ -24,7 +24,7 @@ export const apiStartStateSchema = z.enum([
 ]);
 
 // <the application's folder>/api/start-waiting.json: what a start waits for — the system's keychain,
-// locked — and the first line of why, written while it waits and removed when it goes on.
+// locked or missing — and the first line of why, written while it waits and removed when it goes on.
 export const startWaitingSchema = z.object({
   for: z.enum(['keychain']),
   firstLine: z.string(),

@@ -6,6 +6,7 @@ import type { CodeHost } from '../../src/connectors/code-hosts/code-host.port';
 import { CodeHostsService } from '../../src/connectors/code-hosts/code-hosts.service';
 import { readingOneByOne } from '../connectors/code-host-stand-in';
 import type {
+  CommentsRead,
   PullRequest,
   PullRequestComment,
 } from '../../src/connectors/code-hosts/code-hosts.interface';
@@ -25,6 +26,7 @@ import type {
   FollowedTicket,
   PullRequestFacts,
   SyncedTicketRef,
+  TicketRef,
 } from '../../src/work/work.interface';
 import type { TicketStatus } from '../../src/work/work.types';
 import { OWNER } from '../tenancy/owner-fixtures';
@@ -43,6 +45,8 @@ import { BitbucketRefusalUtils } from '../../src/providers/atlassian/code-host/u
 import type { VendorConnections } from '../../src/connectors/vendors/vendor-connections.port';
 import { VendorHttpUtils } from '../../src/connectors/vendors/vendor-http.utils';
 import { VendorFailureSentencesUtils } from '../../src/connectors/vendors/utils/vendor-failure-sentences.utils';
+import { HeardCommentsUtils } from '../../src/connectors/vendors/utils/heard-comments.utils';
+import { VendorAbsenceUtils } from '../../src/connectors/vendors/utils/vendor-absence.utils';
 import { BitbucketFailureStrategy } from '../../src/providers/atlassian/code-host/bitbucket-failure.strategy';
 
 // The pull request watch (D192), whole — its walk, the pull request sync and the review listener —
@@ -53,8 +57,11 @@ import { BitbucketFailureStrategy } from '../../src/providers/atlassian/code-hos
 //   pull request read with its ticket owner's credential (D31);
 // - the review listener only on the tickets whose pull request is open, on an enabled, present project
 //   with a resolver following its comments;
+// - a ticket waiting for its member closed, with what its stopped session asked, once its pull request is
+//   merged or declined, and left alone while it is open or once it moved on (D210);
 // - a pull request id unknown, a repository refused and a pull request's comments refused each logged
-//   and skipped, no credential ending the organization's share in silence;
+//   and skipped; a credential missing or refused ending its member's share on that code host alone, in
+//   silence, from the first read or from a comment's;
 // - a pull request opened and merged between two ticks, one of the lifecycle before the claim writing
 //   nothing, an open one created before the claim taken (D136); `refresh` reading only the ticket's own
 //   pull request and throwing a code host's failure;
@@ -83,7 +90,7 @@ const ticket = (facts: Partial<FollowedTicket>): FollowedTicket => ({
   claimedAt: new Date('2026-10-01T10:00:00Z'),
   createdAt: new Date(0),
   updatedAt: new Date(0),
-  codeHost: 'bitbucket',
+  codeHost: facts.codeHost ?? 'bitbucket',
   codeHostRepo: facts.codeHostRepo ?? 'ws/a',
   projectEnabled: facts.projectEnabled ?? true,
   projectPresent: facts.projectPresent ?? true,
@@ -120,12 +127,23 @@ const comment = (id: number): PullRequestComment => ({
   parentId: null,
 });
 
+// The comments a code host hears on a pull request, and the newest it read: theirs, unless one it does
+// not hear is newer.
+const heard = (
+  comments: PullRequestComment[],
+  newest: string | null = comments.at(-1)?.cursor ?? null,
+): CommentsRead => ({ comments, newest });
+
 interface WatchStandIns {
   tickets: FollowedTicket[];
   host: CodeHost;
+  // A second code host, for a member with repositories on two.
+  otherHost?: CodeHost;
   tenants?: TenantRef[];
   // The organizations whose tickets cannot be read.
   unreadable?: string[];
+  // The tickets that moved on since the sync read them: its write matches none of them.
+  movedOn?: string[];
   humanActions?: Partial<HumanActionsService>;
 }
 
@@ -135,22 +153,25 @@ interface WatchStandIns {
 const watchWith = ({
   tickets,
   host,
+  otherHost,
   tenants = [{ tenantId: OWNER.tenantId }],
   unreadable = [],
+  movedOn = [],
   humanActions = {},
 }: WatchStandIns) => {
+  const closed: string[] = [];
   const written: [string, TicketStatus][] = [];
   const recorded: PullRequestFacts[] = [];
   const readIn: string[] = [];
   const queued: string[] = [];
   const cursors: string[] = [];
   const repository = {
-    toSyncOfKey: (_tenant: TenantRef, { key }: { key: string }) =>
+    openOfKey: (_tenant: TenantRef, { key }: { key: string }) =>
       Promise.resolve(tickets.filter((candidate) => candidate.key === key)),
     recordPullRequest: (_tenant: unknown, { id }: SyncedTicketRef, facts: PullRequestFacts) => {
       written.push([id, facts.status]);
       recorded.push(facts);
-      return Promise.resolve();
+      return Promise.resolve(movedOn.includes(id) ? 0 : 1);
     },
   } as unknown as FollowedTicketRepository;
   const queries = {
@@ -172,14 +193,21 @@ const watchWith = ({
       return Promise.resolve({ id: 'run-1', slot: 1 });
     },
   } as unknown as RunQueueService;
-  const codeHosts = new CodeHostsService([host], new RepositoryUrlUtils());
+  const codeHosts = new CodeHostsService([host].concat(otherHost ?? []), new RepositoryUrlUtils());
   const failures = new VendorFailureUtils(new ErrorUtils());
   const sync = new PullRequestSyncService(
     repository,
-    humanActions as HumanActionsService,
+    {
+      pullRequestOpened: humanActions.pullRequestOpened,
+      ticketClosed: (_tenant: TenantRef, { key }: TicketRef) => {
+        closed.push(key);
+        return Promise.resolve();
+      },
+    } as unknown as HumanActionsService,
     codeHosts,
     failures,
     new PullRequestMatchUtils(new OptionalUtils()),
+    { run: (work) => work() },
   );
   const watch = new PullRequestWatchService(
     queries,
@@ -188,17 +216,19 @@ const watchWith = ({
     new ReviewListenerService(
       queries,
       queue,
-      new ReviewCommentsUtils(new OptionalUtils()),
+      new ReviewCommentsUtils(),
       failures,
       new TtlCacheUtils(),
     ),
-    failures,
+    new ErrorUtils(),
   );
-  return { watch, sync, written, recorded, readIn, queued, cursors };
+  return { watch, sync, written, recorded, closed, readIn, queued, cursors };
 };
 
 // A Bitbucket read one repository at a time, from what the test gives it.
-const bitbucket = (given: Partial<CodeHost>): CodeHost =>
+const bitbucket = (given: Partial<CodeHost>): CodeHost => hostOf('bitbucket', given);
+
+const hostOf = (connectorKey: string, given: Partial<CodeHost>): CodeHost =>
   readingOneByOne(
     {
       currentAccountIds: given.currentAccountIds ?? (() => Promise.resolve([])),
@@ -208,7 +238,7 @@ const bitbucket = (given: Partial<CodeHost>): CodeHost =>
       listComments: given.listComments,
       newestCursor: given.newestCursor ?? ((cursors) => cursors.filter(Boolean).at(-1) ?? null),
     },
-    'bitbucket',
+    connectorKey,
   );
 
 afterEach(() => {
@@ -247,7 +277,7 @@ describe('PullRequestWatchService: one read of the open pull requests, two steps
             ? [pullRequest(8, { state: 'open', sourceBranch: 'fix/PAY-1' })]
             : [open(9), open(10)],
         ),
-      listComments: (_owner, { id }) => Promise.resolve(id === 9 ? [comment(91)] : []),
+      listComments: (_owner, { id }) => Promise.resolve(heard(id === 9 ? [comment(91)] : [])),
       getPullRequest: () => Promise.reject(new Error('not asked: every pull request is open')),
     });
     const reads = vi.spyOn(host, 'listOpenPullRequestsOf');
@@ -333,7 +363,7 @@ describe('PullRequestWatchService: the tickets the review listener listens to', 
         getPullRequest: (_owner, { id }) => Promise.resolve(merged(id)),
         listComments: (_owner, { id }) => {
           asked.push(id);
-          return Promise.resolve([]);
+          return Promise.resolve(heard([]));
         },
       }),
     });
@@ -343,6 +373,24 @@ describe('PullRequestWatchService: the tickets the review listener listens to', 
 
     // then
     expect(asked).toEqual([1]);
+  });
+
+  test('Given only a comment the code host’s read does not hear, a stranger’s on a public repository, when the watch ticks, then no review is queued and its cursor is kept, so that it is not read again (D212)', async () => {
+    // given
+    const { watch, queued, cursors } = watchWith({
+      tickets: [ticket({ pullRequestId: 1 })],
+      host: bitbucket({
+        listOpenPullRequests: () => Promise.resolve([open(1)]),
+        listComments: () => Promise.resolve(heard([], 'c7')),
+      }),
+    });
+
+    // when
+    await watch.watch();
+
+    // then
+    expect(queued).toEqual([]);
+    expect(cursors).toEqual(['t1 c7']);
   });
 
   test("Given only the member's own replies after the newest handled, when the watch ticks, then no review is queued and their cursor is kept", async () => {
@@ -362,7 +410,7 @@ describe('PullRequestWatchService: the tickets the review listener listens to', 
       host: bitbucket({
         currentAccountIds: () => Promise.resolve(['{developer}']),
         listOpenPullRequests: () => Promise.resolve([open(1)]),
-        listComments: () => Promise.resolve([reply]),
+        listComments: () => Promise.resolve(heard([reply])),
       }),
     });
 
@@ -397,7 +445,7 @@ describe('PullRequestWatchService: one failure stops nothing else', () => {
           read.push(id);
           return id === 2
             ? Promise.reject(new BitbucketError('refused (403)', 403))
-            : Promise.resolve([]);
+            : Promise.resolve(heard([]));
         },
       }),
     });
@@ -415,7 +463,7 @@ describe('PullRequestWatchService: one failure stops nothing else', () => {
     ]);
   });
 
-  test("Given no Bitbucket credential, when the watch ticks, then the organization's share ends at once, in silence", async () => {
+  test('Given no Bitbucket credential, when the watch ticks, then their share on it ends at once, in silence', async () => {
     // given
     const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
     const error = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
@@ -437,6 +485,86 @@ describe('PullRequestWatchService: one failure stops nothing else', () => {
     expect({ listed, written }).toEqual({ listed: ['ws/a'], written: [] });
     expect(warn).not.toHaveBeenCalled();
     expect(error).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ['missing', new BitbucketError('Bitbucket has no credential')],
+    ['refused', new BitbucketError('Bitbucket refused the credential (401)', 401)],
+  ])(
+    "Given a member whose Bitbucket credential is %s, when the watch ticks, then their other repositories there are not asked for, and their GitHub's and a teammate's Bitbucket are synced, in silence",
+    async (_state, failure) => {
+      // given
+      const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+      const error = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+      const teammate: OwnerRef = { tenantId: OWNER.tenantId, memberId: 'member-2' };
+      const listed: string[] = [];
+      const listing =
+        (
+          codeHost: string,
+          refused: (owner: OwnerRef) => boolean,
+        ): CodeHost['listOpenPullRequests'] =>
+        (owner, repo) => {
+          listed.push(`${owner.memberId} ${codeHost} ${repo}`);
+          return refused(owner) ? Promise.reject(failure) : Promise.resolve([]);
+        };
+      const getPullRequest: CodeHost['getPullRequest'] = (_owner, { id }) =>
+        Promise.resolve(merged(id));
+      const { watch, written } = watchWith({
+        tickets: [
+          ticket({ id: 'unread', pullRequestId: 1 }),
+          ticket({ id: 'unread-too', pullRequestId: 2, codeHostRepo: 'ws/b' }),
+          ticket({ id: 'on-github', pullRequestId: 3, codeHost: 'github' }),
+          ticket({ id: 'theirs', pullRequestId: 4, owner: teammate }),
+        ],
+        host: bitbucket({
+          listOpenPullRequests: listing('bitbucket', ({ memberId }) => memberId === OWNER.memberId),
+          getPullRequest,
+        }),
+        otherHost: hostOf('github', {
+          listOpenPullRequests: listing('github', () => false),
+          getPullRequest,
+        }),
+      });
+
+      // when
+      await watch.watch();
+
+      // then
+      expect(listed).toEqual([
+        `${OWNER.memberId} bitbucket ws/a`,
+        `${OWNER.memberId} github ws/a`,
+        'member-2 bitbucket ws/a',
+      ]);
+      expect(written).toEqual([
+        ['on-github', 'merged'],
+        ['theirs', 'merged'],
+      ]);
+      expect(warn).not.toHaveBeenCalled();
+      expect(error).not.toHaveBeenCalled();
+    },
+  );
+
+  test("Given a member's code host that stops answering at a pull request's comments, when the watch ticks, then their repositories after it wait for the next tick, and a teammate's are synced", async () => {
+    // given
+    const teammate: OwnerRef = { tenantId: OWNER.tenantId, memberId: 'member-2' };
+    const { watch, written } = watchWith({
+      tickets: [
+        ticket({ id: 'commented', pullRequestId: 1 }),
+        ticket({ id: 'after-it', pullRequestId: 2, codeHostRepo: 'ws/b' }),
+        ticket({ id: 'theirs', pullRequestId: 3, owner: teammate, codeHostRepo: 'ws/b' }),
+      ],
+      host: bitbucket({
+        listOpenPullRequests: (_owner, repo) => Promise.resolve(repo === 'ws/a' ? [open(1)] : []),
+        getPullRequest: (_owner, { id }) => Promise.resolve(merged(id)),
+        listComments: () => Promise.reject(new BitbucketError('Bitbucket API not reachable')),
+      }),
+    });
+
+    // when
+    await watch.watch();
+
+    // then
+    expect(written).toEqual([['theirs', 'merged']]);
   });
 
   test('Given an organization whose tickets cannot be read, when the watch ticks, then it is logged with its id under the watch, and the next organization is still read', async () => {
@@ -561,7 +689,103 @@ describe('PullRequestWatchService: a pull request opened and merged between two 
   });
 });
 
+// A ticket waiting for its member on its open pull request (D210): its questions are on Work.
+const waiting = (facts: Partial<FollowedTicket> = {}): FollowedTicket =>
+  ticket({ status: 'needs_human', pullRequestId: 5, branch: facts.branch });
+
+describe('A ticket waiting for its member: the end of its pull request is followed, nothing else (D210)', () => {
+  test.each([
+    { state: 'merged', status: 'merged' },
+    { state: 'closed', status: 'declined' },
+  ] as const)(
+    'Given its pull request $state on the code host, when the watch ticks, then the ticket is $status and what its stopped session asked is done',
+    async ({ state, status }) => {
+      // given
+      const { watch, recorded, closed, queued } = watchWith({
+        tickets: [waiting()],
+        host: bitbucket({
+          listOpenPullRequests: () => Promise.resolve([]),
+          getPullRequest: (_owner, { id }) => Promise.resolve(pullRequest(id, { state })),
+        }),
+      });
+
+      // when
+      await watch.watch();
+
+      // then
+      expect(recorded).toEqual([{ pullRequestId: 5, status }]);
+      expect(closed).toEqual(['PAY-1']);
+      expect(queued).toEqual([]);
+    },
+  );
+
+  test('Given its pull request still open with a new comment, when the watch ticks, then nothing is written, nothing more is read and no review starts', async () => {
+    // given
+    const asked: string[] = [];
+    const { watch, recorded, closed, queued } = watchWith({
+      tickets: [waiting()],
+      host: bitbucket({
+        listOpenPullRequests: () => Promise.resolve([open(5)]),
+        getPullRequest: (_owner, { id }) => {
+          asked.push(`pull request ${id}`);
+          return Promise.resolve(open(id));
+        },
+        listComments: () => {
+          asked.push('comments');
+          return Promise.resolve(heard([comment(1)]));
+        },
+      }),
+    });
+
+    // when
+    await watch.watch();
+
+    // then
+    expect([recorded, closed, queued, asked]).toEqual([[], [], [], []]);
+  });
+
+  test('Given a ticket its resolver took up again while the sync read its merge, when the write matches none, then what its session asked is left as it is', async () => {
+    // given
+    const { watch, closed } = watchWith({
+      tickets: [waiting()],
+      movedOn: ['t1'],
+      host: bitbucket({
+        listOpenPullRequests: () => Promise.resolve([]),
+        getPullRequest: (_owner, { id }) => Promise.resolve(merged(id)),
+      }),
+    });
+
+    // when
+    await watch.watch();
+
+    // then
+    expect(closed).toEqual([]);
+  });
+});
+
 describe('PullRequestSyncService.refresh: one ticket, before the Builder lets it go', () => {
+  test.each(['needs_human', 'in_progress'] as const)(
+    'Given a ticket %s with no pull request known, when it is refreshed, then its branch is asked for, and a merge of this lifecycle is written',
+    async (status) => {
+      // given
+      const { sync, recorded } = watchWith({
+        tickets: [ticket({ status, branch: 'fix/PAY-1' })],
+        host: bitbucket({
+          listPullRequestsOfBranch: (_owner, { branch }) =>
+            Promise.resolve([
+              pullRequest(9, { sourceBranch: branch, createdOn: '2026-10-02T10:00:00Z' }),
+            ]),
+        }),
+      });
+
+      // when
+      await sync.refresh({ tenantId: OWNER.tenantId }, { projectId: 'p1', key: 'PAY-1' });
+
+      // then
+      expect(recorded).toEqual([{ pullRequestId: 9, status: 'merged' }]);
+    },
+  );
+
   test("Given an open ticket, when it is refreshed, then only its own pull request is read — never the repository's open ones — and its merge is written", async () => {
     // given
     const listed: string[] = [];
@@ -615,6 +839,8 @@ const bitbucketClient = (): CodeHost =>
     new BitbucketCursorUtils(),
     new VendorFailureSentencesUtils(),
     new BitbucketFailureStrategy(),
+    new HeardCommentsUtils(),
+    new VendorAbsenceUtils(),
   );
 
 // A reviewer's comment on Bitbucket.
@@ -625,13 +851,24 @@ const reviewerComment = (id: number) => ({
   created_on: `2026-11-${String(id).padStart(2, '0')}T10:00:00Z`,
 });
 
+// The open pull request #1 of ws/a, from a branch of its own.
+const ownRepository = { full_name: 'ws/a' };
+const openOnBitbucket = {
+  id: 1,
+  title: 'PAY',
+  state: 'OPEN',
+  source: { branch: { name: 'fix/PAY-1' }, repository: ownRepository },
+  destination: { branch: { name: 'main' }, repository: ownRepository },
+};
+
 // What Bitbucket answers: the account of the token, the open pull request #1 and its comments — every
 // one of them, as if it ignored the query, so that the adapter's own filter is what is proved.
 const answeringWith = (commentIds: number[]) => {
   const answers: [(url: string) => boolean, object][] = [
     [(url) => url.includes('/comments'), { values: commentIds.map(reviewerComment) }],
     [(url) => url.endsWith('/user'), { uuid: '{developer}' }],
-    [() => true, { values: [{ id: 1, title: 'PAY', state: 'OPEN' }] }],
+    [(url) => url.endsWith('/repositories/ws/a'), { full_name: 'ws/a', is_private: true }],
+    [() => true, { values: [openOnBitbucket] }],
   ];
   const fetch = vi.fn((input: string | URL | Request) => {
     const url = String(input);

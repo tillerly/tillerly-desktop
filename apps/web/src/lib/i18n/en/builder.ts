@@ -155,7 +155,8 @@ export const builder = {
       },
       withoutPlan: {
         ticket: 'It enters the Builder as its tracker has it: no plan to review.',
-        branch: 'A resolver works on it on its ticket branch, and opens its pull request.',
+        branch:
+          'A resolver works on it on its ticket branch, then asks you to open its pull request.',
       },
       slot: 'A resolver takes it when a slot is free.',
       slotNow: 'A resolver takes it when a slot is free. Now: {{free}} of {{count}} free.',

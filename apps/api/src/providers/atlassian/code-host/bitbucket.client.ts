@@ -3,13 +3,12 @@ import type { z } from 'zod';
 import { TRAILING_SLASHES } from '../../../common/common.constants';
 import {
   BITBUCKET_ANY_STATE,
-  BITBUCKET_BRANCH_PAGE,
   BITBUCKET_CI_CONFIG_FILES,
   BITBUCKET_CONNECTOR_KEY,
   BITBUCKET_NAME,
   BITBUCKET_DEFAULT_API_URL,
   BITBUCKET_MAX_PAGES,
-  BITBUCKET_NOT_FOUND,
+  BITBUCKET_PULL_REQUEST_PAGE,
   BITBUCKET_SITE_URL,
   BITBUCKET_HOSTS,
   BITBUCKET_REMOTE,
@@ -18,7 +17,7 @@ import {
 } from './bitbucket.constants';
 import { BitbucketError } from './bitbucket.errors';
 import { BitbucketMapper } from './bitbucket.mapper';
-import type { BitbucketPage } from './bitbucket.types';
+import type { BitbucketPage, BitbucketPullRequestPayload } from './bitbucket.types';
 import {
   anyAnswerSchema,
   branchRefSchema,
@@ -40,9 +39,9 @@ import type {
   BranchRef,
   CodeHostRepository,
   CommentsQuery,
+  CommentsRead,
   CommitRef,
   PullRequest,
-  PullRequestComment,
   PullRequestRef,
   RepositoryPage,
   RepositoryPullRequests,
@@ -53,6 +52,8 @@ import type {
   VendorFailures,
 } from '../../../connectors/vendors/vendors.interface';
 import { VendorFailureSentencesUtils } from '../../../connectors/vendors/utils/vendor-failure-sentences.utils';
+import { HeardCommentsUtils } from '../../../connectors/vendors/utils/heard-comments.utils';
+import { VendorAbsenceUtils } from '../../../connectors/vendors/utils/vendor-absence.utils';
 import { BitbucketFailureStrategy } from './bitbucket-failure.strategy';
 import { VendorConnections } from '../../../connectors/vendors/vendor-connections.port';
 import { BitbucketCursorUtils } from './utils/bitbucket-cursor.utils';
@@ -79,6 +80,8 @@ export class BitbucketClient extends CodeHost {
     private readonly cursors: BitbucketCursorUtils,
     private readonly sentences: VendorFailureSentencesUtils,
     private readonly strategy: BitbucketFailureStrategy,
+    private readonly heard: HeardCommentsUtils,
+    private readonly absence: VendorAbsenceUtils,
   ) {
     super();
   }
@@ -146,20 +149,17 @@ export class BitbucketClient extends CodeHost {
       branchRefSchema,
     ).then(
       () => true,
-      (error: unknown) =>
-        error instanceof BitbucketError && error.status === BITBUCKET_NOT_FOUND
-          ? false
-          : Promise.reject(error),
+      (error: unknown) => this.absence.noneOrThrow(error),
     );
   }
 
   async listOpenPullRequests(owner: OwnerRef, repo: string): Promise<PullRequest[]> {
     const values = await this.paginate(
       owner,
-      `repositories/${repo}/pullrequests?state=OPEN&pagelen=50`,
+      `repositories/${repo}/pullrequests?state=OPEN&pagelen=${BITBUCKET_PULL_REQUEST_PAGE}`,
       pullRequestSchema,
     );
-    return values.map((pr) => this.mapper.toPullRequest(pr));
+    return this.ownOf(values);
   }
 
   // One repository after the other: Bitbucket reads one at a time. A repository it answers a failure
@@ -181,18 +181,45 @@ export class BitbucketClient extends CodeHost {
     return reads;
   }
 
-  // One page, newest first: a branch has few pull requests, and the newest is the one that counts.
+  // Newest first, read on while there are more: a branch has few pull requests of its own, and any
+  // number of forks may name one of theirs the same.
   async listPullRequestsOfBranch(
     owner: OwnerRef,
     { repo, branch }: BranchRef,
   ): Promise<PullRequest[]> {
     const query = encodeURIComponent(`source.branch.name = ${this.queries.quoted(branch)}`);
-    const page = await this.get(
+    const values = await this.paginate(
       owner,
-      `repositories/${repo}/pullrequests?${BITBUCKET_ANY_STATE}&sort=-created_on&pagelen=${BITBUCKET_BRANCH_PAGE}&q=${query}`,
+      `repositories/${repo}/pullrequests?${BITBUCKET_ANY_STATE}&sort=-created_on&pagelen=${BITBUCKET_PULL_REQUEST_PAGE}&q=${query}`,
+      pullRequestSchema,
+    );
+    return this.ownOf(values);
+  }
+
+  // The pull requests of the repository's own branches (D212): never a fork's, nor one whose repository
+  // Bitbucket does not name, its fork deleted.
+  private ownOf(pullRequests: readonly BitbucketPullRequestPayload[]): PullRequest[] {
+    return pullRequests
+      .filter(
+        ({ source, destination }) =>
+          Boolean(source?.repository) &&
+          source?.repository?.full_name === destination?.repository?.full_name,
+      )
+      .map((pr) => this.mapper.toPullRequest(pr));
+  }
+
+  async openPullRequestInto(
+    owner: OwnerRef,
+    { repo, branch }: BranchRef,
+  ): Promise<PullRequest | null> {
+    const query = encodeURIComponent(`destination.branch.name = ${this.queries.quoted(branch)}`);
+    const { values } = await this.get(
+      owner,
+      `repositories/${repo}/pullrequests?state=OPEN&pagelen=1&q=${query}`,
       pageSchema(pullRequestSchema),
     );
-    return page.values.map((pr) => this.mapper.toPullRequest(pr));
+    const into = values.at(0);
+    return into ? this.mapper.toPullRequest(into) : null;
   }
 
   async getPullRequest(owner: OwnerRef, { repo, id }: PullRequestRef): Promise<PullRequest> {
@@ -209,11 +236,9 @@ export class BitbucketClient extends CodeHost {
   }
 
   // The comments after the cursor's id that are neither deleted nor resolved. Bitbucket filters them
-  // (they come oldest first): a long review is not read again at every check.
-  async listComments(
-    owner: OwnerRef,
-    { repo, id, after }: CommentsQuery,
-  ): Promise<PullRequestComment[]> {
+  // (they come oldest first): a long review is not read again at every check. Of them, those heard
+  // (D212).
+  async listComments(owner: OwnerRef, { repo, id, after }: CommentsQuery): Promise<CommentsRead> {
     const afterId = this.cursors.commentIdOf(after);
     const newer = afterId > 0 ? `&q=${encodeURIComponent(`id > ${afterId}`)}` : '';
     const values = await this.paginate(
@@ -221,9 +246,44 @@ export class BitbucketClient extends CodeHost {
       `repositories/${repo}/pullrequests/${id}/comments?pagelen=100${newer}`,
       commentSchema,
     );
-    return values
-      .filter((comment) => !comment.deleted && !comment.resolution && comment.id > afterId)
-      .map((comment) => this.mapper.toComment(comment));
+    const comments = values.filter(
+      (comment) => !comment.deleted && !comment.resolution && comment.id > afterId,
+    );
+    const heard = await this.heard.of({
+      comments,
+      authorOf: ({ user }) => this.mapper.userIdOf(user),
+      isPublic: () => this.isPublic(owner, repo),
+      mayWrite: (userId) => this.isOfWorkspace(owner, repo, userId),
+    });
+    return {
+      comments: heard.map((comment) => this.mapper.toComment(comment)),
+      newest: this.cursors.newest(comments.map((comment) => this.cursors.ofComment(comment))),
+    };
+  }
+
+  // Whether anyone sees the repository: one Bitbucket does not say private is taken so.
+  private async isPublic(owner: OwnerRef, repo: string): Promise<boolean> {
+    const repository = await this.get(owner, `repositories/${this.pathOf(repo)}`, repositorySchema);
+    return repository.is_private !== true;
+  }
+
+  // Whether a user is a member of the repository's workspace: the nearest to who may write in it that
+  // Bitbucket tells a member — it says who may write only to who administers the repository. It answers
+  // 404 for who is no member.
+  private isOfWorkspace(owner: OwnerRef, repo: string, userId: string): Promise<boolean> {
+    return this.get(
+      owner,
+      `${this.membersPathOf(repo)}/${encodeURIComponent(userId)}`,
+      anyAnswerSchema,
+    ).then(
+      () => true,
+      (error: unknown) => this.absence.noneOrThrow(error),
+    );
+  }
+
+  // The members of the workspace a repository is in, the first segment of its slug.
+  private membersPathOf(repo: string): string {
+    return `workspaces/${encodeURIComponent(repo.split('/').at(0) ?? repo)}/members`;
   }
 
   newestCursor(cursors: readonly (string | null)[]): string | null {
@@ -235,14 +295,21 @@ export class BitbucketClient extends CodeHost {
     return this.mapper.idsOf(await this.get(owner, 'user', currentUserSchema));
   }
 
-  // Checks the credential on a repository when one is known, else on the account.
+  // Checks the credential on a repository when one is known, else on the account; of a public one, on
+  // its workspace's members too, which say whose comments are heard.
   async checkAccess(owner: OwnerRef, repo: string | null): Promise<string> {
     await this.get(
       owner,
       repo ? `repositories/${repo}/pullrequests?pagelen=1` : 'user',
       anyAnswerSchema,
     );
+    await this.checkMembers(owner, repo);
     return repo ? `Can read the pull requests of ${repo}` : 'The credential works';
+  }
+
+  private async checkMembers(owner: OwnerRef, repo: string | null): Promise<void> {
+    if (repo === null || !(await this.isPublic(owner, repo))) return;
+    await this.get(owner, `${this.membersPathOf(repo)}?pagelen=1`, anyAnswerSchema);
   }
 
   // A query on the name, for a search that has one.

@@ -1,6 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import type { ChildProcess } from 'node:child_process';
 import { createInterface } from 'node:readline';
+import { RUNNER_CONFIG } from '../config/config.constants';
+import type { RunnerConfig } from '../config/config.interface';
 import { RunOutcomeUtils } from './utils/run-outcome.utils';
 import { ProcessUtils } from '../common/utils/process.utils';
 import type {
@@ -32,6 +34,7 @@ export class HarnessProcessService {
     private readonly outcomes: RunOutcomeUtils,
     private readonly redaction: RedactionUtils,
     private readonly cacheHints: CacheHintsUtils,
+    @Inject(RUNNER_CONFIG) private readonly config: RunnerConfig,
   ) {}
 
   // Runs the harness until it exits, the timeout stops it, or a cancel does. The failure, if any.
@@ -178,7 +181,11 @@ export class HarnessProcessService {
       this.report({
         report,
         output,
-        entry: { kind: 'system', message: this.cacheHints.messageOf(folder), nested: false },
+        entry: {
+          kind: 'system',
+          message: this.cacheHints.messageOf(folder, this.config.edition),
+          nested: false,
+        },
       });
     });
   }

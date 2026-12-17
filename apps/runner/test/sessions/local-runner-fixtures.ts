@@ -13,6 +13,7 @@ import { RedactionUtils } from '../../src/sessions/utils/redaction.utils';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import type { RunnerConfig } from '../../src/config/config.interface';
+import type { RunnerEdition } from '../../src/config/config.types';
 import type { RunJob } from '../../src/protocol/runs/runs.interface';
 import type { MemberGrants } from '../../src/protocol/policies/policies.types';
 import type { ActiveJob, JobOutput } from '../../src/sessions/sessions.interface';
@@ -460,6 +461,7 @@ export const localRunnerOf = (parts: RunnerSessionParts): LocalRunner =>
       new RunOutcomeUtils(),
       new RedactionUtils(),
       new CacheHintsUtils(),
+      parts.config,
     ),
     runFilesOf(parts.config),
     parts.processes,
@@ -486,6 +488,7 @@ const NO_APPLICATION: readonly string[] = [];
 // A Runner's configuration on a data folder of a test's, as much of it as its sessions read.
 export const sessionConfigOf = (dataDir: string): RunnerConfig =>
   ({
+    edition: 'development',
     runsDir: `${dataDir}/runs`,
     plansDir: `${dataDir}/plans`,
     tmpDir: `${dataDir}-tmp`,
@@ -639,9 +642,14 @@ export const jobOutputOf = (logSeq: number): JobOutput => ({
   hintedCaches: [],
 });
 
-// The Machine confirmations of a machine paired already (D160), in its data folder: none confirmed yet.
-export const machineConfirmationsOver = (dataDir: string): MachineConfirmationsService => {
+// The Machine confirmations of a machine paired already (D160), in its data folder: none confirmed yet;
+// its Runner a checkout's, but for the edition a test names.
+export const machineConfirmationsOver = (
+  dataDir: string,
+  edition: RunnerEdition = 'development',
+): MachineConfirmationsService => {
   const config = {
+    edition,
     credentialsPath: `${dataDir}/runner/credentials.json`,
     confirmationsPath: `${dataDir}/runner/confirmations.json`,
     machineKeyPath: `${dataDir}/runner/machine.key`,

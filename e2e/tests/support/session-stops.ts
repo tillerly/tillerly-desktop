@@ -18,7 +18,7 @@ export const seedStoppedSession = async (stopped: SeededStoppedSession): Promise
     projectId: stopped.projectId,
     key: stopped.ticketKey,
     branch: `feat/${stopped.ticketKey}`,
-    pullRequestId: null,
+    pullRequestId: stopped.pullRequestId ?? null,
     status: 'needs_human',
   });
   return onE2eDatabase(async (client) => {

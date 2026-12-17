@@ -3,6 +3,9 @@
 export const VENDOR_JSON_ACCEPT: [string, string] = ['Accept', 'application/json'];
 export const VENDOR_JSON_CONTENT_TYPE: [string, string] = ['Content-Type', 'application/json'];
 
+// What a vendor answers for what it does not have, or does not show the credential.
+export const VENDOR_NOT_FOUND_STATUS = 404;
+
 // The whole size of a resource a vendor answered a range of: the total of
 // `Content-Range: bytes <start>-<end>/<total>`.
 export const VENDOR_CONTENT_RANGE_TOTAL = /\/(\d+)\s*$/;

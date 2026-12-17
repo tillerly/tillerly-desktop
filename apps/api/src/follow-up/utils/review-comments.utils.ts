@@ -1,10 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { OptionalUtils } from '../../common/utils/optional.utils';
-import type { CodeHost } from '../../connectors/code-hosts/code-host.port';
-import type {
-  PullRequest,
-  PullRequestComment,
-} from '../../connectors/code-hosts/code-hosts.interface';
+import type { PullRequest } from '../../connectors/code-hosts/code-hosts.interface';
 import type { FoundPullRequest } from '../../work/pull-request-sync/pull-request-sync.interface';
 import { PULL_REQUEST_OPEN } from '../../work/work.constants';
 import type { FollowedTicket } from '../../work/work.interface';
@@ -15,8 +10,6 @@ import type { ReviewOutcome } from '../follow-up.types';
 // comments on their pull request start a review session.
 @Injectable()
 export class ReviewCommentsUtils {
-  constructor(private readonly optional: OptionalUtils) {}
-
   // The tickets whose pull request is open, on a project enabled, present on its member's machine and
   // with a resolver following its comments (D192), each with its pull request among the open ones: one
   // not among them is merged or declined, and the sync updates its ticket.
@@ -34,12 +27,6 @@ export class ReviewCommentsUtils {
           .filter((pullRequest) => pullRequest.id === ticket.pullRequestId)
           .map((pullRequest) => ({ ticket, pullRequest })),
       );
-  }
-
-  // The cursor of the newest comment, in the code host's order of its cursors: none when nothing
-  // was written after the newest handled.
-  newestOf(host: CodeHost, comments: readonly PullRequestComment[]): string[] {
-    return this.optional.listOf(host.newestCursor(comments.map((comment) => comment.cursor)));
   }
 
   // Of the comments after the ones the resolver evaluated and the ones a session was already started

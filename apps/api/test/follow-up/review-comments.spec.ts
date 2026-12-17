@@ -1,21 +1,16 @@
 import { describe, expect, test } from 'vitest';
-import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { ReviewCommentsUtils } from '../../src/follow-up/utils/review-comments.utils';
-import type { CodeHost } from '../../src/connectors/code-hosts/code-host.port';
-import type {
-  PullRequest,
-  PullRequestComment,
-} from '../../src/connectors/code-hosts/code-hosts.interface';
+import type { PullRequest } from '../../src/connectors/code-hosts/code-hosts.interface';
 import type { FollowedTicket } from '../../src/work/work.interface';
 import { OWNER } from '../tenancy/owner-fixtures';
 // `ReviewCommentsUtils`: which tickets the review listener listens to on a repository the watch read
 // (`listenedOf`: open, on an enabled and present project following comments, its pull request among
-// the open ones, D192); the newest comment's cursor, none when nothing is new (`newestOf`); reviewer
+// the open ones, D192); reviewer
 // comments each start a review, in their order, the member's replies, by any of the member's ids,
 // none, of a reply and a reviewer comment only the reviewer's, with no id of the member known every
 // comment (`toReview`); and what the new comments are (`outcomeOf`).
 
-const reviews = new ReviewCommentsUtils(new OptionalUtils());
+const reviews = new ReviewCommentsUtils();
 
 // Which comments come after the newest handled is the code host's (its cursors): the listener's
 // spec reads it through Bitbucket's. What is left here is which comments are the member's own.
@@ -119,28 +114,7 @@ describe('ReviewCommentsUtils.listenedOf', () => {
   });
 });
 
-describe('ReviewCommentsUtils.newestOf and outcomeOf', () => {
-  // A code host whose newest cursor is the last one given.
-  const host = { newestCursor: (cursors) => cursors.at(-1) ?? null } as Pick<
-    CodeHost,
-    'newestCursor'
-  > as CodeHost;
-  const comment = (cursor: string): PullRequestComment => ({
-    id: 1,
-    cursor,
-    author: null,
-    authorIds: [],
-    createdOn: null,
-    content: '',
-    inline: null,
-    parentId: null,
-  });
-
-  test('Given no new comment, when read, then there is no newest cursor; given some, the code host’s newest', () => {
-    expect(reviews.newestOf(host, [])).toEqual([]);
-    expect(reviews.newestOf(host, [comment('c1'), comment('c2')])).toEqual(['c2']);
-  });
-
+describe('ReviewCommentsUtils.outcomeOf', () => {
   test('Given only the member’s replies, when named, then they are replies; given a reviewer’s comment, reviews', () => {
     expect(reviews.outcomeOf([])).toBe('replies');
     expect(reviews.outcomeOf([reviewer(1)])).toBe('reviews');

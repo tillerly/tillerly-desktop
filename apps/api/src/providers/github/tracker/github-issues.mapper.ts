@@ -3,8 +3,8 @@ import type {
   TrackerComment,
   TrackerTicketDetail,
 } from '../../../connectors/trackers/trackers.interface';
+import { GITHUB_BOT_TYPE } from '../github.constants';
 import {
-  GITHUB_BOT_TYPE,
   GITHUB_DEFAULT_ISSUE_TYPE,
   GITHUB_ISSUE_STATUS,
   GITHUB_STATUS_CATEGORIES,
@@ -88,6 +88,7 @@ export class GitHubIssuesMapper {
       id: String(comment.databaseId ?? ''),
       created: comment.createdAt,
       fromIntegration: comment.author?.__typename === GITHUB_BOT_TYPE,
+      author: comment.author?.login ?? null,
     };
   }
 

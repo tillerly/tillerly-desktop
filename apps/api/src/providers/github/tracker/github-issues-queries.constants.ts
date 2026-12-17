@@ -43,7 +43,7 @@ export const ISSUE_QUERY = `query($owner: String!, $name: String!, $number: Int!
 export const ISSUE_COMMENTS_QUERY = `query($owner: String!, $name: String!, $number: Int!, $last: Int!) {
   repository(owner: $owner, name: $name) {
     issue(number: $number) {
-      comments(last: $last) { nodes { databaseId createdAt author { __typename } } }
+      comments(last: $last) { nodes { databaseId createdAt author { __typename login } } }
     }
   }
 }`;

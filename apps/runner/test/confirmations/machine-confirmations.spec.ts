@@ -75,14 +75,28 @@ describe('MachineConfirmationsService (D160)', () => {
 
     expect(machine.grants).toStrictEqual(grantsOf([]));
     expect(told).toEqual([
-      `${COMMAND} stays in the sandbox: not confirmed on this machine (Tillerly Desktop not there to ask: confirm it with tillerly-runner policy confirm '${COMMAND}')`,
+      `${COMMAND} stays in the sandbox: not confirmed on this machine (Tillerly Desktop not there to ask: confirm it with npm run runner -- policy confirm '${COMMAND}')`,
     ]);
   });
 
   test('Given no Runner app watching, when a job has a command secret this machine has not confirmed, then the run ends before its harness, naming the command that confirms it', async () => {
     await expect(confirmations.grantsOf(requestOf(grantsOf([], [SECRET])))).rejects.toThrow(
-      `The command of $GCP_TOKEN was not confirmed on this machine: confirm it in Tillerly Desktop, or with tillerly-runner policy confirm --secret GCP_TOKEN '${SECRET.command}'`,
+      `The command of $GCP_TOKEN was not confirmed on this machine: confirm it in Tillerly Desktop, or with npm run runner -- policy confirm --secret GCP_TOKEN '${SECRET.command}'`,
     );
+  });
+
+  test('Given an installed Runner, on no PATH, with no Runner app watching, when a job runs a command or a command secret not confirmed, then it says to open Tillerly Desktop and names no command of a terminal', async () => {
+    const installed = machineConfirmationsOver(dataDir, 'application');
+
+    await installed.grantsOf(requestOf(grantsOf([COMMAND])));
+    const refused = installed.grantsOf(requestOf(grantsOf([], [SECRET])));
+
+    await expect(refused).rejects.toThrow(
+      'The command of $GCP_TOKEN was not confirmed on this machine: open Tillerly Desktop and start the session again, and it asks you',
+    );
+    expect(told).toEqual([
+      `${COMMAND} stays in the sandbox: not confirmed on this machine (Tillerly Desktop not there to ask: open it, then start the session again)`,
+    ]);
   });
 
   test('Given a Runner app watching, when it confirms a job’s lines, then the job runs them, they are kept, and the next job asks nothing', async () => {
@@ -166,7 +180,7 @@ describe('MachineConfirmationsService (D160)', () => {
 
     expect((await granted).grants.commands).toEqual([]);
     expect(told).toEqual([
-      `${COMMAND} stays in the sandbox: not confirmed on this machine (Tillerly Desktop not there to ask: confirm it with tillerly-runner policy confirm '${COMMAND}')`,
+      `${COMMAND} stays in the sandbox: not confirmed on this machine (Tillerly Desktop not there to ask: confirm it with npm run runner -- policy confirm '${COMMAND}')`,
     ]);
     expect(confirmations.asking.value).toEqual([]);
   });

@@ -26,6 +26,14 @@ export interface TrackerComment {
   created: string;
   // Written by an integration (an automation, a bot), not by a person.
   fromIntegration: boolean;
+  // Who wrote it, as its tracker is asked about them (TicketTracker.heardAmong); null for one it does
+  // not name.
+  author: string | null;
+}
+
+// Comments people wrote on a ticket, of which the tracker says whose are heard.
+export interface TrackerCommentsHeard extends TrackerTicketRef {
+  comments: readonly TrackerComment[];
 }
 
 // The tickets read, the most recently updated first; truncated when the tracker has more.
@@ -117,6 +125,7 @@ export interface TicketTrackerShape {
   ticket(owner: OwnerRef, ref: TrackerTicketRef): Promise<TrackerTicket>;
   ticketDetail(owner: OwnerRef, ref: TrackerTicketRef): Promise<TrackerTicketDetail>;
   latestComments(owner: OwnerRef, ref: TrackerTicketRef): Promise<TrackerComment[]>;
+  heardAmong(owner: OwnerRef, asked: TrackerCommentsHeard): Promise<TrackerComment[]>;
   myself(owner: OwnerRef, site: SiteRef): Promise<TrackerAccount>;
 }
 

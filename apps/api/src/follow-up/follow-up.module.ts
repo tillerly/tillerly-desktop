@@ -9,6 +9,7 @@ import { ReviewListenerService } from './review-listener.service';
 import { FollowUpRulesUtils } from './utils/follow-up-rules.utils';
 import { TicketAnswersUtils } from './utils/ticket-answers.utils';
 import { ReviewCommentsUtils } from './utils/review-comments.utils';
+import { WaitingTicketsUtils } from './utils/waiting-tickets.utils';
 import { WorkModule } from '../work/work.module';
 
 // What starts the follow-up sessions of the resolvers (new PR comments, answers on the tracker, the human)
@@ -26,6 +27,7 @@ import { WorkModule } from '../work/work.module';
     FollowUpRulesUtils,
     TicketAnswersUtils,
     ReviewCommentsUtils,
+    WaitingTicketsUtils,
   ],
 })
 export class FollowUpModule {}

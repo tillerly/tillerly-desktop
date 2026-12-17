@@ -243,7 +243,7 @@ export const workspace = {
     },
     followComments: 'Follow comments',
     followCommentsHint:
-      'Within a few minutes the resolver that holds a ticket starts a session for a new comment on its pull request, or for a new comment on its tracker while it waits for you or its pull request is open.',
+      'Within a few minutes the resolver that holds a ticket starts a session for a new comment on its pull request, or for a new comment on its tracker while its pull request is open.',
     // Back to what is saved, nothing sent.
     discard: 'Discard',
     save: 'Save',

@@ -9,6 +9,7 @@ import { GITLAB_CONNECTOR } from './gitlab.constants';
 import { GitLabApiUtils } from './utils/gitlab-api.utils';
 import { GitLabFailureUtils } from './utils/gitlab-failure.utils';
 import { GitLabFailureStrategy } from './gitlab-failure.strategy';
+import { GitLabAudienceUtils } from './utils/gitlab-audience.utils';
 import { GitLabReadsUtils } from './utils/gitlab-reads.utils';
 import { GitLabIssuesClient } from './tracker/gitlab-issues.client';
 import { GITLAB_TICKETS } from './tracker/gitlab-issues.constants';
@@ -32,6 +33,7 @@ export const GITLAB_PLUGIN: ConnectorPlugin = {
     GitLabFailureUtils,
     GitLabFailureStrategy,
     GitLabReadsUtils,
+    GitLabAudienceUtils,
     GitLabClient,
     GitLabMapper,
     GitLabCursorUtils,

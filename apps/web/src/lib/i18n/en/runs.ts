@@ -100,7 +100,7 @@ export const runs = {
   },
   notices: {
     deniedTools: 'Tools denied in this session',
-    deniedToolsHelp: 'If the agent needs them, allow them in the permissions of the agent.',
+    deniedToolsHelp: 'If the agent needs them, allow them on Policies.',
     // A triage deleted from the Triage page: the row stays for its cost.
     removed: 'Deleted from Triage',
     removedHelp: 'Its log was deleted; its cost stays in the totals.',

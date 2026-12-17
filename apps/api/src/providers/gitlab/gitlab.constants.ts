@@ -35,6 +35,10 @@ export const GITLAB_UNAUTHORIZED_STATUS = 401;
 export const GITLAB_FORBIDDEN_STATUS = 403;
 export const GITLAB_NOT_FOUND_STATUS = 404;
 export const GITLAB_RATE_LIMIT_STATUS = 429;
+// The visibility of a project only its members see, and the lowest access level that pushes to one
+// (Developer): whose notes are heard in a project anyone sees (D212).
+export const GITLAB_PRIVATE = 'private';
+export const GITLAB_DEVELOPER = 30;
 // The statuses of a failure that is the whole read's, never one project's: the token refused, the
 // rate limit reached. A failure with no status — GitLab not reached, no usable token — is one too.
 export const GITLAB_WHOLE_READ_STATUSES: readonly number[] = [

@@ -156,11 +156,11 @@ The prose is in [the node](../runs.md).
 
 ## Tests
 
-35 specs, 295 tests.
+35 specs, 296 tests.
 
-- [`apps/api/test/integration/follow-ups.spec.ts`](../../apps/api/test/integration/follow-ups.spec.ts) — 9 tests. One follow-up waits per ticket (D60), through the real queue and repository over a migrated PostgreSQL database, and what follows a ticket whose pull request is open on its tracker (D82). Nothing is dispatched: the queue waits for the start's reconciliation, which no test runs.
+- [`apps/api/test/integration/follow-ups.spec.ts`](../../apps/api/test/integration/follow-ups.spec.ts) — 10 tests. One follow-up waits per ticket (D60), through the real queue and repository over a migrated PostgreSQL database, and what follows a ticket whose pull request is open on its tracker (D82). Nothing is dispatched: the queue waits for the start's reconciliation, which no test runs.
   - One follow-up waits per ticket (D60), on a migrated PostgreSQL database — 5
-  - A ticket whose pull request is open, followed on its tracker (D82), on a migrated PostgreSQL database — 4
+  - A ticket whose pull request is open, followed on its tracker (D82), on a migrated PostgreSQL database — 5
 - [`apps/api/test/integration/person-pause.spec.ts`](../../apps/api/test/integration/person-pause.spec.ts) — 6 tests. Pause, Resume and Stop now (D204) over a migrated PostgreSQL database: the start of a paused person's session is refused by its own write, whatever was read before it, and a colleague's is not; why each queued one waits is written at once, and cleared by Resume; Stop now ends the person's running sessions and no one else's, the queued ones kept. The Runner is paired to nobody here: what is proven is the API's side.
   - No session of a paused person starts — 3
   - Why a queued session waits, once the person paused — 1

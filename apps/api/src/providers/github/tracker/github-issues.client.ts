@@ -9,6 +9,7 @@ import {
 import type {
   SiteRef,
   TrackerComment,
+  TrackerCommentsHeard,
   TrackerEpicSearch,
   TrackerSearch,
   TrackerSearchAnswer,
@@ -23,6 +24,7 @@ import type {
   TrackerEpic,
   TrackerTicket,
 } from '../../../connectors/trackers/trackers.types';
+import { HeardCommentsUtils } from '../../../connectors/vendors/utils/heard-comments.utils';
 import type { OwnerRef } from '../../../tenancy/tenancy.interface';
 import {
   GITHUB_CONNECTOR_KEY,
@@ -32,6 +34,7 @@ import {
 import type { GitHubErrorKind, GitHubQuery } from '../github.interface';
 import { GitHubFailureUtils } from '../utils/github-failure.utils';
 import { GitHubApiUtils } from '../utils/github-api.utils';
+import { GitHubAudienceUtils } from '../utils/github-audience.utils';
 import {
   ISSUES_VIEWER_QUERY,
   ISSUE_COMMENTS_QUERY,
@@ -93,6 +96,8 @@ export class GitHubIssuesClient extends TicketTracker {
     private readonly searches: GitHubIssueSearchUtils,
     private readonly milestones: GitHubMilestonesUtils,
     private readonly failures: GitHubFailureUtils,
+    private readonly heard: HeardCommentsUtils,
+    private readonly audience: GitHubAudienceUtils,
   ) {
     super();
   }
@@ -219,6 +224,20 @@ export class GitHubIssuesClient extends TicketTracker {
     const issue =
       repository?.issue ?? raise(this.failures.notShown(this.errors, `the issue ${key}`));
     return issue.comments.nodes.map((comment) => this.mapper.toComment(comment)).reverse();
+  }
+
+  // Everyone's in a private repository; in one anyone sees, those of who may write in it.
+  override async heardAmong(
+    owner: OwnerRef,
+    { key, comments }: TrackerCommentsHeard,
+  ): Promise<TrackerComment[]> {
+    const repository = this.keys.partsOf(key);
+    return this.heard.of({
+      comments,
+      authorOf: ({ author }) => author,
+      isPublic: () => this.audience.isPublic(owner, repository, this.errors),
+      mayWrite: (login) => this.audience.mayWrite(owner, repository, login, this.errors),
+    });
   }
 
   // The token's account: "me" in the filters of the dashboard.

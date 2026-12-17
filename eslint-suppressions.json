@@ -622,9 +622,6 @@
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 2
     },
-    "no-restricted-syntax": {
-      "count": 1
-    },
     "sonarjs/cognitive-complexity": {
       "count": 1
     }
@@ -890,11 +887,6 @@
     }
   },
   "apps/api/src/sign-ins/utils/sign-in-credential.utils.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "apps/api/src/tenancy/tenant-periodic-job.ts": {
     "no-restricted-syntax": {
       "count": 1
     }

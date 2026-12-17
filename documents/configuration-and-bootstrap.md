@@ -32,7 +32,7 @@ The service has one configuration file, `apps/api/.env`, which only sets environ
 
 Each `TILLERLY_RATE_LIMIT_*` is a whole number above zero, refused at start otherwise. A variable of `apiEnvironmentSchema` set but empty or blank (`NAME=`) is unset (`unsetWhenBlank`), as `TILLERLY_DEV_USER_EMAIL` is read. The eight variables of the API that a schema reads at once are `apiEnvironmentSchema`'s; `TILLERLY_ENV`, `TILLERLY_DEV_USER_EMAIL` and `TILLERLY_DEV_PASSWORD` have their own schemas, the last two read in development only (a table by environment in `loadAppConfig`), `TILLERLY_PORT`, `TILLERLY_DASHBOARD_PORT` and `TILLERLY_DATA_DIR` none.
 
-**The environment file.** `main.ts` first calls `loadEnvironmentFile()` ([`paths.ts`](../apps/api/src/config/paths.ts), which imports nothing of a package so that `prisma.config.ts` can call it too): `apps/api/.env` (`ENV_FILE`, found from the API's code as `apps/api/prompts` is), when there is one, read by Node's own `process.loadEnvFile` — no dependency, and a variable the shell already set wins over the file. Git ignores it; [`apps/api/.env.example`](../apps/api/.env.example) lists what it may hold. `main.ts` and `prisma.config.ts` read it whole: `ConfigModule`'s second `loadAppConfig` sees the variables it set, and the migrations open the same database. Docker Compose reads it for `TILLERLY_DATABASE_PASSWORD` (`--env-file`). The tests take `DATABASE_URL` alone from it (`parseEnv`, in their global setup), never the service's other settings (`vitest.config.mts` sets the test key). The Runner reads no file of the API's, and no session reads any `.env` (D113). The person running the service writes the database's two lines in it by hand (README).
+**The environment file.** `main.ts` first calls `loadEnvironmentFile()` ([`paths.ts`](../apps/api/src/config/paths.ts), which imports nothing of a package so that `prisma.config.ts` can call it too): `apps/api/.env` (`ENV_FILE`, found from the API's code as `apps/api/prompts` is), when there is one, read by Node's own `process.loadEnvFile` — no dependency, and a variable the shell already set wins over the file. Git ignores it; [`apps/api/.env.example`](../apps/api/.env.example) lists what it may hold. `main.ts` and `prisma.config.ts` read it whole: `ConfigModule`'s second `loadAppConfig` sees the variables it set, and the migrations open the same database. Docker Compose reads it for `TILLERLY_DATABASE_PASSWORD` (`--env-file`). The tests take `DATABASE_URL` alone from it (`parseEnv`, in their global setup), never the service's other settings (`vitest.config.mts` sets the test key). The Runner reads no file of the API's, and no session reads any `.env` (D113). The person running the service writes the database's two lines in it by hand ([CONTRIBUTING](../CONTRIBUTING.md#the-first-time)).
 
 Not configurable: the host (`'127.0.0.1'`, `LOCAL_HOST` of the API's [`local.constants.ts`](../apps/api/src/config/local.constants.ts), with the comment "The API listens on this machine only: it holds credentials and starts agents here" — the file imports nothing, since `prisma.config.ts` reads it, through `environment.ts`, before any package is built —, and of the Runner's [`config.constants.ts`](../apps/runner/src/config/config.constants.ts), where its own server listens), the prompts folder (`apps/api/prompts`, `join(__dirname, '..', '..', 'prompts')` in `loadApiPaths`), `runs/`, `plans/`, `secret.key`, `runner/credentials.json`, `runner/journal.json` and `runner/unlisted-servers.json` (fixed names in the data directory).
 
@@ -129,7 +129,9 @@ password:
 
 The keychain is a port, `Keychain` ([`keychain.port.ts`](../apps/api/src/config/keychain/keychain.port.ts)),
 with one adapter, `KeyringKeychain` (`@napi-rs/keyring` 2.1.2, its first native dependency): the
-service `app.tillerly.desktop` (`KEYCHAIN_SERVICE`), one account per secret (`KEYCHAIN_ACCOUNTS`).
+service `app.tillerly.desktop` (`KEYCHAIN_SERVICE`), one account per secret (`KEYCHAIN_ACCOUNTS`). On
+Linux it is asked for the Secret Service by name (`KEYCHAIN_OPTIONS`, D211): left to choose, the module
+falls back to the kernel's keyring, in memory, and the keys would be gone at the machine's next start.
 An item made by the module trusts the binary that made it — the application's, which runs the API as
 Node —, so a confined session that reads it is asked by a dialog, where an item made by the `security`
 command would be read silently. The tests stand doubles in its place ([`keychain-doubles.ts`](../apps/api/test/config/keychain-doubles.ts)):
@@ -176,7 +178,7 @@ flowchart TD
     W --> P
     R --> P[apiSecretsSchema: the same rules]
     E --> P
-    K --> D[DATABASE_URL: the role tillerly on TILLERLY_DATABASE_SOCKET, no password]
+    K --> D[DATABASE_URL: the role tillerly_api on TILLERLY_DATABASE_SOCKET, no password]
     K --> L[localSecret: the instance's fact, LocalInstanceUtils]
     S -->|keychain| N[no public URL, SMTP server nor sender read: tillerly-app://dashboard, no origin, no mailer]
 ```
@@ -314,7 +316,7 @@ Each actor is one definition (`actors/definitions/<actor>.actor.ts`, listed in `
 | how far back a triage reads | `@default(24)` of `triage_schedules.max_window_hours` (no write relies on it: every write states the value) · `DEFAULT_TRIAGE_WINDOW_HOURS` (24, `triage-schedules.constants.ts`, beside `TRIAGE_WINDOW_HOURS`, which `triageWindowHoursSchema` of `triage-schedules.validators.ts` reads), read by `ScheduleUtils.windowOf` for a member with no schedule and by `triageChange` for a first one, and by the New triage dialog's sentence ([triage](triage.md)) |
 | a harness's auth mode | `@default(account)` · `DEFAULT_AUTH_MODE`, read by `HarnessMapper` for a member with no configuration row (the page keeps no copy: the view's configuration is never null) |
 | a ticket draft's priority | `@default("Medium")` · `DEFAULT_PRIORITY` (`plans.constants.ts`), read by `ticketDraftBodySchema` (`prioritySchema.default(DEFAULT_PRIORITY)`) and by `PlannerTools` for `save_ticket_draft` · the ticket form of a plan, which imports `DEFAULT_PRIORITY` ([`form/ticket-draft.ts`](../apps/web/src/features/plans/form/ticket-draft.ts)) and `PRIORITIES` ([`TicketForm.tsx`](../apps/web/src/features/plans/components/TicketForm.tsx)) |
-| the port | `DEFAULT_PORT` (the API's `local.constants.ts` and the Runner's `config.constants.ts`, each read through its own `resolvePort`) · `vite.config.ts` · `wait-for-api.mjs` · the README |
+| the port | `DEFAULT_PORT` (the API's `local.constants.ts` and the Runner's `config.constants.ts`, each read through its own `resolvePort`) · `vite.config.ts` · `wait-for-api.mjs` · `CONTRIBUTING.md` |
 | the host | `LOCAL_HOST` (the API's `local.constants.ts`, read by `loadAppConfig`; the Runner's `config.constants.ts`, read by `loadRunnerConfig`) · `vite.config.ts` (proxy target, `apiListens`) · `wait-for-api.mjs` |
 | Vite's port | `TILLERLY_DASHBOARD_PORT`, else `DASHBOARD_DEV_PORT` (the API's `config.constants.ts`) · `vite.config.ts` (`server.port`, `preview.port`) |
 | the workflow tool names | each actor's definition's `workflowTools` (`WORKFLOW_TOOLS`, the allow rules) · the `registerTool` names in `mcp/tools/*.tools.ts`; neither reads the other, and [`workflow-tools.spec.ts`](../apps/api/test/mcp/workflow-tools.spec.ts) fails when they differ |

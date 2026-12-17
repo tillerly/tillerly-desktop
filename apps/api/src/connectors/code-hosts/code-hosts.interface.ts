@@ -31,6 +31,13 @@ export interface PullRequestComment {
   parentId: number | null;
 }
 
+// The comments read on a pull request: those Tillerly hears (D212), and the cursor of the newest one
+// read, one it does not hear included, so that none is read again; null when there was none.
+export interface CommentsRead {
+  comments: PullRequestComment[];
+  newest: string | null;
+}
+
 // The open pull requests of one repository, read with others of the same member at once: a
 // repository the code host could not read has its own failure, and the others are still read.
 export interface RepositoryPullRequests {

@@ -227,7 +227,7 @@ describe("LocalRunner: a member's Policy (D153)", () => {
     });
 
     await expect(outcome).rejects.toThrow(
-      /The command of \$GCP_TOKEN was not confirmed on this machine: .*tillerly-runner policy confirm --secret GCP_TOKEN/,
+      /The command of \$GCP_TOKEN was not confirmed on this machine: .*npm run runner -- policy confirm --secret GCP_TOKEN/,
     );
     expect(adapter.specs).toEqual([]);
   });
@@ -242,7 +242,7 @@ describe("LocalRunner: a member's Policy (D153)", () => {
     await refused.outcome;
     expect(refused.adapter.specs[0]?.sandbox?.outsideCommands).toEqual([]);
     expect(refused.lines.map((line) => line.message)).toContain(
-      "gcloud auth print-access-token stays in the sandbox: not confirmed on this machine (Tillerly Desktop not there to ask: confirm it with tillerly-runner policy confirm 'gcloud auth print-access-token')",
+      "gcloud auth print-access-token stays in the sandbox: not confirmed on this machine (Tillerly Desktop not there to ask: confirm it with npm run runner -- policy confirm 'gcloud auth print-access-token')",
     );
 
     const confirmed = await run(

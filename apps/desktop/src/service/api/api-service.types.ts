@@ -27,3 +27,7 @@ export type ApiServiceEnd = 'failed' | 'crashed' | 'stopped';
 // How a wait for a child of the service ended (ServiceChildUtils.until): it was ready, it ended, or
 // the time was out.
 export type ChildWait = 'ready' | 'ended' | 'timeout';
+
+// Why the keychain cannot be read (D188, D211): locked, which the person's sign-in to their desktop
+// undoes, or missing, a Linux with no Secret Service.
+export type KeychainRefusalKind = 'locked' | 'missing';

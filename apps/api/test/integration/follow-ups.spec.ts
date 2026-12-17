@@ -88,6 +88,17 @@ const queuedOf = (ticketId: string) =>
     select: { id: true },
   });
 
+// A ticket of the member's waiting for their answer (D159), its pull request known or not.
+const waitingTicketOf = (key: string, pullRequestId: number | null) => ({
+  tenantId: developerOwns.tenantId,
+  ownerId: developerOwns.ownerId,
+  projectId,
+  key,
+  slot: 1,
+  status: 'needs_human' as const,
+  pullRequestId,
+});
+
 describe('One follow-up waits per ticket (D60), on a migrated PostgreSQL database', () => {
   test('Given a review, an answer and a Resume asking for a follow-up of one ticket at once, when they are queued, then they are one: one row waits', async () => {
     // when
@@ -270,6 +281,22 @@ describe('A ticket whose pull request is open, followed on its tracker (D82), on
     const none = { projectName: 'follow-ups', tickets: null };
     expect(before.map(({ trackerSite }) => trackerSite)).toEqual([none, none]);
     expect(followed.map(({ trackerSite }) => trackerSite)).toEqual([site, site]);
+  });
+
+  test('Given tickets waiting for their member, one with its pull request known and one with none, when the pull request watch reads its tickets, then it follows the first alone, beside those it followed (D210)', async () => {
+    // given
+    await followTheProject();
+    const before = (await tickets().toSync(developer)).map(({ key }) => key);
+    await db.prisma.ticket.createMany({
+      data: [waitingTicketOf('PAY-901', 91), waitingTicketOf('PAY-902', null)],
+    });
+
+    // when
+    const followed = (await tickets().toSync(developer)).map(({ key }) => key);
+
+    // then
+    expect(followed.filter((key) => !before.includes(key))).toEqual(['PAY-901']);
+    await db.prisma.ticket.deleteMany({ where: { key: { in: ['PAY-901', 'PAY-902'] } } });
   });
 
   test('Given the project followed, then turned off, then absent from its machine, then following no comments, when the pull request watch reads its tickets, then each record says whether its comments are listened to (D192)', async () => {

@@ -7,8 +7,8 @@ you read the code.
 
 Each guide follows one path through the tool, from where it starts to where it ends, and says why
 it works that way: the choice that was made, its reason, and what was rejected. Each one also says
-what is built today and what is only planned, because the tool is on its way from one person's
-machine to the teams of an organization.
+what is built today and what is only planned: today Tillerly runs whole on one person's machine,
+installed by Tillerly Desktop, and a hosted service for the teams of an organization is planned.
 
 ## Read them in this order
 
@@ -20,7 +20,7 @@ machine to the teams of an organization.
 | [Planning](planning.md) | How is a change designed with the planner, published, and implemented? |
 | [One session, under the hood](a-session-under-the-hood.md) | What happens between "queued" and "finished"? |
 | [The Runner](the-runner.md) | What runs on each member's machine, and where does the code come from? |
-| [People and teams](people-and-teams.md) | Who owns what in an organization, and what happens when work changes hands? |
+| [People and teams](people-and-teams.md) | In the hosted service, which is planned: who owns what in an organization, and what happens when work changes hands? |
 | [Safety and secrets](safety-and-secrets.md) | What is protected, from whom, and how? |
 | [Where things live](where-things-live.md) | What data is kept where, and which place is the source of truth? |
 
@@ -28,11 +28,12 @@ machine to the teams of an organization.
 
 | You want to know | Read |
 | --- | --- |
-| How to install and use the tool | [`README.md`](../README.md) |
+| What the tool is, and how to get it | [`README.md`](../README.md) |
+| How to use it | [tillerly.dev/docs](https://tillerly.dev/docs/) |
 | How it works, flow by flow | these guides |
 | What a word means, and every decision | [`CONTEXT.md`](../CONTEXT.md) |
 | What each part of the code does, in detail | [`documents/`](../documents/README.md), one node per feature |
-| What is being built next | the plans, in `documents/plans/` |
+| What is decided and not built yet | [Not built yet](the-big-picture.md#not-built-yet), in the big picture |
 
 The guides use the words of `CONTEXT.md`, with its meanings, and cite its decisions by their
 number, such as (D83). A decision's number leads to its row in `CONTEXT.md`, where its reason and

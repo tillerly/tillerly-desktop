@@ -3,7 +3,11 @@ import { ErrorUtils } from '../../../src/common/utils/error.utils';
 import { EnvironmentUtils } from '../../../src/common/utils/environment.utils';
 import { ProcessUtils } from '../../../src/common/utils/process.utils';
 import { PauseUtils } from '../../../src/common/utils/pause.utils';
-import { API_START_MOVES, START_SAID } from '../../../src/service/api/api-service.constants';
+import {
+  API_START_MOVES,
+  KEYCHAIN_MISSING_MS,
+  START_SAID,
+} from '../../../src/service/api/api-service.constants';
 import { ApiStartFailed } from '../../../src/service/api/api-service.errors';
 import type {
   ApiStartFacts,
@@ -146,6 +150,30 @@ describe("The start's state machine", () => {
     expect(line).toBe(
       '[Nest] 268  - 12/11/2026, 3:51:39 PM   ERROR [ExceptionHandler] Error: Couldn’t access platform storage',
     );
+  });
+});
+
+describe('The wait for the keychain (D211)', () => {
+  const locked = { kind: 'locked', said: 'unlock prompt was dismissed' } as const;
+  const missing = { kind: 'missing', said: 'The name is not activatable' } as const;
+
+  test('Given a keychain locked for an hour, when it goes missing, then the wait starts again, and is over only once it was missing as long as a desktop may take to bring one', () => {
+    const anHour = 3_600_000;
+    const whileLocked = rules.keychainWaitOf({ refusal: locked, since: 0 }, locked, anHour);
+    expect(whileLocked).toEqual({ refusal: locked, since: 0 });
+    expect(rules.keychainWaitIsOver(whileLocked, anHour)).toBe(false);
+
+    const gone = rules.keychainWaitOf(whileLocked, missing, anHour);
+    expect(gone).toEqual({ refusal: missing, since: anHour });
+    expect(rules.keychainWaitIsOver(gone, anHour + KEYCHAIN_MISSING_MS - 1)).toBe(false);
+
+    const later = rules.keychainWaitOf(gone, missing, anHour + KEYCHAIN_MISSING_MS);
+    expect(rules.keychainWaitIsOver(later, anHour + KEYCHAIN_MISSING_MS)).toBe(true);
+  });
+
+  test('Given a first read, when it can be read, then the wait is over; when it is refused, then it starts now', () => {
+    expect(rules.keychainWaitIsOver(rules.keychainWaitOf(null, null, 5), 5)).toBe(true);
+    expect(rules.keychainWaitOf(null, missing, 5)).toEqual({ refusal: missing, since: 5 });
   });
 });
 

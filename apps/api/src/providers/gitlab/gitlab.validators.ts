@@ -37,3 +37,11 @@ export const graphQlAnswerSchema = <T extends z.ZodType>(data: T) =>
     data: data.nullish().transform((answered) => answered ?? null),
     errors: z.array(graphQlErrorSchema).default([]),
   });
+
+// Who sees a project: `private`, `internal` or `public`.
+export const visibilitySchema = z.object({ visibility: orNull(z.string()) });
+
+// A member of a project, its groups' included: what they may do there, by GitLab's access levels.
+export const memberSchema = z.object({ access_level: z.number() });
+
+export const membersSchema = z.array(memberSchema);

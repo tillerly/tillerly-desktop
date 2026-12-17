@@ -156,12 +156,14 @@ API does not reach, is what stops it.
   ends the run as one refused —; confirmed, the lines are kept and the job runs them; refused — or with no
   app to ask —, **a command stays in the sandbox**, the session starting without it, and its log says so
   ("<command> stays in the sandbox: not confirmed on this machine (refused in Tillerly Desktop)", or "(Tillerly
-  Desktop not there to ask: confirm it with tillerly-runner policy confirm '<command>')"); **a command secret
+  Desktop not there to ask: open it, then start the session again)" — from a checkout's Runner, "confirm it
+  with npm run runner -- policy confirm '<command>'" (`COMMAND_CONFIRMED_HOW`, by `RunnerConfig.edition`: an
+  installed Runner is on no PATH)); **a command secret
   ends the run** before its harness, as one whose command failed: `COMMAND_SECRET_NOT_CONFIRMED`,
   naming the variable and how to confirm it, never a value.
 - **Removed** from Settings › This machine's **Confirmed commands** (`DELETE
   /confirmations/:id`, `forget`): asked again at the next job that needs it.
-- **From a terminal**, on a machine with no Tillerly Desktop: `tillerly-runner policy confirm [--secret
+- **From a terminal**, on a checkout's Runner with no Tillerly Desktop: `npm run runner -- policy confirm [--secret
   NAME] '<command>'` ([`policy-commands.service.ts`](../apps/runner/src/confirmations/policy-commands.service.ts),
   `PolicyCommandsModule`, an application of its own: no pairing, no connection, no server), the line kept
   as the app's are and printed ("Confirmed on this machine: <command> fills $NAME"); refused
@@ -205,7 +207,7 @@ sequenceDiagram
     end
     M->>F: what is confirmed, read again: a line removed meanwhile left out
   else no Tillerly Desktop
-    M-->>R: refused at once, the log naming tillerly-runner policy confirm
+    M-->>R: refused at once, the log saying how to have it confirmed
   end
   R->>H: excludedCommands: the commands confirmed only; its timeout less the wait
 ```

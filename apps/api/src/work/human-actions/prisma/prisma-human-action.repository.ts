@@ -33,6 +33,12 @@ import type { HumanActionRow } from './prisma-human-action.types';
 import type { HumanActionView } from '../human-actions.types';
 import type { SessionStopView } from '../../stops/stops.types';
 
+// The items a session that stopped or failed left (D159): it says what it tried, or how it failed.
+const STOP_LEFT: Prisma.HumanActionWhereInput[] = [
+  { tried: { not: null } },
+  { failureKind: { not: null } },
+];
+
 // The human actions on PostgreSQL (`human_actions`, and a stopped session's
 // `human_action_questions` and `human_action_question_options`, D159): an item added in the
 // transaction open in the call and announced there (`HumanActionOpened`, D158), its collision with
@@ -247,7 +253,7 @@ export class PrismaHumanActionRepository extends HumanActionRepository {
       where: {
         tenantId: tenant.tenantId,
         runId,
-        OR: [{ tried: { not: null } }, { failureKind: { not: null } }],
+        OR: STOP_LEFT,
       },
       select: {
         id: true,
@@ -278,6 +284,13 @@ export class PrismaHumanActionRepository extends HumanActionRepository {
         // Whatever the case the agent wrote it in: PostgreSQL compares text case-sensitively.
         message: { startsWith: messagePrefix, mode: 'insensitive' },
       },
+      data: { done: true, doneAt: at },
+    });
+  }
+
+  async closeOpenStops({ tenantId }: TenantRef, { key }: TicketRef, at: Date): Promise<void> {
+    await this.transactions.client().humanAction.updateMany({
+      where: { tenantId, ticketKey: key, done: false, OR: STOP_LEFT },
       data: { done: true, doneAt: at },
     });
   }

@@ -501,6 +501,8 @@ export interface SeededOpenedAction {
 export interface SeededStoppedSession {
   projectId: string;
   ticketKey: string;
+  // The pull request its ticket has already, when its session followed one up; none by default.
+  pullRequestId?: number;
   tried: string;
   questions: SeededStopQuestion[];
 }

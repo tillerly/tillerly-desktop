@@ -22,6 +22,10 @@ export const mergeRequestSchema = z.object({
   state: gitLabMergeRequestStateSchema,
   source_branch: orNull(z.string()),
   target_branch: orNull(z.string()),
+  // The projects of the two branches: one project's own merge request has the same; a fork's has not,
+  // and one whose fork was deleted names none.
+  source_project_id: orNull(z.number()),
+  target_project_id: orNull(z.number()),
   author: userSchema,
   created_at: orNull(z.string()),
   updated_at: orNull(z.string()),

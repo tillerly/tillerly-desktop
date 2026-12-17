@@ -28,12 +28,14 @@ export abstract class FollowedTicketRepository {
 
   abstract tenantsWaitingForAnswers(): Promise<TenantRef[]>;
 
-  // The tickets whose pull request the watch follows (PULL_REQUEST_FOLLOWED), in a repository of the
-  // code host, each saying whether its project's comments are followed (D192).
+  // The tickets whose pull request the watch follows (PULL_REQUEST_FOLLOWED, and those waiting
+  // for their member whose pull request is known, D210), in a repository of the code host, each saying
+  // whether its project's comments are followed (D192).
   abstract toSync(tenant: TenantRef): Promise<FollowedTicket[]>;
 
-  // The ticket of a key in the organization (D61) when the sync follows it: none, or one.
-  abstract toSyncOfKey(tenant: TenantRef, ref: TicketRef): Promise<FollowedTicket[]>;
+  // The ticket of a key in the organization (D61) while it is open, whatever its status, on a project
+  // of a code host: what a cancel reads the pull request of. None, or one.
+  abstract openOfKey(tenant: TenantRef, ref: TicketRef): Promise<FollowedTicket[]>;
 
   // The tickets whose comments on their tracker are followed (FOLLOWED_ON_TRACKER: waiting for a
   // human, or with their pull request open), on the projects that follow comments, each with its
@@ -41,12 +43,13 @@ export abstract class FollowedTicketRepository {
   abstract waitingForAnswers(tenant: TenantRef): Promise<WaitingTicket[]>;
 
   // What its pull request on the code host makes of a ticket, in the lifecycle and the status the
-  // sync read.
+  // sync read: the number of tickets written, 0 when it was cancelled, claimed again or moved on
+  // meanwhile.
   abstract recordPullRequest(
     tenant: TenantRef,
     ticket: SyncedTicketRef,
     facts: PullRequestFacts,
-  ): Promise<void>;
+  ): Promise<number>;
 
   // Records the head commit of the ticket's pull request, in the lifecycle the sync read, and
   // announces it only when it moved.

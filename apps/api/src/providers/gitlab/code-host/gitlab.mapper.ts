@@ -77,6 +77,11 @@ export class GitLabMapper {
     return [String(account.id), account.username];
   }
 
+  // A user's id, by which a project's members are asked; null for no user.
+  userIdOf(user: GitLabUserPayload): string | null {
+    return user?.id ? String(user.id) : null;
+  }
+
   // The id and the username of a user: either can name the member. No user, none.
   private idsOf(user: GitLabUserPayload): string[] {
     const ids = user === null ? [] : [user.id === null ? null : String(user.id), user.username];

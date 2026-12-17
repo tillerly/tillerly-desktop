@@ -600,7 +600,9 @@ describe('Settings › Teams, deactivating a member (D74)', () => {
 
     expect(within(reopened).getByRole('status', { name: 'Reading the work of Bea' })).toBeTruthy();
     expect(within(reopened).queryByText(/still has work in progress/)).toBeNull();
-    expect(await within(reopened).findByText(/Bea will no longer sign in/)).toBeTruthy();
+    expect(
+      await within(reopened).findByText(/Bea leaves the organization and is signed out/),
+    ).toBeTruthy();
   });
 
   test('Given a member with no live work, when an admin confirms, then it is sent once and the dialog closes', async () => {
@@ -617,7 +619,9 @@ describe('Settings › Teams, deactivating a member (D74)', () => {
     openPage();
 
     const dialog = await openDeactivate(user);
-    expect(await within(dialog).findByText(/Bea will no longer sign in/)).toBeTruthy();
+    expect(
+      await within(dialog).findByText(/Bea leaves the organization and is signed out/),
+    ).toBeTruthy();
     await user.click(within(dialog).getByRole('button', { name: 'Deactivate Bea' }));
 
     await waitFor(() =>

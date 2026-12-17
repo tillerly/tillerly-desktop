@@ -76,6 +76,7 @@ export class JiraMapper {
       id: comment.id,
       created: comment.created,
       fromIntegration: comment.author?.accountType === 'app',
+      author: comment.author?.accountId ?? null,
     };
   }
 }

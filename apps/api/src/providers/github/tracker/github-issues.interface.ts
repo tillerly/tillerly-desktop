@@ -7,12 +7,6 @@ export interface GitHubIssueKey {
   number: number;
 }
 
-// A repository, by its owner and its name.
-export interface GitHubRepositoryRef {
-  owner: string;
-  name: string;
-}
-
 // The issues one search read, and whether GitHub has more.
 export interface GitHubIssueSearchRead {
   issues: GitHubIssuePayload[];

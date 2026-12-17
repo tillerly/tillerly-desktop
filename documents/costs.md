@@ -8,8 +8,8 @@ stored. It is a term of
 the Agent Runtime context, which owns "the session logs and costs"
 ([bounded contexts](../CONTEXT.md#bounded-contexts)). In code it is spread over three places: the
 harness adapter reports dollars, the run dispatch stores them through `RunOutcomeUtils`, and the run
-log's form of an amount is `MoneyUtils` in `common/`. The user-facing summary is the
-[Costs](../README.md#costs) section of the README.
+log's form of an amount is `MoneyUtils` in `common/`. The README says one line
+of it: each session shows an estimate of what it cost.
 
 ## Where a cost comes from
 
@@ -99,8 +99,8 @@ the ticket tools of the workflow server ([delivery](delivery.md)).
   "planner $…", `planMetaOf`) and its Details tab ([`PlanDetails`](../apps/web/src/features/plans/components/PlanDetails.tsx):
   "Planning", "Implementation"), `dollar` of each total ([plans](plans.md)).
 - The Harness page shows the totals, **Cost**, in its detail pane under the plan usage: [`CostSummary`](../apps/web/src/features/runs/components/CostSummary.tsx) of the runs barrel — today, the last 7 and 30 days, a bar per agent, the total since the start ([harness](harness.md)).
-- "At API prices" is the only hint that the amount is an estimate; the README adds that on a Claude
-  subscription the amount billed can differ.
+- "At API prices" is the only hint that the amount is an estimate; nothing on screen says that on a
+  Claude subscription the amount billed can differ.
 - The pages poll: the cost totals every 15 seconds (`SLOW_MS`, [`cadences.ts`](../apps/web/src/lib/query/cadences.ts));
   the past triages and the plans list every 5 seconds (`LIVE_MS`), and a plan every 1.5 seconds while it
   has an active session (`WATCHED_MS`), 5 seconds otherwise ([server-state](server-state.md)).

@@ -188,7 +188,7 @@ export const app = {
     build_failed: {
       titled: '{{key}}: the build failed',
       untitled: 'A build failed',
-      body: 'Fix the build from Work.',
+      body: 'Open its ticket to fix the build.',
     },
     pull_request_opened: {
       titled: '{{key}}: pull request opened',

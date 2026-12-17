@@ -1,14 +1,15 @@
 import { NotFoundError, RejectedError } from '../common/domain-error';
-import { POLICY_CONFIRM_COMMAND } from './confirmations.constants';
+import type { RunnerEdition } from '../config/config.types';
+import { SECRET_CONFIRMED_HOW } from './confirmations.constants';
 
 // A command secret this machine did not confirm (D160): its session does not start, as one whose
 // command failed.
 export class CommandSecretNotConfirmed extends RejectedError {
   readonly code = 'COMMAND_SECRET_NOT_CONFIRMED';
 
-  constructor(variable: string, command: string) {
+  constructor(variable: string, command: string, edition: RunnerEdition) {
     super(
-      `The command of $${variable} was not confirmed on this machine: confirm it in Tillerly Desktop, or with ${POLICY_CONFIRM_COMMAND} --secret ${variable} '${command}', then start the session again`,
+      `The command of $${variable} was not confirmed on this machine: ${SECRET_CONFIRMED_HOW[edition](variable, command)}`,
     );
   }
 }

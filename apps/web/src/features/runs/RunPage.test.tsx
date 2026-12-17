@@ -606,7 +606,7 @@ describe('RunPage, the detail pane', () => {
 
     details.getByText('Tools denied in this session');
     details.getByText('mcp__Atlassian__createJiraIssue, Bash(git push:*)');
-    details.getByText('If the agent needs them, allow them in the permissions of the agent.');
+    details.getByText('If the agent needs them, allow them on Policies.');
   });
 });
 

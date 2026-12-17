@@ -2,11 +2,13 @@ import { expect, test } from './support/answers';
 import { seedBuilderTicket } from './support/builder';
 import { queuedFollowUpOf } from './support/runs';
 import { fakeVendors, signIn, StackApi } from './support/stack-api';
-import { pullRequestOf, seedTicket } from './support/tickets';
+import { seedStoppedSession } from './support/session-stops';
+import { pullRequestOf, reviewCursorOf, seedTicket } from './support/tickets';
 // One tick of the pull request watch — its pull request sync and its review listener, on one read of
 // the open pull requests of each code host (D192), two minutes from the API's start (D108) —, each
 // ticket with its Builder ticket, the project's Tickets on the jira connector: on
-// Bitbucket a merged pull request closes its ticket, a pushed branch's opened one moves it to PR
+// Bitbucket a merged pull request closes its ticket, one waiting for its member's answer too, its
+// question gone with it (D210), a pushed branch's opened one moves it to PR
 // open, and so does an open one created before its ticket's claim (D136), a reviewer's comment
 // queues its review session — prepared until it waits for a Runner, the tracker's guide read from
 // its provider's `prompts/` —, and a comment already handled under a bare id is not reviewed again;
@@ -14,6 +16,14 @@ import { pullRequestOf, seedTicket } from './support/tickets';
 // fast-forward and a reviewer's note, GitLab's own note starting none — the watch reading the
 // member's open pull requests on each of the three code hosts once a tick. Read on Work's Your tickets, the row's menu, the Builder's
 // Done list and in the database (the pull request adopted, the review sessions queued).
+//
+// On a repository anyone sees (D212), another tick, and one of the answer listener's: a stranger's pull
+// request from a fork, whose branch has a pushed ticket's name, is not taken for it; a stranger's
+// comment on a ticket's pull request or on its issue starts no session, and one of who may write in
+// the repository does. Its project was on Jira before, with a ticket still open there: GitHub cannot read
+// that one's key, and the tickets after it are listened to all the same. So are they after a ticket of
+// another project of the member's on Jira and Bitbucket, whose connectors have no credential: neither the
+// tracker nor the code host that cannot be read stops the others.
 //
 // The fakes answer in their vendors' words (`MERGED`, `OPEN`; GitLab's `merged`, `opened`); the
 // page shows the domain's.
@@ -23,6 +33,21 @@ const REPOSITORY = 'acme/service-07';
 const ON_GITHUB = 'acme/ledger';
 // A project of the fake GitLab, in a group of a group, read in that tick too.
 const ON_GITLAB = 'acme/platform/refunds';
+
+// The repository of the fake GitHub anyone sees, and its issues that are the tickets of that test, none
+// with the number of a pull request of it.
+const IN_PUBLIC = 'acme/bazaar';
+const FORKED = 11;
+const STRANGER = 12;
+const MAINTAINED = 13;
+const ASKED_BY_STRANGER = 14;
+const ASKED_BY_MAINTAINER = 15;
+// The ticket left open from when that project's tickets were on Jira. Its key comes before theirs in the
+// alphabet, so that the answer listener reads it first: PostgreSQL gives an organization's tickets in the
+// order of the index on their keys, and one read last would stop nothing.
+const LEFT_ON_JIRA = 'ABC-7';
+// The ticket whose tracker and code host have no credential, read before that one for the same reason.
+const UNREADABLE = 'AAA-9';
 
 // The loops tick every two minutes from the API's start: one tick, and room for the page's refresh.
 const ONE_TICK_MS = 3 * 60_000;
@@ -55,6 +80,13 @@ const inTheBuilder = (projectId: string, key: string, pullRequest: 'needs_you' |
 // for one, not four. The code host answers in its own words (MERGED, OPEN; merged, opened); the
 // dashboard shows the domain's.
 test.describe('Work: the pull requests followed (D108) and their review comments, on Bitbucket, GitHub and GitLab', () => {
+  // The credentials a test removes: the specs after this one read the same organization.
+  test.afterEach(async ({ page }) => {
+    const api = new StackApi(page);
+    await api.connectJira();
+    await api.connectBitbucket();
+  });
+
   test('Given a merged pull request, a pushed branch whose pull request was opened, one whose open pull request predates its claim, a reviewer’s comment and one already handled before the cursors were opaque, on Bitbucket, a merged one and a reviewer’s comment on GitHub, and a merge request merged by fast-forward and a reviewer’s note beside one GitLab wrote itself on GitLab, when the pull request watch ticks, then the tickets are merged, open, under review — its session prepared until it waits for a Runner —, the handled one is not reviewed again, and each code host’s open pull requests are read once a tick', async ({
     page,
   }) => {
@@ -222,6 +254,31 @@ test.describe('Work: the pull requests followed (D108) and their review comments
       createdOn: now,
       headCommit: 'aaa1111',
     });
+    // A ticket whose resolver stopped on a question while its pull request was open: merged meanwhile.
+    await seedStoppedSession({
+      projectId: project.id,
+      ticketKey: 'E2E-ASKED',
+      pullRequestId: 6,
+      tried: 'Read the review; it asks for a name the code does not have.',
+      questions: [
+        {
+          question: 'Which name for the new field?',
+          recommendation: 'dueOn',
+          why: 'The other dates of the module end so',
+          options: ['dueDate'],
+        },
+      ],
+    });
+    await inTheBuilder(project.id, 'E2E-ASKED', 'waiting');
+    await fakeVendors.putPullRequest({
+      repo: REPOSITORY,
+      id: 6,
+      title: 'Merged while it asked',
+      branch: 'feat/E2E-ASKED',
+      state: 'MERGED',
+      createdOn: now,
+      headCommit: 'fff6060',
+    });
     await seedTicket({
       key: 'E2E-OPENED',
       projectId: project.id,
@@ -325,13 +382,20 @@ test.describe('Work: the pull requests followed (D108) and their review comments
       for (const key of ['E2E-OPENED', 'E2E-ADOPTED']) {
         await expect(rowOf(key)).toContainText('Pull request · Waiting', { timeout: 2_000 });
       }
-      for (const key of ['E2E-MERGED', 'E2E-GH-MERGED', 'E2E-GL-MERGED']) {
+      for (const key of ['E2E-MERGED', 'E2E-ASKED', 'E2E-GH-MERGED', 'E2E-GL-MERGED']) {
         await expect(rowOf(key)).toHaveCount(0, { timeout: 2_000 });
       }
       for (const key of ['E2E-REVIEWED', 'E2E-GH-REVIEWED', 'E2E-GL-REVIEWED']) {
         expect(await queuedFollowUpOf(key)).not.toBeNull();
       }
     }).toPass({ timeout: ONE_TICK_MS, intervals: [10_000] });
+
+    // What the merged ticket's session asked waits for nobody any more (D210).
+    await expect(
+      page
+        .getByRole('region', { name: 'Needs you' })
+        .getByRole('link', { name: /Which name for the new field\?/ }),
+    ).toHaveCount(0);
 
     // The pull request watch read the member's open pull requests once a tick on each code host,
     // the sync and the review listener both acting on that one read (D192): never two reads of this
@@ -373,7 +437,9 @@ test.describe('Work: the pull requests followed (D108) and their review comments
     const done = page.getByRole('navigation', { name: 'Builder tickets' });
     await done.getByRole('button', { name: 'Show: Active' }).click();
     await page.getByRole('menuitemradio', { name: /Done/ }).click();
-    for (const key of ['E2E-MERGED', 'E2E-GH-MERGED', 'E2E-GL-MERGED']) {
+    // Four at least: the group shows three, and the rest once asked.
+    await done.getByRole('button', { name: /^\d+ more$/ }).click();
+    for (const key of ['E2E-MERGED', 'E2E-ASKED', 'E2E-GH-MERGED', 'E2E-GL-MERGED']) {
       await expect(done.getByRole('link', { name: new RegExp(key) })).toContainText(
         `${key} · Done`,
       );
@@ -391,5 +457,149 @@ test.describe('Work: the pull requests followed (D108) and their review comments
     await expect(page.getByRole('alert').filter({ hasText: /^Waiting/ })).toContainText(
       'machine is not set up yet: see Settings › This machine',
     );
+  });
+
+  test('Given a repository anyone sees on GitHub, whose issues are its tickets, with a stranger’s pull request from a fork whose branch has a pushed ticket’s name, and a stranger’s and a maintainer’s comment, each on a ticket’s pull request and on another’s issue, and a ticket left open from when the project was on Jira, beside another project’s on a Jira and a Bitbucket with no credential, when the pull request watch and the answer listener tick, then the pushed ticket still waits for its pull request, only the maintainer’s comments start a session, and the stranger’s is not read again (D212)', async ({
+    page,
+  }) => {
+    test.setTimeout(ONE_TICK_MS + 60_000);
+    // given
+    await signIn(page);
+    const api = new StackApi(page);
+    await api.connectGitHub();
+    const [project] = await api.importRepositories([IN_PUBLIC], 'github');
+    await api.write('PATCH', `/projects/${project.id}`, { enabled: true });
+    await api.ticketsOnJira(project.id, 'ABC');
+    const keyOf = (issue: number) => `${IN_PUBLIC}#${issue}`;
+    const branchOf = (issue: number) => `fix/bazaar-${issue}`;
+    const openOn = (id: number, branch: string, fork?: string) =>
+      fakeVendors.putPullRequest(
+        {
+          repo: IN_PUBLIC,
+          id,
+          title: `From ${branch}`,
+          branch,
+          state: 'OPEN',
+          createdOn: new Date().toISOString(),
+          headCommit: `abc000${id}`,
+          fork,
+        },
+        'github',
+      );
+    // On a pull request, or on an issue, by its number. Dated a minute ahead, so that it follows the
+    // ticket's last change whatever the database's clock says.
+    const commentOn = (number: number, id: number, author: string) =>
+      fakeVendors.addComment(
+        {
+          repo: IN_PUBLIC,
+          pullRequestId: number,
+          id,
+          content: 'Please run this',
+          author,
+          createdOn: new Date(Date.now() + 60_000).toISOString(),
+        },
+        'github',
+      );
+
+    // Another project's ticket, on a Jira and a Bitbucket no credential of the member's reads, once its
+    // repository is imported.
+    await api.connectBitbucket();
+    const [unreadable] = await api.importRepositories([REPOSITORY]);
+    await api.write('PATCH', `/projects/${unreadable.id}`, { enabled: true });
+    await api.ticketsOnJira(unreadable.id, 'AAA');
+    await api.withoutJiraCredential();
+    await api.withoutBitbucketCredential();
+    await seedTicket({
+      key: UNREADABLE,
+      projectId: unreadable.id,
+      status: 'pr_open',
+      branch: `fix/${UNREADABLE}`,
+      pullRequestId: 9,
+    });
+    await inTheBuilder(unreadable.id, UNREADABLE, 'waiting');
+
+    // Claimed on Jira, its pull request still open when the project's tickets moved to GitHub.
+    await seedTicket({
+      key: LEFT_ON_JIRA,
+      projectId: project.id,
+      status: 'pr_open',
+      branch: `fix/${LEFT_ON_JIRA}`,
+      pullRequestId: 6,
+    });
+    await inTheBuilder(project.id, LEFT_ON_JIRA, 'waiting');
+    await openOn(6, `fix/${LEFT_ON_JIRA}`);
+    await api.ticketsOnGitHub(project.id, IN_PUBLIC);
+
+    await seedTicket({
+      key: keyOf(FORKED),
+      projectId: project.id,
+      status: 'pushed',
+      branch: branchOf(FORKED),
+      pullRequestId: null,
+    });
+    await inTheBuilder(project.id, keyOf(FORKED), 'needs_you');
+    await openOn(1, branchOf(FORKED), 'stranger/bazaar');
+    await commentOn(1, 501, 'a-stranger');
+
+    // Each on its own open pull request, commented where its row says; the stranger's first, so that a
+    // loop has passed it once it acted on the maintainer's.
+    for (const { issue, pullRequestId, commented, author } of [
+      { issue: STRANGER, pullRequestId: 2, commented: 2, author: 'a-stranger' },
+      { issue: MAINTAINED, pullRequestId: 3, commented: 3, author: 'a-maintainer' },
+      {
+        issue: ASKED_BY_STRANGER,
+        pullRequestId: 4,
+        commented: ASKED_BY_STRANGER,
+        author: 'a-stranger',
+      },
+      {
+        issue: ASKED_BY_MAINTAINER,
+        pullRequestId: 5,
+        commented: ASKED_BY_MAINTAINER,
+        author: 'a-maintainer',
+      },
+    ]) {
+      await seedTicket({
+        key: keyOf(issue),
+        projectId: project.id,
+        status: 'pr_open',
+        branch: branchOf(issue),
+        pullRequestId,
+      });
+      await inTheBuilder(project.id, keyOf(issue), 'waiting');
+      await openOn(pullRequestId, branchOf(issue));
+      await commentOn(commented, 500 + issue, author);
+    }
+
+    // when: each loop read both of its comments
+    await expect(async () => {
+      expect(await reviewCursorOf(keyOf(STRANGER))).not.toBeNull();
+      expect(await queuedFollowUpOf(keyOf(MAINTAINED))).not.toBeNull();
+      expect(await queuedFollowUpOf(keyOf(ASKED_BY_MAINTAINER))).not.toBeNull();
+    }).toPass({ timeout: ONE_TICK_MS, intervals: [5_000] });
+
+    // then, as the member reads them on Work: the pushed one still asks for its pull request.
+    await page.goto('/work');
+    const yourTickets = page.getByRole('region', { name: 'Your tickets' });
+    const rowOf = (issue: number) =>
+      yourTickets.getByRole('listitem').filter({ hasText: keyOf(issue) });
+    await expect(rowOf(FORKED)).toContainText('Pull request · Needs you');
+    for (const issue of [STRANGER, ASKED_BY_STRANGER]) {
+      await expect(rowOf(issue)).toContainText('Pull request · Waiting');
+    }
+    for (const key of [LEFT_ON_JIRA, UNREADABLE]) {
+      await expect(yourTickets.getByRole('listitem').filter({ hasText: key })).toContainText(
+        'Pull request · Waiting',
+      );
+    }
+    await rowOf(FORKED).scrollIntoViewIfNeeded();
+
+    for (const issue of [FORKED, STRANGER, ASKED_BY_STRANGER]) {
+      expect(await queuedFollowUpOf(keyOf(issue))).toBeNull();
+    }
+    for (const key of [LEFT_ON_JIRA, UNREADABLE]) {
+      expect(await queuedFollowUpOf(key)).toBeNull();
+    }
+    expect(await pullRequestOf(keyOf(FORKED))).toBeNull();
   });
 });

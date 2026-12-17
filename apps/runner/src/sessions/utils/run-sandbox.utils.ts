@@ -38,7 +38,8 @@ import type { SandboxMode } from '../../protocol/sandbox/sandbox.types';
 //   `commondir` of its tickets' repositories — by their literal paths, so that the folder holding them
 //   is neither renamed nor replaced —, the folder they are made in, the tickets of
 //   its project's other slots, nor any folder of the Runner's worktrees but its slot's (D90); they
-//   reach every host but the code host's (D87);
+//   reach what the Runner's proxy lets through: the public registries and the member's destinations
+//   (D202), never the code host's (D87);
 // - a session whose only commands read git's history (the planner, D88) writes nothing and reaches no
 //   host, and runs only what its rules allow;
 // - a session that runs no command has no sandbox, and its rules hold its file tools all the same.

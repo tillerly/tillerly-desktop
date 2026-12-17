@@ -72,6 +72,11 @@ export class BitbucketMapper {
     };
   }
 
+  // A user's id, by which a workspace's members are asked; null for no user.
+  userIdOf(user: BitbucketUserPayload): string | null {
+    return this.idsOf(user)[0] ?? null;
+  }
+
   // The uuid and the account id of a user: either can name the member.
   idsOf(user: BitbucketUserPayload): string[] {
     return [user?.uuid, user?.account_id].filter((value): value is string => Boolean(value));

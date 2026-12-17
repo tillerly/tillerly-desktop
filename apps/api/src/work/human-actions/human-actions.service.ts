@@ -100,6 +100,12 @@ export class HumanActionsService {
     await this.humanActions.closeOpenPullRequest(tenant, ticket, new Date(), OPEN_THE_PR);
   }
 
+  // The ticket's pull request was merged or declined: what its stopped sessions asked or could not do
+  // is done (D210). What another item asks — a review comment's decision — is still its member's to tick.
+  async ticketClosed(tenant: TenantRef, ticket: TicketRef): Promise<void> {
+    await this.humanActions.closeOpenStops(tenant, ticket, new Date());
+  }
+
   // A ticket the triage filed was started in the Builder: its "groom … then start it" is done.
   async ticketStarted(tenant: TenantRef, ticket: TicketRef): Promise<void> {
     await this.humanActions.closeOpenOfActor(tenant, ticket, TRIAGE_ACTOR, new Date());

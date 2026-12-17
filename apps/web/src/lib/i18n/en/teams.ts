@@ -137,7 +137,7 @@ export const teams = {
     openHumanActions_one: '{{count}} open item waiting for them',
     openHumanActions_other: '{{count}} open items waiting for them',
     effects:
-      '{{name}} will no longer sign in. Their machine is revoked, their triage schedules turned off, they leave their teams, and their credentials are deleted. Their projects, connectors and history stay, with their name. Inviting their email again brings them back.',
+      '{{name}} leaves the organization and is signed out. Their triage schedules are turned off, they leave their teams, and their credentials here are deleted. Their account, their own work and their machine stay theirs. Their projects, connectors and history stay, with their name. Inviting their email again brings them back.',
     keep: 'Keep them',
     confirm: 'Deactivate {{name}}',
     close: 'Close',

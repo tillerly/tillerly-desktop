@@ -78,7 +78,14 @@ export const FAKE_GITHUB_REPOSITORIES: readonly string[] = [
   // own project, no other spec imports them.
   'acme/catalog',
   'acme/payments',
+  // The one anyone sees, where strangers comment and open pull requests from forks (D212). Its name
+  // holds no other's: a spec finds a project's row by its name, whole or not.
+  'acme/bazaar',
 ];
+// The repositories of the fake GitHub anyone sees; every other one of the fakes' is private.
+export const FAKE_PUBLIC_REPOSITORIES: readonly string[] = ['acme/bazaar'];
+// Who may write in them; anyone else only reads, as GitHub answers of who it knows no more.
+export const FAKE_GITHUB_WRITERS: readonly string[] = ['a-maintainer'];
 
 // The issues of the fake GitHub, all open: an epic of acme/storefront — a repository no other
 // spec imports — with the label tillerly, and a ticket under it, which the tests start.

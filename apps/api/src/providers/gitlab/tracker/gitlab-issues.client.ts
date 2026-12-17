@@ -8,6 +8,7 @@ import {
 import type {
   SiteRef,
   TrackerComment,
+  TrackerCommentsHeard,
   TrackerEpicSearch,
   TrackerRepositoryRef,
   TrackerSearch,
@@ -22,6 +23,7 @@ import type {
   TrackerEpic,
   TrackerTicket,
 } from '../../../connectors/trackers/trackers.types';
+import { HeardCommentsUtils } from '../../../connectors/vendors/utils/heard-comments.utils';
 import type { OwnerRef } from '../../../tenancy/tenancy.interface';
 import {
   GITLAB_CONNECTOR_KEY,
@@ -31,6 +33,7 @@ import {
 } from '../gitlab.constants';
 import type { GitLabErrorKind, GitLabPage } from '../gitlab.interface';
 import { GitLabApiUtils } from '../utils/gitlab-api.utils';
+import { GitLabAudienceUtils } from '../utils/gitlab-audience.utils';
 import { GitLabReadsUtils } from '../utils/gitlab-reads.utils';
 import {
   GITLAB_EPICS_QUERY,
@@ -89,6 +92,8 @@ export class GitLabIssuesClient extends TicketTracker {
     private readonly epics: GitLabEpicsUtils,
     private readonly iterations: GitLabIterationsUtils,
     private readonly reads: GitLabReadsUtils,
+    private readonly heard: HeardCommentsUtils,
+    private readonly audience: GitLabAudienceUtils,
   ) {
     super();
   }
@@ -164,6 +169,20 @@ export class GitLabIssuesClient extends TicketTracker {
       issueNotesSchema,
     );
     return notes.map((note) => this.mapper.toComment(note));
+  }
+
+  // Everyone's in a private project; in one more than its members see, those of who pushes to it.
+  override async heardAmong(
+    owner: OwnerRef,
+    { key, comments }: TrackerCommentsHeard,
+  ): Promise<TrackerComment[]> {
+    const { project } = this.keys.partsOf(key);
+    return this.heard.of({
+      comments,
+      authorOf: ({ author }) => author,
+      isPublic: () => this.audience.isPublic(owner, project, this.errors),
+      mayWrite: (userId) => this.audience.mayWrite(owner, project, userId, this.errors),
+    });
   }
 
   // The token's account: "me" in the filters of the dashboard.

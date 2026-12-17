@@ -199,7 +199,7 @@ describe('LocalRunner.run: a job, run in this process', () => {
     // then
     const hints = lines.filter((line) => line.kind === 'system' && line.message.includes(folder));
     expect(hints.map((line) => line.message)).toStrictEqual([
-      `The sandbox refused ${folder}, which holds code run later outside it: to let this machine's sessions write it, allow it on this session's page in Tillerly Desktop, or run tillerly-runner config cache add ${folder}`,
+      `The sandbox refused ${folder}, which holds code run later outside it: to let this machine's sessions write it, allow it on this session's page in Tillerly Desktop, or run npm run runner -- config cache add ${folder}`,
     ]);
     // Right after the tool's first failure.
     const failure = lines.findIndex((line) => line.kind === 'tool_error');

@@ -60,15 +60,27 @@ export const CLUSTER_FOLDER = 'postgres';
 export const CLUSTER_DRAFT_FOLDER = 'postgres.init';
 export const ENDPOINT_FILE = 'endpoint.json';
 export const FAILURE_FILE = 'start-failure.json';
-// What a start waits for, while it waits: the system's keychain, locked (keychain_waiting).
+// What a start waits for, while it waits: the system's keychain, locked or missing (keychain_waiting).
 export const WAITING_FILE = 'start-waiting.json';
 
 // The system's keychain item the application and the API's service read (D185, an interface shared
 // with the API): its service and account, the API's own names (apps/api/src/config/config.constants.ts).
 // The service reads it before it starts the API: a keychain locked — the person not signed in to their
-// session yet, a service of a lingering user started at boot — is waited for, never a failed start.
+// session yet — is waited for as long as it takes; one missing only for KEYCHAIN_MISSING_MS.
 export const KEYCHAIN_SERVICE = 'app.tillerly.desktop';
 export const LOCAL_SECRET_ACCOUNT = 'local-secret';
+// On Linux the Secret Service or nothing (D211): left to choose, the module falls back to the kernel's
+// keyring, in memory, and the keys would be gone at the next start of the machine, every stored
+// credential with them. Ignored on macOS.
+export const KEYCHAIN_OPTIONS = { linux: { store: 'secret-service' } } as const;
+// How the module says there is no Secret Service, as read on Linux: no session bus named, none at its
+// address, none of its services providing it — in dbus-daemon's words (Debian, Ubuntu), then in
+// dbus-broker's (Fedora). Anything else it refuses is a keychain locked.
+export const KEYCHAIN_MISSING =
+  /DBUS_SESSION_BUS_ADDRESS|Failed to connect to socket|org\.freedesktop\.secrets was not provided|The name is not activatable/;
+// How long a keychain that is not there is waited for before the start fails: one a desktop brings
+// with its session may come a little after the service.
+export const KEYCHAIN_MISSING_MS = 30_000;
 // How often a locked keychain is read again: often enough that the API starts soon after the person
 // unlocks it, seldom enough that the wait costs nothing.
 export const KEYCHAIN_WAIT_MS = 2_000;
@@ -227,6 +239,8 @@ export const FIRST_LINE_MAX = 300;
 
 // The first lines the start's failures say: the first line of what failed.
 export const START_SAID = {
+  noKeychain:
+    'This machine has no keychain (Secret Service), where Tillerly keeps its keys. Install GNOME Keyring or KWallet, sign in to your desktop again, then try again.',
   newerDatabase:
     'This database was migrated by a newer Tillerly: install that version again, or put back a copy from before it.',
   noRuntimeDir: `${RUNTIME_DIR_VARIABLE} is not set: PostgreSQL's socket has no folder of the user's session.`,

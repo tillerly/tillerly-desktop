@@ -90,7 +90,7 @@ export class MachineConfirmationsService {
   }
 
   // Whether a Runner app watches now. With none left, the jobs waiting are answered as a job with no
-  // app to ask: refused at once, their log saying how to confirm from a terminal — never left waiting
+  // app to ask: refused at once, their log saying how to have them confirmed — never left waiting
   // for an answer nobody can give.
   watching(watched: boolean): void {
     this.watched = watched;
@@ -117,9 +117,9 @@ export class MachineConfirmationsService {
     // machine meanwhile is not let out, and a command secret removed ends the run as one refused.
     const kept: ConfirmationLine[] = this.confirmed();
     const refused = this.lines.unconfirmedOf(request.grants, kept);
-    assertNoRefusal(this.lines.secretRefusalOf(refused));
+    assertNoRefusal(this.lines.secretRefusalOf(refused, this.config.edition));
     refused.forEach((line) =>
-      request.tell(this.lines.refusedNoticeOf(line.command, decision.asked)),
+      request.tell(this.lines.refusedNoticeOf(line.command, decision.asked, this.config.edition)),
     );
     return { grants: this.lines.keptOf(request.grants, kept), waitedMs: decision.waitedMs };
   }

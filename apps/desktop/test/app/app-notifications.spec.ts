@@ -82,7 +82,7 @@ describe('AppNotificationsService', () => {
     stream.told.next(told('build_failed', 'ACME-7', null));
 
     expect(desktop.notified).toEqual([
-      { title: 'ACME-7: the build failed', body: 'Fix the build from Work.', path: PAGE },
+      { title: 'ACME-7: the build failed', body: 'Open its ticket to fix the build.', path: PAGE },
     ]);
   });
 

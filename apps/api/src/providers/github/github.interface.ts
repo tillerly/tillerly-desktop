@@ -18,3 +18,9 @@ export interface GraphQlRead<T> {
 export interface GitHubErrorKind {
   of(message: string, status?: number): VendorError;
 }
+
+// A repository, by its owner and its name.
+export interface GitHubRepositoryRef {
+  owner: string;
+  name: string;
+}

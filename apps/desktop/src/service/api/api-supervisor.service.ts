@@ -32,7 +32,8 @@ import { SocketFolderUtils } from './utils/socket-folder.utils';
 // preparing → [initializing] → checking → [restoring | backing_up] → postgres_starting → [migrating]
 // → api_starting [→ keychain_waiting → api_starting] → ready | failed, each decision a rule table of
 // ApiStartRulesUtils. Before the API starts, the keychain it reads is read: locked, the start waits
-// for it (start-waiting.json, read again every KEYCHAIN_WAIT_MS) and goes on once unlocked. A start that
+// for it (start-waiting.json, read again every KEYCHAIN_WAIT_MS) and goes on once unlocked; none at
+// all, it fails saying so after a short wait (D211). A start that
 // fails writes start-failure.json, stops what it started and ends the run with 'failed' (exit 0:
 // left stopped until the application's Try again); ready, it clears it and watches the API and its
 // PostgreSQL — either ending is 'crashed' (exit 1: restarted) — until its service stops it ('stopped').
@@ -228,13 +229,20 @@ export class ApiSupervisorService implements OnApplicationShutdown {
     return this.apiStarts[`${this.keychain.refusalOf() === null}`]();
   }
 
-  // Until the keychain can be read: what is waited for written for the application, then removed.
+  // Until the keychain can be read: what is waited for written for the application, then removed. A
+  // machine with none fails the start once it was waited for KEYCHAIN_MISSING_MS (D211), by the read
+  // that ended the wait.
   private async waitForKeychain(): Promise<ApiStartState> {
-    const firstLine = this.rules.firstLineOf(this.keychain.refusalOf() ?? API_SAID.waitingKeychain);
+    let wait = this.rules.keychainWaitOf(null, this.keychain.refusalOf(), Date.now());
+    const firstLine = this.rules.firstLineOf(wait.refusal?.said ?? API_SAID.waitingKeychain);
     await this.files.writeWaiting(this.paths, { for: 'keychain', firstLine });
     this.logger.log(`${API_SAID.waitingKeychain}: ${firstLine}`);
-    await this.pause.until(() => this.keychain.refusalOf() === null, KEYCHAIN_WAIT_MS);
+    await this.pause.until(() => {
+      wait = this.rules.keychainWaitOf(wait, this.keychain.refusalOf(), Date.now());
+      return this.rules.keychainWaitIsOver(wait, Date.now());
+    }, KEYCHAIN_WAIT_MS);
     await this.files.clearWaiting(this.paths);
+    assertNoRefusal(this.rules.keychainRefusalOf(wait.refusal));
     return 'api_starting';
   }
 

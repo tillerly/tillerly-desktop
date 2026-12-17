@@ -9,11 +9,13 @@ does once it runs is in [the agents](the-agents.md), and the machine it runs on 
 ## Who asks for a session?
 
 A session is always queued for one **member**, its owner, and runs on that member's **Runner**:
-the process on their own machine that runs the agents. Five things queue sessions:
+the process on their own machine that runs the agents. In Tillerly Desktop there is one member, the
+person who installed it, and the service runs on their machine too (D183). Six things queue sessions:
 
-- **The human**, from the dashboard: **New triage** on the Triage page, a message to the planner,
-  **Publish** and **Implement** on a plan, **Resume** (or **Fix the build**, **Read the comments**)
-  on a ticket. Each queues a session for the owner of what it acts on, whoever clicked.
+- **The human**, from the dashboard: **New triage** on the Triage page, **Start Workflow** on a
+  ticket, a message to the planner, **Publish** and **Implement** on a plan, **Resume** (or **Fix the
+  build**, **Read the comments**) on a ticket. Only the owner of what it acts on can ask,
+  never an organization's admin for them (D68), and the session is theirs.
 - **The scheduler**, every 30 seconds: the triages whose schedule is due. The same tick also
   re-examines every session already waiting, so a fixed problem unblocks within 30 seconds.
 - **A plan's implementation**, every 30 seconds: a published ticket whose blockers are all merged
@@ -21,8 +23,8 @@ the process on their own machine that runs the agents. Five things queue session
 - **The pull request watch**, every 2 minutes: it reads each member's open pull requests once on
   each code host; its pull request sync follows them, and its review listener queues a follow-up
   session on the ticket when someone else comments on an open one.
-- **The answer listener**, every 2 minutes: a new comment on the ticket in the tracker (Jira
-  today), on a ticket whose pull request is open, does the same.
+- **The answer listener**, every 2 minutes: a new comment on the ticket in the tracker (Jira,
+  GitHub or GitLab), on a ticket whose pull request is open, does the same.
 - **The answers on Work** (D159): a resolver that stopped asked its questions there; answering them
   queues its resumption at once.
 
@@ -70,12 +72,19 @@ must fix and shown on the session's page:
 - "Resolver 3 of Dana is off: raise the resolvers on Settings › Harness"
 - "Dana's machine is not set up yet: see Settings › This machine"
 - "Dana's machine (dana-laptop) is offline: open Tillerly Desktop on it"
+- "Dana's machine is paused: the session starts once it is resumed"
 - the **harness** (the agent CLI, Claude Code today) is not logged in, a connector's credential
   expired, no default model is chosen, or the harness cannot guarantee what the agent may do
   (below).
 
-The reason names the member, never "you": every member of the organization can read it. A waiting
+The reason names the member, never "you": in an organization, every member can read it. A waiting
 session does not hold its slot, so the next session of that slot on another project can start.
+
+**Pause** holds every session that has not started (D204). The person chooses it beside their machine's line in the sidebar, on
+Settings › This machine or in Tillerly Desktop's menu: from then on no session starts, whether a loop
+or the person asked for it. Each is queued and waits, and the ones running finish. **Stop now** pauses
+too, and ends the ones running. The pause is kept by the service and lasts until **Resume**, a restart
+of the machine included.
 
 ## What the session carries: the job
 
@@ -129,7 +138,9 @@ did not take the job"). Then:
    **workflow MCP server**, reached through the Runner itself with the run token, and for a resolver the Runner's own tools). They live in a private folder of the data folder,
    readable by the member only, and are deleted when the session ends.
 5. **The harness starts**, in a process group of its own, with the prompt and those files, its
-   timeout less the time it waited for its machine.
+   timeout less the time it waited for its machine. A resolver's commands reach the network only through
+   a proxy of the Runner's, which is closed but for the public package registries and the hosts of its
+   member's Policy (D202).
 
 Only the granted MCP servers are reachable. A harness also loads servers of its own (for Claude
 Code, the claude.ai connectors of the member's account — never a server they added with
@@ -168,9 +179,14 @@ service with the Runner's own token beside the run's (D94). The service takes a 
 only from the Runner of the run's owner, so a token copied out of the session's files opens
 nothing on its own. The token binds every call to this session: its project or its plan, its slot,
 its owner. A
-resolver claims a ticket, updates its status, branch and pull request, and adds a **human action**
-when it needs the member. A triage reports the bug it filed. A planner saves ticket drafts and
+resolver claims a ticket, updates its status and its notes — its branch and its pull request are the
+service's to write (D136) —, and adds a **human action**, or asks its questions, when it needs the
+member. A triage claims an error, then reports the bug it filed. A planner saves ticket drafts and
 asks questions; a publisher records what it published. An agent sees only its role's tools.
+
+What nobody granted, a session asks its member for instead of failing (D154): a **Permission request**,
+in a dialog on whatever page of the dashboard they are. The session waits for the answer within its
+timeout ([Safety and secrets](safety-and-secrets.md) tells how).
 
 A resolver also calls **the Runner's own tools**, on the member's machine, with the same run token
 (D86). Its git runs in its sandbox, which reaches neither the code
@@ -228,7 +244,7 @@ sequenceDiagram
   the Runner's hello names its sessions and they are taken up as if nothing happened. Not back,
   they fail: "The machine stopped while the run was in progress", and a ticket's session can be
   started again with **Resume**.
-- **The service restarts** (every saved file, in development). The sessions go on on the Runner,
+- **The service restarts** (after a failure; in development, at every saved file). The sessions go on on the Runner,
   which keeps their lines and results until the service takes them. The service has forgotten
   every run token; the Runner's hello brings them back — each checked against the fingerprint the
   session's row keeps of it, never taken on the Runner's word —, and the service
@@ -238,15 +254,21 @@ sequenceDiagram
 - **A cancel.** A queued session is cancelled at once. A running one is stopped on the Runner:
   the whole process group, so what the agent started stops too, forcibly 10 seconds later. With
   the Runner away, the session ends at once, and the Runner is told to stop it when it is back.
+  **Stop now** does the same to every session of the person that is running, and leaves the queued ones
+  in the queue (D204).
 - **A timeout.** Each agent has one (half an hour; an hour for a resolver). The Runner stops the
-  session: "Stopped after 60 minutes: the timeout of the actor".
+  session: "Stopped after 60 minutes: the timeout of the actor". When a resolver's session fails, for
+  this or any cause but a cancel or a machine that stopped, an item on Work tells its owner why,
+  with **Resume** (D159).
 - **A folder is refused.** A link that leads out of the session's folders keeps it from starting; a
   tool's folder of code is not written, and the build that needs it fails. The session's page lists
   them, and in Tillerly Desktop its owner allows each with **Allow this folder** (D206): the
   application asks first, in a window of its own, naming where the link really leads — the service is
   told the link only. Once all are allowed, the ticket starts again by itself.
-- **The Runner is revoked**, or another machine paired in its place. Its sessions end at once ("The
-  machine was revoked while the run was in progress"), and the Runner stops them on its side.
+- **The Runner is revoked**, or another machine paired in its place. This belongs to the hosted
+  service, planned and not offered: on a person's own machine there is nothing to revoke (D205). Its
+  sessions end at once ("The machine was revoked while the run was in progress"), and the Runner stops
+  them on its side.
 
 ## Why it works this way
 
@@ -268,13 +290,13 @@ sequenceDiagram
 ## Not built yet
 
 - **The Runner on Windows**, and the Runner's service tried on a Linux machine. The service behind
-  its HTTPS proxy, the run token bound to its Runner (D94) and the Runner run as a service of its
+  an HTTPS proxy, for the hosted service, the run token bound to its Runner (D94) and the Runner run as a service of its
   member's user, started at login (D78), are built.
-- **The run log's retention** is built (D119): a session's log is deleted once it is older than its
-  organization's log retention — 30 days by default, chosen by an admin on Settings › Organization
-  —, every hour; the session keeps its status, cost and final report, and its page says when its
+- **The run log's retention** is built (D119): a session's log is deleted once it is older than the
+  log retention — 30 days by default, chosen by the person on Settings › Personal settings, or for an
+  organization by its admin on Settings › Organization settings —, every hour; the session keeps its status, cost and final report, and its page says when its
   log went ([runs](../documents/runs.md#the-run-log)).
-- **Phase 3**: a Runner in a container, for an organization that allows an API key (D12).
+- **A cloud runner**, on no member's machine: it waits for an environment recipe per project (D12).
 
 ## Further reading
 

@@ -32,8 +32,8 @@ const START_BRANCH_RULES: readonly Rule<StartBranchFacts, DomainError>[] = [
     refusal: ({ branch }) => new BranchIsBase(branch),
   },
   {
-    holds: ({ destinationOf }) => destinationOf.length === 0,
-    refusal: ({ branch, destinationOf }) => new BranchIsDestination(branch, destinationOf[0].id),
+    holds: ({ destinationOf }) => destinationOf === null,
+    refusal: ({ branch, destinationOf }) => new BranchIsDestination(branch, destinationOf?.id ?? 0),
   },
   {
     holds: ({ key, heldBy }) => heldBy === null || heldBy === key,

@@ -6,9 +6,7 @@ import type { TenantRef } from '../../src/tenancy/tenancy.interface';
 // A background loop run once per organization with work for it (TenantPeriodicJob, D192): each
 // organization runs once, in order, with the tick's clock; one that fails is logged
 // `<loop>: <tenantId>: <cause>` and the next still runs; a tick that fails before any is logged
-// `<loop>: <cause>`; a failure that reads as nothing is not logged.
-
-const SILENT = 'silent';
+// `<loop>: <cause>`.
 
 // A logger that keeps its lines.
 class KeptLogger extends Logger {
@@ -49,9 +47,8 @@ class LoopOver extends TenantPeriodicJob {
     await (failure === undefined ? Promise.resolve() : Promise.reject(new Error(failure)));
   }
 
-  protected causeOf(error: unknown): string | null {
-    const message = (error as Error).message;
-    return message === SILENT ? null : message;
+  protected causeOf(error: unknown): string {
+    return (error as Error).message;
   }
 }
 
@@ -72,18 +69,6 @@ describe('TenantPeriodicJob: a loop once per organization with work for it', () 
     expect(loop.ran).toEqual(['a', 'b', 'c']);
     expect(new Set(loop.clocks).size).toBe(1);
     expect(loop.logger.lines).toEqual(['a-loop: b: boom']);
-  });
-
-  test('Given an organization whose failure reads as nothing, when the loop ticks, then nothing is logged and the next still runs', async () => {
-    // given
-    const loop = new LoopOver(tenants('a', 'b'), new Map([['a', SILENT]]));
-
-    // when
-    await loop.tick();
-
-    // then
-    expect(loop.ran).toEqual(['a', 'b']);
-    expect(loop.logger.lines).toEqual([]);
   });
 
   test('Given the organizations with work unreadable, when the loop ticks, then the tick is logged with the loop name alone and nothing runs', async () => {

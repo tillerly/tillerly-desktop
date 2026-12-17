@@ -4,6 +4,12 @@ This guide follows a person through the tool: from the invitation that brings th
 organization, through the work that becomes theirs, to the day an admin deactivates them. On the
 way it shows who may change what, and why every piece of work has exactly one owner.
 
+**This is the hosted service, which is planned and not offered yet.** Tillerly Desktop, installed on
+a person's own machine, serves the one person who installed it: no organization, no team, no
+invitation and no password (D183, D185). The code of what follows is built and tested, unless this
+guide says otherwise; on that machine the pages do not show it and the service refuses it. What is
+said below of a person's own projects, connectors, harness and Runner holds there too.
+
 ## The shape: an organization, its teams, its members
 
 Three levels hold the people.
@@ -15,6 +21,10 @@ Three levels hold the people.
   (D51).
 - A **member** is a person of the organization, in its teams or in none yet. A person is a member
   of one organization for now (D62).
+
+Beside their organization, every person has a space of their own, named **Personal** on screen, where
+they work alone and no team is asked (D174). **Work in**, in the menu at the head of the sidebar,
+moves them from one to the other.
 
 Below each member sits what is theirs: their projects, their connectors and credentials, their
 harness, their Runner and their work.
@@ -44,7 +54,7 @@ The admin configures people; each member configures their own work (D47).
 
 | Role | What they do |
 | --- | --- |
-| **Organization admin** | Makes and renames teams, puts people in them, sets every role, invites anyone into the organization or a team, sets the organization's limit of resolvers, deactivates a member |
+| **Organization admin** | Makes and renames teams, puts people in them, sets every role, invites anyone into the organization or a team, sets the organization's limit of resolvers and how long its logs are kept, deactivates a member |
 | **Team admin** | Invites people into their team, as members of the organization, and manages that team's members |
 | **Member** | Sets their own projects, connectors, harness and Runner; works from their teams; changes nothing that is someone else's |
 
@@ -54,9 +64,9 @@ a person is in one organization at a time (D62). Making an admin a member again 
 oneself: only another admin can give the role back.
 
 A **super admin** runs the platform, above every organization (D35, D114, D116). They create an
-organization, invite its first admin with a link, give an admin a password link, and read who is in
-each organization — its people, its teams, its open invitations, never its work. They do it two
-ways: signed in on the dashboard, which opens on the **control panel** for them, or from a terminal
+organization, invite its first admin with a link, give anyone of it a password link, and read who is
+in each organization — its people, its teams, its open invitations, never its work. They do it two
+ways: signed in to the **control panel**, an application of its own (D178), or from a terminal
 on the server itself with the platform's token. A super admin is a user of their own, never a member
 of any organization: someone who also works in one has a second account, with another email. Super
 admins are made only from the server, with the token, each given a password link to choose their
@@ -90,18 +100,19 @@ joins, nobody can sign in to the new organization: the platform's invitation is 
 
 ### The control panel
 
-A super admin signs in on the same page as everyone, and the dashboard opens on the **control
-panel** instead of the work: a frame of its own, with no sidebar, its pages in the header —
-**Organizations**, then **Prompt blocks** —, their name in the header with **Change password** and
-**Sign out** ([teams › The control panel](../documents/teams.md#the-control-panel)).
+The **control panel** is an application of its own, under `/admin` at the dashboard's address, with
+its own sign-in page (D178); a super admin who signs in on the dashboard's page is sent there. It has
+no sidebar: its pages are in the header — **Organizations**, then **Prompt blocks** —, with their
+name, which opens **Change password** and **Sign out**
+([teams › The control panel](../documents/teams.md#the-control-panel)).
 
 - **Organizations**: every organization with its admins, members, teams and open invitations
   counted, and when it was created; **New organization** asks only its name.
 - **An organization**: its people, its teams and its open invitations — never its work (D35).
   **Invite** asks an email and a role, *admin* by default while the organization has no admin yet;
   the link is shown to copy and send. The invitations the platform made can be copied again and
-  revoked; those an admin of the organization made are theirs to handle. An admin still there has a
-  **Password link**, for the day they forget theirs.
+  revoked; those an admin of the organization made are theirs to handle. Anyone still there, an admin
+  or a member, has a **Password link**, for the day they forget theirs.
 - **Prompt blocks**: the built-in blocks every member's Prompt Studio offers, the same for every
   organization, in their order — made, changed, moved up or down and deleted here, with no release.
   A block's text is copied into a prompt, never linked: a change reaches each member's Block Library
@@ -115,13 +126,16 @@ flowchart TD
     A["Someone opens the dashboard"] --> Q{"Who is asking?"}
     Q -->|nobody signed in| S["The sign-in page, then back"]
     Q -->|a super admin| P["The control panel"]
-    Q -->|a member| W["Their work (the teams, for a member of no team)"]
-    Q -->|a person of no organization| N["Not in an organization yet"]
+    Q -->|a member| W["Their work in the organization (the teams, for a member of no team)"]
+    Q -->|a person of no organization| N["Their own work, in Personal"]
 ```
 
 A member who opens the panel's address is sent to their work, and the service refuses them anyway.
 
 ## Joining: invitations
+
+Anyone can make an account of their own and work alone ([Signing in](#signing-in), below). An
+organization is joined by an invitation only.
 
 An admin invites a person by their email: into the organization with a role, and optionally into a
 team with a role there (D37). A team admin invites into their own team (D42).
@@ -132,7 +146,8 @@ team with a role there (D37). A team admin invites into their own team (D42).
 - One invitation is open per email and organization. It can be revoked.
 - Opening the link writes nothing. The page first reads what the link offers — the organization,
   the role, the team and the email it was sent to — and the person joins only when they press
-  **Join**.
+  **Join**. On the hosted service a browser only hands the link over, with **Open in Tillerly
+  Desktop**: the same page opens in the application (D180).
 - Someone whose email has no account yet chooses their name and a password on that page (D115): in
   one step they become a user, a member and signed in. Someone whose email already has an account
   signs in first, with that email, then presses **Join**. A link is joined once: two people pressing
@@ -141,10 +156,11 @@ team with a role there (D37). A team admin invites into their own team (D42).
   seen: who is asking reads the first one.
 
 Once they join, the person gets what every member starts with: their own copies of the built-in
-connectors, and a repositories folder when a default one exists on the machine.
+connectors. Where their repositories are is theirs to say: no folder is given by default (D85).
 
-**A member in no team runs nothing.** They see Settings › Teams and nothing else, and a triage
-schedule that fires for them waits. An admin can set up teams and invite people before anyone is in
+**A member in no team runs nothing in the organization.** They see Settings › Teams there and nothing
+else, and a triage schedule that fires for them waits. An admin can set up teams and invite people
+before anyone is in
 a team (D51).
 
 ## What each member sets for themselves
@@ -161,10 +177,11 @@ Most configuration is per member, because a machine, a plan and a login are pers
   for others. When the service reads a tracker, a code host or a CI provider for some work, it uses
   the credential of the member that work is for (D31): an expired token stops only its owner's work.
 - **Harness and models** (D44). A run uses its owner's harness, login and model.
-- **The Runner** (D54). One per member, paired to them, taking only their jobs. See
-  [the-runner.md](the-runner.md).
+- **The Runner** (D54, D175). One per person, on one machine at a time, taking only their jobs: those
+  of the organization and those of their own space. See [the-runner.md](the-runner.md).
 - **Tickets worked at once** (D58). How many resolvers run on their Runner, on Settings › Harness, up
-  to the organization's limit, which an organization admin sets on Settings › Organization (D72).
+  to the organization's limit, which an organization admin sets on Settings › Organization settings
+  (D72).
 - **Triage schedules** (D39). Each member turns the automatic triage of their own projects on or off,
   and chooses how far back it reads.
 
@@ -229,13 +246,16 @@ came from a plan of Plans moves with that whole plan, so one plan never has two 
 **To whom**: a member of a team the work goes through — any of the owner's teams when an
 organization admin asks, else a team both the owner and the asker are in — never a deactivated one.
 
-Two refusals protect the work:
+Three refusals protect the work:
 
 - **Never while one of its sessions runs**: until it ends, Reassign is refused, and the dialog
   says why.
 - **Never to a member who lacks a project of each repository** the work is on. Every row moves
   from the old owner's project to the new owner's project of the same repository. The dialog names
   the repositories to add.
+- **Never a ticket started on an existing branch** its owner chose (D136): the new owner's machine
+  would push, with their login, a branch they did not choose. They cancel the ticket and start it
+  again, choosing the branch themselves.
 
 After the move, the new owner's Runner makes each ticket's worktree again from its pushed branch
 (D86), and their planner replays the plan's conversation from its messages. What the old owner never
@@ -262,10 +282,12 @@ them. The dialog lists what remains, with links, so the admin can reassign it or
 finish it. Then, in one transaction:
 
 - they are signed out everywhere at once, and a password link they had stops working;
-- their Runner is revoked;
 - their triage schedules are turned off;
 - they leave every team;
 - their credentials are deleted.
+
+Their account and their own space stay theirs, so their Runner is not revoked: it is the person's, and
+the organization's work just stops reaching it (D175).
 
 Their projects, connectors, settings and history stay, with their name. They stay in the list of
 Settings › Teams, last, marked *Deactivated*. An invitation of their email brings the same person back, with
@@ -299,12 +321,20 @@ sequenceDiagram
 
 ## Signing in
 
-Everyone signs in with their email and their password (D115), in development too: the identity
-port's only way in is a sign-in, carried by a cookie the browser keeps and never shows to the page.
-How it is checked is in [tenancy › Signing in](../documents/tenancy.md#signing-in).
+On the hosted service everyone signs in with their email and their password (D115), and in
+development too. The sign-in is carried by a cookie the browser keeps and never shows to the page; in
+Tillerly Desktop, by a token the application keeps and the page never sees (D175). On a person's own
+machine nobody types anything: the application signs in the one person there is, who has no password,
+and the menu offers neither **Change password** nor **Sign out** (D185). How a sign-in is checked is in
+[tenancy › Signing in](../documents/tenancy.md#signing-in).
 
-- **How long it lasts.** A sign-in ends after 7 days unused, and 30 days at most, whatever its use;
-  then the dashboard opens the sign-in page, and brings the person back to the page they were on.
+- **Making an account.** **Create one**, on the sign-in page, asks a name, an email and a password, then
+  the code of 6 digits sent to that email: it works for 15 minutes and 5 tries. The code right, the
+  person has an account, their own space and a sign-in, and belongs to no organization (D174). The page
+  answers the same whether the email has an account or not: only the email says it.
+- **How long it lasts.** In a browser a sign-in ends after 7 days unused, and 30 days at most, whatever
+  its use; in Tillerly Desktop, after 30 days unused and 90 at most. Then the dashboard opens the
+  sign-in page, and brings the person back to the page they were on.
   **Sign out**, in their menu at the head of the sidebar, ends it at once. A super
   admin's lasts 30 minutes unused and 8 hours at most: it opens every organization's registry.
 - **Changing one's password.** The same menu has **Change password**: the current one, then the new
@@ -313,15 +343,20 @@ How it is checked is in [tenancy › Signing in](../documents/tenancy.md#signing
   address or that email is refused for a while, the right password too. An unknown email and a wrong
   password get the same answer, in the same time, so the page never tells which emails have an
   account. A super admin's email is held stricter: 5 wrong passwords in 30 minutes.
-- **A forgotten password** is set again from a password link (below).
+- **A forgotten password** is set again with a code sent by email, or from a password link (below).
 - **In development**, the development seed's person signs in like everyone, with the
   password of `TILLERLY_DEV_PASSWORD` in `apps/api/.env`. Another person is tried as online: invite them,
   and open the link in a private window.
 
 ## Password links: a forgotten password
 
-No email is sent, so a person who forgot their password asks whoever is above them for a
-**password link** (D115): an organization admin makes one for any other member of the organization,
+**Forgot your password?**, on the sign-in page, sends a code of 6 digits to the person's email, with the
+same 15 minutes and 5 tries; with it they choose a new password, and every other sign-in of theirs ends
+(D174). It is for everyone but a super admin, who gets no code, and the page never says whether an
+account uses the email.
+
+The other way needs no email: whoever is above the person gives them a **password link** (D115). An
+organization admin makes one for any other member of the organization,
 an admin too, from the member's detail on Settings › Teams; a super admin makes one for
 anyone of an organization still there, an admin or a member, from the control panel; the platform's token makes one for a super admin. Their own password an
 admin changes from their menu, giving the current one.
@@ -353,8 +388,9 @@ sequenceDiagram
     Note over P: signed in, on the dashboard
 ```
 
-What still keeps everyone else out of a development machine is that the service answers only on
-`127.0.0.1`, and only its own dashboard, agents and Runner
+What keeps everyone else out of a person's own machine, where there is no password, is that the service
+answers only on `127.0.0.1`, and only its own dashboard, agents and Runner; a development machine is
+kept the same way
 ([safety-and-secrets.md](safety-and-secrets.md)).
 
 ## Why it works this way
@@ -375,19 +411,21 @@ What still keeps everyone else out of a development machine is that the service 
 
 ## Not built yet
 
-- **The server.** The service is public on a European VPS once the server is set up (D110):
-  README's "On a server" says how.
-- **More than one organization per person** waits for later (D62). The users API waits for Phase 2
-  (D36).
+- **The server.** The service is public on a European VPS once the server is set up (D110). Until then
+  nobody can register on it or be invited.
+- **An organization registered by a person.** For now only a super admin makes one (D174).
+- **More than one organization per person** waits for later (D62).
 - **An organization's bot** acting instead of the person is for later (D11, Phase 2).
 
 ## Further reading
 
 - [tenancy](../documents/tenancy.md): the organizations, members, teams, invitations, the owner of
   every row, and deactivation in detail
+- [registrations](../documents/registrations.md): an account made alone, and a forgotten password, with a
+  code by email
 - [teams](../documents/teams.md): Settings › Teams, `/join`, and what a member of no team reaches
 - [reassign](../documents/reassign.md): what moves, who may ask, and the dialog
 - [actors](../documents/actors.md): the tickets worked at once and the organization's limit
 - [workspace](../documents/workspace.md#where-a-members-projects-come-from): a member's projects
-- [README.md › Personal settings](../README.md#personal-settings): what Tillerly Desktop lets a person set
-- [CONTEXT.md › Planned: the online service](../CONTEXT.md#planned-the-online-service): D1–D88
+- [CONTEXT.md › Planned: the online service](../CONTEXT.md#planned-the-online-service): its
+  terms and its decisions

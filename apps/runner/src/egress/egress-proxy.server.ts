@@ -38,8 +38,8 @@ import { ProxyTargetUtils } from './utils/proxy-target.utils';
 // The proxy of one confined session (D133): an HTTP server of node:http on 127.0.0.1 at a port the
 // system picks, which Claude Code's sandbox — or any harness's — lets its commands out to and nowhere
 // else. node:http reads each request's head (never more than HEAD_MAX_BYTES, never longer than
-// HEAD_TIMEOUT_MS); the proxy refuses a host by its name, resolves it, refuses its address, refuses a
-// host that is neither a registry nor a destination of the Policy (D202), then connects to that address: a tunnel of bytes for CONNECT, never opened; a plain HTTP request
+// HEAD_TIMEOUT_MS); the proxy refuses a host by its name, refuses one that is neither a
+// registry nor a destination of the Policy (D202), resolves it, refuses its address, then connects to that address: a tunnel of bytes for CONNECT, never opened; a plain HTTP request
 // sent on in origin form, each request of a connection checked on its own. Each request is a
 // destination counted; each refusal answered 403 with its rule and told once in the run's log. A
 // refusal its member may lift (the loopback, or a host the network's closure refuses, on a port no rule

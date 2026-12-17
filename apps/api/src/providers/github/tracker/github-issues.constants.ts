@@ -60,9 +60,6 @@ export const GITHUB_SPRINT_STATES: Record<
   CLOSED: { active: 'closed', other: 'closed' },
 };
 
-// A comment's author that is no person: an integration (GitHub Actions, an app).
-export const GITHUB_BOT_TYPE = 'Bot';
-
 // The Tickets of a project on GitHub Issues (the GitHub connector), which the agents reach
 // through GitHub's MCP server with the same token: the issues toolset's tools, never one that
 // assigns Copilot or touches code (D87). issue_write and add_issue_comment answer for a pull request

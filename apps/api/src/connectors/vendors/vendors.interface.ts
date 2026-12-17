@@ -61,6 +61,16 @@ export interface VendorSiteQuery {
   siteUrl: string | null;
 }
 
+// The comments a vendor read on a pull request or an issue, in its own shape, and what tells which are heard
+// (HeardCommentsUtils, D212): their author's key there, null for one it does not name; whether the
+// repository is public; and whether a comment's author may write in it.
+export interface HeardCommentsQuery<T> {
+  comments: readonly T[];
+  authorOf: (comment: T) => string | null;
+  isPublic: () => Promise<boolean>;
+  mayWrite: (author: string, comment: T) => Promise<boolean>;
+}
+
 // Where a client sends its requests, and how it authenticates.
 export interface ClientConnection {
   baseUrl: string;

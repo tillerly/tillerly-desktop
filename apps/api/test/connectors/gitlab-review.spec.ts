@@ -25,6 +25,8 @@ const mergeRequest = (
   state,
   source_branch: 'fix/shop-4',
   target_branch: 'main',
+  source_project_id: 70,
+  target_project_id: 70,
   author: { id: 7, username: 'dev', name: null },
   created_at: '2026-11-20T09:00:00Z',
   updated_at: null,

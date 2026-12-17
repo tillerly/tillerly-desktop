@@ -11,6 +11,8 @@ import type {
 import type { VendorConnections } from '../../src/connectors/vendors/vendor-connections.port';
 import { VendorHttpUtils } from '../../src/connectors/vendors/vendor-http.utils';
 import { VendorFailureSentencesUtils } from '../../src/connectors/vendors/utils/vendor-failure-sentences.utils';
+import { HeardCommentsUtils } from '../../src/connectors/vendors/utils/heard-comments.utils';
+import { VendorAbsenceUtils } from '../../src/connectors/vendors/utils/vendor-absence.utils';
 import { GitLabFailureStrategy } from '../../src/providers/gitlab/gitlab-failure.strategy';
 import { GitLabIssuesClient } from '../../src/providers/gitlab/tracker/gitlab-issues.client';
 import { GitLabIssuesMapper } from '../../src/providers/gitlab/tracker/gitlab-issues.mapper';
@@ -22,6 +24,7 @@ import { GitLabIterationsUtils } from '../../src/providers/gitlab/tracker/utils/
 import { GitLabProjectPathUtils } from '../../src/providers/gitlab/tracker/utils/gitlab-project-path.utils';
 import { GitLabApiUtils } from '../../src/providers/gitlab/utils/gitlab-api.utils';
 import { GitLabFailureUtils } from '../../src/providers/gitlab/utils/gitlab-failure.utils';
+import { GitLabAudienceUtils } from '../../src/providers/gitlab/utils/gitlab-audience.utils';
 import { GitLabReadsUtils } from '../../src/providers/gitlab/utils/gitlab-reads.utils';
 import { developer } from '../integration/database';
 
@@ -55,6 +58,8 @@ const clientAt = (url: string | null) => {
     epics,
     iterations,
     new GitLabReadsUtils(),
+    new HeardCommentsUtils(),
+    new GitLabAudienceUtils(api, new VendorAbsenceUtils()),
   );
 };
 const client = () => clientAt(null);
@@ -536,16 +541,20 @@ describe('GitLabIssuesClient: GitLab’s issues as a ticket tracker', () => {
   test('Given a key that is not an issue’s, when it is read, then the tracker refuses it before GitLab is asked', async () => {
     const fetch = answering([ok({})]);
 
-    await expect(client().ticket(developer, { key: 'PAYX-12', siteUrl: '' })).rejects.toThrow(
-      'PAYX-12 is not an issue of GitLab',
-    );
+    const read = client().ticket(developer, { key: 'PAYX-12', siteUrl: '' });
+
+    await expect(read).rejects.toMatchObject({
+      code: 'TICKET_KEY_REFUSED',
+      message: 'PAYX-12 is not a ticket of GitLab: write it group/project#12',
+    });
+    await expect(read).rejects.not.toBeInstanceOf(TrackerError);
     expect(fetch).not.toHaveBeenCalled();
   });
 
   test('Given an issue’s notes, when the latest are read, then they are asked newest first, and one GitLab wrote itself is an integration’s', async () => {
     const fetch = answering([
       ok([
-        { id: 9, created_at: '2026-11-21T10:00:00Z', system: true },
+        { id: 9, created_at: '2026-11-21T10:00:00Z', system: true, author: { id: 7 } },
         { id: 8, created_at: '2026-11-20T10:00:00Z', system: false },
       ]),
     ]);
@@ -563,9 +572,37 @@ describe('GitLabIssuesClient: GitLab’s issues as a ticket tracker', () => {
       per_page: '20',
     });
     expect(comments).toEqual([
-      { id: '9', created: '2026-11-21T10:00:00Z', fromIntegration: true },
-      { id: '8', created: '2026-11-20T10:00:00Z', fromIntegration: false },
+      { id: '9', created: '2026-11-21T10:00:00Z', fromIntegration: true, author: '7' },
+      { id: '8', created: '2026-11-20T10:00:00Z', fromIntegration: false, author: null },
     ]);
+  });
+
+  test('Given notes on an issue of a project anyone sees, when those heard are asked, then they are those of who pushes to it; on a private one, everyone’s, nobody asked about (D212)', async () => {
+    const written = ['1', '2', '3', null].map((author, index) => ({
+      id: String(index),
+      created: '2026-11-20T10:00:00Z',
+      fromIntegration: false,
+      author,
+    }));
+    const heardOf = () =>
+      client().heardAmong(developer, {
+        key: 'acme/platform/shop#12',
+        siteUrl: '',
+        comments: written,
+      });
+    const fetch = answering([
+      ok({ visibility: 'public' }),
+      ok({ access_level: 30 }),
+      ok({ access_level: 20 }),
+      { status: 404, body: { message: '404 Not found' } },
+    ]);
+    expect((await heardOf()).map(({ author }) => author)).toEqual(['1']);
+    expect([1, 2, 3].map((call) => urlOf(fetch, call).pathname)).toEqual(
+      [1, 2, 3].map((id) => `/api/v4/projects/acme%2Fplatform%2Fshop/members/all/${id}`),
+    );
+
+    answering([ok({ visibility: 'private' })]);
+    expect(await heardOf()).toEqual(written);
   });
 
   test('Given the token, when the account is asked, then it is the user’s, its id the account’s, and the connection test names it', async () => {

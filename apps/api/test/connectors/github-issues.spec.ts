@@ -7,6 +7,8 @@ import { TrackerError } from '../../src/connectors/trackers/trackers.errors';
 import type { VendorConnections } from '../../src/connectors/vendors/vendor-connections.port';
 import { VendorHttpUtils } from '../../src/connectors/vendors/vendor-http.utils';
 import { VendorFailureSentencesUtils } from '../../src/connectors/vendors/utils/vendor-failure-sentences.utils';
+import { HeardCommentsUtils } from '../../src/connectors/vendors/utils/heard-comments.utils';
+import { VendorAbsenceUtils } from '../../src/connectors/vendors/utils/vendor-absence.utils';
 import { GitHubFailureStrategy } from '../../src/providers/github/github-failure.strategy';
 import { GitHubIssuesClient } from '../../src/providers/github/tracker/github-issues.client';
 import { GitHubIssuesMapper } from '../../src/providers/github/tracker/github-issues.mapper';
@@ -15,29 +17,33 @@ import { GitHubIssueSearchUtils } from '../../src/providers/github/tracker/utils
 import { GitHubMilestonesUtils } from '../../src/providers/github/tracker/utils/github-milestones.utils';
 import { GitHubFailureUtils } from '../../src/providers/github/utils/github-failure.utils';
 import { GitHubApiUtils } from '../../src/providers/github/utils/github-api.utils';
+import { GitHubAudienceUtils } from '../../src/providers/github/utils/github-audience.utils';
 import { developer } from '../integration/database';
 
 // GitHub Issues as a ticket tracker (D129), read through GitHub's GraphQL API with the member's
 // one token: what each query asks, and what is kept of the answer, in the tracker's words.
 const keys = new GitHubIssueKeyUtils();
 const failures = new GitHubFailureUtils(new JsonUtils());
+const api = new GitHubApiUtils(
+  {
+    forUse: () =>
+      Promise.resolve({ name: 'GitHub', url: null, headers: { Authorization: 'Bearer stub' } }),
+  } as unknown as VendorConnections,
+  new VendorHttpUtils(new ErrorUtils(), new OptionalUtils()),
+  failures,
+  new VendorFailureSentencesUtils(),
+  new GitHubFailureStrategy(),
+);
 const client = () =>
   new GitHubIssuesClient(
-    new GitHubApiUtils(
-      {
-        forUse: () =>
-          Promise.resolve({ name: 'GitHub', url: null, headers: { Authorization: 'Bearer stub' } }),
-      } as unknown as VendorConnections,
-      new VendorHttpUtils(new ErrorUtils(), new OptionalUtils()),
-      failures,
-      new VendorFailureSentencesUtils(),
-      new GitHubFailureStrategy(),
-    ),
+    api,
     new GitHubIssuesMapper(keys, new GitHubMilestonesUtils()),
     keys,
     new GitHubIssueSearchUtils(),
     new GitHubMilestonesUtils(),
     failures,
+    new HeardCommentsUtils(),
+    new GitHubAudienceUtils(api, new VendorAbsenceUtils()),
   );
 
 interface SentQuery {
@@ -372,9 +378,13 @@ describe('GitHubIssuesClient: GitHub Issues as a ticket tracker', () => {
   test('Given a key that is not an issue’s, when it is read, then the tracker refuses it before GitHub is asked', async () => {
     const fetch = answering({});
 
-    await expect(client().ticket(developer, { key: 'ACME-12', siteUrl: '' })).rejects.toThrow(
-      'ACME-12 is not an issue of GitHub',
-    );
+    const read = client().ticket(developer, { key: 'ACME-12', siteUrl: '' });
+
+    await expect(read).rejects.toMatchObject({
+      code: 'TICKET_KEY_REFUSED',
+      message: 'ACME-12 is not a ticket of GitHub: write it owner/repo#12',
+    });
+    await expect(read).rejects.not.toBeInstanceOf(TrackerError);
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -388,9 +398,14 @@ describe('GitHubIssuesClient: GitHub Issues as a ticket tracker', () => {
                 {
                   databaseId: 1,
                   createdAt: '2026-11-10T10:00:00Z',
-                  author: { __typename: 'User' },
+                  author: { __typename: 'User', login: 'ada' },
                 },
-                { databaseId: 2, createdAt: '2026-11-10T11:00:00Z', author: { __typename: 'Bot' } },
+                {
+                  databaseId: 2,
+                  createdAt: '2026-11-10T11:00:00Z',
+                  author: { __typename: 'Bot', login: 'actions' },
+                },
+                { databaseId: 3, createdAt: '2026-11-10T12:00:00Z', author: null },
               ],
             },
           },
@@ -404,9 +419,55 @@ describe('GitHubIssuesClient: GitHub Issues as a ticket tracker', () => {
     });
 
     expect(comments).toEqual([
-      { id: '2', created: '2026-11-10T11:00:00Z', fromIntegration: true },
-      { id: '1', created: '2026-11-10T10:00:00Z', fromIntegration: false },
+      { id: '3', created: '2026-11-10T12:00:00Z', fromIntegration: false, author: null },
+      { id: '2', created: '2026-11-10T11:00:00Z', fromIntegration: true, author: 'actions' },
+      { id: '1', created: '2026-11-10T10:00:00Z', fromIntegration: false, author: 'ada' },
     ]);
+  });
+
+  // GitHub answering whether the repository is private, then what each user may do in it.
+  const answeringAudience = (
+    isPrivate: boolean,
+    permissions: Readonly<Partial<Record<string, string>>>,
+  ) => {
+    const fetch = vi.fn((url: string) => {
+      const login = /collaborators\/([^/]+)\/permission$/.exec(url)?.[1];
+      const permission = permissions[login ?? ''];
+      if (login === undefined) {
+        return Promise.resolve(
+          new Response(JSON.stringify({ data: { repository: { isPrivate } } }), { status: 200 }),
+        );
+      }
+      return Promise.resolve(
+        permission === undefined
+          ? new Response(JSON.stringify({ message: 'Not Found' }), { status: 404 })
+          : new Response(JSON.stringify({ permission }), { status: 200 }),
+      );
+    });
+    vi.stubGlobal('fetch', fetch);
+    return fetch;
+  };
+  const written = [
+    { id: '1', created: '2026-11-10T10:00:00Z', fromIntegration: false, author: 'maintainer' },
+    { id: '2', created: '2026-11-10T11:00:00Z', fromIntegration: false, author: 'stranger' },
+    { id: '3', created: '2026-11-10T12:00:00Z', fromIntegration: false, author: 'reader' },
+    { id: '4', created: '2026-11-10T13:00:00Z', fromIntegration: false, author: null },
+  ];
+  const heardOf = () =>
+    client().heardAmong(developer, { key: 'acme/shop#12', siteUrl: '', comments: written });
+
+  test('Given comments on an issue of a repository anyone sees, when those heard are asked, then they are those of who may write in it; on a private one, everyone’s, nobody asked about (D212)', async () => {
+    const fetch = answeringAudience(false, { maintainer: 'write', reader: 'read' });
+    expect((await heardOf()).map(({ id }) => id)).toEqual(['1']);
+    expect(fetch.mock.calls.slice(1).map(([url]) => url)).toEqual(
+      ['maintainer', 'stranger', 'reader'].map(
+        (login) => `https://api.github.com/repos/acme/shop/collaborators/${login}/permission`,
+      ),
+    );
+
+    const onPrivate = answeringAudience(true, {});
+    expect(await heardOf()).toEqual(written);
+    expect(onPrivate).toHaveBeenCalledTimes(1);
   });
 
   test('Given the token, when the account is asked, then it is the viewer, its id the account’s', async () => {

@@ -165,7 +165,8 @@ const serviceOver = ({
           name: 'Bitbucket',
           branchExists: (_owner: TenantRef, { branch }: { branch: string }) =>
             Promise.resolve(branches.includes(branch)),
-          listOpenPullRequests: () => Promise.resolve(openPullRequests),
+          openPullRequestInto: (_owner: TenantRef, { branch }: { branch: string }) =>
+            Promise.resolve(openPullRequests.find((pr) => pr.destinationBranch === branch) ?? null),
         } as unknown as CodeHost,
       ],
       new RepositoryUrlUtils(),

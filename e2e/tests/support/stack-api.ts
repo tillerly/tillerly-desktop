@@ -173,6 +173,11 @@ export class StackApi {
     await this.withoutCredentialOn(await this.connector('github'));
   }
 
+  // The jira connector with no credential: no ticket of its site is read.
+  async withoutJiraCredential(): Promise<void> {
+    await this.withoutCredentialOn(await this.connector('jira'));
+  }
+
   // The gitlab connector with no token.
   async withoutGitLabCredential(): Promise<void> {
     await this.withoutCredentialOn(await this.connector('gitlab'));

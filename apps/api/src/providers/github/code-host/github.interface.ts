@@ -12,6 +12,8 @@ export interface GitHubComment {
 
 // Who wrote a comment or opened a pull request.
 export interface GitHubActor {
+  // GitHub's type of it: `User`, or `Bot` for an application.
+  __typename?: string | null;
   login: string;
   databaseId?: number | null;
 }
@@ -27,4 +29,14 @@ export interface GitHubInline {
 export interface GitHubCommentPosition {
   createdAt: string;
   id: number;
+}
+
+// The pages of a list of a repository's pull requests, read on from a cursor: the query of one page,
+// what it is asked with beside the page's cursor, and how many are read at most.
+export interface GitHubPullRequestPages {
+  repo: string;
+  query: string;
+  variables: Record<string, string | number | null>;
+  after: string | null;
+  most: number;
 }

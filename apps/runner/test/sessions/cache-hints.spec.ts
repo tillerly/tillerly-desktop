@@ -3,8 +3,8 @@ import { CODE_CACHES } from '../../src/sessions/sessions.constants';
 import { CacheHintsUtils } from '../../src/sessions/utils/cache-hints.utils';
 
 // CacheHintsUtils: the folder of code a failed tool's output says the sandbox refused (cargo, go,
-// go's sumdb, Maven, npx), named once in a session with the `tillerly-runner config cache add` line
-// for it; a failure that is no refusal of the sandbox, or the agent's own text, names nothing.
+// go's sumdb, Maven, npx), named once in a session, for the line that adds it to the machine's
+// caches; a failure that is no refusal of the sandbox, or the agent's own text, names nothing.
 
 const hints = new CacheHintsUtils();
 const home = '/Users/dev';
@@ -76,11 +76,19 @@ describe("CacheHintsUtils: the folders of code a tool's failure says the sandbox
     ).toStrictEqual([]);
   });
 
-  test('Given each folder of code, then its line names the command that adds it on this machine', () => {
-    expect(CODE_CACHES.map((folder) => hints.messageOf(`${home}/${folder}`))).toStrictEqual(
+  test('Given an installed Runner, on no PATH, then the line sends to the session’s page alone and names no command', () => {
+    expect(hints.messageOf(`${home}/.m2/repository`, 'application')).toBe(
+      `The sandbox refused ${home}/.m2/repository, which holds code run later outside it: to let this machine's sessions write it, allow it on this session's page in Tillerly Desktop`,
+    );
+  });
+
+  test('Given each folder of code, on a checkout’s Runner, then its line names the command that adds it on this machine', () => {
+    expect(
+      CODE_CACHES.map((folder) => hints.messageOf(`${home}/${folder}`, 'development')),
+    ).toStrictEqual(
       CODE_CACHES.map(
         (folder) =>
-          `The sandbox refused ${home}/${folder}, which holds code run later outside it: to let this machine's sessions write it, allow it on this session's page in Tillerly Desktop, or run tillerly-runner config cache add ${home}/${folder}`,
+          `The sandbox refused ${home}/${folder}, which holds code run later outside it: to let this machine's sessions write it, allow it on this session's page in Tillerly Desktop, or run npm run runner -- config cache add ${home}/${folder}`,
       ),
     );
   });

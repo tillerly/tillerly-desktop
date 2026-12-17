@@ -8,6 +8,7 @@ import {
   FAILURE_LINE_NAMES,
   FAILURE_LINE_STARTS,
   FIRST_LINE_MAX,
+  KEYCHAIN_MISSING_MS,
   START_SAID,
 } from '../api-service.constants';
 import { ApiStartFailed } from '../api-service.errors';
@@ -16,9 +17,11 @@ import type {
   ApiStartRefusal,
   ApiStartRule,
   CheckedFacts,
+  KeychainRefusal,
+  KeychainWait,
   MigrationsCheck,
 } from '../api-service.interface';
-import type { ApiStartState, StartFailure } from '../api-service.types';
+import type { ApiStartState, KeychainRefusalKind, StartFailure } from '../api-service.types';
 
 // The decisions of the API's start (D184), each a table whose first row
 // that holds is the next state: none of them is an if of the supervisor's.
@@ -68,7 +71,43 @@ export class ApiStartRulesUtils {
     },
   ];
 
+  // How long a keychain that cannot be read is waited for: one locked, until it is unlocked; none at
+  // all, only as long as a desktop may take to bring it.
+  private readonly keychainWaits: Readonly<Record<KeychainRefusalKind, number>> = {
+    locked: Number.POSITIVE_INFINITY,
+    missing: KEYCHAIN_MISSING_MS,
+  };
+
+  // What a keychain still refused once its wait is over does to the start.
+  private readonly keychainRefusals: Readonly<
+    Record<KeychainRefusalKind, () => DomainError | null>
+  > = {
+    locked: () => null,
+    missing: () => new ApiStartFailed('api', START_SAID.noKeychain),
+  };
+
   constructor(private readonly errors: ErrorUtils) {}
+
+  // The wait after one more read: it starts again when the reason changes kind, so that a keychain
+  // locked for an hour, then missing while its daemon starts again, is waited for as any missing one.
+  keychainWaitOf(
+    previous: KeychainWait | null,
+    refusal: KeychainRefusal | null,
+    now: number,
+  ): KeychainWait {
+    const goesOn = previous !== null && previous.refusal?.kind === refusal?.kind;
+    return { refusal, since: goesOn ? previous.since : now };
+  }
+
+  // Whether the wait for the keychain is over: it can be read, or it was waited for long enough.
+  keychainWaitIsOver({ refusal, since }: KeychainWait, now: number): boolean {
+    return refusal === null || now - since >= this.keychainWaits[refusal.kind];
+  }
+
+  // The refusal of a start whose machine has no keychain; null: it has one.
+  keychainRefusalOf(refusal: KeychainRefusal | null): DomainError | null {
+    return refusal && this.keychainRefusals[refusal.kind]();
+  }
 
   // A move the state machine does not have is a fault of the code: it fails the start.
   assertMove(from: ApiStartState, to: ApiStartState): void {

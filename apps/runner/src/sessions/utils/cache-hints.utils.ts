@@ -1,11 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { join } from 'node:path';
 import {
-  CACHE_ADD_COMMAND,
+  CACHE_ALLOWED_ELSEWHERE,
   CODE_CACHES,
   HINTED_LOG_KINDS,
   SANDBOX_REFUSAL,
 } from '../sessions.constants';
+import type { RunnerEdition } from '../../config/config.types';
 import type { CacheHintInput } from '../sessions.interface';
 
 // The hint a session's log is given when the sandbox refused one of the tools' folders of code: the
@@ -26,8 +27,9 @@ export class CacheHintsUtils {
       : [];
   }
 
-  // The one line of the log that says how it is allowed, in the application or from a terminal.
-  messageOf(folder: string): string {
-    return `The sandbox refused ${folder}, which holds code run later outside it: to let this machine's sessions write it, allow it on this session's page in Tillerly Desktop, or run ${CACHE_ADD_COMMAND} ${folder}`;
+  // The one line of the log that says how it is allowed, in the application or, from a checkout, in
+  // a terminal.
+  messageOf(folder: string, edition: RunnerEdition): string {
+    return `The sandbox refused ${folder}, which holds code run later outside it: to let this machine's sessions write it, allow it on this session's page in Tillerly Desktop${CACHE_ALLOWED_ELSEWHERE[edition](folder)}`;
   }
 }

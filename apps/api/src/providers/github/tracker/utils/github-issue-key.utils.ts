@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
+import { assertFound } from '../../../../common/assert';
+import { TicketKeyRefused } from '../../../../connectors/trackers/trackers.errors';
 import { GITHUB_ISSUE_KEY } from '../github-issues.constants';
-import { GitHubIssuesError } from '../github-issues.errors';
 import type { GitHubIssueKey } from '../github-issues.interface';
 
 // An issue's key, GitHub's own reference to an issue of a repository: owner/repo#12.
@@ -12,10 +13,10 @@ export class GitHubIssueKeyUtils {
 
   // The parts of a key; refused when it is not an issue's.
   partsOf(key: string): GitHubIssueKey {
-    const match = GITHUB_ISSUE_KEY.exec(key);
-    if (!match) {
-      throw new GitHubIssuesError(`${key} is not an issue of GitHub: write it owner/repo#12`);
-    }
+    const match = assertFound(
+      GITHUB_ISSUE_KEY.exec(key),
+      () => new TicketKeyRefused(key, 'GitHub', 'owner/repo#12'),
+    );
     return { owner: match[1], name: match[2], number: Number(match[3]) };
   }
 

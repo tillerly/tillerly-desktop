@@ -3,12 +3,22 @@ import { stringArraySchema } from '../../../common/common.validators';
 
 // What Bitbucket Cloud answers, read at the edge: only the fields the service uses.
 
-const branchSchema = z.object({ branch: z.object({ name: z.string() }).optional() }).optional();
+// The repository of a branch of a pull request: null when it is gone, as a fork deleted since.
+const branchRepositorySchema = z.object({ full_name: z.string() }).nullish();
 
-// The source of a pull request: its branch, and the commit at its head (Bitbucket abbreviates it).
+const branchSchema = z
+  .object({
+    branch: z.object({ name: z.string() }).optional(),
+    repository: branchRepositorySchema,
+  })
+  .optional();
+
+// The source of a pull request: its branch and its repository, and the commit at its head (Bitbucket
+// abbreviates it).
 const sourceSchema = z
   .object({
     branch: z.object({ name: z.string() }).optional(),
+    repository: branchRepositorySchema,
     commit: z.object({ hash: z.string() }).nullish(),
   })
   .optional();
@@ -42,6 +52,7 @@ export const repositorySchema = z.object({
   full_name: z.string(),
   mainbranch: z.object({ name: z.string() }).nullish(),
   updated_on: z.string().optional(),
+  is_private: z.boolean().optional(),
 });
 
 // A branch of a repository, read to choose a project's base branch (D120): its name, and the date of

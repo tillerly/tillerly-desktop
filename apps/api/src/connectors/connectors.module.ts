@@ -34,6 +34,8 @@ import { PrismaConnectorRepository } from './prisma/prisma-connector.repository'
 import { AuthHeadersUtils } from './utils/auth-headers.utils';
 import { VendorHttpUtils } from './vendors/vendor-http.utils';
 import { VendorFailureSentencesUtils } from './vendors/utils/vendor-failure-sentences.utils';
+import { HeardCommentsUtils } from './vendors/utils/heard-comments.utils';
+import { VendorAbsenceUtils } from './vendors/utils/vendor-absence.utils';
 import { VendorFailureUtils } from './utils/vendor-failure.utils';
 import { VendorConnections } from './vendors/vendor-connections.port';
 import { StoredVendorConnections } from './vendors/stored-vendor-connections.adapter';
@@ -66,6 +68,8 @@ const CORE_PROVIDERS: Provider[] = [
   AuthHeadersUtils,
   VendorHttpUtils,
   VendorFailureSentencesUtils,
+  HeardCommentsUtils,
+  VendorAbsenceUtils,
   VendorFailureUtils,
   ConnectorNamesUtils,
   ConnectorRulesUtils,

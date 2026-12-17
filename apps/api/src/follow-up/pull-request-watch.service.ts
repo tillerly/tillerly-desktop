@@ -7,16 +7,16 @@ import { PullRequestSyncService } from '../work/pull-request-sync/pull-request-s
 import { PullRequestWalkService } from '../work/pull-request-sync/pull-request-walk.service';
 import { PULL_REQUEST_WATCH } from '../work/pull-request-sync/pull-request-sync.constants';
 import type { WalkedRepository } from '../work/pull-request-sync/pull-request-sync-internal.interface';
-import { VendorFailureUtils } from '../connectors/utils/vendor-failure.utils';
+import { ErrorUtils } from '../common/utils/error.utils';
 import { PULL_REQUEST_WATCH_MS } from './follow-up.constants';
 import { ReviewListenerService } from './review-listener.service';
 
 // The pull request watch (D192): every 2 minutes, in each organization with tickets whose pull request
 // is followed, each owner's open pull requests on each code host are read once (the walk), and on
 // that read the pull request sync, then the review listener, take their tickets of each repository.
-// A slow review delays the merges read after it in the same tick, never by a whole interval. A code
-// host's credential refused ends the organization's share of the tick in silence: the Connectors page
-// says why.
+// A slow review delays the merges read after it in the same tick, never by a whole interval. An
+// owner's credential refused ends their share of the tick on that code host alone, in silence: the
+// Connectors page says why.
 @Injectable()
 export class PullRequestWatchService extends TenantPeriodicJob {
   protected readonly loopName = PULL_REQUEST_WATCH;
@@ -27,7 +27,7 @@ export class PullRequestWatchService extends TenantPeriodicJob {
     private readonly walk: PullRequestWalkService,
     private readonly sync: PullRequestSyncService,
     private readonly reviews: ReviewListenerService,
-    private readonly failures: VendorFailureUtils,
+    private readonly errors: ErrorUtils,
   ) {
     super();
   }
@@ -45,8 +45,8 @@ export class PullRequestWatchService extends TenantPeriodicJob {
     await this.walk.walk(await this.tickets.toSync(tenant), (repository) => this.visit(repository));
   }
 
-  protected causeOf(error: unknown): string | null {
-    return this.failures.causeOf(error);
+  protected causeOf(error: unknown): string {
+    return this.errors.messageOf(error);
   }
 
   private async visit(repository: WalkedRepository): Promise<void> {

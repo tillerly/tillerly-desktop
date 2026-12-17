@@ -7,8 +7,9 @@ import type { TenantRef } from './tenancy.interface';
 // long as the list of organizations — and every read of the work is of that organization. One that
 // fails is logged and the next still runs. The job writes the two lines of a failure,
 // `<loop>: <cause>` for the tick and `<loop>: <tenantId>: <cause>` for an organization; the loop says
-// how a failure reads, and a failure that says nothing (a code host's credential refused, which the
-// Connectors page says) is not logged. The tick's clock is read once and handed to both.
+// how a failure reads. A failure the loop keeps quiet — a vendor's credential refused, which the
+// Connectors page says — ends inside its step and never reaches here. The tick's clock is read once
+// and handed to both.
 export abstract class TenantPeriodicJob<T extends TenantRef = TenantRef> extends PeriodicJob {
   // The loop's name, first in each of its lines: the name of its @Interval.
   protected abstract readonly loopName: string;
@@ -20,8 +21,8 @@ export abstract class TenantPeriodicJob<T extends TenantRef = TenantRef> extends
   // One organization's share of the tick.
   protected abstract runIn(tenant: T, now: Date): Promise<void>;
 
-  // The cause a failure is logged with, or null when it is not logged.
-  protected abstract causeOf(error: unknown): string | null;
+  // The cause a failure is logged with.
+  protected abstract causeOf(error: unknown): string;
 
   protected async runStep(): Promise<void> {
     const now = new Date();
@@ -37,8 +38,6 @@ export abstract class TenantPeriodicJob<T extends TenantRef = TenantRef> extends
   }
 
   private failed(error: unknown, where: string): void {
-    for (const cause of [this.causeOf(error)].filter((each) => each !== null)) {
-      this.logger.error(`${this.loopName}: ${where}${cause}`);
-    }
+    this.logger.error(`${this.loopName}: ${where}${this.causeOf(error)}`);
   }
 }

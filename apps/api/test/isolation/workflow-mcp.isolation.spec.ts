@@ -6,6 +6,7 @@ import {
   commentSchema,
   pageSchema,
   pullRequestSchema,
+  repositorySchema,
 } from '../../src/providers/atlassian/code-host/bitbucket.validators';
 import { buildkiteBuildJobsSchema } from '../../src/providers/buildkite/ci/buildkite.validators';
 import { NOT_ALLOWED } from '../../src/mcp/mcp.constants';
@@ -482,7 +483,11 @@ proveDoors('workflow-mcp', [
         id,
         title: `Pull request ${id}`,
         state: 'OPEN',
-        source: { branch: { name: `fix/pull-request-${id}` } },
+        source: {
+          branch: { name: `fix/pull-request-${id}` },
+          repository: { full_name: slug },
+        },
+        destination: { repository: { full_name: slug } },
       });
       world.app.vendors.answer(
         new RegExp(`/repositories/${slug}/pullrequests\\?state=OPEN`),
@@ -513,10 +518,16 @@ proveDoors('workflow-mcp', [
   codeHostCase(
     'tool list_pull_request_comments',
     { name: 'list_pull_request_comments', arguments: { pullRequestId: 7 } },
-    ({ app }) =>
+    ({ app }) => {
       app.vendors.answer(/\/pullrequests\/7\/comments/, pageSchema(commentSchema), {
         values: [{ id: 1, content: { raw: 'A comment' } }],
-      }),
+      });
+      // Private: everyone who comments there is heard (D212).
+      app.vendors.answer(/\/repositories\/[^/]+\/[^/]+$/, repositorySchema, {
+        full_name: 'acme/private',
+        is_private: true,
+      });
+    },
   ),
 
   // The failed jobs of a red CI build, read over REST with the member's CI credential (D163): the

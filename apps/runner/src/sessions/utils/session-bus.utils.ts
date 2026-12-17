@@ -8,8 +8,8 @@ import type { SessionBusFacts } from '../sessions.interface';
 // /run/user/<uid>, where a process finds the bus with no variable: the Secret Service answers on that
 // bus, and with the keychain unlocked any process of the user reads every item through it, the API's
 // secrets among them. macOS's keychain asks the person when a binary that did not make an item reads
-// it, so there is no bus to deny there — though Tillerly's own binary, which made the items and runs
-// as Node, is not denied to a session (security.md). Whether the harness's sandbox holds a socket's
+// it, so there is no bus to deny there, and Tillerly's own binary, which made the items and runs as
+// Node, is a path no session reads (D203). Whether the harness's sandbox holds a socket's
 // denial is tried on a Linux machine before a Linux release (runner.md).
 @Injectable()
 export class SessionBusUtils {

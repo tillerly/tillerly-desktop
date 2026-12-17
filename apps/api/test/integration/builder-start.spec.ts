@@ -1,7 +1,7 @@
 import { SessionStopsService } from '../../src/work/stops/session-stops.service';
 import { PeriodSqlUtils } from '../../src/prisma/utils/period-sql.utils';
 import { ResolverTicketsUtils } from '../../src/work/tickets/utils/resolver-tickets.utils';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { PrismaTransactions } from '../../src/prisma/prisma-transactions';
 import { TransactionPauseUtils } from '../../src/prisma/utils/transaction-pause.utils';
 import { FollowUpRulesUtils } from '../../src/follow-up/utils/follow-up-rules.utils';
@@ -125,7 +125,7 @@ const humanActionsOf = () =>
     db.prisma,
     new HumanActionMapper(new CodeHostsService([], new RepositoryUrlUtils())),
     new PaginationUtils(),
-    new PrismaTransactions(db.prisma, new PrismaErrorsUtils(), new TransactionPauseUtils()),
+    db.transactions,
     new PrismaErrorsUtils(),
     new OptionalUtils(),
     db.writer,
@@ -212,6 +212,7 @@ const pullRequestsOf = (merged: readonly number[], unreachable: boolean) =>
     ),
     new VendorFailureUtils(new ErrorUtils()),
     new PullRequestMatchUtils(new OptionalUtils()),
+    db.transactions,
   );
 
 const builderOver = (
@@ -797,6 +798,121 @@ describe('Cancel, until the merge, on a migrated PostgreSQL database', () => {
       ).status,
     ).toBe('merged');
     expect(await statusOfRun(work.review)).toBe('running');
+  });
+
+  test.each([
+    { key: 'PAY-320', status: 'needs_human' },
+    { key: 'PAY-321', status: 'in_progress' },
+  ] as const)(
+    'Given a ticket $status whose pull request was merged on the code host, when it is cancelled, then its pull request is read all the same: the cancel is refused BUILDER_TICKET_MERGED, its Delivery ticket is merged and the questions it waited on are done (D63)',
+    async ({ key, status }) => {
+      const { asked, service } = builderOver(null, [44]);
+      const view = await service.start({ key, projectId, withPlan: false }, developerMember);
+      const work = await resolverWorkOn(key);
+      await db.prisma.ticket.update({
+        where: { id: work.delivery.id },
+        data: { pullRequestId: 44, status },
+      });
+      await db.prisma.humanAction.update({
+        where: { id: work.action.id },
+        data: { tried: 'Read the ticket' },
+      });
+      await db.prisma.project.update({
+        where: { id: projectId },
+        data: { codeHost: 'bitbucket', codeHostRepo: 'acme/pay' },
+      });
+
+      try {
+        await expect(service.cancel(developer, view.id)).rejects.toMatchObject({
+          code: 'BUILDER_TICKET_MERGED',
+        });
+      } finally {
+        await db.prisma.project.update({
+          where: { id: projectId },
+          data: { codeHost: null, codeHostRepo: null },
+        });
+      }
+
+      expect(await db.prisma.builderTicket.count({ where: { key } })).toBe(1);
+      expect(asked.deleted).toEqual([]);
+      expect(
+        (
+          await db.prisma.ticket.findUniqueOrThrow({
+            where: { id: work.delivery.id },
+            select: { status: true },
+          })
+        ).status,
+      ).toBe('merged');
+      expect(
+        (
+          await db.prisma.humanAction.findUniqueOrThrow({
+            where: { id: work.action.id },
+            select: { done: true },
+          })
+        ).done,
+      ).toBe(true);
+    },
+  );
+
+  test('Given a merge whose questions cannot be ticked, when the sync writes it, then neither is written — the ticket still waits, so that the next read finds it —, and once they can be, both are (D210)', async () => {
+    // given
+    const { service } = builderOver(null, [45]);
+    const view = await service.start(
+      { key: 'PAY-322', projectId, withPlan: false },
+      developerMember,
+    );
+    const work = await resolverWorkOn('PAY-322');
+    await db.prisma.ticket.update({
+      where: { id: work.delivery.id },
+      data: { pullRequestId: 45, status: 'needs_human' },
+    });
+    await db.prisma.humanAction.update({
+      where: { id: work.action.id },
+      data: { tried: 'Read the ticket' },
+    });
+    await db.prisma.project.update({
+      where: { id: projectId },
+      data: { codeHost: 'bitbucket', codeHostRepo: 'acme/pay' },
+    });
+    const statusNow = async () =>
+      (
+        await db.prisma.ticket.findUniqueOrThrow({
+          where: { id: work.delivery.id },
+          select: { status: true },
+        })
+      ).status;
+    const ticking = vi
+      .spyOn(PrismaHumanActionRepository.prototype, 'closeOpenStops')
+      .mockRejectedValueOnce(new Error('Connection terminated'));
+
+    try {
+      // when, then: the write of the questions fails, and the merge is not written either
+      await expect(service.cancel(developer, view.id)).rejects.toMatchObject({
+        code: 'PULL_REQUEST_NOT_CHECKED',
+      });
+      expect(await statusNow()).toBe('needs_human');
+
+      // when, then: read again, both are written
+      await expect(service.cancel(developer, view.id)).rejects.toMatchObject({
+        code: 'BUILDER_TICKET_MERGED',
+      });
+      expect(ticking).toHaveBeenCalledTimes(2);
+      expect(await statusNow()).toBe('merged');
+      expect(
+        (
+          await db.prisma.humanAction.findUniqueOrThrow({
+            where: { id: work.action.id },
+            select: { done: true },
+          })
+        ).done,
+      ).toBe(true);
+    } finally {
+      ticking.mockRestore();
+      await db.prisma.project.update({
+        where: { id: projectId },
+        data: { codeHost: null, codeHostRepo: null },
+      });
+    }
   });
 });
 

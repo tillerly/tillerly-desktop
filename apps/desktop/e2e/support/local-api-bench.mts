@@ -163,7 +163,7 @@ const host: RunnerHost = {
 
 // The end-to-end tests' keychain, a file the bench made: never locked, so the start never waits for it.
 class BenchKeychain extends ApiKeychain {
-  refusalOf(): string | null {
+  refusalOf(): null {
     return null;
   }
 }

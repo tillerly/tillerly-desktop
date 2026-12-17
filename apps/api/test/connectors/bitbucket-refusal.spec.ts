@@ -41,7 +41,7 @@ describe('BitbucketRefusalUtils.describe', () => {
     'Given the body %j, when described, then it falls back to the scopes hint',
     (body) => {
       expect(refusals.describe(body)).toBe(
-        'the token lacks a read scope for pull requests or repositories',
+        'the token lacks a read scope for pull requests, repositories or, for a public one, workspaces',
       );
     },
   );

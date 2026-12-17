@@ -47,6 +47,18 @@ export class TicketSiteNotSet extends RejectedError {
   }
 }
 
+// A ticket's key is not one of the tracker that is to read it: a ticket left open under the key of the
+// tracker its project was on before, or a key written by hand. Never a TrackerError: the tracker was not
+// asked, so nothing says it cannot be read, and a loop passes over that ticket alone
+// (VendorFailureUtils.endsTick).
+export class TicketKeyRefused extends RejectedError {
+  readonly code = 'TICKET_KEY_REFUSED';
+
+  constructor(key: string, tracker: string, shape: string) {
+    super(`${key} is not a ticket of ${tracker}: write it ${shape}`);
+  }
+}
+
 // A project's Tickets name a project of another shape than its tracker's (a Jira key for GitHub's
 // issues, which are read in a repository's owner/name): what the save of a project refuses.
 export class TrackerProjectKeyRefused extends RejectedError {

@@ -12,8 +12,13 @@ export interface FakePullRequest {
   headCommit: string;
   // The branch it goes to: main unless the test says otherwise (D136).
   destination?: string;
+  // The repository its branch is in, when it is a fork of this one: its own unless the test says so
+  // (D212).
+  fork?: string;
 }
 
+// A comment on a pull request; on the fake GitHub, on an issue too, by its number, which no pull
+// request of its repository has.
 export interface FakeComment {
   repo: string;
   pullRequestId: number;

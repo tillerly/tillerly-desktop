@@ -18,10 +18,10 @@ import type {
   ResolvedAddress,
 } from '../egress.interface';
 
-// What the Runner's proxy refuses (D133): a host a confined session never reaches, by its name,
-// before it is resolved; then an address of the loopback or a link-local one, on the address the host
-// resolved to — the one connected to; then a host that is neither a registry every session reaches nor
-// a destination of the member's Policy (D202). A destination of the Policy lifts the loopback's
+// What the Runner's proxy refuses (D133): a host a confined session never reaches, by its name; then a
+// host that is neither a registry every session reaches nor a destination of the member's Policy
+// (D202) — both before it is resolved; then an address of the loopback or a link-local one, on the
+// address the host resolved to, the one connected to. A destination of the Policy lifts the loopback's
 // refusal for its host and port, never on a port of this machine no rule opens (the local API's), and
 // never a link-local address's (D153). The first rule that holds is the refusal; null: none.
 @Injectable()

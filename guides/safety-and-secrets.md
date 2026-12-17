@@ -4,11 +4,15 @@ The tool holds a member's tokens and starts agents that run commands in their re
 their logins. This guide goes from the outside in: who can reach the service, how credentials are
 kept, what each agent may touch, how long a run's secrets live, and where a human must decide.
 
+It tells Tillerly Desktop first: everything on one person's machine, with nobody else in it. What
+belongs to the hosted service, for working as a team, is said as such: it is built in part, and not
+offered yet.
+
 ## What is worth protecting, and from whom
 
 The service holds the members' **credentials** — tokens for the ticket tracker, the code host, the
-CI provider, the documentation and the logs (Jira, Bitbucket, Buildkite, Confluence and Datadog
-today), a harness API key when one is used — and the key that encrypts them. Its agents work on the
+CI provider, the documentation and the logs (Jira, Bitbucket, GitHub, GitLab, Buildkite, Confluence
+and Datadog today), a harness API key when one is used — and the key that encrypts them. Its agents work on the
 member's machine, with their repositories, their harness login and their git login, and they can
 write tickets, documentation pages and branches. Who could try to misuse that:
 
@@ -23,17 +27,17 @@ write tickets, documentation pages and branches. Who could try to misuse that:
 ```mermaid
 flowchart LR
     subgraph Browser["The member's browser"]
-        D["Dashboard"]
-        X["Any other web page"]
+        X["Any web page"]
     end
     subgraph Machine["The member's machine"]
+        D["Dashboard, in Tillerly Desktop's window"]
         API["Service on 127.0.0.1"]
         R["Runner"]
         subgraph Sandbox["A session, its policy and sandbox"]
             A["Agent"]
         end
-        K["Data folder: the key"]
-        DB["PostgreSQL on 127.0.0.1"]
+        K["The system's keychain: the keys"]
+        DB["PostgreSQL, on a Unix socket"]
     end
     subgraph Outside["Outside services"]
         T["Ticket tracker"]
@@ -41,7 +45,7 @@ flowchart LR
         C["Code host"]
         CI["CI provider"]
     end
-    D -->|"JSON, own Origin"| API
+    D -->|"JSON, through the application"| API
     X -.->|"refused"| API
     R -->|"Runner token"| API
     A -->|"run token, its tools only"| R
@@ -69,8 +73,9 @@ could do real harm. A **local access policy** runs before
 anything else and answers only four callers (decision "The service refuses requests that do not come
 from the dashboard, from an agent or from the Runner", D114 and D116):
 
-- **The dashboard.** A request must name the service's own host, so a rebound host name is refused;
-  one the browser marks as cross-site is refused, reads included (some reads call the tracker with
+- **The dashboard.** In Tillerly Desktop its window never calls the service: the application does, for
+  it, with a header no web page can send. In a browser, in development and online, a request must name
+  the service's own host, so a rebound host name is refused; one the browser marks as cross-site is refused, reads included (some reads call the tracker with
   stored tokens); a write must carry the dashboard's own origin; bodies are JSON only, so no HTML
   form can post to it.
 - **The agents**, on the workflow MCP server, each with its **run token** (below).
@@ -97,7 +102,13 @@ database directly anyway.
 
 ### Signing in
 
-Every request of the dashboard is signed in (D115), in development too, and who is asking is read from the sign-in alone
+**On your own machine there is no password** (D185). One installation is one person, the system's
+user. Tillerly Desktop signs them in by itself with a **local secret**, made at the first start and kept
+in the system's keychain, which its window never sees. A password would defend nothing there: whoever
+is the system's user can read the database anyway.
+
+**In the hosted service, and in development, people sign in with an email and a password** (D115).
+Every request of the dashboard is signed in, and who is asking is read from the sign-in alone
 ([tenancy › Signing in](../documents/tenancy.md#signing-in)):
 
 - **A password is never kept.** The service keeps a slow, salted hash of it (Node's scrypt), 12 to
@@ -115,7 +126,9 @@ Every request of the dashboard is signed in (D115), in development too, and who 
   it ends after 30 minutes unused and 8 hours at most, and five wrong passwords in 30 minutes hold
   their email, where everyone else has ten in ten. A super admin is never a member of an
   organization: the database refuses it, so their sign-in opens no organization's work.
-- **A forgotten password is a link, shown once**. Whoever is above the person makes a
+- **A forgotten password is set again with a code sent by email** (D174): six digits, 15 minutes, five
+  tries, for everyone but a super admin.
+- **Or with a link, shown once**. Whoever is above the person makes a
   password link: an organization admin for a member, a super admin for anyone of an organization, the
   platform's token for a super admin. The service keeps only its fingerprint (made with
   `TILLERLY_TOKEN_KEY`), shows it once, keeps one open per person, and lets it be used once within 24
@@ -128,15 +141,16 @@ Every request of the dashboard is signed in (D115), in development too, and who 
   an account. The count lives in the service's memory: a restart forgets it.
 - **In development** the member signs in the same way, with the password of `TILLERLY_DEV_PASSWORD`
   in `apps/api/.env`, which the service never prints; no development identity signs in whoever
-  reaches a development service. A person with no account yet is made only from an invitation's
-  link ([people-and-teams.md](people-and-teams.md#signing-in)).
+  reaches a development service. A person with no account yet makes one with a code sent to their
+  email, or from an invitation's link ([people-and-teams.md](people-and-teams.md#signing-in)).
 
-**Pairing a Runner** (D54, D75): the Runner prints a code, its member approves it on the dashboard,
+**Pairing a Runner** (D54, D75): on your own machine Tillerly Desktop pairs it by itself, with no code
+(D185). Elsewhere the Runner prints a code, its member approves it on the dashboard,
 and only the Runner that printed it is given its token, once. The service keeps only hashes and
 checks the token at every request, so **Revoke** holds at once. Pair only a Runner you started
 yourself: it runs your sessions with your credentials. The flow is in [the-runner.md](the-runner.md).
 
-**Reached from elsewhere** (D93, D95, D97). For a Runner on another machine, or a browser
+**Reached from elsewhere, the hosted service** (D93, D95, D97). For a Runner on another machine, or a browser
 over HTTPS, a reverse proxy stands in front of the service on the same host: it holds the
 certificate, serves the dashboard's files, and forwards the API and the workflow MCP server to
 `127.0.0.1`, where the service still listens alone. The dashboard and the service are then one
@@ -151,7 +165,8 @@ besides the machine's own. Three things change with it:
   address, an office's network, keep it out. The address is the one the proxy names, only a proxy on
   the same machine is believed, and without a proxy nobody's word about an address is.
 - **The hashes have a key.** The tokens and pairing codes the service checks are kept as hashes made
-  with a key that is not in the data folder (`TILLERLY_TOKEN_KEY`, in the service's own `.env` file): a
+  with a key that is not in the data folder (`TILLERLY_TOKEN_KEY`, in the service's environment; in the
+  keychain on a person's machine): a
   copy of the database alone does not let anyone try a pairing code against it. Changing the key
   makes every Runner pair again, unanswered invitations and open password links stop working, and
   everyone is signed out.
@@ -186,12 +201,12 @@ flowchart LR
 
 A **credential**, a secret the service stores for a connector or a harness, is:
 
-- **Encrypted with a local key** (AES-256-GCM). On a member's machine the key is a file in the
-  data folder, created on the first start and readable by its owner only. On a server it is never a
-  file: it comes from the provider's secret manager with the rest of the service's environment, at
-  every start, and the service refuses to start without it (D127). Plain text in the database was
-  rejected, and so was the operating system's keychain, which is not portable. Losing the key loses
-  every credential: keep a copy apart from the database ([where-things-live.md](where-things-live.md)).
+- **Encrypted with a local key** (AES-256-GCM). In Tillerly Desktop the key is in the system's keychain,
+  made at the first start, with the service's other secrets (D184); in development it is a file of the
+  data folder, readable by its owner only. On a server it comes from the provider's secret manager
+  with the rest of the service's environment, at every start, and the service refuses to start without
+  it (D127). Plain text in the database was rejected. Losing the key loses every credential, which is
+  then typed again ([where-things-live.md](where-things-live.md)).
 - **Never returned once stored.** The dashboard shows only a hint, the last four characters. A form
   never fills in an old secret: replacing one always means typing a new one.
 - **Never written where it does not belong**: not in a log, a prompt, a run log, an error message, a
@@ -205,9 +220,11 @@ A **credential**, a secret the service stores for a connector or a harness, is:
 
 The service reads three outside services for itself, and writes nothing with their tokens: the
 **ticket tracker** (the tickets and their comments), the **code host** (pull requests, their
-comments, repositories) and the **CI provider** (builds). The code host's and the CI's tokens are
-asked for with read scopes only; the tracker's is the member's personal token, which could write.
-None reaches an agent: a resolver reads pull requests through the service's own tools.
+comments, repositories) and the **CI provider** (builds). Bitbucket's and Buildkite's tokens are asked for
+with read scopes only, and reach no agent; Jira's is the member's personal token, which could write. On
+GitHub and GitLab one token serves all three: it only reads the code and the pull requests, and writes
+issues, which the agents do with it when the tickets are there (D129, D162). Everywhere a resolver reads
+pull requests through the service's own tools.
 
 That is why **a resolver cannot reply on a pull request**. When it cannot answer a reviewer, the
 question goes to the dashboard, with a reply ready to paste, and the human decides what to say
@@ -216,7 +233,7 @@ token that can write was rejected.
 
 What the agents do write, they write **as the person** (D11): tickets and documentation through the
 MCP servers of the member's connectors, and branches, which the Runner pushes with the machine's own
-git login. No credential that can write code leaves the service (D22, D83), and none reaches an
+git login. No stored credential can write code (D22, D83), and none reaches an
 agent's sandbox (D87).
 
 ## What each agent may do
@@ -251,9 +268,10 @@ and **none changes the clone itself**.
 their variants (`.env.local`, `.env.production`, …) and `.envrc` too, all but `.env.example`, which
 holds no secret and which a change adding a variable edits — to a session's tools and to its
 sandboxed commands, and hands no session the service's secrets should the member's shell export
-them. A session's commands reach `127.0.0.1`, where the database listens, and its password is in the
-service's own `apps/api/.env`, beside `TILLERLY_TOKEN_KEY`: the database must stay out of every session's
-reach. **On Linux**, Claude Code's sandbox skips a rule that
+them. In a checkout, the database's password is in the service's own `apps/api/.env`, beside
+`TILLERLY_TOKEN_KEY`: the database must stay out of every session's reach. In Tillerly Desktop there is
+no such file: the database has no password and answers on a socket, which no session opens, in a folder
+no session reads. **On Linux**, Claude Code's sandbox skips a rule that
 names a file in any folder, so the Runner names each `.env` by its path instead, looking below the
 home and the service's own folder when a session starts; one made later, or buried deeper than eight
 folders, is refused to the session's tools only ([security](../documents/security.md)).
@@ -295,8 +313,8 @@ tickets' git —: a member allows only what they would run themselves.
 **The job carries commands** (D6 amended by D153): those its member allowed, which the Runner runs
 past its fixed limits. A compromised service could send one the fixed limits do not name — they are a
 list of names, never a boundary —, so **the member's machine confirms each one** (D160): the Runner runs outside the sandbox only the commands and command secrets its machine
-confirmed, by their exact words, asked once in Tillerly Desktop's own window **Confirm on this machine** (or
-with `tillerly-runner policy confirm`) and kept on that machine under its pairing. A line the service
+confirmed, by their exact words, asked once in Tillerly Desktop's own window **Confirm on this machine** (from
+a checkout, in a terminal too) and kept on that machine under its pairing. A line the service
 changes is asked again; one refused stays in the sandbox. The answer comes back on a socket of the
 member's user, which neither the service nor a session reaches: a session's sandbox opens no Unix
 socket, so an agent cannot confirm its own command
@@ -309,8 +327,7 @@ A session that needs what nobody granted asks instead of failing (D154): a comma
 outside the sandbox, a tool of an MCP server its agent is not given, a host on the loopback its proxy
 refuses. Its Runner sends the member a **Permission request**; the dashboard shows it in a dialog on
 whatever page they are — the command whole, and for a command the warning that outside the sandbox it
-reaches every file and every host of the machine —, the sidebar counts what waits under the Runner's
-line, and the session's page lists what it asked. The member answers **Once**, **This session**,
+reaches every file and every host of the machine —, the sidebar counts what waits, and the session's page lists what it asked. The member answers **Once**, **This session**,
 **Always** (a rule of their Policy, exactly as asked) or **Deny** (for the rest of the session);
 **Later** puts the dialog aside until something new is asked. The session waits for the answer until
 its own timeout, nothing more.
@@ -357,10 +374,15 @@ sequenceDiagram
 ## The resolver's sandbox, and its git
 
 A resolver runs the repository's own checks, whatever they are, so no list of allowed commands could
-describe it. Instead its commands run in the harness's **sandbox**: they may write in its
-worktrees, the temporary folder and the home, where every toolchain keeps its caches — never in the
-data folder, the SSH keys, git's configuration or any `.git` — and read all but the data folder, the
-SSH keys and the files a git login keeps its credentials in. The network is **closed** (D202): a
+describe it. Instead its commands run in the harness's **sandbox** (D176). They write in its
+worktrees, in a temporary folder and in the tools' true caches — npm's, yarn's, pnpm's, Gradle's,
+the downloads of cargo and go —, and nowhere else of the home: a folder whose code runs later outside
+the sandbox (Maven's repository, go's modules, what `npx` runs) is written only once the member allows
+it on their machine. They read the rest of the disk, but never the data folder, Tillerly's own
+application (D203), the SSH keys, the files a git login keeps its credentials in, nor the known
+folders of credentials: the clouds', the clusters', the registries', the signing keys, a password
+manager's, the keychains' files, the browsers' profiles and Claude Code's login. Nor do they get the
+member's environment: only a short list of variables a toolchain needs, and those the member adds. The network is **closed** (D202): a
 session reaches the public registries — npm, PyPI, Maven and Gradle, Go, Rust, RubyGems, the containers,
 a code host's anonymous downloads — and the hosts its member's Policy names, such as the company's own
 registry; any other host is asked of the member while the session waits, as a command is, and Always
@@ -396,7 +418,8 @@ What a resolver's commands may write, beside its clone, for a session of slot 1 
 
 ```mermaid
 flowchart TB
-    subgraph HOME["The member's home: writable, the caches of every toolchain are there"]
+    subgraph HOME["The member's home: not written, but for what is green"]
+        CACHES["the tools' true caches, and the folders the member allowed"]
         subgraph OWN["checkout.tickets, its project's"]
             SLOTONE["slot-1, its own slot: writable,<br/>but each ticket's git configuration, hooks and the folder repositories are made in"]
             SLOTSOTHER["slot-2 and the other slots: denied"]
@@ -408,11 +431,12 @@ flowchart TB
     end
     classDef allowed fill:#e6f4ea,stroke:#1e8e3e,color:#000
     classDef denied fill:#fce8e6,stroke:#d93025,color:#000
-    class SLOTONE allowed
+    class SLOTONE,CACHES allowed
     class SLOTSOTHER,OLD,OTHER,CLONE,DATA denied
 ```
 
-**Why the code host is out of reach** (D87): the keychain answers inside the sandbox, so git there could find the member's login. The cost: dependencies kept on the code
+**Why the code host is out of reach** (D87): the keychain answers inside the sandbox, so git there
+could find the member's login. The cost: dependencies kept on the code
 host itself do not install in the sandbox, and the resolver reports that check as not run. With GitHub,
 its packages registry (`npm.pkg.github.com`) is among the hosts denied, so a dependency kept there
 does not install; its anonymous downloads (`codeload.github.com`, `*.githubusercontent.com`,
@@ -466,14 +490,34 @@ The agents never decide what is worked on or what ships
 
 ## Known gaps
 
-- The data folder is readable by other accounts on the machine; only the key is private. The
-  database answers any program on the machine that has its password. After a hard crash, a session's files stay there until the next Runner sweeps them.
-- A sandboxed command can read the credentials of the home (cloud, registry and cluster logins),
-  except the SSH keys and a git login's files, with the network open but to the code host; and a
-  folder git ignores whole stays readable.
-- Sessions inherit the environment the Runner was started with, any token exported in the shell
-  included.
-- Changing a connector's address keeps its credential, with no confirmation.
+What could be done to a person's machine through the Runner was reviewed before the code is public, and
+closed (D176, D202, D203). These are the gaps left, each known and accepted or still to be decided:
+
+- **Confined is not isolated.** The sandbox is a fence around a session's commands, not a machine of its
+  own. They read whatever of the home is not in the list above — another project's code, a note with a
+  password in it —, and a folder git ignores whole stays readable.
+- **The keychain answers from inside the sandbox.** On macOS a command can read Claude Code's own login
+  there, with no question asked. The command that does it is refused by its name, which another program
+  gets around. The service's own keys are another matter: macOS asks the person first.
+- **A package registry takes uploads too.** The network is closed but for the registries, and the proxy
+  sees which host is reached, never what is sent: a session misled by what it reads, with an account's
+  token in the same text, could publish there what it can read.
+- **GitHub's tools for issues answer for pull requests too**, in every repository the token reaches. With
+  the tickets there, only its instructions keep an agent from commenting on a pull request; it cannot
+  touch the code that way.
+- **On a public repository a session reads every comment of an issue.** With the tickets on GitHub or
+  GitLab issues, a stranger's comment starts no session (D212), but an agent that reads the issue reads
+  it too. On a pull request it reads only the comments of who may write in the repository.
+- **One temporary folder is shared** by every session of the person (Claude Code's `/tmp/claude-<uid>`).
+- **On Linux the fence is not tried yet**: Claude Code's sandbox there reads fewer of the rules, and the
+  keychain answers any program of the person. No Linux version is released before that trial.
+- **Changing a connector's address keeps its credential**, with no confirmation: the next call sends it
+  to the new address.
+- **After a hard crash**, a session's files, with its credentials, stay in their private folder until the
+  Runner sweeps them, within 5 minutes of its return.
+
+The whole list, each with where the code stands, is the backlog of
+[security](../documents/security.md#against-the-standards).
 
 ## Why it works this way
 
@@ -481,10 +525,12 @@ The agents never decide what is worked on or what ships
 | --- | --- | --- |
 | Listen on `127.0.0.1` and answer only the dashboard, the agents and the Runner | Binding keeps the network out, not a web page in the browser | CORS |
 | A sign-in with an email and a password, a row behind an HttpOnly, SameSite=Strict cookie (D115) | One way in for any organization without its IT, used every day on one machine before it is online; a row can be ended at once | An identity provider first; a signed cookie with no table; `DevIdentity` kept in development; wrong passwords counted per address only |
-| Credentials encrypted with a local key | Secrets never leave the machine except to their own service | Plain text; the OS keychain |
+| Credentials encrypted in the database, their key in the system's keychain on a person's machine (D184) | Secrets never leave the machine except to their own service; macOS's keychain asks the person before another program reads the key | Plain text; the keys in files only |
+| No password on a person's machine (D185) | Whoever is the system's user reads the database anyway | An email and a password there as online |
+| A confined session's network closed but for the registries and the member's destinations (D202) | An agent talked into sending code or a secret to a host of its choosing reaches none | The network open with a list of hosts refused; closed with no list, which stops every first install |
 | HTTPS and the dashboard's files are a proxy's, in front of a service still on `127.0.0.1` (D93, D106) | The binding stays the first defence; one address for the dashboard and the service keeps the access policy whole, with no CORS | Node serving HTTPS on a public interface; the service serving the dashboard |
 | The hashes of the tokens made with a key outside the data folder (D95) | A copy of the database alone is worthless, a short pairing code included | Plain hashes; rewriting or revoking what was hashed before (nothing was: each Runner pairs again) |
-| Every `.env` but `.env.example` denied to a session (D113) | A session's commands reach `127.0.0.1`, where the database listens; its password and `TILLERLY_TOKEN_KEY` are in `apps/api/.env` | The password in the data folder, which no session reads; a fixed password in the Compose file |
+| Every `.env` but `.env.example` denied to a session (D113) | A `.env` holds a service's secrets, in whichever repository; in a checkout of Tillerly, its database's password and `TILLERLY_TOKEN_KEY` | The password in the data folder, which no session reads; a fixed password in the Compose file |
 | Rate limits by address, each one a setting (D97) | Anyone who reaches the service can call the pairing, or guess tokens | Limiting only the routes without a token |
 | The service only reads with its own tokens | The human decides what to reply on a pull request; the CI token reads builds and nothing else | The resolver replying with a code host token that can write |
 | A policy in no harness's words, held or refused | Another harness reads none of Claude Code's rules; a session never runs with a capability its harness cannot hold | Claude Code's rules in the domain; running with a warning |
@@ -515,5 +561,5 @@ The agents never decide what is worked on or what ships
 - [runner](../documents/runner.md#pairing-d54-d75): pairing, the Runner's token, revocation; and
   [the Runner's tools](../documents/runner.md#the-runners-tools)
 - [workspace](../documents/workspace.md#checkouts): the checkouts and the Runner's clones
-- [README.md › Credentials](../README.md#credentials): how to store and renew them
+- [tillerly.dev › Connectors](https://tillerly.dev/docs/connectors/): the credentials, for the person using the tool
 - [CONTEXT.md › Decisions](../CONTEXT.md#decisions)

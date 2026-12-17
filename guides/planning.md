@@ -5,6 +5,10 @@ one or more repositories, from the first message on Plans to tickets on the trac
 pages in the documentation, and resolvers implementing them in order. It ends with how the plan of
 a Builder ticket differs.
 
+The **member** is the person who installed Tillerly Desktop, on their own machine. Where the guide
+speaks of a colleague or a Reassign, it describes the hosted service for teams, which is planned and
+not offered yet.
+
 ## Two ways a plan starts
 
 - **From a brief, on Plans (`/plans/new`).** The member gives a title, picks the repositories involved,
@@ -26,7 +30,7 @@ first **turn**.
 
 A turn is one planner **session** — one run of the agent — on the plan owner's **Runner**, their
 own machine. It works in a folder of the plan and can read the plan's repositories, never modify
-them. It reads only from the ticket tracker (Jira today) and the documentation (Confluence today):
+them. It reads only from the ticket tracker (Jira, GitHub or GitLab) and the documentation (Confluence today):
 before its first question it reads each repository's decision records and domain model, and
 searches the tracker for tickets already on the subject. Whatever it produces is a **draft**, saved
 in the service through the tools of its role, never written to the tracker or the documentation.
@@ -85,8 +89,8 @@ alternative, a new session per message with the full transcript, would pay to re
 each turn.
 
 When the harness cannot resume it — the conversation was lost on the machine — the next turn starts a
-new one and replays the plan's messages. The same happens when the plan is reassigned to a
-colleague: the conversation lived on the old owner's machine, so the new owner's planner replays it
+new one and replays the plan's messages. In an organization, the same happens when the plan is
+reassigned to a colleague: the conversation lived on the old owner's machine, so the new owner's planner replays it
 (D59).
 
 **Repositories change as the design grows** (D79). The member adds or removes repositories on the
@@ -142,15 +146,16 @@ page exists, for a later Publish (D135). While the plan publishes, no draft can
 change. Then the **publisher** agent, in a session of its own, works through the plan item
 by item:
 
-1. checks the chosen epic exists, or creates the new one;
+1. checks the chosen epic exists — one that does not stops the publishing —, or creates the new one;
 2. creates each unpublished ticket on its repository's tracker, in T<N> order, with the label of planned
    tickets and the label of the repository's ticket filter, and records its key at once;
-3. updates each **changed** ticket: its summary, description, priority and points;
+3. updates each **changed** ticket: its summary, its description and, where the tracker has them, its
+   priority and points;
 4. adds a "blocks" link for every blocker, never twice;
 5. creates each ADR as a numbered page under the documentation's index of decision records, and adds
    the terms to the domain model page.
 
-A failure on one item is recorded on that draft and the publisher goes on. When it ends, the plan is
+A failure on any other item is recorded on that draft and the publisher goes on. When it ends, the plan is
 **Published** if every draft has its key or page — the ones left out for want of a page aside —, or
 **Partly published** otherwise; **Publish
 again** retries only what is left, since what has a key or a page is never created twice.
@@ -174,7 +179,7 @@ Steps already done, and is followed there to its merge (D80, [A ticket, from Sta
 merge](a-ticket-from-start-to-merge.md)).
 
 Each ticket on the plan's page shows its **implementation state**: draft, published (not requested),
-waiting for its blockers, ready, queued, running, not started (a session ended without taking it),
+waiting for its blockers, ready, queued, implementing, not started (a session ended without taking it),
 then the resolver ticket's own status — in progress, pushed, pull request open, needs you, merged,
 declined, cancelled.
 
@@ -223,8 +228,8 @@ A Start with a plan creates a plan around one existing ticket:
 
 Nothing planned changes this flow itself. Around it:
 
-- **Other trackers** — GitHub's issues and GitLab's are built, others later — are adapters behind
-  the same port (Phase 2). What an epic is on each is that adapter's to say: an issue with sub-issues
+- **Other trackers** than the three built — Jira, GitHub's issues and GitLab's — are adapters behind
+  the same port. What an epic is on each is that adapter's to say: an issue with sub-issues
   on GitHub, the group's own epic on GitLab, where only Premium and Ultimate have epics — on Free a
   plan publishes its tickets with none.
 
@@ -236,6 +241,6 @@ Nothing planned changes this flow itself. Around it:
 - [actors](../documents/actors.md) and [prompts-and-permissions](../documents/prompts-and-permissions.md):
   what the planner and the publisher may do
 - [The agents](the-agents.md), [People and teams](people-and-teams.md) (Reassign)
-- [README › Plans](../README.md#plans): how to use them
+- [tillerly.dev › Plans](https://tillerly.dev/docs/plans/): how to use them
 - [CONTEXT.md › Planning](../CONTEXT.md#planning), [› Plan aggregate](../CONTEXT.md#plan),
   [› Policies](../CONTEXT.md#policies), [› Decisions](../CONTEXT.md#decisions)

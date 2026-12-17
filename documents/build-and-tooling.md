@@ -709,8 +709,9 @@ What the public repository says to whoever reads, uses or changes it, at the roo
 | --- | --- |
 | [`LICENSE`](../LICENSE) | Apache-2.0, its text as the Apache Software Foundation publishes it, untouched; no file carries a header |
 | [`NOTICE`](../NOTICE) | "Tillerly — Copyright 2026 The Tillerly Authors", and that the name and the logo are not licensed: their use is the trademark policy's, `TRADEMARKS.md`, written before the repository is public |
-| [`SECURITY.md`](../SECURITY.md) | a vulnerability is reported through GitHub's private vulnerability reporting, never an issue; the fixes go into the latest version of Tillerly Desktop |
-| [`CONTRIBUTING.md`](../CONTRIBUTING.md) | the method (`CLAUDE.md`, the documents, the skills), the gate, an end-to-end spec per change, the contracts by addition only (D173), the sign-off of every commit |
+| [`SECURITY.md`](../SECURITY.md) | a vulnerability is reported through GitHub's private vulnerability reporting, never an issue; the fixes go into the latest version of Tillerly Desktop; and the known limits of a session's confinement, in plain words (D176, D209) |
+| [`README.md`](../README.md) | the presentation, for anybody (D209): what Tillerly is, what it works with, how to get it; its use is documented at [tillerly.dev/docs](https://tillerly.dev/docs/), outside the repository. Its **Development** section stays, however short: the API's refusals of a missing variable and `compose.yaml` name it ("README, Development") |
+| [`CONTRIBUTING.md`](../CONTRIBUTING.md) | how Tillerly runs from a checkout and its installer is built, the method (`CLAUDE.md`, the documents, the skills), the gate, an end-to-end spec per change, the contracts by addition only (D173), the sign-off of every commit |
 | [`CODE_OF_CONDUCT.md`](../CODE_OF_CONDUCT.md) | the Contributor Covenant 2.1, its text untouched but the address conduct is reported to |
 
 Two workflows of GitHub Actions check every pull request, beside the release's ([below](#tillerly-desktops-release-d181)):
@@ -779,7 +780,7 @@ machine.
 `.gitlab-ci.yml` runs on two protected tags and on nothing else, each part
 released on its own (a tag `runner-v<version>` runs nothing: the Runner is not published,
 [above](#the-runners-package-d117)): `server-v<version>` deploys the API and
-`web-v<version>` the dashboard, to the VM of README's "On a server". Each tag is checked against its
+`web-v<version>` the dashboard, to the hosted service's VM (D110). Each tag is checked against its
 package's `version` (`apps/api/package.json`, `apps/web/package.json`): raise it, commit, then tag
 and push the tag.
 

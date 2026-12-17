@@ -92,7 +92,7 @@ export class AlertRulesUtils {
       const count = reasons.filter((candidate) => candidate === reason).length;
       return {
         level: 'error',
-        title: count === 1 ? '1 run waiting' : `${count} runs waiting`,
+        title: count === 1 ? '1 session waiting' : `${count} sessions waiting`,
         message: reason,
         link: ALERT_LINKS.settings,
         action: null,

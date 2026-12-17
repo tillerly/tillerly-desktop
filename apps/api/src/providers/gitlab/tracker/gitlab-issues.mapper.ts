@@ -101,6 +101,11 @@ export class GitLabIssuesMapper {
 
   // A note GitLab wrote itself (a label added, a link) is no person's.
   toComment(note: GitLabIssueNotePayload): TrackerComment {
-    return { id: String(note.id), created: note.created_at, fromIntegration: note.system };
+    return {
+      id: String(note.id),
+      created: note.created_at,
+      fromIntegration: note.system,
+      author: note.author && String(note.author.id),
+    };
   }
 }

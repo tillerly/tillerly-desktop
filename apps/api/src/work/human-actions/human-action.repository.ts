@@ -79,6 +79,10 @@ export abstract class HumanActionRepository {
     messagePrefix: string,
   ): Promise<void>;
 
+  // Ticks the open items the ticket's stopped or failed sessions left (D159), whoever's they are: its
+  // pull request was merged or declined. Written in the transaction open in the call.
+  abstract closeOpenStops(tenant: TenantRef, ticket: TicketRef, at: Date): Promise<void>;
+
   // Ticks the open items an actor added on a ticket: what they asked is done.
   abstract closeOpenOfActor(
     tenant: TenantRef,

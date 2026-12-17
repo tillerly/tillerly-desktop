@@ -58,7 +58,7 @@ const CATALOGUE_ROWS: ConnectorDefaults[] = [
     key: 'bitbucket',
     name: 'Bitbucket',
     description:
-      'The resolvers read their pull requests and the review comments, through this service, read-only. Create an API token with the read scopes for pull requests and repositories only.',
+      'The resolvers read their pull requests and the review comments, through this service, read-only. Create an API token with the read scopes for pull requests and repositories only, and for workspaces when a repository is public.',
     kind: 'api',
     authMode: 'credential',
     authScheme: 'basic',

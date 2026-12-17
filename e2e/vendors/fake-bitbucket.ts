@@ -119,7 +119,12 @@ export class FakeBitbucket {
   }
 
   private repositoryView(slug: string, index: number): object {
-    return { full_name: slug, mainbranch: { name: 'main' }, updated_on: minutesBefore(index) };
+    return {
+      full_name: slug,
+      mainbranch: { name: 'main' },
+      updated_on: minutesBefore(index),
+      is_private: true,
+    };
   }
 
   private branches(search: URLSearchParams): FakeAnswer {
@@ -145,15 +150,20 @@ export class FakeBitbucket {
     authorization: string | undefined,
   ): FakeAnswer {
     const states = search.getAll('state');
-    const branch = quotedOf(search.get('q'));
+    const query = search.get('q');
+    const named = quotedOf(query);
+    // The branch they come from, or the one they go to (D136), as the query names it.
+    const into = query?.startsWith('destination.') ? named : null;
+    const branch = into === null ? named : null;
     // The open ones of the repository, as the watch reads them: a read of each repository.
-    if (branch === null && states.includes('OPEN')) {
+    if (query === null && states.includes('OPEN')) {
       this.openReads.record('bitbucket', [repo], authorization);
     }
     const found = this.pullRequests
       .filter((each) => each.repo === repo)
       .filter((each) => states.length === 0 || states.includes(each.state))
       .filter((each) => branch === null || each.branch === branch)
+      .filter((each) => into === null || (each.destination ?? 'main') === into)
       .sort((a, b) => b.createdOn.localeCompare(a.createdOn));
     return ok({ values: found.map((each) => this.pullRequestView(each)) });
   }
@@ -168,8 +178,15 @@ export class FakeBitbucket {
       id: pullRequest.id,
       title: pullRequest.title,
       state: pullRequest.state,
-      source: { branch: { name: pullRequest.branch }, commit: { hash: pullRequest.headCommit } },
-      destination: { branch: { name: pullRequest.destination ?? 'main' } },
+      source: {
+        branch: { name: pullRequest.branch },
+        repository: { full_name: pullRequest.fork ?? pullRequest.repo },
+        commit: { hash: pullRequest.headCommit },
+      },
+      destination: {
+        branch: { name: pullRequest.destination ?? 'main' },
+        repository: { full_name: pullRequest.repo },
+      },
       author: { display_name: 'A developer', ...FAKE_ACCOUNT },
       created_on: pullRequest.createdOn,
       updated_on: pullRequest.createdOn,

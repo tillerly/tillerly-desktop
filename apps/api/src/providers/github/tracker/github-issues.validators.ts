@@ -69,7 +69,7 @@ export const issueDataSchema = z.object({
 export const commentSchema = z.object({
   databaseId: z.number().nullish(),
   createdAt: z.string(),
-  author: z.object({ __typename: z.string() }).nullish(),
+  author: z.object({ __typename: z.string(), login: z.string() }).nullish(),
 });
 
 export const commentsDataSchema = z.object({

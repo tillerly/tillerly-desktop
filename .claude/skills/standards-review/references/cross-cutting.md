@@ -112,7 +112,14 @@ proves it is **true**:
 - a flow the change touched keeps its Mermaid diagram right, in its node and its
   guide under `guides/`;
 - `CONTEXT.md` when a term, an invariant or a decision changed; `README.md` when
-  what the member sees or does changed;
+  what the tool is, needs or works with changed, `CONTRIBUTING.md` when how it runs from a
+  checkout did (D209);
+- **a security gap closed is searched for where it is still told as open**: the words that
+  describe it — the credential, the host, the file, "can read", "is not" — are grepped in
+  `documents/`, `guides/`, `SECURITY.md`, `README.md`, `CONTEXT.md`, `.claude/skills/` and the
+  code's comments, and each sentence is rewritten in the same change. No check sees one: the
+  documents went on saying that a session's network was open and its credentials readable after
+  both were closed, and a reader believes the document;
 - **the comments in the code** say what it does now: a comment describing the
   old behaviour, a usage line naming an old command, a name of a removed file is
   a finding, like a stale node.

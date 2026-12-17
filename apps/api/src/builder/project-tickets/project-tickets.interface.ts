@@ -113,7 +113,7 @@ export interface AdmittedTicket {
 }
 
 // What Start reads of an existing branch chosen for a ticket (D136): whether its repository has it on
-// the code host, the repository's base branch, the open pull requests going to it, and the open ticket
+// the code host, the repository's base branch, an open pull request going to it, and the open ticket
 // of the organization on it.
 export interface StartBranchFacts {
   key: string;
@@ -121,8 +121,8 @@ export interface StartBranchFacts {
   projectName: string;
   onCodeHost: boolean;
   baseBranch: string | null;
-  // The open pull requests whose destination is the branch.
-  destinationOf: PullRequest[];
+  // An open pull request whose destination is the branch, a fork's too; null for none.
+  destinationOf: PullRequest | null;
   // The key of the open ticket on the branch, or of the ticket an active Builder ticket started on it
   // and no resolver claimed yet; null for none.
   heldBy: string | null;

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { assertFound } from '../../../../common/assert';
+import { TicketKeyRefused } from '../../../../connectors/trackers/trackers.errors';
 import { GITLAB_ISSUE_KEY } from '../gitlab-issues.constants';
-import { GitLabIssuesError } from '../gitlab-issues.errors';
 import type { GitLabIssueKey } from '../gitlab-issues.interface';
 import { GitLabProjectPathUtils } from './gitlab-project-path.utils';
 
@@ -14,7 +14,7 @@ export class GitLabIssueKeyUtils {
   partsOf(key: string): GitLabIssueKey {
     const match = assertFound(
       GITLAB_ISSUE_KEY.exec(key),
-      () => new GitLabIssuesError(`${key} is not an issue of GitLab: write it group/project#12`),
+      () => new TicketKeyRefused(key, 'GitLab', 'group/project#12'),
     );
     return { project: match[1], iid: Number(match[2]) };
   }

@@ -9,7 +9,10 @@ import { ErrorUtils } from '../../../src/common/utils/error.utils';
 import { PauseUtils } from '../../../src/common/utils/pause.utils';
 import { ProcessUtils } from '../../../src/common/utils/process.utils';
 import type { RunnerHost } from '../../../src/config/config.interface';
-import type { ApiServicePaths } from '../../../src/service/api/api-service.interface';
+import type {
+  ApiServicePaths,
+  KeychainRefusal,
+} from '../../../src/service/api/api-service.interface';
 import { ApiSupervisorService } from '../../../src/service/api/api-supervisor.service';
 import { ApiKeychain } from '../../../src/service/api/api-keychain.port';
 import { ProcessApi } from '../../../src/service/api/process-api.adapter';
@@ -95,12 +98,13 @@ process.on('SIGTERM', () => server.close(() => process.exit(0)));
 // The application's version the bench's service starts the API as.
 export const BENCH_VERSION = '0.5.1';
 
-// The system's keychain as a test holds it: open, or locked with the keychain's words, each read counted.
+// The system's keychain as a test holds it: open, or refused — locked, or missing — with the
+// keychain's words, each read counted.
 export class KeychainForTests extends ApiKeychain {
-  refusal: string | null = null;
+  refusal: KeychainRefusal | null = null;
   reads = 0;
 
-  refusalOf(): string | null {
+  refusalOf(): KeychainRefusal | null {
     this.reads += 1;
     return this.refusal;
   }

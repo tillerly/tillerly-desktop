@@ -6,6 +6,8 @@ import { CLONE_URL } from '@tillerly/runner/protocol/projects/projects.constants
 import type { VendorConnections } from '../../src/connectors/vendors/vendor-connections.port';
 import { VendorHttpUtils } from '../../src/connectors/vendors/vendor-http.utils';
 import { VendorFailureSentencesUtils } from '../../src/connectors/vendors/utils/vendor-failure-sentences.utils';
+import { HeardCommentsUtils } from '../../src/connectors/vendors/utils/heard-comments.utils';
+import { VendorAbsenceUtils } from '../../src/connectors/vendors/utils/vendor-absence.utils';
 import { GitLabFailureStrategy } from '../../src/providers/gitlab/gitlab-failure.strategy';
 import { GitLabClient } from '../../src/providers/gitlab/code-host/gitlab.client';
 import { GitLabError } from '../../src/providers/gitlab/code-host/gitlab.errors';
@@ -16,28 +18,38 @@ import type { VendorConnectionFailures } from '../../src/connectors/vendors/vend
 import type { OwnerRef } from '../../src/tenancy/tenancy.interface';
 import { GitLabApiUtils } from '../../src/providers/gitlab/utils/gitlab-api.utils';
 import { GitLabFailureUtils } from '../../src/providers/gitlab/utils/gitlab-failure.utils';
+import { GitLabAudienceUtils } from '../../src/providers/gitlab/utils/gitlab-audience.utils';
 import { GitLabReadsUtils } from '../../src/providers/gitlab/utils/gitlab-reads.utils';
 import { developer } from '../integration/database';
 import { GITLAB_REMOTE } from '../../src/providers/gitlab/gitlab.constants';
 
 // GitLab's code host (D162), read through its REST API with the member's fine-grained token:
 // the address of each call, and what is kept of the answer, in the domain's words.
-const client = () =>
+const apiWith = (connections: object) =>
+  new GitLabApiUtils(
+    connections as VendorConnections,
+    new VendorHttpUtils(new ErrorUtils(), new OptionalUtils()),
+    new GitLabFailureUtils(new JsonUtils()),
+    new VendorFailureSentencesUtils(),
+    new GitLabFailureStrategy(),
+  );
+const clientOver = (api: GitLabApiUtils) =>
   new GitLabClient(
-    new GitLabApiUtils(
-      {
-        forUse: () =>
-          Promise.resolve({ name: 'GitLab', url: null, headers: { Authorization: 'Bearer stub' } }),
-      } as unknown as VendorConnections,
-      new VendorHttpUtils(new ErrorUtils(), new OptionalUtils()),
-      new GitLabFailureUtils(new JsonUtils()),
-      new VendorFailureSentencesUtils(),
-      new GitLabFailureStrategy(),
-    ),
+    api,
     new GitLabMapper(new GitLabCursorUtils(), new GitLabReviewUtils()),
     new GitLabCursorUtils(),
     new GitLabReviewUtils(),
     new GitLabReadsUtils(),
+    new HeardCommentsUtils(),
+    new VendorAbsenceUtils(),
+    new GitLabAudienceUtils(api, new VendorAbsenceUtils()),
+  );
+const client = () =>
+  clientOver(
+    apiWith({
+      forUse: () =>
+        Promise.resolve({ name: 'GitLab', url: null, headers: { Authorization: 'Bearer stub' } }),
+    }),
   );
 
 // What GitLab answers one request with: a status and a body.
@@ -81,14 +93,32 @@ const project = (path: string) => ({
   name: 'Shown On GitLab',
   default_branch: 'main',
   last_activity_at: '2026-11-20T10:00:00Z',
+  visibility: 'private',
 });
 
-const mergeRequest = (iid: number, state = 'opened') => ({
+// The same project, seen by anyone.
+const publicProject = {
+  path_with_namespace: 'acme/platform/shop',
+  default_branch: 'main',
+  last_activity_at: null,
+  visibility: 'public',
+};
+
+// The project every merge request goes to, by its id.
+const PROJECT_ID = 70;
+
+const mergeRequest = (
+  iid: number,
+  state = 'opened',
+  sourceProjectId: number | null = PROJECT_ID,
+) => ({
   iid,
   title: `MR ${iid}`,
   state,
   source_branch: `fix/shop-${iid}`,
   target_branch: 'main',
+  source_project_id: sourceProjectId,
+  target_project_id: PROJECT_ID,
   author: { id: 7, username: 'dev', name: 'Dev Eloper' },
   created_at: '2026-11-20T09:00:00Z',
   updated_at: '2026-11-20T10:00:00Z',
@@ -483,13 +513,58 @@ describe('GitLab: the merge requests, as pull requests', () => {
       state: 'all',
       order_by: 'created_at',
       sort: 'desc',
-      per_page: '10',
+      per_page: '100',
+      page: '1',
       source_branch: 'fix/shop-12',
     });
     expect(pullRequests.map(({ id, state }) => [id, state])).toEqual([
       [9, 'merged'],
       [3, 'closed'],
     ]);
+  });
+
+  test('Given merge requests from a fork and from one deleted since, beside the project’s own, when the open ones and a branch’s are read, then only the project’s own are told (D212)', async () => {
+    answering([
+      ok([mergeRequest(9, 'opened', 71), mergeRequest(8, 'opened', null), mergeRequest(3)]),
+    ]);
+    const open = await client().listOpenPullRequests(developer, 'acme/shop');
+    const ofBranch = await client().listPullRequestsOfBranch(developer, {
+      repo: 'acme/shop',
+      branch: 'fix/shop-3',
+    });
+
+    expect(open.map(({ id }) => id)).toEqual([3]);
+    expect(ofBranch.map(({ id }) => id)).toEqual([3]);
+  });
+
+  test('Given a page of forks’ merge requests from branches of the same name, when a branch’s are read, then the next page is read on, and the project’s own is found (D212)', async () => {
+    const fetch = answering([
+      paged([mergeRequest(9, 'opened', 71)], '2'),
+      paged([mergeRequest(3)], ''),
+    ]);
+
+    const ofBranch = await client().listPullRequestsOfBranch(developer, {
+      repo: 'acme/shop',
+      branch: 'fix/shop-3',
+    });
+
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(ofBranch.map(({ id }) => id)).toEqual([3]);
+  });
+
+  test('Given a fork’s open merge request that goes to a branch, and a branch none goes to, when each is asked, then the fork’s is told, and none (D136)', async () => {
+    const fetch = answering([ok([mergeRequest(9, 'opened', 71)]), ok([])]);
+    const ask = (branch: string) =>
+      client().openPullRequestInto(developer, { repo: 'acme/platform/shop', branch });
+
+    expect((await ask('release/2'))?.id).toBe(9);
+    expect(await ask('release/3')).toBeNull();
+    expect(sentPath(fetch)).toBe(`${SHOP}/merge_requests`);
+    expect(Object.fromEntries(urlOf(fetch).searchParams)).toEqual({
+      state: 'opened',
+      target_branch: 'release/2',
+      per_page: '1',
+    });
   });
 
   test('Given an abbreviated hash, when the full one is asked, then the commit is read by it', async () => {
@@ -544,9 +619,9 @@ describe('GitLab: the notes that start a review', () => {
   ];
 
   test('Given discussions of every kind, when the notes are read, then what GitLab wrote itself and the resolved threads are left out, the others told oldest first, a reply naming the note its thread starts with', async () => {
-    const fetch = answering([ok(discussions)]);
+    const fetch = answering([ok(discussions), ok(project('acme/platform/shop'))]);
 
-    const comments = await client().listComments(developer, {
+    const { comments, newest } = await client().listComments(developer, {
       repo: 'acme/platform/shop',
       id: 4,
       after: null,
@@ -560,6 +635,7 @@ describe('GitLab: the notes that start a review', () => {
       [7, 6],
       [8, null],
     ]);
+    expect(newest).toBe('2026-11-20T10:00:08Z|8');
     expect(comments[1]).toEqual({
       id: 6,
       cursor: '2026-11-20T10:00:06Z|6',
@@ -573,11 +649,16 @@ describe('GitLab: the notes that start a review', () => {
   });
 
   test('Given a cursor, when the notes are read, then only those after its id are told; a value that is no cursor reads them all', async () => {
-    answering([ok(discussions)]);
+    answering([
+      ok(discussions),
+      ok(project('acme/shop')),
+      ok(discussions),
+      ok(project('acme/shop')),
+    ]);
     const read = (after: string | null) =>
       client()
         .listComments(developer, { repo: 'acme/shop', id: 4, after })
-        .then((comments) => comments.map(({ id }) => id));
+        .then(({ comments }) => comments.map(({ id }) => id));
 
     expect(await read('2026-11-20T10:00:06Z|6')).toEqual([7, 8]);
     expect(await read('junk')).toEqual([2, 6, 7, 8]);
@@ -593,34 +674,101 @@ describe('GitLab: the notes that start a review', () => {
   });
 });
 
+describe('GitLab: whose notes are heard in a project anyone sees (D212)', () => {
+  const MEMBERS = `${SHOP}/members/all`;
+  const noteOf = (id: number, author: object | null) => ({
+    id,
+    body: `note ${id}`,
+    author,
+    created_at: `2026-11-20T10:00:0${id}Z`,
+    system: false,
+    resolvable: false,
+    resolved: null,
+    position: null,
+  });
+  const notes = (found: readonly object[]) => [{ id: 'd1', individual_note: false, notes: found }];
+  const user = (id: number) => ({ id, username: `user-${id}`, name: `User ${id}` });
+  const level = (access: number) => ok({ access_level: access });
+  const refused = (status: number): Answer => ({ status, body: { message: 'no' }, headers: {} });
+  const read = () =>
+    client().listComments(developer, { repo: 'acme/platform/shop', id: 4, after: null });
+
+  test('Given a public project, when its notes are read, then those of who pushes to it are told, a reporter’s, a stranger’s and one with no author are not, each author is asked about once, and the newest cursor is the newest read', async () => {
+    const fetch = answering([
+      ok(
+        notes(
+          [1, 2, 1, 3, 4].map((id, index) => noteOf(index + 1, user(id))).concat(noteOf(6, null)),
+        ),
+      ),
+      ok(publicProject),
+      level(30),
+      level(50),
+      level(20),
+      refused(404),
+    ]);
+
+    const { comments, newest } = await read();
+
+    expect(comments.map(({ author }) => author)).toEqual(['User 1', 'User 2', 'User 1']);
+    expect(newest).toBe('2026-11-20T10:00:06Z|6');
+    expect([2, 3, 4, 5].map((call) => sentPath(fetch, call))).toEqual(
+      [1, 2, 3, 4].map((id) => `${MEMBERS}/${id}`),
+    );
+    expect(fetch).toHaveBeenCalledTimes(6);
+  });
+
+  test('Given a token that may not read the members, when a note is read, then the read fails, in GitLab’s words: the note is neither heard nor passed over', async () => {
+    answering([ok(notes([noteOf(1, user(1))])), ok(publicProject), refused(403)]);
+
+    await expect(read()).rejects.toThrow('GitLab refused the request (403): no');
+  });
+
+  test('Given no new note, when they are read, then neither the project nor a member is asked', async () => {
+    const fetch = answering([ok([])]);
+
+    expect(await read()).toEqual({ comments: [], newest: null });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('GitLab: the test of its connection', () => {
+  test('Given a project anyone sees, when the token is checked, then its members are read too, and a token that may not is refused', async () => {
+    const fetch = answering([ok([]), ok(publicProject), ok([{ access_level: 50 }])]);
+    await client().checkAccess(developer, 'acme/platform/shop');
+    expect(sentPath(fetch, 2)).toBe(`${SHOP}/members/all`);
+
+    answering([
+      ok([]),
+      ok(publicProject),
+      { status: 403, body: { message: 'insufficient_granular_scope' }, headers: {} },
+    ]);
+    await expect(client().checkAccess(developer, 'acme/platform/shop')).rejects.toThrow(
+      'GitLab refused the request (403): insufficient_granular_scope',
+    );
+  });
+
   test('Given a project of the member’s, when the token is checked, then its merge requests are read; with none, the account', async () => {
-    const fetch = answering([ok([]), ok({ id: 7, username: 'dev' })]);
+    const fetch = answering([
+      ok([]),
+      ok(project('acme/platform/shop')),
+      ok({ id: 7, username: 'dev' }),
+    ]);
 
     expect(await client().checkAccess(developer, 'acme/platform/shop')).toBe(
       'Can read the merge requests of acme/platform/shop',
     );
     expect(await client().checkAccess(developer, null)).toBe('The credential works');
     expect(sentPath(fetch)).toBe(`${SHOP}/merge_requests`);
-    expect(sentPath(fetch, 1)).toBe('https://gitlab.com/api/v4/user');
+    expect(sentPath(fetch, 2)).toBe('https://gitlab.com/api/v4/user');
+    expect(fetch).toHaveBeenCalledTimes(3);
   });
 
   test('Given a member with no token, when GitLab is read, then it says where to add one, with no status: the whole read’s failure', async () => {
-    const gitlab = new GitLabClient(
-      new GitLabApiUtils(
-        {
-          forUse: (_owner: OwnerRef, _key: string, failures: VendorConnectionFailures) =>
-            Promise.reject(failures.noCredential('GitLab')),
-        } as unknown as VendorConnections,
-        new VendorHttpUtils(new ErrorUtils(), new OptionalUtils()),
-        new GitLabFailureUtils(new JsonUtils()),
-        new VendorFailureSentencesUtils(),
-        new GitLabFailureStrategy(),
-      ),
-      new GitLabMapper(new GitLabCursorUtils(), new GitLabReviewUtils()),
-      new GitLabCursorUtils(),
-      new GitLabReviewUtils(),
-      new GitLabReadsUtils(),
+    const gitlab = clientOver(
+      apiWith({
+        forUse: (_owner: OwnerRef, _key: string, failures: VendorConnectionFailures) =>
+          Promise.reject(failures.noCredential('GitLab')),
+      }),
     );
 
     const error = (await gitlab

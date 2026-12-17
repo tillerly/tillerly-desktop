@@ -30,13 +30,17 @@ export const GITHUB_CURSOR_SEPARATOR = '|';
 // A comment's cursor as GitHubCursorUtils writes it: GitHub's ISO time, then the id.
 export const GITHUB_COMMENT_CURSOR = /^(\d{4}-\d{2}-\d{2}T[^|]+)\|(\d+)$/;
 
-// The pull requests of a repository read at once: its open ones, which the loops read every tick.
+// The pull requests of a repository read at once, its open ones, which the loops read every tick, and
+// the pages of them read at most: forks' fill a page as any other, and are left out (D212).
 export const GITHUB_OPEN_PAGE = 100;
+export const GITHUB_OPEN_PAGES = 5;
 // The repositories of one query of open pull requests: a member's are read in queries of this many,
 // within GitHub's limit of nodes per query.
 export const GITHUB_REPOSITORIES_PER_QUERY = 20;
-// The pull requests of a branch read at once, newest first.
-export const GITHUB_BRANCH_PAGE = 10;
+// The pull requests of a branch read at once, newest first, and the pages read at most: a fork's may
+// take the same branch's name, so they are read on, and left out (D212).
+export const GITHUB_BRANCH_PAGE = 50;
+export const GITHUB_BRANCH_PAGES = 10;
 // The comments of each kind read at once on a pull request, the newest: a review longer than this
 // is read from its newest comments.
 export const GITHUB_COMMENT_PAGE = 100;

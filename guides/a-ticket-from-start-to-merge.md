@@ -5,10 +5,15 @@ picked in, through its Start, the plan, the code, the pull request, the build an
 It also covers what happens around an open pull request, where most of a ticket's life is spent:
 review comments, questions, red builds.
 
+The story is that of the installed Tillerly Desktop: one person, the **member**, on their own
+machine. Where it speaks of an organization, a colleague or a Reassign, it describes the hosted
+service for teams, which is planned and not offered yet.
+
 ## What the Builder is
 
 The Builder is a fixed flow of seven **Steps** — plan, publish, resolve, pull request, CI, QA,
-merge — and the pages that follow it. A ticket put in it is a **Builder ticket**: the tracker
+merge; on screen the first is **Plan & revision** and the last **Merged** — and the pages that
+follow it. A ticket put in it is a **Builder ticket**: the tracker
 ticket, its plan, and the state of each Step. The member puts tickets in; they never draw or
 change the flow.
 
@@ -28,8 +33,8 @@ the resolvers: they never search the tracker for work.
 ## Where the tickets come from
 
 **Start Workflow** (`/builder/start`, at the foot of the Builder's list) lists **the tickets of your projects** — not the epics, nor those already in the Builder —, read live from the ticket
-tracker (Jira today) by the service itself, with the member's own read-only credential for each
-tracker site (D31), one search per site. Each enabled project is read with its **ticket filter**:
+tracker (Jira, GitHub Issues or GitLab Issues) by the service itself, with the member's own
+credential for each tracker site (D31), one search per site. Each enabled project is read with its **ticket filter**:
 the tracker's project key, narrowed to a label when the project has one. A listed ticket can start
 in any enabled project of its site and project key, those whose filter reads it first; when there
 are several, Start asks which (D132). The label decides what is listed, not where it starts: a team
@@ -37,14 +42,14 @@ that puts its label on all its projects is offered all of them, and a project wh
 ticket — a label mistyped — is named above the list instead of disappearing from Start. One project
 never takes the others' tickets with it (D134): a project whose Tickets name no project, or one its
 tracker could not read — a GitHub repository the token does not see —, is named above the list, and
-the other projects of its site are still listed; on GitHub, a project whose Issues repository was
-left empty reads its own repository's issues.
+the other projects of its site are still listed; on GitHub and GitLab, a project whose Tickets were
+left with no project named reads its own repository's issues.
 
 - Each site gives its 1,000 most recently updated tickets. A site that cannot be read is named with
   why, and the other sites' tickets are still listed.
-- The list shows every ticket, whoever it is assigned to, those that can start first, 25 at a
+- The list shows every ticket not done yet, whoever it is assigned to, those that can start first, 25 at a
   time. A search by key or summary is above it; the filters are in the sidebar — the **code host**,
-  a checkbox per **repository** with how many tickets it reads, the **sprint** (All, the active and
+  when there is more than one, a checkbox per **repository** with how many tickets it reads, the **sprint** (All, the active and
   the next ones, Backlog). They live in the page's address, so a reload or a link keeps them, and
   so does the ticket chosen (`/builder/start/<key>`).
 
@@ -61,8 +66,9 @@ once, for a small fix that is already clear); three lines of what happens next, 
 many of the member's resolver slots are free now; then **Start Workflow**. The page stays on the
 list, nothing chosen: a toast says the ticket is in the Builder, with **Open** to its page, and
 the ticket leaves the list. A ticket that cannot start is listed after the others, dimmed, and its
-detail says why — of a plan, with a link to it; a resolver has it; in progress on the tracker; done.
-A bug the triage filed is started the same way from its item on Work, in a popover, **Start…**.
+detail says why — of a plan, with a link to it; a resolver has it; in progress on the tracker.
+A bug the triage filed is started the same way from its item on Work, or from its triage on the Triage
+page, in a popover, **Start…**.
 
 **On a branch that already exists** (D136). Start also asks the **Branch**: by default **New
 branch** `fix/PAY-123` or `feat/PAY-123`, or one of the repository's branches, found by its name,
@@ -74,10 +80,11 @@ branch another open ticket is already on. A ticket already in the Builder takes 
 by **Cancel**, then Start again on it: the cancel keeps its branch and its pull request.
 
 **What refuses a start.** The page does not offer, and the service refuses, a ticket that is
-already in the Builder or held open by another member's resolver (D61, D68); an epic; a ticket of a
-plan of the Plans page, which starts from its plan ([Planning](planning.md)); or one no enabled
-project reads, or whose project has no tracker site. The page alone also holds back a done one, and
-one in progress on the tracker under somebody else's name: somebody is already on it. One in
+already in the Builder; an epic; a ticket of a plan of the Plans page, which starts from its plan
+([Planning](planning.md)); one no enabled project can take, its Tickets being on another site or
+naming another project of the tracker (D132); and, in an organization, one held open by another
+member's resolver (D61, D68). The page alone also leaves out a done one, and holds back one in
+progress on the tracker under somebody else's name: somebody is already on it. One in
 progress under the member's own account can start: their resolvers move tickets to In Progress under that account.
 
 A start reads the ticket once and makes a faithful copy — summary, description, priority, points —
@@ -117,32 +124,34 @@ is skipped), or with **Publish** when it did (the Builder requests the implement
 the publish succeeded).
 
 **2. Publish.** Runs only when T1 changed: the **publisher** writes its title, description,
-priority and points to the tracker. An imported ticket keeps the summary its author gave it, unless
+priority and points, where the tracker has them, to the tracker. An imported ticket keeps the summary its author gave it, unless
 the revision changed the title. Pressing Implement on a changed T1 starts the resolver on what the
 tracker still shows, and leaves this Step pending.
 
 **3. Resolve.** A **resolver** session is queued on the member's least busy resolver **slot** — one
-of the resolvers on their **Runner**, as many as the tickets they work at once. The session
+of the resolvers on their **Runner**, as many as the tickets they work at once. While the member has
+pressed **Pause**, no session starts: each stays queued until **Resume** (D204). The session
 **claims** the ticket, so no other resolver takes it; assigns it on the tracker to the member's
-account and moves it to In Progress; has its **Runner** open a **worktree** (an isolated checkout
+account and moves it to In Progress (on GitHub and GitLab, being assigned is what says so); has its **Runner** open a **worktree** (an isolated checkout
 of the ticket, in a repository of its own) on `feat/PAY-123` for a story or task, `fix/PAY-123` for
 a bug, from the base branch — or on the existing branch chosen at Start, from that branch, reading
 its commits first and continuing them; implements the description; finds the repository's own checks and runs
 them in a sandbox, its git included; commits, has the Runner push its branch, never forced
 (D86), comments on the ticket which checks passed and which did not run, and moves it to In
-Review. It ends with the ticket `pushed` and a **human action** — an item on the Work page — "open
+Review (on GitHub and GitLab, its pull request says so). It ends with the ticket `pushed` and a **human action** — an item on the Work page — "open
 the PR", with its link; on a branch whose pull request is already open, no item: its comment says
 "Pushed to PR #N", and the service follows that pull request. Started without a plan, a ticket comes here at once.
 
-**4. Pull request.** The resolver cannot open the pull request: the code host credential (Bitbucket
-or GitHub; each project names its own code host, D129, D130) only reads. The member opens it; until then the Step **needs you**, and it **waits** while
+**4. Pull request.** The resolver cannot open the pull request: the code host credential (Bitbucket,
+GitHub or GitLab; each project names its own code host, D129, D162) only reads the code and its pull
+requests. The member opens it; until then the Step **needs you**, and it **waits** while
 the pull request is open, until the merge, as CI and QA move beside it. The **pull request watch**,
 every 2 minutes, reads the member's open pull requests; its **pull request sync** sees it open, marks the ticket `pr_open`, ticks the human action, and follows its
 **head commit**, its last commit.
 
 **5. CI.** The **build sync** reads, every minute, the builds of each open pull request's head
-commit from the CI provider (Buildkite today), across its organization, keeping the pipelines of the
-ticket's repository. They fold into one state: any failed or cancelled is failed, any running is
+commit from the CI provider (Buildkite, GitHub Actions or GitLab CI/CD), keeping those of the
+ticket's repository. The newest build of each pipeline counts, and they fold into one state: any failed or cancelled is failed, any running is
 running, all passed is passed; a green rebuild clears the red one. No setting per repository.
 
 **6. QA.** Once the build is green, QA needs the member. **QA done** is informational — there is
@@ -150,7 +159,8 @@ no "QA failed" — and holds for that head commit: a new commit makes QA wait ag
 
 **7. Merge.** Somebody merges the pull request on the code host. The pull request sync sees it and
 the Builder ticket is **done**; a merge before QA done still closes it. The service writes nothing to
-the tracker: moving the ticket to Done is the team's.
+the tracker: moving a Jira ticket to Done is the team's, while GitHub and GitLab close the issue
+themselves on a merge into the default branch, by the line the resolver ended its last commit with.
 
 ```mermaid
 stateDiagram-v2
@@ -175,13 +185,14 @@ stateDiagram-v2
 
 Each Step is pending, running, waiting (on a reviewer, a build not started), needs you, done,
 skipped, failed, or closed (the pull request was declined), and counts its **attempts**: a review
-sends the ticket back to resolve, a new commit back to CI and QA. The page puts the tickets with a
-Step that needs the member or failed under **Needs you**, on top, each with the button of what it
-waits for.
+sends the ticket back to resolve, a new commit back to CI and QA. The sidebar puts the tickets with a
+Step that needs the member or failed under **Needs you**, on top; the page of each has the button of
+what it waits for.
 
-Once the ticket is merged or declined, its resolver has the Runner remove its worktree. One left
-behind — a session that ended before it saw the merge, or one of an older layout — is
-listed on Settings › Worktrees with what it still holds, and its owner deletes it there (D84).
+The Runner never deletes a worktree on its own. A resolver has it removed when one of its sessions is
+the first to find the pull request merged or declined; when the pull request watch saw it first, or
+the worktree is of an older layout, it stays, listed on Settings › Worktrees with what it still
+holds, and its owner deletes it there (D84).
 
 ## Why only two gates
 
@@ -212,9 +223,18 @@ per comment that needs a decision. It cannot reply on the pull request. The memb
 comments start nothing by themselves (a reply to a reviewer would cost a session); **Read the
 comments** starts a review session that reads them (D81).
 
+**On a public repository not everyone is heard** (D212). There anyone may comment, so only the comments
+of who may write in the repository start a session, on the pull request and, when the ticket is an
+issue of GitHub or GitLab, on that issue too: on GitHub who has write access — and, on a pull request,
+the applications installed there —; on GitLab its developers and above; on Bitbucket the members of its
+workspace. Of a pull request the session reads only those comments; of an issue it reads every one. A
+stranger's pull request from a fork is never taken for a ticket's, whatever the name of its branch. In a
+private repository, where only who was invited comments, everyone is heard.
+
 Which comments are new is the code host's to say: the listener keeps a **cursor** of the newest
 comment handled, one the code host's adapter writes and orders (a comment's time and id, on
-Bitbucket as on GitHub, whose three kinds of comments only their time orders together), and the resolver keeps its own, the last comment it evaluated. The comments after the
+Bitbucket, GitHub and GitLab alike; on GitHub only the time orders its three kinds of comments
+together), and the resolver keeps its own, the last comment it evaluated. The comments after the
 newer of the two are new ([the review listener](../documents/pull-request-follow-up.md#review-listener)).
 
 ```mermaid
@@ -241,12 +261,15 @@ sequenceDiagram
 not its to take, or a check keeps failing, the resolver does not push and writes nothing on the
 ticket's tracker: it asks the member one to three questions, each with the answer it recommends
 and why, and what it tried, then ends. The ticket waits for them (`needs_human`), and its item on
-**Work** shows the questions with the recommendation picked, the other answers and **Other**; **Answer
+**Work** shows the questions with the recommendation picked, the other answers and **Another answer**, for the member's own words; **Answer
 and resume** keeps the answers and queues a **resumption** at once, which reads them and goes on, or
-asks again. A resolver's session that failed — its harness did not start, a timeout, a job its Runner
-refused — is an item of Work too, with **Fix it** to the page of Settings that fixes it and
-**Resume**; one the member cancelled, or that its Runner's stop interrupted, is not. The session's
-page ends with **Why it stopped**. The member does not have to be watching the dashboard to learn
+asks again. Until then a new comment on the ticket's pull request, if it has one,
+starts nothing; merged or declined, the ticket is closed all the same and its questions are done (D210). A resolver's session that failed — its harness did not
+start, a timeout, a job its Runner refused — is an item of Work too, with **Resume** and, when a page
+of Settings fixes it, the button that opens it (**Fix it on Settings › Harness**, **This machine** or
+**Connectors**); one the member cancelled, or that its Runner's stop interrupted, is not. The session's
+page ends with **Why it stopped**. A session refused a folder of the machine also offers **Allow this
+folder** there: once every one is allowed, the ticket it stopped starts again by itself (D206). The member does not have to be watching the dashboard to learn
 it: their [Tillerly Desktop](../documents/desktop.md#notifications-d158) shows a notification, "ACME-143
 needs you" with the first question, whose click opens the item on Work (D158) — as it does for a
 build that failed and a pull request opened on their tickets. The **answer listener** reads the ticket's comments on the tracker
@@ -267,7 +290,7 @@ sequenceDiagram
     end
     S-->>D: Needs you on Work, and a notification of their Tillerly Desktop (D158)
     alt questions
-        D->>S: Answer and resume (the recommendation picked, or Other)
+        D->>S: Answer and resume (the recommendation picked, or another answer)
         S->>R: a resumption that reads the answers
     else a failure
         D->>D: Fix it, on Settings
@@ -275,9 +298,9 @@ sequenceDiagram
     end
 ```
 
-**A red build.** CI turns red and offers **Fix the build**: a session that reads the failed builds
-through the tools of each red build's CI provider that read builds, jobs and logs — and no other
-tool of its server — and pushes a fix, or asks the member when the failure is not the
+**A red build.** CI turns red and offers **Fix the build**: a session that reads the failed builds and
+their logs — through the reading tools of GitHub's or GitLab's own server and no other tool of it, or,
+for Buildkite, through Tillerly itself (D163) — and pushes a fix, or asks the member when the failure is not the
 change's. It never starts by itself on a red build. **Resume** is one button, named by what it
 starts: **Fix the build** (a red build, even on a ticket waiting for a human), **Resume** (any
 other ticket waiting for a human, or left in progress) or **Read the comments** (any other open
@@ -295,13 +318,14 @@ after the other, even while resolver 2 is free (D58).
   next tickets ([Planning](planning.md)).
 - **Decline** on the code host — a pull request closed unmerged, whatever the code host calls it
   (declined, superseded, closed) — closes it as declined, its Pull request and Merge Steps closed.
-- **Cancel**, by the ticket's owner, at any Step until the merge. The pull request is read first, and
-  a code host that does not answer refuses the cancel rather than cancel a merge it could not see
+- **Cancel**, by the ticket's owner, at any Step until the merge. The pull request is read first,
+  whatever the ticket waits for, and a code host that does not answer refuses the cancel rather than cancel a merge it could not see
   (D63). Then its sessions stop, its plan is deleted, and its resolvers' ticket becomes `cancelled`.
-  Branch, pull request and tracker status are left as they are. The ticket can start again, from
-  scratch; a declined one is cancelled first. A ticket of a plan of Plans is withdrawn from its plan
+  Branch, pull request and tracker status are left as they are. The ticket can start again, from its
+  first Step: a branch it had pushed is continued, not started over, while the code host still has
+  it. A declined one is cancelled first. A ticket of a plan of Plans is withdrawn from its plan
   rather than deleted, and **Start again** on the plan puts it back (D80).
-- **Reassign**: a Builder ticket moves to a colleague only with its plan, with its queued sessions,
+- **Reassign**, in an organization: a Builder ticket moves to a colleague only with its plan, with its queued sessions,
   its resolvers' ticket (branch and pull request kept) and its human actions, never while a session
   runs (D59): see [People and teams](people-and-teams.md).
 
@@ -317,6 +341,7 @@ after the other, even while resolver 2 is free (D58).
 | Steps moved by events through an outbox | No context calls the Builder; nothing lost on a restart | Polling every context; each context calling the Builder |
 | The member opens the pull request and replies to reviewers | The code host credential stays read-only; the human decides what to reply | The resolver replying with a token that can write |
 | A stopped session asks on Work, never on the tracker (D159) | What stops a member's session is theirs to answer, in one place; the tracker's followers read no back-and-forth with an agent | A comment on the ticket answered there; a free-text reply; a conversation per ticket |
+| On a public repository only who may write in it is heard (D212) | Anyone may comment there: a stranger could spend the member's plan and put words before their agent | Everyone heard; the same check in private repositories |
 | An answer on an open pull request's ticket is told by its time | The resolvers comment with the member's account | Telling comments apart by author |
 | Fix the build is Resume, by hand | One entry point; the box stays red until a green commit | A fix started by itself on every red build |
 | Cancel leaves code host and tracker alone (D63) | The member decides what to close; a merge is never cancelled | Closing the PR or moving the ticket back; cancelling when the code host fails |
@@ -326,8 +351,8 @@ after the other, even while resolver 2 is free (D58).
 - **A release Step** after merge, done when the merge commit's build passed its release gate.
   Today the flow ends at the merge.
 - Recorded, not planned yet: a review listener that waits for a quiet moment, human actions that
-  inform told apart from those that ask, a notification when a Step waits for its owner (the Runner
-  app tells a human action, a build failed and a pull request opened, D158; Slack is not built). An agent
+  inform told apart from those that ask, a notification when a Step waits for its owner (Tillerly
+  Desktop tells a human action, a build failed and a pull request opened, D158; none goes to Slack). An agent
   opening the pull request and posting replies was left for later.
 
 ## Further reading
@@ -336,7 +361,7 @@ after the other, even while resolver 2 is free (D58).
 - [delivery](../documents/delivery.md): the resolvers' tickets, statuses, claims, human actions
 - [pull-request-follow-up](../documents/pull-request-follow-up.md): the syncs, the listeners, Resume
 - [domain-events](../documents/domain-events.md): the outbox
-- [README › The Builder](../README.md#the-builder): how to use it; [The agents](the-agents.md),
+- [tillerly.dev › The Builder](https://tillerly.dev/docs/builder/): how to use it; [The agents](the-agents.md),
   [One session, under the hood](a-session-under-the-hood.md)
 - [CONTEXT.md › Builder](../CONTEXT.md#builder), [› Delivery](../CONTEXT.md#delivery),
   [› Policies](../CONTEXT.md#policies), [› Decisions](../CONTEXT.md#decisions)

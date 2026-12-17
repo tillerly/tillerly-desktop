@@ -6,9 +6,9 @@ import type {
   BranchRef,
   CodeHostRepository,
   CommentsQuery,
+  CommentsRead,
   CommitRef,
   PullRequest,
-  PullRequestComment,
   PullRequestRef,
   RepositoryPage,
   RepositoryPullRequests,
@@ -78,6 +78,10 @@ export abstract class CodeHost {
   // branch by (D136).
   abstract branchExists(owner: OwnerRef, ref: BranchRef): Promise<boolean>;
 
+  // The lists of pull requests — the open ones of a repository or of several, those of a branch — hold
+  // only those whose branch is the repository's own (D212): a branch's name is how a ticket finds its
+  // pull request, and anyone may give it to a branch of a fork. One whose repository the code host does
+  // not say is left out.
   abstract listOpenPullRequests(owner: OwnerRef, repositorySlug: string): Promise<PullRequest[]>;
 
   // The open pull requests of several repositories of one member, in their order: what the loops read
@@ -93,13 +97,20 @@ export abstract class CodeHost {
   // two reads of the open ones.
   abstract listPullRequestsOfBranch(owner: OwnerRef, ref: BranchRef): Promise<PullRequest[]>;
 
+  // An open pull request that goes to a branch of the repository, a fork's as any other; null for none:
+  // what Start refuses an existing branch by (D136).
+  abstract openPullRequestInto(owner: OwnerRef, ref: BranchRef): Promise<PullRequest | null>;
+
   abstract getPullRequest(owner: OwnerRef, ref: PullRequestRef): Promise<PullRequest>;
 
   // The full hash of a commit of the repository, from an abbreviated one.
   abstract fullCommitHash(owner: OwnerRef, ref: CommitRef): Promise<string>;
 
-  // The comments after the query's cursor that are neither deleted nor resolved, oldest first.
-  abstract listComments(owner: OwnerRef, query: CommentsQuery): Promise<PullRequestComment[]>;
+  // The comments after the query's cursor that are neither deleted nor resolved, oldest first, of
+  // those Tillerly hears (D212): everyone's in a private repository, where only who was invited
+  // comments; in a public one only who may write in it, as far as the code host tells a member. An
+  // author it cannot be asked about is a failure, never a comment heard or passed over.
+  abstract listComments(owner: OwnerRef, query: CommentsQuery): Promise<CommentsRead>;
 
   // The newest of comments' cursors, as the adapter orders them; a cursor it cannot read — a value of
   // a resolver's that is no cursor, null — counts as none, and null when none is left.

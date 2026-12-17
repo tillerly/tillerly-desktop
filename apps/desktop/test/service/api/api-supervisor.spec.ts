@@ -2,14 +2,14 @@ import { existsSync, statSync } from 'node:fs';
 import { chmod, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:net';
 import { join } from 'node:path';
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import {
   appliedMigrationsSchema,
   endpointSchema,
   startFailureSchema,
   startWaitingSchema,
 } from '../../../src/service/api/api-service.validators';
-import { START_SAID } from '../../../src/service/api/api-service.constants';
+import { KEYCHAIN_MISSING_MS, START_SAID } from '../../../src/service/api/api-service.constants';
 import { z } from 'zod';
 import {
   type ApiServiceBench,
@@ -25,6 +25,10 @@ import {
 
 const START_MS = 90_000;
 const givenSchema = z.object({ env: z.record(z.string(), z.string()), pid: z.number() });
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 const read = async <T extends z.ZodType>(path: string, schema: T): Promise<z.infer<T>> =>
   schema.parse(JSON.parse(await readFile(path, 'utf8')));
@@ -144,8 +148,10 @@ describe.runIf(POSTGRES_HERE)("The API's service on a real PostgreSQL", () => {
     'Given the system’s keychain locked, when the service starts, then it waits before the API — start-waiting.json naming why, no API started, no failure written —; once unlocked, it starts the API, ready, and the wait’s file is gone',
     async () => {
       // given
-      bench.keychain.refusal =
-        "Couldn't access platform storage: Secret Service: unlock prompt was dismissed";
+      bench.keychain.refusal = {
+        kind: 'locked',
+        said: "Couldn't access platform storage: Secret Service: unlock prompt was dismissed",
+      };
       await rm(given, { force: true });
       const supervisor = bench.supervisor();
 
@@ -169,6 +175,71 @@ describe.runIf(POSTGRES_HERE)("The API's service on a real PostgreSQL", () => {
       expect(bench.keychain.reads).toBeGreaterThan(readsWhileLocked);
       expect(existsSync(bench.paths.waitingFile)).toBe(false);
       expect(existsSync(given)).toBe(true);
+
+      await supervisor.onApplicationShutdown();
+    },
+    START_MS,
+  );
+
+  test(
+    'Given a Linux with no keychain at all, when the service has waited for one as long as a desktop may take to bring it, then the start fails saying what to install — no API started, the wait’s file gone — instead of waiting for ever (D211)',
+    async () => {
+      // given
+      bench.keychain.refusal = {
+        kind: 'missing',
+        said: 'Platform failure: DBus error: The name org.freedesktop.secrets was not provided by any .service files',
+      };
+      await rm(given, { force: true });
+      const supervisor = bench.supervisor();
+
+      // when: still waited for at first, then the time a desktop may take is over
+      const started = supervisor.start();
+      await expect
+        .poll(() => existsSync(bench.paths.waitingFile), { timeout: START_MS })
+        .toBe(true);
+      const late = Date.now() + KEYCHAIN_MISSING_MS;
+      vi.spyOn(Date, 'now').mockReturnValue(late);
+
+      // then
+      expect(await started).toBe('failed');
+      expect(await read(bench.paths.failureFile, startFailureSchema)).toEqual({
+        kind: 'api',
+        firstLine: START_SAID.noKeychain,
+        backup: null,
+      });
+      expect(existsSync(bench.paths.waitingFile)).toBe(false);
+      expect(existsSync(given)).toBe(false);
+    },
+    START_MS,
+  );
+
+  test(
+    'Given a keychain waited for while locked longer than one missing is, when it goes missing for a moment — its daemon starting again as the person signs in —, then the start still waits, and goes on once it reads',
+    async () => {
+      // given
+      bench.keychain.refusal = { kind: 'locked', said: 'unlock prompt was dismissed' };
+      const supervisor = bench.supervisor();
+      const started = supervisor.start();
+      await expect
+        .poll(() => existsSync(bench.paths.waitingFile), { timeout: START_MS })
+        .toBe(true);
+      const clock = Date.now.bind(Date);
+      vi.spyOn(Date, 'now').mockImplementation(() => clock() + 20 * KEYCHAIN_MISSING_MS);
+
+      // when
+      bench.keychain.refusal = {
+        kind: 'missing',
+        said: 'Platform failure: DBus error: The name is not activatable',
+      };
+      const readsBefore = bench.keychain.reads;
+      await expect
+        .poll(() => bench.keychain.reads, { timeout: START_MS })
+        .toBeGreaterThan(readsBefore + 1);
+
+      // then
+      expect(existsSync(bench.paths.waitingFile)).toBe(true);
+      bench.keychain.refusal = null;
+      expect(await started).toBe('ready');
 
       await supervisor.onApplicationShutdown();
     },
@@ -410,7 +481,7 @@ describe.runIf(POSTGRES_HERE)("The API's service's first start", () => {
       expect(await bench.supervisor().start()).toBe('failed');
       expect((await read(bench.paths.failureFile, startFailureSchema)).backup).not.toBeNull();
       await bench.bundle(['init', 'more']);
-      bench.keychain.refusal = 'unlock prompt was dismissed';
+      bench.keychain.refusal = { kind: 'locked', said: 'unlock prompt was dismissed' };
       const supervisor = bench.supervisor();
 
       // when

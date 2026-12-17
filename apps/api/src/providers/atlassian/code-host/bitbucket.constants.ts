@@ -22,10 +22,8 @@ export const BITBUCKET_MAX_PAGES = 10;
 // The status that refuses the credential for every repository: a read of several ends at it.
 export const BITBUCKET_UNAUTHORIZED = 401;
 
-// What Bitbucket answers for a branch, a repository or a pull request it does not have.
-export const BITBUCKET_NOT_FOUND = 404;
 export const BITBUCKET_REFUSAL_FALLBACK =
-  'the token lacks a read scope for pull requests or repositories';
+  'the token lacks a read scope for pull requests, repositories or, for a public one, workspaces';
 
 // A Bitbucket Cloud remote (D164): its host, `ssh.` and `altssh.bitbucket.org` read as it, and a
 // repository by its workspace and its name.
@@ -44,8 +42,8 @@ export const BITBUCKET_PULL_REQUEST_STATES: Record<BitbucketPullRequestState, Pu
 // What separates a comment's creation time from its id in its cursor (BitbucketCursorUtils).
 export const BITBUCKET_CURSOR_SEPARATOR = '|';
 
-// The pull requests of a branch read at once, newest first.
-export const BITBUCKET_BRANCH_PAGE = 10;
+// The pull requests of a repository read at once, the most Bitbucket answers.
+export const BITBUCKET_PULL_REQUEST_PAGE = 50;
 // What a quoted value of a query escapes.
 export const BITBUCKET_QUERY_ESCAPED = /["\\]/g;
 
@@ -55,7 +53,7 @@ export const BITBUCKET_CONNECTOR: CatalogueConnector = {
     key: BITBUCKET_CONNECTOR_KEY,
     name: BITBUCKET_NAME,
     description:
-      'The resolvers read their pull requests and the review comments, through this service, read-only. Create an API token with the read scopes for pull requests and repositories only.',
+      'The resolvers read their pull requests and the review comments, through this service, read-only. Create an API token with the read scopes for pull requests and repositories only, and for workspaces when a repository is public.',
     kind: 'api',
     authMode: 'credential',
     authScheme: 'basic',

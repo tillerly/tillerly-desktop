@@ -164,6 +164,14 @@ the sentence each ended with (`INTERRUPTED_ENDINGS`), so a sentence reworded alo
 every session already ended from the count, with every test green: the former sentences stay beside the
 new ones, with a test that holds both.
 
+**When a shared method answers less than before, each caller is read for what it needed of what was
+taken out**, never only for whether it still compiles: a list narrowed for one reader is narrowed for
+all, with the same type, so nothing fails. The open pull requests of a code host stopped holding those
+that come from a fork, so that a fork's branch is never taken for a ticket's; Start read the same list
+to refuse a branch a pull request already goes to, and began accepting one a fork's pull request goes
+to. That caller asks a question of its own now (`CodeHost.openPullRequestInto`, forks included), with a
+test of what was taken out.
+
 **A command removed takes with it what only it called.** A command, a route or an entry point
 deleted leaves behind the code it was the only caller of, and the compiler says nothing: an export
 nobody imports is not an error. Each function, method, constant and port the removed code called is
@@ -240,7 +248,15 @@ Keep a finding only when all of these hold:
    agent fills).
 
 For a finding about behaviour — an invariant, a refusal, a race — prove it:
-the statement sequence that reaches the bad state, or a test that fails. For a
+the statement sequence that reaches the bad state, or a test that fails. **A
+finding that depends on a library, a tool or a system is confirmed only once that
+library was run in the case where it fails**, on the system the case is of — a
+container will do —, and is said to be "read, not tried" until then: our code
+shows what it asks, never what is answered. A keychain missing on Linux was
+reported as a start that waits for ever, read from our code alone; run there, the
+module fell back to the kernel's keyring and lost the keys at the next restart.
+**Every system the rule names is run**, not one for all: the words of a missing
+keychain, read on a Debian bus, were not those of Fedora's. For a
 rule the change adds, **invert it and run its spec**: if nothing fails, the
 test is the finding — and **read why it fails**: an inverted test must fail on
 its own assertion, never on a fixture it lacks run alone (a folder an earlier

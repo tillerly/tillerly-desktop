@@ -9,8 +9,12 @@ import { DAY_MS } from '../common/common.constants';
 export const PULL_REQUEST_OPEN: TicketStatus = 'pr_open';
 
 // The tickets whose pull request the pull request watch follows (D192): pushed, their pull request
-// not found yet, and open.
+// not found yet, and open. One waiting for its member is followed too, once its pull request is known,
+// for its end alone (TO_SYNC, D210).
 export const PULL_REQUEST_FOLLOWED: readonly TicketStatus[] = ['pushed', PULL_REQUEST_OPEN];
+
+// A ticket waiting for its member: a session of its resolver stopped on questions, or failed (D159).
+export const WAITING_FOR_MEMBER: TicketStatus = 'needs_human';
 
 // A merged, declined or cancelled ticket is done: a resolver may claim it again if it comes back to
 // To Do, or, cancelled, when it is started again from the Builder.

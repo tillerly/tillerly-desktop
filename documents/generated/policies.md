@@ -53,7 +53,7 @@ The prose is in [the node](../policies.md).
 | [`apps/api/src/policies/utils/policy-prompt.utils.ts`](../../apps/api/src/policies/utils/policy-prompt.utils.ts) | What a session is told of its member's Policy, after its prompt (D153): each command secret by its variable — never its value, which the API never holds — and each command it may run outside the sandbox. Empty when the Policy gives it neither. |
 | [`apps/api/src/policies/utils/policy-refusals.utils.ts`](../../apps/api/src/policies/utils/policy-refusals.utils.ts) | What an agent's sessions were refused that a rule of the member's can allow (D155): a tool the harness denied, on the server of one of their connectors — named as the harness names it, the longest server's name winning —, and a host their Runner's proxy refused on the loopback or by the network's closure (D202). What no rule could name, or a rule already allows, is left out. |
 | [`apps/api/test/policies/policy-fixtures.ts`](../../apps/api/test/policies/policy-fixtures.ts) | A member's connector as ConnectorsService answers it, for the Policy's utils: what a case sets, the rest as a custom MCP server stored with a credential has it. |
-| [`apps/runner/src/confirmations/confirmations.constants.ts`](../../apps/runner/src/confirmations/confirmations.constants.ts) | Constants: `POLICY_COMMAND`, `POLICY_CONFIRM_COMMAND`, `MACHINE_KEY_BYTES`. |
+| [`apps/runner/src/confirmations/confirmations.constants.ts`](../../apps/runner/src/confirmations/confirmations.constants.ts) | Constants: `POLICY_COMMAND`, `POLICY_CONFIRM_COMMAND`, `MACHINE_KEY_BYTES`, `COMMAND_CONFIRMED_HOW`, `SECRET_CONFIRMED_HOW`. |
 | [`apps/runner/src/confirmations/confirmations.errors.ts`](../../apps/runner/src/confirmations/confirmations.errors.ts) | Refusals: `CommandSecretNotConfirmed`, `ConfirmationStopped`, `ConfirmationNotAnswered`, `ConfirmationNotAsked`, `ConfirmationNotFound`, `ConfirmationNotPaired`, `MachineKeyUnreadable`. |
 | [`apps/runner/src/confirmations/confirmations.interface.ts`](../../apps/runner/src/confirmations/confirmations.interface.ts) | Interfaces: `ConfirmationRequest`, `MachineGrants`, `ConfirmationDecision`, `ConfirmationFacts`, `ConfirmationWay`, `PendingConfirmation`. |
 | [`apps/runner/src/confirmations/confirmations.module.ts`](../../apps/runner/src/confirmations/confirmations.module.ts) | The Machine confirmations (D160): what this machine lets its member's Policy run outside the sandbox, asked before a job's harness starts (SessionsModule) and answered on the control socket (ControlModule), both above it. It reads the pairing its confirmations belong to. |
@@ -129,7 +129,7 @@ The prose is in [the node](../policies.md).
 
 ## Tests
 
-18 specs, 176 tests.
+18 specs, 177 tests.
 
 - [`apps/api/test/integration/permission-requests.spec.ts`](../../apps/api/test/integration/permission-requests.spec.ts) — 32 tests. The Permission requests (D154) on the service started whole over a migrated PostgreSQL database: a request posted by the member's Runner for a run it holds, stored once by its id, one pending by run, kind and target; answered on the dashboard once, for the session, always — a rule of their Policy for the run's agent, in the same transaction — or deny, once, only while pending and its run running; closed with its run (RunFinished); the answer pushed to a Runner that said it asks (PERMISSION_REQUESTS_CAPABILITY) and sent again at its hello; the Runner app told.
   - A Permission request asked (D154) — 3
@@ -160,8 +160,8 @@ The prose is in [the node](../policies.md).
 - [`apps/api/test/policies/policy-refusals.spec.ts`](../../apps/api/test/policies/policy-refusals.spec.ts) — 9 tests. What an agent's sessions were refused that a rule of the member's can allow (D155): a denied tool read back on the server of one of their connectors, a refused host a destination can name — and neither when their Policy allows it already.
   - PolicyRefusalsUtils.toolsOf: a denied tool, on a connector of the member's (D155) — 6
   - PolicyRefusalsUtils.hostsOf: a refused host a destination can name (D155) — 3
-- [`apps/runner/test/confirmations/machine-confirmations.spec.ts`](../../apps/runner/test/confirmations/machine-confirmations.spec.ts) — 23 tests. The Machine confirmations (D160): what a job may run outside the sandbox once its machine answered for the lines it has not confirmed — asked of the Runner app watching, refused at once with none —, kept in the data folder under the pairing, never a refusal.
-  - MachineConfirmationsService (D160) — 17
+- [`apps/runner/test/confirmations/machine-confirmations.spec.ts`](../../apps/runner/test/confirmations/machine-confirmations.spec.ts) — 24 tests. The Machine confirmations (D160): what a job may run outside the sandbox once its machine answered for the lines it has not confirmed — asked of the Runner app watching, refused at once with none —, kept in the data folder under the pairing, never a refusal.
+  - MachineConfirmationsService (D160) — 18
   - ConfirmationLinesUtils — 3
   - MachineKeyService: a secret of the machine in a confirmation’s pairing (D176) — 3
 - [`apps/runner/test/permissions/ask-permission.spec.ts`](../../apps/runner/test/permissions/ask-permission.spec.ts) — 22 tests. ask_permission, the permission prompt tool of every session's harness (D154), through the Runner's own MCP server and a session's MCP client, as Claude Code calls it: read by the Claude adapter, a command first meeting the code's fixed limits, then the session's answers, then its member — whose answer arrives as the stream hands it —, a command allowed then confirmed on this machine (D160); answered in Claude Code's words, one text block of JSON.

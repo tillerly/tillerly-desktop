@@ -7,6 +7,7 @@ import type {
   AppliedMigrations,
   ChildWait,
   Endpoint,
+  KeychainRefusalKind,
   StartFailure,
   StartWaiting,
 } from './api-service.types';
@@ -143,4 +144,17 @@ export interface ServiceChildSpec {
   file: string;
   args: string[];
   env: NodeJS.ProcessEnv;
+}
+
+// The system's keychain refusing to be read: why, and in its own words.
+export interface KeychainRefusal {
+  kind: KeychainRefusalKind;
+  said: string;
+}
+
+// The wait for the keychain as it was last read: what it refuses, null once it can be read, and since
+// when (ms) it refuses for that kind of reason.
+export interface KeychainWait {
+  refusal: KeychainRefusal | null;
+  since: number;
 }

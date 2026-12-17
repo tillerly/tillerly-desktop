@@ -7,6 +7,8 @@ import {
   BRANCH_PULL_REQUESTS_QUERY,
   COMMENTS_QUERY,
   COMMIT_QUERY,
+  OPEN_PULL_REQUESTS_QUERY,
+  PULL_REQUESTS_INTO_QUERY,
   PULL_REQUEST_QUERY,
   REPOSITORIES_QUERY,
   REPOSITORY_QUERY,
@@ -14,8 +16,11 @@ import {
 } from './github-queries.constants';
 import {
   GITHUB_BRANCH_PAGE,
+  GITHUB_BRANCH_PAGES,
   GITHUB_COMMENT_PAGE,
   GITHUB_HOSTS,
+  GITHUB_OPEN_PAGE,
+  GITHUB_OPEN_PAGES,
   GITHUB_REPOSITORIES_PER_QUERY,
   GITHUB_SEARCH_PAGE,
   GITHUB_SEARCH_PAGES,
@@ -24,16 +29,22 @@ import {
 } from './github.constants';
 import { GitHubError } from './github.errors';
 import { GitHubMapper } from './github.mapper';
-import type { GitHubRepositoryPayload } from './github.types';
+import type { GitHubComment, GitHubPullRequestPages } from './github.interface';
+import type {
+  GitHubPullRequestPage,
+  GitHubPullRequestPayload,
+  GitHubRepositoryPayload,
+} from './github.types';
 import {
   branchDataSchema,
   accessDataSchema,
-  branchPullRequestsDataSchema,
   branchesDataSchema,
   commentsDataSchema,
   commitDataSchema,
   openPullRequestsDataSchema,
   pullRequestDataSchema,
+  pullRequestPageDataSchema,
+  pullRequestsDataSchema,
   repositoriesDataSchema,
   repositoryDataSchema,
   viewerDataSchema,
@@ -49,18 +60,20 @@ import type {
   BranchRef,
   CodeHostRepository,
   CommentsQuery,
+  CommentsRead,
   CommitRef,
   PullRequest,
-  PullRequestComment,
   PullRequestRef,
   RepositoryPage,
   RepositoryPullRequests,
   RepositoryQuery,
 } from '../../../connectors/code-hosts/code-hosts.interface';
 import type { VendorError } from '../../../connectors/connectors.errors';
+import { HeardCommentsUtils } from '../../../connectors/vendors/utils/heard-comments.utils';
 import type { OwnerRef } from '../../../tenancy/tenancy.interface';
 import { raise } from '../../../common/assert';
 import {
+  GITHUB_BOT_TYPE,
   GITHUB_CI_CONFIG_FILES,
   GITHUB_CONNECTOR_KEY,
   GITHUB_NAME,
@@ -72,13 +85,15 @@ import type { GitHubErrorKind, GitHubQuery } from '../github.interface';
 import type { GitHubGraphQlError } from '../github.types';
 import { GitHubFailureUtils } from '../utils/github-failure.utils';
 import { GitHubApiUtils } from '../utils/github-api.utils';
+import { GitHubAudienceUtils } from '../utils/github-audience.utils';
 import { GitHubCursorUtils } from './utils/github-cursor.utils';
 import { GitHubQueryUtils } from './utils/github-query.utils';
 
 // The second CodeHost (D129): read-only access to github.com with the member's fine-grained
 // token, through GitHub's GraphQL API — the lists of repositories and branches by their dates,
 // the three kinds of a pull request's comments with their threads' resolution in one query, the
-// open pull requests of every repository of a member in one query.
+// open pull requests of every repository of a member in one query —, and its REST API for what a user
+// may do in a repository (GitHubAudienceUtils).
 @Injectable()
 export class GitHubClient extends CodeHost {
   readonly connectorKey = GITHUB_CONNECTOR_KEY;
@@ -98,6 +113,8 @@ export class GitHubClient extends CodeHost {
     private readonly queries: GitHubQueryUtils,
     private readonly cursors: GitHubCursorUtils,
     private readonly failures: GitHubFailureUtils,
+    private readonly heard: HeardCommentsUtils,
+    private readonly audience: GitHubAudienceUtils,
   ) {
     super();
   }
@@ -244,36 +261,112 @@ export class GitHubClient extends CodeHost {
     if (!data || whole.length > 0 || this.failures.isRateLimitedBy(errors)) {
       throw this.failures.ofErrors(this.errors, errors);
     }
-    return repos.map((repo, index) => {
+    let reads: RepositoryPullRequests[] = [];
+    for (const [index, repo] of repos.entries()) {
       const alias = this.queries.aliasOf(index);
       const own = errors.filter((error) => error.path?.[0] === alias);
       const read = data[alias];
-      return {
+      reads = reads.concat({
         repo,
-        pullRequests: (read?.pullRequests.nodes ?? []).map((pr) => this.mapper.toPullRequest(pr)),
+        pullRequests: read ? await this.openOf(owner, repo, read.pullRequests) : [],
         failure: own.length > 0 || !read ? this.repositoryFailure(repo, own) : null,
-      };
-    });
+      });
+    }
+    return reads;
   }
 
-  // The newest few, newest first: a branch has few pull requests, and the newest is the one that
-  // counts.
+  // A repository's open pull requests from the first page of them, read on while there are more: forks'
+  // fill a page as the repository's own do. A page more that fails is the whole read's failure.
+  private async openOf(
+    owner: OwnerRef,
+    repo: string,
+    first: GitHubPullRequestPage,
+  ): Promise<PullRequest[]> {
+    const own = this.ownOf(first.nodes);
+    const after = this.nextOf(first);
+    if (after === null) {
+      return own;
+    }
+    return own.concat(
+      await this.ownOfPages(owner, {
+        repo,
+        query: OPEN_PULL_REQUESTS_QUERY,
+        variables: { first: GITHUB_OPEN_PAGE },
+        after,
+        most: GITHUB_OPEN_PAGES - 1,
+      }),
+    );
+  }
+
+  // Newest first, read on while there are more: a branch has few pull requests of its own, and any
+  // number of forks may name one of theirs the same.
   async listPullRequestsOfBranch(
     owner: OwnerRef,
     { repo, branch }: BranchRef,
   ): Promise<PullRequest[]> {
+    return this.ownOfPages(owner, {
+      repo,
+      query: BRANCH_PULL_REQUESTS_QUERY,
+      variables: { branch, first: GITHUB_BRANCH_PAGE },
+      after: null,
+      most: GITHUB_BRANCH_PAGES,
+    });
+  }
+
+  // The repository's own pull requests among the pages of a list, until GitHub names no next one or
+  // `most` were read.
+  private async ownOfPages(
+    owner: OwnerRef,
+    { repo, query, variables, after, most }: GitHubPullRequestPages,
+  ): Promise<PullRequest[]> {
+    const asked = Object.entries(variables).concat(Object.entries(this.queries.partsOf(repo)));
+    let own: PullRequest[] = [];
+    let cursor = after;
+    for (let page = 0; page < most; page += 1) {
+      const { repository } = await this.read(
+        owner,
+        { query, variables: Object.fromEntries(asked.concat([['after', cursor]])) },
+        pullRequestPageDataSchema,
+      );
+      const read = (repository ?? raise(this.failures.notShown(this.errors, repo))).pullRequests;
+      own = own.concat(this.ownOf(read.nodes));
+      cursor = this.nextOf(read);
+      if (cursor === null) {
+        break;
+      }
+    }
+    return own;
+  }
+
+  // The cursor of the page after one; null when it is the last.
+  private nextOf({ pageInfo }: GitHubPullRequestPage): string | null {
+    return pageInfo.hasNextPage ? (pageInfo.endCursor ?? null) : null;
+  }
+
+  async openPullRequestInto(
+    owner: OwnerRef,
+    { repo, branch }: BranchRef,
+  ): Promise<PullRequest | null> {
     const parts = this.queries.partsOf(repo);
     const { repository } = await this.read(
       owner,
       {
-        query: BRANCH_PULL_REQUESTS_QUERY,
-        variables: { owner: parts.owner, name: parts.name, branch, first: GITHUB_BRANCH_PAGE },
+        query: PULL_REQUESTS_INTO_QUERY,
+        variables: { owner: parts.owner, name: parts.name, branch },
       },
-      branchPullRequestsDataSchema,
+      pullRequestsDataSchema,
     );
-    return (repository ?? raise(this.failures.notShown(this.errors, repo))).pullRequests.nodes.map(
-      (pr) => this.mapper.toPullRequest(pr),
-    );
+    const { pullRequests } = repository ?? raise(this.failures.notShown(this.errors, repo));
+    const into = pullRequests.nodes.at(0);
+    return into ? this.mapper.toPullRequest(into) : null;
+  }
+
+  // The pull requests of the repository's own branches (D212): never a fork's, nor one GitHub does not
+  // say of.
+  private ownOf(pullRequests: readonly GitHubPullRequestPayload[]): PullRequest[] {
+    return pullRequests
+      .filter((pr) => pr.isCrossRepository === false)
+      .map((pr) => this.mapper.toPullRequest(pr));
   }
 
   async getPullRequest(owner: OwnerRef, { repo, id }: PullRequestRef): Promise<PullRequest> {
@@ -310,11 +403,8 @@ export class GitHubClient extends CodeHost {
 
   // The comments of the three kinds after the cursor, neither hidden nor in a resolved thread, oldest
   // first. GitHub cannot filter them by date: the newest GITHUB_COMMENT_PAGE of each kind are
-  // read, and those after the cursor kept.
-  async listComments(
-    owner: OwnerRef,
-    { repo, id, after }: CommentsQuery,
-  ): Promise<PullRequestComment[]> {
+  // read, and those after the cursor kept; of them, those heard (D212).
+  async listComments(owner: OwnerRef, { repo, id, after }: CommentsQuery): Promise<CommentsRead> {
     const parts = this.queries.partsOf(repo);
     const { repository } = await this.read(
       owner,
@@ -328,15 +418,38 @@ export class GitHubClient extends CodeHost {
       repository?.pullRequest ??
       raise(this.failures.notShown(this.errors, `pull request #${id} of ${repo}`));
     const from = this.cursors.positionOf(after);
-    return this.mapper
+    const comments = this.mapper
       .commentsOf(
         pullRequest.comments.nodes,
         pullRequest.reviews.nodes,
         pullRequest.reviewThreads.nodes,
       )
       .filter((comment) => this.cursors.isAfter(comment, from))
-      .sort((a, b) => this.cursors.compare(a, b))
-      .map((comment) => this.mapper.toComment(comment));
+      .sort((a, b) => this.cursors.compare(a, b));
+    const heard = await this.heard.of({
+      comments,
+      authorOf: (comment) => this.mapper.authorKeyOf(comment.author),
+      // Not said, it is taken for public.
+      isPublic: () => Promise.resolve(repository?.isPrivate !== true),
+      mayWrite: (_author, comment) => this.mayWrite(owner, repo, comment),
+    });
+    return {
+      comments: heard.map((comment) => this.mapper.toComment(comment)),
+      newest: this.cursors.newest(comments.map((comment) => this.cursors.ofComment(comment))),
+    };
+  }
+
+  // Whether who wrote a comment may write in the repository: an application, which comments only
+  // where who administers it installed it, or a user GitHub answers so for.
+  private async mayWrite(
+    owner: OwnerRef,
+    repo: string,
+    { author }: GitHubComment,
+  ): Promise<boolean> {
+    if (author.__typename === GITHUB_BOT_TYPE) {
+      return true;
+    }
+    return this.audience.mayWrite(owner, this.queries.partsOf(repo), author.login, this.errors);
   }
 
   newestCursor(cursors: readonly (string | null)[]): string | null {
@@ -353,20 +466,24 @@ export class GitHubClient extends CodeHost {
     return this.mapper.idsOf(viewer);
   }
 
-  // Checks the token on a repository when one is known, else on the account.
+  // Checks the token on a repository when one is known, else on the account; on one anyone sees, that
+  // it may ask what a user may do there too, which says whose comments are heard: of its own account.
   async checkAccess(owner: OwnerRef, repo: string | null): Promise<string> {
-    if (repo) {
-      const { repository } = await this.read(
-        owner,
-        { query: ACCESS_QUERY, variables: this.queries.partsOf(repo) },
-        accessDataSchema,
-      );
-      return repository
-        ? `Can read the pull requests of ${repo}`
-        : raise(this.failures.notShown(this.errors, repo));
+    if (repo === null) {
+      await this.read(owner, { query: VIEWER_QUERY, variables: {} }, viewerDataSchema);
+      return 'The credential works';
     }
-    await this.read(owner, { query: VIEWER_QUERY, variables: {} }, viewerDataSchema);
-    return 'The credential works';
+    const parts = this.queries.partsOf(repo);
+    const { repository, viewer } = await this.read(
+      owner,
+      { query: ACCESS_QUERY, variables: { owner: parts.owner, name: parts.name } },
+      accessDataSchema,
+    );
+    const { isPrivate } = repository ?? raise(this.failures.notShown(this.errors, repo));
+    if (isPrivate !== true) {
+      await this.audience.permissionOf(owner, parts, viewer.login, this.errors);
+    }
+    return `Can read the pull requests of ${repo}`;
   }
 
   // The data of a query that must be answered whole, refused as the code host's.

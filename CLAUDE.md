@@ -22,7 +22,7 @@ those of `CONTEXT.md`.
 
 | Question | Where | |
 |---|---|---|
-| What is this tool, for the person using it? | [`README.md`](README.md) | install, use, data, commands |
+| What is this tool, for the person using it? | [`README.md`](README.md) | a presentation anybody can read; its use is documented at [tillerly.dev/docs](https://tillerly.dev/docs/) (D209) |
 | What do the words mean, and what was decided? | [`CONTEXT.md`](CONTEXT.md) | bounded contexts, ubiquitous language, aggregates, decisions |
 | What does the code do, feature by feature? | [`documents/GRAPH.md`](documents/GRAPH.md) | one node per feature, every package |
 | How does it work, flow by flow, for the people who decide the product? | [`guides/`](guides/README.md) | a story per flow, linking to the nodes, never copying them |
@@ -60,7 +60,8 @@ change.** A stale document is worse than a missing one, because it is believed.
   needs an entry and its edges (`GRAPH.md`'s table and diagram are generated);
 - `scripts/commands.json` — a script added to `package.json` needs its sentence;
 - `CONTEXT.md` when a term, an invariant or a decision changed;
-- `README.md` when what the person using the tool sees or does changed;
+- `README.md` when what the tool is, needs or works with changed, `CONTRIBUTING.md` when how it runs
+  from a checkout did (D209);
 - the guide under `guides/` that tells a flow the change altered.
 
 This is checked, not trusted:

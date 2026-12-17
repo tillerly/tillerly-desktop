@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { GITHUB_REPOSITORY } from '../github-issues.constants';
 import { GitHubIssuesError } from '../github-issues.errors';
-import type { GitHubIssueSource, GitHubRepositoryRef } from '../github-issues.interface';
+import type { GitHubRepositoryRef } from '../../github.interface';
+import type { GitHubIssueSource } from '../github-issues.interface';
 
 // What GitHub's search is asked: the issues of a project's repository and its label, and the
 // open epics of the repositories of a plan. Only what a qualifier cannot be broken by reaches it: a

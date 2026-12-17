@@ -170,7 +170,9 @@ test.describe('Builder: Start on an existing branch, its open pull request then 
     await fakeVendors.putPullRequest({
       repo: ON_A_BRANCH,
       id: 72,
+      // A contributor's, from their fork: it is refused as any other (D212).
       title: 'Stacked on release/08',
+      fork: 'stranger/on-a-branch',
       branch: 'release/09',
       state: 'OPEN',
       createdOn: twoDaysAgo,
@@ -188,6 +190,12 @@ test.describe('Builder: Start on an existing branch, its open pull request then 
     await sheet.getByRole('radio', { name: 'Without a plan' }).click();
     await expect(
       sheet.getByText('It enters the Builder as its tracker has it: no plan to review.'),
+    ).toBeVisible();
+    // The pull request is the member's to open: no resolver opens one.
+    await expect(
+      sheet.getByText(
+        'A resolver works on it on its ticket branch, then asks you to open its pull request.',
+      ),
     ).toBeVisible();
 
     // A branch an open pull request goes to: the API refuses it, in its words, under the button.

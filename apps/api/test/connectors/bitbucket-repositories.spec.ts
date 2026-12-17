@@ -12,6 +12,8 @@ import type { VendorConnections } from '../../src/connectors/vendors/vendor-conn
 import { developer } from '../integration/database';
 import { VendorHttpUtils } from '../../src/connectors/vendors/vendor-http.utils';
 import { VendorFailureSentencesUtils } from '../../src/connectors/vendors/utils/vendor-failure-sentences.utils';
+import { HeardCommentsUtils } from '../../src/connectors/vendors/utils/heard-comments.utils';
+import { VendorAbsenceUtils } from '../../src/connectors/vendors/utils/vendor-absence.utils';
 import { BitbucketFailureStrategy } from '../../src/providers/atlassian/code-host/bitbucket-failure.strategy';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 
@@ -30,6 +32,8 @@ const client = () =>
     new BitbucketCursorUtils(),
     new VendorFailureSentencesUtils(),
     new BitbucketFailureStrategy(),
+    new HeardCommentsUtils(),
+    new VendorAbsenceUtils(),
   );
 
 const answering = (body: object) => {
@@ -38,8 +42,12 @@ const answering = (body: object) => {
   return fetch;
 };
 
-const urlOf = (fetch: ReturnType<typeof answering>): string =>
-  String((fetch.mock.calls[0] as unknown[])[0]);
+// A stand-in of fetch, with the arguments of each call.
+interface AskedFetch {
+  mock: { calls: unknown[][] };
+}
+
+const urlOf = (fetch: AskedFetch): string => String(fetch.mock.calls[0]?.[0]);
 
 // Its name on Bitbucket is the one shown, with capitals and spaces; its slug is the clone's folder.
 const payments = {
@@ -223,7 +231,19 @@ describe('One branch of a repository on Bitbucket, by its name (D136)', () => {
 });
 
 // A pull request as Bitbucket answers it, in Bitbucket's words for its state.
-const pullRequestIn = (state: string) => ({ id: 7, title: 'Fix the payments', state });
+const pullRequestIn = (state: string) => pullRequestFrom(7, state, 'acme/app');
+
+// A pull request of acme/app from a branch of a repository: its own, a fork's, or one gone (null).
+const pullRequestFrom = (id: number, state: string, repository: string | null) => ({
+  id,
+  title: 'Fix the payments',
+  state,
+  source: {
+    branch: { name: 'fix/payments' },
+    repository: repository === null ? null : { full_name: repository },
+  },
+  destination: { branch: { name: 'main' }, repository: { full_name: 'acme/app' } },
+});
 
 describe('The pull requests of a repository on Bitbucket, in the domain’s words', () => {
   test.each([
@@ -247,6 +267,72 @@ describe('The pull requests of a repository on Bitbucket, in the domain’s word
 
     await expect(client().getPullRequest(developer, { repo: 'acme/app', id: 7 })).rejects.toThrow();
     expect(pullRequestSchema.safeParse(pullRequestIn('DRAFT')).success).toBe(false);
+  });
+});
+
+describe('The pull requests of forks on Bitbucket (D212)', () => {
+  // Bitbucket answering its pages in turn.
+  const answeringPages = (pages: readonly object[]) => {
+    const fetch = vi.fn((_url: string) =>
+      Promise.resolve(
+        new Response(JSON.stringify(pages[fetch.mock.calls.length - 1] ?? {}), { status: 200 }),
+      ),
+    );
+    vi.stubGlobal('fetch', fetch);
+    return fetch;
+  };
+
+  test('Given pull requests from a fork and from one deleted since, beside the repository’s own, when the open ones are read, then only the repository’s own is told', async () => {
+    answeringPages([
+      {
+        values: [
+          pullRequestFrom(9, 'OPEN', 'stranger/app'),
+          pullRequestFrom(8, 'OPEN', null),
+          pullRequestFrom(3, 'OPEN', 'acme/app'),
+        ],
+      },
+    ]);
+
+    const open = await client().listOpenPullRequests(developer, 'acme/app');
+
+    expect(open.map(({ id }) => id)).toEqual([3]);
+  });
+
+  test('Given a fork’s open pull request that goes to a branch, and a branch none goes to, when each is asked, then the fork’s is told, and none (D136)', async () => {
+    const fetch = answeringPages([
+      { values: [pullRequestFrom(9, 'OPEN', 'stranger/app')] },
+      { values: [] },
+    ]);
+    const ask = (branch: string) =>
+      client().openPullRequestInto(developer, { repo: 'acme/app', branch });
+
+    expect((await ask('release/2'))?.id).toBe(9);
+    expect(await ask('release/3')).toBeNull();
+    const asked = new URL(String(fetch.mock.calls[0]?.[0])).searchParams;
+    expect(Object.fromEntries(asked)).toEqual({
+      state: 'OPEN',
+      pagelen: '1',
+      q: 'destination.branch.name = "release/2"',
+    });
+  });
+
+  test('Given a page of forks’ pull requests from branches of the same name, when a branch’s are read, then the next page is read on, and the repository’s own is found', async () => {
+    const next = 'https://api.bitbucket.org/2.0/repositories/acme/app/pullrequests?page=2';
+    const fetch = answeringPages([
+      { values: [pullRequestFrom(9, 'OPEN', 'stranger/app')], next },
+      { values: [pullRequestFrom(3, 'MERGED', 'acme/app')] },
+    ]);
+
+    const ofBranch = await client().listPullRequestsOfBranch(developer, {
+      repo: 'acme/app',
+      branch: 'fix/payments',
+    });
+
+    const asked = new URL(String(fetch.mock.calls[0]?.[0]));
+    expect(asked.searchParams.get('q')).toBe('source.branch.name = "fix/payments"');
+    expect(asked.searchParams.get('pagelen')).toBe('50');
+    expect(fetch.mock.calls[1]?.[0]).toBe(next);
+    expect(ofBranch.map(({ id }) => id)).toEqual([3]);
   });
 });
 
@@ -308,13 +394,79 @@ const commentOf = (id: number, extra: object = {}) => ({
   ...extra,
 });
 
+// Bitbucket answering by the address asked: the comments, the repository — private unless said —, and
+// the workspace's members, a 404 or the status given for who is not one.
+const answeringComments = (
+  values: readonly object[],
+  {
+    isPrivate = true,
+    members = [],
+    refused = 404,
+  }: { isPrivate?: boolean; members?: readonly string[]; refused?: number } = {},
+) => {
+  const fetch = vi.fn((url: string) => {
+    const member = /\/workspaces\/acme\/members\/(.+)$/.exec(decodeURIComponent(url))?.[1];
+    const answers: [boolean, object, number][] = [
+      [url.includes('/comments'), { values }, 200],
+      [member !== undefined && members.includes(member), { user: {} }, 200],
+      [member !== undefined, { error: { message: 'not a member' } }, refused],
+      [true, { full_name: 'acme/app', is_private: isPrivate }, 200],
+    ];
+    const [, body, status] = answers.find(([holds]) => holds) ?? [true, {}, 404];
+    return Promise.resolve(new Response(JSON.stringify(body), { status }));
+  });
+  vi.stubGlobal('fetch', fetch);
+  return fetch;
+};
+
+describe('Whose comments are heard on a public repository of Bitbucket (D212)', () => {
+  const by = (id: number, uuid: string) => commentOf(id, { user: { uuid } });
+  const read = () => client().listComments(developer, { repo: 'acme/app', id: 7, after: null });
+
+  test('Given a public repository, when its comments are read, then those of its workspace’s members are told, a stranger’s and one with no user are not, each author is asked about once, and the newest cursor is the newest read', async () => {
+    const fetch = answeringComments(
+      [by(1, '{bea}'), by(2, '{stranger}'), by(3, '{bea}'), commentOf(4)],
+      { isPrivate: false, members: ['{bea}'] },
+    );
+
+    const { comments, newest } = await read();
+
+    expect(comments.map(({ id }) => id)).toEqual([1, 3]);
+    expect(newest).toBe('2026-11-04T10:00:00Z|4');
+    expect(fetch.mock.calls.map(([url]) => url).filter((url) => url.includes('members'))).toEqual([
+      'https://api.bitbucket.org/2.0/workspaces/acme/members/%7Bbea%7D',
+      'https://api.bitbucket.org/2.0/workspaces/acme/members/%7Bstranger%7D',
+    ]);
+  });
+
+  test('Given a token that may not read the workspace, when a comment is read, then the read fails: the comment is neither heard nor passed over', async () => {
+    answeringComments([by(1, '{bea}')], { isPrivate: false, refused: 403 });
+
+    await expect(read()).rejects.toMatchObject({ status: 403 });
+  });
+
+  test('Given a public repository, when the credential is tested, then its workspace’s members are read too; a private one’s are not', async () => {
+    const onPublic = answeringComments([], { isPrivate: false });
+    await client().checkAccess(developer, 'acme/app');
+    expect(onPublic.mock.calls.map(([url]) => url)).toContain(
+      'https://api.bitbucket.org/2.0/workspaces/acme/members?pagelen=1',
+    );
+
+    const onPrivate = answeringComments([]);
+    await client().checkAccess(developer, 'acme/app');
+    expect(onPrivate.mock.calls.some(([url]) => url.includes('members'))).toBe(false);
+  });
+});
+
 describe('The comments of a pull request on Bitbucket, after a cursor', () => {
   test('Given no cursor, when the comments are listed, then every one is asked, each with its creation time and its id as its cursor, deleted and resolved ones left out', async () => {
-    const fetch = answering({
-      values: [commentOf(1), commentOf(2, { deleted: true }), commentOf(3, { resolution: {} })],
-    });
+    const fetch = answeringComments([
+      commentOf(1),
+      commentOf(2, { deleted: true }),
+      commentOf(3, { resolution: {} }),
+    ]);
 
-    const comments = await client().listComments(developer, {
+    const { comments } = await client().listComments(developer, {
       repo: 'acme/app',
       id: 7,
       after: null,
@@ -332,9 +484,13 @@ describe('The comments of a pull request on Bitbucket, after a cursor', () => {
   ])(
     'Given %s, when the comments are listed, then only those after its id are asked and kept',
     async (_case, after) => {
-      const fetch = answering({ values: [commentOf(4), commentOf(5)] });
+      const fetch = answeringComments([commentOf(4), commentOf(5)]);
 
-      const comments = await client().listComments(developer, { repo: 'acme/app', id: 7, after });
+      const { comments } = await client().listComments(developer, {
+        repo: 'acme/app',
+        id: 7,
+        after,
+      });
 
       expect(new URL(urlOf(fetch)).searchParams.get('q')).toBe('id > 4');
       expect(comments.map(({ id }) => id)).toEqual([5]);

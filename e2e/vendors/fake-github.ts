@@ -3,6 +3,8 @@ import {
   FAKE_GITHUB_ACCOUNT,
   FAKE_GITHUB_ISSUES,
   FAKE_GITHUB_REPOSITORIES,
+  FAKE_GITHUB_WRITERS,
+  FAKE_PUBLIC_REPOSITORIES,
   REFUSED_TOKEN,
 } from './vendors.constants';
 import type {
@@ -27,11 +29,11 @@ interface GraphQlBody {
   variables?: Variables;
 }
 
-// GitHub's GraphQL API as the GitHubClient and the GitHubIssuesClient read it, with the
-// fake's repositories, pull requests, conversation comments and issues: enough for the connection
-// test, the import, the pull request sync, the review listener, the Builder's list and Start; and its
-// REST API's workflow runs (answerRest). A query is known by what it selects; a repository the fake does not
-// have is null with a NOT_FOUND error, as GitHub answers.
+// GitHub's GraphQL API as the GitHubClient and the GitHubIssuesClient read it, with the fake's
+// repositories, pull requests, comments and issues: enough for the connection test, the import, the
+// pull request sync, the review and answer listeners, the Builder's list and Start; and its REST API's
+// workflow runs and permissions (answerRest). A query is known by what it selects; a repository the
+// fake does not have is null with a NOT_FOUND error, as GitHub answers.
 export class FakeGitHub {
   constructor(private readonly openReads: OpenReads) {}
 
@@ -57,16 +59,25 @@ export class FakeGitHub {
       .concat(run);
   }
 
-  // GitHub's REST API as the GitHubActionsClient reads it: the workflow runs of a repository, on
-  // one commit when head_sha says which; a repository the fake does not have is a 404.
+  // GitHub's REST API: the workflow runs of a repository as the GitHubActionsClient reads them, on
+  // one commit when head_sha says which; what a user may do in one as the GitHubClient asks it (D212); a
+  // repository the fake does not have is a 404.
   answerRest(path: string, params: URLSearchParams, authorization: string | undefined): FakeAnswer {
     if (!this.accepts(authorization)) {
       return { status: 401, body: { message: 'Bad credentials' } };
     }
-    const runsOf = /^\/repos\/([^/]+)\/([^/]+)\/actions\/runs$/.exec(path);
-    const slug = runsOf ? this.slugOf(runsOf[1], runsOf[2]) : '';
+    const asked =
+      /^\/repos\/([^/]+)\/([^/]+)\/(?:actions\/runs|collaborators\/([^/]+)\/permission)$/.exec(
+        path,
+      );
+    const slug = asked ? this.slugOf(asked[1], asked[2]) : '';
     if (!FAKE_GITHUB_REPOSITORIES.includes(slug)) {
       return { status: 404, body: { message: 'Not Found' } };
+    }
+    const login = asked?.[3];
+    if (login !== undefined) {
+      const permission = FAKE_GITHUB_WRITERS.includes(login) ? 'write' : 'read';
+      return { status: 200, body: { permission, role_name: permission } };
     }
     const headSha = params.get('head_sha');
     return {
@@ -103,7 +114,10 @@ export class FakeGitHub {
       // An issue's comments, never a pull request's (whose query reads its reviewThreads).
       [
         /issue\(number[\s\S]*comments\(last/,
-        () => this.withRepository(variables, () => ({ issue: this.issueComments() })),
+        () =>
+          this.withRepository(variables, (slug) => ({
+            issue: this.issueComments(slug, Number(variables.number)),
+          })),
       ],
       [/issue\(number/, () => this.issue(variables)],
       [
@@ -112,12 +126,15 @@ export class FakeGitHub {
       ],
       [/r0: repository/, () => this.openPullRequestsOf(variables, authorization)],
       [/viewer \{\s*repositories/, () => this.repositories(variables)],
+      // The connection test on a repository, which reads the token's account beside it.
+      [/pullRequests\(first: 1\)/, () => this.access(variables)],
       [/viewer \{ login/, () => ok({ viewer: FAKE_GITHUB_ACCOUNT })],
-      [/reviewThreads/, () => this.commentsOf(variables)],
       [
-        /pullRequests\(first: 1\)/,
-        () => this.withRepository(variables, () => ({ pullRequests: { totalCount: 0 } })),
+        /\{ isPrivate \}/,
+        () => this.withRepository(variables, (slug) => ({ isPrivate: this.isPrivate(slug) })),
       ],
+      [/baseRefName: \$branch/, () => this.intoBranch(variables)],
+      [/reviewThreads/, () => this.commentsOf(variables)],
       [/pullRequests\(headRefName/, () => this.ofBranch(variables)],
       // One branch by its full ref (D136): the fake Bitbucket's branches, the same in every repository.
       [
@@ -215,6 +232,7 @@ export class FakeGitHub {
                   nodes: this.pullRequests
                     .filter((each) => each.repo === slug && each.state === 'OPEN')
                     .map((each) => this.pullRequestView(each)),
+                  pageInfo: { hasNextPage: false, endCursor: null },
                 },
               }
             : null,
@@ -224,6 +242,32 @@ export class FakeGitHub {
     return ok(data);
   }
 
+  private isPrivate(slug: string): boolean {
+    return !FAKE_PUBLIC_REPOSITORIES.includes(slug);
+  }
+
+  private access(variables: Variables): FakeAnswer {
+    const slug = this.slugOf(variables.owner, variables.name);
+    return FAKE_GITHUB_REPOSITORIES.includes(slug)
+      ? ok({
+          viewer: FAKE_GITHUB_ACCOUNT,
+          repository: { isPrivate: this.isPrivate(slug), pullRequests: { totalCount: 0 } },
+        })
+      : this.withRepository(variables, () => ({}));
+  }
+
+  // The open ones that go to a branch, forks' too (D136).
+  private intoBranch(variables: Variables): FakeAnswer {
+    return this.withRepository(variables, (slug) => ({
+      pullRequests: {
+        nodes: this.pullRequests
+          .filter((each) => each.repo === slug && each.state === 'OPEN')
+          .filter((each) => (each.destination ?? 'main') === variables.branch)
+          .map((each) => this.pullRequestView(each)),
+      },
+    }));
+  }
+
   private ofBranch(variables: Variables): FakeAnswer {
     return this.withRepository(variables, (slug) => ({
       pullRequests: {
@@ -231,6 +275,7 @@ export class FakeGitHub {
           .filter((each) => each.repo === slug && each.branch === variables.branch)
           .sort((a, b) => b.createdOn.localeCompare(a.createdOn))
           .map((each) => this.pullRequestView(each)),
+        pageInfo: { hasNextPage: false, endCursor: null },
       },
     }));
   }
@@ -247,6 +292,7 @@ export class FakeGitHub {
   // The conversation's comments; no review and no thread.
   private commentsOf(variables: Variables): FakeAnswer {
     return this.withRepository(variables, (slug) => ({
+      isPrivate: this.isPrivate(slug),
       pullRequest: {
         comments: {
           nodes: this.comments
@@ -255,7 +301,7 @@ export class FakeGitHub {
               databaseId: each.id,
               body: each.content,
               createdAt: each.createdOn,
-              author: { login: each.author, databaseId: null },
+              author: { __typename: 'User', login: each.author, databaseId: null },
             })),
         },
         reviews: { nodes: [] },
@@ -301,9 +347,19 @@ export class FakeGitHub {
     }));
   }
 
-  // No comment on any issue.
-  private issueComments(): object {
-    return { comments: { nodes: [] } };
+  // The comments of an issue: those added under its number, which GitHub gives to no pull request.
+  private issueComments(slug: string, number: number): object {
+    return {
+      comments: {
+        nodes: this.comments
+          .filter((each) => each.repo === slug && each.pullRequestId === number)
+          .map((each) => ({
+            databaseId: each.id,
+            createdAt: each.createdOn,
+            author: { __typename: 'User', login: each.author },
+          })),
+      },
+    };
   }
 
   private issueView(issue: FakeGitHubIssue): object {
@@ -363,8 +419,9 @@ export class FakeGitHub {
       number: pullRequest.id,
       title: pullRequest.title,
       state: pullRequest.state,
+      isCrossRepository: pullRequest.fork !== undefined,
       headRefName: pullRequest.branch,
-      baseRefName: 'main',
+      baseRefName: pullRequest.destination ?? 'main',
       headRefOid: pullRequest.headCommit.padEnd(40, '0'),
       author: { login: FAKE_GITHUB_ACCOUNT.login, databaseId: FAKE_GITHUB_ACCOUNT.databaseId },
       createdAt: pullRequest.createdOn,

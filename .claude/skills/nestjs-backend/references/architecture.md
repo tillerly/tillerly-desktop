@@ -413,9 +413,9 @@ export class PullRequestWatchService extends TenantPeriodicJob {
     await this.walk.walk(await this.tickets.toSync(tenant), (repository) => this.visit(repository));
   }
 
-  protected causeOf(error: unknown): string | null {
-    return this.failures.causeOf(error);      // null: a failure the Connectors page already says
-  }
+  protected causeOf(error: unknown): string {
+    return this.errors.messageOf(error);      // a credential refused never gets here: it ends
+  }                                           // its member's share in the walk (endingAlone)
 }
 ```
 

@@ -2,6 +2,7 @@ import type {
   SiteRef,
   TicketTrackerShape,
   TrackerComment,
+  TrackerCommentsHeard,
   TrackerEpicSearch,
   TrackerSearch,
   TrackerSearchAnswer,
@@ -20,10 +21,10 @@ import type {
 import type { OwnerRef } from '../../tenancy/tenancy.interface';
 
 // What the service needs from a ticket tracker: the tickets of the projects read on one of its
-// sites, their open epics, a ticket, what a plan imports of a ticket, the latest comments of a ticket, the account
-// of the site's credential, the test of a site's credential, where a ticket is on its site, the
-// segment of its branch and a key the prompts' examples show. Each is a subclass in a provider's folder, provided under TICKET_TRACKERS by
-// its plug-in.
+// sites, their open epics, a ticket, what a plan imports of a ticket, the latest comments of a ticket
+// and whose of them are heard, the account of the site's credential, the test of a site's credential,
+// where a ticket is on its site, the segment of its branch and a key the prompts' examples show. Each
+// is a subclass in a provider's folder, provided under TICKET_TRACKERS by its plug-in.
 // Outside its adapter, nothing names the tracker. Each one throws a TrackerError of its own. Every
 // read is with the credential of a member, its first argument: the ticket's owner, or who is
 // looking (D31).
@@ -66,8 +67,17 @@ export abstract class TicketTracker implements TicketTrackerShape {
   // The ticket with its description and its story points, wherever the site keeps them.
   abstract ticketDetail(owner: OwnerRef, ref: TrackerTicketRef): Promise<TrackerTicketDetail>;
 
-  // The newest comments of a ticket, newest first: only their author's kind and their date.
+  // The newest comments of a ticket, newest first: only who wrote them, their author's kind and their
+  // date.
   abstract latestComments(owner: OwnerRef, ref: TrackerTicketRef): Promise<TrackerComment[]>;
+
+  // Of some comments people wrote on a ticket, those Tillerly hears: everyone's on a tracker only who
+  // was admitted to it comments on; on one whose projects anyone may see, as a code host's, only those
+  // of who may write in the project (D212). An author it cannot be asked about is a failure, never a
+  // comment heard or passed over.
+  heardAmong(_owner: OwnerRef, { comments }: TrackerCommentsHeard): Promise<TrackerComment[]> {
+    return Promise.resolve(Array.from(comments));
+  }
 
   // The account of the site's credential: "me" in the filters of the dashboard.
   abstract myself(owner: OwnerRef, site: SiteRef): Promise<TrackerAccount>;

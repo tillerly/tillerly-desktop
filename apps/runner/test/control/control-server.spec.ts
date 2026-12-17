@@ -55,6 +55,7 @@ afterEach(async () => {
 
 const serverAt = (path: string): ControlServer => {
   const config = {
+    edition: 'development',
     controlSocketPath: path,
     confirmationsPath: join(base, 'runner', 'confirmations.json'),
     machineKeyPath: join(base, 'runner', 'machine.key'),

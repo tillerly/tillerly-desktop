@@ -98,6 +98,12 @@ export class GitHubMapper {
     };
   }
 
+  // Who wrote a comment, told apart from everyone else: GitHub gives an application the login of its
+  // name, which a person may have registered as theirs.
+  authorKeyOf(author: GitHubActor): string {
+    return `${author.__typename ?? null}:${author.login}`;
+  }
+
   // The id and the login of a user: either can name the member.
   idsOf(actor: GitHubActorPayload): string[] {
     return [actor?.databaseId ? String(actor.databaseId) : null, actor?.login ?? null].filter(

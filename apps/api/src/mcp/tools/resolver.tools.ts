@@ -201,15 +201,16 @@ export class ResolverTools implements ToolRegistrar<ProjectRunContext> {
       'list_pull_request_comments',
       {
         description:
-          'The comments of a pull request after the cursor `after` that are neither deleted nor resolved, oldest first, each with its cursor; every one without `after`.',
+          'The comments of a pull request after the cursor `after` that are neither deleted nor resolved, oldest first, each with its cursor; every one without `after`. On a public repository, only those of who may write in it.',
         inputSchema: listPullRequestCommentsShape,
       },
       ({ pullRequestId, after, afterId }) =>
         this.results.guarded(async () => {
           const { codeHost, repo } = await this.runProjects.repositoryOf(owner, projectId);
-          return this.codeHosts
+          const { comments } = await this.codeHosts
             .of(codeHost)
             .listComments(owner, { repo, id: pullRequestId, after: after ?? afterId });
+          return comments;
         }),
     );
 

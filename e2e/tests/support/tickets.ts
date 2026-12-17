@@ -28,6 +28,17 @@ export const seedTicket = (ticket: SeededTicket): Promise<void> =>
     );
   });
 
+// The cursor of the newest comment the review listener read on a ticket's pull request; null before it
+// read one.
+export const reviewCursorOf = (key: string): Promise<string | null> =>
+  onE2eDatabase(async (client) => {
+    const { rows } = await client.query<{ review_comment_cursor: string | null }>(
+      'SELECT review_comment_cursor FROM tickets WHERE key = $1',
+      [key],
+    );
+    return rows[0]?.review_comment_cursor ?? null;
+  });
+
 // The pull request the stack holds as a ticket's own, once a sync read it; null before.
 export const pullRequestOf = (key: string): Promise<number | null> =>
   onE2eDatabase(async (client) => {

@@ -61,17 +61,20 @@ export class ReviewListenerService {
   }
 
   // The comments after the newest handled — by the resolver, or by a session started for it —, in
-  // the code host's order of its cursors. The newest one's cursor is kept, a review or the member's
-  // replies alike.
+  // the code host's order of its cursors. The newest one's cursor is kept, whether it was a review, the
+  // member's reply or one the code host's read does not hear (D212).
   private async listenTo(target: ReviewTarget): Promise<void> {
     const { host, repo, ticket, pullRequest, developerIds } = target;
     const after = host.newestCursor([ticket.lastCommentSeen, ticket.reviewCommentCursor]);
-    const comments = await host.listComments(ticket.owner, { repo, id: pullRequest.id, after });
-    for (const newest of this.comments.newestOf(host, comments)) {
-      const reviews = this.comments.toReview({ comments, developerIds });
-      await this.outcomes[this.comments.outcomeOf(reviews)](target, reviews.length);
-      await this.tickets.setReviewCommentCursor(ticket.owner, ticket.id, newest);
-    }
+    const { comments, newest } = await host.listComments(ticket.owner, {
+      repo,
+      id: pullRequest.id,
+      after,
+    });
+    if (newest === null) return;
+    const reviews = this.comments.toReview({ comments, developerIds });
+    await this.outcomes[this.comments.outcomeOf(reviews)](target, reviews.length);
+    await this.tickets.setReviewCommentCursor(ticket.owner, ticket.id, newest);
   }
 
   // The review already queued of the ticket, if any, takes them: it reads them when it starts (D60).

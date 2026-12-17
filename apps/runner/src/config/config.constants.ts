@@ -18,6 +18,10 @@ export const RUNNER_START_OPTIONS = Symbol('RUNNER_START_OPTIONS');
 export const DATA_DIR_VARIABLE = 'TILLERLY_DATA_DIR';
 export const DEVELOPMENT_DATA_DIR = '.tillerly';
 
+// How a checkout runs one of the Runner's own commands (policy confirm, config …), from its folder: an
+// installed Runner is on no PATH, and what its person does is in Tillerly Desktop.
+export const CHECKOUT_RUNNER_COMMAND = 'npm run runner --';
+
 // The archive Tillerly Desktop installed holds its code in (electron-builder's app.asar): a file of the
 // Runner inside it runs in the application's edition.
 export const APPLICATION_ARCHIVE = 'app.asar';

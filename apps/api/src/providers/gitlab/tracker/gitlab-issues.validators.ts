@@ -60,6 +60,7 @@ export const issueNoteSchema = z.object({
   id: z.number(),
   created_at: z.string(),
   system: z.boolean(),
+  author: orNull(z.object({ id: z.number() })),
 });
 
 export const issueNotesSchema = z.array(issueNoteSchema);

@@ -1,11 +1,12 @@
 import { describe, expect, test } from 'vitest';
 import { ErrorUtils } from '../../src/common/utils/error.utils';
 import { BitbucketError } from '../../src/providers/atlassian/code-host/bitbucket.errors';
+import { TicketKeyRefused } from '../../src/connectors/trackers/trackers.errors';
 import { VendorFailureUtils } from '../../src/connectors/utils/vendor-failure.utils';
 import { JiraError } from '../../src/providers/atlassian/tracker/jira.errors';
 // `VendorFailureUtils`: a 404, a 403 and a failure that is not the vendor's are skipped with their
 // cause; no credential, the vendor unreachable and a 401 end the tick — a code host's (Bitbucket) and a
-// tracker's (Jira) alike; a tick ended by the vendor as a whole logs nothing, any other logs its cause.
+// tracker's (Jira) alike —, and end one credential's share in silence (`endingAlone`).
 
 const failures = new VendorFailureUtils(new ErrorUtils());
 
@@ -66,6 +67,13 @@ describe('VendorFailureUtils.isolate', () => {
     });
   });
 
+  test('Given a ticket under a key of another tracker, when its share fails, then it is skipped with its cause: the tracker was not asked', async () => {
+    expect(await isolated(new TicketKeyRefused('PAYX-7', 'GitHub', 'owner/repo#12'))).toEqual({
+      skipped: ['PAYX-7 is not a ticket of GitHub: write it owner/repo#12'],
+      thrown: null,
+    });
+  });
+
   test('Given a share that succeeds, when it runs, then nothing is skipped', async () => {
     const skipped: string[] = [];
 
@@ -75,12 +83,16 @@ describe('VendorFailureUtils.isolate', () => {
   });
 });
 
-describe('VendorFailureUtils.causeOf', () => {
-  test('Given a tick ended by Bitbucket as a whole, when reported, then it has no cause to log', () => {
-    expect(failures.causeOf(new BitbucketError('Bitbucket has no credential'))).toBeNull();
+describe('VendorFailureUtils.endingAlone', () => {
+  test('Given the share of a credential the tracker refuses, has none of, or cannot be reached with, when it runs, then it ends in silence and what follows goes on', async () => {
+    for (const error of [new JiraError('Jira has no credential'), new JiraError('refused', 401)]) {
+      await expect(failures.endingAlone(() => Promise.reject(error))).resolves.toBeUndefined();
+    }
   });
 
-  test('Given a tick ended by anything else, when reported, then its cause is logged', () => {
-    expect(failures.causeOf(new Error('database is locked'))).toBe('database is locked');
+  test('Given a share that fails otherwise, when it runs, then its failure is thrown on', async () => {
+    const error = new Error('database is locked');
+
+    await expect(failures.endingAlone(() => Promise.reject(error))).rejects.toBe(error);
   });
 });

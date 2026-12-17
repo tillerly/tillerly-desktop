@@ -7,7 +7,8 @@ import type {
   RunnerCredentials,
 } from '../../protocol/control/control.types';
 import type { MemberGrants } from '../../protocol/policies/policies.types';
-import { MACHINE_KEY_BYTES, POLICY_CONFIRM_COMMAND } from '../confirmations.constants';
+import type { RunnerEdition } from '../../config/config.types';
+import { COMMAND_CONFIRMED_HOW, MACHINE_KEY_BYTES } from '../confirmations.constants';
 import { CommandSecretNotConfirmed, MachineKeyUnreadable } from '../confirmations.errors';
 import type { ConfirmationsFile } from '../confirmations.types';
 
@@ -43,24 +44,27 @@ export class ConfirmationLinesUtils {
   }
 
   // The first command secret refused, which ends the run before its harness; null: none.
-  secretRefusalOf(refused: readonly ConfirmationLine[]): DomainError | null {
+  secretRefusalOf(
+    refused: readonly ConfirmationLine[],
+    edition: RunnerEdition,
+  ): DomainError | null {
     return (
       refused
         .flatMap(({ variable, command }) =>
           [variable]
             .filter((secret): secret is string => secret !== null)
-            .map((secret) => new CommandSecretNotConfirmed(secret, command)),
+            .map((secret) => new CommandSecretNotConfirmed(secret, command, edition)),
         )
         .at(0) ?? null
     );
   }
 
   // The line of the run's log of a command left in the sandbox: refused in the Runner app, or with no
-  // Runner app to ask — then how to confirm it from a terminal.
-  refusedNoticeOf(command: string, asked: boolean): string {
+  // Runner app to ask — then how to have it confirmed, by the Runner's edition.
+  refusedNoticeOf(command: string, asked: boolean, edition: RunnerEdition): string {
     const how = asked
       ? 'refused in Tillerly Desktop'
-      : `Tillerly Desktop not there to ask: confirm it with ${POLICY_CONFIRM_COMMAND} '${command}'`;
+      : `Tillerly Desktop not there to ask: ${COMMAND_CONFIRMED_HOW[edition](command)}`;
     return `${command} stays in the sandbox: not confirmed on this machine (${how})`;
   }
 

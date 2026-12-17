@@ -35,6 +35,16 @@ export const GITHUB_RATE_LIMITED = 'RATE_LIMITED';
 // The status a rate limit is said with, whatever GitHub answered it with.
 export const GITHUB_RATE_LIMIT_STATUS = 429;
 export const GITHUB_NOT_FOUND_STATUS = 404;
+
+// What GitHub answers of who may write in a repository, and is heard in a public one (D212).
+export const GITHUB_WRITE_PERMISSIONS: readonly string[] = ['admin', 'write'];
+// Whether a repository is private (or internal), which says whose comments are heard there.
+export const GITHUB_REPOSITORY_AUDIENCE_QUERY = `query($owner: String!, $name: String!) {
+  repository(owner: $owner, name: $name) { isPrivate }
+}`;
+
+// GitHub's type of an author that is no person: an integration (GitHub Actions, an app).
+export const GITHUB_BOT_TYPE = 'Bot';
 // The status a GraphQL error is said with, by its type: a repository the token may not read fails
 // alone (VendorFailureUtils), as a REST answer of that status would.
 export const GITHUB_ERROR_STATUSES: Readonly<Record<string, number>> = {

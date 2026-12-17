@@ -44,6 +44,12 @@ const createInStudio = async (page: Page): Promise<string> => {
 // Typed at the end of the text, as the member would: the cursor sent to the end, then the keys, one
 // by one, Enter for each line break. Not `insertText`: one input event holding line breaks is no key a
 // person presses, and on the empty last line Chromium hands the editor one line break fewer.
+// How long the slash menu takes, once shown, to take a key: CodeMirror's autocompletion refuses Enter and
+// the arrows for its `interactionDelay` (75 ms) after it opens, and Enter then breaks the line instead.
+// Nothing on the page says when that ends, so the test waits a little longer; a click takes the
+// option at once.
+const SLASH_MENU_READY_MS = 150;
+
 const typeAtEnd = async (page: Page, typed: string): Promise<void> => {
   const text = page.getByRole('textbox', { name: 'Text of Resolver prompt' });
   await text.click();
@@ -305,6 +311,7 @@ test.describe('Prompts: the Prompt Studio', () => {
     // The slash menu: / at the start of a line, the format typed, Enter.
     await typeAtEnd(page, '\n/quo');
     await expect(page.getByRole('option', { name: 'Quote' })).toBeVisible();
+    await page.waitForTimeout(SLASH_MENU_READY_MS);
     await page.keyboard.press('Enter');
     await page.keyboard.type('Read twice.');
 

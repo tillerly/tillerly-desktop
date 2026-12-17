@@ -55,6 +55,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const dayOf = (offset: number): string =>
   new Date(Date.now() + offset * DAY_MS).toISOString().slice(0, 10);
 
+// The ids GitLab gives the project of a merge request and a fork of it: only whether they are the same is
+// read (D212).
+const PROJECT_ID = 1;
+const FORK_ID = 2;
+
 // gitlab.com's REST API as the GitLabClient reads it, with the fake's projects, branches, merge
 // requests and notes: enough for the connection test, the import, the base branch, the pull request
 // sync, the review listener and the build sync. A project is named in a path by its whole path,
@@ -251,6 +256,7 @@ export class FakeGitLab {
       name: `Shown on GitLab ${index}`,
       default_branch: 'main',
       last_activity_at: minutesBefore(index),
+      visibility: 'private',
     };
   }
 
@@ -320,7 +326,7 @@ export class FakeGitLab {
   }
 
   // The merge requests of a project, the newest first: of a state unless it is `all`, of a source
-  // branch when one is named.
+  // branch or going to a target branch when one is named.
   private mergeRequestsOf(
     slug: string,
     search: URLSearchParams,
@@ -328,14 +334,16 @@ export class FakeGitLab {
   ): FakeAnswer {
     const state = search.get('state') ?? 'all';
     const branch = search.get('source_branch');
+    const destination = search.get('target_branch');
     // The open ones of the project, as the watch reads them: a read of each project.
-    if (branch === null && state === 'opened') {
+    if (branch === null && destination === null && state === 'opened') {
       this.openReads.record('gitlab', [slug], authorization);
     }
     const found = this.mergeRequests
       .filter((each) => each.repo === slug)
       .filter((each) => state === 'all' || each.state === state)
       .filter((each) => branch === null || each.branch === branch)
+      .filter((each) => destination === null || (each.destination ?? 'main') === destination)
       .sort((a, b) => b.createdOn.localeCompare(a.createdOn));
     return pageOf(
       found.map((each) => this.mergeRequestView(each)),
@@ -357,6 +365,8 @@ export class FakeGitLab {
       draft: false,
       source_branch: mergeRequest.branch,
       target_branch: mergeRequest.destination ?? 'main',
+      source_project_id: mergeRequest.fork === undefined ? PROJECT_ID : FORK_ID,
+      target_project_id: PROJECT_ID,
       author: FAKE_GITLAB_ACCOUNT,
       created_at: mergeRequest.createdOn,
       updated_at: mergeRequest.createdOn,

@@ -242,7 +242,7 @@ server would.
 - **A write before any sign-in still needs the dashboard's `Origin`**: the local access policy refuses
   a write without it (`ORIGIN_NOT_ALLOWED`).
 - **`TILLERLY_SMTP_URL` is required in development too**: an `apps/api/.env` without it stops
-  the API at the start, naming the variable (README, Development).
+  the API at the start, naming the variable ([CONTRIBUTING](../CONTRIBUTING.md#the-first-time)).
 
 ## Against the standards
 

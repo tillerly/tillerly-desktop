@@ -126,8 +126,8 @@ export const TODO_MARKS: ReadonlyMap<string, string> = new Map([
 export const USAGE_WINDOW_LINE =
   /^\s*(Current [^:]+):\s*(\d+(?:\.\d+)?)%\s+used(?:\s*·\s*resets\s+(.+?))?\s*$/;
 
-// Every host a confined session's commands may reach: the registries and the services of a
-// repository's checks differ from one company to the next, so the confinement is the filesystem's.
+// The hosts Claude Code's own sandbox lets a confined session's commands out to: every one, since they
+// all go through the Runner's proxy, which closes the network (D202).
 export const OPEN_NETWORK: readonly string[] = ['*'];
 
 // What no agent uses, whatever its policy: the web and notebooks.

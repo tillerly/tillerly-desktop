@@ -58,6 +58,9 @@ export const RATE_LIMIT_DEFAULTS: RateLimits = {
 // Made at the first start when missing, by the API's service or the API; read by the API, all of them,
 // and by the application's main process, the local secret only.
 export const KEYCHAIN_SERVICE = 'app.tillerly.desktop';
+// On Linux the Secret Service or a refusal (D211): left to choose, @napi-rs/keyring falls back to the
+// kernel's keyring, in memory, whose keys are gone at the machine's next start. Ignored on macOS.
+export const KEYCHAIN_OPTIONS = { linux: { store: 'secret-service' } } as const;
 export const KEYCHAIN_ACCOUNTS = {
   tokenKey: 'token-key',
   credentialsKey: 'credentials-key',

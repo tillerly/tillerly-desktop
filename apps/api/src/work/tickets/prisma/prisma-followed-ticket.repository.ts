@@ -23,7 +23,7 @@ import {
   ticketSessionsSelect,
 } from '../ticket.mapper';
 import { TicketWaitingUtils } from '../utils/ticket-waiting.utils';
-import { TO_SYNC, WAITING_FOR_ANSWERS } from './prisma-ticket.queries';
+import { OPEN_ON_A_CODE_HOST, TO_SYNC, WAITING_FOR_ANSWERS } from './prisma-ticket.queries';
 
 // The loops' share of the tickets' table: the organizations with work and the tickets each loop
 // follows, the sync's writes on the ticket as it read it, the review cursor, and the open tickets
@@ -67,9 +67,9 @@ export class PrismaFollowedTicketRepository extends FollowedTicketRepository {
     return rows.map((row) => this.mapper.toFollowed(row));
   }
 
-  async toSyncOfKey({ tenantId }: TenantRef, { key }: TicketRef): Promise<FollowedTicket[]> {
+  async openOfKey({ tenantId }: TenantRef, { key }: TicketRef): Promise<FollowedTicket[]> {
     const rows = await this.prisma.ticket.findMany({
-      where: { AND: [{ tenantId, key }, TO_SYNC] },
+      where: { AND: [{ tenantId, key }, OPEN_ON_A_CODE_HOST] },
       select: followedSelect,
     });
     return rows.map((row) => this.mapper.toFollowed(row));
@@ -94,8 +94,8 @@ export class PrismaFollowedTicketRepository extends FollowedTicketRepository {
     { tenantId }: TenantRef,
     { id, claimedAt, status: read }: SyncedTicketRef,
     { pullRequestId, status }: PullRequestFacts,
-  ): Promise<void> {
-    await this.outbox.transaction(async (tx) => {
+  ): Promise<number> {
+    return this.outbox.transaction(async (tx) => {
       const { count } = await tx.ticket.updateMany({
         where: { id, tenantId, claimedAt, status: read },
         data: { status, pullRequestId, ...this.waiting.waitingOf(status) },
@@ -105,7 +105,7 @@ export class PrismaFollowedTicketRepository extends FollowedTicketRepository {
         take: count,
         select: ticketEventSelect,
       });
-      return { value: undefined, events: written.map((row) => this.mapper.toStatusChanged(row)) };
+      return { value: count, events: written.map((row) => this.mapper.toStatusChanged(row)) };
     });
   }
 
