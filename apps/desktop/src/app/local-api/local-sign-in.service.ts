@@ -156,7 +156,7 @@ export class LocalSignInService implements OnApplicationBootstrap, OnApplication
     assertNoRefusal(
       this.rules.refusalOf({ status: answer.status, token, code: refused?.code ?? null }),
     );
-    await this.tokens.keep(token ?? '');
+    await this.tokens.keep({ token: token ?? '', controlPlane: url });
     this.desktop.reloadDashboard('/');
   }
 

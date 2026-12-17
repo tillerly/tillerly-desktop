@@ -4,25 +4,23 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { JsonFileService } from '../../src/common/json-file.service';
-import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import type { RunnerConfig } from '../../src/config/config.interface';
 import { SignInTokenService } from '../../src/app/sign-in/sign-in-token.service';
 import type { KeychainBackend } from '../../src/app/sign-in/sign-in.types';
 import { KeychainInMemory } from './app-fakes';
 
 // The desktop sign-in's token (D180): kept with the keychain across starts, its ciphertext alone in
-// a 0600 file; in memory only where the machine has no keyring; forgotten with its file.
+// a 0600 file; in memory only where the machine has no keyring; forgotten with its file. And given for
+// the control plane that issued it only, the next starts' included.
 const TOKEN = 'desktop-sign-in-token-of-bea';
+const ISSUER = 'https://tillerly.acme.example';
 
 let dataDir: string;
 
 const started = async (backend: KeychainBackend = 'system'): Promise<SignInTokenService> => {
-  const tokens = new SignInTokenService(
-    new KeychainInMemory(backend),
-    new JsonFileService(),
-    new OptionalUtils(),
-    { dataDir } as RunnerConfig,
-  );
+  const tokens = new SignInTokenService(new KeychainInMemory(backend), new JsonFileService(), {
+    dataDir,
+  } as RunnerConfig);
   await tokens.onModuleInit();
   return tokens;
 };
@@ -39,19 +37,21 @@ afterEach(async () => {
 
 describe('SignInTokenService', () => {
   test('Given a keychain, when a token is kept, then the next start holds it, from a 0600 file that never holds it in clear', async () => {
-    await (await started()).keep(TOKEN);
+    await (await started()).keep({ token: TOKEN, controlPlane: ISSUER });
 
     const text = await readFile(file(), 'utf8');
     expect(text).not.toContain(TOKEN);
     expect((await stat(file())).mode & 0o777).toBe(0o600);
     const again = await started();
     expect(again.token()).toBe(TOKEN);
+    expect(again.tokenFor(ISSUER)).toBe(TOKEN);
+    expect(again.tokenFor('https://other.acme.example')).toBeNull();
     expect(again.keeping.value).toBe('keychain');
   });
 
   test('Given no keyring (basic_text), when a token is kept, then it is held in memory only: no file, and the next start holds none', async () => {
     const tokens = await started('basic_text');
-    await tokens.keep(TOKEN);
+    await tokens.keep({ token: TOKEN, controlPlane: ISSUER });
 
     expect(tokens.token()).toBe(TOKEN);
     expect(tokens.keeping.value).toBe('memory');
@@ -63,7 +63,7 @@ describe('SignInTokenService', () => {
     const tokens = await started();
     const seen: boolean[] = [];
     tokens.signedIn.subscribe((signedIn) => seen.push(signedIn));
-    await tokens.keep(TOKEN);
+    await tokens.keep({ token: TOKEN, controlPlane: ISSUER });
     await tokens.forget();
 
     expect(tokens.token()).toBeNull();
@@ -75,8 +75,19 @@ describe('SignInTokenService', () => {
     await mkdir(join(dataDir, 'runner'), { recursive: true });
     await writeFile(
       file(),
-      JSON.stringify({ ciphertext: Buffer.from('another key').toString('base64') }),
+      JSON.stringify({
+        ciphertext: Buffer.from('another key').toString('base64'),
+        controlPlane: ISSUER,
+      }),
     );
+
+    expect((await started()).token()).toBeNull();
+  });
+
+  test('Given a file that names no control plane, as an earlier version wrote it, when the application starts, then it holds no token: nothing says whom it may be sent to', async () => {
+    await (await started()).keep({ token: TOKEN, controlPlane: ISSUER });
+    const { ciphertext } = JSON.parse(await readFile(file(), 'utf8')) as { ciphertext: string };
+    await writeFile(file(), JSON.stringify({ ciphertext }));
 
     expect((await started()).token()).toBeNull();
   });

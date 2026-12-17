@@ -126,13 +126,15 @@ const DetailsButton = ({ onOpen }: { onOpen: () => void }) => {
   );
 };
 
-// The detail pane: the human action chosen, else the first open one; what an empty list says.
+// The detail pane: the human action chosen, else the first open one; what an empty list says. Drawn
+// again for each: what Start asks, and a refusal said under a button, are the item's they were given
+// on, never the next one's.
 const Detail = ({ action }: { action: HumanActionView | null }) => {
   const { t } = useTranslation('delivery');
   if (action === null) {
     return <EmptyState>{t('needsYou.empty')}</EmptyState>;
   }
-  return <HumanActionDetail action={action} />;
+  return <HumanActionDetail key={action.id} action={action} />;
 };
 
 // Work, the home (/work, /work/:id): what waits for the member, the human action chosen in

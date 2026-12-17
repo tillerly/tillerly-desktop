@@ -8,7 +8,7 @@ import { seedTicket } from './support/tickets';
 
 // Plans: a planner's questions with their recommendations preselected, answered and closed, its
 // drafts beside it and Publish naming what it writes; a plan started from /plans/new and deleted
-// from its menu, asked first; a published ticket a resolver took meanwhile, its start refused; and its
+// from its menu, asked first; a message typed in one plan and never in the next; a published ticket a resolver took meanwhile, its start refused; and its
 // drafts in a sheet on a narrow window.
 
 // A repository no other spec imports: the plans of these tests are on its project. The database is
@@ -192,6 +192,40 @@ test.describe('Plans: the conversation, the questions, the drafts and Publish', 
     await confirm.getByRole('button', { name: 'Delete' }).click();
     await expect(page.getByText('Deleted “Dunning emails”')).toBeVisible();
     await expect(page.getByRole('link', { name: /^Dunning emails/ })).toHaveCount(0);
+  });
+
+  test('Given two plans, when the member types a message in one and opens the other from the sidebar, then the other’s composer is empty; and a plan whose brief holds a heading cut by a lone carriage return opens', async ({
+    page,
+  }) => {
+    const project = await projectOf(page);
+    const api = new StackApi(page);
+    const planWith = (title: string, brief: string) =>
+      api.create<PlanRow>('/plans', { title, projectIds: [project.id], brief });
+    const first = await planWith('Composer one', 'Write the refund in the ledger.');
+    await planWith('Composer two', '# Refunds\rWrite the refund in the ledger.');
+    const composer = page.getByRole('textbox', { name: 'Your message to the planner' });
+    const open = (title: string) =>
+      page
+        .getByRole('navigation', { name: 'Plans' })
+        .getByRole('link', { name: new RegExp(`^${title}`) })
+        .click();
+    const shown = (title: string) =>
+      expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
+
+    // Both read once, so that each opens at once from then on.
+    await page.goto(`${PLANS}/${first.id}`);
+    await shown('Composer one');
+    await open('Composer two');
+    await shown('Composer two');
+    await expect(page.getByRole('heading', { name: 'Refunds' })).toBeVisible();
+    await open('Composer one');
+    await shown('Composer one');
+
+    await expect(composer).toBeVisible();
+    await composer.fill('Only for the first plan');
+    await open('Composer two');
+    await shown('Composer two');
+    await expect(composer).toHaveValue('');
   });
 
   test('Given a published ticket a resolver took since the page read it, when the member starts it, then the start is refused under its button, naming the resolver that holds it, and no session is queued; read again, the card says where the ticket is and offers no start', async ({

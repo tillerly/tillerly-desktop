@@ -383,6 +383,36 @@ describe.runIf(POSTGRES_HERE)("The API's service's first start", () => {
   );
 
   test(
+    'Given a migration that failed, its copy kept, when Try again migrates and then waits for the keychain, then the failure is over before the wait — a start stopped here and begun again finds its migrations applied, and puts no copy back',
+    async () => {
+      // given
+      await bench.bundle(['init', 'bad']);
+      expect(await bench.supervisor().start()).toBe('failed');
+      expect((await read(bench.paths.failureFile, startFailureSchema)).backup).not.toBeNull();
+      await bench.bundle(['init', 'more']);
+      bench.keychain.refusal = 'unlock prompt was dismissed';
+      const supervisor = bench.supervisor();
+
+      // when
+      const started = supervisor.start();
+      await expect
+        .poll(() => existsSync(bench.paths.waitingFile), { timeout: START_MS })
+        .toBe(true);
+
+      // then
+      expect(existsSync(bench.paths.failureFile)).toBe(false);
+      expect(await read(bench.paths.migrationsFile, appliedMigrationsSchema)).toEqual({
+        migrations: [MIGRATION_NAMES.init, MIGRATION_NAMES.more],
+      });
+
+      bench.keychain.refusal = null;
+      expect(await started).toBe('ready');
+      await supervisor.onApplicationShutdown();
+    },
+    START_MS,
+  );
+
+  test(
     "Given the socket's folder readable by others, when the service starts, then PostgreSQL's socket is not put there: the start fails as PostgreSQL",
     async () => {
       // given

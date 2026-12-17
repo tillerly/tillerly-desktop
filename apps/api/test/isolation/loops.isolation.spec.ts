@@ -420,8 +420,9 @@ const DOMAIN_EVENTS_REPLAY = (() => {
     door: 'loop domain-events-replay',
     // A new head commit of each party's Delivery ticket, an event of its organization not handled
     // yet; the member's and the stranger's tickets of one key (D61): each Builder ticket of that
-    // key moves to its own organization's commit only.
-    arrange: async ({ app, tenants }) => {
+    // key moves to its own organization's commit only, the head its own Delivery ticket is at.
+    arrange: async (world) => {
+      const { app, tenants } = world;
       const prisma = app.db.prisma;
       const shared = keyOf();
       const keys: Record<Party, string> = {
@@ -444,6 +445,12 @@ const DOMAIN_EVENTS_REPLAY = (() => {
           },
           select: { id: true },
         });
+        const delivery = await heldTicketOf(world, party, projectId, {
+          key: keys[party],
+          status: 'pr_open',
+          pullRequestId: nextPullRequest(),
+          headCommit: commits[party],
+        });
         await prisma.domainEvent.create({
           data: {
             tenantId: person.tenantId,
@@ -452,7 +459,7 @@ const DOMAIN_EVENTS_REPLAY = (() => {
             // The whole event, as the outbox stores it (domainEventSchema).
             payload: {
               name: 'HeadCommitChanged',
-              payload: { ticketId: unique('delivery'), projectId, commit: commits[party] },
+              payload: { ticketId: delivery.id, projectId, commit: commits[party] },
             },
           },
         });

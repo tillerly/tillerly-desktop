@@ -193,10 +193,16 @@ Forbidden in services and repositories — and in mappers and utils, wherever th
 
 Allowed, and not what this rule is about:
 
-- a **guard clause** at the very top of a function through a named assertion
+- a **guard that refuses**, at the very top of a function, through a named assertion
   from `common/assert.ts` (`assertFound`, `assertNoRefusal` in both processes;
-  `assertAffected`, `assertAffectedOr` in the API) — one line, no `else`, no nesting. These few functions are
-  the whole branching budget of a service; every other `if` is a review flag
+  `assertAffected`, `assertAffectedOr` in the API) — one line, no `else`, no nesting
+- a **guard that leaves** (D208): an early return, before the work, when there is
+  nothing to do — `if (ticket.planId === null) return;`. It asks one question, whether
+  there is anything to do, of one condition or of the values the work needs; it has no
+  `else`, nests nothing and does nothing but return (`return;`, `return null;`, the empty answer). Which of several things to
+  do for a status, a kind or a role is still a table, and several reasons to refuse
+  are still rows. These two guards are the whole branching budget of a service; every
+  other `if` is a review flag
 - a **rule table** whose first row that does not hold is the refusal — the
   shape of `common/local-access.ts`: a util returns the refusal (or `null`) and
   the service asserts it with `assertNoRefusal`. Several conditions guarding one
@@ -209,10 +215,17 @@ Allowed, and not what this rule is about:
 - a `switch` that maps one value to one value with a `never` exhaustiveness
   check
 
+**An `if` is never disguised** (D208). A loop, a `forEach` or an `.at(0)` over a
+list made to hold zero or one item — `for (const id of this.optional.listOf(planId))`,
+`[planId].flatMap((id) => (id ? [id] : []))`, `itemsWhen(holds, [x]).forEach(…)` — is
+an `if` the reader has to work out: they look for the many, and there is one. Write
+the guard. ESLint refuses the forms it can see (`NO_LIST_AS_IF`).
+
 Replace branching with the mechanism that owns the decision:
 
 | You were about to write | Use instead |
 |---|---|
+| `for (const id of listOf(planId)) { await this.plans.discard(viewer, id); }` | `if (planId === null) return;`, then the call |
 | `if (!body.title) throw new BadRequestException(...)` | the body schema in the module's validators, through `ZodValidationPipe` |
 | `if (a) throw …; if (b) throw …; if (c) throw …` | a rule table in a util, `assertNoRefusal(this.rules.refusalOf(facts))` |
 | `if (!actor) throw new NotFoundException(...)` | `assertFound(row, () => new ActorNotFound(type))` |
@@ -226,7 +239,7 @@ Replace branching with the mechanism that owns the decision:
 | `if (actor.type === 'triage')` to pick a target, a step, a grant | a key on the actor's definition and a table by that key in the module that acts (`Record<SessionTargetKey, SessionTarget>`, `runs/planning/`) |
 | `if (err.code === 'P2002') return …` in a service | the domain exception filter, or one named reader per constraint in the repository |
 | `if (current?.status === 'running') return 'in_progress'; if (current) …` | a derivation in a util built from a table, unit-tested on its own |
-| `...(cond ? { field } : {})`, `...(x ? [x] : [])` in a service | the shaping in a named util or mapper, every field written; `OptionalUtils.listOf` and `itemsWhen` for the items only some cases have, joined with `concat` |
+| `...(cond ? { field } : {})`, `...(x ? [x] : [])` in a service | the shaping in a named util or mapper, every field written; `OptionalUtils.listOf` and `itemsWhen` for the items only some cases have, joined with `concat` into a longer list — never looped over alone |
 
 The worked examples for each row are in `references/architecture.md`.
 

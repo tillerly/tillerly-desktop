@@ -10,15 +10,16 @@ import type { PlansService } from '../../src/plans/plans.service';
 import type { PlanStatus, RunEndFacts } from '../../src/plans/plans.types';
 import type { RunEventsService } from '../../src/runs/dispatch/run-events.service';
 import type { RunQueueService } from '../../src/runs/queue/run-queue.service';
-import type { RunPrompt, RunStartedEvent } from '../../src/runs/runs.interface';
+import type { RunFinishedEvent, RunPrompt, RunStartedEvent } from '../../src/runs/runs.interface';
 import { DEFAULT_PROMPT, versionPrompt } from '../runs/run-prompt-fixtures';
-import type { RunStartedListener } from '../../src/runs/runs.types';
+import type { RunFinishedListener, RunStartedListener } from '../../src/runs/runs.types';
 import type { RunsService } from '../../src/runs/views/runs.service';
 
 // `PlanRunListener` over stand-ins of its edges, through the outbox: a publisher cancelled while it
 // waited ends the publishing and says so once; the same end delivered again adds nothing; another
 // actor's end touches no publishing. And a planner turn's start records its conversation's prompt
-// only when it starts the conversation — not a resumed turn, nor another actor's session.
+// only when it starts the conversation — not a resumed turn, nor another actor's session. A turn's end
+// queues another only after an answer: one that said nothing gives its messages back and waits.
 const ended = (facts: Partial<RunEndFacts>): RunEndFacts => ({
   runId: 'run-1',
   actorType: 'publisher',
@@ -161,5 +162,95 @@ describe("PlanRunListener: a planner turn's start records what its conversation 
     await start({ runId: 'run-1', prompt: versionPrompt('version-2'), planConversation: null });
 
     expect(prompts).toEqual([]);
+  });
+});
+
+// A planner's end as the dispatch announces it, its answer as the test says.
+const turnEnded = (summary: string | null): RunFinishedEvent => ({
+  runId: 'run-1',
+  owner: { tenantId: 'org-1', memberId: 'member-1' },
+  actorType: 'planner',
+  slot: 1,
+  projectId: null,
+  planId: 'plan-1',
+  planTicketId: null,
+  status: 'succeeded',
+  summary,
+  error: null,
+  failureKind: null,
+  sessionId: 'session-1',
+});
+
+// The listener over a conversation that holds messages no turn read: the ones the human wrote
+// meanwhile, and, once a turn gives its own back, those.
+const conversationWith = (writtenMeanwhile: number) => {
+  const OF_THE_TURN = 1;
+  const messages: NewPlanMessage[] = [];
+  const turns: string[] = [];
+  const sessions: (string | null)[] = [];
+  let unanswered = writtenMeanwhile;
+  let onFinished: RunFinishedListener = () => Promise.resolve();
+  new PlanRunListener(
+    {
+      onStarted: () => undefined,
+      onFinished: (handler: RunFinishedListener) => {
+        onFinished = handler;
+      },
+    } as unknown as RunEventsService,
+    { on: () => undefined } as unknown as DomainEventsService,
+    {} as RunsService,
+    {
+      getOrThrow: () => Promise.resolve({ owner: turnEnded(null).owner }),
+    } as unknown as PlansService,
+    {
+      addMessage: (message: NewPlanMessage) => Promise.resolve(void messages.push(message)),
+      unbindRunMessages: () => {
+        unanswered += OF_THE_TURN;
+        return Promise.resolve();
+      },
+      setHarnessSession: (_owner: object, _planId: string, session: string | null) =>
+        Promise.resolve(void sessions.push(session)),
+      countUnanswered: () => Promise.resolve(unanswered),
+    } as unknown as PlanConversationRepository,
+    {} as PlanPublishingService,
+    {
+      enqueuePlanTurn: (planId: string) => Promise.resolve(void turns.push(planId)),
+    } as unknown as RunQueueService,
+  ).onModuleInit();
+  return { end: (event: RunFinishedEvent) => onFinished(event), messages, turns, sessions };
+};
+
+describe("PlanRunListener: a planner turn's end", () => {
+  test.each([
+    ['no text', ''],
+    ['no result', null],
+  ])(
+    'Given a turn that ended well with %s, when it ends, then its messages are given back, the human is asked to write again and no turn is queued by itself',
+    async (_, summary) => {
+      const { end, messages, turns, sessions } = conversationWith(0);
+
+      await end(turnEnded(summary));
+
+      expect(messages.map(({ role, content }) => ({ role, content }))).toEqual([
+        {
+          role: 'system',
+          content: 'The planner did not answer (succeeded). Send a message to try again.',
+        },
+      ]);
+      expect({ turns, sessions }).toEqual({ turns: [], sessions: ['session-1'] });
+    },
+  );
+
+  test('Given a turn that answered, when the human wrote meanwhile, then one more turn is queued; with nothing written, none', async () => {
+    const written = conversationWith(1);
+    const silent = conversationWith(0);
+
+    await written.end(turnEnded('Here is the plan'));
+    await silent.end(turnEnded('Here is the plan'));
+
+    expect({ written: written.turns, silent: silent.turns }).toEqual({
+      written: ['plan-1'],
+      silent: [],
+    });
   });
 });

@@ -64,8 +64,9 @@ const PlanScreen = ({ plan }: { plan: PlanDetailView }) => {
 };
 
 // A plan's page (/plans/:id): what the planner asks and has drafted, and Publish. The title is
-// the plan's: the page waits for it.
+// the plan's: the page waits for it. Drawn again for each plan: what is typed in one — a message, its
+// title, a draft's form — is never left in the next, nor sent to it.
 export const PlanPage = ({ id }: { id: string }) => {
   const plan = usePlan(id);
-  return <PanesAsync query={plan}>{(data) => <PlanScreen plan={data} />}</PanesAsync>;
+  return <PanesAsync query={plan}>{(data) => <PlanScreen key={data.id} plan={data} />}</PanesAsync>;
 };

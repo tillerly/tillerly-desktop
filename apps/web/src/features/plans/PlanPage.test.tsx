@@ -1,7 +1,8 @@
 import type { PublishPlanBody } from '@tillerly/contracts/plans/publishing/publishing.types';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
+import { useParams } from 'react-router';
 import { afterEach, beforeAll, describe, expect, test, vi, beforeEach } from 'vitest';
 import { LIVE_MS } from '@/lib/query/cadences';
 import { ADA, BEA, meView } from '@/mocks/fixtures/members';
@@ -307,6 +308,32 @@ describe('PlanPage', () => {
       expect(sent).toEqual({ content: 'Split the badge into its own ticket.', answers: [] }),
     );
     await vi.waitFor(() => expect((composer as HTMLTextAreaElement).value).toBe(''));
+  });
+
+  test('Given a message typed in a plan and not sent, when another plan already read is opened, then its composer is empty', async () => {
+    const OTHER_ID = 'plan-other';
+    const user = userEvent.setup();
+    serve();
+    server.use(get(`/plans/${OTHER_ID}`, planDetail({ id: OTHER_ID, title: 'Another plan' })));
+    const Routed = () => <PlanPage id={useParams().id ?? ''} />;
+    const { router } = renderPage(<Routed />, {
+      route: `/plans/${OTHER_ID}`,
+      path: '/plans/:id',
+      me: meView(),
+    });
+    const composer = () =>
+      screen.findByPlaceholderText<HTMLTextAreaElement>('Answer the planner, or ask for changes');
+    await screen.findByRole('heading', { level: 1, name: 'Another plan' });
+    await router.navigate(pageInTenant(`/plans/${PLAN_ID}`));
+    await waitFor(() =>
+      expect(screen.queryByRole('heading', { level: 1, name: 'Another plan' })).toBeNull(),
+    );
+    await user.type(await composer(), 'Only for the first plan');
+
+    await router.navigate(pageInTenant(`/plans/${OTHER_ID}`));
+
+    await screen.findByRole('heading', { level: 1, name: 'Another plan' });
+    expect((await composer()).value).toBe('');
   });
 
   test('Given a message on its way, when the shortcut is pressed again, then it is sent once', async () => {

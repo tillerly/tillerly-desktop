@@ -116,6 +116,13 @@ export interface StartStrategy {
   afterPlan(start: BoundStart): Promise<void>;
 }
 
+// A head commit announced, and the one its Delivery ticket's pull request is at when the fact is
+// delivered (null: none): they differ when the fact is late, a newer head announced since.
+export interface HeadCommitFacts {
+  commit: string;
+  headCommit: string | null;
+}
+
 // What the flow reads, besides the ticket, to react to the end of the revision.
 export interface RevisionFacts {
   // T1 was edited in the plan since it was imported: the publisher must update Jira.

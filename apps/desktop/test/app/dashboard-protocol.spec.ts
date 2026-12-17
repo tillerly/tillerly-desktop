@@ -68,7 +68,6 @@ const protocolWith = (dashboardServer: string | null): DashboardProtocolService 
     settings,
     headers,
     new SignInEventsUtils(),
-    optional,
     config,
   );
   const files = new DashboardFilesUtils(new PathContainmentUtils());
@@ -112,12 +111,9 @@ beforeEach(async () => {
   await writeFile(join(bundle, 'assets', 'main.js'), 'console.log(1)');
   await writeFile(join(dataDir, 'secret.txt'), 'not the dashboard’s');
   network = new NetworkInMemory();
-  tokens = new SignInTokenService(
-    new KeychainInMemory(),
-    new JsonFileService(),
-    new OptionalUtils(),
-    { dataDir } as RunnerConfig,
-  );
+  tokens = new SignInTokenService(new KeychainInMemory(), new JsonFileService(), {
+    dataDir,
+  } as RunnerConfig);
   await tokens.onModuleInit();
   desktop = new DesktopInMemory();
   protocol = protocolWith(null);
@@ -166,7 +162,7 @@ describe('/api forwarded to the control plane', () => {
   });
 
   test('Given a sign-in kept, when the page asks a route, then the bearer goes with it and no machine’s name; its query is kept', async () => {
-    await tokens.keep(TOKEN);
+    await tokens.keep({ token: TOKEN, controlPlane: CONTROL_PLANE });
     network.answering(() => answered(200));
 
     await desktop.served?.(pageAsks('/api/runs?page=2'));
@@ -176,8 +172,18 @@ describe('/api forwarded to the control plane', () => {
     expect(network.sent.at(0)?.headers['tillerly-device-name']).toBeUndefined();
   });
 
+  test('Given a sign-in of another control plane still held, when a route is asked, then no bearer goes with it', async () => {
+    await tokens.keep({ token: TOKEN, controlPlane: 'https://other.acme.example' });
+    network.answering(() => answered(200));
+
+    await desktop.served?.(pageAsks('/api/me/pause'));
+
+    expect(network.sent.at(0)?.url).toBe(`${CONTROL_PLANE}/api/me/pause`);
+    expect(network.sent.at(0)?.headers.authorization).toBeUndefined();
+  });
+
   test('Given a sign-in kept, when the control plane answers 401, then the token is forgotten and the page reads the 401 (its NOT_SIGNED_IN takes it to the sign-in)', async () => {
-    await tokens.keep(TOKEN);
+    await tokens.keep({ token: TOKEN, controlPlane: CONTROL_PLANE });
     network.answering(() => answered(401, {}, '{"code":"NOT_SIGNED_IN","message":"x"}'));
 
     const answer = await desktop.served?.(pageAsks('/api/me'));
@@ -188,7 +194,7 @@ describe('/api forwarded to the control plane', () => {
   });
 
   test('Given a sign-in kept, when the person signs out, then the token is forgotten once the control plane answered; a sign-out refused keeps it', async () => {
-    await tokens.keep(TOKEN);
+    await tokens.keep({ token: TOKEN, controlPlane: CONTROL_PLANE });
     network.answering(() => answered(500)).answering(() => answered(204));
 
     await desktop.served?.(pageAsks('/api/sign-in', 'DELETE'));

@@ -33,7 +33,7 @@ The prose is in [the node](../plan-publishing-and-implementation.md).
 | [`apps/api/src/plans/publishing/utils/documentation.utils.ts`](../../apps/api/src/plans/publishing/utils/documentation.utils.ts) | Where a plan publishes its ADRs and domain terms: on the Documentation of one of its repositories. Planning's own rule: the view of a plan, Publish's refusals and the publisher's payload read it here, and Publish stores what it resolved on the plan, which the publisher's session then reads (documentationProjectId). |
 | [`apps/api/src/plans/publishing/utils/publish-rules.utils.ts`](../../apps/api/src/plans/publishing/utils/publish-rules.utils.ts) | The refusals of Publish (`startRefusal`): the first rule of the table that does not hold. |
 | [`apps/api/src/plans/publishing/utils/ticket-summary.utils.ts`](../../apps/api/src/plans/publishing/utils/ticket-summary.utils.ts) | The summary of a ticket on its tracker — `summaryOf`, and `ofTicket` of a plan's ticket and its repository — and the issue type of a planned ticket (`issueTypeOf`). |
-| [`apps/web/src/features/plans/PlanPage.tsx`](../../apps/web/src/features/plans/PlanPage.tsx) | A plan's page (/plans/:id): what the planner asks and has drafted, and Publish. The title is the plan's: the page waits for it. |
+| [`apps/web/src/features/plans/PlanPage.tsx`](../../apps/web/src/features/plans/PlanPage.tsx) | A plan's page (/plans/:id): what the planner asks and has drafted, and Publish. The title is the plan's: the page waits for it. Drawn again for each plan: what is typed in one — a message, its title, a draft's form — is never left in the next, nor sent to it. |
 | [`apps/web/src/features/plans/components/ImplementButton.tsx`](../../apps/web/src/features/plans/components/ImplementButton.tsx) | Implement, at the foot of the detail pane once every draft is published, asks nothing: each ticket starts when its blockers are merged. A refusal is said under it. |
 | [`apps/web/src/features/plans/components/ImplementationBadge.tsx`](../../apps/web/src/features/plans/components/ImplementationBadge.tsx) | Where a planned ticket is: before a resolver claims it, the plan's words; after, the ticket's. |
 | [`apps/web/src/features/plans/components/PublishButton.tsx`](../../apps/web/src/features/plans/components/PublishButton.tsx) | Publish, at the foot of the detail pane, asks first: it writes the ticket trackers and the documentation, and names the ADRs and terms it leaves out when the documentation has no page for them. It spins while the plan is publishing, and a refusal is said under it. |
@@ -45,7 +45,7 @@ The prose is in [the node](../plan-publishing-and-implementation.md).
 
 ## Tests
 
-8 specs, 64 tests.
+8 specs, 66 tests.
 
 - [`apps/api/test/integration/plan-publishing.spec.ts`](../../apps/api/test/integration/plan-publishing.spec.ts) — 2 tests. `PrismaPlanPublishingRepository` on a migrated PostgreSQL database: `finishPublishing` twice ends the plan once and announces its outcome once; `startPublishing` twice stores the repository with the status the first time, and the second writes nothing.
   - Ending the publishing of a plan, on a migrated PostgreSQL database — 1
@@ -54,9 +54,10 @@ The prose is in [the node](../plan-publishing-and-implementation.md).
   - ImplementationStateUtils.stateOf — 9
   - ImplementationStateUtils.mergedCountOf — 2
   - PlanTicketViewsService.mergedCountsOf: the merged tickets of a page of plans — 1
-- [`apps/api/test/plans/plan-run-listener.spec.ts`](../../apps/api/test/plans/plan-run-listener.spec.ts) — 6 tests. `PlanRunListener` over stand-ins of its edges, through the outbox: a publisher cancelled while it waited ends the publishing and says so once; the same end delivered again adds nothing; another actor's end touches no publishing. And a planner turn's start records its conversation's prompt only when it starts the conversation — not a resumed turn, nor another actor's session.
+- [`apps/api/test/plans/plan-run-listener.spec.ts`](../../apps/api/test/plans/plan-run-listener.spec.ts) — 8 tests. `PlanRunListener` over stand-ins of its edges, through the outbox: a publisher cancelled while it waited ends the publishing and says so once; the same end delivered again adds nothing; another actor's end touches no publishing. And a planner turn's start records its conversation's prompt only when it starts the conversation — not a resumed turn, nor another actor's session. A turn's end queues another only after an answer: one that said nothing gives its messages back and waits.
   - PlanRunListener: a publisher's end, from the outbox — 3
   - PlanRunListener: a planner turn's start records what its conversation started with — 3
+  - PlanRunListener: a planner turn's end — 2
 - [`apps/api/test/plans/publishing.spec.ts`](../../apps/api/test/plans/publishing.spec.ts) — 17 tests. `PlanPublishingService` over stand-ins of its edges, with the real `DocumentationUtils`, `PublishRulesUtils` and `TicketTrackersService`: Publish refused `DOCUMENTATION_PAGE_NOT_SET` while an ADR or a term has no page to go to, let through otherwise, the earlier refusals in their order; published without the documentation as the member agreed (D135), what has no page left out and `finish` judging the rest; the repository Publish stores; what the publisher reads of the plan. And `PlanMapper.toSummary`: where a plan publishes, what Publish leaves out, what the list counts (D122).
   - Publish: the ADRs and terms of a plan need the Documentation it publishes on — 3
   - Publish without the documentation, as the human agreed: the ADRs and terms with no page are left out — 4

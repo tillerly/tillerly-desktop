@@ -7,7 +7,6 @@ import {
 } from '@nestjs/common';
 import { combineLatest, filter, map, type Subscription, take } from 'rxjs';
 import { ErrorUtils } from '../common/utils/error.utils';
-import { OptionalUtils } from '../common/utils/optional.utils';
 import { AppActionsService } from './app-actions.service';
 import { AppIpcService } from './app-ipc.service';
 import { AppLoginService } from './app-login.service';
@@ -47,7 +46,6 @@ export class RunnerAppService implements OnApplicationBootstrap, OnApplicationSh
     private readonly menu: TrayMenuUtils,
     private readonly errors: ErrorUtils,
     private readonly settings: AppSettingsService,
-    private readonly optional: OptionalUtils,
     private readonly links: DashboardLinksUtils,
     private readonly tokens: SignInTokenService,
     private readonly starts: LocalApiService,
@@ -66,10 +64,7 @@ export class RunnerAppService implements OnApplicationBootstrap, OnApplicationSh
       ),
     );
     this.openings[`${this.options.login}`]();
-    // Where the machine has no keyring, its page says why the person signs in at each start.
-    this.optional
-      .itemsWhen(this.tokens.keeping.value === 'memory', ['open_machine' as const])
-      .forEach((action) => this.ipc.background(this.actions.act(action)));
+    this.sayNoKeyring();
     this.login
       .write()
       .catch((error: unknown) =>
@@ -83,27 +78,32 @@ export class RunnerAppService implements OnApplicationBootstrap, OnApplicationSh
 
   // Started again: the control plane it names used from now on, unsaved, and the
   // dashboard's window brought forward, on the page of its link if it was given one.
-  // A sign-in is its control plane's: another one named forgets it, so that a token one control plane
-  // issued is never sent to another.
+  // A sign-in is its control plane's: another one named forgets it. What asks the new one before it is
+  // forgotten sends no token of the first (SignInTokenService.tokenFor).
   private startedAgain(told: SecondInstance): void {
-    this.optional
-      .listOf(told.url)
-      .filter((given) => given !== this.settings.controlPlane.value)
-      .forEach((given) => {
-        this.settings.use(given);
-        this.ipc.background(this.tokens.forget());
-      });
+    this.useNamed(told.url);
     this.desktop.openDashboard(this.pathOf(told.link));
+  }
+
+  // Where the machine has no keyring, its page says why the person signs in at each start.
+  private sayNoKeyring(): void {
+    if (this.tokens.keeping.value !== 'memory') {
+      return;
+    }
+    this.ipc.background(this.actions.act('open_machine'));
+  }
+
+  private useNamed(controlPlane: string | null): void {
+    if (controlPlane === null || controlPlane === this.settings.controlPlane.value) {
+      return;
+    }
+    this.settings.use(controlPlane);
+    this.ipc.background(this.tokens.forget());
   }
 
   // The page an outside link opens, or none: the window as it is.
   private pathOf(link: string | null): string | null {
-    return (
-      this.optional
-        .listOf(link)
-        .map((given) => this.links.outsidePathOf(given))
-        .at(0) ?? null
-    );
+    return link === null ? null : this.links.outsidePathOf(link);
   }
 
   private openWhenPairing(): void {

@@ -153,12 +153,7 @@ beforeEach(async () => {
   services = new ServicesInMemory();
   network = new NetworkInMemory();
   desktop = new DesktopInMemory();
-  tokens = new SignInTokenService(
-    new KeychainInMemory(),
-    new JsonFileService(),
-    new OptionalUtils(),
-    configOf(),
-  );
+  tokens = new SignInTokenService(new KeychainInMemory(), new JsonFileService(), configOf());
   await tokens.onModuleInit();
   running = [];
 });
@@ -175,6 +170,7 @@ describe('what a read of this machine’s API leads to', () => {
     report: ApiServiceReport | null,
     answers: boolean,
     taken: readonly LocalApiStep[] = [],
+    refused = false,
   ): LocalApiFacts => ({
     packaged,
     version: VERSION,
@@ -182,10 +178,21 @@ describe('what a read of this machine’s API leads to', () => {
     url: rules.urlOf(report),
     answers,
     taken: new Set(taken),
+    refused,
   });
 
   test.each<[string, LocalApiFacts, LocalApiStep]>([
     ['nothing read yet', factsOf(true, null, false), 'wait'],
+    [
+      'an install its service refused',
+      factsOf(true, apiReportOf(false, null), false, ['install'], true),
+      'failed',
+    ],
+    [
+      'a step refused, and the API answering all the same',
+      factsOf(true, apiReportOf(true, VERSION), true, ['install'], true),
+      'ready',
+    ],
     [
       'a failed start, though the API answers',
       factsOf(
@@ -505,6 +512,68 @@ describe('this machine’s API at the application’s start', () => {
     await vi.waitFor(() => expect(starts.state.value.phase).toBe('ready'), READ_MS);
   });
 
+  test('Given an install its system refuses, when the application starts, then the start fails with what the system said, rather than starting for ever; Try again installs it again, and the API answering, it is ready', async () => {
+    const options = optionsOf(null, true);
+    const starts = startsOf(options, settingsOf(options));
+    services.apiService = apiReportOf(false, null, null, null);
+    services.refused.set('install', 'Bootstrap failed: 5: Input/output error\nTry re-running');
+
+    starts.onApplicationBootstrap();
+    await vi.waitFor(() => expect(starts.state.value.phase).toBe('failed'), READ_MS);
+
+    expect(starts.state.value.failure).toEqual({
+      kind: 'api',
+      firstLine: 'Bootstrap failed: 5: Input/output error',
+      backup: null,
+    });
+    expect(apiCommands()).toEqual([['api', 'install']]);
+
+    services.refused.clear();
+    await starts.tryAgain();
+    expect(apiCommands()).toEqual([
+      ['api', 'install'],
+      ['api', 'install'],
+    ]);
+    expect(starts.state.value).toMatchObject({ phase: 'starting', failure: null });
+    services.apiService = apiReportOf(true, VERSION);
+    network.answering(healthy).answering(healthy);
+    await vi.waitFor(() => expect(starts.state.value.phase).toBe('ready'), READ_MS);
+  });
+
+  test('Given a restart its system refuses while the API before answers, when the application starts, then it is ready on it and the refusal is over: nothing failed', async () => {
+    const options = optionsOf(null, true);
+    const starts = startsOf(options, settingsOf(options));
+    services.apiService = apiReportOf(true, '0.5.0');
+    services.refused.set('restart', 'Operation not permitted');
+    network.answering(healthy).answering(healthy);
+
+    starts.onApplicationBootstrap();
+    await vi.waitFor(() => expect(starts.state.value.phase).toBe('ready'), READ_MS);
+    expect(starts.state.value.failure).toBeNull();
+  });
+
+  test('Given a failed start whose Try again is refused, when Try again is asked once more, then the service is asked to start again', async () => {
+    await keepEndpoint();
+    const options = optionsOf(null, false);
+    const starts = startsOf(options, settingsOf(options));
+    services.apiService = apiReportOf(false, VERSION, {
+      kind: 'migration',
+      firstLine: 'x',
+      backup: null,
+    });
+    services.refused.set('start', 'Not now');
+    starts.onApplicationBootstrap();
+    await vi.waitFor(() => expect(starts.state.value.phase).toBe('failed'));
+
+    await starts.tryAgain();
+    await starts.tryAgain();
+
+    expect(apiCommands()).toEqual([
+      ['api', 'start'],
+      ['api', 'start'],
+    ]);
+  });
+
   test('Given a start that did not fail, when Try again or Show the copy is asked, then each is refused', async () => {
     const options = optionsOf('https://tillerly.acme.example', false);
     const starts = startsOf(options, settingsOf(options));
@@ -620,7 +689,7 @@ describe('the local sign-in (D185)', () => {
   test('Given a token forgotten once signed in (a 401, a sign-out), then the sign-in is asked again by itself; a token kept by an earlier start is signed in already', async () => {
     const { starts, signIn, settings } = signInOf(LOCAL_SECRET);
     settings.reached(API_URL);
-    await tokens.keep(TOKEN);
+    await tokens.keep({ token: TOKEN, controlPlane: API_URL });
     signIn.onApplicationBootstrap();
     starts.state.next({ phase: 'ready', failure: null, version: VERSION });
     expect(signIn.state.value.phase).toBe('signed_in');

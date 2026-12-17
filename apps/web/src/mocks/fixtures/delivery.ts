@@ -6,6 +6,8 @@ import type { HumanActionView } from '@tillerly/contracts/work/human-actions/hum
 export interface HumanActionFields {
   id: string;
   message: string;
+  projectId?: string;
+  projectName?: string;
   actorType?: ActorType | null;
   slot?: number | null;
   ticketKey?: string | null;
@@ -22,6 +24,8 @@ export interface HumanActionFields {
 export const humanAction = ({
   id,
   message,
+  projectId = 'p-checkout',
+  projectName = 'acme-loan-checkout-web',
   actorType = 'resolver',
   slot = 1,
   ticketKey = null,
@@ -33,8 +37,8 @@ export const humanAction = ({
   stop = null,
 }: HumanActionFields): HumanActionView => ({
   id,
-  projectId: 'p-checkout',
-  projectName: 'acme-loan-checkout-web',
+  projectId,
+  projectName,
   codeHostRepo: 'acme/acme-loan-checkout-web',
   actorType,
   slot,

@@ -16,10 +16,13 @@ import {
   drawnOf,
   EDITABLE,
   editableOf,
+  LINE_BREAK,
+  lineBreakOf,
   type EditorHandlers,
 } from '@tillerly/ui/organisms/editor-extensions';
 import { blockInsertionOf, type InsertPlace } from '@tillerly/ui/organisms/block-insertion';
 import type { CursorPosition } from '@tillerly/ui/organisms/editor-text';
+import { outlineChangesOf } from '@tillerly/ui/organisms/section-keys';
 import { placeholderSpecOf, type KnownPlaceholders } from './placeholders';
 import { slashBlockSource, slashFormatSource } from './slash';
 import {
@@ -124,7 +127,13 @@ const commandsOf = (
     insertPlaceholder: (name) =>
       run((target) => target.dispatch(target.state.replaceSelection(`{{${name}}}`)))(),
     applyOutline: (edit, title) => {
-      view?.dispatch({ changes: edit.changes, userEvent: 'move.section' });
+      if (view === null) {
+        return;
+      }
+      view.dispatch({
+        changes: outlineChangesOf(edit, view.state.lineBreak),
+        userEvent: 'move.section',
+      });
       if (edit.addedLineBreak) {
         toast(lineBreakAddedOf(title));
       }
@@ -234,6 +243,8 @@ export const useStudio = (
   const leave = useLeaveGuard(editable && LEAVE_ASKS[autosave.state]);
   const load = (draft: PromptDraftView) => {
     autosave.reload(draft);
+    // Its line breaks first: the text is split by those the editor has when it is given.
+    view?.dispatch({ effects: LINE_BREAK.reconfigure(lineBreakOf(draft.text)) });
     view?.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: draft.text } });
   };
   const loadSaved = () => reread().then((fresh) => fresh.data && load(fresh.data.draft));

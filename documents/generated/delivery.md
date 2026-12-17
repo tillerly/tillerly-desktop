@@ -93,7 +93,7 @@ The prose is in [the node](../delivery.md).
 
 ## Tests
 
-24 specs, 97 tests.
+24 specs, 98 tests.
 
 - [`apps/api/test/integration/session-stops.spec.ts`](../../apps/api/test/integration/session-stops.spec.ts) — 8 tests. A resolver's session that stops asks its member, not the ticket (D159), on the service started whole over a migrated PostgreSQL database: ask_questions makes the ticket wait and the human action hold its questions; the answers, through POST /api/tenants/:tenantId/human-actions/:id/answers, are written once and resume the ticket; a failed session asks its member, but for a cancel and an interruption; the run's page says why it stopped.
   - A resolver’s session that stops asks its member (D159), on the service started whole — 8
@@ -115,8 +115,8 @@ The prose is in [the node](../delivery.md).
 - [`apps/api/test/work/ticket-events.spec.ts`](../../apps/api/test/work/ticket-events.spec.ts) — 4 tests. `TicketEventsUtils.statusAnnounced` — every ticket a write changed announced when it set a status, none otherwise —, and the two events of `TicketMapper`: a status change, the ticket's key its subject and its organization the event's, and a new head commit carrying the commit.
   - TicketEventsUtils.statusAnnounced — 2
   - TicketMapper events — 2
-- [`apps/web/src/features/delivery/WorkPage.test.tsx`](../../apps/web/src/features/delivery/WorkPage.test.tsx) — 17 tests. Work over MSW, as the member drives it: Needs you, the detail of an item chosen (on the sheet of a narrow window) with its one action and its facts, Mark as done and Undo, Show done, nothing waiting, the API failing never said empty; Your tickets and the claimed ticket's menu; the Agents in the sidebar; and a resolver's session that stopped (D159), answered or fixed.
-  - WorkPage — 9
+- [`apps/web/src/features/delivery/WorkPage.test.tsx`](../../apps/web/src/features/delivery/WorkPage.test.tsx) — 18 tests. Work over MSW, as the member drives it: Needs you, the detail of an item chosen (on the sheet of a narrow window) with its one action and its facts, Mark as done and Undo, Show done, nothing waiting, the API failing never said empty; Your tickets and the claimed ticket's menu; the Agents in the sidebar; and a resolver's session that stopped (D159), answered or fixed.
+  - WorkPage — 10
   - Your tickets — 3
   - AgentList — 2
   - A session that stopped, on Work (D159) — 3

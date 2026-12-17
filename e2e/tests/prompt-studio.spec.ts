@@ -17,7 +17,8 @@ import type {
 // with the draft side by side and unified, restored and asked first, activated —; the Block Library
 // — the built-in Testing duplicated, searched and inserted, a block made, inserted, changed and
 // deleted, the draft keeping the text it took —; each panel opened by its button, the header's
-// action on a version, a quote written from the slash menu.
+// action on a version, a quote written from the slash menu; and a section moved in the Outline of a draft
+// with Windows line breaks, each kept.
 //
 // Versions 1 to 3 saved: v1 restored, version 4 and the draft hold v1's text, v2 and v3 unchanged
 // in the API; v2 activated from the history: "Active · v2" and the Library's active version. The
@@ -247,6 +248,31 @@ test.describe('Prompts: the Prompt Studio', () => {
     const planTitle = page.locator('.cm-placeholder[data-placeholder="planTitle"]');
     await expect(planTitle).toHaveClass(/cm-placeholder-unknown/);
     await expect(planTitle).toHaveAttribute('title', 'Not filled for the Resolver');
+  });
+
+  test('Given a draft with Windows line breaks, when the member moves a section up in the Outline, then the draft holds the sections whole, in their new order, every line break kept', async ({
+    page,
+  }) => {
+    await signIn(page);
+    const api = new StackApi(page);
+    await startWithNoResolverPrompt(api);
+    const id = await createInStudio(page);
+    const section = (title: string) => `## ${title}\r\n\r\nOf ${title}.\r\n\r\n`;
+    const { draft } = await api.get<PromptRow>(`/prompts/${id}`);
+    await api.write('PUT', `/prompts/${id}/draft`, {
+      text: ['Lead.\r\n\r\n', section('One'), section('Two'), section('Three')].join(''),
+      expectedUpdatedAt: draft.updatedAt,
+    });
+    await page.reload();
+    await expect(page.getByText('Windows line breaks are kept')).toBeVisible();
+
+    await page.getByRole('radio', { name: 'Outline' }).click();
+    await page.getByRole('button', { name: 'Move Three up' }).click();
+
+    await expect
+      .poll(async () => (await api.get<PromptRow>(`/prompts/${id}`)).draft.text, AFTER_AUTOSAVE)
+      .toBe(['Lead.\r\n\r\n', section('One'), section('Three'), section('Two')].join(''));
+    await expect(draftState(page)).toHaveText('Draft saved', AFTER_AUTOSAVE);
   });
 
   test('Given the keys, when the member writes a quote from the slash menu, moves a section up with ⌥↑ and resizes the Block Library by its handle, then the draft holds each, and the handle is out of the tab order while the panel is closed', async ({

@@ -107,7 +107,7 @@ The prose is in [the node](../runs.md).
 | [`apps/api/src/runs/views/views.validators.ts`](../../apps/api/src/runs/views/views.validators.ts) | Schemas: `listRunsQuerySchema`, `listTriagesQuerySchema`, `logsQuerySchema`, `spendRowSchema`, `spendRowsSchema`, `runDefaultPromptViewSchema`, `runVersionPromptViewSchema`, `runFirstVersionPromptViewSchema`, `runPromptViewSchema`, `runSandboxViewSchema`, `runViewSchema`, `runDetailViewSchema`, `runLogViewSchema`, `costByActorSchema`, `costTotalsSchema`, `triageRunViewSchema`, `runViewPageSchema`, `runLogViewsSchema`, `triageRunViewPageSchema`. |
 | [`apps/api/test/runs/ci-fixtures.ts`](../../apps/api/test/runs/ci-fixtures.ts) | The CI the run tests prepare sessions with: the member's Buildkite connector configured, Buildkite's adapter — its logs read over REST (D163) —, and the CI providers of the plug-ins. |
 | [`apps/api/test/runs/run-prompt-fixtures.ts`](../../apps/api/test/runs/run-prompt-fixtures.ts) | What a run records of the prompt it ran, as the tests name it: the revisions of its parts, its actor's Default prompt, a version of its owner's Custom prompt, and none recorded. |
-| [`apps/api/test/runs/run-queue-fixtures.ts`](../../apps/api/test/runs/run-queue-fixtures.ts) | What the queue family is built over: its repositories, and the collaborators a test gives it (an empty stand-in for the ones it does not reach). |
+| [`apps/api/test/runs/run-queue-fixtures.ts`](../../apps/api/test/runs/run-queue-fixtures.ts) | What the queue family is built over: its repositories, and the collaborators a test gives it (an empty stand-in for the ones it does not reach, a dispatch that holds no run). |
 | [`apps/api/test/runs/run-repositories.ts`](../../apps/api/test/runs/run-repositories.ts) | What the run repositories are built over: a migrated PostgreSQL database, its outbox, the transactions of the calls, and the projects' mapper (the runs read their projects through it). |
 | [`apps/runner/src/protocol/runs/runs.constants.ts`](../../apps/runner/src/protocol/runs/runs.constants.ts) | Constants: `WORKFLOW_SERVER`, `RUNNER_SERVER`, `RUNNER_TOOLS`, `RUN_ENDINGS`. |
 | [`apps/runner/src/protocol/runs/runs.interface.ts`](../../apps/runner/src/protocol/runs/runs.interface.ts) | Interfaces: `LogEntry`, `RenderedPrompt`, `RenderInput`, `PlannedJob`, `RunJob`, `RunLogLine`, `RunReporter`, `RunnerResult`, `RunFailure`, `FailureFacts`, `StatusFacts`, `SummaryFacts`, `ReportedRun`. |
@@ -156,7 +156,7 @@ The prose is in [the node](../runs.md).
 
 ## Tests
 
-35 specs, 294 tests.
+35 specs, 295 tests.
 
 - [`apps/api/test/integration/follow-ups.spec.ts`](../../apps/api/test/integration/follow-ups.spec.ts) — 9 tests. One follow-up waits per ticket (D60), through the real queue and repository over a migrated PostgreSQL database, and what follows a ticket whose pull request is open on its tracker (D82). Nothing is dispatched: the queue waits for the start's reconciliation, which no test runs.
   - One follow-up waits per ticket (D60), on a migrated PostgreSQL database — 5
@@ -225,9 +225,9 @@ The prose is in [the node](../runs.md).
   - TicketSelectionUtils.extrasFor — 3
 - [`apps/api/test/runs/triage-window.spec.ts`](../../apps/api/test/runs/triage-window.spec.ts) — 5 tests. `TriageWindowUtils.of`, the errors a triage reads: 24 hours the first time, from the last successful start, capped at 24 hours — or at its member's 4 or 48 —, one hour at least.
   - TriageWindowUtils.of: the errors a triage reads — 5
-- [`apps/runner/test/sessions/local-runner.spec.ts`](../../apps/runner/test/sessions/local-runner.spec.ts) — 26 tests. LocalRunner running a job in this process: its working area released whatever happens, its harness started in the repository its checkout found with its sandbox, tools and MCP servers (D86, D182), a server loaded unasked hidden or the session failed, a clone stopped by a cancel, and its log, start and result reported however its sessions end.
+- [`apps/runner/test/sessions/local-runner.spec.ts`](../../apps/runner/test/sessions/local-runner.spec.ts) — 27 tests. LocalRunner running a job in this process: its working area released whatever happens, its harness started in the repository its checkout found with its sandbox, tools and MCP servers (D86, D182), a server loaded unasked hidden or the session failed, a clone stopped by a cancel, and its log, start and result reported however its sessions end.
   - LocalRunner.run: a job, run in this process — 16
-  - LocalRunner.cancel: a cancel goes through the port — 2
+  - LocalRunner.cancel: a cancel goes through the port — 3
   - LocalRunner.beforeApplicationShutdown: Ctrl+C on the Runner — 1
   - LocalRunner.removeFilesNotHeld: the files a killed Runner left behind — 5
   - LocalRunner: its session’s Permission requests (D154) — 2

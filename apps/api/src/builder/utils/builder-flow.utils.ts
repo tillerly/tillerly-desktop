@@ -10,6 +10,7 @@ import type {
   BuilderReaction,
   BuilderStepRecord,
   BuilderTicketRecord,
+  HeadCommitFacts,
   RevisionFacts,
   StepChange,
   StepMove,
@@ -208,9 +209,14 @@ export class BuilderFlowUtils {
     return this.byTicketStatus[status](ticket);
   }
 
-  // A new head commit: its builds are awaited, and QA is to do again.
-  onHeadCommitChanged(ticket: BuilderTicketRecord, commit: string): BuilderReaction {
-    return this.stepOf(ticket, 'ci').detail.commit === commit
+  // A new head commit: its builds are awaited, and QA is to do again. One the ticket has left since is
+  // a fact delivered late — an outbox does not hold back the facts behind one that failed — and moves
+  // nothing: the CI Step would follow a commit no build comes for.
+  onHeadCommitChanged(
+    ticket: BuilderTicketRecord,
+    { commit, headCommit }: HeadCommitFacts,
+  ): BuilderReaction {
+    return commit !== headCommit || this.stepOf(ticket, 'ci').detail.commit === commit
       ? NO_REACTION
       : {
           changes: [

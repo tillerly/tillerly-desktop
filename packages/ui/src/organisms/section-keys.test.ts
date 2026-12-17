@@ -18,12 +18,12 @@ const TWO = TEXT.indexOf('## Two');
 const views: EditorView[] = [];
 
 // An editor on the text with the section keys, its cursor at a position.
-const open = (cursor: number): EditorView => {
+const open = (cursor: number, lineBreak = '\n'): EditorView => {
   const view = new EditorView({
     state: EditorState.create({
-      doc: TEXT,
+      doc: TEXT.replaceAll('\n', lineBreak),
       selection: { anchor: cursor },
-      extensions: [history(), sectionKeys],
+      extensions: [history(), sectionKeys, EditorState.lineSeparator.of(lineBreak)],
     }),
     parent: document.body,
   });
@@ -76,6 +76,15 @@ describe('a section moved from the document', () => {
     expect(view.state.selection.main.head).toBe(ONE + inHeading);
     undo(view);
     expect(view.state.sliceDoc()).toBe(TEXT);
+  });
+
+  it('Given a text with Windows line breaks, when ⌥↑ moves a section, then its lines stay lines and every line break is kept', () => {
+    const view = open(TWO, '\r\n');
+
+    press(view, 'ArrowUp');
+
+    expect(view.state.sliceDoc()).toBe(MOVED_UP.replaceAll('\n', '\r\n'));
+    expect(view.state.doc.lines).toBe(MOVED_UP.split('\n').length);
   });
 
   it('Given ⌥↑ on the first section, or ⌥↓ in a paragraph, then nothing moves — and only the paragraph’s key is left to the editor', () => {

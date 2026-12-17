@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@tillerly/ui/lib/utils';
 import type { OutlineSection } from '@tillerly/ui/organisms/section-outline';
+import { editorTextOf } from '@tillerly/ui/organisms/editor-text';
 import { SectionOutline } from '@tillerly/ui/organisms/SectionOutline';
 import { MODE_LAYOUT, outlineWordsOf, shownClassOf, type StudioMode } from '../studio';
 import type { StudioCommands } from '../use-studio';
@@ -19,7 +20,8 @@ interface StudioBodyProps {
   onChoose: (section: OutlineSection, index: number) => void;
 }
 
-// Blocks: the outline of the text, its moves sent to the editor, one undo step each.
+// Blocks: the outline of the text, its moves sent to the editor, one undo step each. It is read at the
+// editor's positions, which are not the text's when its line breaks are Windows ones.
 const Outline = ({
   shown,
   text,
@@ -33,7 +35,7 @@ const Outline = ({
   return (
     <div className="min-h-0 overflow-y-auto p-4">
       <SectionOutline
-        text={text}
+        text={editorTextOf(text)}
         readOnly={readOnly}
         words={outlineWordsOf()}
         onEdit={commands.applyOutline}

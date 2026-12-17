@@ -10,7 +10,7 @@ The prose is in [the node](../desktop.md).
 
 ## Where it lives
 
-316 files, each told by its own comment, kind or name.
+317 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -104,9 +104,9 @@ The prose is in [the node](../desktop.md).
 | [`apps/desktop/src/app/ipc.constants.ts`](../../apps/desktop/src/app/ipc.constants.ts) | Constants: `APP_CHANNELS`, `APP_BRIDGE`, `DESKTOP_CHANNELS`, `DESKTOP_BRIDGE`. |
 | [`apps/desktop/src/app/local-api/file-local-secret.adapter.ts`](../../apps/desktop/src/app/local-api/file-local-secret.adapter.ts) | The local secret in the end-to-end tests' keychain: the file TILLERLY_TEST_KEYCHAIN names, which the API of the local stack writes; chosen by LocalSecretChoiceUtils, never in Tillerly Desktop installed. |
 | [`apps/desktop/src/app/local-api/keyring-local-secret.adapter.ts`](../../apps/desktop/src/app/local-api/keyring-local-secret.adapter.ts) | The local secret in the system's keychain, through @napi-rs/keyring (D186): the item this machine's API made, with the application's own binary — the one this main process runs on —, so that it is read with no dialog, where a confined session's read asks the person. |
-| [`apps/desktop/src/app/local-api/local-api.constants.ts`](../../apps/desktop/src/app/local-api/local-api.constants.ts) | Constants: `TRY_AGAIN`, `SHOW_COPY`, `LOCAL_API_READ_EVERY_MS`, `LOCAL_API_MOVES`, `STEP_PHASES`, `SIGN_IN_MOVES`, `READY_SHOWN_AS`, `LOOPBACK_API_URL`, `API_HEALTH_PATH`, `HEALTHY_STATUS`, `SIGNED_IN_STATUS`, `TEST_KEYCHAIN_VARIABLE`. |
+| [`apps/desktop/src/app/local-api/local-api.constants.ts`](../../apps/desktop/src/app/local-api/local-api.constants.ts) | Constants: `TRY_AGAIN`, `SHOW_COPY`, `LOCAL_API_READ_EVERY_MS`, `LOCAL_API_MOVES`, `STEP_PHASES`, `STEP_REFUSED`, `SIGN_IN_MOVES`, `READY_SHOWN_AS`, `LOOPBACK_API_URL`, `API_HEALTH_PATH`, `HEALTHY_STATUS`, `SIGNED_IN_STATUS`, `TEST_KEYCHAIN_VARIABLE`. |
 | [`apps/desktop/src/app/local-api/local-api.errors.ts`](../../apps/desktop/src/app/local-api/local-api.errors.ts) | Refusals: `LocalSecretMissing`, `LocalSignInRefused`, `NoCopyKept`, `StartNotFailed`, `NotThisMachine`. |
-| [`apps/desktop/src/app/local-api/local-api.interface.ts`](../../apps/desktop/src/app/local-api/local-api.interface.ts) | Interfaces: `LocalApiFacts`, `LocalApiRule`, `LocalSecretFacts`, `LocalSecretRule`, `LocalSignInAnswer`, `LocalApiStart`, `LocalSignIn`, `ShownStartFacts`. |
+| [`apps/desktop/src/app/local-api/local-api.interface.ts`](../../apps/desktop/src/app/local-api/local-api.interface.ts) | Interfaces: `LocalApiFacts`, `RefusedStep`, `LocalApiRule`, `LocalSecretFacts`, `LocalSecretRule`, `LocalSignInAnswer`, `LocalApiStart`, `LocalSignIn`, `ShownStartFacts`. |
 | [`apps/desktop/src/app/local-api/local-api.service.ts`](../../apps/desktop/src/app/local-api/local-api.service.ts) | This machine's API (D184), which Tillerly Desktop starts on by default: its service read by the application itself (D200), installed when the application is and it is not (or stopped), restarted once when it started the API on another version, used once the API answers on the loopback — never while a failed start is named —, and its start told to the dashboard's window, its gate. A state machine (LOCAL_API_MOVES): reading → [installing] → starting → ready \| failed, Try again failed → starting. One read at a time (coalesced), the next after the phase's own wait. An application signed in to another control plane says ready at once and reads nothing. |
 | [`apps/desktop/src/app/local-api/local-api.types.ts`](../../apps/desktop/src/app/local-api/local-api.types.ts) | Types: `LocalApiStep`, `LocalSecretKind`, `LocalApiPhase`, `LocalSignInPhase`. |
 | [`apps/desktop/src/app/local-api/local-api.validators.ts`](../../apps/desktop/src/app/local-api/local-api.validators.ts) | Schemas: `localApiUrlSchema`, `testKeychainFileSchema`. |
@@ -161,9 +161,10 @@ The prose is in [the node](../desktop.md).
 | [`apps/desktop/src/app/service-report.service.ts`](../../apps/desktop/src/app/service-report.service.ts) | The Runner's service and pairing as the application reads them (D157, D200): at the start, after each command of the app, each time the Runner comes or goes on its socket, and every minute — each read asks launchd or systemd. A read that fails keeps the last one. |
 | [`apps/desktop/src/app/sign-in/electron-keychain.adapter.ts`](../../apps/desktop/src/app/sign-in/electron-keychain.adapter.ts) | Electron's safeStorage: on macOS its key in the Keychain, as "Tillerly Safe Storage" (the application's name, main.ts), on Linux in libsecret or kwallet. Where Linux has none it falls back to basic_text — a key written in its own code, which obscures and protects nothing — and where encryption is not available at all, the same: the token is then kept in memory only, never written. |
 | [`apps/desktop/src/app/sign-in/keychain.port.ts`](../../apps/desktop/src/app/sign-in/keychain.port.ts) | The machine's keychain as the application uses it: Electron's safeStorage, its key in macOS's Keychain or libsecret/kwallet, behind a port so that what is kept, and where, is tested without Electron. Asynchronous: the synchronous calls of safeStorage are deprecated from Electron 45 on. |
-| [`apps/desktop/src/app/sign-in/sign-in-token.service.ts`](../../apps/desktop/src/app/sign-in/sign-in-token.service.ts) | The desktop sign-in's token (D175, D180), held by the main process alone: the page never reads it. Kept with Electron's safeStorage — its ciphertext in a 0600 file of the data folder, its key in the keychain — so that the person stays signed in across the application's starts; where the machine has no keyring, in memory only, never written. Forgotten when the control plane says the sign-in ended (401) and when the person signs out (ControlPlaneForwarder). |
+| [`apps/desktop/src/app/sign-in/sign-in-token.service.ts`](../../apps/desktop/src/app/sign-in/sign-in-token.service.ts) | The desktop sign-in's token (D175, D180), held by the main process alone: the page never reads it. Kept with Electron's safeStorage — its ciphertext in a 0600 file of the data folder, its key in the keychain — so that the person stays signed in across the application's starts; where the machine has no keyring, in memory only, never written. Held with the control plane that issued it, and given for that one only (`tokenFor`), whatever the order in which another is named and this one forgotten. Forgotten when the control plane says the sign-in ended (401) and when the person signs out (ControlPlaneForwarder). |
 | [`apps/desktop/src/app/sign-in/sign-in.constants.ts`](../../apps/desktop/src/app/sign-in/sign-in.constants.ts) | Constants: `SIGN_IN_FILE`, `KEEPING_OF`, `CIPHERTEXT_ENCODING`. |
-| [`apps/desktop/src/app/sign-in/sign-in.types.ts`](../../apps/desktop/src/app/sign-in/sign-in.types.ts) | Types: `KeychainBackend`, `SignInKeeping`. |
+| [`apps/desktop/src/app/sign-in/sign-in.interface.ts`](../../apps/desktop/src/app/sign-in/sign-in.interface.ts) | Interfaces: `HeldSignIn`. |
+| [`apps/desktop/src/app/sign-in/sign-in.types.ts`](../../apps/desktop/src/app/sign-in/sign-in.types.ts) | Types: `KeychainBackend`, `SignInKeeping`, `SignInFile`. |
 | [`apps/desktop/src/app/sign-in/sign-in.validators.ts`](../../apps/desktop/src/app/sign-in/sign-in.validators.ts) | Schemas: `signInFileSchema`. |
 | [`apps/desktop/src/app/updater/app-updater.port.ts`](../../apps/desktop/src/app/updater/app-updater.port.ts) | What updates Tillerly Desktop (D171): electron-updater on the application's feed — GitHub's Releases of tillerly/tillerly-desktop, or a feed of the tests' (--update-feed) —, behind a port so that what the application decides is tested without it. Nothing downloads until asked, nothing installs until a restart is. |
 | [`apps/desktop/src/app/updater/electron-app-updater.adapter.ts`](../../apps/desktop/src/app/updater/electron-app-updater.adapter.ts) | electron-updater (D181): installed, the feed its build wrote (app-update.yml: tillerly/tillerly-desktop on GitHub); not installed, the --update-feed it was given, development's or the tests', and none otherwise — electron-updater skips a check of an application not installed. It downloads only when asked and installs only at Restart to update: never at a quit by itself. Its log is not written: what it says is told as events. |
@@ -183,7 +184,7 @@ The prose is in [the node](../desktop.md).
 | [`apps/desktop/src/bridge/bridge.constants.ts`](../../apps/desktop/src/bridge/bridge.constants.ts) | Constants: `DESKTOP_UPDATE_PHASES`, `DESKTOP_START_PHASES`, `START_FAILURE_KINDS`, `DESKTOP_MACHINE_PHASES`, `MACHINE_FAILURES`, `MACHINE_ACTIONS`, `PAIRING_NOTICES`, `MUTES_PROBLEMS`, `SIGN_IN_KEEPINGS`, `RECORDED_VARIABLES`, `DATA_DIR_VARIABLE`, `UNSETTABLE_VARIABLES`, `VARIABLE_VALUE_MAX`, `MACHINE_PATH_MAX`, `CONTROL_CHARACTERS`, `UNSEEN_CHARACTERS`. |
 | [`apps/desktop/src/bridge/bridge.types.ts`](../../apps/desktop/src/bridge/bridge.types.ts) | Types: `DesktopUpdatePhase`, `DesktopUpdate`, `DesktopStartPhase`, `DesktopStart`, `StartFailureKind`, `StartFailure`, `DesktopMachinePhase`, `DesktopMachine`, `DesktopMachineSettings`, `MachineFailure`, `MachineAction`, `MachinePairing`, `MachineConfirmed`, `DesktopMutes`, `MachineChange`, `MachineMute`. |
 | [`apps/desktop/src/bridge/bridge.validators.ts`](../../apps/desktop/src/bridge/bridge.validators.ts) | Schemas: `desktopUpdatePhaseSchema`, `desktopUpdateSchema`, `startFailureKindSchema`, `startFailureSchema`, `desktopStartPhaseSchema`, `desktopStartSchema`, `desktopMachinePhaseSchema`, `machineFailureSchema`, `machineActionSchema`, `machinePairingSchema`, `machineConfirmedSchema`, `desktopMutesSchema`, `desktopMachineSettingsSchema`, `desktopMachineSchema`, `machinePathSchema`, `variableNameSchema`, `settableNameSchema`, `settableValueSchema`, `machineChangeSchema`, `machineMuteSchema`. |
-| [`apps/desktop/src/common/assert.ts`](../../apps/desktop/src/common/assert.ts) | The whole branching budget of a service: the language's throw, made into expressions. Plain functions rather than an injected util, because each one is a keyword, not a collaborator. A refusal is given as a function, built only when it is thrown (D122): an error and its stack built on every call that passes cost the API 2 to 3 % of its CPU. |
+| [`apps/desktop/src/common/assert.ts`](../../apps/desktop/src/common/assert.ts) | The guards that refuse: the language's throw, made into expressions. With the early return of a method that has nothing to do (D208), they are the whole branching budget of a service. Plain functions rather than an injected util, because each one is a keyword, not a collaborator. A refusal is given as a function, built only when it is thrown (D122): an error and its stack built on every call that passes cost the API 2 to 3 % of its CPU. |
 | [`apps/desktop/src/common/common.constants.ts`](../../apps/desktop/src/common/common.constants.ts) | Constants: `FILE_ABSENT_CODES`, `BEARER_SCHEME`, `BEARER_HEADER`, `EXEC_TIMEOUT_MS`, `EXEC_MAX_BUFFER`, `KILL_GRACE_MS`, `CLOSE_GRACE_MS`, `NEST_START_CONTEXTS`. |
 | [`apps/desktop/src/common/common.errors.ts`](../../apps/desktop/src/common/common.errors.ts) | Refusals: `FolderNotUnderRoot`, `FolderNotPrivate`. |
 | [`apps/desktop/src/common/common.interface.ts`](../../apps/desktop/src/common/common.interface.ts) | Interfaces: `ProcessExit`, `JsonText`, `JsonColumn`, `TtlEntry`, `TtlOptions`, `ExecResult`, `SpawnPlace`, `ExecOptions`. |
@@ -333,7 +334,7 @@ The prose is in [the node](../desktop.md).
 
 ## Tests
 
-70 specs, 467 tests.
+71 specs, 476 tests.
 
 - [`apps/api/test/integration/notifications.spec.ts`](../../apps/api/test/integration/notifications.spec.ts) — 15 tests. What waits for a member, told to their Runner app (D158), on the service started whole over a migrated PostgreSQL database: GET /api/runner/notifications opened with the Runner's token, a notification for a human action opened (a stopped session's first question its title), a build failed and a pull request opened on a ticket of theirs, another actor's session that failed — and none for a passed build, a resolver's failed session (its human action says it), another member's, a kind the member muted (D161), or a stream with no Runner's token; a stream that opens begins with the count of what waits (waiting, D161), and the member's mutes are read and written with the Runner's token. A Runner revoked has its stream closed.
   - The Runner app’s notifications (D158), on the service started whole — 15
@@ -387,11 +388,13 @@ The prose is in [the node](../desktop.md).
   - the questions before an action — 4
 - [`apps/desktop/test/app/dashboard-links.spec.ts`](../../apps/desktop/test/app/dashboard-links.spec.ts) — 3 tests. The page of the dashboard's window a link names (D180): tillerly://join#… and tillerly://password#… alone, a notification's path (D158).
   - DashboardLinksUtils — 3
-- [`apps/desktop/test/app/dashboard-protocol.spec.ts`](../../apps/desktop/test/app/dashboard-protocol.spec.ts) — 11 tests. tillerly-app://dashboard/ (D180): /api forwarded to the control plane with the desktop's headers, the sign-in's token kept by the main process and never given to the page; every other path a file of the dashboard's bundle, else its index.html, with its Content Security Policy.
-  - /api forwarded to the control plane — 7
+- [`apps/desktop/test/app/dashboard-protocol.spec.ts`](../../apps/desktop/test/app/dashboard-protocol.spec.ts) — 12 tests. tillerly-app://dashboard/ (D180): /api forwarded to the control plane with the desktop's headers, the sign-in's token kept by the main process and never given to the page; every other path a file of the dashboard's bundle, else its index.html, with its Content Security Policy.
+  - /api forwarded to the control plane — 8
   - the dashboard’s files — 4
 - [`apps/desktop/test/app/desktop-machine.spec.ts`](../../apps/desktop/test/app/desktop-machine.spec.ts) — 3 tests. The machine as the dashboard's page is told it (D206): the application's view in facts, the actions the page may ask, nothing of a pairing with this machine's own API, and the contract of the bridge held.
   - the machine told to its page (D206) — 3
+- [`apps/desktop/test/app/electron-desktop.spec.ts`](../../apps/desktop/test/app/electron-desktop.spec.ts) — 3 tests. The dashboard's window on Electron: closed by its person, it hides and the application goes on; closed because the application quits — or restarts to update, where Electron closes the windows before it says that it quits —, it closes.
+  - the dashboard’s window asked to close — 3
 - [`apps/desktop/test/app/http-notifications-stream.spec.ts`](../../apps/desktop/test/app/http-notifications-stream.spec.ts) — 2 tests. GET /api/runner/notifications as the Runner app reads it (D158), against a control plane of the test's on a free port: opened with the Runner's token from its credentials, each `notification` event read with the protocol's schema — one of a kind the app does not know dropped, the keep-alive no event.
   - HttpNotificationsStream — 2
 - [`apps/desktop/test/app/http-runner-socket.spec.ts`](../../apps/desktop/test/app/http-runner-socket.spec.ts) — 3 tests. The Runner app on the Runner's control socket (D157), over a real Unix socket: what it says when the Runner goes without ending its answer — killed, crashed —, and when one comes back.
@@ -406,10 +409,10 @@ The prose is in [the node](../desktop.md).
   - Which login items the application writes — 1
 - [`apps/desktop/test/app/link-folder.spec.ts`](../../apps/desktop/test/app/link-folder.spec.ts) — 3 tests. The folder a refused link leads to, read when its person allows it (D206), over real links: where it leads now, followed whole; nothing to allow when it leads to no folder, or to one a dialog could not show.
   - the folder of a refused link — 3
-- [`apps/desktop/test/app/local-api.spec.ts`](../../apps/desktop/test/app/local-api.spec.ts) — 26 tests. This machine's API (D184, D185), as Tillerly Desktop starts on it: its service reported, installed, restarted (D200), used once it answers on the loopback, its failed start told and tried again; the person signed in with the local secret, read from a keychain of the test's own — never the person's.
+- [`apps/desktop/test/app/local-api.spec.ts`](../../apps/desktop/test/app/local-api.spec.ts) — 29 tests. This machine's API (D184, D185), as Tillerly Desktop starts on it: its service reported, installed, restarted (D200), used once it answers on the loopback, its failed start told and tried again; the person signed in with the local secret, read from a keychain of the test's own — never the person's.
   - what a read of this machine’s API leads to — 7
   - the control plane at the start — 4
-  - this machine’s API at the application’s start — 7
+  - this machine’s API at the application’s start — 10
   - the local sign-in (D185) — 6
   - where the local secret is read — 2
 - [`apps/desktop/test/app/login-files.spec.ts`](../../apps/desktop/test/app/login-files.spec.ts) — 3 tests. The files that start the Runner app: what each runs, its words quoted for what reads it.
@@ -421,8 +424,8 @@ The prose is in [the node](../desktop.md).
   - the machine’s settings read and changed by the Runner’s command (D206) — 2
 - [`apps/desktop/test/app/preload.spec.ts`](../../apps/desktop/test/app/preload.spec.ts) — 2 tests. The window's preload runs in a sandbox, where nothing but electron can be required: its bundle takes what it imports whole, so it imports electron, the channels (which import nothing) and types — never a file that reaches Node: a constants file importing node:path leaves the window blank.
   - the window’s preload — 2
-- [`apps/desktop/test/app/sign-in-token.spec.ts`](../../apps/desktop/test/app/sign-in-token.spec.ts) — 4 tests. The desktop sign-in's token (D180): kept with the keychain across starts, its ciphertext alone in a 0600 file; in memory only where the machine has no keyring; forgotten with its file.
-  - SignInTokenService — 4
+- [`apps/desktop/test/app/sign-in-token.spec.ts`](../../apps/desktop/test/app/sign-in-token.spec.ts) — 5 tests. The desktop sign-in's token (D180): kept with the keychain across starts, its ciphertext alone in a 0600 file; in memory only where the machine has no keyring; forgotten with its file. And given for the control plane that issued it only, the next starts' included.
+  - SignInTokenService — 5
 - [`apps/desktop/test/app/sse.spec.ts`](../../apps/desktop/test/app/sse.spec.ts) — 2 tests. The events of the Runner's GET /watch, as they arrive in chunks.
   - reading the control socket’s events — 2
 - [`apps/desktop/test/app/test-runner.spec.ts`](../../apps/desktop/test/app/test-runner.spec.ts) — 3 tests. The Runner the end-to-end tests stand in (D200): honoured only by an application not installed, and only when both its Node and its script are named.
@@ -470,9 +473,9 @@ The prose is in [the node](../desktop.md).
 - [`apps/desktop/test/service/api/api-start-rules.spec.ts`](../../apps/desktop/test/service/api/api-start-rules.spec.ts) — 13 tests. The API's service's decisions, each a table, and what it builds for its children: read without a PostgreSQL.
   - The start's state machine — 8
   - The start's helpers — 5
-- [`apps/desktop/test/service/api/api-supervisor.spec.ts`](../../apps/desktop/test/service/api/api-supervisor.spec.ts) — 12 tests. The API's service's start: on a real PostgreSQL 18 from @embedded-postgres in a temporary folder, the real Prisma CLI migrating a schema of the test's own, and a fake API. One machine, its starts one after the other as a person's would follow.
+- [`apps/desktop/test/service/api/api-supervisor.spec.ts`](../../apps/desktop/test/service/api/api-supervisor.spec.ts) — 13 tests. The API's service's start: on a real PostgreSQL 18 from @embedded-postgres in a temporary folder, the real Prisma CLI migrating a schema of the test's own, and a fake API. One machine, its starts one after the other as a person's would follow.
   - The API's service on a real PostgreSQL — 10
-  - The API's service's first start — 2
+  - The API's service's first start — 3
 - [`apps/desktop/test/service/service-commands.spec.ts`](../../apps/desktop/test/service/service-commands.spec.ts) — 16 tests. The Runner's service as the application writes and drives it (D157, D200) — install, start, stop, restart and env, and its report —, over a service manager that keeps the service in memory: what each refuses, what it writes, and what it says — the variables by their names, the pairing by its control plane, never a value or a token.
   - install — 4
   - start, stop and restart (D157) — 3

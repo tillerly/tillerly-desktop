@@ -198,7 +198,10 @@ test.describe('Tillerly on this machine (D184, D185)', () => {
       expect(await cookiesOf(app)).toBe(0);
       const signInFile = join(dataDirOf(stack.home), 'runner', 'sign-in.json');
       expect(statSync(signInFile).mode & 0o777).toBe(0o600);
-      expect(readFileSync(signInFile, 'utf8')).not.toContain(localSecretOf(stack));
+      const kept = readFileSync(signInFile, 'utf8');
+      expect(kept).not.toContain(localSecretOf(stack));
+      // Kept with the control plane that issued it, the only one it is ever sent to.
+      expect(kept).toMatch(/"controlPlane":\s*"http:\/\/127\.0\.0\.1:\d+"/);
 
       // Paired by itself, on this machine's API.
       const machine = await machineOf(app);

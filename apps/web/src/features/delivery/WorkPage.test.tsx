@@ -278,6 +278,37 @@ describe('WorkPage', () => {
     );
   });
 
+  test('Given two bugs of two projects, when the second is chosen after the first and started, then it starts in its own project', async () => {
+    const OTHER_BUG = humanAction({
+      id: 'ha-other-bug',
+      message: 'Start this bug too\n"Timeout on the export", from the logs of acme-exports.',
+      actorType: 'triage',
+      ticketKey: 'PAYX-1461',
+      projectId: 'p-exports',
+      projectName: 'acme-exports',
+      runId: 'run-triage-1',
+    });
+    answer({ open: [GROOM, OTHER_BUG] });
+    const started: unknown[] = [];
+    server.use(
+      http.post(apiUrl('/builder-tickets'), async ({ request }) => {
+        started.push(await request.json());
+        return HttpResponse.json(builderTicket({ id: 'bt-1461', key: 'PAYX-1461' }));
+      }),
+    );
+    const { router } = openWork('/work/ha-groom');
+    await userEvent.click(await screen.findByRole('button', { name: 'Details' }));
+    within(await detailSheet()).getByRole('button', { name: 'Start PAYX-1460' });
+
+    await router.navigate(pageInTenant('/work/ha-other-bug'));
+    await userEvent.click(await screen.findByRole('button', { name: 'Start PAYX-1461' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Start Workflow' }));
+
+    await waitFor(() =>
+      expect(started).toEqual([{ key: 'PAYX-1461', projectId: 'p-exports', withPlan: true }]),
+    );
+  });
+
   test('Given an open item, when Mark as done is ticked, then it is done with no question asked, and Undo in the toast opens it again', async () => {
     answer();
     const calls: string[] = [];

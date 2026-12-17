@@ -97,8 +97,8 @@ const report = (
   member: CurrentMember,
   reports: HarnessReport[],
   askedAt: Date | null = null,
-): Promise<void> =>
-  harnesses.recordReports(member.userId, { reports, askedAt, machine: 'ThinkPad' });
+  machine = 'ThinkPad',
+): Promise<void> => harnesses.recordReports(member.userId, { reports, askedAt, machine });
 
 // What the dashboard asked of the members' Runners: Bea's is connected, the seed member's is not.
 let asked: RunnerAsk[] = [];
@@ -401,6 +401,23 @@ describe("A member's harness, models and folder are their own (D44, D45), on a m
     expect(Date.parse(dated)).toBeLessThanOrEqual(Date.now());
     expect((await harnessView(bea, 'claude')).configuration.statusMessage).toBe(
       'Ready: logged in as bea@example.com',
+    );
+  });
+
+  test('Given a member who moves to another machine whose clock runs an hour behind, when it reports, then its report replaces the first machine’s at once, and its own older ones are still passed over', async () => {
+    const behind = (minutes: number, message: string) =>
+      reportOf({
+        checkedAt: new Date(Date.now() - (60 + minutes) * 60_000).toISOString(),
+        message,
+      });
+
+    await report(bea, [behind(0, 'Ready: on the MacBook')], null, 'MacBook');
+    const moved = (await harnessView(bea, 'claude')).configuration;
+    await report(bea, [behind(5, 'Ready: an old check')], null, 'MacBook');
+
+    expect(moved).toMatchObject({ checkedOn: 'MacBook', statusMessage: 'Ready: on the MacBook' });
+    expect((await harnessView(bea, 'claude')).configuration.statusMessage).toBe(
+      'Ready: on the MacBook',
     );
   });
 

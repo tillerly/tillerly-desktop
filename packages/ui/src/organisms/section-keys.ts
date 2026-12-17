@@ -1,5 +1,6 @@
 import type { TransactionSpec } from '@codemirror/state';
 import { keymap, type EditorView } from '@codemirror/view';
+import { withLineBreaksOf } from '@tillerly/ui/organisms/editor-text';
 import {
   moveSectionDown,
   moveSectionUp,
@@ -7,6 +8,7 @@ import {
   type Outline,
   type OutlineEdit,
   type OutlineSection,
+  type TextChange,
 } from '@tillerly/ui/organisms/section-outline';
 
 type SectionMove = (text: string, outline: Outline, section: OutlineSection) => OutlineEdit | null;
@@ -42,9 +44,22 @@ export const sectionMoveOf = (
   return section === null ? NOT_A_HEADING : { handled: true, edit: move(text, outline, section) };
 };
 
+// An outline's edit as the changes of an editor: at the same positions, which are the editor's when
+// the outline was read on its document (`editorTextOf`), with the editor's own line breaks.
+export const outlineChangesOf = (edit: OutlineEdit, lineBreak: string): TextChange[] =>
+  edit.changes.map(({ from, to, insert }) => ({
+    from,
+    to,
+    insert: withLineBreaksOf(insert, lineBreak),
+  }));
+
 // The transaction of a section's move, the cursor kept where it was in the heading's line.
-export const sectionMoveSpecOf = (edit: OutlineEdit, cursorInLine: number): TransactionSpec => ({
-  changes: edit.changes,
+export const sectionMoveSpecOf = (
+  edit: OutlineEdit,
+  cursorInLine: number,
+  lineBreak: string,
+): TransactionSpec => ({
+  changes: outlineChangesOf(edit, lineBreak),
   selection: { anchor: edit.startsAt + cursorInLine },
   scrollIntoView: true,
   userEvent: 'move.section',
@@ -58,7 +73,7 @@ const moveBy =
     const lineStart = state.doc.lineAt(head).from;
     const { handled, edit } = sectionMoveOf(state.doc.toString(), lineStart, move);
     if (edit !== null) {
-      view.dispatch(sectionMoveSpecOf(edit, head - lineStart));
+      view.dispatch(sectionMoveSpecOf(edit, head - lineStart, state.lineBreak));
     }
     return handled;
   };

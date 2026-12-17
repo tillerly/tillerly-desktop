@@ -78,6 +78,9 @@ export const parseInline = (text: string, key: string): InlineNode[] =>
 
 // --- Blocks --------------------------------------------------------------------------------------
 
+// Every line break of JavaScript's, which a pattern's `.` stops at: a line holding one would start a
+// block for BLOCK_START and be none for HEADING.
+const LINE_BREAK = /\r\n|[\n\r\u2028\u2029]/;
 const FENCE = '```';
 const HEADING = /^(#{1,6})\s+(.*)$/;
 const LIST_ITEM = /^\s*([-*]|\d+\.)\s+/;
@@ -169,10 +172,12 @@ const readList = (lines: readonly string[], start: number, id: string): Read => 
   };
 };
 
-// The lines up to a blank line or the start of another block, kept as lines.
+// The lines up to a blank line or the start of another block, kept as lines. Its first line is taken
+// whatever it starts with: no other block took it, and a paragraph that read nothing would leave
+// parseMarkdown on the same line for ever.
 const readParagraph = (lines: readonly string[], start: number, id: string): Read => {
-  const paragraph: string[] = [];
-  let index = start;
+  const paragraph: string[] = [lines[start] ?? ''];
+  let index = start + 1;
   while (
     index < lines.length &&
     (lines[index] ?? '').trim() !== '' &&
@@ -226,7 +231,7 @@ const readBlock = (lines: readonly string[], index: number): Read => {
 
 // The blocks of a text, in order; blank lines between them are dropped.
 export const parseMarkdown = (text: string): MarkdownBlock[] => {
-  const lines = text.replace(/\r\n/g, '\n').split('\n');
+  const lines = text.split(LINE_BREAK);
   const blocks: MarkdownBlock[] = [];
   let index = 0;
   while (index < lines.length) {

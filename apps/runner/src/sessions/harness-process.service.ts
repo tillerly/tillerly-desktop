@@ -4,6 +4,7 @@ import { createInterface } from 'node:readline';
 import { RunOutcomeUtils } from './utils/run-outcome.utils';
 import { ProcessUtils } from '../common/utils/process.utils';
 import type {
+  ActiveJob,
   CacheHintsLine,
   InitCheck,
   JobEventInput,
@@ -11,6 +12,7 @@ import type {
   JobOutput,
   JobProcess,
 } from './sessions.interface';
+import type { OwnStopReason } from './sessions.types';
 import type { RunFailure } from '../protocol/runs/runs.interface';
 import { RunEnvironmentUtils } from './utils/run-environment.utils';
 import { RedactionUtils } from './utils/redaction.utils';
@@ -80,8 +82,7 @@ export class HarnessProcessService {
         serversOf: (loaded) => adapter.serversMissing(invocation.givenServers, loaded),
         stop: (names) => {
           output.missingServers = names;
-          active.stopReason = 'servers_missing';
-          this.terminate(child);
+          this.stopItself(active, 'servers_missing');
         },
       },
       {
@@ -93,17 +94,13 @@ export class HarnessProcessService {
         stop: (names) => {
           adapter.rememberServers(binaryPath, names);
           output.unknownServers = names;
-          active.stopReason = 'unknown_servers';
-          this.terminate(child);
+          this.stopItself(active, 'unknown_servers');
         },
       },
     ];
     // Its timeout less the time it waited for its machine's confirmation (D160): the wait counts in it.
     const timer = setTimeout(
-      () => {
-        active.stopReason = 'timeout';
-        this.terminate(child);
-      },
+      () => this.stopItself(active, 'timeout'),
       Math.max(0, job.timeoutMs - active.waitedMs),
     );
 
@@ -157,6 +154,14 @@ export class HarnessProcessService {
     if (child) {
       this.processes.terminateGroup(child);
     }
+  }
+
+  // Stopped by what its own process did: its servers, its time. A stop already asked — a cancel, the
+  // Runner's own end — is kept: a harness told to end may still print its init, and the run would
+  // otherwise end for another reason, or start again.
+  private stopItself(active: ActiveJob, reason: OwnStopReason): void {
+    active.stopReason ??= reason;
+    this.terminate(active.child);
   }
 
   // After a failed tool's output, a line of the Runner's for each folder of code its sandbox

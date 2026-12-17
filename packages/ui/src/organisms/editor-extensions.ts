@@ -34,8 +34,11 @@ import { sectionKeys } from './section-keys';
 const MARKDOWN = new LanguageSupport(markdownLanguage);
 
 // The line break a text is joined with: the one it came with. By default CodeMirror
-// splits on \r\n, \r and \n and joins with \n, so a Windows text would come back changed.
-const lineBreakOf = (text: string): Extension =>
+// splits on \r\n, \r and \n and joins with \n, so a Windows text would come back changed. Reconfigured
+// when the draft's editor is given another text whole, which may come with the other.
+export const LINE_BREAK = new Compartment();
+
+export const lineBreakOf = (text: string): Extension =>
   holdsCrlf(text) ? EditorState.lineSeparator.of(CRLF) : [];
 
 // What CodeMirror is given in a Markdown editor of placeholders — a draft typed in, a version read,
@@ -72,7 +75,7 @@ const cursorOf = (state: EditorState): CursorPosition => {
 
 // The text and every extension a read of it needs, however it is drawn.
 const textOf = (text: string, spec: PlaceholderSpec): Extension[] => [
-  lineBreakOf(text),
+  LINE_BREAK.of(lineBreakOf(text)),
   MARKDOWN,
   EditorView.lineWrapping,
   placeholderExtension(spec),

@@ -1,6 +1,7 @@
 import { Injectable, type OnApplicationShutdown } from '@nestjs/common';
 import {
   app,
+  autoUpdater,
   BrowserWindow,
   dialog,
   type IpcMainInvokeEvent,
@@ -95,6 +96,11 @@ export class ElectronDesktop extends Desktop implements OnApplicationShutdown {
     // The application stays when its windows close: the tray, the notifications, the pairing go on.
     app.on('window-all-closed', () => undefined);
     app.on('before-quit', () => {
+      this.quitting = true;
+    });
+    // Restart to update closes the windows before `before-quit` is emitted: a dashboard that hid then
+    // would keep the application running, and its update never installed.
+    autoUpdater.on('before-quit-for-update', () => {
       this.quitting = true;
     });
     // The windows' fields copy and paste on macOS through the Edit menu's roles.

@@ -41,6 +41,9 @@ export const STEP_PHASES: Readonly<Record<LocalApiStep, LocalApiPhase>> = {
   failed: 'failed',
 };
 
+// What a failed start says when the system refused its service and said nothing.
+export const STEP_REFUSED = 'The system did not take the service that starts Tillerly';
+
 // The local sign-in as a state machine (D185): waiting for this
 // machine's API and no token held, signing in, signed in — or a token kept by an earlier start —, or
 // refused: Try again signs in again; a token forgotten (a 401, a sign-out) waits again. Each phase and

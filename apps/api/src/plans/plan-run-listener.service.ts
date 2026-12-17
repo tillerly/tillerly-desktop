@@ -98,8 +98,9 @@ export class PlanRunListener implements OnModuleInit {
     });
   }
 
-  // The planner's answer joins the conversation. A turn that did not answer gives its messages back
-  // to the next one; a conversation the harness lost starts again with the transcript.
+  // The planner's answer joins the conversation. A turn that did not answer — it failed, or it ended
+  // well and said nothing — gives its messages back to the next one, which the human asks for; a
+  // conversation the harness lost starts again with the transcript.
   private async plannerFinished(event: RunFinishedEvent, planId: string): Promise<void> {
     const answered = event.status === 'succeeded' && event.summary;
     if (answered) {
@@ -123,8 +124,9 @@ export class PlanRunListener implements OnModuleInit {
     if (sessionId !== undefined) {
       await this.conversation.setHarnessSession(event.owner, planId, sessionId);
     }
-    // The human wrote while the planner was answering: answer that too.
-    if (event.status === 'succeeded' && (await this.conversation.countUnanswered(planId)) > 0) {
+    // The human wrote while the planner was answering: answer that too. Never after a turn that did
+    // not answer: the messages it gave back are unanswered, and would queue a turn after the other.
+    if (answered && (await this.conversation.countUnanswered(planId)) > 0) {
       await this.queue.enqueuePlanTurn(
         planId,
         (await this.plans.getOrThrow(event.owner, planId)).owner,

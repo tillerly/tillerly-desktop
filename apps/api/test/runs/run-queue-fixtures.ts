@@ -18,7 +18,7 @@ import { testRunTokens } from '../common/test-config';
 import { BlockedUtils } from '../../src/runs/planning/utils/blocked.utils';
 
 // What the queue family is built over: its repositories, and the collaborators a test gives it (an
-// empty stand-in for the ones it does not reach).
+// empty stand-in for the ones it does not reach, a dispatch that holds no run).
 export interface RunQueueParts {
   queue: RunQueueRepository;
   lifecycle: RunLifecycleRepository;
@@ -36,7 +36,7 @@ export const runQueueOver = ({
   queue,
   lifecycle,
   planner = {} as RunPlannerService,
-  dispatcher = {} as RunDispatchService,
+  dispatcher = { stop: () => false } as unknown as RunDispatchService,
   runner = { onConnect: () => undefined } as unknown as Runner,
   projects = {} as ProjectsService,
   tokens = testRunTokens(),

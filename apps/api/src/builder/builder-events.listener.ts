@@ -4,6 +4,7 @@ import { DomainEventsService } from '../domain-events/domain-events.service';
 import { ErrorUtils } from '../common/utils/error.utils';
 import { PlanImplementationService } from '../plans/implementation/plan-implementation.service';
 import { PlansService } from '../plans/plans.service';
+import { TicketQueriesService } from '../work/tickets/ticket-queries.service';
 import { BuilderTicketRepository } from './builder-ticket.repository';
 import type { BuilderReaction, BuilderTicketRecord } from './builder.interface';
 import type { RunEvent } from './builder.types';
@@ -36,6 +37,7 @@ export class BuilderEventsListener implements OnModuleInit {
     private readonly plans: PlansService,
     private readonly implementation: PlanImplementationService,
     private readonly planned: PlannedTicketsService,
+    private readonly deliveryTickets: TicketQueriesService,
     private readonly errors: ErrorUtils,
   ) {}
 
@@ -81,8 +83,11 @@ export class BuilderEventsListener implements OnModuleInit {
       ),
     );
     this.events.on('HeadCommitChanged', ({ tenantId, subjectKey, event }) =>
-      this.react(this.ofKey({ tenantId }, subjectKey), (ticket) =>
-        this.flow.onHeadCommitChanged(ticket, event.payload.commit),
+      this.react(this.ofKey({ tenantId }, subjectKey), async (ticket) =>
+        this.flow.onHeadCommitChanged(ticket, {
+          commit: event.payload.commit,
+          headCommit: await this.headCommitOf({ tenantId }, event.payload.projectId, ticket.key),
+        }),
       ),
     );
     this.events.on('BuildChanged', ({ tenantId, subjectKey, event }) =>
@@ -95,21 +100,23 @@ export class BuilderEventsListener implements OnModuleInit {
   // A session queued on a ticket of a plan (Start now, or one published since Implement): the ticket
   // enters the Builder first, so that the session's facts find it (D80).
   private async enterQueued({ tenantId, subjectKey, event }: RunEvent): Promise<void> {
-    const keys = event.payload.planTicketId && subjectKey ? [subjectKey] : [];
-    for (const key of keys) {
-      await this.planned.enterKey({ tenantId }, key);
+    if (event.payload.planTicketId === null || subjectKey === null) {
+      return;
     }
+    await this.planned.enterKey({ tenantId }, subjectKey);
   }
 
   private async react(
     found: Promise<BuilderTicketRecord | null>,
     reactionOf: (ticket: BuilderTicketRecord) => BuilderReaction | Promise<BuilderReaction>,
   ): Promise<void> {
-    for (const ticket of [await found].flatMap((one) => (one ? [one] : []))) {
-      const reaction = await reactionOf(ticket);
-      await this.tickets.apply({ ticket, reaction, at: new Date() });
-      await this.requestImplementation(ticket, reaction);
+    const ticket = await found;
+    if (ticket === null) {
+      return;
     }
+    const reaction = await reactionOf(ticket);
+    await this.tickets.apply({ ticket, reaction, at: new Date() });
+    await this.requestImplementation(ticket, reaction);
   }
 
   // Once T1 is published, the Builder asks Planning to implement it. A refusal (a repository turned
@@ -118,24 +125,35 @@ export class BuilderEventsListener implements OnModuleInit {
     ticket: BuilderTicketRecord,
     { requestImplementation }: BuilderReaction,
   ): Promise<void> {
-    for (const planId of requestImplementation && ticket.planId ? [ticket.planId] : []) {
-      await this.implementation.request(ticket.owner, planId).catch((error: unknown) =>
-        this.tickets.apply({
-          ticket,
-          reaction: {
-            changes: [
-              { step: 'resolve', state: 'failed', detail: { error: this.errors.messageOf(error) } },
-            ],
-          },
-          at: new Date(),
-        }),
-      );
+    if (!requestImplementation || ticket.planId === null) {
+      return;
     }
+    await this.implementation.request(ticket.owner, ticket.planId).catch((error: unknown) =>
+      this.tickets.apply({
+        ticket,
+        reaction: {
+          changes: [
+            { step: 'resolve', state: 'failed', detail: { error: this.errors.messageOf(error) } },
+          ],
+        },
+        at: new Date(),
+      }),
+    );
   }
 
   private async ticketChanged(tenant: TenantRef, planId: string): Promise<boolean> {
     const plan = await this.plans.getOrThrow(tenant, planId);
     return plan.tickets.some((ticket) => ticket.origin === 'imported' && ticket.changedAt !== null);
+  }
+
+  // The commit its Delivery ticket's pull request is at now; null when it has none, or no resolver holds
+  // the key any more.
+  private async headCommitOf(
+    tenant: TenantRef,
+    projectId: string,
+    key: string,
+  ): Promise<string | null> {
+    return (await this.deliveryTickets.findByKey(tenant, { projectId, key }))?.headCommit ?? null;
   }
 
   private ofPlan(tenant: TenantRef, planId: string | null): Promise<BuilderTicketRecord | null> {

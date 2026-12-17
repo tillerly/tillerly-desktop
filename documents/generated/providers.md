@@ -167,7 +167,7 @@ The prose is in [the node](../providers.md).
 
 ## Tests
 
-26 specs, 264 tests.
+26 specs, 265 tests.
 
 - [`apps/api/test/connectors/adf.spec.ts`](../../apps/api/test/connectors/adf.spec.ts) — 4 tests. AdfUtils.toMarkdown: a description with a heading, marks, a list and code the same in markdown; a nested list indented; no description empty; an unknown node's text kept.
   - AdfUtils.toMarkdown — 4
@@ -211,8 +211,8 @@ The prose is in [the node](../providers.md).
   - GitHub: the pull requests — 5
   - GitHub: the comments of a review — 4
   - GitHub: its clone, its remote and its hosts — 3
-- [`apps/api/test/connectors/github-issues.spec.ts`](../../apps/api/test/connectors/github-issues.spec.ts) — 17 tests. GitHub Issues as a ticket tracker (D129), read through GitHub's GraphQL API with the member's one token: what each query asks, and what is kept of the answer, in the tracker's words.
-  - GitHubIssuesClient: GitHub Issues as a ticket tracker — 17
+- [`apps/api/test/connectors/github-issues.spec.ts`](../../apps/api/test/connectors/github-issues.spec.ts) — 18 tests. GitHub Issues as a ticket tracker (D129), read through GitHub's GraphQL API with the member's one token: what each query asks, and what is kept of the answer, in the tracker's words.
+  - GitHubIssuesClient: GitHub Issues as a ticket tracker — 18
 - [`apps/api/test/connectors/gitlab-code-host.spec.ts`](../../apps/api/test/connectors/gitlab-code-host.spec.ts) — 29 tests. GitLab's code host (D162), read through its REST API with the member's fine-grained token: the address of each call, and what is kept of the answer, in the domain's words.
   - GitLab: the requests — 5
   - GitLab: a project by its remote and its links — 3

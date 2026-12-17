@@ -64,7 +64,7 @@ beforeEach(async () => {
   socket = new SocketInMemory();
   network = new NetworkInMemory();
   desktop = new DesktopInMemory();
-  tokens = new SignInTokenService(new KeychainInMemory(), new JsonFileService(), optional, config);
+  tokens = new SignInTokenService(new KeychainInMemory(), new JsonFileService(), config);
   await tokens.onModuleInit();
   settings = new AppSettingsService(
     new JsonFileService(),
@@ -82,7 +82,6 @@ beforeEach(async () => {
       settings,
       new ForwardedHeadersUtils(new BearerUtils(), optional),
       new SignInEventsUtils(),
-      optional,
       config,
     ),
     desktop,
@@ -104,7 +103,7 @@ afterEach(async () => {
 
 describe('AppApprovalService', () => {
   test('Given a sign-in, when the Runner shows a code, then the application approves it once with the bearer — the same code told again approves nothing more', async () => {
-    await tokens.keep(TOKEN);
+    await tokens.keep({ token: TOKEN, controlPlane: CONTROL_PLANE });
     network.answering(() => json(200, { runner: null }));
 
     showing(CODE);
@@ -125,7 +124,7 @@ describe('AppApprovalService', () => {
     showing(CODE);
     expect(network.sent).toEqual([]);
 
-    await tokens.keep(TOKEN);
+    await tokens.keep({ token: TOKEN, controlPlane: CONTROL_PLANE });
     await settled();
 
     expect(network.sent).toHaveLength(1);
@@ -133,7 +132,7 @@ describe('AppApprovalService', () => {
   });
 
   test('Given another machine of the person’s paired, when the code is approved, then the dialog names it, its sessions and when it was seen; yes sends replace: true', async () => {
-    await tokens.keep(TOKEN);
+    await tokens.keep({ token: TOKEN, controlPlane: CONTROL_PLANE });
     network.answering(() => json(409, ANOTHER)).answering(() => json(200, { runner: null }));
     desktop.answer = true;
 
@@ -156,7 +155,7 @@ describe('AppApprovalService', () => {
 
   test('Given this machine’s own API, when a code is approved, then it replaces the pairing this machine had at once, nothing asked: no other machine reaches that API (D205)', async () => {
     vi.spyOn(settings, 'thisMachine').mockReturnValue(true);
-    await tokens.keep(TOKEN);
+    await tokens.keep({ token: TOKEN, controlPlane: CONTROL_PLANE });
     network.answering(() => json(200, { runner: null }));
 
     showing(CODE);
@@ -169,7 +168,7 @@ describe('AppApprovalService', () => {
   });
 
   test('Given the person keeping their sessions there, then this machine stays with no Runner; Try again asks again', async () => {
-    await tokens.keep(TOKEN);
+    await tokens.keep({ token: TOKEN, controlPlane: CONTROL_PLANE });
     network.answering(() => json(409, ANOTHER)).answering(() => json(409, ANOTHER));
     desktop.answer = false;
 
@@ -187,7 +186,7 @@ describe('AppApprovalService', () => {
   });
 
   test('Given a code the control plane refuses, or a control plane out of reach, then the approval says refused, and a new code is approved', async () => {
-    await tokens.keep(TOKEN);
+    await tokens.keep({ token: TOKEN, controlPlane: CONTROL_PLANE });
     network
       .answering(() => json(400, { code: 'PAIRING_CODE_REFUSED', message: 'x' }))
       .answering(() => json(200, { runner: null }));
@@ -203,7 +202,7 @@ describe('AppApprovalService', () => {
   });
 
   test('Given the sign-in ended (401), then its token is forgotten; signed in again, the same code is approved again', async () => {
-    await tokens.keep(TOKEN);
+    await tokens.keep({ token: TOKEN, controlPlane: CONTROL_PLANE });
     network
       .answering(() => json(401, { code: 'NOT_SIGNED_IN', message: 'x' }))
       .answering(() => json(200, { runner: null }));
@@ -211,7 +210,7 @@ describe('AppApprovalService', () => {
     showing(CODE);
     await settled();
     expect(tokens.token()).toBeNull();
-    await tokens.keep(TOKEN);
+    await tokens.keep({ token: TOKEN, controlPlane: CONTROL_PLANE });
 
     await vi.waitFor(() => expect(approval.phase.value).toBe('approved'));
     expect(network.sent).toHaveLength(2);

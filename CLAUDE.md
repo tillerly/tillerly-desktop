@@ -104,7 +104,7 @@ The rules a review rejects a change for, before any other:
 
 | `apps/api`, `apps/runner`, `apps/desktop` | `apps/web` |
 |---|---|
-| **No branching logic in services** — tables, assertions, strategies | **A file renders or decides**, never both |
+| **No branching logic in services** — tables, assertions, strategies, an early return when there is nothing to do (D208) | **A file renders or decides**, never both |
 | **PostgreSQL holds the invariants** — no read-then-write to protect one | **A repeated value gets a name**, and an API bound is imported from the contract |
 | **Service → Repository → Mapper, never a Prisma row answered** — the mapper builds the contract type the web imports | **No user-visible string in a component** — i18next, typed keys, English first, `CONTEXT.md`'s words |
 

@@ -228,8 +228,9 @@ held as the window of a Machine confirmation is, and more:
   `Origin` or a desktop header of its own.
 - **The token at rest** is Electron's `safeStorage`: its ciphertext in `<dataDir>/runner/sign-in.json`
   (`0600`), its key in the Keychain (*Tillerly Safe Storage*) or libsecret/kwallet; with no keyring
-  (`basic_text`) it is never written, kept in memory until the application quits. It is forgotten on a
-  `401` and on a sign-out. A confined session does not read that key silently, as it reads Claude
+  (`basic_text`) it is never written, kept in memory until the application quits. It is kept with the
+  control plane that issued it and sent to no other (`SignInTokenService.tokenFor`), whatever `--url`
+  a later start names. It is forgotten on a `401` and on a sign-out. A confined session does not read that key silently, as it reads Claude
   Code's (Against the standards): asked for, macOS shows a dialog, and only the person's click gives it.
 - **The window** is sandboxed, with context isolation, no Node and no webview; it navigates within its
   origin only — an `http(s)` page goes to the system's browser, anything else nowhere —; its session

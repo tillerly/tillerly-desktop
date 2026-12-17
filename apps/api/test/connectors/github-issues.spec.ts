@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { TRACKER_MAX_TICKETS } from '../../src/connectors/trackers/trackers.constants';
 import { ErrorUtils } from '../../src/common/utils/error.utils';
 import { JsonUtils } from '../../src/common/utils/json.utils';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
@@ -287,6 +288,40 @@ describe('GitHubIssuesClient: GitHub Issues as a ticket tracker', () => {
 
     expect(sent(fetch, 1).variables.after).toBe('page-2');
     expect(tickets.map((ticket) => ticket.key)).toEqual(['acme/shop#1', 'acme/shop#2']);
+  });
+
+  test('Given a first repository that leaves room for part of the second one’s only page, when they are listed, then the list is cut and says so; one it leaves no room for is not asked, and says so too', async () => {
+    const numbered = (first: number, count: number) =>
+      Array.from({ length: count }, (_, index) => issue(first + index));
+    const full = search(numbered(1, TRACKER_MAX_TICKETS - 1));
+    const list = (...searched: object[]) => {
+      const fetch = answering(searched[0], searched[1] ?? milestones([]), milestones([]));
+      return client()
+        .ticketsOf(developer, {
+          siteUrl: 'https://api.github.com',
+          sources: [
+            { projectKey: 'acme/shop', label: null },
+            { projectKey: 'acme/api', label: null },
+          ],
+          includeDone: false,
+        })
+        .then(({ tickets, truncated }) => ({
+          count: tickets.length,
+          truncated,
+          searches: fetch.mock.calls.filter((_, call) => 'q' in sent(fetch, call).variables).length,
+        }));
+    };
+
+    expect(await list(full, search(numbered(5_000, 3)))).toEqual({
+      count: TRACKER_MAX_TICKETS,
+      truncated: true,
+      searches: 2,
+    });
+    expect(await list(search(numbered(1, TRACKER_MAX_TICKETS)))).toEqual({
+      count: TRACKER_MAX_TICKETS,
+      truncated: true,
+      searches: 1,
+    });
   });
 
   test('Given the repositories of a plan and words, when its epics are listed, then their open issues whose title holds the words are searched, and only those with sub-issues are kept', async () => {

@@ -37,8 +37,24 @@ export function assertNoRefusal(refusal: DomainError | null): void {
 They are plain functions, not an injected util: each is a `throw` made into an
 expression, and a dependency on every class for one keyword would buy nothing.
 
-Every `if` below these lines in a service is suspicious. These functions are
-the budget.
+The other half of the budget is the guard that leaves (D208): an early return when
+there is nothing to do, which asks that one question and does nothing else.
+
+```ts
+// ❌ a loop that is an `if`: the reader looks for the many, and there is one
+for (const planId of [ticket.planId].flatMap((id) => (id ? [id] : []))) {
+  await this.plans.discard(viewer, planId);
+}
+
+// ✅ the guard, then the work
+if (ticket.planId === null) {
+  return;
+}
+await this.plans.discard(viewer, ticket.planId);
+```
+
+Any other `if` in a service is suspicious: these functions and this guard are the
+budget.
 
 ## 1. Validation belongs to the validators, through the pipe
 

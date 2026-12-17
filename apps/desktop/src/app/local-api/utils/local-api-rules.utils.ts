@@ -1,13 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import type { DomainError } from '../../../common/domain-error';
 import type { DesktopStart, DesktopStartPhase } from '../../../bridge/bridge.types';
-import type { ApiServiceReport } from '../../../service/api/api-service.types';
+import type { ApiServiceReport, ApiStep } from '../../../service/api/api-service.types';
 import {
   LOCAL_API_MOVES,
   READY_SHOWN_AS,
   SIGN_IN_MOVES,
   SIGNED_IN_STATUS,
   STEP_PHASES,
+  STEP_REFUSED,
 } from '../local-api.constants';
 import { LocalSignInRefused, NotThisMachine, StartNotFailed } from '../local-api.errors';
 import type {
@@ -15,8 +16,10 @@ import type {
   LocalApiRule,
   LocalApiStart,
   LocalSignInAnswer,
+  RefusedStep,
   ShownStartFacts,
 } from '../local-api.interface';
+import type { CommandResult } from '../../runner-app.interface';
 import type { LocalApiPhase, LocalApiStep, LocalSignInPhase } from '../local-api.types';
 import { localApiUrlSchema } from '../local-api.validators';
 
@@ -29,7 +32,8 @@ export class LocalApiRulesUtils {
   // system's keychain; installed, a service not running is
   // installed again, once (not installed yet, or stopped), and one that started the API on another
   // version is restarted, once, as the Runner's service is after an update; then the API is used
-  // once it answers on the loopback.
+  // once it answers on the loopback. A command its service refused, and an API that does not answer,
+  // is a failed start: waiting for it would never end, and Try again asks it once more.
   private readonly rules: readonly LocalApiRule[] = [
     { holds: (facts) => facts.report === null, step: 'wait' },
     { holds: (facts) => facts.report?.failure !== null, step: 'failed' },
@@ -48,6 +52,7 @@ export class LocalApiRulesUtils {
       step: 'restart',
     },
     { holds: (facts) => facts.url !== null && facts.answers, step: 'ready' },
+    { holds: (facts) => facts.refused, step: 'failed' },
   ];
 
   stepOf(facts: LocalApiFacts): LocalApiStep {
@@ -88,6 +93,16 @@ export class LocalApiRulesUtils {
     if (!allowed) {
       throw new Error(`The local sign-in cannot go from ${from} to ${to}`);
     }
+  }
+
+  // A step the service refused, as a failed start: what the system said, its first line. Null: taken.
+  refusedOf(step: ApiStep, { ok, said }: CommandResult): RefusedStep | null {
+    return ok
+      ? null
+      : {
+          step,
+          failure: { kind: 'api', firstLine: said.split('\n')[0] || STEP_REFUSED, backup: null },
+        };
   }
 
   // What only a failed start is asked (Try again, Show the copy): refused in any other phase.

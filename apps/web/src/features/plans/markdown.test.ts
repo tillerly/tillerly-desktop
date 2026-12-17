@@ -137,6 +137,20 @@ describe('parseMarkdown', () => {
     ]);
   });
 
+  test.each([
+    ['a lone carriage return', '\r'],
+    ['a line separator', '\u2028'],
+    ['a paragraph separator', '\u2029'],
+    ['a Windows line break', '\r\n'],
+  ])(
+    'Given a heading followed by %s and text, when it is read, then it ends: the heading, then its paragraph',
+    (_, lineBreak) => {
+      expect(blocksOf(`# Plan${lineBreak}Split the badge.`)).toEqual(
+        blocksOf('# Plan\nSplit the badge.'),
+      );
+    },
+  );
+
   test('Given blocks, when they get ids, then each is the line it starts on: unique, and stable while the text below changes', () => {
     expect(parseMarkdown('# Context\n\nText').map((block: MarkdownBlock) => block.id)).toEqual([
       'b0',

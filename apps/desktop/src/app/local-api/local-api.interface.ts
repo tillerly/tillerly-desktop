@@ -1,4 +1,4 @@
-import type { ApiServiceReport } from '../../service/api/api-service.types';
+import type { ApiServiceReport, ApiStep } from '../../service/api/api-service.types';
 import type { StartFailure } from '../../bridge/bridge.types';
 import type {
   LocalApiPhase,
@@ -18,6 +18,14 @@ export interface LocalApiFacts {
   url: string | null;
   answers: boolean;
   taken: ReadonlySet<LocalApiStep>;
+  // Whether the step last asked of the service was refused (an install launchd did not take).
+  refused: boolean;
+}
+
+// A step of the API's service the system refused, and what the failed start says of it.
+export interface RefusedStep {
+  step: ApiStep;
+  failure: StartFailure;
 }
 
 // A row of what a read leads to: the step of the first row that holds.

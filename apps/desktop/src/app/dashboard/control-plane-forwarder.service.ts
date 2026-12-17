@@ -2,11 +2,11 @@ import { Inject, Injectable } from '@nestjs/common';
 import { hostname } from 'node:os';
 import { Subject } from 'rxjs';
 import { assertFound } from '../../common/assert';
-import { OptionalUtils } from '../../common/utils/optional.utils';
 import { RUNNER_CONFIG } from '../../config/config.constants';
 import type { RunnerConfig } from '../../config/config.interface';
 import { AppSettingsService } from '../app-settings.service';
 import { ControlPlaneNotNamed } from '../runner-app.errors';
+import type { HeldSignIn } from '../sign-in/sign-in.interface';
 import { SignInTokenService } from '../sign-in/sign-in-token.service';
 import { AppNetwork } from './app-network.port';
 import { DESKTOP_CLIENT_PREFIX } from '@tillerly/contracts/sign-ins/sign-ins.constants';
@@ -29,12 +29,13 @@ export class ControlPlaneForwarder {
   readonly answered = new Subject<ForwardedAnswer>();
 
   // What each event of the sign-in does to the token kept.
-  private readonly reactions: Readonly<Record<SignInEvent, (token: string) => Promise<void>>> = {
-    issued: (token) => this.tokens.keep(token),
-    ended: () => this.tokens.forget(),
-    signed_out: () => this.tokens.forget(),
-    none: () => Promise.resolve(),
-  };
+  private readonly reactions: Readonly<Record<SignInEvent, (issued: HeldSignIn) => Promise<void>>> =
+    {
+      issued: (issued) => this.tokens.keep(issued),
+      ended: () => this.tokens.forget(),
+      signed_out: () => this.tokens.forget(),
+      none: () => Promise.resolve(),
+    };
 
   constructor(
     private readonly network: AppNetwork,
@@ -42,7 +43,6 @@ export class ControlPlaneForwarder {
     private readonly settings: AppSettingsService,
     private readonly headers: ForwardedHeadersUtils,
     private readonly events: SignInEventsUtils,
-    private readonly optional: OptionalUtils,
     @Inject(RUNNER_CONFIG) private readonly config: RunnerConfig,
   ) {}
 
@@ -60,20 +60,19 @@ export class ControlPlaneForwarder {
         method: request.method,
         headers: this.headers.outgoing(request.headers, {
           client: `${DESKTOP_CLIENT_PREFIX}${this.config.version}`,
-          deviceName:
-            this.optional.itemsWhen(this.events.beginsSignIn(route), [this.deviceName]).at(0) ??
-            null,
-          token: this.tokens.token(),
+          deviceName: this.events.beginsSignIn(route) ? this.deviceName : null,
+          token: this.tokens.tokenFor(controlPlane),
         }),
-        body:
-          this.optional.itemsWhen(!BODILESS_METHODS.has(request.method), [request.body]).at(0) ??
-          null,
+        body: BODILESS_METHODS.has(request.method) ? null : request.body,
         credentials: 'omit',
         redirect: 'manual',
       }),
     );
     const token = this.headers.tokenOf(answer.headers);
-    await this.reactions[this.events.eventOf({ route, status: answer.status, token })](token ?? '');
+    await this.reactions[this.events.eventOf({ route, status: answer.status, token })]({
+      token: token ?? '',
+      controlPlane,
+    });
     this.answered.next({ route, status: answer.status });
     return new Response(answer.body, {
       status: answer.status,

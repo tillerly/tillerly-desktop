@@ -8,6 +8,7 @@ import type { WorkingArea } from '../../src/projects/projects.interface';
 import type { RunJob, RunLogLine, RunReporter } from '../../src/protocol/runs/runs.interface';
 import type { InitEvent } from '../../src/protocol/runs/runs.types';
 import type { HarnessInvocation, HarnessRunSpec } from '../../src/harnesses/harnesses.interface';
+import type { LocalRunner } from '../../src/sessions/local-runner.service';
 import { RunningSessionsService } from '../../src/ticket-tools/running-sessions.service';
 import type { RunningSession } from '../../src/ticket-tools/ticket-tools.interface';
 import {
@@ -540,6 +541,52 @@ describe('LocalRunner.cancel: a cancel goes through the port', () => {
     });
     expect(runner.cancel('run-1')).toBe(false);
   });
+
+  // What a stopped harness prints on its way out, before it exits: an init naming a server nothing hid.
+  const PRINTS_ITS_INIT_ONCE_STOPPED = [
+    "process.on('SIGTERM', () => process.stdout.write('init-gmail\\n', () => process.exit(0)));",
+    "console.error('up');",
+    'setTimeout(() => undefined, 60_000);',
+  ].join(' ');
+  const STARTED_AGAIN = "console.log('init'); console.log('result')";
+
+  test.each([
+    [
+      'its member cancels it',
+      (runner: LocalRunner) => Promise.resolve(void runner.cancel('run-1')),
+      { failure: 'Cancelled from the dashboard', failureKind: 'cancelled' },
+    ],
+    [
+      'the Runner stops',
+      (runner: LocalRunner) => runner.beforeApplicationShutdown(),
+      {
+        failure: 'The machine stopped while the run was in progress',
+        failureKind: 'interrupted',
+      },
+    ],
+  ])(
+    'Given a harness that prints its init only once told to stop, with a server nothing hid, when %s, then the run ends for that reason and never starts again',
+    async (_, stop, ending) => {
+      const adapter = new ScriptHarnessAdapter(PRINTS_ITS_INIT_ONCE_STOPPED, STARTED_AGAIN);
+      const runner = runnerOf(adapter);
+      let stopped: Promise<void> | null = null;
+      const report: RunReporter = {
+        log: (line) => {
+          if (line.message === 'up') {
+            stopped ??= stop(runner);
+          }
+        },
+        init: () => undefined,
+      };
+
+      const result = await runner.run(jobOf(), report);
+      await stopped;
+
+      expect(result).toMatchObject({ result: null, failure: ending.failure });
+      expect(result.failureKind).toBe(ending.failureKind);
+      expect(adapter.specs).toHaveLength(1);
+    },
+  );
 
   test('Given no job of that run, when it is cancelled, then the Runner answers that it holds none', () => {
     expect(runnerOf(new ScriptHarnessAdapter('')).cancel('run-9')).toBe(false);

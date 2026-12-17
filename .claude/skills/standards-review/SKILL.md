@@ -152,6 +152,12 @@ the documents, the guides, `README.md`, `design/` and `.claude/skills/`. No type
 inside a sentence, so nothing fails: an alert went on sending the person to a section the same change
 had renamed, and only a video showed it.
 
+**When who listens to a domain event changes, or what a listener needs to act, the event's name is
+grepped in every test, `apps/api/test/isolation/` included**, never only the listener's or its method's:
+the isolation audit writes the events by their name and lets the loops deliver them
+(`loops.isolation.spec.ts`), so no search for the method finds it, and a fixture with no ticket for the
+listener to move fails in the gate alone.
+
 **Before a sentence is reworded, who compares or keeps it is grepped**: a message stored on a row and
 matched later, a prefix a reader cuts, a word a query counts. Outcomes counts the interrupted sessions by
 the sentence each ended with (`INTERRUPTED_ENDINGS`), so a sentence reworded alone would have dropped
@@ -319,7 +325,11 @@ No nits. A preference no home states is not reported.
    formatted undoes the format, and `verify` stops on it minutes later —, then
    `npm run verify` (whose
    `e2e:changed` refuses a change of the API or the dashboard with no end-to-end
-   spec changed), then `npm run e2e` (D131). **A new end-to-end fixture, or a
+   spec changed), then `npm run e2e` (D131). **Prettier is
+   run from the repository's root, never from a package's folder**: it reads the
+   `.prettierignore` of the folder it starts in, so a `--write` from `apps/web`
+   rewrites the fixtures compared byte for byte
+   (`apps/web/src/features/prompts/spike-fixtures/`). **A new end-to-end fixture, or a
    change to one every spec uses, is tried on one spec first**
    (`npm run e2e -- tests/<one>.spec.ts`), then the whole suite:
    `e2e/tests/support/answers.ts`, the fixture every spec takes its `test`

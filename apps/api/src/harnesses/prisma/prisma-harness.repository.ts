@@ -139,8 +139,9 @@ export class PrismaHarnessRepository extends HarnessRepository {
     });
   }
 
-  // One transaction: the person's row, then the report over an older one only (none, or checked
-  // earlier).
+  // One transaction: the person's row, then the report over an older one only: none, one this machine
+  // checked earlier, or another machine's — two machines' clocks are never compared, so that one
+  // whose clock runs behind is heard from its first report.
   async recordReport(harnessId: string, userId: string, input: HarnessReportInput): Promise<void> {
     const data = this.mapper.toReportData(input);
     const checkedAt = this.mapper.checkedAtOf(input.report.checkedAt, input.reportedAt);
@@ -158,7 +159,12 @@ export class PrismaHarnessRepository extends HarnessRepository {
           this.transactions.client().userHarness.update({
             where: {
               harnessId_userId: { harnessId, userId },
-              OR: [{ checkedAt: null }, { checkedAt: { lt: checkedAt } }],
+              OR: [
+                { checkedAt: null },
+                { checkedAt: { lt: checkedAt } },
+                { checkedOn: null },
+                { checkedOn: { not: input.machine } },
+              ],
             },
             data,
             select: { id: true },

@@ -152,7 +152,7 @@ beforeEach(async () => {
     join(dataDir, 'release.json'),
   );
   settings.onModuleInit();
-  tokens = new SignInTokenService(new KeychainInMemory(), new JsonFileService(), optional, config);
+  tokens = new SignInTokenService(new KeychainInMemory(), new JsonFileService(), config);
   await tokens.onModuleInit();
   starts = new LocalApiService(
     services,
@@ -186,7 +186,6 @@ beforeEach(async () => {
     settings,
     new ForwardedHeadersUtils(new BearerUtils(), optional),
     new SignInEventsUtils(),
-    optional,
     config,
   );
   pauses = new AppPauseService(
@@ -315,7 +314,7 @@ const machineAnswer = (paused: boolean) => () =>
 describe('Pause, Resume and Stop now from the tray (D204)', () => {
   const signedIn = async (paused: boolean): Promise<void> => {
     network.answering(machineAnswer(paused));
-    await tokens.keep('desktop-sign-in-token-of-bea');
+    await tokens.keep({ token: 'desktop-sign-in-token-of-bea', controlPlane: CONTROL_PLANE });
     pauses.onApplicationBootstrap();
     await vi.waitFor(() => expect(pauses.paused.value).toBe(paused));
   };
@@ -339,7 +338,7 @@ describe('Pause, Resume and Stop now from the tray (D204)', () => {
   });
 
   test('Given the pause not read — the API was away —, when the Runner connects, then it is read', async () => {
-    await tokens.keep('desktop-sign-in-token-of-bea');
+    await tokens.keep({ token: 'desktop-sign-in-token-of-bea', controlPlane: CONTROL_PLANE });
     pauses.onApplicationBootstrap();
     await vi.waitFor(() => expect(network.sent.length).toBeGreaterThan(0));
     expect(pauses.paused.value).toBeNull();
@@ -853,7 +852,6 @@ describe('Tillerly Desktop’s windows (D180)', () => {
       new TrayMenuUtils(words, optional),
       new ErrorUtils(),
       settings,
-      optional,
       new DashboardLinksUtils(optional),
       tokens,
       starts,
@@ -878,13 +876,30 @@ describe('Tillerly Desktop’s windows (D180)', () => {
   test('Given a sign-in kept, when a later start names another control plane, then the token is forgotten: one control plane’s sign-in never goes to another; the same one keeps it', async () => {
     const { shell } = shellWith(options);
     shell.onApplicationBootstrap();
-    await tokens.keep('desktop-sign-in-token-of-bea');
+    await tokens.keep({ token: 'desktop-sign-in-token-of-bea', controlPlane: CONTROL_PLANE });
 
     desktop.secondInstance({ url: CONTROL_PLANE, link: null });
     expect(tokens.token()).toBe('desktop-sign-in-token-of-bea');
-    desktop.secondInstance({ url: 'https://other.acme.example', link: null });
+    const OTHER = 'https://other.acme.example';
+    const bearersTo = (controlPlane: string) =>
+      new Set(
+        network.sent
+          .filter(({ url }) => url.startsWith(controlPlane))
+          .map(({ headers }) => headers.authorization),
+      );
+    // The pause is read again at each change of the control plane: every read of this test answered.
+    Array.from({ length: 10 }).forEach(() =>
+      network.answering(() => new Response('{}', { status: 200 })),
+    );
+    pauses.onApplicationBootstrap();
+    await vi.waitFor(() =>
+      expect(bearersTo(CONTROL_PLANE)).toEqual(new Set(['Bearer desktop-sign-in-token-of-bea'])),
+    );
+    desktop.secondInstance({ url: OTHER, link: null });
 
     await vi.waitFor(() => expect(tokens.token()).toBeNull());
+    await vi.waitFor(() => expect(bearersTo(OTHER)).toEqual(new Set([undefined])));
+    pauses.onApplicationShutdown();
     shell.onApplicationShutdown();
   });
 
@@ -981,7 +996,7 @@ describe('the pairing started by the application (D180)', () => {
     const service = autoPairing();
     expect(runner.pairing).toBeNull();
 
-    await tokens.keep('desktop-sign-in-token-of-bea');
+    await tokens.keep({ token: 'desktop-sign-in-token-of-bea', controlPlane: CONTROL_PLANE });
     await started();
     expect(views.current().phase).toBe('pairing');
     service.onApplicationShutdown();
@@ -992,7 +1007,7 @@ describe('the pairing started by the application (D180)', () => {
     await reports.refresh();
     const service = autoPairing();
 
-    await tokens.keep('desktop-sign-in-token-of-bea');
+    await tokens.keep({ token: 'desktop-sign-in-token-of-bea', controlPlane: CONTROL_PLANE });
     await started();
     expect(views.current().phase).toBe('pairing');
     service.onApplicationShutdown();
@@ -1003,7 +1018,7 @@ describe('the pairing started by the application (D180)', () => {
     await reports.refresh();
     const service = autoPairing();
 
-    await tokens.keep('desktop-sign-in-token-of-bea');
+    await tokens.keep({ token: 'desktop-sign-in-token-of-bea', controlPlane: CONTROL_PLANE });
 
     expect(views.current().phase).toBe('not_paired');
     expect(runner.pairing).toBeNull();

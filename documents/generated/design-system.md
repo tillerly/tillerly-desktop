@@ -140,7 +140,7 @@ The prose is in [the node](../design-system.md).
 | [`packages/ui/src/organisms/block-insertion.ts`](../../packages/ui/src/organisms/block-insertion.ts) | A text put into a Markdown editor as paragraphs of its own — a block of text, at the selection, where it is dropped, or after a section of the outline — and what a drag of one carries. Domain-free: the text is whatever the application gives (D178). |
 | [`packages/ui/src/organisms/code-editor-theme.ts`](../../packages/ui/src/organisms/code-editor-theme.ts) | The look of the CodeMirror editor in the theme's tokens, light and dark: the editor, its completions drawn as the dashboard's menus, the document drawn while it is edited, and the highlighting of Markdown. |
 | [`packages/ui/src/organisms/columns.ts`](../../packages/ui/src/organisms/columns.ts) | A column of a table, as its head says it: the key of its words in the feature's bundle, whether it holds figures, and the classes of its head (a column hidden on a narrow screen, a narrow one). The column of a row's actions has words a screen reader reads, and none on screen. |
-| [`packages/ui/src/organisms/editor-extensions.ts`](../../packages/ui/src/organisms/editor-extensions.ts) | What CodeMirror is given in a Markdown editor of placeholders — a draft typed in, a version read, two texts compared, a short text of a form —, domain-free (D178): the placeholders are the application's PlaceholderSpec, and what the keys and a change do are its handlers. |
+| [`packages/ui/src/organisms/editor-extensions.ts`](../../packages/ui/src/organisms/editor-extensions.ts) | The line break a text is joined with: the one it came with. By default CodeMirror splits on \r\n, \r and \n and joins with \n, so a Windows text would come back changed. Reconfigured when the draft's editor is given another text whole, which may come with the other. |
 | [`packages/ui/src/organisms/editor-text.ts`](../../packages/ui/src/organisms/editor-text.ts) | What a Markdown editor knows of its text, whatever the application (D178). A text with Windows line breaks keeps them: the editor joins its lines with them, and its owner reads the text with them (`state.sliceDoc()`), so that opening it changes no byte. |
 | [`packages/ui/src/organisms/markdown-live.ts`](../../packages/ui/src/organisms/markdown-live.ts) | A Markdown text drawn as a document while it is edited (D170: "live preview"): a heading at its size, emphasis and code as they read, a bullet for a list's mark, a quote with its rule, a link by its text — and the marks of Markdown shown only on the lines being edited. Decorations only: nothing here writes the text, which stays the source byte for byte (D168). The look is the editor's theme's, under `LIVE_CLASS` (code-editor-theme.ts). |
 | [`packages/ui/src/organisms/markdown-preview.ts`](../../packages/ui/src/organisms/markdown-preview.ts) | The typography of a Markdown text rendered for reading (design/dashboard/07-PROMPTS.md, Preview): the reading column, the headings, lists, quotes, code on muted and tables in the tokens. One class on the column, its elements reached by Tailwind's descendant variants, so that react-markdown's elements need no component of their own. |
@@ -160,7 +160,7 @@ The prose is in [the node](../design-system.md).
 
 ## Tests
 
-23 specs, 83 tests.
+23 specs, 84 tests.
 
 - [`apps/web/src/app/badge-tones.test.ts`](../../apps/web/src/app/badge-tones.test.ts) — 3 tests. One tone per state, on every page (CONTEXT.md, Dashboard): the tables of several features that say the same word.
   - one tone per state — 3
@@ -216,8 +216,8 @@ The prose is in [the node](../design-system.md).
 - [`packages/ui/src/organisms/placeholder-marks.test.ts`](../../packages/ui/src/organisms/placeholder-marks.test.ts) — 3 tests. The placeholders of a text, marked and offered by what the application says of them (D178): the package decides how a known and an unknown one look, never which are which.
   - placeholderExtension — 1
   - placeholderSource — 2
-- [`packages/ui/src/organisms/section-keys.test.ts`](../../packages/ui/src/organisms/section-keys.test.ts) — 6 tests. ⌥↑ and ⌥↓ on a heading of a Markdown editor: the section a line starts, moved before or after its sibling in one undo step with the cursor kept in its heading; a heading with no sibling that way, or a line that heads no section, moving nothing — only a paragraph's key left to the editor.
-  - a section moved from the document — 6
+- [`packages/ui/src/organisms/section-keys.test.ts`](../../packages/ui/src/organisms/section-keys.test.ts) — 7 tests. ⌥↑ and ⌥↓ on a heading of a Markdown editor: the section a line starts, moved before or after its sibling in one undo step with the cursor kept in its heading; a heading with no sibling that way, or a line that heads no section, moving nothing — only a paragraph's key left to the editor.
+  - a section moved from the document — 7
 - [`packages/ui/src/organisms/text-compare.test.tsx`](../../packages/ui/src/organisms/text-compare.test.tsx) — 2 tests. Two texts compared by TextCompare, read-only and never written: the count of the changes, none for the same text whatever its line breaks; in each layout the second text shown as given, its chunks drawn, and the view handed back ended on unmount.
   - TextCompare: two texts compared, read-only, never written — 2
 - [`packages/ui/src/test/radix-dialog-pin.test.ts`](../../packages/ui/src/test/radix-dialog-pin.test.ts) — 1 test. The package's manifest pins Radix's dialog at the version radix-ui itself takes: one copy of the dismissable layers, so a dialog closed never leaves the page unclickable.

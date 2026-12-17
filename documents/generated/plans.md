@@ -54,7 +54,7 @@ The prose is in [the node](../plans.md).
 | [`apps/api/test/integration/planning-over.ts`](../../apps/api/test/integration/planning-over.ts) | Planning's repositories over a migrated PostgreSQL database, one per family, as PlansModule binds them. |
 | [`apps/api/test/plans/plan-fixtures.ts`](../../apps/api/test/plans/plan-fixtures.ts) | The records of Planning the unit tests build: a ticket draft, an ADR, a domain term and a plan, each as the test changes it. |
 | [`apps/web/src/features/plans/NewPlanPage.tsx`](../../apps/web/src/features/plans/NewPlanPage.tsx) | A new plan (/plans/new, D146), in the main pane: with no plan yet it is the only way on, and has no Cancel. |
-| [`apps/web/src/features/plans/PlanPage.tsx`](../../apps/web/src/features/plans/PlanPage.tsx) | A plan's page (/plans/:id): what the planner asks and has drafted, and Publish. The title is the plan's: the page waits for it. |
+| [`apps/web/src/features/plans/PlanPage.tsx`](../../apps/web/src/features/plans/PlanPage.tsx) | A plan's page (/plans/:id): what the planner asks and has drafted, and Publish. The title is the plan's: the page waits for it. Drawn again for each plan: what is typed in one — a message, its title, a draft's form — is never left in the next, nor sent to it. |
 | [`apps/web/src/features/plans/PlansPage.tsx`](../../apps/web/src/features/plans/PlansPage.tsx) | /plans: no page of its own — the plans are in the sidebar; it opens one of them. |
 | [`apps/web/src/features/plans/api.ts`](../../apps/web/src/features/plans/api.ts) | The requests of Planning: the plans and the open epics, a plan and its messages, its ticket and ADR drafts and domain terms, publish, implement, and Reassign. |
 | [`apps/web/src/features/plans/chat.ts`](../../apps/web/src/features/plans/chat.ts) | The conversation with the planner: how each message sits, what a turn in progress says, and how the composer sends. |
@@ -156,7 +156,7 @@ The prose is in [the node](../plans.md).
 
 ## Tests
 
-30 specs, 283 tests.
+30 specs, 285 tests.
 
 - [`apps/api/test/integration/plan-documentation.spec.ts`](../../apps/api/test/integration/plan-documentation.spec.ts) — 6 tests. The repository a plan publishes its ADRs and terms on, kept one of its repositories by every write, through PrismaPlanRepository on a migrated PostgreSQL database: the one chosen is stored; a change taking it out, or a write naming one the plan no longer has, leaves the plan to none in the same write; a change choosing it and one taking it out at once never leave it on a repository it does not have; a change keeping it keeps it; the project deleted leaves none (ON DELETE SET NULL).
   - The repository a plan publishes on, on a migrated PostgreSQL database — 6
@@ -196,8 +196,8 @@ The prose is in [the node](../plans.md).
   - TicketOrderUtils: the facts the rules read — 5
 - [`apps/web/src/features/plans/NewPlanPage.test.tsx`](../../apps/web/src/features/plans/NewPlanPage.test.tsx) — 11 tests. The form of a new plan at /plans/new (D146), rendered as the app renders it, against the API faked by MSW: its values empty, Cancel back to the plans and none with no plan; a plan started trimmed with its brief, its repositories and no epic, then opened; where it publishes asked only for repositories whose Documentation differs; an open epic's key, New epic, and a site whose epics cannot be read; Enter in the search starting nothing; a title of spaces sending nothing, focused; an unknown repository's refusal said; the repositories in the folder, enabled first.
   - NewPlanPage (D146) — 11
-- [`apps/web/src/features/plans/PlanPage.test.tsx`](../../apps/web/src/features/plans/PlanPage.test.tsx) — 38 tests. A plan's page against the API faked by MSW: its header, conversation, tabs and foot; a refusal and a failed refresh said; a message sent trimmed, once, the next one typed kept and a refused one given back; repositories added and taken out at once; Publish, Implement and Delete; the open questions one at a time with their recommendation preselected; a colleague's plan read only; and Reassign, its dialog, its refusals and its locks (D59).
-  - PlanPage — 26
+- [`apps/web/src/features/plans/PlanPage.test.tsx`](../../apps/web/src/features/plans/PlanPage.test.tsx) — 39 tests. A plan's page against the API faked by MSW: its header, conversation, tabs and foot; a refusal and a failed refresh said; a message sent trimmed, once, the next one typed kept and a refused one given back; repositories added and taken out at once; Publish, Implement and Delete; the open questions one at a time with their recommendation preselected; a colleague's plan read only; and Reassign, its dialog, its refusals and its locks (D59).
+  - PlanPage — 27
   - PlanPage, a colleague's plan — 1
   - PlanPage, Reassign (D59) — 11
 - [`apps/web/src/features/plans/PlansPage.test.tsx`](../../apps/web/src/features/plans/PlansPage.test.tsx) — 8 tests. /plans and the sidebar's list of plans against the API faked by MSW: /plans going to the first plan that needs the member, else the newest, else the form of a new one, and saying when the plans cannot be read; PlanList grouped Needs you, Planning, Implementing, Done, each row a link with one line of state, Load more reading the page after the last (D122), none said with New plan there, a failed refresh keeping the rows, nothing outside Plans.
@@ -231,9 +231,9 @@ The prose is in [the node](../plans.md).
   - ticketStartOf — 3
   - implementationBadgeOf — 3
   - ticketStartOf, on a colleague's plan — 1
-- [`apps/web/src/features/plans/markdown.test.ts`](../../apps/web/src/features/plans/markdown.test.ts) — 9 tests. The Markdown of the planner's answers and the drafts, read into a tree: code, emphasis and links within a line (a javascript: link stays text), then headings, fenced code, tables, lists and paragraphs, each with an id that stays while the text grows.
+- [`apps/web/src/features/plans/markdown.test.ts`](../../apps/web/src/features/plans/markdown.test.ts) — 10 tests. The Markdown of the planner's answers and the drafts, read into a tree: code, emphasis and links within a line (a javascript: link stays text), then headings, fenced code, tables, lists and paragraphs, each with an id that stays while the text grows.
   - parseInline — 3
-  - parseMarkdown — 6
+  - parseMarkdown — 7
 - [`apps/web/src/features/plans/plan-epic.test.ts`](../../apps/web/src/features/plans/plan-epic.test.ts) — 3 tests. The epic of a plan, its words and its lock: the header's word with no key, the field locked once a ticket is published and why, and each choice's label.
   - the epic of a plan — 3
 - [`apps/web/src/features/plans/plan-groups.test.ts`](../../apps/web/src/features/plans/plan-groups.test.ts) — 5 tests. The plans of the sidebar: each plan's place, glyph and line — a planner at work or the publisher first, then the questions, then the status —; the groups in their order, an empty one not offered; the plan /plans opens (D146); the first plan's form, with no Cancel.

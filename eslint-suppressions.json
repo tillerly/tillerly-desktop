@@ -27,9 +27,14 @@
       "count": 8
     }
   },
-  "apps/api/src/builder/planned-tickets.service.ts": {
+  "apps/api/src/builder/builder.service.ts": {
     "no-restricted-syntax": {
       "count": 1
+    }
+  },
+  "apps/api/src/builder/planned-tickets.service.ts": {
+    "no-restricted-syntax": {
+      "count": 3
     }
   },
   "apps/api/src/builder/prisma/prisma-builder-ticket.repository.ts": {
@@ -45,7 +50,7 @@
       "count": 1
     },
     "no-restricted-syntax": {
-      "count": 3
+      "count": 4
     }
   },
   "apps/api/src/builder/project-tickets/utils/ticket-sources.utils.ts": {
@@ -129,7 +134,17 @@
       "count": 5
     }
   },
+  "apps/api/src/connectors/probes/connector-tools.service.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
   "apps/api/src/connectors/probes/mcp-probe.client.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/connectors/probes/utils/tool-listing.utils.ts": {
     "no-restricted-syntax": {
       "count": 1
     }
@@ -321,6 +336,11 @@
       "count": 4
     }
   },
+  "apps/api/src/notifications/notifications.service.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
   "apps/api/src/notifications/utils/notification-title.utils.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
@@ -350,9 +370,15 @@
   "apps/api/src/permission-requests/permission-requests.service.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 3
+    },
+    "no-restricted-syntax": {
+      "count": 1
     }
   },
   "apps/api/src/permission-requests/utils/always-rule.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    },
     "sonarjs/prefer-regexp-exec": {
       "count": 1
     }
@@ -426,7 +452,7 @@
   },
   "apps/api/src/plans/prisma/prisma-plan.repository.ts": {
     "no-restricted-syntax": {
-      "count": 5
+      "count": 6
     }
   },
   "apps/api/src/plans/publishing/plan-publishing.service.ts": {
@@ -474,7 +500,7 @@
   },
   "apps/api/src/projects/prisma/prisma-project.repository.ts": {
     "no-restricted-syntax": {
-      "count": 22
+      "count": 23
     }
   },
   "apps/api/src/projects/prisma/prisma-project.types.ts": {
@@ -682,6 +708,16 @@
       "count": 4
     }
   },
+  "apps/api/src/runners/runner-presence.service.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/runners/runner-streams.service.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
   "apps/api/src/runners/runners.service.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 2
@@ -697,7 +733,7 @@
       "count": 1
     },
     "no-restricted-syntax": {
-      "count": 4
+      "count": 5
     }
   },
   "apps/api/src/runs/dispatch/run-log.writer.ts": {
@@ -797,6 +833,11 @@
       "count": 3
     }
   },
+  "apps/api/src/runs/remote-runner/runner-channel.service.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
   "apps/api/src/runs/remote-runner/utils/hello-runs.utils.ts": {
     "no-restricted-syntax": {
       "count": 1
@@ -853,6 +894,16 @@
       "count": 1
     }
   },
+  "apps/api/src/sign-ins/utils/sign-in-credential.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/api/src/tenancy/tenant-periodic-job.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
   "apps/api/src/tenancy/utils/owner.utils.ts": {
     "no-restricted-syntax": {
       "count": 3
@@ -902,6 +953,11 @@
       "count": 1
     }
   },
+  "apps/api/src/work/pull-request-sync/pull-request-sync.service.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
   "apps/api/src/work/tickets/prisma/prisma-followed-ticket.repository.ts": {
     "no-restricted-syntax": {
       "count": 2
@@ -919,6 +975,9 @@
   },
   "apps/api/src/work/tickets/tickets.service.ts": {
     "complexity": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
       "count": 1
     }
   },
@@ -1555,8 +1614,23 @@
       "count": 1
     }
   },
+  "apps/desktop/src/app/app-confirmations.service.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/app/dashboard/utils/content-policy.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
   "apps/desktop/src/app/local-api/utils/local-api-rules.utils.ts": {
     "sonarjs/no-selector-parameter": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/app/machine/app-machine-settings.service.ts": {
+    "no-restricted-syntax": {
       "count": 1
     }
   },
@@ -1565,11 +1639,24 @@
       "count": 1
     },
     "no-restricted-syntax": {
-      "count": 1
+      "count": 6
     }
   },
   "apps/desktop/src/app/utils/app-words.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    },
     "sonarjs/no-async-constructor": {
+      "count": 1
+    }
+  },
+  "apps/desktop/src/app/utils/confirmation.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "apps/desktop/src/app/utils/dashboard-links.utils.ts": {
+    "no-restricted-syntax": {
       "count": 1
     }
   },
@@ -1677,7 +1764,7 @@
   },
   "apps/runner/src/confirmations/machine-confirmations.service.ts": {
     "no-restricted-syntax": {
-      "count": 1
+      "count": 2
     }
   },
   "apps/runner/src/confirmations/utils/confirmation-lines.utils.ts": {
@@ -1794,6 +1881,11 @@
   "apps/runner/src/machine-settings/utils/machine-settings.utils.ts": {
     "sonarjs/no-selector-parameter": {
       "count": 2
+    }
+  },
+  "apps/runner/src/permissions/permission-requests.service.ts": {
+    "no-restricted-syntax": {
+      "count": 4
     }
   },
   "apps/runner/src/projects/clone-checkout/clone-checkout.adapter.ts": {
@@ -1918,6 +2010,9 @@
     }
   },
   "apps/runner/src/sessions/utils/run-outcome.utils.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    },
     "sonarjs/no-nested-template-literals": {
       "count": 1
     }
@@ -1937,7 +2032,7 @@
   },
   "apps/runner/src/worktrees/auto-resolver-worktree.strategy.ts": {
     "no-restricted-syntax": {
-      "count": 3
+      "count": 4
     }
   },
   "apps/runner/src/worktrees/ticket-worktree.strategy.ts": {

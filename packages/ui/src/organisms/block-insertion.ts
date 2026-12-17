@@ -5,6 +5,7 @@ import {
   outlineOf,
   separatedInsertionOf,
 } from '@tillerly/ui/organisms/section-outline';
+import { editorTextOf, withLineBreaksOf } from '@tillerly/ui/organisms/editor-text';
 
 // A text put into a Markdown editor as paragraphs of its own — a block of text, at the selection,
 // where it is dropped, or after a section of the outline — and what a drag of one carries.
@@ -51,8 +52,6 @@ export const insertRangeOf = (doc: string, selection: TextRange, place: InsertPl
   }
 };
 
-const LINE_BREAKS = /\r\n|\r|\n/g;
-
 // A block put into the draft as paragraphs of its own (a blank line around it, so that a heading it
 // starts with stays a heading and the text after it keeps its own), in one transaction — one undo
 // step —, the cursor after it. Its positions are the editor's, which count one for any line break, and
@@ -65,17 +64,12 @@ export const blockInsertionOf = (
   const doc = state.doc.toString();
   const main = state.selection.main;
   const range = insertRangeOf(doc, { from: main.from, to: main.to }, place);
-  const insertion = separatedInsertionOf(
-    doc,
-    range.from,
-    range.to,
-    blockText.replace(LINE_BREAKS, '\n'),
-  );
+  const insertion = separatedInsertionOf(doc, range.from, range.to, editorTextOf(blockText));
   return {
     changes: {
       from: range.from,
       to: range.to,
-      insert: insertion.change.insert.replace(LINE_BREAKS, state.lineBreak),
+      insert: withLineBreaksOf(insertion.change.insert, state.lineBreak),
     },
     selection: { anchor: insertion.endsAt },
     scrollIntoView: true,

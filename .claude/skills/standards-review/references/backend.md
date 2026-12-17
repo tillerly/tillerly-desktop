@@ -31,12 +31,17 @@ points at candidates; where none is given, only reading finds it.
 
 - **No branching on identity, type, role, status or state in a service,
   repository or mapper** (`be-branch`). *Allowed, do not
-  report:* one guard line at the top through `common/assert`; a rule table whose
+  report:* one guard line at the top through `common/assert`; a guard that leaves — an
+  early return before the work, when a value it needs is missing or a condition leaves
+  nothing to do, with no `else`
+  and nothing in it but the return (D208); a rule table whose
   refusal is asserted with `assertNoRefusal` (the shape of `common/local-access.ts`);
   an exhaustive `Record<Closed, …>`; a `switch` mapping one value to one value with
   a `never` check; branching inside an **edge adapter** (a client, the harness
-  adapter, the event parser, a retry, a timeout, a cache hit). *Home: "The no-if
-  rule".*
+  adapter, the event parser, a retry, a timeout, a cache hit). *Report:* an `if`
+  disguised as a list — a loop, a `forEach` or an `.at(0)` over `listOf`, `itemsWhen`
+  or a literal of one item, a variable holding one included, which ESLint
+  (`NO_LIST_AS_IF`) does not see. *Home: "The no-`if` rule".*
 - **No spread, no destructuring rest** (`no-spread`), in the sources and the
   tests: `{ ...a, b }`, `[...a, b]`, `fn(...args)`, `const { a, ...rest } = row`,
   and `Object.assign` used to merge. Every field is written by the method that

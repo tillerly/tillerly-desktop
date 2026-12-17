@@ -201,6 +201,41 @@ const NO_SILENT_CATCH = SILENT_CATCH_HANDLERS.flatMap((handler) =>
   message:
     'A catch that answers an empty value fails open in silence: read the failure it expects with a schema and let any other throw (standards-review).',
 }));
+// An `if` written as a list of zero or one item (D208): made by `listOf` or `itemsWhen`, by a filter or
+// a flatMap of a literal of one item, or by a ternary whose other branch is empty — then looped over,
+// given to a `forEach`, or read back by its first item. The chain between the two (`.filter(…)`,
+// `.map(…)`, which keep one item one) is followed LIST_STEPS deep; a list kept in a variable first is
+// the review's to see.
+const LIST_STEPS = 2;
+const OPTIONAL_LISTS = [
+  'CallExpression[callee.property.name=/^(listOf|itemsWhen)$/]',
+  "CallExpression[callee.property.name=/^(filter|flatMap)$/][callee.object.type='ArrayExpression'][callee.object.elements.length=1]",
+  "ConditionalExpression[alternate.type='ArrayExpression'][alternate.elements.length=0]",
+  "ConditionalExpression[consequent.type='ArrayExpression'][consequent.elements.length=0]",
+];
+const LIST_READERS = [
+  'ForOfStatement',
+  "CallExpression[callee.property.name='forEach'] > MemberExpression.callee",
+  "CallExpression[callee.property.name='at'][arguments.0.value=0] > MemberExpression.callee",
+  'MemberExpression[computed=true][property.value=0]',
+];
+const NO_LIST_AS_IF = LIST_READERS.flatMap((reader) =>
+  Array.from({ length: LIST_STEPS + 1 }, (_, steps) =>
+    OPTIONAL_LISTS.map((list) => {
+      const field = reader === 'ForOfStatement' ? 'right' : 'object';
+      const step = 'MemberExpression.callee[property.name=/^(filter|map)$/]';
+      const chain = ` > CallExpression.${field} > ${step}`;
+      const rest = ` > CallExpression.object > ${step}`;
+      return steps === 0
+        ? `${reader} > ${list}.${field}`
+        : `${reader}${chain}${rest.repeat(steps - 1)} > ${list}.object`;
+    }),
+  ).flat(),
+).map((selector) => ({
+  selector,
+  message:
+    'An `if` written as a list of zero or one item: return early when there is nothing to do, then do it (D208).',
+}));
 const NO_SKIP_DUPLICATES = {
   selector: "Property[key.name='skipDuplicates'], Property[key.value='skipDuplicates']",
   message:
@@ -257,6 +292,7 @@ const SOURCE_SYNTAX_BUT_CASES = [
   NO_UNCHECKED_CUT,
   MAX_PARAMS,
   NO_SILENT_CATCH,
+  NO_LIST_AS_IF,
   NO_SKIP_DUPLICATES,
   NAMED_PARAMETER_TYPES,
   MACHINE_ON_SCREEN,

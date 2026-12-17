@@ -226,7 +226,7 @@ describe('BuilderFlowUtils, CI and QA', () => {
   test('Given a new head commit, when it is announced, then the CI waits for its builds and QA is to do again', () => {
     const reaction = flow.onHeadCommitChanged(
       ticket({ ci: { state: 'done', detail: { commit: 'old' } }, qa: { state: 'done' } }),
-      'new',
+      { commit: 'new', headCommit: 'new' },
     );
 
     expect(reaction.changes).toEqual([
@@ -237,9 +237,26 @@ describe('BuilderFlowUtils, CI and QA', () => {
 
   test('Given the head commit the CI already follows, when it is announced again, then nothing moves', () => {
     expect(
-      flow.onHeadCommitChanged(ticket({ ci: { detail: { commit: 'abc' } } }), 'abc').changes,
+      flow.onHeadCommitChanged(ticket({ ci: { detail: { commit: 'abc' } } }), {
+        commit: 'abc',
+        headCommit: 'abc',
+      }).changes,
     ).toEqual([]);
   });
+
+  test.each([
+    ['a newer head the ticket is at', 'newer'],
+    ['no head any more, its ticket claimed again', null],
+  ])(
+    'Given a head commit announced late, after %s, when it is delivered, then the CI goes on following the head it has',
+    (_, headCommit) => {
+      const followed = ticket({ ci: { state: 'running', detail: { commit: 'newer' } } });
+
+      expect(flow.onHeadCommitChanged(followed, { commit: 'older', headCommit }).changes).toEqual(
+        [],
+      );
+    },
+  );
 
   test('Given a green build of the head commit, when it is announced, then the CI is done and QA waits for the member', () => {
     const { changes } = flow.onBuildChanged(

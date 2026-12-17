@@ -249,11 +249,14 @@ export class GitHubIssuesClient extends TicketTracker {
     };
   }
 
-  // The issues of one search, page after page, at most `limit`; truncated when GitHub has more.
+  // The issues of one search, page after page, at most `limit`. Truncated when GitHub has a page more,
+  // or the last one read held more than the limit left room for — a search the limit left no room for
+  // at all is not sent, and says so too.
   private async search(owner: OwnerRef, q: string, limit: number): Promise<GitHubIssueSearchRead> {
     let issues: GitHubIssuePayload[] = [];
     let after: string | null = null;
-    do {
+    let more = true;
+    while (more && issues.length < limit) {
       const { search }: z.infer<typeof searchDataSchema> = await this.read(
         owner,
         { query: ISSUE_SEARCH_QUERY, variables: { q, first: GITHUB_ISSUE_PAGE, after } },
@@ -263,8 +266,9 @@ export class GitHubIssuesClient extends TicketTracker {
         search.nodes.filter((issue): issue is GitHubIssuePayload => issue !== null),
       );
       after = search.pageInfo.hasNextPage ? (search.pageInfo.endCursor ?? null) : null;
-    } while (after !== null && issues.length < limit);
-    return { issues: issues.slice(0, limit), truncated: after !== null };
+      more = after !== null;
+    }
+    return { issues: issues.slice(0, limit), truncated: more || issues.length > limit };
   }
 
   // The active milestone of each repository, one query each.

@@ -215,6 +215,22 @@ describe(
       screen.getByText('Windows line breaks are kept');
     });
 
+    test('Given a draft with Windows line breaks, when a section is moved in the outline, then the whole section moves and every line break is kept', async () => {
+      const section = (title: string) => `## ${title}\r\n\r\nOf ${title}.\r\n\r\n`;
+      const text = ['Lead.\r\n\r\n', section('One'), section('Two'), section('Three')].join('');
+      answering(held(careful(text)));
+      openStudio();
+      const user = userEvent.setup();
+      const view = await editorOf();
+
+      await user.click(screen.getByRole('radio', { name: 'Outline' }));
+      await user.click(screen.getByRole('button', { name: 'Move Three up' }));
+
+      expect(view.state.sliceDoc()).toBe(
+        ['Lead.\r\n\r\n', section('One'), section('Three'), section('Two')].join(''),
+      );
+    });
+
     test('Given a prompt opened, then the document is alone; Add blocks opens the Block Library beside it, History replaces it with the Version History, and History again closes it', async () => {
       window.localStorage.clear();
       answering(held(careful('Resolve carefully.')));
@@ -292,6 +308,32 @@ describe(
       await user.click(within(notice).getByRole('button', { name: 'Load the saved draft' }));
 
       await waitFor(() => expect(view.state.sliceDoc()).toBe('Theirs.'));
+      within(draftState()).getByText('Draft saved');
+    });
+
+    test('Given a draft with Windows line breaks changed in another tab to one with none, when the saved draft is loaded, then its lines are lines, its text is the API’s byte for byte, and nothing is sent', async () => {
+      const state = held(careful('One.\r\nTwo.\r\n'));
+      state.draft = 'changed elsewhere';
+      const sent = answering(state);
+      openStudio();
+      const user = userEvent.setup();
+      const view = await editorOf();
+      typeAtEnd(view, 'Mine.');
+      await screen.findByText(
+        'This draft was changed in another tab or window',
+        undefined,
+        AFTER_AUTOSAVE,
+      );
+
+      const theirs = 'Three.\nFour.\nFive.';
+      state.prompt = careful(theirs);
+      state.draft = 'saved';
+      await user.click(screen.getByRole('button', { name: 'Load the saved draft' }));
+
+      await waitFor(() => expect(view.state.sliceDoc()).toBe(theirs));
+      expect(view.state.doc.lines).toBe(3);
+      await new Promise((resolve) => setTimeout(resolve, DRAFT_AUTOSAVE_MS + 300));
+      expect(sent.drafts).toHaveLength(1);
       within(draftState()).getByText('Draft saved');
     });
 

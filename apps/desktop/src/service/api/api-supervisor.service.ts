@@ -214,6 +214,11 @@ export class ApiSupervisorService implements OnApplicationShutdown {
       this.environments.migrationOf(this.host, this.paths, this.run.socketFolder),
     );
     assertNoRefusal(this.migrations.refusalOf(result));
+    // The failure of the start before is over once its migration passed, not once the API is ready: a
+    // start stopped between the two — waiting for the keychain — would put the copy back over the
+    // cluster migrated. Cleared before the migrations are written: stopped here, the next start only
+    // finds them applied.
+    await this.files.clearFailure(this.paths);
     await this.files.writeApplied(this.paths, { migrations: this.run.check.bundled });
     return 'api_starting';
   }

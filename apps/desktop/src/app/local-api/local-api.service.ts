@@ -35,7 +35,7 @@ import {
   TRY_AGAIN,
 } from './local-api.constants';
 import { NoCopyKept } from './local-api.errors';
-import type { LocalApiStart } from './local-api.interface';
+import type { LocalApiStart, RefusedStep } from './local-api.interface';
 import type { LocalApiPhase, LocalApiStep } from './local-api.types';
 import { LocalApiRulesUtils } from './utils/local-api-rules.utils';
 
@@ -56,16 +56,19 @@ export class LocalApiService implements OnApplicationBootstrap, OnApplicationShu
   private readonly read: () => Promise<void>;
   // The steps asked at this start: install and restart are each asked once.
   private readonly taken = new Set<LocalApiStep>();
+  // The step the service refused, what a failed start says and Try again asks; null when it was taken, and
+  // once the API is ready.
+  private refused: RefusedStep | null = null;
 
   // What follows a read, by its step: the command it asks of the service, or the URL used.
   private readonly steps: Readonly<
     Record<LocalApiStep, (url: string | null) => Promise<void> | void>
   > = {
-    install: () => this.command('install'),
-    restart: () => this.command('restart'),
+    install: () => this.ask('install'),
+    restart: () => this.ask('restart'),
     wait: () => undefined,
     keychain: () => undefined,
-    ready: (url) => this.settings.reached(url ?? ''),
+    ready: (url) => this.ready(url ?? ''),
     failed: () => undefined,
   };
 
@@ -107,11 +110,12 @@ export class LocalApiService implements OnApplicationBootstrap, OnApplicationShu
   }
 
   // Try again: the service started again, which puts back the copy taken before the
-  // migration that failed and migrates again. Only a failed start is tried again.
+  // migration that failed and migrates again; or the step the service refused, asked again. Only a
+  // failed start is tried again.
   async tryAgain(): Promise<void> {
     assertNoRefusal(this.rules.unlessFailed(this.state.value.phase, TRY_AGAIN));
     this.move('starting', null);
-    await this.command('start');
+    await this.ask(this.refused?.step ?? 'start');
     await this.read();
   }
 
@@ -142,10 +146,14 @@ export class LocalApiService implements OnApplicationBootstrap, OnApplicationShu
         url,
         answers: await this.answers(url),
         taken: this.taken,
+        refused: this.refused !== null,
       });
       this.taken.add(step);
       await this.steps[step](url);
-      this.move(this.rules.nextOf(this.state.value.phase, step), report.failure);
+      this.move(
+        this.rules.nextOf(this.state.value.phase, step),
+        report.failure ?? this.refused?.failure ?? null,
+      );
     } catch (error) {
       this.logger.warn(`This machine's API was not read: ${this.errors.messageOf(error)}`);
     }
@@ -185,8 +193,15 @@ export class LocalApiService implements OnApplicationBootstrap, OnApplicationShu
     return answer?.status === HEALTHY_STATUS;
   }
 
-  private async command(step: ApiStep): Promise<void> {
+  private ready(url: string): void {
+    this.refused = null;
+    this.settings.reached(url);
+  }
+
+  // A step of the API's service: refused, the next read says the start failed.
+  private async ask(step: ApiStep): Promise<void> {
     const result = await this.services.api(step);
     this.logger.log(`The API's service, ${step}: ${result.said}`);
+    this.refused = this.rules.refusedOf(step, result);
   }
 }

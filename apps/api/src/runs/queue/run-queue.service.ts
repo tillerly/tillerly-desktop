@@ -278,6 +278,9 @@ export class RunQueueService {
       return;
     }
     await write();
+    // Read queued, and started before the write: it ended with the write, and its job is stopped. The
+    // dispatch holds a run from before it starts, so a run started meanwhile is always held here.
+    this.dispatcher.stop(runId);
   }
 
   // The actor with what runs of it for the member the run is for (D58).

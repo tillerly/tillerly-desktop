@@ -179,6 +179,8 @@ export interface UnreadRow {
 // files are written is heard, and with its process once that is spawned.
 export interface ActiveJob {
   child: ChildProcess | null;
+  // Why it stops; null while nothing stopped it. A cancel and the Runner's end write it whatever it
+  // holds; what its own process did (OwnStopReason) only while it is null.
   stopReason: StopReason;
   // Aborted on a cancel or the Runner's end: stops what its checkout runs before the harness (a clone).
   stopping: AbortController;

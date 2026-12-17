@@ -156,7 +156,7 @@ const RULES = [
     path: /\.(service|mapper)\.ts$|\/prisma\/prisma-[\w-]+\.repository\.ts$/,
     test: /^\s*(if\s*\(|}\s*else\b|else\s*\{)|\bswitch\s*\(/,
     message:
-      'branching in a service, repository or mapper: only a guard through common/assert, a rule table or an edge adapter',
+      'branching in a service, repository or mapper: only a guard (through common/assert, or an early return with nothing to do, D208), a rule table or an edge adapter',
   },
   // No spread, anywhere (nestjs-backend and react-frontend "The no-spread rule"): a function's rest
   // parameter, in its signature, is the one `...` allowed.

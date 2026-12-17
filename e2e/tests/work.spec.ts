@@ -9,12 +9,14 @@ import { inATenant } from './support/tenant-pages';
 
 // Work, the home: Needs you, the human action chosen in the detail with its one action, Mark as
 // done and Undo; Your tickets, what needs the member first, a claimed one's status corrected and
-// its tracking stopped; the Agents, each slot linked to its session; and the detail as a sheet on a
-// narrow window.
+// its tracking stopped; the Agents, each slot linked to its session; the detail as a sheet on a
+// narrow window; and two bugs of two projects, each started in its own.
 
 // A repository no other spec imports: the human actions and the tickets of these tests are on its
 // project. The database is the suite's, so the lists hold other specs' too: each test reads its own.
 const REPOSITORY = 'acme/service-47';
+// The second repository of the bugs of two projects.
+const OTHER_REPOSITORY = 'acme/service-48';
 
 const DONE: SeededStep = { state: 'done', detail: {} };
 const SKIPPED: SeededStep = { state: 'skipped', detail: {} };
@@ -236,6 +238,42 @@ test.describe('Work: Needs you, the human action chosen, Your tickets and the Ag
     // Elsewhere, the sidebar holds that page's list instead.
     await page.goto('/builder/start');
     await expect(agents).toHaveCount(0);
+  });
+
+  test('Given two bugs the triage filed on two projects, when the member looks at the first, then chooses the second and starts it, then what is started is the second, in its own project', async ({
+    page,
+  }) => {
+    const project = await projectOf(page);
+    const [other] = await new StackApi(page).importRepositories([OTHER_REPOSITORY]);
+    const bugOf = (projectId: string, ticketKey: string) =>
+      seedHumanAction({
+        projectId,
+        actorType: 'triage',
+        slot: 1,
+        ticketKey,
+        pullRequestId: null,
+        message: `Groom and start ${ticketKey}\nFrom the logs.`,
+        done: false,
+      });
+    const first = await bugOf(project.id, 'ACME-331');
+    await bugOf(other.id, 'ACME-332');
+
+    await page.goto(`${WORK}/${first}`);
+    const detail = page.getByRole('complementary', { name: 'Details' });
+    await expect(detail.getByRole('button', { name: 'Start ACME-331' })).toBeVisible();
+    await page
+      .getByRole('region', { name: 'Needs you' })
+      .getByRole('link', { name: /^Groom and start ACME-332/ })
+      .click();
+    const start = detail.getByRole('button', { name: 'Start ACME-332' });
+    await expect(start).toBeVisible();
+    await start.click();
+
+    const asked = page.waitForRequest(
+      (request) => request.method() === 'POST' && request.url().endsWith('/builder-tickets'),
+    );
+    await page.getByRole('button', { name: 'Start Workflow' }).click();
+    expect((await asked).postDataJSON()).toMatchObject({ key: 'ACME-332', projectId: other.id });
   });
 
   test('Given a window narrower than 1,100 px, when the member chooses an item, then its detail opens as a sheet', async ({

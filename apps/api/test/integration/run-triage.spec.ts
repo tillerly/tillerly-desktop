@@ -4,6 +4,8 @@ import type { ProjectRecord } from '../../src/projects/projects.interface';
 import type { ProjectsService } from '../../src/projects/projects.service';
 import { ScheduleUtils } from '../../src/triage-schedules/utils/schedule.utils';
 import { TriageScheduleMapper } from '../../src/triage-schedules/triage-schedule.mapper';
+import type { RunDispatchService } from '../../src/runs/dispatch/run-dispatch.service';
+import { DEFAULT_PROMPT } from '../runs/run-prompt-fixtures';
 import { runRepositoriesOver } from '../runs/run-repositories';
 import { runQueueOver } from '../runs/run-queue-fixtures';
 import {
@@ -237,6 +239,60 @@ describe("Stop or Cancel on the dashboard: by the session's owner only", () => {
 
     await queue.cancelOwn(developer, queued.id);
     expect(await statusOf()).toBe('cancelled');
+  });
+
+  // The dispatch holds a run from before it starts: what it answers to a stop here is "held" once the
+  // start is written, as the real one would.
+  test('Given a queued session the dispatch starts between the read of its status and the write of its cancel, when its member stops it, then it ends cancelled and the dispatch is told to stop its job', async () => {
+    const { queue: rows, lifecycle } = repositories();
+    const queued = await db.prisma.run.create({
+      data: {
+        tenantId: developer.tenantId,
+        memberId: developer.memberId,
+        actorId: triageId,
+        slot: 78,
+        projectId,
+        trigger: 'manual',
+      },
+      select: { id: true },
+    });
+    const held = new Set<string>();
+    const stopped: string[] = [];
+    const readThenStarted = Object.create(rows) as typeof rows;
+    readThenStarted.findStatus = async (tenant, id) => {
+      const read = await rows.findStatus(tenant, id);
+      held.add(id);
+      await lifecycle.start(id, {
+        owner: developer,
+        startedAt: new Date(),
+        harnessKey: 'claude',
+        harnessVersion: null,
+        prompt: DEFAULT_PROMPT,
+        model: 'sonnet',
+        runTokenHash: `hash-of-${id}`,
+      });
+      return read;
+    };
+    const { queue } = runQueueOver({
+      queue: readThenStarted,
+      lifecycle,
+      dispatcher: {
+        stop: (id: string) => {
+          stopped.push(id);
+          return held.has(id);
+        },
+      } as unknown as RunDispatchService,
+    });
+
+    await queue.cancelOwn(developer, queued.id);
+
+    expect(stopped).toEqual([queued.id]);
+    expect(
+      await db.prisma.run.findUniqueOrThrow({
+        where: { id: queued.id },
+        select: { status: true },
+      }),
+    ).toEqual({ status: 'cancelled' });
   });
 
   test("Given a member's session and a colleague's, both waiting on what blocks them, when the member's alerts read the reasons, then only their own is there: only they unblock it (D70)", async () => {

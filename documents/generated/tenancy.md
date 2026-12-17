@@ -238,7 +238,7 @@ The prose is in [the node](../tenancy.md).
 
 ## Tests
 
-62 specs, 288 tests.
+62 specs, 289 tests.
 
 - [`apps/api/test/deactivation/deactivation-rules.spec.ts`](../../apps/api/test/deactivation/deactivation-rules.spec.ts) — 4 tests. Who may be deactivated (D74), on the rules and the mapper alone: an admin themselves and a member already deactivated refused, in that order; each kind of live work refusing alone, none refusing nothing; a plan of two planned tickets listed once, a started ticket bringing none.
   - DeactivationRulesUtils — 3
@@ -265,8 +265,8 @@ The prose is in [the node](../tenancy.md).
   - The first local sign-ins asked at once (one person per installation) — 1
 - [`apps/api/test/integration/member-activity.spec.ts`](../../apps/api/test/integration/member-activity.spec.ts) — 1 test. What every member of the organization is doing (GET /api/members/activity), through the real repositories of the modules that own each fact, on a migrated PostgreSQL database.
   - MemberActivityService.list: what each member of the organization is doing, on a migrated PostgreSQL database — 1
-- [`apps/api/test/integration/member-settings.spec.ts`](../../apps/api/test/integration/member-settings.spec.ts) — 24 tests. A member's settings on a migrated PostgreSQL database: their harness, models and folder their own (D44, D45), the Runner's reports of the harness — each member's own, one checked earlier arriving late not recorded, Check asked of a connected Runner or refused `RUNNER_OFFLINE` —, `REPOS_ROOT_NOT_ABSOLUTE`; each member's resolvers under the organization's number (D41, D58, D72: `RESOLVERS_ABOVE_MAXIMUM`, `RESOLVERS_BUSY`, an admin's lowering never refused); and what is the machine's is the person's while a tenant keeps its choices (D179).
-  - A member's harness, models and folder are their own (D44, D45), on a migrated PostgreSQL database — 13
+- [`apps/api/test/integration/member-settings.spec.ts`](../../apps/api/test/integration/member-settings.spec.ts) — 25 tests. A member's settings on a migrated PostgreSQL database: their harness, models and folder their own (D44, D45), the Runner's reports of the harness — each member's own, one checked earlier arriving late not recorded, Check asked of a connected Runner or refused `RUNNER_OFFLINE` —, `REPOS_ROOT_NOT_ABSOLUTE`; each member's resolvers under the organization's number (D41, D58, D72: `RESOLVERS_ABOVE_MAXIMUM`, `RESOLVERS_BUSY`, an admin's lowering never refused); and what is the machine's is the person's while a tenant keeps its choices (D179).
+  - A member's harness, models and folder are their own (D44, D45), on a migrated PostgreSQL database — 14
   - Each member's resolvers, up to the organization's number (D41, D58, D72) — 8
   - What is the machine's is the person's, a tenant keeps its choices (D179) — 3
 - [`apps/api/test/integration/online-routes.spec.ts`](../../apps/api/test/integration/online-routes.spec.ts) — 4 tests. The guard of the phase 2 on a hosted API (D185): a user without `online` is refused whatever acts in an organization — its work, its people, its settings —, and keeps what is theirs alone — who they are, their own tenant.

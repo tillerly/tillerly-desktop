@@ -6,7 +6,6 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { JsonFileService } from '../../src/common/json-file.service';
 import { CoalesceUtils } from '../../src/common/utils/coalesce.utils';
 import { ErrorUtils } from '../../src/common/utils/error.utils';
-import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import type { RunnerConfig } from '../../src/config/config.interface';
 import type { AppPairingService } from '../../src/app/app-pairing.service';
 import { AppSettingsService } from '../../src/app/app-settings.service';
@@ -74,14 +73,9 @@ const started = async (url: string | null = null): Promise<void> => {
   );
   settings.onModuleInit();
   settings.reached(CONTROL_PLANE);
-  tokens = new SignInTokenService(
-    new KeychainInMemory(),
-    new JsonFileService(),
-    new OptionalUtils(),
-    config,
-  );
+  tokens = new SignInTokenService(new KeychainInMemory(), new JsonFileService(), config);
   await tokens.onModuleInit();
-  await tokens.keep(TOKEN);
+  await tokens.keep({ token: TOKEN, controlPlane: CONTROL_PLANE });
   start = new BehaviorSubject(START);
   paired = [];
   const pairing = {

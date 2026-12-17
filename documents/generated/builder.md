@@ -20,7 +20,7 @@ The prose is in [the node](../builder.md).
 | [`apps/api/src/builder/builder.constants.ts`](../../apps/api/src/builder/builder.constants.ts) | Constants: `BUILDER_FLOW`, `START_STATES`, `BUILDER_ORIGIN`, `START_MODE`, `PASSED_STATES`, `UNSTARTED_STATES`, `FINISHED_STATES`, `TIMELINE_LIMIT`, `TIMELINE_EVENTS`, `CANCELLABLE_STATUSES`, `NO_REACTION`, `OPEN_STEP_STATES`. |
 | [`apps/api/src/builder/builder.controller.ts`](../../apps/api/src/builder/builder.controller.ts) | The HTTP edge of the Builder tickets: the list, one ticket's page, Start, QA Done and Cancel, each for the signed-in member. |
 | [`apps/api/src/builder/builder.errors.ts`](../../apps/api/src/builder/builder.errors.ts) | Refusals: `BuilderTicketNotFound`, `AlreadyInBuilder`, `QaNotReady`, `BuilderTicketMerged`, `BuilderTicketNotYours`, `PullRequestNotChecked`. |
-| [`apps/api/src/builder/builder.interface.ts`](../../apps/api/src/builder/builder.interface.ts) | Interfaces: `BuilderStepRecord`, `BuilderTicketRecord`, `BuilderPlanTicket`, `NewBuilderTicket`, `BuilderReassignment`, `CancelRelease`, `PlannedEntryFacts`, `StepChange`, `BuilderReaction`, `BoundStart`, `StartStrategy`, `RevisionFacts`, `BuilderReactionInput`, `BuilderTicketRef`, `StepMove`, `MergedBuilderTicket`. |
+| [`apps/api/src/builder/builder.interface.ts`](../../apps/api/src/builder/builder.interface.ts) | Interfaces: `BuilderStepRecord`, `BuilderTicketRecord`, `BuilderPlanTicket`, `NewBuilderTicket`, `BuilderReassignment`, `CancelRelease`, `PlannedEntryFacts`, `StepChange`, `BuilderReaction`, `BoundStart`, `StartStrategy`, `HeadCommitFacts`, `RevisionFacts`, `BuilderReactionInput`, `BuilderTicketRef`, `StepMove`, `MergedBuilderTicket`. |
 | [`apps/api/src/builder/builder.module.ts`](../../apps/api/src/builder/builder.module.ts) | The Builder: a ticket of the member's projects through the fixed flow, from plan to merge, and the list of those tickets it is started from. It reads the projects and their trackers, depends on Planning, reads the resolvers' tickets of Delivery, listens to the outbox, and no module depends on it. |
 | [`apps/api/src/builder/builder.service.ts`](../../apps/api/src/builder/builder.service.ts) | The Builder's use cases: a ticket of the member's projects put in the flow, its QA, its cancellation. The Steps move by themselves from the facts of the other contexts (BuilderEventsListener). |
 | [`apps/api/src/builder/builder.types.ts`](../../apps/api/src/builder/builder.types.ts) | Types: `BuilderStep`, `BuilderStepState`, `BuilderTicketStatus`, `BuilderTicketOrigin`, `HasPlanTicketKey`, `StartBuilderTicketBody`, `StartMode`, `WithPlanKey`, `BuilderTicketsQuery`, `BuilderStepDetail`, `RunFinishedPayload`, `RunEvent`, `TimelineEventName`, `TimelineEvent`, `MergedTicketRecord`, `BuilderTicketView`, `BuilderTicketDetailView`, `BuilderStepView`, `BuilderTimelineEntry`. |
@@ -104,15 +104,16 @@ The prose is in [the node](../builder.md).
 
 ## Tests
 
-23 specs, 232 tests.
+23 specs, 234 tests.
 
-- [`apps/api/test/builder/builder-events-listener.spec.ts`](../../apps/api/test/builder/builder-events-listener.spec.ts) — 2 tests. What the Builder does with the facts that put a plan's tickets in it (D80): the listener over the handlers it registers, no Builder ticket found by the facts of its own flow, and the entries recorded.
+- [`apps/api/test/builder/builder-events-listener.spec.ts`](../../apps/api/test/builder/builder-events-listener.spec.ts) — 3 tests. What the Builder does with the facts that put a plan's tickets in it (D80): the listener over the handlers it registers, no Builder ticket found by the facts of its own flow, and the entries recorded. And a head commit delivered late: the listener reads the head the ticket is at now.
   - BuilderEventsListener: the facts that put a plan’s tickets in the Builder (D80) — 2
-- [`apps/api/test/builder/builder-flow.spec.ts`](../../apps/api/test/builder/builder-flow.spec.ts) — 28 tests. Proves how `BuilderFlowUtils` moves the Steps on every fact and action: the current Step; the revision (the planner's answer and failure, Implement, the publish before it); the resolver (new attempts, `pr_open`, `needs_human`, a decline, a merge before QA); CI and QA on a head commit, QA Done and its readiness; and a ticket started without a plan, `plan` and `publish` skipped and `resolve` current.
+  - BuilderEventsListener: a head commit delivered after a newer one — 1
+- [`apps/api/test/builder/builder-flow.spec.ts`](../../apps/api/test/builder/builder-flow.spec.ts) — 29 tests. Proves how `BuilderFlowUtils` moves the Steps on every fact and action: the current Step; the revision (the planner's answer and failure, Implement, the publish before it); the resolver (new attempts, `pr_open`, `needs_human`, a decline, a merge before QA); CI and QA on a head commit, QA Done and its readiness; and a ticket started without a plan, `plan` and `publish` skipped and `resolve` current.
   - BuilderFlowUtils.currentStep — 3
   - BuilderFlowUtils, the revision — 6
   - BuilderFlowUtils, the resolver — 9
-  - BuilderFlowUtils, CI and QA — 7
+  - BuilderFlowUtils, CI and QA — 8
   - BuilderFlowUtils: started without a plan — 3
 - [`apps/api/test/builder/builder-ticket.mapper.spec.ts`](../../apps/api/test/builder/builder-ticket.mapper.spec.ts) — 9 tests. Proves `BuilderTicketMapper` and `BuilderTimelineUtils`: a moved Step (a new attempt, a finish, back to pending), the ticket's data, the timeline's state (the member it went to for `OwnerChanged`), its names — every event of the catalog but `RunBlocked` and `HumanActionOpened` — and `shown`, and the `OwnerChanged` of a ticket moving with its plan.
   - BuilderTicketMapper.toStepData — 3
