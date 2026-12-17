@@ -10,6 +10,8 @@ how they may be used. It is not legal advice, and it does not take away a use th
 - **Say that your work runs with Tillerly**, integrates with it or is compatible with it, when it is
   true — "a connector for Tillerly", "tested with Tillerly 0.1".
 - **Distribute Tillerly unchanged**, as it is released, under its own name.
+- **Fork the repository to contribute**: a fork kept to prepare a pull request may keep the name and
+  the logo.
 - **Use the logo** to link to Tillerly's repository or its releases, unchanged and not as part of
   your own logo.
 
@@ -19,7 +21,8 @@ how they may be used. It is not legal advice, and it does not take away a use th
   on it — is distributed under a name and a logo of its own, not Tillerly's nor one easily confused
   with it. You may say it is "based on Tillerly".
 - **A product, a company, a domain name or a social account** does not use the name Tillerly or the
-  logo in its own name.
+  logo in its own name. The one exception is a name of your own followed by "for Tillerly", such as
+  "Acme Connector for Tillerly".
 
 ## What you may not do
 
