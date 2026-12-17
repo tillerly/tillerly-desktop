@@ -65,7 +65,7 @@ The prose is in [the node](../testing.md).
 | [`e2e/tests/support/mailbox.ts`](../../e2e/tests/support/mailbox.ts) | Development's Mailpit for the end-to-end specs: a recipient of each spec's own, the mails sent to it once they arrive, their count, and the code of six digits a mail carries. |
 | [`e2e/tests/support/notifications.ts`](../../e2e/tests/support/notifications.ts) | The member's notifications as the specs set them up (D158, D161): a human action opened with its event in the outbox, and the member's mutes read and put back to the default. |
 | [`e2e/tests/support/permission-requests.ts`](../../e2e/tests/support/permission-requests.ts) | The Permission requests the specs need while the stack runs no Runner (D154): a running resolver's session with a pending request, another request of it, and the session ended. |
-| [`e2e/tests/support/plans.ts`](../../e2e/tests/support/plans.ts) | The plans as the end-to-end tests read and seed them in the database: the page's path, the prompt a plan's planner conversation recorded, and an open question of its planner. |
+| [`e2e/tests/support/plans.ts`](../../e2e/tests/support/plans.ts) | The plans as the end-to-end tests read and seed them in the database: the page's path, the prompt a plan's planner conversation recorded, its ticket published, and an open question of its planner. |
 | [`e2e/tests/support/platform.ts`](../../e2e/tests/support/platform.ts) | The platform as the specs call it, from the server at the API's own port with the run's platform token (D114, D116): a super admin made, any call of the platform API, and the built-in blocks of a spec deleted. |
 | [`e2e/tests/support/projects.ts`](../../e2e/tests/support/projects.ts) | Settings › Projects, as the member drives it on a wide window: the rows in the main pane, the project chosen configured in the detail pane beside them. |
 | [`e2e/tests/support/prompts.ts`](../../e2e/tests/support/prompts.ts) | The stack's database outlives a run: every actor back on its Default prompt, and the Resolver's open Custom prompts archived, so that its Library starts empty (prompts.spec.ts, prompt-studio.spec.ts). |
@@ -99,7 +99,7 @@ The prose is in [the node](../testing.md).
 
 ## Tests
 
-119 specs, 833 tests.
+119 specs, 836 tests.
 
 - [`apps/api/test/budget/statement-budget.spec.ts`](../../apps/api/test/budget/statement-budget.spec.ts) — 8 tests. The statement budget (D122): what the hottest requests send PostgreSQL, counted on the service as main.ts starts it, so that a statement per row of a list — an N+1 — fails here before a load test measures it. A request is called once to warm what it reads once per process, then counted.
   - The statement budget of the hottest requests (D122), on the service started whole — 8
@@ -220,8 +220,8 @@ The prose is in [the node](../testing.md).
   - A plan's repositories changed while its conversation goes on, on a migrated PostgreSQL database — 9
 - [`apps/api/test/integration/plan-run-facts.spec.ts`](../../apps/api/test/integration/plan-run-facts.spec.ts) — 2 tests. What `RunPlanWorkRepository.planRunFactsOf` answers for a list of plans at once, on a migrated PostgreSQL database (D122): each plan its own active run, planning cost and implementation cost, in the order asked — a resolver's session on a plan's ticket costs its implementation and is no turn of the plan —; none for no plans. The statement budget counts the statements; this, what they answer.
   - RunPlanWorkRepository.planRunFactsOf: the facts of a list of plans at once (D122), on a migrated PostgreSQL database — 2
-- [`apps/api/test/integration/planned-builder-tickets.spec.ts`](../../apps/api/test/integration/planned-builder-tickets.spec.ts) — 8 tests. The tickets of a plan of Plans in the Builder (D80), over a migrated PostgreSQL database: the real repositories of Planning and of the Builder, the real PlansService, PlanImplementationService, PlannedTicketsService and BuilderService. The resolvers' tickets and the run queue are what they answer: each test says the status of the resolvers' ticket of a key, and the queue records what it is asked to cancel.
-  - The tickets of a plan of Plans in the Builder (D80), on a migrated PostgreSQL database — 8
+- [`apps/api/test/integration/planned-builder-tickets.spec.ts`](../../apps/api/test/integration/planned-builder-tickets.spec.ts) — 9 tests. The tickets of a plan of Plans in the Builder (D80), over a migrated PostgreSQL database: the real repositories of Planning and of the Builder, the real PlansService, PlanImplementationService, PlannedTicketsService and BuilderService. The resolvers' tickets and the run queue are what they answer: each test says the status of the resolvers' ticket of a key, and the queue records what it is asked to cancel.
+  - The tickets of a plan of Plans in the Builder (D80), on a migrated PostgreSQL database — 9
 - [`apps/api/test/integration/platform.spec.ts`](../../apps/api/test/integration/platform.spec.ts) — 19 tests. The platform's API (D114, D116) on a migrated PostgreSQL database: the organizations a super admin creates, each with its settings (D119), names not unique, an unknown one `ORGANIZATION_NOT_FOUND`; the first admin the platform invites, two invitations of one email at once; the platform's invitations beside an admin's in one organization; the trail, never carrying a link; the super admins the platform makes and their password links; and a super admin's password link for a person of an organization.
   - The organizations of the platform (D114), on a migrated PostgreSQL database — 5
   - The first admin of an organization, invited by the platform (D114) — 3
@@ -318,8 +318,8 @@ The prose is in [the node](../testing.md).
   - The text a rule matches, on PostgreSQL — 1
 - [`apps/api/test/integration/tenant-settings.spec.ts`](../../apps/api/test/integration/tenant-settings.spec.ts) — 5 tests. An organization's settings on a migrated PostgreSQL database (D119): the log retention of the development seed's organization the default, 30 days; a change kept when the settings are made again; a retention past the schema refused by PostgreSQL's `CHECK`; an organization made without its settings refused `TENANT_SETTINGS_NOT_FOUND`; the settings gone with their organization.
   - An organization's settings, on a migrated PostgreSQL database (D119) — 5
-- [`apps/api/test/integration/ticket-holders.spec.ts`](../../apps/api/test/integration/ticket-holders.spec.ts) — 10 tests. Two members of one organization, each with their own project of the same repository (D48): the tracker ticket is one, and one member's resolver holds it at a time (D61).
-  - One holder per tracker ticket in the organization (D61), on a migrated PostgreSQL database — 5
+- [`apps/api/test/integration/ticket-holders.spec.ts`](../../apps/api/test/integration/ticket-holders.spec.ts) — 11 tests. Two members of one organization, each with their own project of the same repository (D48): the tracker ticket is one, and one member's resolver holds it at a time (D61).
+  - One holder per tracker ticket in the organization (D61), on a migrated PostgreSQL database — 6
   - One open ticket per branch in the organization (D136), on a migrated PostgreSQL database — 5
 - [`apps/api/test/integration/ticket-summary.spec.ts`](../../apps/api/test/integration/ticket-summary.spec.ts) — 4 tests. The summary and the plan a Delivery ticket lists, from the session that claimed it, on a migrated PostgreSQL database: a planned session's claim records them, a claim of no planned session leaves them null, a session started for one ticket records nothing of another it claims, and a merged ticket claimed again keeps the summary it knows.
   - The summary and the plan a Delivery ticket lists, on a migrated PostgreSQL database — 4
@@ -388,8 +388,8 @@ The prose is in [the node](../testing.md).
   - Permission requests: a session asks its member (D154) — 2
 - [`e2e/tests/plans-publish.spec.ts`](../../e2e/tests/plans-publish.spec.ts) — 1 test. Publish of a plan whose repositories have no Documentation, in the browser: the question names the ADR left out, and once the member agrees the plan is published without it.
   - Plans: Publish without a Documentation — 1
-- [`e2e/tests/plans.spec.ts`](../../e2e/tests/plans.spec.ts) — 3 tests. Plans: a planner's questions with their recommendations preselected, answered and closed, its drafts beside it and Publish naming what it writes; a plan started from /plans/new and deleted from its menu, asked first; and its drafts in a sheet on a narrow window.
-  - Plans: the conversation, the questions, the drafts and Publish — 3
+- [`e2e/tests/plans.spec.ts`](../../e2e/tests/plans.spec.ts) — 4 tests. Plans: a planner's questions with their recommendations preselected, answered and closed, its drafts beside it and Publish naming what it writes; a plan started from /plans/new and deleted from its menu, asked first; a published ticket a resolver took meanwhile, its start refused; and its drafts in a sheet on a narrow window.
+  - Plans: the conversation, the questions, the drafts and Publish — 4
 - [`e2e/tests/platform-prompt-blocks.spec.ts`](../../e2e/tests/platform-prompt-blocks.spec.ts) — 2 tests. The built-in blocks of the Prompt Studio's library, in the control panel under /admin (D178): a super admin makes one — a wrong id refused by the platform's schema —, moves it up, edits it and deletes it, the table following each change; a member is sent back to the dashboard.
   - /admin/prompt-blocks: the built-in blocks in the control panel (D178) — 2
 - [`e2e/tests/platform.spec.ts`](../../e2e/tests/platform.spec.ts) — 2 tests. The control panel under /admin (D116, D178): a super admin made from the server sets their password by its link, lands on the organizations, makes one and invites its first admin, an address of nothing said not found; nobody signed in gets the panel's own sign-in, and a super admin changes their password from its header.

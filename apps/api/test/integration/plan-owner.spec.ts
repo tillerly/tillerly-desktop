@@ -173,6 +173,7 @@ describe('A plan is changed by its owner only (D68)', () => {
       unreached(),
       unreached(),
       unreached(),
+      unreached(),
     );
     const refusals = [
       () => publishing.start(colleague, planId, { withoutDocumentation: false }),
@@ -236,6 +237,7 @@ describe('A plan is changed by its owner only (D68)', () => {
     const implementation = new PlanImplementationService(
       plans,
       planning.implementation,
+      unreached(),
       unreached(),
       unreached(),
       unreached(),

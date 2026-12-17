@@ -210,6 +210,14 @@ export class TicketsService {
     return this.ownership.startRefusalOf({ key: ref.key, ticket, starter });
   }
 
+  // Why no resolver may be given the planned ticket of this key: one holds it open, whoever's (D58,
+  // D61). Asked before its session is queued; the claim decides between two at once.
+  async implementationRefusal(owner: OwnerRef, ref: TicketRef): Promise<DomainError | null> {
+    const ticket = await this.tickets.findByKey(owner, ref);
+    const asker = { owner, projectId: ref.projectId };
+    return this.ownership.implementationRefusalOf({ key: ref.key, ticket, asker });
+  }
+
   // The owner's only: another member's ticket of the key, and what their resolver asked, are theirs
   // (D68).
   async cancel(owner: OwnerRef, ref: TicketRef): Promise<void> {

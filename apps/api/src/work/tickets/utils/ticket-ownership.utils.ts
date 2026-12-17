@@ -6,6 +6,8 @@ import { TicketCancelled, TicketHeldByAnother, TicketNotTracked } from '../../wo
 import type {
   ClaimResult,
   HolderRelation,
+  ImplementationStartFacts,
+  TicketAsker,
   TicketHoldingFacts,
   TicketHolder,
   TicketRecord,
@@ -42,7 +44,7 @@ const START_RULES: readonly Rule<TicketStartFacts, DomainError>[] = [
   },
 ];
 
-// Who holds a ticket, as the session that asked reads it: the first relation that applies, else the
+// Who holds a ticket, as who asked reads it: the first relation that applies, else the
 // member's resolver of another slot.
 const HOLDER_RELATIONS: readonly HolderRelation[] = [
   {
@@ -56,8 +58,9 @@ const HOLDER_RELATIONS: readonly HolderRelation[] = [
 ];
 
 // Who holds a ticket: whether it is the claimer's (the member's resolver of that slot, on that
-// project), what a claim answers and refuses, why a resolver's change of it matched nothing, and
-// whether a member may start its key from the Builder (D61, D68).
+// project), what a claim answers and refuses, why a resolver's change of it matched nothing, whether
+// a member may start its key from the Builder (D61, D68), and whether a planned one may be given to a
+// resolver.
 @Injectable()
 export class TicketOwnershipUtils {
   // Whether the ticket is the claimer's: the member's own resolver of that slot, on that project.
@@ -82,6 +85,14 @@ export class TicketOwnershipUtils {
     return START_RULES.find((rule) => !rule.holds(facts))?.refusal(facts) ?? null;
   }
 
+  // A planned ticket a resolver holds open is given to none, its own member's included (D58): the
+  // session would go to the least busy resolver, and its claim be refused. A closed one is taken again.
+  implementationRefusalOf({ key, ticket, asker }: ImplementationStartFacts): DomainError | null {
+    return ticket === null || CLOSED_TICKET_STATUSES.includes(ticket.status)
+      ? null
+      : new TicketHeldByAnother(key, this.holderOf(ticket, asker));
+  }
+
   claimRefusalOf(facts: TicketHoldingFacts): DomainError | null {
     return CLAIM_RULES.find((rule) => !rule.holds(facts))?.refusal(facts) ?? null;
   }
@@ -93,9 +104,9 @@ export class TicketOwnershipUtils {
     );
   }
 
-  private holderOf(ticket: TicketRecord | null, holder: TicketHolder): string {
+  private holderOf(ticket: TicketRecord | null, asker: TicketAsker): string {
     return ticket
-      ? (HOLDER_RELATIONS.find((relation) => relation.applies(ticket, holder))?.sentence(
+      ? (HOLDER_RELATIONS.find((relation) => relation.applies(ticket, asker))?.sentence(
           ticket.slot,
         ) ?? `resolver ${ticket.slot}`)
       : 'no resolver';

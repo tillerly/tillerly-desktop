@@ -183,6 +183,8 @@ declined, cancelled.
 - A blocker merged outside the service, done by hand on the tracker, or declined, keeps its
   dependents waiting. **Start now** starts one ticket whatever its blockers.
 - A session that ends without taking its ticket is not retried by itself: **Start again** does it.
+- A ticket a resolver already holds is not started on another one: it goes on with **Resume**, on the
+  resolver that has it (D207).
 
 ## How a Builder ticket's plan differs
 

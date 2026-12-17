@@ -209,6 +209,25 @@ describe('One holder per tracker ticket in the organization (D61), on a migrated
     ).rejects.toThrow('PAY-65 belongs to resolver 1, on another repository');
   });
 
+  test('Given a planned ticket, when it is asked whether a resolver may be given it, then not while one holds it open, its own member told which resolver and a colleague that it is another member’s; once it is closed, or when none claimed it, yes', async () => {
+    const ask = (owner: OwnerRef, projectId: string) =>
+      service.implementationRefusal(owner, { projectId, key: 'PAY-66' });
+    expect(await ask(developer, developerProject)).toBeNull();
+    await claimBy(developer, developerProject, 'PAY-66');
+
+    expect(await ask(developer, developerProject)).toMatchObject({
+      code: 'TICKET_HELD_BY_ANOTHER',
+      message: 'PAY-66 belongs to resolver 1',
+    });
+    expect(await ask(grace, graceProject)).toMatchObject({
+      message: "PAY-66 belongs to another member's resolver 1",
+    });
+    for (const status of ['merged', 'declined', 'cancelled'] as const) {
+      await db.prisma.ticket.updateMany({ where: { key: 'PAY-66' }, data: { status } });
+      expect(await ask(developer, developerProject)).toBeNull();
+    }
+  });
+
   test('Given two members claiming one new ticket at once, when both inserts race, then exactly one holds it', async () => {
     const answers = await Promise.all([
       claimBy(developer, developerProject, 'PAY-64'),

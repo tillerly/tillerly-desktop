@@ -1,13 +1,15 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/answers';
-import { conversationPromptOf, seedPlanQuestion, PLANS } from './support/plans';
+import { conversationPromptOf, seedPlanQuestion, seedPublished, PLANS } from './support/plans';
 import { signIn, StackApi } from './support/stack-api';
 import type { PlanRow, ProjectRow } from './support/support.interface';
 import { inATenantUrl } from './support/tenant-pages';
+import { seedTicket } from './support/tickets';
 
 // Plans: a planner's questions with their recommendations preselected, answered and closed, its
 // drafts beside it and Publish naming what it writes; a plan started from /plans/new and deleted
-// from its menu, asked first; and its drafts in a sheet on a narrow window.
+// from its menu, asked first; a published ticket a resolver took meanwhile, its start refused; and its
+// drafts in a sheet on a narrow window.
 
 // A repository no other spec imports: the plans of these tests are on its project. The database is
 // the suite's, so the sidebar holds other specs' plans too: each test reads its own.
@@ -190,6 +192,41 @@ test.describe('Plans: the conversation, the questions, the drafts and Publish', 
     await confirm.getByRole('button', { name: 'Delete' }).click();
     await expect(page.getByText('Deleted “Dunning emails”')).toBeVisible();
     await expect(page.getByRole('link', { name: /^Dunning emails/ })).toHaveCount(0);
+  });
+
+  test('Given a published ticket a resolver took since the page read it, when the member starts it, then the start is refused under its button, naming the resolver that holds it, and no session is queued; read again, the card says where the ticket is and offers no start', async ({
+    page,
+  }) => {
+    const project = await projectOf(page);
+    const plan = await planOf(page, project, 'Refunds by the resolver');
+    const key = 'ACME-521';
+    await seedPublished(plan.id, key);
+
+    await page.goto(`${PLANS}/${plan.id}`);
+    const detail = page.getByRole('complementary', { name: 'Details' });
+    const start = detail.getByRole('button', { name: 'Start now' });
+    await expect(start).toBeVisible();
+
+    // The page stays on what it read: a resolver claims the ticket before the next read.
+    const planRead = (url: URL) => url.pathname.endsWith(`/plans/${plan.id}`);
+    await page.route(planRead, (route) => route.abort());
+    await seedTicket({
+      key,
+      projectId: project.id,
+      status: 'pushed',
+      branch: `feat/${key}`,
+      pullRequestId: null,
+    });
+    await start.click();
+    await expect(detail.getByText(`${key} belongs to resolver 1`)).toBeVisible();
+    await expect(page.getByText(`${key} queued on a resolver`)).toHaveCount(0);
+
+    // Read again: the ticket is the resolver's, with no session of this start.
+    await page.unroute(planRead);
+    await page.reload();
+    await expect(detail.getByText('Pushed · open the PR')).toBeVisible();
+    await expect(start).toHaveCount(0);
+    await expect(detail.getByRole('link', { name: 'implementation session' })).toHaveCount(0);
   });
 
   test('Given a window narrower than 1,100 px, when the member opens a plan, then its drafts and Publish are in a sheet, opened from Details', async ({

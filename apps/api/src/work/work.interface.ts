@@ -141,6 +141,14 @@ export interface TicketStartFacts {
   starter: OwnerRef;
 }
 
+// Whether a resolver may be given a planned ticket: the ticket of its key in the organization, if any,
+// and who asks, told who holds it.
+export interface ImplementationStartFacts {
+  key: string;
+  ticket: TicketRecord | null;
+  asker: TicketAsker;
+}
+
 // What says why a resolver's change of a ticket matched nothing: the ticket as it is now, if any.
 export interface TicketHoldingFacts {
   key: string;
@@ -149,16 +157,20 @@ export interface TicketHoldingFacts {
   holder: TicketHolder;
 }
 
-// Who claims a ticket: a member's resolver of a slot, on one of the member's projects.
-export interface TicketHolder {
+// Who asks for a ticket: a member, on one of their projects.
+export interface TicketAsker {
   owner: OwnerRef;
   projectId: string;
+}
+
+// Who claims a ticket: a member's resolver of a slot, on one of the member's projects.
+export interface TicketHolder extends TicketAsker {
   slot: number;
 }
 
-// How the resolver holding a ticket stands to the session that asked, told in a sentence.
+// How the resolver holding a ticket stands to who asked, told in a sentence.
 export interface HolderRelation {
-  applies: (ticket: TicketRecord, holder: TicketHolder) => boolean;
+  applies: (ticket: TicketRecord, asker: TicketAsker) => boolean;
   sentence: (slot: number) => string;
 }
 

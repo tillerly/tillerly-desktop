@@ -38,6 +38,10 @@ describe('ticketBranchSchema', () => {
       userTicketPatchBodySchema.parse({ branch: 'develop', pullRequestId: 3, notes: 'x' }),
     ).toEqual({ notes: 'x' });
   });
+
+  test('Given the human edit of a ticket, when it names another resolver, then the resolver is not taken: an open ticket stays on its own (D58)', () => {
+    expect(userTicketPatchBodySchema.parse({ slot: 2, notes: 'x' })).toEqual({ notes: 'x' });
+  });
 });
 
 // A branch read back from the database: one written before the schema held its writes is read as

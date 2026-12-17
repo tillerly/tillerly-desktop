@@ -34,11 +34,12 @@ import { OwnershipUtils } from '../../src/tenancy/utils/ownership.utils';
 import { PrismaTicketRepository } from '../../src/work/tickets/prisma/prisma-ticket.repository';
 import type { PullRequestSyncService } from '../../src/work/pull-request-sync/pull-request-sync.service';
 import { TicketMapper } from '../../src/work/tickets/ticket.mapper';
-import type { TicketsService } from '../../src/work/tickets/tickets.service';
+import { TicketsService } from '../../src/work/tickets/tickets.service';
 import type { TicketQueriesService } from '../../src/work/tickets/ticket-queries.service';
 import { BuildStateUtils } from '../../src/work/builds/utils/build-state.utils';
 import { PlannedTicketUtils } from '../../src/work/tickets/utils/planned-ticket.utils';
 import { TicketEventsUtils } from '../../src/work/tickets/utils/ticket-events.utils';
+import { TicketOwnershipUtils } from '../../src/work/tickets/utils/ticket-ownership.utils';
 import { TicketSessionsUtils } from '../../src/work/tickets/utils/ticket-sessions.utils';
 import { TicketWaitingUtils } from '../../src/work/tickets/utils/ticket-waiting.utils';
 import type { TicketStatus } from '../../src/work/work.types';
@@ -75,6 +76,8 @@ let ticketIds: Record<string, string>;
 // the real one, cancels it.
 let delivered: Record<string, TicketStatus>;
 const cancelledPlanTickets: string[] = [];
+// The planned tickets the queue was asked a session for.
+const enqueued: string[] = [];
 
 // A collaborator these use cases never reach, typed as whatever the constructor asks.
 const unreached = <T>(): T => ({}) as T;
@@ -105,7 +108,8 @@ beforeAll(async () => {
     cancelTicketRuns: () => Promise.resolve(),
     cancelPlanTicketRuns: (_tenant: unknown, id: string) =>
       Promise.resolve(void cancelledPlanTickets.push(id)),
-    enqueueImplementation: () => Promise.resolve(),
+    enqueueImplementation: ({ planTicketId }: { planTicketId: string }) =>
+      Promise.resolve(void enqueued.push(planTicketId)),
   } as unknown as RunQueueService;
   const deliveryTickets = {
     findByKey: (_tenant: unknown, { key }: { key: string }) =>
@@ -135,6 +139,7 @@ beforeAll(async () => {
     unreached(),
     queue,
     new ErrorUtils(),
+    holders(),
   );
   planned = new PlannedTicketsService(
     builderTickets,
@@ -174,6 +179,7 @@ afterAll(() => db.close());
 beforeEach(async () => {
   delivered = {};
   cancelledPlanTickets.length = 0;
+  enqueued.length = 0;
   await db.prisma.builderTicket.deleteMany();
   await db.prisma.run.deleteMany();
   await db.prisma.ticket.deleteMany();
@@ -229,6 +235,20 @@ const resolversTickets = () =>
     new TicketEventsUtils(),
     new TicketWaitingUtils(),
     new PrismaTransactions(db.prisma, new PrismaErrorsUtils(), new TransactionPauseUtils()),
+  );
+// Who holds a ticket, read in the database by the real service: what a start asks before it queues.
+const holders = () =>
+  new TicketsService(
+    resolversTickets(),
+    unreached(),
+    unreached(),
+    unreached(),
+    unreached(),
+    unreached(),
+    unreached(),
+    new TicketOwnershipUtils(),
+    unreached(),
+    unreached(),
   );
 const sessions = () =>
   runRepositoriesOver({
@@ -413,6 +433,37 @@ describe('The tickets of a plan of Plans in the Builder (D80), on a migrated Pos
       builderStartedAt: entered?.createdAt,
     });
     expect(await reclaim(atItsClaim?.builderStartedAt ?? null)).toBe(1);
+  });
+
+  test('Given a planned ticket a resolver holds open, when its owner starts it, then it is refused TICKET_HELD_BY_ANOTHER naming the resolver, no session is queued and its withdrawal stays; once its pull request is declined, it starts', async () => {
+    const id = ticketIds[first()] ?? '';
+    const held = await resolversTickets().create({
+      owner: developer,
+      projectId: checkout,
+      key: first(),
+      slot: 2,
+      status: 'pr_open',
+    });
+    const withdrawnAt = async () =>
+      (await db.prisma.planTicket.findUniqueOrThrow({ where: { id } })).implementationWithdrawnAt;
+    await implementation.withdraw(developer, { planId, ticketId: id }, new Date());
+
+    await expect(
+      implementation.startTicket(developer, { planId, ticketId: id }),
+    ).rejects.toMatchObject({
+      code: 'TICKET_HELD_BY_ANOTHER',
+      message: `${first()} belongs to resolver 2`,
+    });
+    expect(enqueued).toEqual([]);
+    expect(await withdrawnAt()).toBeInstanceOf(Date);
+
+    await db.prisma.ticket.update({
+      where: { id: held?.id ?? '' },
+      data: { status: 'declined' },
+    });
+    await implementation.startTicket(developer, { planId, ticketId: id });
+    expect(enqueued).toEqual([id]);
+    expect(await withdrawnAt()).toBeNull();
   });
 
   test('Given a ticket of the plan active in the Builder, when the plan is deleted, then it is refused PLAN_TICKET_IN_BUILDER; once it is done, the plan goes and the Builder ticket keeps its history without it', async () => {

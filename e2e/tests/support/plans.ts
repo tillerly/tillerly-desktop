@@ -5,7 +5,7 @@ import type { ConversationPromptRow, SeededPlanQuestion } from './support.interf
 // What the planner asks of a plan.
 
 // The plans as the end-to-end tests read and seed them in the database: the page's path, the prompt
-// a plan's planner conversation recorded, and an open question of its planner.
+// a plan's planner conversation recorded, its ticket published, and an open question of its planner.
 export const PLANS = '/plans';
 
 // The prompt the plan's planner conversation started with — its owner's Custom prompt version, null
@@ -20,6 +20,20 @@ export const conversationPromptOf = (planId: string): Promise<ConversationPrompt
       [planId],
     );
     return rows[0] ?? null;
+  });
+
+// The plan's one ticket published on its tracker with this key, as its publisher would have left it: the
+// stack runs no Runner, so no publisher writes one.
+export const seedPublished = (planId: string, key: string): Promise<void> =>
+  onE2eDatabase(async (client) => {
+    await client.query(
+      `UPDATE plan_tickets SET ticket_key = $2, published_at = now() WHERE plan_id = $1`,
+      [planId, key],
+    );
+    await client.query(
+      `UPDATE plans SET status = 'published', published_at = now() WHERE id = $1`,
+      [planId],
+    );
   });
 
 // An open question of the plan's planner, with the other answers it offers in their order: its id.

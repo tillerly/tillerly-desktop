@@ -57,7 +57,7 @@ The prose is in [the node](../actors.md).
 - [`apps/api/test/actors/actor-tables.spec.ts`](../../apps/api/test/actors/actor-tables.spec.ts) — 15 tests. The tables every reader of an actor reads, pinned as they were before each actor had a definition of its own (actors/definitions): what they are derived from may change, never what they say.
   - The tables of the actors — 11
   - The definitions of the actors — 4
-- [`apps/api/test/actors/slot.spec.ts`](../../apps/api/test/actors/slot.spec.ts) — 2 tests. A slot of an actor, one rule wherever it is read (the Runner's protocol's): the human's ticket patch moving a ticket to a slot past `MAX_RESOLVERS` refused, up to it taken; a slot in a query string (`slotQuerySchema`) read as a number within the same bounds.
+- [`apps/api/test/actors/slot.spec.ts`](../../apps/api/test/actors/slot.spec.ts) — 2 tests. A slot of an actor, one rule wherever it is read (the Runner's protocol's): past `MAX_RESOLVERS` refused, up to it taken; a slot in a query string (`slotQuerySchema`) read as a number within the same bounds.
   - A slot, one rule wherever it is read — 2
 - [`apps/web/src/features/actors/components/ResolverLimitRow.test.tsx`](../../apps/web/src/features/actors/components/ResolverLimitRow.test.tsx) — 5 tests. The organization's limit of resolvers, a row of Settings › Organization, through the DOM with MSW typed by the contract: an admin's limit with what it limits, one up and one down offered; raised, sent at once; lowered, asked first, saying the members above it are brought down — Cancel sends nothing —; a refusal said under the stepper; a member sees no row.
   - The organization's limit, a row of Settings › Organization (D72) — 5

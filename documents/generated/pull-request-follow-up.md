@@ -56,7 +56,7 @@ The prose is in [the node](../pull-request-follow-up.md).
 
 ## Tests
 
-9 specs, 77 tests.
+9 specs, 78 tests.
 
 - [`apps/api/test/follow-up/pull-request-watch.spec.ts`](../../apps/api/test/follow-up/pull-request-watch.spec.ts) — 17 tests. The pull request watch (D192), whole — its walk, the pull request sync and the review listener — over stand-ins of its edges, its code host read one repository at a time as Bitbucket reads them (`readingOneByOne`): - only the organizations with followed tickets read, one after the other; - each owner's open pull requests read once per code host, both steps acting on that one read; each pull request read with its ticket owner's credential (D31); - the review listener only on the tickets whose pull request is open, on an enabled, present project with a resolver following its comments; - a pull request id unknown, a repository refused and a pull request's comments refused each logged and skipped, no credential ending the organization's share in silence; - a pull request opened and merged between two ticks, one of the lifecycle before the claim writing nothing, an open one created before the claim taken (D136); `refresh` reading only the ticket's own pull request and throwing a code host's failure; - over Bitbucket's own adapter, its answers stubbed: the comments after the newest handled cursor reviewed, a bare id kept from before the cursors reviewing none twice.
   - PullRequestWatchService: only the organizations with followed tickets are read — 1
@@ -90,6 +90,6 @@ The prose is in [the node](../pull-request-follow-up.md).
   - TicketSessionsUtils.resumeAsOf — 5
   - TicketSessionsUtils.followUpKindOf — 3
   - TicketSessionsUtils.lastEndedOf — 1
-- [`apps/api/test/work/ticket-branch-schema.spec.ts`](../../apps/api/test/work/ticket-branch-schema.spec.ts) — 4 tests. A ticket branch is run by git and read as instructions by a later session (a resumption, a Reassign): any branch named as git names one is taken — a new one or an existing one chosen at Start (D136) —, nothing else.
-  - ticketBranchSchema — 3
+- [`apps/api/test/work/ticket-branch-schema.spec.ts`](../../apps/api/test/work/ticket-branch-schema.spec.ts) — 5 tests. A ticket branch is run by git and read as instructions by a later session (a resumption, a Reassign): any branch named as git names one is taken — a new one or an existing one chosen at Start (D136) —, nothing else.
+  - ticketBranchSchema — 4
   - storedBranchSchema — 1

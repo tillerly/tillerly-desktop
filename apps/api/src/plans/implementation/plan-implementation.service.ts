@@ -18,6 +18,7 @@ import { PlanImplementationRepository } from './plan-implementation.repository';
 import { PlanTicketViewsService } from './plan-ticket-views.service';
 import type { OwnerRef, TenantRef } from '../../tenancy/tenancy.interface';
 import { TenantPeriodicJob } from '../../tenancy/tenant-periodic-job';
+import { TicketsService } from '../../work/tickets/tickets.service';
 
 // Implement: every published ticket of the plan whose blockers are merged gets a resolver session
 // in its repository. A session that ends without taking the ticket is not retried by itself.
@@ -32,6 +33,7 @@ export class PlanImplementationService extends TenantPeriodicJob {
     private readonly ticketViews: PlanTicketViewsService,
     private readonly queue: RunQueueService,
     private readonly errors: ErrorUtils,
+    private readonly deliveryTickets: TicketsService,
   ) {
     super();
   }
@@ -57,16 +59,23 @@ export class PlanImplementationService extends TenantPeriodicJob {
   }
 
   // Starts one ticket now, whatever its blockers: to retry it, to start it early, or to start again
-  // one whose Builder ticket was cancelled (D80) — which then enters the Builder again.
+  // one whose Builder ticket was cancelled (D80) — which then enters the Builder again. Refused while a
+  // resolver holds it open, before anything is written: it goes on there, by Resume (D58).
   async startTicket(viewer: OwnerRef, { planId, ticketId }: ImplementationRequest): Promise<void> {
     const plan = await this.plans.getOwnedOrThrow(viewer, planId);
     const ticket = assertFound(
       plan.tickets.find((candidate) => candidate.id === ticketId),
       () => new PlanTicketNotFound(ticketId),
     );
-    assertNoRefusal(ticket.ticketKey ? null : new TicketNotPublished());
+    const key = assertFound(ticket.ticketKey, () => new TicketNotPublished());
     assertNoRefusal(
       ticket.project.enabled ? null : new ProjectOfTicketDisabled(ticket.project.name),
+    );
+    assertNoRefusal(
+      await this.deliveryTickets.implementationRefusal(plan.owner, {
+        projectId: ticket.projectId,
+        key,
+      }),
     );
     await assertAffectedOr(
       await this.implementation.restoreImplementation(viewer, planId, ticketId),

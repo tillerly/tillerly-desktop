@@ -171,7 +171,8 @@ their own machine.
   **organization's limit**, which an organization admin sets on Settings › Organization, 5 at most
   (D58, D72). A member who never chose works the limit.
 - **A ticket stays on its resolver**, which may hold several tickets in review but runs one session
-  at a time. A resolver turned off makes its tickets wait; nothing moves to another one.
+  at a time. A resolver turned off makes its tickets wait; nothing moves to another one, by hand
+  neither (D207). Only a Reassign moves an open ticket, to another member.
 - **One follow-up waits per ticket** (D60): comments arriving while it is queued join it.
 - **The planner and the publisher run one session at a time per plan**.
 

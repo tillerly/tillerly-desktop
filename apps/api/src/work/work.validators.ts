@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { targetSourceSchema } from '../runs/runs.validators';
 import { booleanFlagSchema, pageQuerySchema } from '../common/common.validators';
 import { ticketBranchSchema } from '@tillerly/runner/protocol/work/work.validators';
-import { slotQuerySchema, slotSchema } from '@tillerly/runner/protocol/actors/actors.validators';
+import { slotQuerySchema } from '@tillerly/runner/protocol/actors/actors.validators';
 import { runStatusSchema } from '@tillerly/runner/protocol/runs/runs.validators';
 
 export const ticketStatusSchema = z.enum([
@@ -46,10 +46,9 @@ export const ticketPatchSchema = z.object({
   notes: ticketNotesSchema.nullable().optional(),
 });
 
-// What the human changes of any ticket, the resolver that holds it included.
-export const userTicketPatchBodySchema = ticketPatchSchema.extend({
-  slot: slotSchema.optional(),
-});
+// What the human corrects of a ticket of theirs: the same fields, never the resolver that holds it. An
+// open ticket stays on its resolver (D58); only a Reassign of its plan moves it (D59).
+export const userTicketPatchBodySchema = ticketPatchSchema;
 
 export const ticketsQuerySchema = z
   .object({
