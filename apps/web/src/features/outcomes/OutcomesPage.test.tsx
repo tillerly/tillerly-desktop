@@ -71,6 +71,39 @@ describe('Outcomes (D149)', () => {
     });
   });
 
+  test("Given a person's own tenant, when Outcomes opens, then their own figures show, the teams are never asked for, and there is no Whose figures to choose (D174)", async () => {
+    answering(outcomesView());
+    let teamsAsked = 0;
+    server.use(
+      http.get(apiUrl('/teams'), () => {
+        teamsAsked += 1;
+        return HttpResponse.json([developmentTeam]);
+      }),
+    );
+    renderPage(<OutcomesPage />, {
+      route: '/t/tenant-ada/outcomes',
+      path: '/t/:tenantId/outcomes',
+      me: meView({ role: 'admin' }),
+    });
+
+    await screen.findByRole('group', { name: 'Figures over the period' });
+    expect(screen.queryByRole('combobox', { name: 'Whose figures' })).toBeNull();
+    expect(teamsAsked).toBe(0);
+  });
+
+  test('Given an organization admin, when Outcomes opens, then Whose figures offers the organization and its teams', async () => {
+    answering(outcomesView());
+    openAt();
+
+    const scope = await screen.findByRole('combobox', { name: 'Whose figures' });
+    await within(scope).findByRole('option', { name: 'Development' });
+    expect(
+      within(scope)
+        .getAllByRole('option')
+        .map((option) => option.textContent),
+    ).toEqual(['Me', 'Acme', 'Development']);
+  });
+
   test('Given the figures, when the member picks a tile, the table and the previous period, then the chart’s figure changes and its points read as rows', async () => {
     answering(outcomesView());
     const { router } = openAt();
@@ -112,8 +145,9 @@ describe('Outcomes (D149)', () => {
       ),
     );
     expect(
-      (screen.getByRole('combobox', { name: 'Whose figures' }) as HTMLSelectElement)
-        .selectedOptions[0]?.textContent,
+      (
+        screen.getByRole('combobox', { name: 'Whose figures' }) as HTMLSelectElement
+      ).selectedOptions.item(0)?.textContent,
     ).toBe('Acme');
   });
 

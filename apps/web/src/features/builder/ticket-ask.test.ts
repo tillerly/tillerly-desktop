@@ -25,6 +25,7 @@ describe('askOf', () => {
       steps: steps({ resolve: 'done', pull_request: 'waiting', ci: 'failed' }).map((view) => ({
         step: view.step,
         state: view.state,
+        blockedReason: view.blockedReason,
         attempt: view.attempt,
         detail: view.step === 'ci' ? { error: 'npm test exited with 1' } : {},
         startedAt: view.startedAt,

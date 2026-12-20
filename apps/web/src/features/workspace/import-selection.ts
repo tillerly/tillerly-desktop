@@ -1,4 +1,6 @@
 import { MAX_IMPORT } from '@tillerly/contracts/projects/projects.constants';
+import type { ConnectorView } from '@tillerly/contracts/connectors/connectors.types';
+import { CONNECTORS_PATH, connectorPath } from '@/lib/pages/paths/connectors';
 import type {
   ImportBody,
   ImportablePage,
@@ -38,6 +40,18 @@ export type ImportChoices = Pick<ImportablePage, 'codeHost' | 'codeHosts'>;
 
 export const importChoicesOf = (page: ImportablePage | undefined): ImportChoices | null =>
   page ? { codeHost: page.codeHost, codeHosts: page.codeHosts } : null;
+
+// Where a refusal of the import sends the member: the connector of the code host it read, else the
+// first code host Connectors lists — the group of the code hosts, none being chosen —; Connectors
+// itself until the connectors are read.
+export const codeHostConnectorPathOf = (
+  connectors: readonly ConnectorView[] | undefined,
+  codeHost: string,
+): string => {
+  const codeHosts = (connectors ?? []).filter(({ group }) => group === 'code_host');
+  const target = codeHosts.find(({ key }) => key === codeHost) ?? codeHosts.at(0);
+  return target === undefined ? CONNECTORS_PATH : connectorPath(target.id);
+};
 
 // The code host the list shows: the one chosen, else the one the API read when none was; '' until it
 // answered.

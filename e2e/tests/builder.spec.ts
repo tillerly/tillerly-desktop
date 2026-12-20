@@ -5,8 +5,10 @@ import { fakeVendors, signIn, StackApi } from './support/stack-api';
 
 // Start Workflow on the fake Jira (D132, D136): a ticket filtered by repository and started in any
 // project of its tracker project, a filter that reads nothing named, and the ticket's page with its
-// rail, its checks and its row in the sidebar; a ticket started on an existing branch, its open
-// pull request then the ticket's, and a branch another pull request goes to refused.
+// key linked to its tracker, its rail — the plan Step queued while its planner's session waits
+// (D219) —, its checks and its row in the sidebar; a ticket started without a plan on an existing
+// branch, its open pull request then the ticket's, a branch another pull request goes to refused, its
+// plan's brief signed by Tillerly and its resolver session started by the member.
 
 // Two projects of the tracker project ACME on the fake Jira: service-41's filter carries the team's
 // label, team-acme, which the fake's ACME-101 has; service-42's carries it mistyped, tam-acme, so
@@ -74,6 +76,12 @@ test.describe('Builder: Start in any project of the ticket’s tracker project, 
     await expect(startIn.getByRole('option')).toHaveText([reading.name, mistyped.name]);
     await expect(startIn).toHaveValue(reading.id);
     await expect(detail.getByText('A plan is created with this ticket as T1.')).toBeVisible();
+    // Beside the slots free, who never chose their number has the limit's (D58).
+    await expect(
+      detail.getByText(
+        /Now: \d+ of \d+ free\. Until you choose your number on Settings › Harness, you have as many as the limit allows\.$/,
+      ),
+    ).toBeVisible();
 
     await startIn.selectOption(mistyped.id);
     await detail.getByRole('button', { name: 'Start Workflow' }).click();
@@ -88,18 +96,23 @@ test.describe('Builder: Start in any project of the ticket’s tracker project, 
     await expect(detail.getByText('Choose a ticket to start it.')).toBeVisible();
     await page.getByRole('button', { name: 'Open', exact: true }).click();
 
-    // Its page: its summary, its key in the project chosen, the rail of its seven Steps at the
-    // plan, whose planner's session waits — no Runner runs it here, so no session holds the Step
-    // yet and the stream shows its facts —, its checks beside it, and the ticket in the sidebar,
-    // under Working.
+    // Its page: its summary, its key — a link to it on its tracker (D102) — in the project chosen,
+    // the rail of its seven Steps at the plan, queued while its planner's session waits to start —
+    // no Runner runs it here, so no session holds the Step yet and the stream shows its facts
+    // (D219) —, its checks beside it, and the ticket in the sidebar, under Waiting on others.
     await page.waitForURL(TICKET_PAGE);
     const main = page.getByRole('main');
-    await expect(main.getByText(`${KEY} · ${mistyped.name}`)).toBeVisible();
+    await expect(main.getByRole('link', { name: KEY, exact: true })).toHaveAttribute(
+      'href',
+      new RegExp(`/browse/${KEY}$`),
+    );
+    await expect(main.getByText(` · ${mistyped.name}`)).toBeVisible();
     const rail = main.getByRole('group', { name: `The Steps of ${KEY}` });
     await expect(rail.getByRole('button')).toHaveCount(7);
     await expect(
-      rail.getByRole('button', { name: 'Plan & revision: In progress' }),
+      rail.getByRole('button', { name: /^Plan & revision: Queued( — .+)?$/ }),
     ).toHaveAttribute('aria-pressed', 'true');
+    await expect(main.getByText(/^Queued( — .+)?$/)).toBeVisible();
     await expect(main.getByText('What happened')).toBeVisible();
     const details = main.getByRole('complementary', { name: `Details of ${KEY}` });
     await expect(details.getByRole('listitem')).toHaveText([
@@ -107,7 +120,8 @@ test.describe('Builder: Start in any project of the ticket’s tracker project, 
       'QANot reachedNo commit yet',
     ]);
     const builderTickets = page.getByRole('navigation', { name: 'Builder tickets' });
-    await expect(builderTickets.getByRole('heading', { name: /^Working/ })).toBeVisible();
+    await expect(builderTickets.getByRole('heading', { name: /^Waiting on others/ })).toBeVisible();
+    await expect(builderTickets.getByRole('heading', { name: /^Working/ })).toHaveCount(0);
     const row = builderTickets.getByRole('link', { name: new RegExp(KEY) });
     await expect(row).toHaveAttribute('aria-current', 'page');
 
@@ -136,6 +150,18 @@ test.describe('Builder: Start in any project of the ticket’s tracker project, 
 const ON_A_BRANCH = 'acme/service-43';
 const BRANCH_KEY = 'BRCH-7';
 
+// The resolver session a Start without a plan queued on T1 of the ticket's plan, and that plan.
+const startedOf = (key: string): Promise<{ runId: string; planId: string } | null> =>
+  onE2eDatabase(async (client) => {
+    const { rows } = await client.query<{ runId: string; planId: string }>(
+      `SELECT r.id AS "runId", pt.plan_id AS "planId" FROM runs r
+       JOIN plan_tickets pt ON pt.id = r.plan_ticket_id
+       WHERE pt.ticket_key = $1 ORDER BY r.queued_at DESC LIMIT 1`,
+      [key],
+    );
+    return rows[0] ?? null;
+  });
+
 // The branch T1 of the ticket's plan keeps until its resolver's claim writes it on the ticket.
 const chosenBranchOf = (key: string): Promise<string | null> =>
   onE2eDatabase(async (client) => {
@@ -147,7 +173,7 @@ const chosenBranchOf = (key: string): Promise<string | null> =>
   });
 
 test.describe('Builder: Start on an existing branch, its open pull request then the ticket’s (D136)', () => {
-  test('Given a repository with a branch whose pull request is open and a branch another pull request goes to, on a narrow window, when the member starts a ticket on the second, then it is refused under the button; on the first, named with its pull request in the list, then the ticket enters the Builder on it', async ({
+  test('Given a repository with a branch whose pull request is open and a branch another pull request goes to, on a narrow window, when the member starts a ticket, then its base branch is not offered; on the second it is refused under the button; on the first, named with its pull request in the list, then the ticket enters the Builder on it', async ({
     page,
   }) => {
     await signIn(page);
@@ -188,8 +214,9 @@ test.describe('Builder: Start on an existing branch, its open pull request then 
     const branch = sheet.getByRole('combobox', { name: 'Branch', exact: true });
     await expect(branch).toHaveText(`New branch fix/${BRANCH_KEY}`);
     await sheet.getByRole('radio', { name: 'Without a plan' }).click();
+    // Without a plan, Tillerly still opens one to hold the ticket: nothing in it waits for a review.
     await expect(
-      sheet.getByText('It enters the Builder as its tracker has it: no plan to review.'),
+      sheet.getByText('Tillerly opens a plan to hold it, with nothing for you to review.'),
     ).toBeVisible();
     // The pull request is the member's to open: no resolver opens one.
     await expect(
@@ -197,6 +224,14 @@ test.describe('Builder: Start on an existing branch, its open pull request then 
         'A resolver works on it on its ticket branch, then asks you to open its pull request.',
       ),
     ).toBeVisible();
+
+    // The repository's base branch is never offered: Start would refuse it (D136).
+    await branch.click();
+    const search = page.getByRole('combobox', { name: 'Search the branches by name' });
+    await search.fill('main');
+    await expect(page.getByText('No branch matches.')).toBeVisible();
+    await expect(page.getByRole('option', { name: 'main', exact: true })).toHaveCount(0);
+    await page.keyboard.press('Escape');
 
     // A branch an open pull request goes to: the API refuses it, in its words, under the button.
     await branch.click();
@@ -220,5 +255,17 @@ test.describe('Builder: Start on an existing branch, its open pull request then 
       page.getByText(`${BRANCH_KEY} is in the Builder: a resolver starts on it next`),
     ).toBeVisible();
     expect(await chosenBranchOf(BRANCH_KEY)).toBe('release/07');
+
+    // Its resolver session is the member's own Start, and the plan holding the ticket opens with
+    // Tillerly's brief, never one in the member's name.
+    const started = await startedOf(BRANCH_KEY);
+    await page.goto(`/runs/${started?.runId ?? ''}`);
+    await page.getByRole('button', { name: 'Details' }).click();
+    const session = page.getByRole('dialog', { name: 'Session' });
+    await expect(session.getByText('Trigger')).toBeVisible();
+    await expect(session.getByText('Started by you')).toBeVisible();
+    await page.goto(`/plans/${started?.planId ?? ''}`);
+    await expect(page.getByRole('main').getByText('Tillerly · brief')).toBeVisible();
+    await expect(page.getByRole('main').getByText('You · brief')).toHaveCount(0);
   });
 });

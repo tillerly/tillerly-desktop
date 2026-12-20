@@ -1,14 +1,18 @@
 import type { ChangePasswordBody } from '@tillerly/contracts/sign-ins/sign-ins.types';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useQuery } from '@tanstack/react-query';
 import { http as mock, HttpResponse } from 'msw';
 import { SIGN_IN_PATH } from '@/lib/pages/paths/sign-in';
 import { http } from '@/lib/http/client';
-import { describe, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { TEAMS_PATH } from '@/lib/pages/paths/teams';
 import { localMeView, meView, superAdminView } from '@/mocks/fixtures/members';
+import { desktopMachine } from '@/mocks/fixtures/machine';
 import { myRunnerView, runnerView } from '@/mocks/fixtures/runner';
+import { runDetail, TRIAGE_OF_NO_PROJECT } from '@/mocks/fixtures/runs';
+import { RUN_ROUTE } from '@/lib/pages/paths/runs';
+import { stubDesktopBridge } from '@/test/desktop-bridge';
 import { apiUrl, get, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
 import { renderRoutes, outsideEveryTenant } from '@/test/render';
@@ -46,6 +50,7 @@ const openAt = (route: string) =>
           { index: true, element: <HomeRedirect /> },
           { path: HOME.slice(1), element: <Page name="Work" /> },
           { path: 'probe', element: <ProbePage /> },
+          { path: RUN_ROUTE.slice(1), element: <Page name="Session" /> },
           {
             path: SETTINGS_PATH.slice(1),
             element: <SettingsLayout />,
@@ -496,5 +501,152 @@ describe('The sidebar (D138)', () => {
     expect(await screen.findByRole('heading', { name: 'Teams page' })).toBeTruthy();
     expect(router.state.location.pathname).toBe(inAcme(TEAMS_PATH));
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
+describe('The sidebar collapsed to its icons (D218)', () => {
+  // The menu of the page open's list, by the name of its entry.
+  const listEntry = (page: string) => screen.findByRole('button', { name: `${page} list` });
+
+  test('Given a section of Settings open, when the person collapses the sidebar and opens its entry, then a menu beside it lists the sections under You and the organization, the one open marked; Escape closes it and gives the focus back; Work still goes to its page in one click', async () => {
+    const user = userEvent.setup();
+    server.use(get('/me', meView()), get('/alerts', []), get('/runners/mine', myRunnerView()));
+    openAt(TEAMS_PATH);
+    await screen.findByRole('heading', { name: 'Teams page' });
+    // Open, the sidebar lists the sections itself: no menu.
+    expect(screen.queryByRole('button', { name: 'Settings list' })).toBeNull();
+
+    await user.keyboard('{Meta>}b{/Meta}');
+    const entry = await listEntry('Settings');
+    expect(entry.querySelector('svg.lucide-chevron-right')).not.toBeNull();
+    expect(screen.getByRole('link', { name: 'Work' }).getAttribute('href')).toBe(inAcme(HOME));
+    await user.click(entry);
+
+    const menu = await screen.findByRole('menu', { name: 'Settings list' });
+    expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((item) => item.getAttribute('href')),
+    ).toEqual(
+      [
+        '/settings/projects',
+        '/settings/connectors',
+        '/settings/runner',
+        '/settings/worktrees',
+        '/settings/harness',
+        '/settings/teams',
+        '/settings/organization',
+      ].map(inAcme),
+    );
+    expect(within(menu).getByText('You')).toBeTruthy();
+    expect(within(menu).getByText('Acme')).toBeTruthy();
+    expect(within(menu).getByRole('menuitem', { name: 'Teams' }).getAttribute('aria-current')).toBe(
+      'page',
+    );
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+    expect(document.activeElement).toBe(entry);
+  });
+
+  test('Given a section of Settings open and the sidebar collapsed, when the person clicks Work, then Work opens in one click, and then only Work’s entry opens a menu: Settings goes to its page', async () => {
+    const user = userEvent.setup();
+    server.use(get('/me', meView()), get('/alerts', []), get('/runners/mine', myRunnerView()));
+    const { router } = openAt(TEAMS_PATH);
+    await screen.findByRole('heading', { name: 'Teams page' });
+
+    await user.keyboard('{Meta>}b{/Meta}');
+    expect(await listEntry('Settings')).toBeTruthy();
+    await user.click(screen.getByRole('link', { name: 'Work' }));
+
+    expect(await screen.findByRole('heading', { name: 'Work' })).toBeTruthy();
+    expect(router.state.location.pathname).toBe(inAcme(HOME));
+    expect(await listEntry('Work')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Settings list' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Settings' }).getAttribute('href')).toBe(
+      inAcme(SETTINGS_PATH),
+    );
+  });
+});
+
+describe('A session’s page in the sidebar (D218)', () => {
+  test('Given a resolver’s session on a Builder ticket, when its page is open, then the sidebar lights the Builder; collapsed, the Builder’s entry opens the sessions of its ticket, the one shown marked', async () => {
+    const user = userEvent.setup();
+    const run = runDetail('run-1', 'succeeded');
+    server.use(
+      get('/me', meView()),
+      get('/alerts', []),
+      get('/runners/mine', myRunnerView()),
+      get('/runs/run-1', run),
+      get('/runs', { items: [run], next: null }),
+    );
+    openAt('/runs/run-1');
+    await screen.findByRole('heading', { name: 'Session' });
+
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: 'Builder' }).getAttribute('data-active')).toBe(
+        'true',
+      ),
+    );
+    expect(screen.getByRole('link', { name: 'Work' }).getAttribute('data-active')).toBe('false');
+
+    await user.keyboard('{Meta>}b{/Meta}');
+    await user.click(await screen.findByRole('button', { name: 'Builder list' }));
+    const menu = await screen.findByRole('menu', { name: 'Builder list' });
+    const row = await within(menu).findByRole('menuitem', { name: /Resolver 1/ });
+    expect(row.getAttribute('href')).toBe(inAcme('/runs/run-1'));
+    expect(row.getAttribute('aria-current')).toBe('page');
+    expect(within(menu).getByText(/PAYX-1423/)).toBeTruthy();
+  });
+
+  test('Given a triage whose project is gone, when its page is open, then the sidebar lights Work, which has no list of it: collapsed, every entry goes to its page and none opens a menu', async () => {
+    const user = userEvent.setup();
+    server.use(
+      get('/me', meView()),
+      get('/alerts', []),
+      get('/runners/mine', myRunnerView()),
+      get('/runs/run-9', runDetail('run-9', 'succeeded', TRIAGE_OF_NO_PROJECT)),
+    );
+    openAt('/runs/run-9');
+    await screen.findByRole('heading', { name: 'Session' });
+
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: 'Work' }).getAttribute('data-active')).toBe('true'),
+    );
+    expect(screen.getByRole('link', { name: 'Triage' }).getAttribute('data-active')).toBe('false');
+
+    await user.keyboard('{Meta>}b{/Meta}');
+    expect(await screen.findByRole('link', { name: 'Triage' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Work' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: / list$/ })).toBeNull();
+  });
+});
+
+describe('The machine’s line in Tillerly Desktop (D206)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  test('Given the application getting the machine ready while the API last heard it online, when the sidebar shows, then its line says what This machine’s head says, with its glyph, never the connection’s words; told it is ready, it says Ready and the machine is read again from the API', async () => {
+    let reads = 0;
+    server.use(
+      get('/me', meView()),
+      get('/alerts', []),
+      mock.get(apiUrl('/runners/mine'), () => {
+        reads += 1;
+        return HttpResponse.json(myRunnerView(runnerView()));
+      }),
+    );
+    const bridge = stubDesktopBridge(desktopMachine({ phase: 'getting_ready' }));
+    openAt(HOME);
+
+    const line = await screen.findByRole('link', { name: 'Getting ready…' });
+    expect(line.querySelector('[data-glyph]')).not.toBeNull();
+    expect(screen.queryByRole('link', { name: /Machine/ })).toBeNull();
+    const readBefore = reads;
+
+    act(() => bridge.tell(desktopMachine({ phase: 'online', sessions: 2 })));
+
+    const ready = await screen.findByRole('link', { name: 'Ready · 2 sessions running' });
+    expect(ready.querySelector('[data-glyph]')).toBeNull();
+    await waitFor(() => expect(reads).toBeGreaterThan(readBefore));
   });
 });

@@ -3,6 +3,7 @@ import type {
   confirmationAnswerSchema,
   confirmationAskedSchema,
   confirmationLineSchema,
+  confirmationReasonSchema,
   confirmedLineSchema,
   runnerConnectionSchema,
   runnerCredentialsSchema,
@@ -16,6 +17,7 @@ export type RunnerCredentials = z.output<typeof runnerCredentialsSchema>;
 export type ConfirmationLine = z.infer<typeof confirmationLineSchema>;
 export type ConfirmedLine = z.infer<typeof confirmedLineSchema>;
 export type ConfirmationAsked = z.infer<typeof confirmationAskedSchema>;
+export type ConfirmationReason = z.infer<typeof confirmationReasonSchema>;
 export type ConfirmationAnswer = z.infer<typeof confirmationAnswerSchema>;
 export type RunnerConnection = z.infer<typeof runnerConnectionSchema>;
 export type RunnerSessionStatus = z.infer<typeof runnerSessionStatusSchema>;

@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { planDetail, PROJECTS, project } from '@/mocks/fixtures/plans';
 import {
   newPlanCandidatesOf,
+  noCandidateOf,
   addableOf,
   isRemovable,
   OFFER_DISABLED,
@@ -88,6 +89,14 @@ describe('repositoryNamesOf', () => {
     expect(
       repositoryNamesOf([{ name: 'acme-loan-checkout-web' }, { name: 'acme-instalments-api' }]),
     ).toBe('acme-loan-checkout-web, acme-instalments-api');
+  });
+});
+
+describe('noCandidateOf', () => {
+  test('Given repositories in the folder, then none there or none at all, when a new plan lists none, then a search matched none, else there is no repository yet and where they come from', () => {
+    expect(noCandidateOf(PROJECTS)).toBe('newPlan.noMatch');
+    expect(noCandidateOf([project({ id: 'gone', present: false })])).toBe('newPlan.noRepository');
+    expect(noCandidateOf([])).toBe('newPlan.noRepository');
   });
 });
 

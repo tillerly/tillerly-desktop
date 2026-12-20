@@ -53,8 +53,8 @@ describe('replaceActionOf', () => {
 
 describe('credentialDetails', () => {
   test('Given a tested credential with an expiry, when its details are read, then they say the day, the message and when it was tested', () => {
-    expect(credentialDetails(credential, NOW)).toBe(
-      'Expires on 2027-03-31 · Can read the pull requests of acme/acme-loan-checkout-web · tested 3 hours ago',
+    expect(credentialDetails(credential, true, NOW)).toBe(
+      'Expires on 31 Mar 2027 · Can read the pull requests of acme/acme-loan-checkout-web · tested 3 hours ago',
     );
   });
 
@@ -62,8 +62,19 @@ describe('credentialDetails', () => {
     expect(
       credentialDetails(
         credentialWith({ expiresAt: null, statusMessage: null, validatedAt: null }),
+        true,
         NOW,
       ),
     ).toBe('No expiry date: set it to be warned before it expires.');
+  });
+
+  test('Given a credential whose expiry cannot be set — the harness’s API key —, when its details are read, then they never advise setting one', () => {
+    expect(
+      credentialDetails(
+        credentialWith({ expiresAt: null, statusMessage: 'The API key works', validatedAt: null }),
+        false,
+        NOW,
+      ),
+    ).toBe('The API key works');
   });
 });

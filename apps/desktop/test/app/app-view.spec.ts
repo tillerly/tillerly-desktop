@@ -135,6 +135,7 @@ describe('the Runner app’s view (D157)', () => {
       pairedAt: '2026-10-24T09:00:00.000Z',
       pairingForgotten: false,
       logs: '/Users/bea/Library/Logs/tillerly-runner.log',
+      logsNotOpened: null,
       asksAgain: false,
     });
     expect(view.host).toBe('tillerly.acme.example');
@@ -222,6 +223,38 @@ describe('this machine with its own API (D205)', () => {
       expect(view.offered).toEqual([]);
     },
   );
+
+  test.each([
+    ['not answering', factsOf({ here: true, readiness: 'repairing', status: null })],
+    [
+      'out of its API’s reach',
+      factsOf({ here: true, readiness: 'repairing', status: statusOf('offline') }),
+    ],
+  ] as const)(
+    'Given a Runner silent for a minute, %s, when it is repaired, then the machine is said getting ready again: nothing to start',
+    (_case, facts) => {
+      const view = views.viewOf(facts, IDENTITY);
+
+      expect([view.phase, view.icon]).toEqual(['repairing', 'connecting']);
+      expect(view.lines.phase).toBe('Tillerly is getting this machine ready again…');
+      expect(view.offered).toEqual([]);
+    },
+  );
+
+  test('Given a Runner repaired that answers, when it is shown, then it is online: the repair is no longer said', () => {
+    const view = views.viewOf(factsOf({ here: true, readiness: 'repairing' }), IDENTITY);
+
+    expect(view.phase).toBe('online');
+  });
+
+  test('Given another’s control plane, when the readiness is repairing, then the Runner’s own phase is said: nothing is repaired there', () => {
+    const view = views.viewOf(
+      factsOf({ here: false, readiness: 'repairing', status: statusOf('offline') }),
+      IDENTITY,
+    );
+
+    expect(view.phase).toBe('offline');
+  });
 
   test('Given the Runner online, when it is shown, then neither Stop nor Restart is offered; an update still is', () => {
     const view = views.viewOf(

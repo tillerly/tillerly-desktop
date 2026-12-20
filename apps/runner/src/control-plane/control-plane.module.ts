@@ -8,6 +8,7 @@ import { PairingBrowserUtils } from './utils/pairing-browser.utils';
 import { PairingStartUtils } from './utils/pairing-start.utils';
 import { RunnerCredentialsUtils } from './utils/runner-credentials.utils';
 import { SseParserUtils } from './utils/sse-parser.utils';
+import { ControlPlaneBodyUtils } from './utils/control-plane-body.utils';
 
 // The Runner's link to its control plane: the port every part of it talks to the API through, bound
 // here to its one adapter (HTTP and Server-Sent Events); the credentials its pairing gave it, the
@@ -17,6 +18,7 @@ import { SseParserUtils } from './utils/sse-parser.utils';
   providers: [
     { provide: ControlPlane, useClass: HttpControlPlane },
     SseParserUtils,
+    ControlPlaneBodyUtils,
     RunnerCredentialsUtils,
     PairingStartUtils,
     PairingBrowserUtils,

@@ -1,4 +1,8 @@
 import { CODE_HOST_DOWNLOADS } from '../code-hosts/code-hosts.constants';
+import {
+  CLOUD_METADATA_RANGES,
+  CODE_HOST_RANGES,
+} from '../protocol/sandbox/never-reached.constants';
 import { RUN_DESTINATIONS_MAX } from '../protocol/sandbox/sandbox.constants';
 import type { DestinationRefusal } from '../protocol/sandbox/sandbox.types';
 import type { AddressRange } from './egress.interface';
@@ -38,6 +42,36 @@ export const LINK_LOCAL_RANGES: readonly AddressRange[] = [
   { address: '169.254.0.0', prefix: 16, family: 'ipv4' },
   { address: 'fe80::', prefix: 10, family: 'ipv6' },
 ];
+
+// The addresses of the hosts no session reaches, whatever name it asks them by (D133): the code hosts'
+// published ranges and the clouds' metadata, the protocol's, as `address/prefix`. A registry on
+// REGISTRY_PORT passes them — some share a code host's addresses (codeload.github.com, ghcr.io) —, the
+// server name of its tunnel read as every tunnel's is.
+export const NEVER_REACHED_RANGES: readonly string[] =
+  CODE_HOST_RANGES.concat(CLOUD_METADATA_RANGES);
+
+// How long the proxy of a session waits, when it opens, for the addresses of the names it never
+// reaches — its job's hosts, the code hosts, its clones' remotes —, which it refuses beside the ranges:
+// a self-hosted code host, Bitbucket, an address a code host moved to. A name not answered in time
+// adds none.
+export const UNREACHABLE_LOOKUP_MS = 5_000;
+
+// The TLS a tunnel's first bytes are read by (RFC 8446, RFC 6066): a record's header and its type of
+// a handshake, a ClientHello's type, the server name's extension and its kind of a host name, and the
+// most a client sends before its ClientHello is read whole — one record, the largest TLS allows.
+export const TLS = {
+  recordHeader: 5,
+  handshake: 0x16,
+  clientHello: 0x01,
+  serverNameExtension: 0x0000,
+  hostName: 0x00,
+} as const;
+export const CLIENT_HELLO_MAX_BYTES = TLS.recordHeader + 16_384;
+
+// The extensions of a ClientHello that hide the server name the host is asked for: Encrypted Client
+// Hello's, and the draft before it (ESNI). Its outer name may be a registry's while the host serves a
+// code host by the inner one: no client a session runs sends them.
+export const HIDDEN_NAME_EXTENSIONS: readonly number[] = [0xfe0d, 0xffce];
 
 // The registries every confined session reaches (D202), on REGISTRY_PORT: the public registries of the
 // usual ecosystems and the containers', then a code host's anonymous downloads (CODE_HOST_DOWNLOADS,
@@ -85,6 +119,11 @@ export const REFUSAL_RULES: Record<DestinationRefusal, string> = {
     "this host is not a registry a session reaches, nor a destination of the member's Policy: add it on Policies",
 };
 export const REFUSED_PREFIX = 'Refused by the machine';
+
+// What the run's log says of a tunnel closed on its first bytes: the server name of its TLS was not the
+// host it was opened to — a code host's behind another's address —, or could not be read.
+export const SERVER_NAME_REFUSED =
+  'its TLS asked for another host than the one the tunnel was opened to, or could not be read: a tunnel reaches only its own host';
 
 // The refusals a session's member may lift by answering a Permission request (D154): the
 // loopback's, as a destination rule does (D153), and a host the network's closure refuses (D202) —

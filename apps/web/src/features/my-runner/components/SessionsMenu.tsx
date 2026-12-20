@@ -2,7 +2,6 @@ import type { SessionsChoice } from '@tillerly/contracts/runs/pause/pause.types'
 import type { MyRunnerView } from '@tillerly/contracts/runners/runners.types';
 import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,9 +9,8 @@ import {
   DropdownMenuTrigger,
 } from '@tillerly/ui/atoms/dropdown-menu';
 import { ConfirmDialog } from '@tillerly/ui/molecules/ConfirmDialog';
-import { errorSentence } from '@/lib/http/error-sentence';
 import { ASKED_FIRST, CHOICE_LABEL, choicesOf } from '../pause';
-import { useChooseSessions } from '../queries';
+import { useSessionsChoice } from '../use-sessions-choice';
 
 interface SessionsMenuProps {
   mine: MyRunnerView;
@@ -24,21 +22,19 @@ interface SessionsMenuProps {
 // what runs. Nothing when there is nothing to choose.
 export const SessionsMenu = ({ mine, children }: SessionsMenuProps) => {
   const { t } = useTranslation('pause');
-  const write = useChooseSessions();
+  const { choose, pending } = useSessionsChoice();
   const [asking, setAsking] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const choices = choicesOf(mine);
   if (choices.length === 0) {
     return null;
   }
-  const choose = (sessions: SessionsChoice) =>
-    write.mutate({ sessions }, { onError: (error) => toast.error(errorSentence(error)) });
   const select = (choice: SessionsChoice) =>
     ASKED_FIRST[choice] ? setAsking(true) : choose(choice);
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger ref={trigger} asChild disabled={write.isPending}>
+        <DropdownMenuTrigger ref={trigger} asChild disabled={pending}>
           {children}
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">

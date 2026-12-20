@@ -45,6 +45,7 @@ export const runRepositoriesOver = ({
 }: RunRepositoriesInput) => {
   const lifecycleMapper = new RunLifecycleMapper();
   const logs = new PrismaRunLogRepository(prisma, transactions, new RunLogMapper());
+  const viewMapper = new RunViewMapper(new SlotNameUtils(), new RunPromptUtils());
   return {
     lifecycle: new PrismaRunLifecycleRepository(
       prisma,
@@ -71,7 +72,7 @@ export const runRepositoriesOver = ({
     ),
     views: new PrismaRunViewsRepository(
       prisma,
-      new RunViewMapper(new SlotNameUtils(), new RunPromptUtils()),
+      viewMapper,
       lifecycleMapper,
       new PaginationUtils(),
       transactions,
@@ -79,6 +80,7 @@ export const runRepositoriesOver = ({
       new OptionalUtils(),
       new PeriodSqlUtils(),
     ),
+    viewMapper,
     logs,
   };
 };

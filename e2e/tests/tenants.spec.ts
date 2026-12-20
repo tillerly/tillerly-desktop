@@ -1,4 +1,6 @@
 import { expect, test } from './support/answers';
+import { RUNNER_SETTINGS_PATH } from '@tillerly/contracts/runners/runners.constants';
+import { RUNNER_WAIT } from './support/runs';
 import { StackApi, signIn } from './support/stack-api';
 import type { MeRow, MeTenantRow, ProjectRow } from './support/support.interface';
 import type { WorkspaceSettings } from '@tillerly/contracts/settings/settings.types';
@@ -11,6 +13,8 @@ import type { TenantSettingsView } from '@tillerly/contracts/tenant-settings/ten
 
 // A log retention none of the stack's tenants has: the member's own tenant's for a moment.
 const OWN_RETENTION_DAYS = 7;
+// A repository of the fake code host no other spec imports: the member's own tenant's project.
+const REPOSITORY_OF_ITS_OWN = 'acme/service-29';
 // A repositories folder for the member's own tenant for a moment: an absolute path.
 const OWN_FOLDER = '/tmp/acme-own-repositories';
 
@@ -44,6 +48,11 @@ test.describe('The tenants of a person, in the URL', () => {
       status: 403,
       code: 'NOT_AN_ORGANIZATION',
     });
+    // Said in the glossary's words: the person reads their own as Personal, never as a tenant.
+    const teamsInTheirOwn = await page.request.get(`/api/tenants/${own.id}/teams`);
+    expect(((await teamsInTheirOwn.json()) as { message: string }).message).toBe(
+      'Only an organization has teams, members and invitations: there are none in Personal.',
+    );
 
     // The platform's routes are outside a tenant: a super admin's, never the dashboard's, and
     // named in no published contract.
@@ -149,7 +158,7 @@ test.describe('The tenants of a person, in the URL', () => {
     await expect(page.getByRole('navigation')).toHaveCount(0);
   });
 
-  test("Given the member signed in, when they open the settings an organization's admins set in their own tenant and then in their organization, then their own reads Personal settings, for their own work, and the organization's keeps its name", async ({
+  test("Given the member signed in, when they open the settings an organization's admins set in their own tenant and then in their organization, then their own reads Personal settings, for their own work — the most tickets they work at once theirs, named on Settings › Harness too, no organization nor member said —, and the organization's keeps its name", async ({
     page,
   }) => {
     await signIn(page);
@@ -159,15 +168,56 @@ test.describe('The tenants of a person, in the URL', () => {
 
     await page.goto(`/t/${own.id}/settings/organization`);
     await expect(page.getByRole('heading', { name: 'Personal settings', level: 1 })).toBeVisible();
-    await expect(
-      page.getByText('What holds for your own work, outside any organization.'),
-    ).toBeVisible();
+    await expect(page.getByText('What holds for your own work.')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Personal settings' })).toBeVisible();
+    const limit = page.getByRole('region', { name: 'Tickets worked at once' });
+    await expect(limit.getByRole('group', { name: 'Most tickets you work at once' })).toBeVisible();
+    await expect(limit.getByText(/^Up to \d+ tickets? at once\.$/)).toBeVisible();
+    await expect(
+      limit.getByText(/Until you choose, you work the limit itself, so raising it raises yours\.$/),
+    ).toBeVisible();
+    await expect(limit).not.toContainText(/member|organization/i);
+
+    await page.goto(`/t/${own.id}/settings/harness`);
+    const slots = page.getByRole('region', { name: 'Tickets worked at once' });
+    await expect(slots.getByText(/the most you set in Personal settings\.$/)).toBeVisible();
+    await expect(slots).not.toContainText(/organization/i);
 
     await page.goto(`/t/${organization.id}/settings/organization`);
     await expect(
       page.getByRole('heading', { name: 'Organization settings', level: 1 }),
     ).toBeVisible();
     await expect(page.getByRole('link', { name: 'Organization settings' })).toBeVisible();
+  });
+
+  test('Given the person in their own tenant, when they start a plan there, then it is theirs — they may write to its planner and its menu offers its actions —, its session waits for their machine and not for a team, and the banner’s Fix it opens This machine (D51, D69)', async ({
+    page,
+  }) => {
+    await signIn(page);
+    const own = new StackApi(page, 'personal');
+    const ownId = await own.workTenantId();
+    await own.connectBitbucket();
+    const [project] = await own.importRepositories([REPOSITORY_OF_ITS_OWN]);
+    await own.write('PATCH', `/projects/${project.id}`, { enabled: true });
+    const plan = await own.create<{ id: string }>('/plans', {
+      title: 'A plan of their own',
+      projectIds: [project.id],
+      brief: 'Started in the person’s own tenant.',
+    });
+
+    await page.goto(`/t/${ownId}/plans/${plan.id}`);
+    await expect(page.getByRole('heading', { name: 'A plan of their own' })).toBeVisible();
+    await expect(page.getByText(/only they change it/)).toHaveCount(0);
+    await expect(page.getByPlaceholder(/Write your next message/)).toBeEditable();
+    await expect(page.getByRole('button', { name: 'Add a ticket' })).toBeVisible();
+
+    // Waiting for their machine, never for a team of an organization: Fix it opens This machine.
+    const banner = page.getByRole('alert').filter({ hasText: RUNNER_WAIT });
+    await expect(banner).toBeVisible();
+    await expect(page.getByText(/in no team/)).toHaveCount(0);
+    await banner.getByRole('link', { name: 'Fix it' }).click();
+    await expect(page).toHaveURL(new RegExp(`${RUNNER_SETTINGS_PATH}$`));
+
+    await own.write('DELETE', `/plans/${plan.id}`);
   });
 });

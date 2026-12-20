@@ -27,6 +27,8 @@ export const policies = {
     facts_other: '{{count}} sessions · {{when}}',
     allow: 'Allow',
     lastRunLink: '{{facts}}: open its last session',
+    // Until a session of the agent is refused something a rule can allow: the section stays, saying so.
+    none: 'Nothing refused recently.',
   },
   // A section per kind; the tools by server.
   sections: {
@@ -141,10 +143,10 @@ export const policies = {
   always: {
     title: 'Always refused',
     sentence:
-      "Outside the sandbox: never git, a shell, an interpreter or a package manager, nor a chain of commands. Never your code host, Tillerly's port, the cloud's metadata or the hidden files.",
+      "Outside the sandbox: never these programs, a program of the repository (./…), nor a chain of commands. Never your code host, Tillerly's port, the cloud's metadata or the hidden files.",
     show: 'See the programs',
     kinds: {
-      git_and_shells: 'git and the shells',
+      git_and_shells: "git, the code hosts' CLIs and the shells",
       interpreters: 'Interpreters',
       program_runners: 'What runs another program',
       packages: 'Package managers and builds',

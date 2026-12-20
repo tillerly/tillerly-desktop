@@ -27,3 +27,12 @@ export const ASKED_FIRST: Record<SessionsChoice, boolean> = {
   finish: false,
   stop: true,
 };
+
+// How the choices are offered on Settings › This machine: a menu when there are several, a plain button
+// for one — Pause, or Resume —, never a menu of one item. Stop now is never the one: it comes second.
+export type SessionsControl = 'menu' | 'button';
+
+const CONTROL_OF: Record<`${boolean}`, SessionsControl> = { true: 'menu', false: 'button' };
+
+export const sessionsControlOf = (mine: MyRunnerView): SessionsControl =>
+  CONTROL_OF[`${choicesOf(mine).length > 1}`];

@@ -1,6 +1,7 @@
 import {
-  settableNameSchema,
   settableValueSchema,
+  startNeutralNameSchema,
+  unrecordedNameSchema,
   variableNameSchema,
 } from '@tillerly/desktop/bridge/bridge.validators';
 import type { MachineChange } from '@tillerly/desktop/bridge/bridge.types';
@@ -11,20 +12,26 @@ import type { GroupKey } from '@/lib/i18n/keys';
 // reads again.
 export type VariableTarget = { kind: 'add' } | { kind: 'change'; name: string };
 
-export type NameRefusal = 'invalid' | 'reserved' | 'taken';
+// Why a name typed is refused: not a name; one Tillerly sets itself; one that changes how the commands
+// that run the sessions start; one the machine has already.
+export type NameRefusal = 'invalid' | 'recorded' | 'startChanging' | 'taken';
 
+// The first rule that does not hold is the refusal: each of the bridge's reasons its own row, so that the
+// words say why.
 const NAME_RULES: readonly {
   holds: (name: string, names: readonly string[]) => boolean;
   refusal: NameRefusal;
 }[] = [
   { holds: (name) => variableNameSchema.safeParse(name).success, refusal: 'invalid' },
-  { holds: (name) => settableNameSchema.safeParse(name).success, refusal: 'reserved' },
+  { holds: (name) => unrecordedNameSchema.safeParse(name).success, refusal: 'recorded' },
+  { holds: (name) => startNeutralNameSchema.safeParse(name).success, refusal: 'startChanging' },
   { holds: (name, names) => !names.includes(name), refusal: 'taken' },
 ];
 
 export const NAME_REFUSAL: Record<NameRefusal, GroupKey<'machine', 'variables.name'>> = {
   invalid: 'variables.name.invalid',
-  reserved: 'variables.name.reserved',
+  recorded: 'variables.name.recorded',
+  startChanging: 'variables.name.startChanging',
   taken: 'variables.name.taken',
 };
 

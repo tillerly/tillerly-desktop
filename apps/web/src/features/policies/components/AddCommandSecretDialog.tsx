@@ -29,6 +29,7 @@ const CommandSecretForm = ({ agent, also, onSaved }: CommandSecretFormProps) => 
     () => parseCommandSecret({ variable, command, agents }),
     (body) => add.mutate(body, { onSuccess: onSaved }),
     FIELD_ISSUES,
+    add,
   );
   return (
     <form ref={form.fieldsRef} onSubmit={form.onSubmit} noValidate className="flex flex-col gap-4">

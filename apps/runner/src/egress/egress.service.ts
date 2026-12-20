@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { Server } from 'node:net';
+import { BlockList, type Server } from 'node:net';
 import { assertFound } from '../common/assert';
 import { RUNNER_CONFIG } from '../config/config.constants';
 import type { RunnerConfig } from '../config/config.interface';
@@ -51,6 +51,8 @@ export class EgressService {
       unreachableHosts,
       allowedDestinations,
       closedPorts: [this.localApiPort()],
+      // Filled by the proxy as it opens.
+      unreachableAddresses: new BlockList(),
       onRefused,
       asking,
       told: new Set(),

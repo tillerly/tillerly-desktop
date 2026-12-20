@@ -10,7 +10,7 @@ The prose is in [the node](../delivery.md).
 
 ## Where it lives
 
-77 files, each told by its own comment, kind or name.
+78 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -62,7 +62,8 @@ The prose is in [the node](../delivery.md).
 | [`apps/web/src/features/delivery/WorkPage.tsx`](../../apps/web/src/features/delivery/WorkPage.tsx) | Work, the home (/work, /work/:id): what waits for the member, the human action chosen in the detail pane beside it — a sheet on a narrow window —, and their own Builder tickets. |
 | [`apps/web/src/features/delivery/agents.ts`](../../apps/web/src/features/delivery/agents.ts) | The Agents of Work (CONTEXT.md): the slots of the member's Runner, each with what it does now — a session running or queued, a human action it waits on —, or Free. |
 | [`apps/web/src/features/delivery/api.ts`](../../apps/web/src/features/delivery/api.ts) | Work's calls to the API, one function per endpoint: a ticket read, corrected, resumed or no longer tracked; the human actions open, done one page at a time, answered, done and reopened. |
-| [`apps/web/src/features/delivery/components/AgentList.tsx`](../../apps/web/src/features/delivery/components/AgentList.tsx) | The Agents in the sidebar while Work is open (CONTEXT.md): one row per slot of the member's Runner, what it does now, a link to its session. |
+| [`apps/web/src/features/delivery/components/AgentList.tsx`](../../apps/web/src/features/delivery/components/AgentList.tsx) | A slot's glyph, its name and what it does: a row of the list, and of its menu (D218). |
+| [`apps/web/src/features/delivery/components/AgentListMenu.tsx`](../../apps/web/src/features/delivery/components/AgentListMenu.tsx) | Work's list in a menu, the sidebar collapsed to its icons (D218): the Agents, one row per slot of the member's Runner, what it does now. The list's own queries: the same reads, at the same pace. |
 | [`apps/web/src/features/delivery/components/AnsweredQuestions.tsx`](../../apps/web/src/features/delivery/components/AnsweredQuestions.tsx) | The questions of a session that stopped, answered: each with the member's answer (D159). |
 | [`apps/web/src/features/delivery/components/HumanActionDetail.tsx`](../../apps/web/src/features/delivery/components/HumanActionDetail.tsx) | The human action chosen on Work: what it is about, its title, what it asks — the card of who asks with its one primary action, or a stopped session's questions or failure (D159) —, its facts, and Mark as done. |
 | [`apps/web/src/features/delivery/components/HumanActionRow.tsx`](../../apps/web/src/features/delivery/components/HumanActionRow.tsx) | One human action of Work's lists: its glyph, its title — the first line of its message —, the ticket and who asks, and how long ago; a link that shows it in the detail pane. A done one is struck through. |
@@ -76,7 +77,7 @@ The prose is in [the node](../delivery.md).
 | [`apps/web/src/features/delivery/human-action-author.ts`](../../apps/web/src/features/delivery/human-action-author.ts) | Who added a human action, as its line says it. |
 | [`apps/web/src/features/delivery/human-action-facts.ts`](../../apps/web/src/features/delivery/human-action-facts.ts) | The facts of a human action on Work's detail pane: its project, its ticket and its pull request when it names them, each linked where it lives, and when it was added. |
 | [`apps/web/src/features/delivery/human-action-start.ts`](../../apps/web/src/features/delivery/human-action-start.ts) | What an item's Start offers: its ticket, the one project it starts in, and its new branch. |
-| [`apps/web/src/features/delivery/index.ts`](../../apps/web/src/features/delivery/index.ts) | Re-exports: `* from ./queries`, `AgentList`, `WORK_ACTION_PAGE`, `WORK_PAGE`. |
+| [`apps/web/src/features/delivery/index.ts`](../../apps/web/src/features/delivery/index.ts) | Re-exports: `* from ./queries`, `AgentList`, `AgentListMenu`, `WORK_ACTION_PAGE`, `WORK_PAGE`. |
 | [`apps/web/src/features/delivery/labels.ts`](../../apps/web/src/features/delivery/labels.ts) | The labels of the delivery feature: who added a human action. A ticket's status is the tickets feature's (TICKET_STATUS). Who added a human action; a resolver's label names its slot. |
 | [`apps/web/src/features/delivery/message-parts.ts`](../../apps/web/src/features/delivery/message-parts.ts) | A message of a human action as its text and its http(s) URLs, in their order: what Work shows as links (a part is a URL by `isHttpUrl`). |
 | [`apps/web/src/features/delivery/pages.tsx`](../../apps/web/src/features/delivery/pages.tsx) | Work: the home, first in the sidebar, with the count of the open human actions beside it. It shows the first open human action. |
@@ -94,7 +95,7 @@ The prose is in [the node](../delivery.md).
 
 ## Tests
 
-25 specs, 103 tests.
+26 specs, 105 tests.
 
 - [`apps/api/test/integration/session-stops.spec.ts`](../../apps/api/test/integration/session-stops.spec.ts) — 9 tests. A resolver's session that stops asks its member, not the ticket (D159), on the service started whole over a migrated PostgreSQL database: ask_questions makes the ticket wait and the human action hold its questions; the answers, through POST /api/tenants/:tenantId/human-actions/:id/answers, are written once and resume the ticket; a failed session asks its member, but for a cancel and an interruption; the run's page says why it stopped.
   - A resolver’s session that stops asks its member (D159), on the service started whole — 9
@@ -125,6 +126,8 @@ The prose is in [the node](../delivery.md).
   - A session that stopped, on Work (D159) — 3
 - [`apps/web/src/features/delivery/agents.test.ts`](../../apps/web/src/features/delivery/agents.test.ts) — 4 tests. The Agents of Work: a row per resolver slot, the planner and the triage, the publisher only while it works; what each slot does — a session running, one queued, a question asked, else free — and where it links, the running session said before a queued one.
   - the Agents of Work — 4
+- [`apps/web/src/features/delivery/components/AgentListMenu.test.tsx`](../../apps/web/src/features/delivery/components/AgentListMenu.test.tsx) — 2 tests. Work's list in a menu, the sidebar collapsed to its icons (D218): the Agents, one row per slot of the member's Runner — a link to its session or to what it asks, a free one its words alone, no link —; why they cannot be read.
+  - AgentListMenu — 2
 - [`apps/web/src/features/delivery/form.test.ts`](../../apps/web/src/features/delivery/form.test.ts) — 3 tests. A correction of a ticket's status: the body sends the status chosen alone, a value the contract does not have throws instead of being sent, and the select offers the six written statuses in the contract's order.
   - a correction of a ticket status — 3
 - [`apps/web/src/features/delivery/human-action-ask.test.ts`](../../apps/web/src/features/delivery/human-action-ask.test.ts) — 6 tests. What a human action asks on Work: its first line the title and the rest the ask; its one primary action by what it holds — **Open PR** for an item naming its pull request, **Start Workflow** for an open bug the triage filed, else **Copy the message** —; and who asks, a resolver by its slot, the service as Dashboard.

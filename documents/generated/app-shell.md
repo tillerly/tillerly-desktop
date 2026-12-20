@@ -2,7 +2,7 @@
 
 # App shell: what the code declares
 
-> **Owns** the frame every page of the dashboard renders in — the members'; the control panel is an application of its own (D178) —: the HTML entry and the site icons, the providers and their order, the router, the parsing of route parameters and Page not found, the tenant in the URL and a page opened in the person's default tenant (D174), who is asking before any frame is drawn (`WhoIsAsking`), the sidebar — the tenant and the person's menu with Work in and the theme, Search or jump (⌘K), its navigation and its Work badge, the Runner's line and the Permission requests' under it, the sections of Settings —, the alerts banner, where the Permission requests' dialog is mounted, the header of a page, Settings and its first start's checklist, and where a person signed in as nobody is sent (`/sign-in`, D115) and a super admin (the control panel, `/admin/`, D178).
+> **Owns** the frame every page of the dashboard renders in — the members'; the control panel is an application of its own (D178) —: the HTML entry and the site icons, the providers and their order, the router, the parsing of route parameters and Page not found, the tenant in the URL and a page opened in the person's default tenant (D174), who is asking before any frame is drawn (`WhoIsAsking`), the sidebar — the tenant and the person's menu with Work in and the theme, Go to… (⌘K), its navigation and its Work badge, the page open's list in a menu with the sidebar collapsed (D218), the Runner's line and the Permission requests' under it, the sections of Settings —, the alerts banner, where the Permission requests' dialog is mounted, the header of a page, Settings and its first start's checklist, and where a person signed in as nobody is sent (`/sign-in`, D115) and a super admin (the control panel, `/admin/`, D178).
 > **Depends on** [server-state](../server-state.md), [design-system](../design-system.md), [overview](../overview.md), [delivery](../delivery.md), [triage](../triage.md), [teams](../teams.md), [runner](../runner.md), [harness](../harness.md), [workspace](../workspace.md), [policies](../policies.md).
 > **Depended on by** [overview](../overview.md), [prompts-and-permissions](../prompts-and-permissions.md), [builder](../builder.md), [outcomes](../outcomes.md), [policies](../policies.md), [admin](../admin.md).
 
@@ -10,7 +10,7 @@ The prose is in [the node](../app-shell.md).
 
 ## Where it lives
 
-94 files, each told by its own comment, kind or name.
+100 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -34,30 +34,36 @@ The prose is in [the node](../app-shell.md).
 | [`apps/web/src/app/routes/way-home.ts`](../../apps/web/src/app/routes/way-home.ts) | Page not found's one action: the home of whoever asks, and its words. |
 | [`apps/web/src/app/settings/FirstSectionRedirect.tsx`](../../apps/web/src/app/settings/FirstSectionRedirect.tsx) | Settings opens on the first section the person reaches (D51). |
 | [`apps/web/src/app/settings/FirstStartChecklist.tsx`](../../apps/web/src/app/settings/FirstStartChecklist.tsx) | What the agents still need, across the top of every section of Settings — like the alerts' rows, above the section's own header (D138) —: its label and how many steps are done, then a row a step, until all of it is done. Its place kept while the facts load; nothing when one of them cannot be read: each section says that itself. |
-| [`apps/web/src/app/settings/SettingsLayout.tsx`](../../apps/web/src/app/settings/SettingsLayout.tsx) | Settings: the checklist of the first start while something is missing, then the section open. The sections are listed in the sidebar (SettingsSectionList, D138); each is a route of its own. A member of no team has only the teams (D51). It takes the main pane's height, as a page of the frame does: a section of two panes (Projects) fills what the checklist leaves, each pane scrolling on its own; a section of one is as tall as it is, and the main pane scrolls it. |
-| [`apps/web/src/app/settings/SettingsSectionList.tsx`](../../apps/web/src/app/settings/SettingsSectionList.tsx) | The list of Settings in the sidebar, under the navigation, while a section is open (D138): **You** — the member's own settings —, then the organization's, named after it. A section that holds what blocks the agents carries its glyph. Each section is a route of its own, so a reload, a link or Back keeps it. |
+| [`apps/web/src/app/settings/SettingsLayout.tsx`](../../apps/web/src/app/settings/SettingsLayout.tsx) | Settings: the checklist of the first start while something is missing, then the section open. The sections are listed in the sidebar (SettingsSectionList, D138); each is a route of its own. A member of no team has only the teams (D51). |
+| [`apps/web/src/app/settings/SettingsListMenu.tsx`](../../apps/web/src/app/settings/SettingsListMenu.tsx) | Settings' list in a menu, the sidebar collapsed to its icons (D218): the sections the person reaches, **You**, then the organization's, named after it, each a link that opens it, one that holds what blocks the agents with its glyph. The list's own reads. |
+| [`apps/web/src/app/settings/SettingsSectionList.tsx`](../../apps/web/src/app/settings/SettingsSectionList.tsx) | The glyph of a section that holds an alert, with the words a screen reader says instead of it: in the list, and in its menu (D218). |
 | [`apps/web/src/app/settings/first-start.ts`](../../apps/web/src/app/settings/first-start.ts) | What the agents need before they can work, in the order the first start fills it: the member's Runner, the harness, the folder — unless their projects come from their code host, which needs none —, a project with its tickets. |
 | [`apps/web/src/app/settings/labels.ts`](../../apps/web/src/app/settings/labels.ts) | How each step of the first start reads, done and to do, and the section of Settings that does it. |
+| [`apps/web/src/app/settings/section-alerts.ts`](../../apps/web/src/app/settings/section-alerts.ts) | What blocks the agents, which marks the sections of Settings in the sidebar and in its menu (D218): read only by a member of a team (D51), one of no team runs none. |
 | [`apps/web/src/app/settings/section-marks.ts`](../../apps/web/src/app/settings/section-marks.ts) | The glyph beside a section of Settings that holds what blocks the agents (D138): the most severe alert whose **Fix it** leads there — the API answers them most severe first —, or none. Alerts not read yet, or not readable, mark nothing: the banner says nothing either. |
 | [`apps/web/src/app/settings/sections.ts`](../../apps/web/src/app/settings/sections.ts) | The sections of Settings, in the order of PAGES: the order the first start fills them, the Runner before the harness, which is checked through it. |
 | [`apps/web/src/app/settings/settings-fixtures.ts`](../../apps/web/src/app/settings/settings-fixtures.ts) | The harness of the first start's checklist, typed by the contract: selected, checked and with a model unless the test says otherwise. Imported by the tests only. |
 | [`apps/web/src/app/shell/AlertBanner.tsx`](../../apps/web/src/app/shell/AlertBanner.tsx) | What blocks the agents, above every page: its place kept while the alerts are first read; nothing when they cannot be. |
-| [`apps/web/src/app/shell/AppShell.tsx`](../../apps/web/src/app/shell/AppShell.tsx) | The frame every page of the members renders in (D138): the sidebar — the tenant and the person's menu, Search or jump, the navigation, the Runner, the list of the section —, the alerts that block the agents above the page. What it offers follows who is asking (D51) in the tenant the URL names (D174), and nothing is shown, read or redirected before it is known (WhoIsAsking). |
-| [`apps/web/src/app/shell/CommandPalette.tsx`](../../apps/web/src/app/shell/CommandPalette.tsx) | **Search or jump** (D138): a field of the sidebar, or ⌘K anywhere, opens the list of what the person reaches; choosing one goes there. |
+| [`apps/web/src/app/shell/AppShell.tsx`](../../apps/web/src/app/shell/AppShell.tsx) | The frame every page of the members renders in (D138): the sidebar — the tenant and the person's menu, Go to…, the navigation, the Runner, the list of the section —, the alerts that block the agents above the page. What it offers follows who is asking (D51) in the tenant the URL names (D174), and nothing is shown, read or redirected before it is known (WhoIsAsking). |
+| [`apps/web/src/app/shell/CommandPalette.tsx`](../../apps/web/src/app/shell/CommandPalette.tsx) | **Go to…** (D138): a field of the sidebar, or ⌘K anywhere, opens the list of what the person reaches; choosing one goes there. |
 | [`apps/web/src/app/shell/HomeRedirect.tsx`](../../apps/web/src/app/shell/HomeRedirect.tsx) | The root opens on what the person reaches (D51). |
 | [`apps/web/src/app/shell/NavBadgeCount.tsx`](../../apps/web/src/app/shell/NavBadgeCount.tsx) | The count beside a sidebar entry, solid black: what waits for the member (D139); nothing at zero. |
+| [`apps/web/src/app/shell/NavEntry.tsx`](../../apps/web/src/app/shell/NavEntry.tsx) | An entry of the sidebar's navigation (D138): its button, and its count beside it when it has one. |
 | [`apps/web/src/app/shell/OrganizationMenu.tsx`](../../apps/web/src/app/shell/OrganizationMenu.tsx) | The head of the sidebar (D138): the logo, the tenant worked in and the person's avatar, opening the person's menu — Work in and who they are, Change password, the theme, Sign out. |
 | [`apps/web/src/app/shell/ReachableOutlet.tsx`](../../apps/web/src/app/shell/ReachableOutlet.tsx) | The page of the URL, when the member reaches it, told what they reach; else what they are missing (D51). |
 | [`apps/web/src/app/shell/RunnerMark.tsx`](../../apps/web/src/app/shell/RunnerMark.tsx) | The Runner as the sidebar draws it: a bot, the machine where the member's agents work, sized as the navigation's icons are; its state's glyph on its lower corner when there is one, on the sidebar's colour so that it reads apart from the bot, and seen with the sidebar collapsed too. |
-| [`apps/web/src/app/shell/RunnerStatusLine.tsx`](../../apps/web/src/app/shell/RunnerStatusLine.tsx) | The Runner's line of the sidebar, under the navigation (D138): the member's Runner for an access that has one, nothing for the others (D51). |
+| [`apps/web/src/app/shell/RunnerStatusLine.tsx`](../../apps/web/src/app/shell/RunnerStatusLine.tsx) | The machine's line of the sidebar, under the navigation (D138): the member's machine for an access that has one, nothing for the others (D51). |
 | [`apps/web/src/app/shell/ToControlPanel.tsx`](../../apps/web/src/app/shell/ToControlPanel.tsx) | A super admin is never a member (D116): the dashboard has nothing of theirs, and their place is the control panel (D116), an application of its own under /admin at this origin (D178) — so the whole page goes there, not the dashboard's router. |
 | [`apps/web/src/app/shell/WhoIsAsking.tsx`](../../apps/web/src/app/shell/WhoIsAsking.tsx) | Who is asking, read before the members' frame is drawn: nothing is shown, read or redirected before it is known. Signed in as nobody, the sign-in page, which leads back here once signed in (D115); when it cannot be read, nothing but that. Once known, the frame the caller draws for it. |
 | [`apps/web/src/app/shell/access-context.ts`](../../apps/web/src/app/shell/access-context.ts) | What the person reaches (D51), read once by the shell and handed to the pages under it through the outlet: none of them asks again, and none renders before it is known. |
+| [`apps/web/src/app/shell/list-menus.ts`](../../apps/web/src/app/shell/list-menus.ts) | The sidebar collapsed to its icons (D218): the entry lit, when the open sidebar shows a list on the page open, opens that list in a menu beside it; every other entry goes to its page in one click. On a session's page the entry lit is the one its work belongs to (lit-place.ts), and its list the sessions beside it. |
+| [`apps/web/src/app/shell/lit-place.ts`](../../apps/web/src/app/shell/lit-place.ts) | Where the sidebar is: the page open, read without its tenant, and the path its entries light by. |
 | [`apps/web/src/app/shell/nav-badges.ts`](../../apps/web/src/app/shell/nav-badges.ts) | The count each kind of badge shows, read by a hook of the feature that owns it. |
 | [`apps/web/src/app/shell/nav.ts`](../../apps/web/src/app/shell/nav.ts) | The sidebar's navigation (D51, D138): its entries — the pages of the frame that have one, in the order of PAGES, then Settings —, what each access is offered and reaches, where the root opens, and when an entry is lit. |
 | [`apps/web/src/app/shell/palette.ts`](../../apps/web/src/app/shell/palette.ts) | A place the palette jumps to (D138): the palette navigates only, among what the access reaches (D51), and the forms that start something, each with the screen that hosts it. |
-| [`apps/web/src/app/shell/runner-line.ts`](../../apps/web/src/app/shell/runner-line.ts) | The line of the member's Runner in the sidebar (D138): the glyph on its icon's corner, when there is one, what it says, and the sessions it runs while it is online. |
+| [`apps/web/src/app/shell/runner-line.ts`](../../apps/web/src/app/shell/runner-line.ts) | The line of the member's machine in the sidebar (D138). In a browser it says the connection's words (CONTEXT.md, Machine): whether the API hears the machine — the glyph on its icon's corner, when there is one, what it says, and the sessions it runs while it is online. In Tillerly Desktop it says what This machine's head says, read from the application as the head reads it. |
 | [`apps/web/src/app/shell/themes.ts`](../../apps/web/src/app/shell/themes.ts) | The choices of the shadcn/ui dark mode guide: light, dark, or the system's. |
+| [`apps/web/src/app/shell/use-read-again.ts`](../../apps/web/src/app/shell/use-read-again.ts) | The member's machine read again from the API once Tillerly Desktop says its phase moved — started, stopped, repaired —: the pause, and every page that asks the API whether the machine is there, follow it at once rather than at the next poll, which waits SLOW_MS while it is offline. |
 | [`apps/web/src/app/shell/work-in.ts`](../../apps/web/src/app/shell/work-in.ts) | Work in: the page a person opens by working in another tenant of theirs — the same page when that tenant's kind has it (/t/A/plans → /t/B/plans), else that tenant's home. A tenant that is not theirs keeps the page asked, and the frame says it is not found. |
 | [`apps/web/src/features/builder/pages.tsx`](../../apps/web/src/features/builder/pages.tsx) | The pages of the Builder: /builder, which opens on the first ticket that needs the member, Start Workflow with or without a ticket chosen (D138), and a Builder ticket's page. |
 | [`apps/web/src/features/connectors/pages.tsx`](../../apps/web/src/features/connectors/pages.tsx) | Settings › Connectors: it goes to the first connector that blocks runs, else the first. |
@@ -79,7 +85,7 @@ The prose is in [the node](../app-shell.md).
 | [`apps/web/src/features/triage/pages.tsx`](../../apps/web/src/features/triage/pages.tsx) | The Triage page, in the sidebar: the triage finds the bugs the Builder starts. It shows the newest triage beside the projects. |
 | [`apps/web/src/features/workspace/pages.tsx`](../../apps/web/src/features/workspace/pages.tsx) | Settings › Projects, the first section: the first start fills it first. It goes to the first project. |
 | [`apps/web/src/features/worktrees/pages.tsx`](../../apps/web/src/features/worktrees/pages.tsx) | The pages of Settings › Worktrees as the router declares them: the list, no worktree chosen — they come from the machine, late or never —, and the same page with one chosen in its URL, so that the main pane keeps its scroll. |
-| [`apps/web/src/lib/i18n/en/shell.ts`](../../apps/web/src/lib/i18n/en/shell.ts) | The frame around every page: the sidebar, its head and its menu, Search or jump, the Runner's line, the theme, the page that is not there. |
+| [`apps/web/src/lib/i18n/en/shell.ts`](../../apps/web/src/lib/i18n/en/shell.ts) | The frame around every page: the sidebar, its head and its menu, Go to…, the Runner's line, the theme, the page that is not there. |
 | [`apps/web/src/lib/pages/control-panel.ts`](../../apps/web/src/lib/pages/control-panel.ts) | Where the control panel is, at the dashboard's origin (D178): another application, which the dashboard's Vite forwards there and the dashboard reaches by a navigation of the whole page, never by its router. Written once, read by vite.config.ts too: this module imports nothing. |
 | [`apps/web/src/lib/pages/link-token.ts`](../../apps/web/src/lib/pages/link-token.ts) | The token of a link the API writes — an invitation's (`/join#<token>`), a password link's (`/password#<token>`): what follows the #, which no server logs; none when it is empty. |
 | [`apps/web/src/lib/pages/page.ts`](../../apps/web/src/lib/pages/page.ts) | A page of a feature, as the frame mounts it: its path, where the frame puts it, its entry in the sidebar or among the sections of Settings, and what renders there. Each feature's barrel exports the descriptors of its pages, and app/pages.ts lists them once: the router, the sidebar and Settings all read that list, so a page cannot be routed and not offered, or the reverse. |
@@ -98,7 +104,7 @@ The prose is in [the node](../app-shell.md).
 | [`apps/web/src/lib/pages/paths/prompts.ts`](../../apps/web/src/lib/pages/paths/prompts.ts) | The routes of Prompts and the queries of their URLs (07-PROMPTS.md, Routes): an actor's Prompt Library, the Prompt Studio on a Custom prompt, and the version, comparison and mode it opens on. |
 | [`apps/web/src/lib/pages/paths/registrations.ts`](../../apps/web/src/lib/pages/paths/registrations.ts) | The page a person registers on, outside every tenant: they are nobody to it yet. |
 | [`apps/web/src/lib/pages/paths/runner.ts`](../../apps/web/src/lib/pages/paths/runner.ts) | The path of Settings › This machine (D206), and the parameter the link a Runner prints fills the code with: the API builds that link from both (D75). The router (app/) declares the same pattern. |
-| [`apps/web/src/lib/pages/paths/runs.ts`](../../apps/web/src/lib/pages/paths/runs.ts) | The router's pattern of a session's page, read by the runs feature only (`pages.tsx`, `RunList`); `runPath`, below, is what every link to a session reads. |
+| [`apps/web/src/lib/pages/paths/runs.ts`](../../apps/web/src/lib/pages/paths/runs.ts) | The router's pattern of a session's page, read by the runs feature (`pages.tsx`, `RunList`) and by the sidebar, which lights the entry a session belongs to (`lit-place.ts`, `list-menus.ts`); `runPath`, below, is what every link to a session reads. |
 | [`apps/web/src/lib/pages/paths/sign-in.ts`](../../apps/web/src/lib/pages/paths/sign-in.ts) | The page a person signs in on, outside the frame (D115). |
 | [`apps/web/src/lib/pages/paths/teams.ts`](../../apps/web/src/lib/pages/paths/teams.ts) | The section of Settings where the organization's people are: its teams, members and invitations. |
 | [`apps/web/src/lib/pages/paths/triage.ts`](../../apps/web/src/lib/pages/paths/triage.ts) | The Triage page: the router declares the same path. |
@@ -111,7 +117,7 @@ The prose is in [the node](../app-shell.md).
 
 ## Tests
 
-20 specs, 81 tests.
+23 specs, 101 tests.
 
 - [`apps/web/src/app/routes/NotFoundPage.test.tsx`](../../apps/web/src/app/routes/NotFoundPage.test.tsx) — 1 test. Page not found: an address no page answers says so, with the address asked under it and the way home it is given.
   - NotFoundPage — 1
@@ -127,29 +133,37 @@ The prose is in [the node](../app-shell.md).
 - [`apps/web/src/app/settings/first-start.test.ts`](../../apps/web/src/app/settings/first-start.test.ts) — 5 tests. What the agents still need (`checklistOf`, `doneCountOf`): everything done; nothing done, each step to do in the order of the first start — the Runner first — with where it is done; a harness with no model and a disabled project with tickets counting for nothing; no folder asked of who takes their projects from the code host; the steps done counted.
   - checklistOf — 4
   - doneCountOf — 1
-- [`apps/web/src/app/settings/section-marks.test.ts`](../../apps/web/src/app/settings/section-marks.test.ts) — 2 tests. The mark of a section of Settings (D138): the glyph of the most severe alert that leads to it, none when none does, and nothing while the alerts are not read.
-  - sectionMarkOf — 2
+- [`apps/web/src/app/settings/labels.test.ts`](../../apps/web/src/app/settings/labels.test.ts) — 1 test. What heads Settings' groups, in the sidebar and in its menu (D218): You, then the organization by its name.
+  - settingsGroupLabelOf — 1
+- [`apps/web/src/app/settings/section-marks.test.ts`](../../apps/web/src/app/settings/section-marks.test.ts) — 3 tests. The mark of a section of Settings (D138): the glyph of the most severe alert that leads to it, none when none does, and nothing while the alerts are not read.
+  - sectionMarkOf — 3
 - [`apps/web/src/app/settings/sections.test.ts`](../../apps/web/src/app/settings/sections.test.ts) — 6 tests. The sections of Settings from `PAGES`: in their order, the teams alone for a member of no team (D51); grouped as the member's own, then the organization's, a person's own tenant's settings named Personal settings; of the phase 2 (D185), the person of a machine (`local` alone) given their own sections all but the teams, and an organization's member without `online` neither the teams nor the organization's settings.
   - the sections of Settings — 2
   - settingsGroupsOf — 2
   - the sections of the phase 2 (D185) — 2
-- [`apps/web/src/app/shell/AlertBanner.test.tsx`](../../apps/web/src/app/shell/AlertBanner.test.tsx) — 4 tests. The alerts banner: one row's place kept while the alerts are first read; only the urgent alert shown, with its Fix it link, on any page, the home included.
-  - AlertBanner — 4
-- [`apps/web/src/app/shell/AppShell.test.tsx`](../../apps/web/src/app/shell/AppShell.test.tsx) — 22 tests. The shell and the routes that only send on, as the router nests them: the frame under the tenant its URL names, any other path opened in the person's default tenant (their organization's, else their own); each page a heading that says which it is.
+- [`apps/web/src/app/shell/AlertBanner.test.tsx`](../../apps/web/src/app/shell/AlertBanner.test.tsx) — 5 tests. The alerts banner: one row's place kept while the alerts are first read; only the urgent alert shown, with its Fix it link, on any page, the home included.
+  - AlertBanner — 5
+- [`apps/web/src/app/shell/AppShell.test.tsx`](../../apps/web/src/app/shell/AppShell.test.tsx) — 27 tests. The shell and the routes that only send on, as the router nests them: the frame under the tenant its URL names, any other path opened in the person's default tenant (their organization's, else their own); each page a heading that says which it is.
   - A super admin in the dashboard (D116, D178) — 1
   - The shell, by who is asking (D51) — 7
   - The shell and the sign-in (D115) — 6
   - Change password, from the menu of the person signed in — 1
   - The sidebar (D138) — 7
+  - The sidebar collapsed to its icons (D218) — 2
+  - A session’s page in the sidebar (D218) — 2
+  - The machine’s line in Tillerly Desktop (D206) — 1
+- [`apps/web/src/app/shell/list-menus.test.ts`](../../apps/web/src/app/shell/list-menus.test.ts) — 4 tests. The sidebar collapsed to its icons (D218): the entry lit opens its list in a menu when the open sidebar shows one; every other entry, the same entry open, and the Builder's on Start Workflow, whose filters stay out, go to their page. On a session's page the entry its work belongs to opens the sessions beside it.
+  - listMenuOf — 4
 - [`apps/web/src/app/shell/nav.test.ts`](../../apps/web/src/app/shell/nav.test.ts) — 4 tests. The sidebar's navigation: its entries in their order (D138, D149, D156); an entry lit on its page and below it, never on a page whose path only starts the same, Settings on each of its sections; what each access is offered and reaches (D51). The control panel's header and its marked entry are the control panel's tests.
   - NAV — 1
   - isActive — 2
   - What each access reaches (D51) — 1
-- [`apps/web/src/app/shell/palette.test.ts`](../../apps/web/src/app/shell/palette.test.ts) — 3 tests. Search or jump (D138): for a member of a team New plan, the sidebar's pages, then the sections of Settings, in their order; for a member of no team the teams alone and nothing to start (D51), nothing for a person of no organization; ⌘K and Ctrl+K open it, K alone does not.
+- [`apps/web/src/app/shell/palette.test.ts`](../../apps/web/src/app/shell/palette.test.ts) — 3 tests. Go to… (D138): for a member of a team New plan, the sidebar's pages, then the sections of Settings, in their order; for a member of no team the teams alone and nothing to start (D51), nothing for a person of no organization; ⌘K and Ctrl+K open it, K alone does not.
   - paletteOf — 2
   - isPaletteShortcut — 1
-- [`apps/web/src/app/shell/runner-line.test.ts`](../../apps/web/src/app/shell/runner-line.test.ts) — 4 tests. The Runner's line of the sidebar (D138): online with its sessions and no glyph on its bot; connecting, offline and not paired, each with its glyph; nothing before it is first read, and unknown once that read failed.
+- [`apps/web/src/app/shell/runner-line.test.ts`](../../apps/web/src/app/shell/runner-line.test.ts) — 6 tests. The Runner's line of the sidebar (D138): online with its sessions and no glyph on its bot; connecting, offline and not paired, each with its glyph; nothing before it is first read, and unknown once that read failed.
   - runnerLineOf — 4
+  - machineBadgeOf and phaseMoved — 2
 - [`apps/web/src/app/shell/work-in.test.ts`](../../apps/web/src/app/shell/work-in.test.ts) — 4 tests. Work in, at the top of the sidebar's menu (D174): the same page opened in the other tenant when its kind has it, else its home; a tenant not the person's left to the frame's Page not found; an organization named by its name, their own as Personal.
   - Work in, at the top of the sidebar’s menu — 4
 - [`apps/web/src/lib/pages/link-token.test.ts`](../../apps/web/src/lib/pages/link-token.test.ts) — 1 test. The token of a link the API writes, an invitation's or a password link's: what follows the #, none when it is empty.
@@ -164,3 +178,8 @@ The prose is in [the node](../app-shell.md).
   - the pages of a tenant — 7
 - [`e2e/tests/first-start.spec.ts`](../../e2e/tests/first-start.spec.ts) — 2 tests. The first start's checklist above the sections of Settings, driven in the browser: its place kept while it loads, how many steps are done, the Runner's row before and after a Runner is paired; and Page not found in the members' frame.
   - The first start and Page not found, in the main pane — 2
+- [`e2e/tests/shell.spec.ts`](../../e2e/tests/shell.spec.ts) — 6 tests. The frame around the pages, driven in the browser: the sidebar collapsed to its icons, where the page open's entry opens its list in a menu (D218); the banners, the first start's checklist and a section of Settings scrolling as one column, at a small window and a common one (D218); and the machine's line in a browser, in the connection's words (CONTEXT.md, Machine). A session's page lights the entry its work belongs to, whose menu, collapsed, lists the sessions beside it (D218).
+  - The sidebar collapsed to its icons (D218) — 2
+  - A session’s page in the sidebar (D218) — 1
+  - The checklist and the banners scroll with the page (D218) — 2
+  - The machine’s line in a browser (CONTEXT.md, Machine) — 1

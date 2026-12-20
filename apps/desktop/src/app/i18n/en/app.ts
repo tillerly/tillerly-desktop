@@ -25,6 +25,8 @@ export const app = {
     unpairing: 'Forgetting the pairing…',
     // With this machine's own API (D205): nothing of a Runner is said, only whether it is ready.
     getting_ready: 'Getting ready…',
+    // What runs the sessions stayed silent for a minute: Tillerly repairs it, and says so (D205).
+    repairing: 'Tillerly is getting this machine ready again…',
     failed: 'Tillerly can’t run sessions',
   },
   // Why this machine can't run sessions, under the line above: what runs them is never named, since
@@ -76,8 +78,12 @@ export const app = {
     failed: 'The download did not finish.',
   },
   menu: {
+    // A job waits for this machine's confirmation: its window, closed, opened again (D220).
+    confirm: 'Confirm on this machine ({{count}})',
     pair: 'Pair this machine…',
     failed: 'The last command failed: see Settings › This machine',
+    // Show the logs, which the system did not open: what it said.
+    logsNotOpened: 'The logs did not open: {{reason}}',
     // This machine's API did not start: Open Tillerly shows why.
     startFailed: 'Tillerly could not start',
     openTillerly: 'Open Tillerly',
@@ -173,6 +179,8 @@ export const app = {
   link: {
     nowhere: 'That link is gone from this machine, or no longer leads to a folder.',
   },
+  // A change of this machine asked while another is under way, refused before anything is asked.
+  changeUnderWay: 'Another change of this machine is under way: try again once it is done.',
   // What waits for the member, told by their machine (D158): by kind, the ticket's key in the
   // title when the notification names one; the body is the item's words when the control plane sends
   // them, else the kind's.
@@ -224,7 +232,14 @@ export const app = {
       title: 'Confirm on this machine',
       session: 'Waiting to start',
       sessionOf: '{{keys}} · waiting to start',
-      intro: 'Your Policy lets these out of the sandbox. This machine has not confirmed them yet.',
+      // Why the lines are asked (CONFIRMATION_INTRO): a line of the member's Policy, or a command the
+      // member allowed in a Permission request during the session (D154) — no rule holds it.
+      intro: {
+        policy:
+          'Your Policy lets these out of the sandbox. This machine has not confirmed them yet.',
+        permission_request:
+          'You allowed this in a Permission request of the session. This machine has not confirmed it yet.',
+      },
       // Paired again since (D160, D205): what it asks may have been confirmed before.
       again: 'Tillerly set this machine up again, so it asks again what you had confirmed.',
       command: 'Command',

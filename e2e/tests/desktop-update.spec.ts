@@ -5,8 +5,9 @@ import { signIn } from './support/stack-api';
 // The banner of a newer Tillerly Desktop at the top of the dashboard (D181), its words and
 // its actions: the dashboard of the stack in a browser, the application's side of the bridge played by
 // the test — window.tillerlyDesktop as dashboard-preload.ts gives it, the update told by the test and
-// what the page asked kept. The application's side itself is the Runner's tests' (AppUpdatesService)
-// and This machine's line is runner-app.spec.ts's.
+// what the page asked kept — the whole bridge, as the dashboard reads every part of it in the application.
+// The application's side itself is the Runner's tests' (AppUpdatesService) and This machine's line is
+// runner-app.spec.ts's.
 
 // What the page asked of the bridge, and how the test tells it an update.
 interface PlayedBridge {
@@ -38,6 +39,13 @@ const playTheBridge = async (page: Page): Promise<void> => {
       },
       tryAgain: () => played.asked.push('tryAgain'),
       showCopy: () => played.asked.push('showCopy'),
+      // The machine's side, whole as the preload gives it: told nothing here — This machine and the
+      // sidebar's line in the application are runner-app.spec.ts's.
+      onMachine: () => () => undefined,
+      actOnMachine: (action: string) => played.asked.push(action),
+      changeMachine: () => Promise.resolve(false),
+      muteNotification: () => played.asked.push('muteNotification'),
+      forgetConfirmation: () => played.asked.push('forgetConfirmation'),
     };
   });
 };

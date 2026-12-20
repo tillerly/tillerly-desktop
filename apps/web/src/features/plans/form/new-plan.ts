@@ -1,8 +1,10 @@
+import type { MutationStatus } from '@tanstack/react-query';
 import type { CreatePlanBody } from '@tillerly/contracts/plans/plans.types';
 import { createPlanBodySchema } from '@tillerly/contracts/plans/plans.validators';
 import { lengthOf } from '@tillerly/ui/lib/form/bounds';
 import { parseWith, type FormResult } from '@tillerly/ui/lib/form/form';
 import type { FieldIssues } from '@tillerly/ui/lib/form/field-issues';
+import type { GroupKey } from '@/lib/i18n/keys';
 import { documentationChoiceOf } from '../documentation-choice';
 import { epicBodyOf, NO_EPIC, type EpicChoice } from './epic';
 
@@ -33,13 +35,17 @@ export const newPlanBody = ({
   projectIds,
   documentationProjectId,
   brief,
-}: NewPlanValues): CreatePlanBody => ({
-  title,
-  projectIds,
-  ...epicBodyOf(epic),
-  documentationProjectId: documentationChoiceOf(documentationProjectId, projectIds),
-  brief,
-});
+}: NewPlanValues): CreatePlanBody => {
+  const { epicKey, createEpic } = epicBodyOf(epic);
+  return {
+    title,
+    projectIds,
+    epicKey,
+    createEpic,
+    documentationProjectId: documentationChoiceOf(documentationProjectId, projectIds),
+    brief,
+  };
+};
 
 export const parseNewPlan = (values: NewPlanValues): FormResult<CreatePlanBody> =>
   parseWith(createPlanBodySchema, newPlanBody(values));
@@ -49,6 +55,30 @@ export const NEW_PLAN_ISSUES = {
   projectIds: { key: 'plans:invalid.projectIds' },
   brief: { key: 'plans:invalid.brief', values: lengthOf(createPlanBodySchema.shape.brief) },
 } satisfies FieldIssues;
+
+// Whether something was typed or chosen in the new plan's form: compared with the empty form by what
+// each field says.
+export const newPlanChanged = (values: NewPlanValues): boolean =>
+  JSON.stringify(values) !== JSON.stringify(EMPTY_NEW_PLAN);
+
+// Whether leaving the new plan's form asks first, by where its start is: before it is sent, or after
+// it was refused; never while it is on its way nor once made — the plan's own page is where it goes.
+const ASKS_ON_LEAVING: Record<MutationStatus, boolean> = {
+  idle: true,
+  error: true,
+  pending: false,
+  success: false,
+};
+
+// Leaving a new plan of something typed or chosen, not started, asks whether to discard it.
+export const newPlanLeaveAsks = (values: NewPlanValues, start: MutationStatus): boolean =>
+  ASKS_ON_LEAVING[start] && newPlanChanged(values);
+
+// Start planning waits for a repository checked, and says "Starting…" while the start is on its way.
+export const canStartPlan = ({ projectIds }: NewPlanValues): boolean => projectIds.length > 0;
+
+export const startWordOf = (pending: boolean): GroupKey<'plans', 'newPlan'> =>
+  pending ? 'newPlan.starting' : 'newPlan.start';
 
 // The fields of a new plan that the schema refuses by name.
 export type NewPlanField = keyof typeof NEW_PLAN_ISSUES;

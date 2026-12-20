@@ -28,7 +28,7 @@ export interface CatalogueConnector {
 }
 
 // The MCP server the agents reach an API through with its credential, as the catalogue states it
-// (D166): its URL — whole, or joined after the connector's URL, which the card edits (`base`) —,
+// (D166): its URL — whole, or joined after the connector's URL (`base`) —,
 // and the headers it is sent beside the credential's.
 export interface CatalogueAgentMcp {
   base: AgentMcpBase;

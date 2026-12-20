@@ -28,6 +28,25 @@ const API_PORT_RULE =
 const apiOriginsOf = (apiPort: number): readonly string[] =>
   LOOPBACK_NAMES.flatMap((name) => [`http://${name}:${apiPort}`, `https://${name}:${apiPort}`]);
 
+// What a public URL that parses must hold, every row: an origin alone — no path, query, fragment, user
+// or password —, in https or on this machine, at a host a session's sandbox can deny (D94).
+const PUBLIC_ORIGIN_RULES: readonly ((url: URL) => boolean)[] = [
+  (url) => url.pathname === '/',
+  (url) => url.search === '',
+  (url) => url.hash === '',
+  (url) => url.username === '',
+  (url) => url.password === '',
+  (url) => url.protocol === 'https:' || LOOPBACK_NAMES.includes(url.hostname),
+  (url) => SANDBOX_HOST.test(url.hostname),
+];
+
+const holdsEveryOriginRule = (url: URL): boolean =>
+  PUBLIC_ORIGIN_RULES.every((holds) => holds(url));
+
+// Whether the value parses as a URL and holds every rule of a public origin.
+const isPublicOrigin = (value: string): boolean =>
+  URL.canParse(value) && holdsEveryOriginRule(new URL(value));
+
 // TILLERLY_PUBLIC_URL (D93): the origin the proxy serves the dashboard and the API at, read as that origin.
 // An origin — no path, query, fragment, user or password; a default port written out is the same
 // origin —, and http only on this machine, where a proxy is tried, at a port other than the API's. Its
@@ -36,24 +55,7 @@ const apiOriginsOf = (apiPort: number): readonly string[] =>
 export const publicUrlSchema = (apiPort: number) =>
   z
     .url({ protocol: /^https?$/, error: PUBLIC_URL_RULE })
-    .refine(
-      (value) => {
-        if (!URL.canParse(value)) {
-          return false;
-        }
-        const url = new URL(value);
-        return (
-          url.pathname === '/' &&
-          url.search === '' &&
-          url.hash === '' &&
-          url.username === '' &&
-          url.password === '' &&
-          (url.protocol === 'https:' || LOOPBACK_NAMES.includes(url.hostname)) &&
-          SANDBOX_HOST.test(url.hostname)
-        );
-      },
-      { error: PUBLIC_URL_RULE },
-    )
+    .refine(isPublicOrigin, { error: PUBLIC_URL_RULE })
     .transform((value) => new URL(value).origin)
     .refine((origin) => !apiOriginsOf(apiPort).includes(origin), { error: API_PORT_RULE });
 
@@ -137,6 +139,10 @@ const databasePoolSizeSchema = unsetWhenBlank(
   z.coerce.number().int().positive().default(DATABASE_POOL_SIZE_DEFAULT),
 );
 
+// TILLERLY_HARNESS_API_URL: where a harness's API key is tested, in place of its vendor's own API —
+// the end-to-end tests' fake; unset, the vendor's.
+const harnessApiUrlSchema = unsetWhenBlank(z.url({ protocol: /^https?$/ }).optional());
+
 const SECRETS_SOURCE_RULE =
   "TILLERLY_SECRETS, when set, must be keychain: the API on a person's machine, its secrets in the system's keychain";
 
@@ -186,6 +192,7 @@ export const apiEnvironmentSchema = (apiPort: number) =>
     TILLERLY_SMTP_URL: smtpUrlSchema,
     TILLERLY_MAIL_FROM: unsetWhenBlank(mailFromSchema.default(DEFAULT_DEV_MAIL_FROM)),
     TILLERLY_DATABASE_POOL_SIZE: databasePoolSizeSchema,
+    TILLERLY_HARNESS_API_URL: harnessApiUrlSchema,
     TILLERLY_RATE_LIMIT_PER_MINUTE: rateLimitSchema(RATE_LIMIT_DEFAULTS.perMinute),
     TILLERLY_RATE_LIMIT_PAIRING_PER_MINUTE: rateLimitSchema(RATE_LIMIT_DEFAULTS.pairingPerMinute),
     TILLERLY_RATE_LIMIT_AUTH_FAILURES: rateLimitSchema(RATE_LIMIT_DEFAULTS.authFailures),

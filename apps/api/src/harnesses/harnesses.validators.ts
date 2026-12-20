@@ -46,8 +46,9 @@ export const modelViewSchema = z.object({
 export const harnessLoginWaySchema = z.enum(['in_cli', 'command']);
 
 // Where the Runner looks for a harness's CLI when its member set no path, as the Harness page says
-// it: the newest editor extension's, then PATH (Claude Code), or PATH only.
-export const harnessCliLookupSchema = z.enum(['extension_then_path', 'path']);
+// it: PATH, then where its installers write it (Claude Code), or PATH only — never an editor's
+// extension (D176).
+export const harnessCliLookupSchema = z.enum(['path_then_installers', 'path']);
 
 // What the Harness page says of a harness's login, its API key and its CLI (D105): names and ways,
 // never sentences. The page's bundle holds one sentence per way and puts these names in it, so a new

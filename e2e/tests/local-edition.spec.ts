@@ -11,6 +11,10 @@ import {
   ONLINE_INSTANCE_REQUIRED,
 } from '@tillerly/contracts/entitlements/entitlements.constants';
 import { meViewSchema } from '@tillerly/contracts/members/members.validators';
+import {
+  connectorViewSchema,
+  connectorViewsSchema,
+} from '@tillerly/contracts/connectors/connectors.validators';
 import { LOCAL_SECRET_REFUSED } from '@tillerly/contracts/sign-ins/local/local-sign-ins.constants';
 import { errorAnswerSchema } from '@tillerly/contracts/common/common.validators';
 import { ROOT } from '../stack/stack.constants';
@@ -61,7 +65,12 @@ const STACK_MS = 240_000;
 const PAIRED_MS = 60_000;
 // How long a silent Runner waits for its repair in these tests: longer than a pairing takes here.
 const REPAIR_AFTER_MS = 6_000;
+// The same where a test reads each phase on the page in turn — getting ready, getting ready again, failed —:
+// longer than the sign-in and the page's first read take on a loaded machine, so that no phase has passed
+// before the page shows it.
+const PHASES_READ_AFTER_MS = 15_000;
 const CAN_NOT_RUN = 'Tillerly can’t run sessions';
+const REPAIRING = 'Tillerly is getting this machine ready again…';
 // The sections of Settings that speak of the machine, and what none of them says: the name of what runs the
 // sessions, nor a pairing (D205).
 const SECTIONS_OF_THE_MACHINE = ['Projects', 'Worktrees', 'Harness', 'This machine'];
@@ -185,6 +194,47 @@ test.describe('Tillerly on this machine (D184, D185)', () => {
     expect([changed.status, await codeOf(changed)]).toEqual([403, ONLINE_ENTITLEMENT_REQUIRED]);
   });
 
+  test('Given this machine’s API on a PostgreSQL born in the machine’s time zone, when a credential is saved, then the instant read through its connector is now: every connection of the API is in UTC (D214)', async () => {
+    // The cluster takes this machine's zone (initdb is given none): on a machine in UTC this proves
+    // nothing, and time-zone.spec.ts of the API holds the rule on a database fourteen hours from UTC.
+    const bearer = {
+      authorization: `Bearer ${await signedInLocally()}`,
+      'tillerly-client': DESKTOP['tillerly-client'],
+      'content-type': 'application/json',
+    };
+    const me = meViewSchema.parse(
+      await (await fetch(`${stack.url}/api/me`, { headers: bearer })).json(),
+    );
+    const connectors = `${stack.url}/api/tenants/${me.tenants[0].id}/connectors`;
+    // Its own server, at an address that refuses at once: the save's check reaches no vendor.
+    const created = connectorViewSchema.parse(
+      await (
+        await post(
+          `/api/tenants/${me.tenants[0].id}/connectors`,
+          {
+            key: 'time-zone',
+            name: 'Time zone',
+            url: 'http://127.0.0.1:9/mcp',
+            authScheme: 'bearer',
+          },
+          bearer,
+        )
+      ).json(),
+    );
+    const saved = await fetch(`${connectors}/${created.id}/credential`, {
+      method: 'PUT',
+      headers: bearer,
+      body: JSON.stringify({ label: 'Time zone', token: 'a-token-of-the-test' }),
+    });
+    expect(saved.status).toBe(200);
+
+    const read = connectorViewsSchema
+      .parse(await (await fetch(connectors, { headers: bearer })).json())
+      .find((connector) => connector.id === created.id);
+    const savedAt = Date.parse(read?.credential?.updatedAt ?? '');
+    expect(Math.abs(savedAt - Date.now())).toBeLessThan(60_000);
+  });
+
   test('Given Tillerly Desktop started on this machine, then it signs the person in by itself — no sign-in page, no cookie, the token in a 0600 file —, pairs the machine by itself with no page of Settings naming a Runner or a pairing, and offers none of the phase 2’s entries: no Work in, Change password nor Sign out, no other machine to pair; the page cannot ask the local sign-in', async () => {
     test.setTimeout(PAIRED_MS * 3);
     const app: ElectronApplication = await launchOnThisMachine(stack.home, stack.keychain);
@@ -256,17 +306,18 @@ test.describe('Tillerly on this machine (D184, D185)', () => {
     }
   });
 
-  test('Given a Runner that ends as it starts, when Tillerly Desktop runs, then it repairs it once, says that Tillerly can’t run sessions and why, with the logs; mended, Try again gets the machine ready — nothing asked of the person (D205)', async () => {
+  test('Given a Runner that ends as it starts, when Tillerly Desktop runs, then it repairs it once, saying it is getting the machine ready again, then says that Tillerly can’t run sessions and why, with the logs; mended, Try again gets the machine ready — nothing asked of the person (D205)', async () => {
     test.setTimeout(PAIRED_MS * 3);
     resetMachine(stack.home);
     breakRunner(stack.home);
-    const app = await launchOnThisMachine(stack.home, stack.keychain, REPAIR_AFTER_MS);
+    const app = await launchOnThisMachine(stack.home, stack.keychain, PHASES_READ_AFTER_MS);
     try {
       await stubDesktop(app);
       const machine = await machineOf(app);
       const state = machineStateOf(machine);
 
       await expect(state).toContainText('Getting ready…');
+      await expect(state).toHaveText(REPAIRING, { timeout: PAIRED_MS });
       await expect(state).toHaveText(CAN_NOT_RUN, { timeout: PAIRED_MS });
       await expect(
         machine.getByText(
@@ -345,6 +396,12 @@ test.describe('Tillerly on this machine (D184, D185)', () => {
       await stubDesktop(app);
       const machine = await machineOf(app);
       await expect(machineStateOf(machine)).toHaveText('Ready', { timeout: PAIRED_MS });
+      // The person on their own: the notifications are this machine's.
+      await expect(
+        machine
+          .getByRole('region', { name: 'Notifications' })
+          .getByText('What this machine tells you.'),
+      ).toBeVisible();
       const sandbox = machine.getByRole('region', { name: 'Sandbox' });
       await sandbox.getByRole('button', { name: /^0 writable folders/ }).click();
       const written = sandbox.getByRole('region', { name: 'Folders they may write' });
@@ -368,9 +425,24 @@ test.describe('Tillerly on this machine (D184, D185)', () => {
       const variables = machine.getByRole('region', { name: 'Variables' });
       await variables.getByRole('button', { name: 'Add variable' }).click();
       const dialog = machine.getByRole('dialog', { name: 'Add a variable' });
-      await dialog.getByLabel('Name').fill('GCP_PROJECT');
+      // A name the page may not set says why: Tillerly's own, or one that changes how a command starts.
+      const adding = dialog.getByRole('button', { name: 'Add', exact: true });
       await dialog.getByLabel('Value').fill(VALUE);
-      await dialog.getByRole('button', { name: 'Add', exact: true }).click();
+      await dialog.getByLabel('Name').fill('PATH');
+      await expect(
+        dialog.getByText('Tillerly sets this one itself: choose another name.'),
+      ).toBeVisible();
+      await expect(adding).toBeDisabled();
+      await dialog.getByLabel('Name').fill('NODE_OPTIONS');
+      await expect(
+        dialog.getByText(
+          'It changes how each command of your sessions starts: choose another name.',
+        ),
+      ).toBeVisible();
+      await expect(dialog.getByText('Tillerly sets this one itself')).toBeHidden();
+      await expect(adding).toBeDisabled();
+      await dialog.getByLabel('Name').fill('GCP_PROJECT');
+      await adding.click();
       await expect(dialog).toBeHidden();
       await expect(variables.getByText('GCP_PROJECT', { exact: true })).toBeVisible();
       await expect(machineStateOf(machine)).toHaveText('Ready');

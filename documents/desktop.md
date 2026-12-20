@@ -168,7 +168,7 @@ sequenceDiagram
   (`clipboard-sanitized-write`, `DASHBOARD_PERMISSIONS`) to it alone and no other permission. 1280 × 800,
   800 × 600 at least (`DASHBOARD_WINDOW_SIZE`). At a person's start it opens (on the page of the link it
   was opened with); at login, only when the machine must be paired, on Settings › This machine; the Dock's
-  icon (`activate`) and a later start bring it forward. The tray's **Open Tillerly** opens it, and so does a notification's click, on its link's path (`DashboardLinksUtils.pathOf`).
+  icon (`activate`) and a later start bring it forward. The tray's **Open Tillerly** opens it, and so does a notification's click, on its link's path (`DashboardLinksUtils.pathOf`). Open Tillerly and the Dock's icon take a window showing a page a link from outside opened — join, password, which offer no way into the dashboard — to its root (`DashboardLinksUtils.openedFrom` over `Desktop.shownPath`); any other page stays as it is. The join and password pages themselves, in the application, have **Back to Tillerly** to the root ([`BackToTillerly`](../apps/web/src/lib/desktop/BackToTillerly.tsx), [teams](teams.md)): the window has no address bar.
 - **The pairing approved by itself**: [`AppApprovalService`](../apps/desktop/src/app/approval/app-approval.service.ts)
   approves the code this machine's Runner shows on its control socket once the person is signed in —
   `PUT /api/runners/mine { code }` through the forwarder, with the bearer —, each code once, again once
@@ -415,7 +415,9 @@ one that never ends is a failure too.
 | its service not installed | `install` |
 | else | `env` with no variable changed, then `start`: `install` would leave the person's variables out, and `start` also wakes a service an earlier version stopped |
 
-**What it shows**: the phases of a Runner to run are said as one, *Getting ready…* (`PHASE_HERE`), and a
+**What it shows**: the phases of a Runner to run are said as one, *Getting ready…* (`PHASE_HERE`) — while
+it is repaired, *Tillerly is getting this machine ready again…*, the phase `repairing` (`PHASE_REPAIRING`,
+on the tray's first line and the page's head alike) —, and a
 failure as *Tillerly can't run sessions* with why (`AppViewUtils.whys`: the pairing refused, a command that
 failed, a Runner that ends as it starts, one that does not answer), **Try again** and **Show the logs**. The
 menu and the page offer no Start, Stop nor Restart (`RUNNER_ACTIONS`), no Pair, code nor Pair again…, and
@@ -427,9 +429,12 @@ commands and Confirm on this machine say so (`MachineView.asksAgain`).
 ## The menu
 
 `TrayMenuUtils.itemsOf(view, start)`: the state's line — why, once the machine failed —, where it is paired
-with its version, its sessions by the keys of their tickets; the person's sessions paused, resumed or
+with its version, its sessions by the keys of their tickets; **Confirm on this machine (n)** while jobs wait
+for the machine's confirmation, which opens their window again (D220, [below](#machine-confirmations-d160));
+the person's sessions paused, resumed or
 stopped (D204, below); the offered actions — none of the Runner's with this machine's own API (D205) —;
-Pair this machine… when it must be paired, which opens its page; a line when the last command failed; Open
+Pair this machine… when it must be paired, which opens its page; a line when the last command failed, and
+one when the logs did not open (*The logs did not open: <what the system said>*); Open
 Tillerly; Quit (the agents keep working). Everything else of the machine is its page's (D206).
 `ElectronDesktop` makes it Electron's menu; a click is an `AppAction`.
 
@@ -476,6 +481,9 @@ sequenceDiagram
     W->>M: changeMachine(change)
     M->>M: machineChangeSchema: the page is untrusted
     M->>C: change
+    alt another change under way — its question included — or another command of the machine running
+        C-->>W: false, refused before anything is asked: "Another change of this machine is under way…"
+    end
     opt the folder of a refused link (allow_link_folder)
         C->>C: where the link leads now, on this machine (LinkFolderUtils): nowhere, nothing is asked
     end
@@ -496,9 +504,17 @@ sequenceDiagram
 - **What the page is told**: `desktopMachineSchema` of the bridge
   ([`bridge.validators.ts`](../apps/desktop/src/bridge/bridge.validators.ts)), facts and no sentence —
   the phase, why it failed, its name, the application's version, the sessions it runs, the actions it may
-  ask now, its settings; the variables **by name**, a value never leaving the main process; nothing of a
+  ask now — what the phase offers, what the pairing offers with another's control plane
+  (`DesktopMachineUtils.pairings`, by `here`), and the page's own, a table by action
+  (`DesktopMachineUtils.ownActions`: the logs once they are a file, a Machine confirmation's window while a
+  job waits) —, its settings; the variables **by name**, a value never leaving the main process; nothing of a
   pairing with this machine's own API (`here`) —, built by `DesktopMachineUtils` from the view and the
   settings, told again only when it says something new (`AppMachineService`).
+- **One change at a time, from its question to its last step** (D217): `AppMachineChangesService` marks a
+  change under way before it asks anything (`underWay`), and refuses another — a second press of Add, or
+  a change while another command of the machine runs (`RunnerCommandsService.busy`) — before its dialog,
+  answered false with words of its own (`changeUnderWay`), never asked then refused as "Nothing was
+  changed." while the first one saves.
 - **The settings are asked, never read from their file** (`AppMachineSettingsService`): `config show
   --json` at the start, then each change's own answer. A command that answers none keeps what was known;
   until the first, the page shows no sandbox.
@@ -523,7 +539,10 @@ sequenceDiagram
 - **A name the page may not set**: the ones the service records itself (PATH, LANG, NODE_EXTRA_CA_CERTS,
   the data folder) and those that change how Node, npm, Electron or the loader run the Runner
   (`NODE_OPTIONS`, `LD_*`, `DYLD_*`…, `UNSETTABLE_VARIABLES`): `settableNameSchema`, the bridge's, refuses
-  them in the main process, and the page says so as the name is typed.
+  them in the main process, and the page says so as the name is typed, by why — each reason its own schema
+  of the bridge (`unrecordedNameSchema`, `startNeutralNameSchema`) and its own row of `NAME_RULES`
+  (`features/machine/variables.ts`): "Tillerly sets this one itself" for the first, "It changes how each
+  command of your sessions starts" for the second.
 - **The pairing**, with another's control plane (D180): **Pair this machine** starts the Runner in a
   terminal's mode (`--url … --no-browser`), its child; the socket says the code, which the page shows, and
   the application approves it by itself once the person is signed in
@@ -534,7 +553,19 @@ sequenceDiagram
   again…** stops the service and removes the credentials, as a revocation removes them — through
   `RunnerCredentialsUtils`, which owns that file; a service that does not stop keeps its pairing, with what
   it said, and a Runner with no service is asked nothing.
-- **The notifications**: a checkbox per kind, applied at once ([below](#notifications-d158)).
+- **The notifications**: a checkbox per kind, applied at once ([below](#notifications-d158)); the row says
+  "What your machines tell you. The same on each of them." in an organization, "What this machine tells
+  you." in the person's own tenant (`NOTIFICATIONS_HINT`, by `useTenantKind`).
+- **The logs** (`AppLogsService`, `MachineLogsUtils`): **Show the logs**, from the tray or the page, has the
+  system open the service's log file (`Desktop.openPath`, Electron's `shell.openPath`), whose answer is
+  read: a text not empty is what the system said when it did not open it, kept (`logsNotOpened`) and said
+  by the tray's line and under the page's button until they open. Where the logs are no file — systemd's
+  journal, `journalctl --user -u <unit>`, a path not absolute — nothing is opened: the bridge tells the page
+  the command (`logs.command`), shown in place of the button, `show_logs` is not offered to it, and the
+  tray's Show the logs opens the page.
+- **A job waiting for the machine's confirmation**: the bridge tells how many (`confirmationsWaiting`) and
+  offers `open_confirmation`; the page says *A session waits for you to confirm what it runs on this
+  machine.* with **Confirm on this machine**, which opens the window again ([below](#machine-confirmations-d160)).
 
 ## Machine confirmations (D160)
 
@@ -551,6 +582,13 @@ writes what the machine confirmed itself.
   waiting changes — once per job, and again for the next — and closes it once the Runner lists none:
   answered, stopped, or past its timeout. It shows `ConfirmationView`, that first job and whether what was
   confirmed is asked again (D205), and nothing else.
+- **Closed by its person, it opens again only when asked** (D220). The window's own close button leaves
+  the job waiting, within its harness's timeout; the Runner telling the same first job again opens nothing.
+  While jobs wait, the tray says **Confirm on this machine (n)** and Settings › This machine a notice with
+  the same button (the bridge's `confirmationsWaiting` and `open_confirmation`); either asks
+  `AppConfirmationsService.reopen`, which opens the window again, in front, on the first job — nothing
+  when none waits, and nothing when the window is open and in front already
+  (`ElectronDesktop.openConfirmation`): a page asking again and again takes the focus no more.
 - **The window**: an Electron `BrowserWindow` hardened — context isolation, a sandbox, no Node, no
   navigation, no other window, a Content Security Policy of its own files only —, its preload
   ([`preload.ts`](../apps/desktop/src/app/preload.ts)) exposing `window.runnerApp`: the job, followed, and
@@ -563,13 +601,21 @@ writes what the machine confirmed itself.
   ([`i18n/en/app.ts`](../apps/desktop/src/app/i18n/en/app.ts)), which the menu and the dialogs read too.
 - **Confirm on this machine** ([`window/src/confirmations/ConfirmScreen.tsx`](../apps/desktop/window/src/confirmations/ConfirmScreen.tsx),
   `LineText.tsx`, `lines.ts`): the keys of the job's tickets, "ACME-143 · waiting to start" ("Waiting
-  to start" with none); "Your Policy lets these out of the sandbox. This machine has not confirmed them
-  yet."; each line whole, a **Command** or **Secret** badge — a secret as "$GCP_TOKEN ← <command>" —;
+  to start" with none); why it asks, by the job's `reason` (`CONFIRMATION_INTRO`): its Policy's lines, "Your
+  Policy lets these out of the sandbox. This machine has not confirmed them yet." — also of a job a Runner of
+  an earlier version tells with no reason —, or a command its member allowed in a Permission request during
+  the session (D154), "You allowed this in a Permission request of the session. This machine has not
+  confirmed it yet."; each line whole, a **Command** or **Secret** badge — a secret as "$GCP_TOKEN ← <command>" —;
   the warning, "Outside the sandbox a command reaches every file and every host of your machine.";
-  **Refuse** and **Confirm**, every line of the job at once — off for 800 ms once a job is shown and
-  once one is clicked ([`use-armed.ts`](../apps/desktop/window/src/confirmations/use-armed.ts),
-  `ARMED_AFTER_MS`), so that a double click meant for one job never answers the one queued behind it
-  (a compromised control plane could queue one there).
+  **Refuse** and **Confirm**, every line of the job at once — off for 800 ms once a job is shown, each
+  time the window comes in front again (brought forward by the main process, which tells it so on
+  `APP_CHANNELS.shown`, focused, or shown after it was hidden) and once one is clicked
+  ([`use-armed.ts`](../apps/desktop/window/src/confirmations/use-armed.ts), `ARMED_AFTER_MS`), so that a
+  double click meant for one job never answers the one queued behind it (a compromised control plane
+  could queue one there), and one meant for the dashboard never answers a window brought forward under
+  it (a page may ask `open_confirmation` at the moment it chooses). The dashboard's `actOnMachine` is
+  done only while the machine offers the action (`AppIpcService.actOffered`): one it does not offer is
+  answered nothing.
 - **Confirmed commands**, a row of Settings › This machine
   ([`MachineConfirmed.tsx`](../apps/web/src/features/machine/components/MachineConfirmed.tsx)): "What this
   machine lets out of the sandbox.", each line whole with the day it was confirmed and **Remove** (named
@@ -592,7 +638,7 @@ writes what the machine confirmed itself.
 - **What it names, and what it does not add**: the window names the job by **the keys of its tickets,
   not its agent** — a job carries no actor, and adding one would change the protocol and the API —;
   and there is **no system notification beside the window**: it opens by itself and takes the focus,
-  so it is never hidden.
+  and once closed the tray and the page offer it again (D220).
 
 ```mermaid
 sequenceDiagram
@@ -615,6 +661,12 @@ sequenceDiagram
     C-->>W: taken, or not: not taken, the answers offered again
     R-->>S: event: status (asking: [], confirmed: the lines)
     C->>D: closeConfirmation
+    opt the person closed the window, the job still asking (D220)
+        S-->>P: Settings › This machine: a session waits, Confirm on this machine
+        M->>P: Confirm on this machine (or the tray's item)
+        P->>C: actOnMachine(open_confirmation) → reopen
+        C->>D: openConfirmation, in front, on the first job
+    end
     S-->>P: Settings › This machine, Confirmed commands
     M->>P: Remove
     P->>C: forgetConfirmation(id) (tillerly-desktop:forget-confirmation)
@@ -1141,6 +1193,13 @@ package keeps its own, which its hello tells.
 
 ## Gotchas
 
+- **A window the main process brings forward while the application is not active receives no
+  `focus` event.** Electron raises it, and its page is never told: what must happen whenever a window
+  comes in front — the confirmation's answers off a moment again (D220) — is sent by the main process
+  (`APP_CHANNELS.shown`, `ElectronDesktop.bringForwardUnlessInFront`), the page's own `focus` and
+  `visibilitychange` listeners only a second way. `runner-app.spec.ts` brings it forward from a page and
+  reads its answers off.
+
 - **A service installed does not say the machine was paired.** Deleting the application and its data
   folder leaves the Runner's unit (`~/Library/LaunchAgents`, systemd's) behind: the next installation
   finds a service and no credentials, as a revoked machine's. Only `forgotten.json` tells them apart,
@@ -1376,9 +1435,6 @@ confirm` writes the Runner's file from its own process; the Runner tells its soc
   `handle`'s refusal, `ElectronKeychain.backend` — adapters at the edge, where the rule allows it —;
   `AppNotificationsService.shown` writes a notification's shape in a service, a mapper's job → a
   method of `AppWordsUtils` or a mapper of its own when the view of a notification grows.
-- **`AppViewUtils.viewOf` is 33 of complexity** (D180's sign-in view added to it): every `??` of a
-  fact not read yet → its parts — the machine, the update, the host, the sign-in — each a method of
-  the util, `viewOf` writing their results.
 - **`ApprovalAnswer.text` is read twice** (the 409's schema, the refusal's): each a `JsonUtils.parseText`
   of its own schema, cheap and once per approval.
 

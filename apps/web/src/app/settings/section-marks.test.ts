@@ -23,6 +23,13 @@ describe('sectionMarkOf', () => {
     expect(sectionMarkOf(alerts, '/settings/projects')).toBeNull();
   });
 
+  test('Given an alert whose Fix it is a connector’s own panel, when the sections are drawn, then it marks Connectors, and no section whose path merely begins the same', () => {
+    const alerts = [alertOf('error', `${CONNECTORS}/conn-github`)];
+
+    expect(sectionMarkOf(alerts, CONNECTORS)).toBe('failed');
+    expect(sectionMarkOf(alerts, '/settings/connector')).toBeNull();
+  });
+
   test('Given the alerts not read, when a section is drawn, then it carries nothing', () => {
     expect(sectionMarkOf(undefined, CONNECTORS)).toBeNull();
   });

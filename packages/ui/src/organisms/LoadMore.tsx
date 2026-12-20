@@ -4,7 +4,8 @@ import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { nextPageErrorOf, type NextPageState } from './next-page';
 
-interface PagedList extends NextPageState {
+// A list the API sends by pages, as TanStack Query's paged result tells it.
+export interface PagedList extends NextPageState {
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
   fetchNextPage: () => unknown;

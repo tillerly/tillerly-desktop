@@ -4,7 +4,8 @@ import { CLAUDE_GIT_RULES } from '@runner/src/harnesses/claude/claude.constants'
 import type { ClaudePermissions } from '@runner/src/harnesses/claude/claude.interface';
 import { ClaudePermissionsUtils } from '@runner/src/harnesses/claude/utils/claude-permissions.utils';
 import { ClaudeServerNameUtils } from '@runner/src/harnesses/claude/utils/claude-server-name.utils';
-import type { McpGrant } from '@tillerly/runner/protocol/harnesses/harnesses.types';
+import type { AgentPolicy, McpGrant } from '@tillerly/runner/protocol/harnesses/harnesses.types';
+import type { ActorType } from '../../src/actors/actors.types';
 import { ClaudeFileRulesUtils } from '@runner/src/harnesses/claude/utils/claude-file-rules.utils';
 import type { FileDenial } from '@runner/src/harnesses/harnesses.interface';
 
@@ -19,7 +20,8 @@ const permissions = new ClaudePermissionsUtils(
   new ClaudeServerNameUtils(),
   new ClaudeFileRulesUtils(),
 );
-// What no agent uses, and the keychain's command no agent runs (D176).
+// What no agent uses, and the commands that read the member's login from the keychain no agent runs
+// (D176, D213): `security`, git's credential and its helpers, the code hosts' CLIs' logins.
 const NEVER = [
   'NotebookEdit',
   'WebFetch',
@@ -28,6 +30,16 @@ const NEVER = [
   'Bash(security *)',
   'Bash(*/security)',
   'Bash(*/security *)',
+  'Bash(git credential *)',
+  'Bash(git credential-*)',
+  'Bash(git-credential-*)',
+  'Bash(*/git-credential-*)',
+  'Bash(git-credential-* *)',
+  'Bash(*/git-credential-* *)',
+  'Bash(gh auth *)',
+  'Bash(*/gh auth *)',
+  'Bash(glab auth *)',
+  'Bash(*/glab auth *)',
 ];
 // A clone's ignored file and every .env, in any folder of the machine (D113): rows of the session's
 // table of rules (D176).
@@ -49,6 +61,12 @@ const workflow = (...tools: string[]): McpGrant => ({
   tools,
 });
 
+// An agent's policy, as its profile states it, granted these servers.
+const policyOf = (actor: ActorType, mcp: McpGrant[]): AgentPolicy => {
+  const profile = ACTOR_PROFILES[actor].policy;
+  return { files: profile.files, shell: profile.shell, git: profile.git, mcp };
+};
+
 // Whether Claude Code runs a Bash command under these permissions, as it matches a rule: the whole
 // command, `*` standing for any text, arguments included; a deny wins over an allow.
 const matches = (rules: readonly string[], command: string) =>
@@ -68,14 +86,14 @@ const runs = ({ allow, deny }: ClaudePermissions, command: string) =>
   matches(allow, command) && !matches(deny, command);
 
 const resolver = permissions.of({
-  policy: { ...ACTOR_PROFILES.resolver.policy, mcp: [workflow('claim_ticket')] },
+  policy: policyOf('resolver', [workflow('claim_ticket')]),
   denials,
   clones: [CLONE],
   harnessServers: [],
   outsideCommands: [],
 });
 const planner = permissions.of({
-  policy: { ...ACTOR_PROFILES.planner.policy, mcp: [workflow('get_plan')] },
+  policy: policyOf('planner', [workflow('get_plan')]),
   denials,
   clones: [CLONE],
   harnessServers: [],
@@ -86,18 +104,15 @@ describe("ClaudePermissionsUtils.of: an agent's policy in Claude Code's words", 
   test('Given the triage, when its permissions are written, then it calls its tools, runs no command, edits nothing, and reads no local secret', () => {
     expect(
       permissions.of({
-        policy: {
-          ...ACTOR_PROFILES.triage.policy,
-          mcp: [
-            workflow('report_created_ticket'),
-            { server: 'atlassian', harnessName: 'Atlassian', tools: ['createJiraIssue'] },
-            {
-              server: 'datadog',
-              harnessName: 'claude.ai Datadog',
-              tools: ['search_datadog_logs'],
-            },
-          ],
-        },
+        policy: policyOf('triage', [
+          workflow('report_created_ticket'),
+          { server: 'atlassian', harnessName: 'Atlassian', tools: ['createJiraIssue'] },
+          {
+            server: 'datadog',
+            harnessName: 'claude.ai Datadog',
+            tools: ['search_datadog_logs'],
+          },
+        ]),
         denials,
         clones: [CLONE],
         harnessServers: [],
@@ -185,7 +200,7 @@ describe("ClaudePermissionsUtils.of: an agent's policy in Claude Code's words", 
 
   test('Given a resolver whose session changed directory into its worktree, when its permissions are read, then no file rule depends on the current directory: the clones are named by their absolute paths, and the worktrees beside them by none', () => {
     const { deny } = permissions.of({
-      policy: { ...ACTOR_PROFILES.resolver.policy, mcp: [] },
+      policy: policyOf('resolver', []),
       denials: [],
       clones: [CLONE, '/repos/payments'],
       harnessServers: [],
@@ -199,14 +214,11 @@ describe("ClaudePermissionsUtils.of: an agent's policy in Claude Code's words", 
 
   test('Given the servers Claude Code loads by itself, when a session’s permissions are written, then every one it is not granted is denied whole, and those it is granted, by their harness name or their key, are not', () => {
     const { deny, allow } = permissions.of({
-      policy: {
-        ...ACTOR_PROFILES.resolver.policy,
-        mcp: [
-          workflow('claim_ticket'),
-          { server: 'atlassian', harnessName: 'Atlassian', tools: ['getJiraIssue'] },
-          { server: 'datadog', harnessName: 'claude_ai_Datadog', tools: ['search_datadog_logs'] },
-        ],
-      },
+      policy: policyOf('resolver', [
+        workflow('claim_ticket'),
+        { server: 'atlassian', harnessName: 'Atlassian', tools: ['getJiraIssue'] },
+        { server: 'datadog', harnessName: 'claude_ai_Datadog', tools: ['search_datadog_logs'] },
+      ]),
       denials: [],
       clones: [],
       harnessServers: [
@@ -233,10 +245,7 @@ describe("ClaudePermissionsUtils.of: an agent's policy in Claude Code's words", 
   test('Given a grant of every tool of a server, when it is written, then the server is allowed whole', () => {
     expect(
       permissions.of({
-        policy: {
-          ...ACTOR_PROFILES.resolver.policy,
-          mcp: [{ server: 'buildkite-mcp', harnessName: null, tools: null }],
-        },
+        policy: policyOf('resolver', [{ server: 'buildkite-mcp', harnessName: null, tools: null }]),
         denials: [],
         clones: [],
         harnessServers: [],

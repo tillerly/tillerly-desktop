@@ -40,13 +40,15 @@ interface DetailProps {
   editing: KeyedEditing<ConnectorFormValues>;
 }
 
-// The detail pane: the connector chosen, else what an empty list says.
+// The detail pane: the connector chosen, else what an empty list says. Keyed by the connector, so
+// another chosen starts a detail of its own: a refusal of the one before (its save, its test) is
+// never said on the next one's panel.
 const Detail = ({ connector, editing }: DetailProps) => {
   const { t } = useTranslation('connectors');
   if (connector === null) {
     return <EmptyState>{t('detail.empty')}</EmptyState>;
   }
-  return <ConnectorDetail connector={connector} editing={editing} />;
+  return <ConnectorDetail key={connector.id} connector={connector} editing={editing} />;
 };
 
 // Settings › Connectors (/settings/connectors/:id): every connector in its group with its

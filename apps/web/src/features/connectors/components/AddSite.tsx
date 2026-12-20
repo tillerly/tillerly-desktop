@@ -83,6 +83,7 @@ export const AddSite = ({ trackers, onAdded }: AddSiteProps) => {
         },
       }),
     FIELD_ISSUES,
+    create,
   );
 
   const set = (field: TextField) => (event: ChangeEvent<HTMLInputElement>) =>

@@ -9,6 +9,7 @@ import { PolicyRulesService } from './policy-rules.service';
 import { PolicyRepository } from './policy.repository';
 import { PrismaPolicyRepository } from './prisma/prisma-policy.repository';
 import { CodeGrantsUtils } from './utils/code-grants.utils';
+import { DestinationLimitsUtils } from './utils/destination-limits.utils';
 import { PolicyLimitsUtils } from './utils/policy-limits.utils';
 import { PolicyPromptUtils } from './utils/policy-prompt.utils';
 import { PolicyRefusalsUtils } from './utils/policy-refusals.utils';
@@ -29,6 +30,7 @@ import { PolicyRefusalsUtils } from './utils/policy-refusals.utils';
     PolicyRulesService,
     PolicyMapper,
     PolicyLimitsUtils,
+    DestinationLimitsUtils,
     PolicyPromptUtils,
     CodeGrantsUtils,
     PolicyRefusalsUtils,

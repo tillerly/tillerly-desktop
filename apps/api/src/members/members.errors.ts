@@ -79,11 +79,12 @@ export class SuperAdminNotAMember extends ConflictError {
 }
 
 // A route of an organization's people, in a person's own tenant: it has no team, no member
-// but its owner, no invitation.
+// but its owner, no invitation. Said in the glossary's words: the tenant is never on screen, the
+// person reads their own as "Personal".
 export class NotAnOrganization extends ForbiddenError {
   readonly code = NOT_AN_ORGANIZATION;
 
   constructor() {
-    super('This is an organization’s: your own tenant has no teams, members or invitations.');
+    super('Only an organization has teams, members and invitations: there are none in Personal.');
   }
 }

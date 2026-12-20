@@ -39,14 +39,23 @@ every job (`MemberPolicyUtils`, the same shape):
 | Refusal | When |
 | --- | --- |
 | `AGENT_RUNS_NO_COMMAND` | a command, a destination or a command secret for an agent whose shell is `none` (`RUNS_COMMANDS`) |
-| `COMMAND_NEVER_OUTSIDE_THE_SANDBOX` | a command — a rule's or a command secret's — whose program (its first word's last part, in lower case, its version dropped: `PROGRAM_VERSION`, so `/usr/bin/Python3.12` is `python`) is in `NEVER_OUTSIDE_THE_SANDBOX`: git, whose push is the Runner's alone (D86); a shell or an interpreter; what installs or runs a package, another program or the repository's own code, which the session writes; an editor or a pager, which opens a shell; what relays a connection |
-| `DESTINATION_NEVER_REACHED` | the loopback (`localhost`, `127.0.0.1`) on the API's port |
+| `COMMAND_NEVER_OUTSIDE_THE_SANDBOX` | a command — a rule's or a command secret's — whose program (its first word's last part, in lower case, its version dropped: `PROGRAM_VERSION`, so `/usr/bin/Python3.12` is `python`) is in `NEVER_OUTSIDE_THE_SANDBOX` — by its name, or by a prefix, a name ending in `*` (`git-*`, git's own `git-<command>`): git and the code hosts' CLIs (`gh`, `glab`, `hub`), whose push and merge are the Runner's alone (D86); a shell — `busybox` and `toybox` among them — or an interpreter (`nodejs`, `pypy` too); what installs or runs a package or another program, a wrapper that starts the program after it included (`caffeinate`, `arch`, `stdbuf`, `setsid`, `flock`, `parallel`); an editor or a pager, which opens a shell; what relays or opens a connection (`openssl`); and a program named by a relative path (`./run.sh`, `bin/deploy`: `REPOSITORY_PROGRAM`), the repository's own code, which the session writes; and a first word that is no program (`NOT_A_PROGRAM`): a variable set before the program (`A=1 git push`, which a shell reads as `git push`) or `.` (`. run.sh`, as `source`, which the list holds). An absolute path is compared by its last part, so a script of the session's worktree named by its absolute path is not told apart: the machine's confirmation shows the path (D160). The Runner holds the same list again on every job and every command a session asks for (`OutsideCommandsUtils`); the page says "never these programs", their list under **See the programs** (D153) |
+| `DESTINATION_NEVER_REACHED` | the loopback (`localhost`, an address of `127/8` or `0/8`) on the API's port |
+| `DESTINATION_WHOLE_DOMAIN` | a destination naming every host of a top-level domain (`*.com`, `WHOLE_DOMAIN`) |
+| `DESTINATION_CODE_HOST` | a code host's name, a `*.` covering one (`*.github.com`), or an address of its published ranges — the protocol's `CODE_HOST_NAMES` and `CODE_HOST_RANGES` (D213) |
+| `DESTINATION_CLOUD_METADATA` | where a cloud serves its metadata, by name or address (`CLOUD_METADATA_NAMES`, `CLOUD_METADATA_RANGES`) |
+
+A destination's host is read as the address it is before these are compared (`DestinationLimitsUtils`, by
+WHATWG's URL parser): `2852039166` and `0xa9.0xfe.0xa9.0xfe` are `169.254.169.254`, `0x7f.1` is
+`127.0.0.1`, as every client reads them. It is stored as written. A name that resolves to a code host is
+not known at write: the Runner's proxy refuses it by the address it resolves to (D213).
 | `ALL_TOOLS_OF_CUSTOM_SERVER_ONLY` | every tool (`*`) of a connector the code integrates in a role |
 | `VARIABLE_RESERVED` | a variable that changes how a program or the sandbox's proxy starts (`PATH`, `NODE_OPTIONS`, `DYLD_*`, `HTTPS_PROXY`…: `RESERVED_VARIABLE`). The harness's own (Claude Code's `CLAUDE*`, `ANTHROPIC_*`) its adapter names (`HarnessAdapter.reservedEnvPrefixes`): the Runner refuses them, once it knows the job's harness; the API, which names no harness, does not |
 | `POLICY_FULL` | one line more of a kind than a session's job carries — 50 commands, 50 destinations, 20 command secrets (`POLICY_CAPACITY`, from the protocol's `JOB_*_MAX`) —, counted before the write: past it every session of its agents would be refused. On Settings › Policies the count is read before the write, outside it: two lines added at the same instant may pass it by one, and the job is then refused as before ([below](#against-the-standards)); a Permission request's Always counts it again in the transaction that writes the rule, where two at once cannot (`PolicyRulesService.grant`). A tool has no bound |
 
-The rest no rule opens either: the code hosts and the control plane by name, the link-local addresses
-(the proxy, D133), the hidden files (`denyRead`).
+The rest no rule opens either: the code hosts and the control plane by name, the code hosts and the
+clouds' metadata by address too, a tunnel whose TLS asks for another host than its own, the link-local
+addresses (the proxy, D133, D213), the hidden files (`denyRead`).
 
 ## A session
 
@@ -141,7 +150,9 @@ API does not reach, is what stops it.
   of ways**, the first that holds — nothing unconfirmed: granted, nothing asked; a [Tillerly Desktop](desktop.md)
   watching the control socket (`GET /watch`, which `ControlServer` tells through `watching`): asked —;
   else **refused at once**. Asked, the job is added to `asking` (a `BehaviorSubject`: its id, its run, the
-  keys of its tickets, the lines, when), which the control socket's state carries
+  keys of its tickets, the lines, when, and why — its `reason`, `policy` here, `permission_request` for a
+  command a Permission request allowed during the session (`SessionPermissionsService.confirmedOnMachine`),
+  which the app's window says apart; a Runner of an earlier version says none, read as `policy`), which the control socket's state carries
   ([runner](runner.md#the-control-socket-d157)); the app's window **Confirm on this machine** answers
   every line at once (`POST /confirmations`, `answer`). The session waits **within its timeout**:
   the wait is taken from its harness's (`ActiveJob.waitedMs`, `HarnessProcessService`). A cancel or the
@@ -218,10 +229,12 @@ Policies (`/policies`, in the sidebar after Outcomes with a shield, D156; by age
 tab per agent**, those that run commands first, the one open in the URL (`?agent=`, `agent-tabs.ts`), each
 with the count of the member's lines for it. A tab says whether its agent runs commands, then:
 
-- **Refused recently**, when there is any: what its agent's sessions of the last
+- **Refused recently**, always: what its agent's sessions of the last
   `POLICY_REFUSALS_WINDOW_DAYS` (14) were refused that a rule can allow (`GET /api/policies/refusals`,
   below), each with how many sessions, when last — a link to the last — and **Allow**, which opens the
-  rule's dialog filled (`refusals.ts`). A rule written reads it again: what it allows leaves it.
+  rule's dialog filled (`refusals.ts`); "Nothing refused recently." while there is none, the lines
+  alone waiting while they are read (`RefusedRecently`). A rule written reads it again: what it allows
+  leaves it.
 - **Tools**, by MCP server (`servers.ts`): the code's — the workflow server's, the Runner's, each
   connector's that fills a role (`AgentGrantsView.servers`) — and the member's tool rules together, the
   code's marked *code* and locked, the member's *yours* and removable; a server's tools behind its row.
@@ -240,7 +253,7 @@ with the count of the member's lines for it. A tab says whether its agent runs c
 | --- | --- |
 | Question | *What may this agent do, and what was it refused?* |
 | Primary action | Allow — a refused line's, or a section's |
-| States | loading, a skeleton (`PolicySkeleton`); nothing refused: no section; a section empty; a server's tools not read: why, and the field of a name; error (the page's); a refusal in its dialog or beside its Remove |
+| States | loading, a skeleton (`PolicySkeleton`); nothing refused: no section; a section empty; a server's tools not read: why, and the field of a name; error (the page's); a refusal in its dialog — gone once a field is edited or the schema refuses the next submit (the mutation given to `useSchemaForm`, which resets only a refusal that stands, never an add on its way) — or beside its Remove |
 | Words | Policy, Rule, Command secret (glossary) |
 
 ## The endpoints of the page (D155)
@@ -325,6 +338,10 @@ The Policy reaches into the code of other nodes, which keep those files:
 
 ## Against the standards
 
+- **`MachineConfirmationsService.write` chains its writes with `written.catch(() => undefined)`**: the
+  failure is its caller's — `write` returns the write itself, which throws —, the chain only goes on to the
+  next write; the lint reads it as a catch failing open → the chain kept as a queue of its own
+  (`CoalesceUtils`' shape) that never holds a failure.
 - **Settings › Policies counts a Policy's room before it writes, outside the write** (`POLICY_FULL`):
   `PoliciesService.addRule` (through `PolicyRulesService.checked`) and `addCommandSecret` read the count,
   then insert — a read-then-write, so two lines added at the same instant may pass the capacity by one,
@@ -352,7 +369,7 @@ The Policy reaches into the code of other nodes, which keep those files:
   `toggledTools` and `toggledAgents` are one operation twice; `FOR_EVERY_AGENT` restates the API's
   `AGENT_RUNS_NO_COMMAND`; a failed read of the connectors takes the whole page, though only the picker
   needs them; the picker's "fix it on Settings › Connectors" has no link; a connector's write does not
-  read the Policy again (`connectors/queries.ts`); Refused recently appears once read, pushing Tools down.
+  read the Policy again (`connectors/queries.ts`); Refused recently's lines appear once read, pushing Tools down.
   On the API's side, `PoliciesService.connectorTools` reads the connector twice (`connectors.get`, then
   `ConnectorToolsService`), and `CodeGrantsUtils` writes a connector's `{id, key, name}` as the mapper's
   `toPolicyConnector` does.

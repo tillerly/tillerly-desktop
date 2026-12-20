@@ -25,6 +25,9 @@ export interface AppConfig {
   databaseUrl: string;
   // TILLERLY_DATABASE_POOL_SIZE (D122): the most connections the pool to PostgreSQL holds at once.
   databasePoolSize: number;
+  // TILLERLY_HARNESS_API_URL: where a harness's API key is tested in place of its vendor's API (the
+  // end-to-end tests' fake); null: the vendor's own.
+  harnessApiUrl: string | null;
   host: string;
   port: number;
   // Vite's port, in development only (DASHBOARD_DEV_PORTS): it proxies /api here with the browser's

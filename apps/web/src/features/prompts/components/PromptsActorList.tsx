@@ -25,8 +25,8 @@ interface ActorRowProps {
 }
 
 // What an actor's sessions run, under its name; when the library could not be read, its name alone:
-// the actors are the code's, and stay.
-const ActorLines = ({ actor, library }: Omit<ActorRowProps, 'selected'>) => {
+// the actors are the code's, and stay. A row of the list, and of its menu (D218).
+export const ActorLines = ({ actor, library }: Omit<ActorRowProps, 'selected'>) => {
   const part = actorPromptsOf(library, actor);
   if (part === null) {
     return <span className="truncate">{actorNameOf(actor)}</span>;
@@ -93,7 +93,8 @@ const Actors = () => {
 
 // The four actors, in the sidebar under the navigation while Prompts is open (07-PROMPTS.md, Sidebar
 // list): each a link to its Library, what its sessions run under its name, the one shown marked.
-// Hidden when the sidebar is collapsed to its icons.
+// Hidden when the sidebar is collapsed to its icons, where Prompts' icon opens it in a menu
+// (PromptsListMenu, D218).
 export const PromptsActorList = () => {
   const inPrompts = useMatch(patternInShownTenant(`${PROMPTS_PATH}/*`));
   if (inPrompts === null) {

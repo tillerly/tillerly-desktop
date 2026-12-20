@@ -8,7 +8,8 @@ import { RunEnvironmentUtils } from '../../src/sessions/utils/run-environment.ut
 // exported in the Runner's shell, and what its harness removes, never reach a session — a service's
 // secret the machine's settings name neither —, while the variables a toolchain needs, its
 // harness's prefixes and the names the machine adds pass, with the run's own `TMPDIR`, its
-// harness's variables and its command secrets.
+// harness's variables and its command secrets; its git given no credential helper and no prompt for a
+// login, over a machine's variable of the same name (D213).
 
 const environment = new RunEnvironmentUtils(new NodePathUtils(), new EnvironmentUtils());
 const adapter: EnvironmentInput['adapter'] = {
@@ -30,6 +31,7 @@ const SET = [
   'XDG_CONFIG_HOME',
   'HTTPS_PROXY',
   'TMPDIR',
+  'GIT_CONFIG_COUNT',
 ];
 const saved = new Map(SET.map((name) => [name, process.env[name]]));
 
@@ -50,7 +52,7 @@ const sessionEnvironment = (): NodeJS.ProcessEnv =>
     repoPath: null,
     tmpDir: '/tmp/tillerly-run-1',
     // the machine's settings name a service's secret too: it is never passed (D113)
-    machineVariables: ['MACHINE_ADDED', 'TILLERLY_TOKEN_KEY'],
+    machineVariables: ['MACHINE_ADDED', 'TILLERLY_TOKEN_KEY', 'GIT_CONFIG_COUNT'],
     harnessEnv: { HARNESS_IDLE_TIMEOUT: '3600000' },
     secretValues: { VAULT_TOKEN: 'from-its-command' },
   });
@@ -104,5 +106,21 @@ describe('RunEnvironmentUtils.environmentFor: an allowlist (D113, D176)', () => 
       secret: 'from-its-command',
       path: process.env.PATH,
     });
+  });
+
+  test("Given a credential helper of git on the machine, and a machine's variable of git's, when a session's environment is made, then its git asks no helper and prompts for no login (D213)", () => {
+    // given
+    process.env.GIT_CONFIG_COUNT = '3';
+
+    // when
+    const env = sessionEnvironment();
+
+    // then
+    expect({
+      count: env.GIT_CONFIG_COUNT,
+      key: env.GIT_CONFIG_KEY_0,
+      value: env.GIT_CONFIG_VALUE_0,
+      prompt: env.GIT_TERMINAL_PROMPT,
+    }).toStrictEqual({ count: '1', key: 'credential.helper', value: '', prompt: '0' });
   });
 });

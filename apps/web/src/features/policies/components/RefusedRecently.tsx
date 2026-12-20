@@ -53,31 +53,11 @@ const ALLOW: Record<PolicyRefusalKind, (props: AllowProps) => ReactNode> = {
   ),
 };
 
-// What the agent's recent sessions were refused that a rule can allow (D155), each with Allow;
-// nothing when nothing was, or while it is read.
+// What the agent's recent sessions were refused that a rule can allow (D155), each with Allow: the
+// section always there, saying so while nothing was; its lines alone wait while they are read.
 export const RefusedRecently = (props: RefusedProps) => {
-  const refusals = useRefusals(props.agent);
-  return (
-    <Async
-      query={refusals}
-      loading={null}
-      isEmpty={(view) => view.refusals.length === 0}
-      empty={null}
-    >
-      {(view) => <RefusedLines refusals={view.refusals} owner={props} />}
-    </Async>
-  );
-};
-
-// The refused lines, each with how often, its last session and Allow.
-const RefusedLines = ({
-  refusals,
-  owner: props,
-}: {
-  refusals: readonly PolicyRefusalView[];
-  owner: RefusedProps;
-}) => {
   const { t } = useTranslation('policies');
+  const refusals = useRefusals(props.agent);
   return (
     <section
       aria-labelledby="policy-refused"
@@ -91,27 +71,48 @@ const RefusedLines = ({
           {t('recent.description', { count: POLICY_REFUSALS_WINDOW_DAYS })}
         </p>
       </div>
-      <ul className="flex flex-col gap-1">
-        {refusals.map((refusal) => (
-          <li key={refusalKeyOf(refusal)} className="flex items-center gap-3 text-sm">
-            <span className="min-w-0 flex-1 font-mono break-all">{refusalTargetOf(refusal)}</span>
-            <Link
-              to={inShownTenant(runPath(refusal.lastRunId))}
-              className="text-xs text-muted-foreground underline-offset-4 hover:underline"
-              aria-label={t('recent.lastRunLink', { facts: refusalFactsOf(refusal) })}
-            >
-              {refusalFactsOf(refusal)}
-            </Link>
-            {ALLOW[refusal.kind]({
-              view: props.view,
-              agent: props.agent,
-              connectors: props.connectors,
-              seed: refusalSeedOf(refusal, props.agent),
-              label: t('recent.allow'),
-            })}
-          </li>
-        ))}
-      </ul>
+      <Async
+        query={refusals}
+        loading={null}
+        isEmpty={(view) => view.refusals.length === 0}
+        empty={<p className="text-sm text-muted-foreground">{t('recent.none')}</p>}
+      >
+        {(view) => <RefusedLines refusals={view.refusals} owner={props} />}
+      </Async>
     </section>
+  );
+};
+
+// The refused lines, each with how often, its last session and Allow.
+const RefusedLines = ({
+  refusals,
+  owner: props,
+}: {
+  refusals: readonly PolicyRefusalView[];
+  owner: RefusedProps;
+}) => {
+  const { t } = useTranslation('policies');
+  return (
+    <ul className="flex flex-col gap-1">
+      {refusals.map((refusal) => (
+        <li key={refusalKeyOf(refusal)} className="flex items-center gap-3 text-sm">
+          <span className="min-w-0 flex-1 font-mono break-all">{refusalTargetOf(refusal)}</span>
+          <Link
+            to={inShownTenant(runPath(refusal.lastRunId))}
+            className="text-xs text-muted-foreground underline-offset-4 hover:underline"
+            aria-label={t('recent.lastRunLink', { facts: refusalFactsOf(refusal) })}
+          >
+            {refusalFactsOf(refusal)}
+          </Link>
+          {ALLOW[refusal.kind]({
+            view: props.view,
+            agent: props.agent,
+            connectors: props.connectors,
+            seed: refusalSeedOf(refusal, props.agent),
+            label: t('recent.allow'),
+          })}
+        </li>
+      ))}
+    </ul>
   );
 };

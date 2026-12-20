@@ -102,8 +102,9 @@ export interface SessionTarget {
 // a run blocked by its owner reads no harness, and one whose Runner is away resolves no connector.
 export interface PreparationFacts {
   run: PlannableRun;
-  // Its member is in a team (D51).
-  inATeam: () => Promise<boolean>;
+  // The team rule lets its member run sessions (D51): in a team of the organization, or in their
+  // own tenant, which has none.
+  teamRuleHolds: () => Promise<boolean>;
   // What it works on, or what blocks it.
   target: () => Promise<TargetOrBlocked>;
   // The same, once the rows before the target's held.
@@ -218,8 +219,9 @@ export interface DocumentationPages {
 // What whose a session is reads, before anything of it is prepared.
 export interface RunOwnerFacts {
   run: PlannableRun;
-  // Its member is in a team (D51).
-  inATeam: boolean;
+  // The team rule lets its member run sessions (D51): in a team of the organization, or in their
+  // own tenant, which has none.
+  teamRuleHolds: boolean;
 }
 
 // What the project rules of a run read.

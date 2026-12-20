@@ -40,6 +40,7 @@ export const ResetCode = ({ email, onAnotherEmail }: ResetCodeProps) => {
         onSuccess: () => void navigate(ROOT_PATH, { replace: true }),
       }),
     PASSWORD_ISSUES,
+    setNewPassword,
   );
   return (
     <AuthSplit

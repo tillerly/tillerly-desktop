@@ -109,3 +109,16 @@ export const OPEN_STEP_STATES: readonly BuilderStepState[] = [
   'needs_you',
   'failed',
 ];
+
+// The states a Step leaves when its session starts — the planner's and the publisher's from an open
+// state, a resolver's from done too, as a new attempt (BuilderFlowUtils) —: a Step in one of them
+// whose session waits to start says queued until it starts (D219). The other Steps have no session.
+export const QUEUED_FROM: Readonly<Record<BuilderStep, ReadonlySet<BuilderStepState>>> = {
+  plan: new Set(OPEN_STEP_STATES),
+  publish: new Set(OPEN_STEP_STATES),
+  resolve: new Set(OPEN_STEP_STATES.concat('done')),
+  pull_request: new Set(),
+  ci: new Set(),
+  qa: new Set(),
+  merge: new Set(),
+};

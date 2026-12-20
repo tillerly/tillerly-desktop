@@ -6,7 +6,8 @@ import type { WaitingReason } from '../../src/runs/views/views.interface';
 
 // The waiting sessions' alert at read time: a wait for the person's Runner is said by the
 // Runner's state now, never by the sentence stored when the session was prepared; any other wait,
-// and one stored before its code was, by its sentence.
+// and one stored before its code was, by its sentence; each with the page its Fix it opens — the
+// machine's for a wait its state says, Settings for any other.
 const reasons = new WaitingReasonsUtils(new OptionalUtils());
 
 const STORED_OFFLINE: WaitingReason = {
@@ -39,16 +40,22 @@ const OFFLINE: RunnerWait = {
 
 const PAUSED: RunnerWait = { state: 'paused', reason: STORED_PAUSED.reason };
 
+// A reason as the alert says it, and where its Fix it goes.
+const onTheMachine = (reason: string) => ({ reason, link: '/settings/runner' });
+const inSettings = (reason: string) => ({ reason, link: '/settings' });
+
 describe("The waiting sessions' reasons, read at read time", () => {
   test('Given sessions stored connecting, when the Runner is offline now, then each says offline', () => {
     expect(reasons.reasonsOf([STORED_CONNECTING, STORED_CONNECTING], OFFLINE)).toEqual([
-      OFFLINE.reason,
-      OFFLINE.reason,
+      onTheMachine(OFFLINE.reason),
+      onTheMachine(OFFLINE.reason),
     ]);
   });
 
   test('Given a session stored offline, when the Runner is connecting now, then it says connecting', () => {
-    expect(reasons.reasonsOf([STORED_OFFLINE], CONNECTING)).toEqual([CONNECTING.reason]);
+    expect(reasons.reasonsOf([STORED_OFFLINE], CONNECTING)).toEqual([
+      onTheMachine(CONNECTING.reason),
+    ]);
   });
 
   test('Given sessions waiting for the Runner, when it is connected now, then none of them is said', () => {
@@ -57,10 +64,10 @@ describe("The waiting sessions' reasons, read at read time", () => {
 
   test('Given a wait of another kind, or one stored before its code, then its own sentence is said, whatever the Runner', () => {
     expect(reasons.reasonsOf([NO_CONNECTOR, BEFORE_ITS_CODE], CONNECTING)).toEqual([
-      NO_CONNECTOR.reason,
-      BEFORE_ITS_CODE.reason,
+      inSettings(NO_CONNECTOR.reason),
+      inSettings(BEFORE_ITS_CODE.reason),
     ]);
-    expect(reasons.reasonsOf([NO_CONNECTOR], null)).toEqual([NO_CONNECTOR.reason]);
+    expect(reasons.reasonsOf([NO_CONNECTOR], null)).toEqual([inSettings(NO_CONNECTOR.reason)]);
   });
 });
 
@@ -69,13 +76,13 @@ describe("The sessions the person's pause holds (D204)", () => {
     const waiting = [STORED_PAUSED, STORED_OFFLINE, NO_CONNECTOR];
 
     expect(reasons.pausedCountOf(waiting, PAUSED)).toBe(2);
-    expect(reasons.reasonsOf(waiting, PAUSED)).toEqual([NO_CONNECTOR.reason]);
+    expect(reasons.reasonsOf(waiting, PAUSED)).toEqual([inSettings(NO_CONNECTOR.reason)]);
   });
 
   test('Given a session stored paused, when the person resumed, then none is held, and it says where the Runner is now, if it is away', () => {
     expect(reasons.pausedCountOf([STORED_PAUSED], null)).toBe(0);
     expect(reasons.pausedCountOf([STORED_PAUSED], OFFLINE)).toBe(0);
-    expect(reasons.reasonsOf([STORED_PAUSED], OFFLINE)).toEqual([OFFLINE.reason]);
+    expect(reasons.reasonsOf([STORED_PAUSED], OFFLINE)).toEqual([onTheMachine(OFFLINE.reason)]);
     expect(reasons.reasonsOf([STORED_PAUSED], null)).toEqual([]);
   });
 });

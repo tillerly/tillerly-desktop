@@ -99,6 +99,13 @@ export const triage = {
     bugsIn_zero: 'No bug filed',
     bugsIn_one: '{{count}} bug filed in {{tracker}}',
     bugsIn_other: '{{count}} bugs filed in {{tracker}}',
+    // A triage queued or running: it has filed nothing yet, or may file more.
+    bugsSoFar_zero: 'No bug filed yet',
+    bugsSoFar_one: '{{count}} bug filed so far',
+    bugsSoFar_other: '{{count}} bugs filed so far',
+    bugsSoFarIn_zero: 'No bug filed yet',
+    bugsSoFarIn_one: '{{count}} bug filed in {{tracker}} so far',
+    bugsSoFarIn_other: '{{count}} bugs filed in {{tracker}} so far',
     owner: 'Owner',
     status: 'Status',
     time: 'Time',

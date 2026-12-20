@@ -1,17 +1,46 @@
 import { useState, type KeyboardEvent } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { useProjects } from '@/features/workspace';
+import { PROJECTS_PATH } from '@/lib/pages/paths/workspace';
+import { inShownTenant } from '@/lib/pages/tenant-paths';
+import { linkClassName } from '@tillerly/ui/molecules/Link';
 import { Input } from '@tillerly/ui/atoms/input';
 import { ScrollArea } from '@tillerly/ui/atoms/scroll-area';
 import type { SchemaFields } from '@tillerly/ui/lib/form/schema-field';
 import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
 import { Async } from '@tillerly/ui/organisms/Async';
 import type { NewPlanField } from '../form/new-plan';
-import { isSearchSubmit, newPlanCandidatesOf, offerOf, pickerLegendOf } from '../repositories';
+import {
+  isSearchSubmit,
+  newPlanCandidatesOf,
+  noCandidateOf,
+  offerOf,
+  pickerLegendOf,
+} from '../repositories';
 import { RepositoryOption } from './RepositoryOption';
 import type { ProjectView } from '@tillerly/contracts/projects/projects.types';
 
+// The list with none to offer: none matches the search, or there is no repository at all — then
+// where they come from, Settings › Projects.
+const NoCandidate = ({ projects }: { projects: readonly ProjectView[] }) => {
+  const { t } = useTranslation('plans');
+  return (
+    <span className="p-2 text-sm text-muted-foreground">
+      <Trans
+        t={t}
+        i18nKey={noCandidateOf(projects)}
+        components={{
+          projects: <Link to={inShownTenant(PROJECTS_PATH)} className={linkClassName} />,
+        }}
+      />
+    </span>
+  );
+};
+
 interface CandidatesProps {
+  // Every project read, and those the list offers.
+  projects: readonly ProjectView[];
   candidates: ProjectView[];
   selected: readonly string[];
   onToggle: (projectId: string) => void;
@@ -20,10 +49,9 @@ interface CandidatesProps {
   invalid: boolean;
 }
 
-const Candidates = ({ candidates, selected, onToggle, invalid }: CandidatesProps) => {
-  const { t } = useTranslation('plans');
+const Candidates = ({ projects, candidates, selected, onToggle, invalid }: CandidatesProps) => {
   if (candidates.length === 0) {
-    return <span className="p-2 text-sm text-muted-foreground">{t('newPlan.noMatch')}</span>;
+    return <NoCandidate projects={projects} />;
   }
   return (
     <>
@@ -80,6 +108,7 @@ export const RepositoryPicker = ({ selected, onToggle, form }: RepositoryPickerP
               <Async query={projects}>
                 {(list) => (
                   <Candidates
+                    projects={list}
                     candidates={newPlanCandidatesOf(list, { selected, search })}
                     selected={selected}
                     onToggle={onToggle}

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
-import { date, list } from '@tillerly/ui/lib/format/format';
+import { list } from '@tillerly/ui/lib/format/format';
 import type { KeyedEditing } from '@/lib/form/use-edits';
 import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import { Button } from '@tillerly/ui/atoms/button';
@@ -23,7 +23,7 @@ import {
   type ConnectorFormValues,
 } from '../connector-form';
 import { FIELD_ISSUES } from '../form';
-import { blockOf } from '../connector-state';
+import { blockOf, stoppedDayOf } from '../connector-state';
 import { BLOCK_LABEL, GROUP_LABEL, PRIMARY_LABEL } from '../labels';
 import { CONNECTORS_PATH } from '@/lib/pages/paths/connectors';
 import {
@@ -37,6 +37,7 @@ import { FIELDS_OF } from './ConnectorFields';
 import { ConnectorStatusMessage } from './ConnectorStatusMessage';
 import type { ConnectorView } from '@tillerly/contracts/connectors/connectors.types';
 import { inShownTenant } from '@/lib/pages/tenant-paths';
+import { saidBeside } from '@/lib/http/client';
 
 // A credential refused or expired, in the black card: when, and the projects that wait.
 const BlocksCard = ({ connector }: { connector: ConnectorView }) => {
@@ -47,7 +48,7 @@ const BlocksCard = ({ connector }: { connector: ConnectorView }) => {
   }
   return (
     <AskCard title={t('detail.blocks.title')}>
-      {t(BLOCK_LABEL[block.kind], { name: connector.name, day: date(block.day) })}{' '}
+      {t(BLOCK_LABEL[block.kind], { name: connector.name, day: stoppedDayOf(block) })}{' '}
       {t('detail.blocks.projects', {
         count: block.projects.length,
         projects: list(block.projects),
@@ -88,7 +89,7 @@ const RemoveCredential = ({
         description={t('credentials:summary.removeDescription')}
         confirmLabel={t('credentials:summary.removeConfirm')}
         destructive
-        onConfirm={() => void remove.mutateAsync(connector.id).then(onDone, () => undefined)}
+        onConfirm={() => void remove.mutateAsync(connector.id).then(onDone, saidBeside)}
       >
         {t('credentials:summary.remove')}
       </ConfirmButton>
@@ -116,10 +117,9 @@ const DeleteConnector = ({ connector }: { connector: ConnectorView }) => {
         confirmLabel={t('card.delete.confirm')}
         destructive
         onConfirm={() =>
-          void remove.mutateAsync(connector.id).then(
-            () => navigate(inShownTenant(CONNECTORS_PATH), { replace: true }),
-            () => undefined,
-          )
+          void remove
+            .mutateAsync(connector.id)
+            .then(() => navigate(inShownTenant(CONNECTORS_PATH), { replace: true }), saidBeside)
         }
       >
         {t('card.delete.button')}
@@ -153,15 +153,13 @@ export const ConnectorDetail = ({ connector, editing }: ConnectorDetailProps) =>
         return;
       }
       // The toast follows the promise: it is said even once another connector is shown.
-      void save.mutateAsync({ id: connector.id, saves }).then(
-        () => {
-          saved(edits);
-          toast.success(t('detail.saved', { name: connector.name }));
-        },
-        () => undefined,
-      );
+      void save.mutateAsync({ id: connector.id, saves }).then(() => {
+        saved(edits);
+        toast.success(t('detail.saved', { name: connector.name }));
+      }, saidBeside);
     },
     FIELD_ISSUES,
+    save,
   );
   const Fields = FIELDS_OF[connector.authMode];
   return (

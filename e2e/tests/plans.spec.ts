@@ -153,7 +153,7 @@ test.describe('Plans: the conversation, the questions, the drafts and Publish', 
     await expect(detail.getByRole('region', { name: 'Domain terms' })).toBeVisible();
   });
 
-  test('Given the member starting a plan, when they fill its form at /plans/new, then its page opens on the brief; its menu deletes it, asked first', async ({
+  test('Given the member starting a plan, when they fill its form at /plans/new, would leave it — asked first, they stay — and double-click Start planning, then one plan is made, its owner named and reassignable, and its page opens on the brief; its menu offers Reassign, and deletes it asked first', async ({
     page,
   }) => {
     await projectOf(page);
@@ -167,9 +167,30 @@ test.describe('Plans: the conversation, the questions, the drafts and Publish', 
     await page
       .getByLabel('What do you want to build?')
       .fill('Remind a customer of an unpaid invoice.');
-    await page.getByRole('button', { name: 'Start planning' }).click();
+    // Leaving it written asks first: Keep editing stays, what was written kept. Started, the plan's
+    // page opens without a question.
+    await page.getByRole('link', { name: 'Outcomes', exact: true }).click();
+    const leave = page.getByRole('alertdialog', { name: 'Discard this new plan?' });
+    await expect(leave).toContainText('What you wrote and chose is not saved: no plan starts.');
+    await leave.getByRole('button', { name: 'Keep editing' }).click();
+    await expect(page).toHaveURL(inATenantUrl(`${PLANS}/new`));
+    await expect(page.getByLabel('Title')).toHaveValue('Dunning emails');
+    // Two presses in one moment, before the request's state is drawn — what a double click lands as
+    // when the machine is slow: one body sent (useOneAtATime).
+    await page.getByRole('button', { name: 'Start planning' }).evaluate((button: HTMLElement) => {
+      button.click();
+      button.click();
+    });
 
     await expect(page.getByRole('heading', { name: 'Dunning emails', level: 1 })).toBeVisible();
+    const plans = await new StackApi(page).get<{
+      items: { title: string; owner: { name: string }; reassignable: boolean }[];
+    }>(PLANS);
+    const made = plans.items.filter(({ title }) => title === 'Dunning emails');
+    expect(made).toHaveLength(1);
+    // Its owner read with the list's owners, named, and the member who owns it may reassign it.
+    expect(made[0].owner.name).not.toBe('');
+    expect(made[0].reassignable).toBe(true);
     await expect(page.getByText('Remind a customer of an unpaid invoice.')).toBeVisible();
     await expect(
       page
@@ -186,6 +207,8 @@ test.describe('Plans: the conversation, the questions, the drafts and Publish', 
     expect(await conversationPromptOf(planId)).toBeNull();
 
     await page.getByRole('button', { name: 'More actions for this plan' }).click();
+    // The detail says the plan reassignable too: its menu offers it.
+    await expect(page.getByRole('menuitem', { name: 'Reassign', exact: true })).toBeVisible();
     await page.getByRole('menuitem', { name: 'Delete…' }).click();
     const confirm = page.getByRole('alertdialog', { name: 'Delete this plan?' });
     await expect(confirm).toContainText('Nothing is deleted on the ticket tracker');

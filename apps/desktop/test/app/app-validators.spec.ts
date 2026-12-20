@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import { machineChangeSchema } from '../../src/bridge/bridge.validators';
+import {
+  machineChangeSchema,
+  startNeutralNameSchema,
+  unrecordedNameSchema,
+} from '../../src/bridge/bridge.validators';
 import { secondInstanceSchema } from '../../src/app/runner-app.validators';
 
 // What the dashboard's page may ask to change of the machine (D206), read in the main process: a renderer is
@@ -33,6 +37,22 @@ describe('the variables the page may change', () => {
     'Given %s, which the service records itself, changes how a command runs or is no name, when it is set or removed, then it is refused',
     (name) => {
       expect([setting(name), removing(name)]).toEqual([false, false]);
+    },
+  );
+
+  test.each([
+    ['PATH', [false, true]],
+    ['TILLERLY_DATA_DIR', [false, true]],
+    ['NODE_OPTIONS', [true, false]],
+    ['DYLD_INSERT_LIBRARIES', [true, false]],
+    ['GCP_PROJECT', [true, true]],
+  ])(
+    'Given %s, then each reason holds or refuses it apart — the service records it, it changes how a command starts — so that the page says which',
+    (name, held) => {
+      expect([
+        unrecordedNameSchema.safeParse(name).success,
+        startNeutralNameSchema.safeParse(name).success,
+      ]).toEqual(held);
     },
   );
 

@@ -27,8 +27,8 @@ describe('moveOf', () => {
 });
 
 describe('actorsLineOf and toggledActorsOf', () => {
-  test('Given a block’s actors, when its row says them, then "Every actor" for the four, else their names in the API’s order', () => {
-    expect(actorsLineOf(roleBlock.actors)).toBe('Every actor');
+  test('Given a block’s actors, when its row says them, then "Every agent" for the four, else their names in the API’s order', () => {
+    expect(actorsLineOf(roleBlock.actors)).toBe('Every agent');
     expect(actorsLineOf(['planner', 'triage'])).toBe('Triage, Planner');
   });
 

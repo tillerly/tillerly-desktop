@@ -13,8 +13,8 @@ export const meView: MeView = {
   },
   // Her own tenant and Acme's.
   tenants: [
-    { id: 'tenant-ada', kind: 'personal', name: null, role: null },
-    { id: 'org-acme', kind: 'organization', name: 'Acme', role: 'admin' },
+    { id: 'tenant-ada', memberId: 'member-ada-personal', kind: 'personal', name: null, role: null },
+    { id: 'org-acme', memberId: 'member-ada', kind: 'organization', name: 'Acme', role: 'admin' },
   ],
   // Online, as every person of a hosted service (D185).
   entitlements: ['online'],

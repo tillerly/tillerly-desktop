@@ -11,13 +11,15 @@ import { PasswordLinkPage } from './PasswordLinkPage';
 // mocked: a password set and sent with the token, one too short, a link expired or used, a link
 // with no token, and on the hosted dashboard the link handed to the application (D180).
 
-// The hosted build, outside the application (D180), as a test turns it on.
-const hosting = vi.hoisted(() => ({ handsOff: false }));
+// The hosted build, outside the application (D180), as a test turns it on; and where the page runs, a
+// browser unless Tillerly Desktop's window.
+const hosting = vi.hoisted(() => ({ handsOff: false, client: 'browser' as 'browser' | 'desktop' }));
 vi.mock('@/lib/desktop/desktop', async (original) => {
   const actual = await original<typeof import('@/lib/desktop/desktop')>();
   return {
     outsideLinkOf: actual.outsideLinkOf,
     handsOff: () => hosting.handsOff,
+    clientOf: () => hosting.client,
   };
 });
 
@@ -110,5 +112,24 @@ describe('The page a password link opens, on the hosted dashboard outside Tiller
     expect(screen.queryByLabelText('New password')).toBeNull();
     expect(used).toBe(false);
     hosting.handsOff = false;
+  });
+});
+
+describe('The page a password link opens, in Tillerly Desktop’s window (D180)', () => {
+  test('Given a link opened in the window, which has no address bar, when the page shows, then it leads back to the dashboard’s root, with a token or without; in a browser it does not', async () => {
+    hosting.client = 'desktop';
+    server.use(lookingUp());
+    renderPage(<PasswordLinkPage />, { route: '/password#tok-grace' });
+
+    expect(
+      (await screen.findByRole('link', { name: 'Back to Tillerly' })).getAttribute('href'),
+    ).toBe('/');
+
+    renderPage(<PasswordLinkPage />, { route: '/password' });
+    expect(screen.getAllByRole('link', { name: 'Back to Tillerly' })).toHaveLength(2);
+
+    hosting.client = 'browser';
+    renderPage(<PasswordLinkPage />, { route: '/password' });
+    expect(screen.getAllByRole('link', { name: 'Back to Tillerly' })).toHaveLength(2);
   });
 });

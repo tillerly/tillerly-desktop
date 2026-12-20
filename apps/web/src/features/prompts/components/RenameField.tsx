@@ -29,6 +29,7 @@ export const RenameField = ({ prompt, onDone }: RenameFieldProps) => {
     () => parseRename(name),
     (body) => rename.mutate({ id: prompt.id, body }, { onSuccess: onDone }),
     RENAME_ISSUES,
+    rename,
   );
   const hintId = renameHintIdOf(prompt.id);
   return (

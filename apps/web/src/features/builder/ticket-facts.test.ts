@@ -1,19 +1,34 @@
 import { describe, expect, test } from 'vitest';
 import { builderTicket } from '@/mocks/fixtures/builder';
 import { runDetail } from '@/mocks/fixtures/runs';
-import { checksOf, runFactsOf, shortCommit, stepFactsOf, ticketMetaOf } from './ticket-facts';
+import {
+  checksOf,
+  runFactsOf,
+  shortCommit,
+  stepFactsOf,
+  stepStateOf,
+  ticketPlaceOf,
+} from './ticket-facts';
 
-// Proves the facts of a Builder ticket's page: the header's line, a Step's facts, a session's on
-// the Run tab, and the checks of its head commit with a short commit.
-describe('ticketMetaOf', () => {
-  test('Given an active ticket, when its header names it, then its key and its repository', () => {
-    expect(ticketMetaOf(builderTicket())).toBe('PAYX-1423 · acme-loan-checkout-web');
+// Proves the facts of a Builder ticket's page: the header's line after the key, a Step's state in
+// words and its facts, a session's on the Run tab, and the checks of its head commit with a short
+// commit.
+describe('ticketPlaceOf', () => {
+  test('Given an active ticket, when its header names it after its key, then its repository', () => {
+    expect(ticketPlaceOf(builderTicket())).toBe('acme-loan-checkout-web');
   });
 
   test('Given a merged ticket, when its header names it, then how its flow ended follows', () => {
-    expect(ticketMetaOf(builderTicket({ status: 'done' }))).toBe(
-      'PAYX-1423 · acme-loan-checkout-web · Done',
-    );
+    expect(ticketPlaceOf(builderTicket({ status: 'done' }))).toBe('acme-loan-checkout-web · Done');
+  });
+});
+
+describe('stepStateOf', () => {
+  test('Given a Step whose session waits to start, when its state is said, then Queued, with the reason it cannot start when it has one (D219)', () => {
+    const offline = 'Your machine is offline: open Tillerly Desktop on it';
+    expect(stepStateOf({ state: 'queued', blockedReason: offline })).toBe(`Queued — ${offline}`);
+    expect(stepStateOf({ state: 'queued', blockedReason: null })).toBe('Queued');
+    expect(stepStateOf({ state: 'running', blockedReason: null })).toBe('In progress');
   });
 });
 
@@ -22,6 +37,7 @@ describe('stepFactsOf', () => {
     const qa = {
       step: 'qa',
       state: 'pending',
+      blockedReason: null,
       attempt: 0,
       detail: {},
       startedAt: null,

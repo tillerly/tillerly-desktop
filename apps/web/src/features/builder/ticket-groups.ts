@@ -1,5 +1,5 @@
 import type {
-  BuilderStepState,
+  BuilderStepViewState,
   BuilderTicketStatus,
   BuilderStepView,
   BuilderTicketView,
@@ -21,8 +21,12 @@ import {
 // first, so a poll moves a row only when its state moves it to another group.
 export type TicketGroup = 'needsYou' | 'working' | 'waitingOnOthers' | 'all';
 
-// The states of a Step that wait on the member: what needs them, and what failed.
-const NEEDS_YOU_STATES: ReadonlySet<BuilderStepState> = new Set(['needs_you', 'failed']);
+// The states of a Step that wait on the member: what needs them, and what failed. A Step queued waits
+// for its session to start (D219): the ticket is Waiting on others.
+const NEEDS_YOU_STATES: ReadonlySet<BuilderStepViewState> = new Set(['needs_you', 'failed']);
+
+// What the groups read of a ticket.
+type TicketState = Pick<BuilderTicketView, 'status' | 'steps' | 'currentStep'>;
 
 export const currentStepOf = ({
   steps,
@@ -40,20 +44,18 @@ export const actingStepOf = (
   return current && (ticket.steps.find((view) => NEEDS_YOU_STATES.has(view.state)) ?? current);
 };
 
-export const needsYou = (
-  ticket: Pick<BuilderTicketView, 'status' | 'steps' | 'currentStep'>,
-): boolean => {
+export const needsYou = (ticket: TicketState): boolean => {
   const acting = actingStepOf(ticket);
   return ticket.status === 'active' && acting !== null && NEEDS_YOU_STATES.has(acting.state);
 };
 
 // Working (CONTEXT.md, Builder): not Needs you, and a session works on one of its Steps.
-const isWorking = (ticket: Pick<BuilderTicketView, 'status' | 'steps' | 'currentStep'>): boolean =>
+const isWorking = (ticket: TicketState): boolean =>
   !needsYou(ticket) && ticket.steps.some((view) => view.state === 'running');
 
-const isWaitingOnOthers = (
-  ticket: Pick<BuilderTicketView, 'status' | 'steps' | 'currentStep'>,
-): boolean => !needsYou(ticket) && !isWorking(ticket);
+// Waiting on others (CONTEXT.md, Builder): the rest — a review, a build, another ticket, or a session
+// waiting to start (D219).
+const isWaitingOnOthers = (ticket: TicketState): boolean => !needsYou(ticket) && !isWorking(ticket);
 
 export interface TicketGroupView {
   group: TicketGroup;
@@ -112,9 +114,7 @@ export const inGroupOrder = (list: BuilderTicketView[]): BuilderTicketView[] =>
 
 // Where a ticket is, in a few words: the Step that waits for the member, else the one it is at,
 // in its state ("Pull request · Needs you"); how its flow ended once it did.
-export const progressOf = (
-  ticket: Pick<BuilderTicketView, 'status' | 'steps' | 'currentStep'>,
-): string => {
+export const progressOf = (ticket: TicketState): string => {
   const acting = actingStepOf(ticket);
   if (acting === null) {
     return i18n.t(`builder:${TICKET_STATUS[ticket.status].label}` as const);
@@ -127,9 +127,7 @@ export const progressOf = (
 
 // What a row says under the ticket's summary, after its key: the Step that waits for the member,
 // else the one it is at; how its flow ended once it did.
-export const rowStepOf = (
-  ticket: Pick<BuilderTicketView, 'status' | 'steps' | 'currentStep'>,
-): BuilderKey => {
+export const rowStepOf = (ticket: TicketState): BuilderKey => {
   const acting = actingStepOf(ticket);
   return acting === null ? TICKET_STATUS[ticket.status].label : STEP_LABEL[acting.step];
 };
@@ -180,7 +178,7 @@ export const needsYouSentenceOf = ({
 }): string => {
   const seen = new Set(seenIds.split(' '));
   const arrived = list.filter((ticket) => needsYou(ticket) && !seen.has(ticket.id));
-  const [first] = arrived;
+  const first = arrived.at(0);
   if (first === undefined) {
     return '';
   }

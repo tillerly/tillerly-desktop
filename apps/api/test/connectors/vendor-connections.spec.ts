@@ -43,20 +43,26 @@ const credential = (expiresAt: Date | null): StoredCredential => ({
   encryptedSecret: 'v1:encrypted',
 });
 
+// A field of the connector built: the one the test changes when it does, else the one given.
+const or = <T>(changed: T | undefined, otherwise: T): T =>
+  changed === undefined ? otherwise : changed;
+
+// The member's connector of a tracker, its credential stored, each field the test changes written
+// over it.
 const connector = (change: Partial<ConnectorForUse> = {}): ConnectorForUse => ({
-  ...OWNER,
-  id: 'connector-1',
-  key: 'tracker',
-  name: 'A tracker',
-  kind: 'api',
-  authMode: 'credential',
-  authScheme: 'bearer',
-  url: 'https://tracker.acme.test/',
-  harnessServerName: null,
-  tracker: 'jira',
-  builtIn: true,
-  credential: credential(null),
-  ...change,
+  tenantId: OWNER.tenantId,
+  memberId: OWNER.memberId,
+  id: or(change.id, 'connector-1'),
+  key: or(change.key, 'tracker'),
+  name: or(change.name, 'A tracker'),
+  kind: or(change.kind, 'api'),
+  authMode: or(change.authMode, 'credential'),
+  authScheme: or(change.authScheme, 'bearer'),
+  url: or(change.url, 'https://tracker.acme.test/'),
+  harnessServerName: or(change.harnessServerName, null),
+  tracker: or(change.tracker, 'jira'),
+  builtIn: or(change.builtIn, true),
+  credential: or(change.credential, credential(null)),
 });
 
 // The domain's connections over the connectors given; the secret decrypts to one token.
@@ -94,7 +100,7 @@ describe('VendorConnections: the connection the domain gives a provider (D130)',
     [
       'a credential past its expiry',
       [connector({ credential: credential(new Date('2026-01-02T23:59:59.999Z')) })],
-      'A tracker: expired on 2026-01-02',
+      'A tracker: expired on 2 Jan 2026',
     ],
   ])(
     'Given %s, when a provider asks for it, then the provider’s own refusal is thrown',

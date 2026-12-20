@@ -46,7 +46,7 @@ The writes scoped to the plan or its organization, not to its owner, are a sessi
 | `GET /api/plans/:id/assignees` | `PlanAssigneesView` (a schema of `reassign.validators.ts`, its type inferred, D177): the plan's title, what moves (`ReassignMovesView`: its counts), whether a session runs, and the members who can take it (`AssigneeView`: name, teams in common, Runner connected, repositories missing; their projects read at once, `ProjectQueriesService.recordsOfMembers`), built by `ReassignMapper.toPlanAssignees`. Refused `REASSIGN_NOT_ALLOWED` to whoever may not reassign it |
 | `POST /api/plans/:id/reassign` `{ memberId }` | `204`, or one of the refusals above |
 
-`reassignable` on `PlanSummaryView`, `PlanDetailView` and `BuilderTicketView` says, for whoever reads them, whether they may reassign it: `MembersService.reassignableFor` adds it to a named list with one read of its owners' teams.
+`reassignable` on `PlanSummaryView`, `PlanDetailView` and `BuilderTicketView` says, for whoever reads them, whether they may reassign it: `MembersService.reassignableOwners` answers it for each owner of a list with one read of its owners' teams, and the module's mapper writes it in the view.
 
 ## The dialog
 

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { myRunnerView, runnerView } from '@/mocks/fixtures/runner';
-import { runnerLineOf } from './runner-line';
+import { machineBadgeOf, phaseMoved, runnerLineOf } from './runner-line';
 
 // The Runner's line of the sidebar (D138): online with its sessions and no glyph on its bot;
 // connecting, offline and not paired, each with its glyph; nothing before it is first read, and
@@ -58,4 +58,34 @@ describe('runnerLineOf', () => {
       sessions: null,
     });
   });
+});
+
+// In Tillerly Desktop the line says This machine's head (D206): its glyph on the bot, but the bot
+// alone while the machine is at work; and the API read again when the phase moves, never at the
+// first phase told.
+describe('machineBadgeOf and phaseMoved', () => {
+  test.each([
+    ['ready', 'done', null],
+    ['getting ready', 'running', 'running'],
+    ['unable to run sessions', 'failed', 'failed'],
+    ['paused', 'waiting', 'waiting'],
+  ] as const)(
+    'Given the head %s, when the sidebar draws the line in the application, then the bot carries %s → %s',
+    (_case, glyph, badge) => {
+      expect(machineBadgeOf({ glyph, key: 'head.ready' })).toBe(badge);
+    },
+  );
+
+  test.each([
+    [undefined, 'online', false],
+    ['online', 'online', false],
+    ['online', 'getting_ready', true],
+    ['failed', 'online', true],
+    ['online', undefined, false],
+  ] as const)(
+    'Given the phase %s then %s, when the application tells it, then the machine is read again: %s',
+    (before, now, moved) => {
+      expect(phaseMoved(before, now)).toBe(moved);
+    },
+  );
 });

@@ -6,7 +6,13 @@ import { ResolversNeedEnabledProject } from '../../projects/projects.errors';
 import { RunQueueService } from '../../runs/queue/run-queue.service';
 import type { PlanOfTenant } from '../plans.interface';
 import { PlansService } from '../plans.service';
-import { PLAN_IMPLEMENTATION, PLAN_IMPLEMENTATION_MS } from './implementation.constants';
+import {
+  IMPLEMENTATION_TRIGGER,
+  PLAN_IMPLEMENTATION,
+  PLAN_IMPLEMENTATION_MS,
+  START_TRIGGER,
+} from './implementation.constants';
+import type { RunTrigger } from '../../runs/runs.types';
 import {
   PlanNotPublished,
   PlanTicketNotFound,
@@ -38,16 +44,27 @@ export class PlanImplementationService extends TenantPeriodicJob {
     super();
   }
 
-  // By the plan's owner only: the resolvers' sessions run as them.
-  async request(viewer: OwnerRef, planId: string): Promise<void> {
+  // By the plan's owner only: the resolvers' sessions run as them. Its ready tickets start at once,
+  // as the implementation of the plan (IMPLEMENTATION_TRIGGER).
+  request(viewer: OwnerRef, planId: string): Promise<void> {
+    return this.requestWith(viewer, planId, IMPLEMENTATION_TRIGGER);
+  }
+
+  // The same for the plan of a Builder ticket started without a plan: its resolver session is the
+  // member's own Start (START_TRIGGER).
+  requestAtStart(viewer: OwnerRef, planId: string): Promise<void> {
+    return this.requestWith(viewer, planId, START_TRIGGER);
+  }
+
+  private async requestWith(viewer: OwnerRef, planId: string, trigger: RunTrigger): Promise<void> {
     const plan = await this.plans.getOwnedOrThrow(viewer, planId);
     const published = plan.tickets.filter((ticket) => ticket.ticketKey);
     assertNoRefusal(published.length === 0 ? new PlanNotPublished() : null);
-    const disabled = [
-      ...new Set(
+    const disabled = Array.from(
+      new Set(
         published.filter((ticket) => !ticket.project.enabled).map((ticket) => ticket.project.name),
       ),
-    ];
+    );
     assertNoRefusal(
       disabled.length > 0 ? new ResolversNeedEnabledProject(disabled.join(', ')) : null,
     );
@@ -55,7 +72,7 @@ export class PlanImplementationService extends TenantPeriodicJob {
       await this.implementation.requestImplementation(viewer, planId, new Date()),
       () => this.plans.whyNotHeld(viewer, planId),
     );
-    await this.startReady({ tenantId: viewer.tenantId, planId });
+    await this.startReady({ tenantId: viewer.tenantId, planId }, trigger);
   }
 
   // Starts one ticket now, whatever its blockers: to retry it, to start it early, or to start again
@@ -142,13 +159,13 @@ export class PlanImplementationService extends TenantPeriodicJob {
   // The plans of one organization: one that fails is logged, and the next still starts.
   protected async runIn(tenant: TenantRef): Promise<void> {
     for (const plan of await this.implementation.implementationRequested(tenant)) {
-      await this.startReady(plan).catch((error: unknown) =>
+      await this.startReady(plan, IMPLEMENTATION_TRIGGER).catch((error: unknown) =>
         this.logger.error(`${this.loopName}: plan ${plan.planId}: ${this.errors.messageOf(error)}`),
       );
     }
   }
 
-  private async startReady({ planId, tenantId }: PlanOfTenant): Promise<void> {
+  private async startReady({ planId, tenantId }: PlanOfTenant, trigger: RunTrigger): Promise<void> {
     const plan = await this.plans.getOrThrow({ tenantId }, planId);
     const views = await this.ticketViews.of(plan);
     for (const view of views.filter((ticket) => ticket.implementation.state === 'ready')) {
@@ -156,7 +173,7 @@ export class PlanImplementationService extends TenantPeriodicJob {
         owner: plan.owner,
         projectId: view.projectId,
         planTicketId: view.id,
-        trigger: 'schedule',
+        trigger,
       });
       this.logger.log(`Started ${view.ticketKey ?? view.id} of the plan "${plan.title}"`);
     }

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { isPaletteShortcut, paletteOf } from './palette';
 
-// Search or jump (D138): for a member of a team New plan, the sidebar's pages, then the sections of
+// Go to… (D138): for a member of a team New plan, the sidebar's pages, then the sections of
 // Settings, in their order; for a member of no team the teams alone and nothing to start (D51),
 // nothing for a person of no organization; ⌘K and Ctrl+K open it, K alone does not.
 describe('paletteOf', () => {

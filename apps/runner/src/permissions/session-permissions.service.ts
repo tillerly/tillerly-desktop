@@ -120,6 +120,7 @@ export class SessionPermissionsService {
         runId: session.runId,
         tickets: session.tickets,
         grants: { commands: [command], destinations: [], secrets: [] },
+        reason: 'permission_request',
         signal: AbortSignal.any([session.stopping, signal]),
         timeoutMs: session.timeoutMs,
         tell: session.tell,

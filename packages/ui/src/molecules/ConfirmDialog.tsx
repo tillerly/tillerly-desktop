@@ -11,6 +11,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@tillerly/ui/atoms/alert-dialog';
+import { useOneAtATime } from '@tillerly/ui/lib/once/use-one-at-a-time';
 import { focusBackTo } from './focus-back';
 
 // A question before an action that loses something: ConfirmContent, its title, what will be lost
@@ -39,6 +40,8 @@ export const ConfirmContent = ({
   onCloseAutoFocus,
 }: ConfirmContentProps) => {
   const { t } = useTranslation(UI_NAMESPACE);
+  // One confirm at a time: a double press of the answer does what it says once.
+  const confirm = useOneAtATime<undefined>(onConfirm);
   return (
     <AlertDialogContent onCloseAutoFocus={onCloseAutoFocus}>
       <AlertDialogHeader>
@@ -47,7 +50,10 @@ export const ConfirmContent = ({
       </AlertDialogHeader>
       <AlertDialogFooter>
         <AlertDialogCancel>{dismissLabel ?? t('cancel')}</AlertDialogCancel>
-        <AlertDialogAction variant={destructive ? 'destructive' : 'default'} onClick={onConfirm}>
+        <AlertDialogAction
+          variant={destructive ? 'destructive' : 'default'}
+          onClick={() => confirm(undefined)}
+        >
           {confirmLabel ?? t('continue')}
         </AlertDialogAction>
       </AlertDialogFooter>
@@ -55,7 +61,8 @@ export const ConfirmContent = ({
   );
 };
 
-type ConfirmDialogProps = ConfirmContentProps & {
+// The question's props but where the focus goes on close, which the dialog decides (returnFocusTo).
+type ConfirmDialogProps = Omit<ConfirmContentProps, 'onCloseAutoFocus'> & {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   // Where the focus goes back once it closes: the button of the menu that opened it, as the dialog
@@ -68,9 +75,22 @@ export const ConfirmDialog = ({
   open,
   onOpenChange,
   returnFocusTo,
-  ...content
+  title,
+  description,
+  confirmLabel,
+  dismissLabel,
+  destructive,
+  onConfirm,
 }: ConfirmDialogProps) => (
   <AlertDialog open={open} onOpenChange={onOpenChange}>
-    <ConfirmContent {...content} onCloseAutoFocus={focusBackTo(returnFocusTo)} />
+    <ConfirmContent
+      title={title}
+      description={description}
+      confirmLabel={confirmLabel}
+      dismissLabel={dismissLabel}
+      destructive={destructive}
+      onConfirm={onConfirm}
+      onCloseAutoFocus={focusBackTo(returnFocusTo)}
+    />
   </AlertDialog>
 );

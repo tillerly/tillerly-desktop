@@ -83,7 +83,8 @@ test.describe('The Runner on its stream: what a page asks of it, a session stopp
     await runner.stopped(session.id);
 
     // Its stream closed: the page saves the folder and asks no Runner — its save answered before the
-    // stream is read again —, and says why.
+    // stream is read again —, and says why, in a browser's words: open Tillerly Desktop on the machine
+    // (the application's own window says instead that Tillerly gets this machine ready by itself).
     runner.disconnect();
     await page.goto('/settings/projects');
     await expect(
@@ -91,6 +92,7 @@ test.describe('The Runner on its stream: what a page asks of it, a session stopp
         'Your machine is not connected: open Tillerly Desktop on it to list the folder.',
       ),
     ).toBeVisible();
+    await expect(page.getByText(/Tillerly gets it ready by itself/)).toHaveCount(0);
     const saved = page.waitForResponse(
       (answer) => answer.url().endsWith('/workspace') && answer.request().method() === 'PATCH',
     );

@@ -31,7 +31,7 @@ describe('The organizations of the control panel (/admin)', () => {
       within(acme)
         .getAllByRole('cell')
         .map((cell) => cell.textContent),
-    ).toEqual(['Acme', '1', '3', '2', '2', '01 Oct 2026']);
+    ).toEqual(['Acme', '1', '3', '2', '2', '1 Oct 2026']);
     expect(screen.getByRole('link', { name: 'Globex Logistics' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'New organization' })).toBeTruthy();
   });

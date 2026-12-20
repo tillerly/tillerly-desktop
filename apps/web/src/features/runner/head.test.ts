@@ -27,6 +27,7 @@ describe('the state of the machine', () => {
 
   test.each([
     ['getting_ready', 'head.gettingReady', 'running'],
+    ['repairing', 'head.repairing', 'running'],
     ['failed', 'head.failed', 'failed'],
     ['stopped', 'head.stopped', 'waiting'],
   ] as const)(

@@ -3,6 +3,7 @@ import type { PageSlice } from '../../common/common.interface';
 import type { PageQuery } from '../../common/common.types';
 import type { RunStatusOf } from '../runs.interface';
 import type {
+  ActiveTicketRun,
   BuilderTicketRunRefs,
   CostWindows,
   SpendQuery,
@@ -31,6 +32,13 @@ export abstract class RunViewsRepository {
     tenant: TenantRef,
     refs: BuilderTicketRunRefs,
   ): Promise<TicketRunFact[]>;
+
+  // The queued and running sessions of those Builder tickets, the first queued first: what their
+  // Steps wait for (D219).
+  abstract activeOfBuilderTickets(
+    tenant: TenantRef,
+    refs: BuilderTicketRunRefs,
+  ): Promise<ActiveTicketRun[]>;
 
   // When those sessions started and ended (Outcomes' waits, D150).
   abstract spansOf(tenant: TenantRef, runIds: readonly string[]): Promise<RunSpan[]>;

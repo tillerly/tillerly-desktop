@@ -20,7 +20,7 @@ import type {
   MemberView,
 } from './members.types';
 import type { OwnerRef, SignedInUser, TenantRef } from '../tenancy/tenancy.interface';
-import type { Named, Reassignable, OwnerView } from '../tenancy/tenancy.types';
+import type { OwnerView } from '../tenancy/tenancy.types';
 import { MemberRepository } from './member.repository';
 import { TeamMemberships } from './team-memberships.port';
 import { MemberRolesUtils } from './utils/member-roles.utils';
@@ -102,47 +102,32 @@ export class MembersService {
     return this.members.deactivate(tenant, memberId, at);
   }
 
-  // A list of the work, each item with its owner named: one read of the names for the list.
-  // An owner always is: a member is deactivated, never deleted, and keeps their name (D74).
-  async named<T extends { ownerId: string }>(
-    tenant: TenantRef,
-    items: readonly T[],
-  ): Promise<Named<T>[]> {
-    const owners = await this.members.ownersOf(
-      tenant,
-      items.map((item) => item.ownerId),
-    );
-    return items.map(({ ownerId, ...item }) => ({
-      ...item,
-      owner: owners.get(ownerId) ?? { id: ownerId, name: '' },
-    }));
+  // The owner of each piece of a list of the work, in the order of the ids: one read of the names
+  // for the list. An owner always is: a member is deactivated, never deleted, and keeps their name
+  // (D74).
+  async ownersOf(tenant: TenantRef, ownerIds: readonly string[]): Promise<OwnerView[]> {
+    return this.mapper.toOwnersOf(ownerIds, await this.members.ownersOf(tenant, ownerIds));
   }
 
-  // A list of the work, named, each item with whether the viewer may reassign it: one read of
-  // its owners' teams for the list.
-  async reassignableFor<T extends { owner: OwnerView }>(
-    viewer: CurrentMember,
-    items: readonly T[],
-  ): Promise<Reassignable<T>[]> {
-    const teams = await this.memberships.ofMembers(viewer, [
-      ...new Set(items.map((item) => item.owner.id)),
-    ]);
-    return items.map((item) => ({
-      ...item,
-      reassignable: this.roles.mayReassign({
+  // Whether the viewer may reassign the work of each owner, in the order of the ids: one read of
+  // the owners' teams for the list.
+  async reassignableOwners(viewer: CurrentMember, ownerIds: readonly string[]): Promise<boolean[]> {
+    const teams = await this.memberships.ofMembers(viewer, Array.from(new Set(ownerIds)));
+    return ownerIds.map((ownerId) =>
+      this.roles.mayReassign({
         viewer,
-        ownerId: item.owner.id,
-        ownerTeamIds: (teams.get(item.owner.id) ?? []).map((team) => team.id),
+        ownerId,
+        ownerTeamIds: (teams.get(ownerId) ?? []).map((team) => team.id),
       }),
-    }));
+    );
   }
 
   async isOfOrganization(tenant: TenantRef, memberId: string): Promise<boolean> {
     return this.members.isOfOrganization(tenant, memberId);
   }
 
-  async isInATeam(owner: OwnerRef): Promise<boolean> {
-    return this.memberships.isInATeam(owner);
+  async teamRuleHolds(owner: OwnerRef): Promise<boolean> {
+    return this.memberships.teamRuleHolds(owner);
   }
 
   async owners(): Promise<OwnerRef[]> {

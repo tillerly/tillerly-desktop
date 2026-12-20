@@ -1,7 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { homedir } from 'node:os';
 import { EnvironmentUtils } from '../../common/utils/environment.utils';
-import { SERVICE_SECRET_ENV, SESSION_ENV_NAMES, SESSION_ENV_PREFIXES } from '../sessions.constants';
+import {
+  SERVICE_SECRET_ENV,
+  SESSION_ENV_NAMES,
+  SESSION_ENV_PREFIXES,
+  SESSION_GIT_ENV,
+} from '../sessions.constants';
 import type { EnvironmentInput } from '../sessions.interface';
 import { NodePathUtils } from './node-path.utils';
 
@@ -9,7 +14,8 @@ import { NodePathUtils } from './node-path.utils';
 // SESSION_ENV_NAMES and SESSION_ENV_PREFIXES, the prefixes its harness reads its settings by, the
 // names the machine's settings add —, less what the harness asks to remove; then the run's own
 // TMPDIR, the Node of the repository's .nvmrc first in PATH, the API key the job carries, its
-// harness's variables and its command secrets. Never a variable the control plane names.
+// harness's variables, its git with no credential helper (SESSION_GIT_ENV) and its command secrets.
+// Never a variable the control plane names.
 @Injectable()
 export class RunEnvironmentUtils {
   constructor(
@@ -44,6 +50,10 @@ export class RunEnvironmentUtils {
     }
     // What its adapter sets for this session: a variable of the harness's own (D154).
     Object.entries(harnessEnv).forEach(([variable, value]) => {
+      env[variable] = value;
+    });
+    // Its git, with no login to find (D87): over a machine's variable of the same name.
+    Object.entries(SESSION_GIT_ENV).forEach(([variable, value]) => {
       env[variable] = value;
     });
     // Its member's command secrets (D153): the fixed limits keep them from the names above.

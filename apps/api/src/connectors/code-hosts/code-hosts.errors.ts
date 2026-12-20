@@ -1,5 +1,5 @@
 import { VendorError } from '../connectors.errors';
-import { NotFoundError } from '../../common/domain-error';
+import { NotFoundError, RejectedError } from '../../common/domain-error';
 
 // A code host could not be read. Each code host's adapter has its own.
 export abstract class CodeHostError extends VendorError {}
@@ -11,6 +11,16 @@ export class CodeHostAdapterMissing extends NotFoundError {
 
   constructor(codeHost: string) {
     super(`No adapter reads the code host "${codeHost}"`);
+  }
+}
+
+// An import that names no code host, by a member with a credential on none: no vendor is named, since
+// none was chosen — any code host's credential opens it.
+export class NoCodeHostCredential extends RejectedError {
+  readonly code = 'NO_CODE_HOST_CREDENTIAL';
+
+  constructor() {
+    super('No code host has a credential: add one to a code host on the Connectors page');
   }
 }
 

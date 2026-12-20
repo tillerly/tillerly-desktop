@@ -96,6 +96,8 @@ import { FileFailureUtils } from '../../src/common/utils/file-failure.utils';
 import { EgressService } from '../../src/egress/egress.service';
 import { EgressProxyServer } from '../../src/egress/egress-proxy.server';
 import { NetUpstream } from '../../src/egress/net/net-upstream.adapter';
+import type { ResolvedAddress } from '../../src/egress/egress.interface';
+import { ServerNameUtils } from '../../src/egress/utils/server-name.utils';
 import { DestinationsUtils } from '../../src/egress/utils/destinations.utils';
 import { EgressRulesUtils } from '../../src/egress/utils/egress-rules.utils';
 import { ProxyTargetUtils } from '../../src/egress/utils/proxy-target.utils';
@@ -680,6 +682,15 @@ export const memberPolicyUtils = (): MemberPolicyUtils =>
 // The local API's port no destination rule opens (D153): this machine's API.
 export const EGRESS_CONFIG = { localApiUrl: 'http://127.0.0.1:4100' } as RunnerConfig;
 
+// This machine's network, but for the names a session never reaches, which a proxy resolves when it
+// opens: none, so that a test of LocalRunner asks no DNS server for the code hosts (the proxy's own
+// spec resolves them by a table).
+class OfflineLookupsUpstream extends NetUpstream {
+  resolveAll(): Promise<ResolvedAddress[]> {
+    return Promise.resolve([]);
+  }
+}
+
 // The Runner's egress on this machine's network, as the Runner builds it (D133).
 export const egressService = (config: RunnerConfig = EGRESS_CONFIG): EgressService =>
   new EgressService(
@@ -688,8 +699,9 @@ export const egressService = (config: RunnerConfig = EGRESS_CONFIG): EgressServi
       new ProxyTargetUtils(),
       new EgressRulesUtils(),
       new DestinationsUtils(),
-      new NetUpstream(),
+      new OfflineLookupsUpstream(),
       new ErrorUtils(),
+      new ServerNameUtils(),
     ),
     new DestinationsUtils(),
     new ErrorUtils(),

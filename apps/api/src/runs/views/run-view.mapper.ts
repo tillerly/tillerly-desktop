@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { Unnamed } from '../../tenancy/tenancy.types';
+import type { OwnerView, Unnamed } from '../../tenancy/tenancy.types';
 import type { Prisma } from '../../generated/prisma/client';
 import type { ActorType } from '../../actors/actors.types';
 import type {
@@ -9,6 +9,7 @@ import type {
   RunSpan,
   WaitingReason,
   TicketRunFact,
+  ActiveTicketRun,
   RunPromptVersionRef,
 } from './views.interface';
 import type {
@@ -28,6 +29,7 @@ import type {
   WaitingReasonRow,
   RunViewRow,
   TicketRunFactRow,
+  ActiveTicketRunRow,
   TriageRunRow,
 } from '../prisma/prisma-run.types';
 import type { Destination } from '@tillerly/runner/protocol/sandbox/sandbox.types';
@@ -39,7 +41,10 @@ import type { SessionStopView } from '../../work/stops/stops.types';
 // A run as the dashboard and the other modules read it: the selects of its views and
 // `RunViewMapper`, which builds `RunView`, `RunDetailView` (its prompt by `RunPromptUtils.viewOf`,
 // its destinations, D133, its stop, D159), `TriageRunView`, `RunLogView`, the cost totals, the
-// waiting reasons and Outcomes' rows (`toSpendRow`, `toTicketRunFact`, `toRunSpan`).
+// waiting reasons, Outcomes' rows (`toSpendRow`, `toTicketRunFact`, `toRunSpan`) and the Builder's
+// (`toActiveTicketRun`). A session's and
+// a triage's view is read with its owner's member id (`Unnamed`), and written whole with its owner
+// once the service read the owners of the list (`toNamedView`, `toNamedTriage`, `toNamedDetail`).
 //
 // The denied tools are the rows of `run_permission_denials`, read in their order; the destinations
 // the rows of `runs_hosts`, the refused first, then by connections, host and port (`runHostOrder`);
@@ -140,6 +145,18 @@ export const ticketRunFactSelect = {
   followUpTicket: { select: { key: true } },
 } satisfies Prisma.RunSelect;
 
+// What the Builder reads of an active session of its tickets (D219): the Step it moves, by its actor,
+// whether it started, why it waits, and what links it to its ticket.
+export const activeTicketRunSelect = {
+  actor: { select: { type: true } },
+  status: true,
+  blockedReason: true,
+  planId: true,
+  planTicketId: true,
+  planTicket: { select: { planId: true } },
+  followUpTicket: { select: { key: true } },
+} satisfies Prisma.RunSelect;
+
 export const waitingReasonSelect = {
   blockedReason: true,
   blockedCode: true,
@@ -152,8 +169,8 @@ export const runSpanSelect = {
   finishedAt: true,
 } satisfies Prisma.RunSelect;
 
-// The runs as the dashboard reads them: a session, a triage, a line of a log. Their owners are named
-// by MembersService.
+// The runs as the dashboard reads them: a session, a triage, a line of a log. Their owners are read
+// by MembersService.ownersOf.
 @Injectable()
 export class RunViewMapper {
   constructor(
@@ -197,8 +214,8 @@ export class RunViewMapper {
       slotName: this.slots.nameOf({ actorType: row.actor.type, slot: row.slot }),
       projectId: row.projectId,
       projectName: row.project?.name ?? null,
-      planId: row.planId ?? row.planTicket?.planId ?? null,
-      planTitle: row.plan?.title ?? row.planTicket?.plan.title ?? null,
+      planId: this.planIdOf(row),
+      planTitle: this.planTitleOf(row),
       targetTicketKey: row.planTicket?.ticketKey ?? null,
       followUpTicketKey: row.followUpTicket?.key ?? null,
       trigger: row.trigger,
@@ -206,14 +223,56 @@ export class RunViewMapper {
       blockedReason: row.blockedReason,
       model: row.model,
       queuedAt: row.queuedAt.toISOString(),
-      startedAt: row.startedAt?.toISOString() ?? null,
-      finishedAt: row.finishedAt?.toISOString() ?? null,
+      startedAt: this.isoOf(row.startedAt),
+      finishedAt: this.isoOf(row.finishedAt),
       durationMs: row.durationMs,
       numTurns: row.numTurns,
       costUsd: row.costUsd,
       error: row.error,
       ticketKeys: row.tickets.map((link) => link.ticket.key),
     };
+  }
+
+  // A session of the list, with its owner.
+  toNamedView(run: Unnamed<RunView>, owner: OwnerView): RunView {
+    return {
+      id: run.id,
+      actorType: run.actorType,
+      slot: run.slot,
+      slotName: run.slotName,
+      projectId: run.projectId,
+      projectName: run.projectName,
+      planId: run.planId,
+      planTitle: run.planTitle,
+      targetTicketKey: run.targetTicketKey,
+      followUpTicketKey: run.followUpTicketKey,
+      trigger: run.trigger,
+      status: run.status,
+      blockedReason: run.blockedReason,
+      model: run.model,
+      queuedAt: run.queuedAt,
+      startedAt: run.startedAt,
+      finishedAt: run.finishedAt,
+      durationMs: run.durationMs,
+      numTurns: run.numTurns,
+      costUsd: run.costUsd,
+      error: run.error,
+      ticketKeys: run.ticketKeys,
+      owner,
+    };
+  }
+
+  // The plan it works on: its own, or the plan of its ticket.
+  private planIdOf(row: RunViewRow): string | null {
+    return row.planId ?? row.planTicket?.planId ?? null;
+  }
+
+  private planTitleOf(row: RunViewRow): string | null {
+    return row.plan?.title ?? row.planTicket?.plan.title ?? null;
+  }
+
+  private isoOf(at: Date | null): string | null {
+    return at?.toISOString() ?? null;
   }
 
   toTriage(row: TriageRunRow): Unnamed<TriageRunView> {
@@ -226,13 +285,32 @@ export class RunViewMapper {
       status: row.status,
       blockedReason: row.blockedReason,
       queuedAt: row.queuedAt.toISOString(),
-      startedAt: row.startedAt?.toISOString() ?? null,
-      finishedAt: row.finishedAt?.toISOString() ?? null,
+      startedAt: this.isoOf(row.startedAt),
+      finishedAt: this.isoOf(row.finishedAt),
       durationMs: row.durationMs,
       costUsd: row.costUsd,
-      bugs: [
-        ...new Set(row.humanActions.flatMap(({ ticketKey }) => (ticketKey ? [ticketKey] : []))),
-      ],
+      bugs: Array.from(
+        new Set(row.humanActions.flatMap(({ ticketKey }) => (ticketKey ? [ticketKey] : []))),
+      ),
+    };
+  }
+
+  // A triage of the Triage page, with its owner.
+  toNamedTriage(triage: Unnamed<TriageRunView>, owner: OwnerView): TriageRunView {
+    return {
+      id: triage.id,
+      projectId: triage.projectId,
+      projectName: triage.projectName,
+      trigger: triage.trigger,
+      status: triage.status,
+      blockedReason: triage.blockedReason,
+      queuedAt: triage.queuedAt,
+      startedAt: triage.startedAt,
+      finishedAt: triage.finishedAt,
+      durationMs: triage.durationMs,
+      costUsd: triage.costUsd,
+      bugs: triage.bugs,
+      owner,
     };
   }
 
@@ -267,8 +345,8 @@ export class RunViewMapper {
       costUsd: view.costUsd,
       error: view.error,
       ticketKeys: view.ticketKeys,
-      removedAt: row.removedAt?.toISOString() ?? null,
-      logRemovedAt: row.logRemovedAt?.toISOString() ?? null,
+      removedAt: this.isoOf(row.removedAt),
+      logRemovedAt: this.isoOf(row.logRemovedAt),
       harnessKey: row.harnessKey,
       harnessVersion: row.harnessVersion,
       prompt: this.prompts.viewOf({
@@ -283,6 +361,46 @@ export class RunViewMapper {
       refusedFolders: row.refusedFolders.map(({ kind, path }) => ({ kind, path })),
       planTicketId: row.planTicketId,
       stop,
+    };
+  }
+
+  // A session's page, with its owner.
+  toNamedDetail(run: Unnamed<RunDetailView>, owner: OwnerView): RunDetailView {
+    return {
+      id: run.id,
+      actorType: run.actorType,
+      slot: run.slot,
+      slotName: run.slotName,
+      projectId: run.projectId,
+      projectName: run.projectName,
+      planId: run.planId,
+      planTitle: run.planTitle,
+      targetTicketKey: run.targetTicketKey,
+      followUpTicketKey: run.followUpTicketKey,
+      trigger: run.trigger,
+      status: run.status,
+      blockedReason: run.blockedReason,
+      model: run.model,
+      queuedAt: run.queuedAt,
+      startedAt: run.startedAt,
+      finishedAt: run.finishedAt,
+      durationMs: run.durationMs,
+      numTurns: run.numTurns,
+      costUsd: run.costUsd,
+      error: run.error,
+      ticketKeys: run.ticketKeys,
+      removedAt: run.removedAt,
+      logRemovedAt: run.logRemovedAt,
+      harnessKey: run.harnessKey,
+      harnessVersion: run.harnessVersion,
+      prompt: run.prompt,
+      summary: run.summary,
+      permissionDenials: run.permissionDenials,
+      sandbox: run.sandbox,
+      refusedFolders: run.refusedFolders,
+      planTicketId: run.planTicketId,
+      stop: run.stop,
+      owner,
     };
   }
 
@@ -339,6 +457,18 @@ export class RunViewMapper {
   toTicketRunFact(row: TicketRunFactRow): TicketRunFact {
     return {
       costUsd: row.costUsd,
+      planId: row.planId,
+      planTicketId: row.planTicketId,
+      planTicketPlanId: row.planTicket?.planId ?? null,
+      followUpKey: row.followUpTicket?.key ?? null,
+    };
+  }
+
+  toActiveTicketRun(row: ActiveTicketRunRow): ActiveTicketRun {
+    return {
+      actorType: row.actor.type,
+      status: row.status,
+      blockedReason: row.blockedReason,
       planId: row.planId,
       planTicketId: row.planTicketId,
       planTicketPlanId: row.planTicket?.planId ?? null,

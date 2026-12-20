@@ -8,19 +8,50 @@ import { RUNNER_REQUEST_TIMEOUT_MS } from '../../src/control-plane/control-plane
 import { HttpControlPlane } from '../../src/control-plane/http/http-control-plane.adapter';
 import type { RunnerCredentialsUtils } from '../../src/control-plane/utils/runner-credentials.utils';
 import { SseParserUtils } from '../../src/control-plane/utils/sse-parser.utils';
+import { ControlPlaneBodyUtils } from '../../src/control-plane/utils/control-plane-body.utils';
+import { JsonUtils } from '../../src/common/utils/json.utils';
+import type { RunnerHelloBody } from '../../src/protocol/runs/remote-runner/remote-runner.types';
 
 // HttpControlPlane, the Runner's edge to the API over HTTP: what each answer to a report means to
 // the outbox — a rate limit sent again, never dropped —, a session's call relayed to the workflow
-// MCP server with both tokens (D94), a pairing's requests timed as any other, and the stream of events held open until the Runner reads it.
+// MCP server with both tokens (D94), a pairing's requests timed as any other, the stream of events held open until the Runner reads it, and a report's texts sent without a null character, which the API refuses.
+
+// The Runner paired with the API at <url>, as its credentials say.
+const pairedPlane = (): HttpControlPlane =>
+  new HttpControlPlane(
+    {
+      read: () => ({ url: 'https://tillerly.acme.example', token: 'a'.repeat(43) }),
+      path: '/nowhere/credentials.json',
+    } as unknown as RunnerCredentialsUtils,
+    new BearerUtils(),
+    new SseParserUtils(),
+    new ControlPlaneBodyUtils(new JsonUtils()),
+  );
 
 // The Runner paired with an API whose every answer to a report is the status the test gives.
 const answering = (status: number) => {
   vi.stubGlobal('fetch', () => Promise.resolve(new Response(null, { status })));
-  const credentials = {
-    read: () => ({ url: 'https://tillerly.acme.example', token: 'a'.repeat(43) }),
-    path: '/nowhere/credentials.json',
-  } as unknown as RunnerCredentialsUtils;
-  return new HttpControlPlane(credentials, new BearerUtils(), new SseParserUtils());
+  return pairedPlane();
+};
+
+// The Runner paired with an API that answers the status given with the body given, the body of each
+// request it was sent kept.
+const recording = (status: number, answer: string | null) => {
+  const sent: string[] = [];
+  vi.stubGlobal('fetch', (_url: string, init: RequestInit) => {
+    sent.push(String(init.body));
+    return Promise.resolve(new Response(answer, { status }));
+  });
+  return { controlPlane: pairedPlane(), sent };
+};
+
+// A hello of a Runner with nothing to say.
+const HELLO: RunnerHelloBody = {
+  harnesses: [],
+  runs: [],
+  protocolVersion: 1,
+  version: null,
+  capabilities: [],
 };
 
 afterEach(() => {
@@ -48,6 +79,29 @@ describe("HttpControlPlane.report: what the API's answer to a report means to th
   });
 });
 
+describe('HttpControlPlane: what a report sends, and what a refusal says', () => {
+  test('Given a log line holding a null character, which the API refuses in any text, when it is reported, then it arrives without it, the rest of the line as it was', async () => {
+    const { controlPlane, sent } = recording(204, null);
+
+    await controlPlane.report('run-1', 'logs', {
+      lines: [{ seq: 1, kind: 'text', message: 'built\u0000 in 2s' }],
+    });
+
+    expect(sent).toEqual(['{"lines":[{"seq":1,"kind":"text","message":"built in 2s"}]}']);
+  });
+
+  test('Given a refusal of the API, when the hello is refused, then it says its code; a page that is no refusal of the API says none', async () => {
+    await expect(
+      recording(409, '{"code":"RUNNER_ALREADY_CONNECTED","message":"Another"}').controlPlane.hello(
+        HELLO,
+      ),
+    ).rejects.toMatchObject({ refusalCode: 'RUNNER_ALREADY_CONNECTED' });
+    await expect(
+      recording(502, '<html>Bad gateway</html>').controlPlane.hello(HELLO),
+    ).rejects.toMatchObject({ refusalCode: null });
+  });
+});
+
 describe("HttpControlPlane.relay: a session's call to the workflow MCP server (D94)", () => {
   test("Given a session's call, when it is relayed, then it reaches <url>/mcp with this Runner's token as its Authorization and the run's in its own header, and its answer comes back as it came", async () => {
     const sent: { url: string; init: RequestInit }[] = [];
@@ -68,6 +122,7 @@ describe("HttpControlPlane.relay: a session's call to the workflow MCP server (D
       } as unknown as RunnerCredentialsUtils,
       new BearerUtils(),
       new SseParserUtils(),
+      new ControlPlaneBodyUtils(new JsonUtils()),
     );
 
     const answer = await controlPlane.relay({
@@ -114,6 +169,7 @@ describe('HttpControlPlane: the two requests of a pairing (D75)', () => {
       { read: () => null, path: '/nowhere' } as unknown as RunnerCredentialsUtils,
       new BearerUtils(),
       new SseParserUtils(),
+      new ControlPlaneBodyUtils(new JsonUtils()),
     );
     const url = 'https://tillerly.acme.example';
 
@@ -152,6 +208,7 @@ describe('HttpControlPlane.events: the stream of the API, held until the Runner 
       } as unknown as RunnerCredentialsUtils,
       new BearerUtils(),
       new SseParserUtils(),
+      new ControlPlaneBodyUtils(new JsonUtils()),
     );
     const abort = new AbortController();
     const gc = collectGarbage();

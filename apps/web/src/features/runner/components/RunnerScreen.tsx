@@ -2,6 +2,7 @@ import type { MyRunnerView, RunnerView } from '@tillerly/contracts/runners/runne
 import type { DesktopMachine } from '@tillerly/desktop/bridge/bridge.types';
 import { useTranslation } from 'react-i18next';
 import { MachineNotices, MachineSections } from '@/features/machine';
+import { useTenantKind } from '@/features/members';
 import { MachineState } from './MachineState';
 import { NoMachine } from './NoMachine';
 import { PairAnother } from './PairAnother';
@@ -19,13 +20,14 @@ interface RunnerScreenProps {
 // The machine's own settings, which only the application reaches: in a browser, where they are.
 const Settings = ({ machine }: Pick<RunnerScreenProps, 'machine'>) => {
   const { t } = useTranslation('runner');
+  const tenantKind = useTenantKind();
   if (machine === null) {
     return <p className="text-sm text-text-2">{t('elsewhere')}</p>;
   }
   return (
     <>
       <MachineNotices machine={machine} />
-      <MachineSections machine={machine} />
+      <MachineSections machine={machine} tenantKind={tenantKind} />
     </>
   );
 };

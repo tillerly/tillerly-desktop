@@ -8,6 +8,7 @@ import { DetailPanes, WIDE_PANES } from '@tillerly/ui/organisms/DetailPanes';
 import { PanesAsync } from '@tillerly/ui/organisms/PanesAsync';
 import { Trail } from '@tillerly/ui/molecules/Trail';
 import { Page } from '@tillerly/ui/templates/Page';
+import { useTenantKind } from '@/features/members';
 import { RunDetail } from './components/RunDetail';
 import { RunLog } from './components/RunLog';
 import { RunNotices } from './components/RunNotices';
@@ -41,13 +42,14 @@ const DetailsButton = ({ onOpen }: { onOpen: () => void }) => {
 // Its log while it is there; once deleted (D119), when and why — its lines are not asked for.
 const LogOf = ({ run }: { run: RunDetailView }) => {
   const { t } = useTranslation('runs');
+  const kind = useTenantKind();
   const gone = logGoneOf(run);
   if (gone === null) {
     return <RunLog run={run} live={isActive(run.status)} />;
   }
   return (
     <p className="px-6 text-sm text-text-3">
-      {t(LOG_GONE[gone], { date: date(run.logRemovedAt) })}
+      {t(LOG_GONE[gone][kind], { date: date(run.logRemovedAt) })}
     </p>
   );
 };

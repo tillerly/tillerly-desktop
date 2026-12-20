@@ -36,6 +36,7 @@ const ToolPickForm = ({ view, agent, also, connectors, seed, onSaved }: ToolPick
     () => parseToolPick(values),
     (bodies) => add.mutate(bodies, { onSuccess: onSaved }),
     FIELD_ISSUES,
+    add,
   );
   const connector = connectors.find(({ id }) => id === values.connectorId);
   return (

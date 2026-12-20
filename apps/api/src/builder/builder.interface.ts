@@ -5,10 +5,13 @@ import type {
   BuilderStep,
   BuilderStepDetail,
   BuilderStepState,
+  BuilderStepViewState,
   BuilderTicketOrigin,
   BuilderTicketStatus,
+  BuilderTicketView,
 } from './builder.types';
 import type { OwnerChange, OwnerRef } from '../tenancy/tenancy.interface';
+import type { OwnerView } from '../tenancy/tenancy.types';
 
 export interface BuilderStepRecord {
   step: BuilderStep;
@@ -17,6 +20,26 @@ export interface BuilderStepRecord {
   detail: BuilderStepDetail;
   startedAt: Date | null;
   finishedAt: Date | null;
+}
+
+// What a Builder ticket's view is composed of beside its record (BuilderTicketMapper.toView), read for
+// the whole list at once: its current Step, its Delivery ticket, its owner by name
+// (MembersService.ownersOf), whether the viewer may reassign it (MembersService.reassignableOwners),
+// and its Steps in the states they show (StepSessionUtils.shownStepsOf, D219).
+export interface BuilderTicketFacts {
+  currentStep: BuilderStep | null;
+  deliveryTicket: BuilderTicketView['deliveryTicket'];
+  owner: OwnerView;
+  reassignable: boolean;
+  steps: ShownStep[];
+}
+
+// A Step as its view shows it: queued, with its session's blocked reason, while that session waits to
+// start (D219); else in its stored state, with no reason.
+export interface ShownStep {
+  record: BuilderStepRecord;
+  state: BuilderStepViewState;
+  blockedReason: string | null;
 }
 
 export interface BuilderTicketRecord {

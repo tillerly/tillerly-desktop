@@ -19,4 +19,8 @@ export const errors = {
     'This is part of Tillerly online, which your account does not have. Everything else works on this machine.',
   ONLINE_INSTANCE_REQUIRED:
     'This is part of Tillerly online. On this machine, Tillerly Desktop signs you in by itself.',
+  // An organization's people asked for in the person's own tenant (D174): never offered there, so
+  // met only by a link or a page left open. The tenant is never on screen: the person reads "Personal".
+  NOT_AN_ORGANIZATION:
+    'Only an organization has teams, members and invitations: there are none in Personal.',
 } as const;

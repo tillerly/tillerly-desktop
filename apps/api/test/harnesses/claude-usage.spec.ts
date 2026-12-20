@@ -25,15 +25,16 @@ const USAGE_TEXT = [
   '  70% of your usage was at >150k context',
 ].join('\n');
 
-const output = (fields: Record<string, unknown>) =>
+// The result line of a local command: `localCommand` null leaves the field out, as a turn of the
+// model's would.
+const output = (result: string = USAGE_TEXT, localCommand: string | null = 'usage') =>
   JSON.stringify({
     type: 'result',
     subtype: 'success',
     is_error: false,
     total_cost_usd: 0,
-    local_command: 'usage',
-    result: USAGE_TEXT,
-    ...fields,
+    local_command: localCommand ?? undefined,
+    result,
   });
 
 describe('ClaudeUsageUtils.parseText', () => {
@@ -55,21 +56,35 @@ describe('ClaudeUsageUtils.parseText', () => {
       { label: 'Current session', percent: 100, resets: null },
     ]);
   });
+
+  test('Given limits written with spaces around them, a carriage return, a reset of nothing but spaces or a reset across a carriage return, when parsed, then each reset is its words, a reset of spaces reads empty, and the line across a return is no limit', () => {
+    const text = [
+      '  Current session :  7.5%  used  ·  resets  Oct 1  at\t1:20pm   ',
+      'Current week (all models): 15% used · resets Oct 3 at 2pm (Europe/Rome)\r',
+      'Current week (Fable): 0% used · resets   ',
+      'Current month: 1% used · resets Oct\r3',
+      'Current year: 1% used · resets',
+    ].join('\n');
+
+    expect(usage.parseText(text).windows).toEqual([
+      { label: 'Current session', percent: 7.5, resets: 'Oct 1  at\t1:20pm' },
+      { label: 'Current week (all models)', percent: 15, resets: 'Oct 3 at 2pm (Europe/Rome)' },
+      { label: 'Current week (Fable)', percent: 0, resets: '' },
+    ]);
+  });
 });
 
 describe('ClaudeUsageUtils.parseOutput', () => {
   test('Given the JSON of claude -p /usage, when parsed, then it reads the text of the local command', () => {
-    expect(usage.parseOutput(output({})).windows).toHaveLength(3);
+    expect(usage.parseOutput(output()).windows).toHaveLength(3);
   });
 
   test('Given a Claude Code that sent /usage to the model, when parsed, then the reading fails', () => {
-    expect(() =>
-      usage.parseOutput(output({ local_command: undefined, result: 'I cannot show usage.' })),
-    ).toThrow(ClaudeUsageError);
+    expect(() => usage.parseOutput(output('I cannot show usage.', null))).toThrow(ClaudeUsageError);
   });
 
   test('Given an answer with no limit, when parsed, then the reading fails with what Claude Code said', () => {
-    expect(() => usage.parseOutput(output({ result: 'You are using an API key' }))).toThrow(
+    expect(() => usage.parseOutput(output('You are using an API key'))).toThrow(
       'No plan limit in the answer of /usage: You are using an API key',
     );
   });

@@ -20,6 +20,7 @@ The references are `reference/html/13-…` to `24-…`, written by `reference/so
 
 | Term | On screen | Note |
 | --- | --- | --- |
+| **Actor** | "agent": the sidebar's **Agents**, "Every agent", "Choose at least one agent." | The code's word; on screen an agent, as on Policies |
 | **Core instructions** | "Core instructions" · "Tillerly's, always sent, never edited" | Read-only everywhere, with a lock |
 | **Default instructions** | "Default instructions" | What a Custom prompt replaces |
 | **Default prompt** | "Default prompt" | The two parts together: what runs with no Active version |
@@ -61,7 +62,7 @@ chosen, the migrated notice), [`15-prompts-library-empty`](reference/html/15-pro
 
 | Pane | Content |
 | --- | --- |
-| Sidebar list | **Actors**: Triage, Resolver, Planner, Publisher (the API's order), a row each — the name, and under it what runs: "Default prompt" or "<name> · v3". The actor shown is selected (`selected`) |
+| Sidebar list | **Agents**: Triage, Resolver, Planner, Publisher (the API's order), a row each — the name, and under it what runs: "Default prompt" or "<name> · v3". The actor shown is selected (`selected`) |
 | Main | `Page` header: the actor's name · "N Custom prompts" · **New prompt** (outline, a menu: **Blank**, **From the default**, **From a version…**). Then **Runs now**: one line — the green check and "<name>, version 3", activated when, with **Open** and the quiet **Back to the default**; or "Default prompt" with the dashed glyph. Then **Your Custom prompts** (`ListRow`s on `Item`, a `⋯` menu each). Then **Default prompt** as the last row, "Tillerly's · Core instructions and Default instructions", which chooses it |
 | Detail | **The Default prompt** chosen: "Default prompt of the Resolver", **Core instructions** (lock, "Tillerly's, always sent, never edited", folded to its first 6 lines with **Show all N lines**, monospace, read-only), **Default instructions** (the text, read-only, scrolling), its revision in mono (`3f9a2c1`); footer: **Create from the default** (primary). **A Custom prompt** chosen: its name, made from what ("From the Default instructions of 12 Nov", "Blank", "From Careful resolver v2"), the notice if migrated, **Versions** (the last five: number, description, date; the active one checked; **All versions in the Studio →**), facts (Draft changed, Versions, Created); footer: **Open in the Studio** (outline) and **Activate…** (primary: a menu of its versions, newest first, disabled with "Save a version first" when it has none) — or, on the active one, **Activate…** lists the others and the line "Version 3 runs now" |
 
@@ -86,7 +87,7 @@ prompt can drop. Nothing replaces it.
 
 ```
 ┌ Sidebar ─────────┬ Resolver · 3 Custom prompts ─────────── [New prompt ▾] ┬ Default prompt of the Resolver ─┐
-│ Actors           │ Runs now                                               │ 🔒 Core instructions            │
+│ Agents           │ Runs now                                               │ 🔒 Core instructions            │
 │  Triage          │  ✓ Careful resolver, version 3 · 2 days ago            │   Tillerly's, always sent       │
 │   Default prompt │    Open · Back to the default                          │   # Resolver …   (6 lines)      │
 │ ▌Resolver        │ Your Custom prompts                                    │   Show all 214 lines            │
@@ -163,7 +164,7 @@ actors, the Studio's actor selected). The main area is **one header and three pa
 
 | Panel | Default | Min | Content |
 | --- | --- | --- | --- |
-| **Block Library** (left) | 260 px | 220 px | Search; **All / Built-in / Yours** (`Segmented`); groups **For every actor**, **For the Resolver** (built-in), **Yours** (custom); a row each: drag handle (`GripVertical`), name, one line of description, **Insert** (`Plus`, "Insert Testing" for assistive technology) on hover and focus, a `⋯` menu (built-in: **Duplicate as yours**; yours: **Edit**, **Duplicate**, **Delete**); the block chosen opens its text under it (read-only, 8 lines, **Show all**). Foot: **New block** (outline, full width) |
+| **Block Library** (left) | 260 px | 220 px | Search; **All / Built-in / Yours** (`Segmented`); groups **For every agent**, **For the Resolver** (built-in), **Yours** (custom); a row each: drag handle (`GripVertical`), name, one line of description, **Insert** (`Plus`, "Insert Testing" for assistive technology) on hover and focus, a `⋯` menu (built-in: **Duplicate as yours**; yours: **Edit**, **Duplicate**, **Delete**); the block chosen opens its text under it (read-only, 8 lines, **Show all**). Foot: **New block** (outline, full width) |
 | **Editor** (centre) | the rest | 440 px | Its toolbar, the text in the mode chosen, its status line |
 | **Version History** (right) | 280 px | 240 px | **Draft** first; the versions, newest first; then **Default instructions it started from** and **Current Default instructions**; foot: **Compare…** |
 
@@ -397,7 +398,7 @@ Library's dialog ([above](#the-block-library--the-left-panel)).
 | Region | Content |
 | --- | --- |
 | Header | `Page`: "Prompt blocks" · **New block** (primary). Description: *"The built-in blocks of every member's Prompt Studio, in this order. A change reaches their Block Library at its next read; prompts that already contain a block keep their copy."* |
-| Table | Columns **Block** (the name, weight 500), **Id** (Geist Mono, `text-muted-foreground`), **For** ("Every actor" when the four, else their names: "Triage, Planner"), **Description** (wrapping), and the actions: **Move up** (`ArrowUp`), **Move down** (`ArrowDown`) — icon buttons named "Move Testing up" —, disabled at the edges; `⋯` (**Edit**, **Delete**) |
+| Table | Columns **Block** (the name, weight 500), **Id** (Geist Mono, `text-muted-foreground`), **For** ("Every agent" when the four, else their names: "Triage, Planner"), **Description** (wrapping), and the actions: **Move up** (`ArrowUp`), **Move down** (`ArrowDown`) — icon buttons named "Move Testing up" —, disabled at the edges; `⋯` (**Edit**, **Delete**) |
 
 **New block** / **Edit**: a `Dialog` (`sm:max-w-2xl`) — **Id** (New block only, mono, *"Lowercase
 words joined by hyphens, as `testing` or `role-and-objective`. It never changes."*), **Name**
@@ -415,7 +416,7 @@ closed.
 ├ Prompt blocks ───────────────────────────────────────────────────────────── [New block] ┤
 │ The built-in blocks of every member's Prompt Studio, in this order. …                    │
 │ Block           Id                  For               Description                        │
-│ Role and goal   role-and-objective  Every actor       Who the agent is and what it …  ↑↓⋯ │
+│ Role and goal   role-and-objective  Every agent       Who the agent is and what it …  ↑↓⋯ │
 │ Testing         testing             Resolver          Run the tests the change …      ↑↓⋯ │
 └──────────────────────────────────────────────────────────────────────────────────────────┘
 ```

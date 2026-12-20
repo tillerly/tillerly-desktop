@@ -1,3 +1,4 @@
+import Anthropic from '@anthropic-ai/sdk';
 import { Injectable } from '@nestjs/common';
 import { HarnessDescriptor } from '../descriptors/harness-descriptor.port';
 import type { HarnessCheckResult } from '@tillerly/runner/protocol/harnesses/harnesses.interface';
@@ -10,6 +11,7 @@ import {
   CLAUDE_RULES_FILES,
 } from '@tillerly/runner/protocol/harnesses/claude/claude.constants';
 import { ClaudeServerNameUtils } from './utils/claude-server-name.utils';
+import { ANTHROPIC_API_URL, API_KEY_CHECK_TIMEOUT_MS, API_KEY_VERDICTS } from './claude.constants';
 
 // Claude Code as the API knows it: what it guarantees, and what a Runner's report of its servers says.
 @Injectable()
@@ -35,6 +37,44 @@ export class ClaudeHarnessDescriptor extends HarnessDescriptor {
       message: `${name} is not connected in Claude Code: run ${binaryPath} mcp list to see why`,
     }),
   };
+
+  // An API key asked of Anthropic's API by listing its models — no model runs, no token is spent —,
+  // through its official SDK given the key alone: no token, URL or retry of the environment's.
+  async checkApiKey(apiKey: string, apiUrl: string | null): Promise<HarnessCheckResult> {
+    const client = new Anthropic({
+      apiKey,
+      authToken: null,
+      baseURL: apiUrl ?? ANTHROPIC_API_URL,
+      maxRetries: 0,
+      timeout: API_KEY_CHECK_TIMEOUT_MS,
+    });
+    return client.models.list({ limit: 1 }).then(
+      () => ({ ok: true, message: API_KEY_VERDICTS.accepted }),
+      (error: unknown) => this.keyVerdictOf(error),
+    );
+  }
+
+  // What Anthropic's refusal says of the key, by the SDK's typed errors: refused (401, 403), out of
+  // reach, or another answer; a key no header can carry (a line break, a character past 255), which the
+  // SDK refuses before any request with a TypeError naming no key; any other failure is a fault, thrown.
+  private keyVerdictOf(error: unknown): HarnessCheckResult {
+    if (error instanceof TypeError) {
+      return { ok: false, message: API_KEY_VERDICTS.unsendable };
+    }
+    if (error instanceof Anthropic.APIConnectionError) {
+      return { ok: false, message: API_KEY_VERDICTS.unreachable(error.message) };
+    }
+    if (
+      error instanceof Anthropic.AuthenticationError ||
+      error instanceof Anthropic.PermissionDeniedError
+    ) {
+      return { ok: false, message: API_KEY_VERDICTS.refused(error.status) };
+    }
+    if (error instanceof Anthropic.APIError) {
+      return { ok: false, message: API_KEY_VERDICTS.failed(error.status ?? 0) };
+    }
+    throw error;
+  }
 
   // What a listed server says, by whether it is a claude.ai connector (D182): a session starts with
   // `--setting-sources ''`, which loads none of the servers `claude mcp list` also names — those of

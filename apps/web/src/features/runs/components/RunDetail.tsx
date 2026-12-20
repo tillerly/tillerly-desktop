@@ -30,7 +30,7 @@ const PromptValue = ({ fact }: { fact: PromptFact }) => {
 const RunFacts = ({ run }: { run: RunDetailView }) => {
   const mine = useIsMine()(run.owner);
   const prompt = <PromptValue fact={promptFactOf(run)} />;
-  return <FactRows facts={ownerFactsOf(run.owner, mine).concat(runFactsOf(run, prompt))} />;
+  return <FactRows facts={ownerFactsOf(run.owner, mine).concat(runFactsOf(run, mine, prompt))} />;
 };
 
 // The hosts its commands asked to reach (D133), never what they sent; until its Runner sent its

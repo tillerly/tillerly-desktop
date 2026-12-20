@@ -1,6 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
-import { Toaster } from '@tillerly/ui/atoms/sonner';
+import { AppToaster } from '@tillerly/ui/molecules/AppToaster';
 import { TooltipProvider } from '@tillerly/ui/atoms/tooltip';
 import { Themed } from '@tillerly/ui/templates/Themed';
 import { ErrorSentenceContext } from '@tillerly/ui/molecules/error-sentence';
@@ -18,7 +18,7 @@ export const Providers = ({ children }: { children: ReactNode }) => {
         <ErrorSentenceContext value={errorSentence}>
           <TooltipProvider>
             {children}
-            <Toaster />
+            <AppToaster />
           </TooltipProvider>
         </ErrorSentenceContext>
       </QueryClientProvider>

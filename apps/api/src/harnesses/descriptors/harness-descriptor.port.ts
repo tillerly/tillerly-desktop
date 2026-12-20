@@ -19,6 +19,13 @@ export abstract class HarnessDescriptor implements HarnessDescriptorShape {
   // ({{harnessRulesFiles}}, markdown): the resolver and the planner follow them.
   abstract readonly rulesFiles: string;
 
+  // Whether its vendor accepts an API key, asked of the vendor's API with no model run — at `apiUrl` in
+  // place of the vendor's own when the configuration names one (the end-to-end tests' fake); null:
+  // the harness knows no such check, and its key stays not checked.
+  checkApiKey(_apiKey: string, _apiUrl: string | null): Promise<HarnessCheckResult | null> {
+    return Promise.resolve(null);
+  }
+
   // Whether one of the servers the harness authorizes itself is connected, read from what the member's
   // Runner reported: the API runs no CLI.
   abstract serverStatusOf(query: ServerStatusQuery): HarnessCheckResult;

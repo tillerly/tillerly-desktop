@@ -37,9 +37,11 @@ export const meMemberViewSchema = z.object({
 });
 
 // A tenant the signed-in user is a member of: their own — no name, no role; the dashboard
-// says "Personal" — or their organization, its name and their role in it.
+// says "Personal" — or their organization, its name and their role in it; and their member in it,
+// what a piece of work's owner is compared with in that tenant (D69).
 export const meTenantViewSchema = z.object({
   id: z.string(),
+  memberId: z.string(),
   kind: tenantKindSchema,
   name: z.string().nullable(),
   role: organizationRoleSchema.nullable(),

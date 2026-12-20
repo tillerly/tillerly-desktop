@@ -22,6 +22,14 @@ in the node when it is not.
 Never copy a pattern from the existing code because it is there — check it
 against this file first.
 
+**A file rewritten loses its suppressions.** Before its first edit, its entry
+in `eslint-suppressions.json` is read: each suppressed rule is a defect left
+for whoever touches the file next, never a permission. The rewrite fixes each
+one, then `npm run lint:prune` drops the entry; one whose fix is not small and
+mechanical is recorded as a gap of its node. A spread of props kept under a
+suppression in a file rewritten for another reason was found only by the
+review, a round after it could have been fixed with the rest.
+
 ## Decisions are the user's
 
 **You never choose alone.** When a task admits more than one defensible answer,
@@ -269,6 +277,16 @@ Forbidden:
 Allowed: a function's **rest parameter**, in its signature
 (`(...bodies: object[]) =>`) — no shape is built; an array parameter is
 better when the callers already hold one.
+
+**A shape is written field by field; only a dictionary is joined.** An object
+whose fields its type names — a view, a row's `data`, a Step's detail — is
+never merged, by `Object.assign` nor by
+`Object.fromEntries(Object.entries(a).concat(Object.entries(b)))`, which is the
+same spread disguised: each field is written, the change's when it names it
+(`key in change`), else the one it had. A record whose keys are known only when
+the code runs — the MCP servers by name, the variables of an environment — is a
+dictionary, and is joined by `Object.fromEntries(entries.concat(more))`, the
+later entries winning.
 
 | You were about to write | Write instead |
 |---|---|

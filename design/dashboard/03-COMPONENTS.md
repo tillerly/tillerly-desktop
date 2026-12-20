@@ -35,7 +35,7 @@ npx shadcn@latest add sidebar resizable sheet scroll-area separator \
 | Usage bars | `Progress` |
 | Running glyph | `StatusGlyph`'s arc (Tailwind's `animate-spin`, stopped under reduced motion) |
 | Loading / empty / error of a query | `Skeleton`, `Empty`, plus the existing "four states of a query" organism |
-| Toasts ("Reply copied") | `Sonner` |
+| Toasts ("Reply copied") | `Sonner`, at the top in the middle (`AppToaster`, [06-DECISIONS](06-DECISIONS.md#the-frame)) |
 | Trail in a header (*Organizations / Acme*, a session's page) | `Trail` (molecule) |
 | Avatars | `Avatar` |
 
@@ -93,7 +93,7 @@ One pure function per feature maps a domain state to a glyph, e.g. `stepStateToG
 |---|---|
 | Step `needs_you`; ticket `needs_human`, `pushed`; open human action; plan with open questions; credential expiring | needs-you |
 | Step / run `running`; plan turn in progress | running |
-| Step `waiting`; ticket `pr_open` with nothing for the member; queued run | waiting |
+| Step `waiting`, `queued` (its session waits to start, D219); ticket `pr_open` with nothing for the member; queued run | waiting |
 | Step `failed`, `closed`; build `failed`; credential expired or refused; blocked run | failed |
 | Step `done`, `skipped`; ticket `merged`; credential connected; check passed | done |
 | Step `pending`; connector not connected; role not set | unset |

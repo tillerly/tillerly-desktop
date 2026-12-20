@@ -39,6 +39,7 @@ export const AddConnector = ({ onAdded }: { onAdded: (connector: ConnectorView) 
         },
       }),
     FIELD_ISSUES,
+    create,
   );
 
   const set = (field: TextField) => (event: ChangeEvent<HTMLInputElement>) =>

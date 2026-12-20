@@ -1,4 +1,5 @@
 import type { MutableNotificationKind } from '@tillerly/contracts/notifications/notifications.types';
+import type { TenantKind } from '@tillerly/contracts/tenants/tenants.types';
 import type { DesktopMutes } from '@tillerly/desktop/bridge/bridge.types';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +7,7 @@ import { muteNotification } from '@/lib/desktop/desktop';
 import { Checkbox } from '@tillerly/ui/atoms/checkbox';
 import { Label } from '@tillerly/ui/atoms/label';
 import { SettingRow } from '@tillerly/ui/molecules/SettingRow';
-import { canChange, isShown, NOTIFICATION_KINDS } from '../notifications';
+import { canChange, isShown, NOTIFICATION_KINDS, NOTIFICATIONS_HINT } from '../notifications';
 
 interface KindRowProps {
   kind: MutableNotificationKind;
@@ -46,12 +47,19 @@ const LockedRow = () => {
   );
 };
 
-// What the person's machines tell them, by kind (D161): the same on each of them, applied at once. Why the
+// What the person's machines tell them, by kind (D161): the same on each of them — this one, on their own
+// (NOTIFICATIONS_HINT, by the tenant shown, which the page tells) —, applied at once. Why the
 // boxes are off, or a change was not kept, is said above them, announced as it changes.
-export const MachineNotifications = ({ mutes }: { mutes: DesktopMutes }) => {
+export const MachineNotifications = ({
+  mutes,
+  tenantKind,
+}: {
+  mutes: DesktopMutes;
+  tenantKind: TenantKind;
+}) => {
   const { t } = useTranslation('machine');
   return (
-    <SettingRow title={t('notifications.title')} hint={t('notifications.hint')}>
+    <SettingRow title={t('notifications.title')} hint={t(NOTIFICATIONS_HINT[tenantKind])}>
       <p aria-live="polite" className="text-sm text-text-2 empty:hidden">
         {mutes.problem && t(`notifications.problems.${mutes.problem}`)}
       </p>

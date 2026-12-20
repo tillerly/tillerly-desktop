@@ -24,18 +24,22 @@ import { inShownTenant, patternInShownTenant } from '@/lib/pages/tenant-paths';
 // The rows shown while the list is first read.
 const SKELETON_ROWS = 3;
 
-// One session of the list: its glyph, its slot, what it does or cost; a link to its page, marked
-// when it is the session shown.
+// A session's glyph, its slot, what it does or cost: a row of the list, and of its menu (D218).
+export const RunLines = ({ run }: { run: RunView }) => (
+  <GlyphLines
+    glyph={runGlyphOf({ status: run.status, blocked: run.blockedReason !== null })}
+    title={run.slotName}
+    meta={runRowLineOf(run)}
+    font="mono"
+  />
+);
+
+// One session of the list: a link to its page, marked when it is the session shown.
 const RunRow = ({ run, shown }: { run: RunView; shown: boolean }) => (
   <SidebarMenuItem>
     <SidebarMenuButton asChild size="lg" isActive={shown} className={SELECTED_ENTRY}>
       <NavLink to={inShownTenant(runPath(run.id))}>
-        <GlyphLines
-          glyph={runGlyphOf({ status: run.status, blocked: run.blockedReason !== null })}
-          title={run.slotName}
-          meta={runRowLineOf(run)}
-          font="mono"
-        />
+        <RunLines run={run} />
       </NavLink>
     </SidebarMenuButton>
   </SidebarMenuItem>
@@ -78,7 +82,8 @@ const RunScopeList = ({ id }: { id: string }) => {
 
 // The sessions beside the one shown, in the sidebar under the navigation while a session's page is
 // open: those of its plan, its ticket, or its project's triages, newest first, the current one
-// marked. Hidden when the sidebar is collapsed to its icons.
+// marked. Hidden when the sidebar is collapsed to its icons, where the entry the session's page lights
+// opens it in a menu (RunsListMenu, D218).
 export const RunList = () => {
   const { t } = useTranslation('runs');
   const id = useMatch(patternInShownTenant(RUN_ROUTE))?.params.id;

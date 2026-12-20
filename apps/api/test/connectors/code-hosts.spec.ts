@@ -1,6 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import type { CodeHost } from '../../src/connectors/code-hosts/code-host.port';
-import { CodeHostAdapterMissing } from '../../src/connectors/code-hosts/code-hosts.errors';
+import {
+  CodeHostAdapterMissing,
+  NoCodeHostCredential,
+} from '../../src/connectors/code-hosts/code-hosts.errors';
 import { OWNER_AND_NAME_PATH } from '../../src/connectors/code-hosts/code-hosts.constants';
 import { CodeHostsService } from '../../src/connectors/code-hosts/code-hosts.service';
 import { RepositoryUrlUtils } from '../../src/common/utils/repository-url.utils';
@@ -49,16 +52,19 @@ describe('CodeHostsService', () => {
     expect(() => codeHosts.of(codeHost)).toThrow(CodeHostAdapterMissing);
   });
 
-  test('Given two code hosts, when the one an import reads is asked, then it is the one named, else the first the member has a credential on, else the first; a key of none, or no code host, is refused', () => {
+  test('Given two code hosts, when the one an import reads is asked, then it is the one named, else the first the member has a credential on; a key of none is refused, and naming none with a credential on none, by a refusal that names no code host', () => {
     const onSecond = codeHosts.importChoices(['second', 'elsewhere']);
     expect(onSecond).toEqual([{ key: 'second', name: 'The second host' }]);
     expect(codeHosts.forImport('first', onSecond)).toBe(first);
     expect(codeHosts.forImport(undefined, onSecond)).toBe(second);
-    expect(codeHosts.forImport(undefined, [])).toBe(first);
     expect(() => codeHosts.forImport('elsewhere', onSecond)).toThrow(CodeHostAdapterMissing);
+    expect(() => codeHosts.forImport(undefined, [])).toThrow(NoCodeHostCredential);
+    expect(() => codeHosts.forImport(undefined, [])).toThrow(
+      'No code host has a credential: add one to a code host on the Connectors page',
+    );
     expect(() =>
       new CodeHostsService([], new RepositoryUrlUtils()).forImport(undefined, []),
-    ).toThrow(CodeHostAdapterMissing);
+    ).toThrow(NoCodeHostCredential);
   });
 
   test('Given two code hosts and credentials on both, when the choices of an import are asked, then they are both, in the order of the plug-ins', () => {

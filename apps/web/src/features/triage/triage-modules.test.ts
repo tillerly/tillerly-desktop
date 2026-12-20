@@ -216,6 +216,21 @@ describe('the triages run', () => {
     expect(bugsLineOf(triageRun({ bugs: [] }), projects)).toBe('No bug filed');
   });
 
+  test('Given a triage queued, then running, when the bugs’ heading is read, then it says none filed yet, or what it filed so far — never that it filed none', () => {
+    const projects = [withLogs()];
+
+    expect(bugsLineOf(triageRun({ status: 'queued', bugs: [] }), projects)).toBe(
+      'No bug filed yet',
+    );
+    expect(bugsLineOf(triageRun({ status: 'running', bugs: [] }), undefined)).toBe(
+      'No bug filed yet',
+    );
+    expect(bugsLineOf(triageRun({ status: 'running' }), projects)).toBe(
+      '2 bugs filed in Jira so far',
+    );
+    expect(bugsLineOf(triageRun({ status: 'failed', bugs: [] }), projects)).toBe('No bug filed');
+  });
+
   test('Given a triage of a project, and one whose project is gone, when a bug starts, then it starts in that project, or not at all', () => {
     expect(startRepositoriesOf(triageRun())).toEqual([
       { id: 'project-checkout', name: 'acme-loan-checkout-web', read: true, codeHost: null },

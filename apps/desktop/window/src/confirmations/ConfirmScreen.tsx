@@ -1,6 +1,7 @@
 import { TriangleAlertIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { ConfirmationAsked } from '@tillerly/runner/protocol/control/control.types';
+import { CONFIRMATION_INTRO } from '@desktop/app/i18n/i18n.constants';
 import type { ConfirmationView } from '@desktop/app/runner-app.interface';
 import { Alert, AlertDescription } from '@tillerly/ui/atoms/alert';
 import { Badge } from '@tillerly/ui/atoms/badge';
@@ -9,8 +10,8 @@ import { LINE_KIND_LABEL, lineKindOf, ticketsOf } from './lines';
 import { LineText } from './LineText';
 import { useArmed } from './use-armed';
 
-// Confirm on this machine (D160): the first job waiting for its machine's answer, every line it runs
-// outside the sandbox whole, with the warning of a command run outside the sandbox (D153); Confirm
+// Confirm on this machine (D160): the first job waiting for its machine's answer, why it is asked — its
+// Policy, or a Permission request allowed —, every line it runs outside the sandbox whole, with the warning of a command run outside the sandbox (D153); Confirm
 // lets them all out, Refuse keeps them in for this job.
 export const ConfirmScreen = ({ view }: { view: ConfirmationView }) => {
   if (view.asking === null) {
@@ -39,7 +40,7 @@ const AskedJob = ({ asked, asksAgain }: AskedJobProps) => {
         <h1 className="text-xl font-semibold tracking-tight">{t('window.confirm.title')}</h1>
         <SessionLine tickets={asked.tickets} />
       </div>
-      <p className="text-text-2">{t('window.confirm.intro')}</p>
+      <p className="text-text-2">{t(CONFIRMATION_INTRO[asked.reason])}</p>
       {asksAgain && <p className="text-text-2">{t('window.confirm.again')}</p>}
       <ul className="flex flex-col rounded-xl border bg-card px-5">
         {asked.lines.map((line) => (

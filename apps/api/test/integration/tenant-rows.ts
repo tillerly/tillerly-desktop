@@ -64,6 +64,15 @@ export const deleteOrganization = async (prisma: PrismaClient, id: string): Prom
   await prisma.tenant.delete({ where: { id } });
 };
 
+// A person's member in their own tenant: what `GET /api/me` names in it (D69).
+export const personalMemberOf = async (prisma: PrismaClient, userId: string): Promise<string> =>
+  (
+    await prisma.member.findFirstOrThrow({
+      where: { userId, tenantKind: TENANT_KIND.personal },
+      select: { id: true },
+    })
+  ).id;
+
 // A person's own tenant's id.
 export const personalTenantOf = async (prisma: PrismaClient, userId: string): Promise<string> =>
   (

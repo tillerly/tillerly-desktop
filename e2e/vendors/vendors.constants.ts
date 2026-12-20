@@ -195,10 +195,9 @@ export const FAKE_REPOSITORIES = Array.from(
 
 // The branches of every fake repository: main, then more than one page of the base branch's picker
 // (50), the most recently committed first.
-export const FAKE_BRANCHES = [
-  'main',
-  ...Array.from({ length: 59 }, (_, index) => `release/${String(index + 1).padStart(2, '0')}`),
-];
+export const FAKE_BRANCHES = ['main'].concat(
+  Array.from({ length: 59 }, (_, index) => `release/${String(index + 1).padStart(2, '0')}`),
+);
 
 // The control of the fake vendors, for the tests: never a path of a vendor.
 export const CONTROL_PATH = '/_control';
@@ -221,3 +220,9 @@ export const OUTDATED_CONTROL_PLANE_PATH = '/outdated-control-plane';
 export const DESKTOP_CLIENT_HEADER = 'tillerly-client';
 export const DESKTOP_CLIENT_PREFIX = 'desktop/';
 export const UPDATE_REQUIRED = { status: 426, code: 'UPDATE_REQUIRED' } as const;
+
+// Anthropic's API, which the API tests a harness's API key against (TILLERLY_HARNESS_API_URL, D216):
+// its models listed for the key it accepts, a 401 for any other, as Anthropic answers a wrong key.
+export const ANTHROPIC_PATH = '/anthropic';
+export const ANTHROPIC_MODELS_PATH = `${ANTHROPIC_PATH}/v1/models`;
+export const ANTHROPIC_ACCEPTED_KEY = 'sk-ant-e2e-accepted-key';

@@ -43,6 +43,7 @@ const WindowForm = ({ project, onDone }: { project: ProjectView; onDone: () => v
         },
       ),
     WINDOW_FIELD_ISSUES,
+    update,
   );
   return (
     <>

@@ -57,6 +57,7 @@ export const TicketForm = ({ plan, ticket, onDone }: TicketFormProps) => {
     () => parseTicketForm(values),
     (body) => save.mutate({ planId: plan.id, id: ticket?.id, body }, { onSuccess: onDone }),
     TICKET_ISSUES,
+    save,
   );
 
   return (

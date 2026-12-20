@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { BlockList } from 'node:net';
+import { BlockList, isIP } from 'node:net';
 import type { DestinationRefusal } from '../../protocol/sandbox/sandbox.types';
 import {
   ASKED_REFUSALS,
   LINK_LOCAL_RANGES,
   LOOPBACK_RANGES,
+  NEVER_REACHED_RANGES,
   REGISTRY_HOSTS,
   REGISTRY_PORT,
 } from '../egress.constants';
@@ -20,15 +21,33 @@ import type {
 
 // What the Runner's proxy refuses (D133): a host a confined session never reaches, by its name; then a
 // host that is neither a registry every session reaches nor a destination of the member's Policy
-// (D202) — both before it is resolved; then an address of the loopback or a link-local one, on the
-// address the host resolved to, the one connected to. A destination of the Policy lifts the loopback's
-// refusal for its host and port, never on a port of this machine no rule opens (the local API's), and
-// never a link-local address's (D153). The first rule that holds is the refusal; null: none.
+// (D202) — both before it is resolved; then, on the address the host resolved to, the one connected
+// to, an address of the loopback, a link-local one, or one of a host never reached — a code host's
+// published ranges, a cloud's metadata, the addresses the session's names never reached resolved to.
+// A destination of the Policy lifts the loopback's refusal for its host and port, never on a port of
+// this machine no rule opens (the local API's), never another (D153); a registry on its port passes a
+// host's never reached, which some share. The first rule that holds is the refusal; null: none.
 @Injectable()
 export class EgressRulesUtils {
   private readonly addressRules: readonly AddressRule[] = [
-    { refusal: 'loopback', ranges: this.listOf(LOOPBACK_RANGES), lifted: true },
-    { refusal: 'link_local', ranges: this.listOf(LINK_LOCAL_RANGES), lifted: false },
+    {
+      refusal: 'loopback',
+      ranges: this.listOf(LOOPBACK_RANGES),
+      lifted: true,
+      registryPasses: false,
+    },
+    {
+      refusal: 'link_local',
+      ranges: this.listOf(LINK_LOCAL_RANGES),
+      lifted: false,
+      registryPasses: false,
+    },
+    {
+      refusal: 'unreachable_host',
+      ranges: this.listOf(NEVER_REACHED_RANGES.map((range) => this.rangeOf(range))),
+      lifted: false,
+      registryPasses: true,
+    },
   ];
 
   // A name of the hosts no session reaches, as a sandbox names them: the host itself, `*.host` for
@@ -46,19 +65,37 @@ export class EgressRulesUtils {
   ): DestinationRefusal | null {
     const type = family === 6 ? 'ipv6' : 'ipv4';
     const lifted = this.allows(allowance);
+    const registry = this.isRegistry(allowance.host, allowance.port);
+    const rules = this.addressRules.concat({
+      refusal: 'unreachable_host',
+      ranges: allowance.unreachable,
+      lifted: false,
+      registryPasses: true,
+    });
     return (
-      this.addressRules.find((rule) => rule.ranges.check(address, type) && !(rule.lifted && lifted))
-        ?.refusal ?? null
+      rules.find(
+        (rule) =>
+          rule.ranges.check(address, type) &&
+          !(rule.lifted && lifted) &&
+          !(rule.registryPasses && registry),
+      )?.refusal ?? null
     );
   }
 
   // The network's closure (D202): a host is reached as a registry of the list on its port, or as a
   // destination of the Policy on the port it names; any other is refused, and asked of the member.
   refusalOfReach({ host, port, allowed }: ReachFacts): DestinationRefusal | null {
-    const registry =
-      port === REGISTRY_PORT && REGISTRY_HOSTS.some((pattern) => this.names(pattern, host));
     const destination = allowed.some((rule) => rule.port === port && this.names(rule.host, host));
-    return registry || destination ? null : 'not_allowed';
+    return this.isRegistry(host, port) || destination ? null : 'not_allowed';
+  }
+
+  // The addresses of a session's names never reached, as a list its proxy checks.
+  unreachableListOf(addresses: readonly ResolvedAddress[]): BlockList {
+    const list = new BlockList();
+    addresses.forEach(({ address, family }) =>
+      list.addAddress(address, family === 6 ? 'ipv6' : 'ipv4'),
+    );
+    return list;
   }
 
   // Whether a refusal by address is asked of the session's member (D154): one a rule could lift,
@@ -73,6 +110,16 @@ export class EgressRulesUtils {
       !closedPorts.includes(port) &&
       allowed.some((destination) => destination.port === port && this.names(destination.host, host))
     );
+  }
+
+  private isRegistry(host: string, port: number): boolean {
+    return port === REGISTRY_PORT && REGISTRY_HOSTS.some((pattern) => this.names(pattern, host));
+  }
+
+  // A range as the protocol writes it, `address/prefix`.
+  private rangeOf(range: string): AddressRange {
+    const [address, prefix] = range.split('/');
+    return { address, prefix: Number(prefix), family: isIP(address) === 6 ? 'ipv6' : 'ipv4' };
   }
 
   private names(pattern: string, host: string): boolean {

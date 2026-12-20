@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import type {
   errorAnswerSchema,
   healthStatusSchema,
+  jsonLevelSchema,
   pageQuerySchema,
   pageSchemaOf,
   periodBucketSchema,
@@ -39,6 +40,9 @@ export type PeriodName = 'current' | 'previous';
 
 // One reason the pipe refused a request (requestIssueSchema).
 export type RequestIssue = z.infer<typeof requestIssueSchema>;
+
+// One place of a JSON body, read a level at a time (jsonLevelSchema).
+export type JsonLevel = z.infer<typeof jsonLevelSchema>;
 
 // What every refusal answers, over HTTP (errorAnswerSchema).
 export type ErrorAnswer = z.infer<typeof errorAnswerSchema>;

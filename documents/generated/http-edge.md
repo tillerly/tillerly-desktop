@@ -2,7 +2,7 @@
 
 # HTTP edge: what the code declares
 
-> **Owns** how a request reaches the API and how it is answered: `main.ts` and `setUpEdge` (`edge.ts`: host, port, the proxy it trusts, the `/api` prefix with `/mcp` outside it, the shutdown hooks; no dashboard, D106), the rate limits — by route, the tokenless routes, the rejected tokens, the wrong passwords and the codes sent to an email (`rate-limit/`, D97) —, `ZodValidationPipe`, the exception filter and the `{ code, message }` bodies on the wire, the cursor pages of `PaginationUtils`, `GET /api/health` (`health/`, D125), and the `426 UPDATE_REQUIRED` of a Tillerly Desktop under the minimum (`desktop-versions/`, D173).
+> **Owns** how a request reaches the API and how it is answered: `main.ts` and `setUpEdge` (`edge.ts`: host, port, the proxy it trusts, the `/api` prefix with `/mcp` outside it, the shutdown hooks; no dashboard, D106), the rate limits — by route, the tokenless routes, the rejected tokens, the wrong passwords and the codes sent to an email (`rate-limit/`, D97) —, `ZodValidationPipe`, the null character refused at the edge (`nullCharacterMiddleware` in the target, `NullCharacterInterceptor` in the body), the exception filter and the `{ code, message }` bodies on the wire, the cursor pages of `PaginationUtils`, `GET /api/health` (`health/`, D125), and the `426 UPDATE_REQUIRED` of a Tillerly Desktop under the minimum (`desktop-versions/`, D173).
 > **Depends on** [api-architecture](../api-architecture.md), [configuration-and-bootstrap](../configuration-and-bootstrap.md), [tenancy](../tenancy.md).
 > **Depended on by** [delivery](../delivery.md), [security](../security.md), [api-boundary](../api-boundary.md), [server-state](../server-state.md), [builder](../builder.md), [runner](../runner.md), [tenancy](../tenancy.md), [registrations](../registrations.md), [desktop](../desktop.md).
 
@@ -10,14 +10,17 @@ The prose is in [the node](../http-edge.md).
 
 ## Where it lives
 
-31 files, each told by its own comment, kind or name.
+34 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
 | [`apps/api/src/common/common.errors.ts`](../../apps/api/src/common/common.errors.ts) | Refusals: `RequestRejected`. |
 | [`apps/api/src/common/edge.ts`](../../apps/api/src/common/edge.ts) | The HTTP edge, as main.ts sets it up and the integration tests with it: who sent a request, what may reach a route, the one body parser, the /api prefix. |
 | [`apps/api/src/common/filters/domain-exception.filter.ts`](../../apps/api/src/common/filters/domain-exception.filter.ts) | Every refusal answers { code, message }. A domain error says what kind of refusal it is, and DOMAIN_ERROR_STATUS says what that is in HTTP; a busy one, or one refused until a moment, says too when to ask again (Retry-After). Anything else that reaches here is a bug: logged with its cause, answered 500 without it. |
+| [`apps/api/src/common/null-character.interceptor.ts`](../../apps/api/src/common/null-character.interceptor.ts) | A body holding a null character (U+0000) in a text or a key, refused for every route — /mcp and /api/runner among them — once the guards let the request in: after the rate limits (ThrottlerGuard) and whoever's guard admits the caller, so that only an admitted caller pays the reading of its body, and before the route's pipe and its handler. Answered `400 REQUEST_REJECTED`, its issue naming the first place found that holds one. The target was read at the door (nullCharacterMiddleware). |
+| [`apps/api/src/common/null-character.middleware.ts`](../../apps/api/src/common/null-character.middleware.ts) | A target holding a null character (U+0000) — `%00` in an id of the path or a value of the query —, refused at the door, before any guard: PostgreSQL stores no text that holds one, and the member guard reads the tenant of the path itself, where a statement the database refused answered 500. Handed to the exception filter as `400 REQUEST_REJECTED`. The body is read later, once the guards and the rate limits let the request in (NullCharacterInterceptor). |
 | [`apps/api/src/common/pipes/zod-validation.pipe.ts`](../../apps/api/src/common/pipes/zod-validation.pipe.ts) | The edge of every route: a body, a query or a param leaves it parsed, or not at all. |
+| [`apps/api/src/common/utils/null-character.utils.ts`](../../apps/api/src/common/utils/null-character.utils.ts) | Where a request holds a null character (U+0000), which PostgreSQL stores in no text: its target — an id of the path, a value of the query —, read at the door (nullCharacterMiddleware), and the texts and the keys of its JSON body, read once the guards and the rate limits let it in (NullCharacterInterceptor). One issue naming the first place found, by its path as the pipe names a field (`items.0.title`); none for a request the database can store. |
 | [`apps/api/src/common/utils/pagination.utils.ts`](../../apps/api/src/common/utils/pagination.utils.ts) | The cursor pages of the Pages policy: a page names its last item, and the next one starts after it — in SQL, by the Prisma arguments of a page and the page cut from its rows, or over a list already in memory. |
 | [`apps/api/src/desktop-versions/desktop-version.middleware.ts`](../../apps/api/src/desktop-versions/desktop-version.middleware.ts) | A Tillerly Desktop under the minimum (D173), at the edge, after the local access policy and before any route: any request whose `Tillerly-Client` names a version older than the minimum at that moment is answered 426 UPDATE_REQUIRED with the minimum, which the dashboard turns into the update screen; every other request goes on. Plain Node types, so that it runs under Express and under a bare http server in the tests; the releases and the clock given, the API's own being DESKTOP_RELEASES and the time of the request. |
 | [`apps/api/src/desktop-versions/desktop-versions.constants.ts`](../../apps/api/src/desktop-versions/desktop-versions.constants.ts) | Constants: `DESKTOP_RELEASES`, `DESKTOP_SUPPORT_DAYS`, `DESKTOP_UPDATE_REQUIRED`, `DESKTOP_UPDATE_REQUIRED_STATUS`. |
@@ -48,11 +51,14 @@ The prose is in [the node](../http-edge.md).
 
 ## Tests
 
-8 specs, 54 tests.
+10 specs, 71 tests.
 
 - [`apps/api/test/common/domain-exception.filter.spec.ts`](../../apps/api/test/common/domain-exception.filter.spec.ts) — 10 tests. What a failed request answers, on the filter and a stand-in response: a domain error with its kind's status, its code and message, and no header; a transaction that conflicted every time 503 BUSY_TRY_AGAIN with Retry-After (D122), too many codes sent 429 with its wait; a refusal of the pipe with its issues; a route Nest does not know 404 ROUTE_NOT_FOUND; body-parser's 413 kept; any other failure 500 INTERNAL without its cause, which is logged; a pairing refused for another machine saying that machine (D175).
   - DomainExceptionFilter — 8
   - DomainExceptionFilter: a refusal that says more (D175) — 2
+- [`apps/api/test/common/null-character.spec.ts`](../../apps/api/test/common/null-character.spec.ts) — 10 tests. Proves where `NullCharacterUtils` finds a null character (U+0000) in a request: in its target as a URL carries it, `%00` in either case, and in the texts and keys of its JSON body, the shallowest place by its path, in a time in proportion to the body's size; and nowhere in a request without one, a `\u0000` written out as text included.
+  - NullCharacterUtils.targetIssuesOf — 2
+  - NullCharacterUtils.bodyIssuesOf — 8
 - [`apps/api/test/common/pagination.spec.ts`](../../apps/api/test/common/pagination.spec.ts) — 6 tests. The cursor pages of `PaginationUtils`: the first page reads one row more, a cursor starts after its row; one row more than the page names the next page, none is the last; a list in memory paged after its cursor, and ended by a cursor no longer in it.
   - PaginationUtils.args — 2
   - PaginationUtils.pageOf — 2
@@ -61,6 +67,8 @@ The prose is in [the node](../http-edge.md).
   - Tillerly Desktop under the minimum, at the edge — 2
 - [`apps/api/test/desktop-versions/desktop-versions.spec.ts`](../../apps/api/test/desktop-versions/desktop-versions.spec.ts) — 6 tests. The versions of Tillerly Desktop the API supports: a version stays supported ninety days after a newer one is released; the minimum is the oldest still supported.
   - The minimum version of Tillerly Desktop — 6
+- [`apps/api/test/integration/null-character.spec.ts`](../../apps/api/test/integration/null-character.spec.ts) — 7 tests. A null character (U+0000) in a request, on the service started whole: PostgreSQL stores no text holding one, so the edge refuses it — in the target before any guard reads it, in the body once the rate limits and the guards let the caller in — 400 REQUEST_REJECTED, never the 500 of a statement the database refused.
+  - A null character in a request — 7
 - [`apps/api/test/rate-limit/auth-failures.spec.ts`](../../apps/api/test/rate-limit/auth-failures.spec.ts) — 23 tests. The windows of `AuthFailuresService`. The rejected tokens (D97): the failure that reaches the limit still its own refusal and the next one 429, each address its own, a whole window from the failure that reached it, renewed by each failure past it, old failures forgotten; a right token answered whatever its address's failures, a rejected one counted — thrown at once too —, a database failure or another refusal counting nothing. The wrong passwords (`guarding`, D115): past the limit of the address or of the email every attempt refused, the right password too, until the window ends; attempts sent at once, or in flight, counted against each other, right passwords given back; a super admin's email refused at 5 from many addresses until 30 minutes have passed (D116).
   - AuthFailuresService: the rejected tokens of a client address (D97) — 7
   - AuthFailuresService.counting: a check of a token — 6

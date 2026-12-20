@@ -49,6 +49,7 @@ const ChangePasswordForm = ({ onDone }: { onDone: () => void }) => {
         },
       }),
     CHANGE_FIELD_ISSUES,
+    change,
   );
 
   const set = (next: Partial<ChangePasswordValues>) =>

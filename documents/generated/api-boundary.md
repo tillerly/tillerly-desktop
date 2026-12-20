@@ -55,7 +55,7 @@ The prose is in [the node](../api-boundary.md).
 
 ## Tests
 
-7 specs, 26 tests.
+8 specs, 29 tests.
 
 - [`apps/web/src/lib/form/bounds.test.ts`](../../apps/web/src/lib/form/bounds.test.ts) — 1 test. An array schema's bounds as a refused field's sentence states them, read off its JSON Schema; a bound it lacks is none.
   - the bounds of an array schema — 1
@@ -72,7 +72,9 @@ The prose is in [the node](../api-boundary.md).
   - withField — 1
 - [`apps/web/src/lib/form/use-leave-guard.test.ts`](../../apps/web/src/lib/form/use-leave-guard.test.ts) — 1 test. `leavesForm`, whether a navigation leaves a form with changes: another record or another page does, the same path does not.
   - leavesForm — 1
-- [`apps/web/src/lib/http/error-sentence.test.ts`](../../apps/web/src/lib/http/error-sentence.test.ts) — 2 tests. `errorSentence`, what a refusal says on screen: the errors bundle's sentence for a code it has (`BUSY_TRY_AGAIN`), the API's `message` for any other.
-  - errorSentence — 2
+- [`apps/web/src/lib/http/client.test.ts`](../../apps/web/src/lib/http/client.test.ts) — 2 tests. `saidBeside`, the rejection of a write a page awaits: a refusal of the API — the network's too — owes nothing more, its mutation's error says it beside the control; anything else is thrown again.
+  - saidBeside — 2
+- [`apps/web/src/lib/http/error-sentence.test.ts`](../../apps/web/src/lib/http/error-sentence.test.ts) — 3 tests. `errorSentence`, what a refusal says on screen: the errors bundle's sentence for a code it has (`BUSY_TRY_AGAIN`), the API's `message` for any other.
+  - errorSentence — 3
 - [`apps/web/src/lib/http/tenant.test.ts`](../../apps/web/src/lib/http/tenant.test.ts) — 7 tests. The path a request is sent at (D174): in a tenant, a route of the work under its mount at its own path, its query kept, the tenant's id encoded; a route of the person's own as it is, and a path that only starts like one is not one; with no tenant shown, a path as it is.
   - the tenant a request acts in — 7

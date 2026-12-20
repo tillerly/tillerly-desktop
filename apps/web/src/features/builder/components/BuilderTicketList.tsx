@@ -63,31 +63,42 @@ interface RowProps {
   search: string;
 }
 
-// One Builder ticket of the list: its glyph, its summary, its key and the Step that waits for the
-// member; a link to its page.
-const TicketRow = ({ ticket, group, selected, search }: RowProps) => {
+// A Builder ticket's glyph, its summary, its key and the Step that waits for the member: a row of the
+// list, and of its menu (D218).
+export const TicketLines = ({
+  ticket,
+  group,
+}: {
+  ticket: BuilderTicketView;
+  group: TicketGroup;
+}) => {
   const { t } = useTranslation('builder');
   return (
-    <SidebarMenuItem>
-      <SidebarMenuButton asChild size="lg" isActive={selected} className={SELECTED_ENTRY}>
-        <NavLink to={inShownTenant({ pathname: builderTicketPath(ticket.id), search })}>
-          <GlyphLines
-            glyph={ticketGlyphOf(group, ticket)}
-            title={ticket.summary}
-            meta={
-              <>
-                {ticket.key}
-                {t('separator')}
-                {t(rowStepOf(ticket))}
-              </>
-            }
-            font="mono"
-          />
-        </NavLink>
-      </SidebarMenuButton>
-    </SidebarMenuItem>
+    <GlyphLines
+      glyph={ticketGlyphOf(group, ticket)}
+      title={ticket.summary}
+      meta={
+        <>
+          {ticket.key}
+          {t('separator')}
+          {t(rowStepOf(ticket))}
+        </>
+      }
+      font="mono"
+    />
   );
 };
+
+// One Builder ticket of the list: a link to its page.
+const TicketRow = ({ ticket, group, selected, search }: RowProps) => (
+  <SidebarMenuItem>
+    <SidebarMenuButton asChild size="lg" isActive={selected} className={SELECTED_ENTRY}>
+      <NavLink to={inShownTenant({ pathname: builderTicketPath(ticket.id), search })}>
+        <TicketLines ticket={ticket} group={group} />
+      </NavLink>
+    </SidebarMenuButton>
+  </SidebarMenuItem>
+);
 
 interface GroupProps {
   view: TicketGroupView;
@@ -189,7 +200,8 @@ const ListSkeleton = () => (
 // The Builder tickets in the sidebar, under the navigation, while a page of the Builder other than
 // Start Workflow is open (D138, BuilderSidebar): in three groups — Needs you, Working, Waiting on
 // others —, each row a link to its ticket's page, and Start Workflow at the foot. Each
-// ticket is a route of its own, so a reload, a link or Back keeps it.
+// ticket is a route of its own, so a reload, a link or Back keeps it. Hidden when the sidebar is
+// collapsed to its icons, where the Builder's icon opens it in a menu (BuilderListMenu, D218).
 export const BuilderTicketList = () => {
   const { t } = useTranslation('builder');
   const [params] = useSearchParams();

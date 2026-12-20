@@ -22,6 +22,10 @@ Read this folder before touching `apps/web`. It is the approved design of the da
 | `reference/source/` | The design sources (`*.dc.html`): a template plus a `renderVals()` with the sample data and the interaction logic | The **behaviour**: what is selectable, what each state looks like, the sample data |
 | `brand/` | The helm mark's SVGs and its favicon set | The product's mark: the sidebar, Sign in, the favicons (D140) |
 
+The references are frozen: a record of the screens as they were approved. A word renamed on screen
+since — "Go to…" for "Search or jump", "Agents" for "Actors" — is the bundles' and `CONTEXT.md`'s,
+never read off a reference, and the references are not drawn again for it.
+
 The HTML and the sources use inline styles and hex colors because they are design files. **Do not copy them into the app.** Rebuild each screen with shadcn components, Tailwind classes and the tokens of `tokens.css`.
 
 ## Hard rules (from `CONTEXT.md`, unchanged)

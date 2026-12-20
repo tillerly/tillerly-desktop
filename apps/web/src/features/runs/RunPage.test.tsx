@@ -42,7 +42,7 @@ const DEFAULT_PROMPT: RunPromptView = {
   coreRevision: 'core-1',
   instructionsRevision: 'instructions-1',
 };
-const BLOCKED = 'The Bitbucket credential expired on 2026-10-05: renew it on the Connectors page';
+const BLOCKED = 'The Bitbucket credential expired on 5 Oct 2026: renew it on the Connectors page';
 const STALE = 'Could not refresh: what is shown may not be current.';
 const SUMMARY =
   'Fixed the rounding of the last installment in InstallmentPlan.split, so that the installments always add up to the order total.';
@@ -128,6 +128,15 @@ const line = (
   detail: string | null = null,
 ): RunLogView => ({ seq, at: '2026-10-01T12:05:12.000Z', kind, nested: false, message, detail });
 
+// The item of a list a test reads by its place, there by construction: a list too short fails the test.
+const itemOf = <T,>(items: readonly T[], index: number): T => {
+  const item = items.at(index);
+  if (item === undefined) {
+    throw new Error(`No item ${index} in a list of ${items.length}`);
+  }
+  return item;
+};
+
 const LINES: RunLogView[] = [
   line(1, 'system', 'Resolver 2 starting on acme-loan-checkout-web · implements PAYX-1423'),
   line(
@@ -191,7 +200,7 @@ describe('RunPage, the header and the log', () => {
     screen.getByText('Running');
     await screen.findByRole('button', { name: 'Stop' });
     await screen.findByText('2 lines · live');
-    screen.getByText(LINES[0]!.message);
+    screen.getByText(itemOf(LINES, 0).message);
   });
 
   test('Given a planner session that failed, when its page opens, then its header leads to Plans and links its plan, and it says why it failed', async () => {
@@ -234,7 +243,7 @@ describe('RunPage, the header and the log', () => {
     await user.click(failures);
 
     screen.getByText('✗ npm test: 2 failed');
-    expect(screen.queryByText(LINES[0]!.message)).toBeNull();
+    expect(screen.queryByText(itemOf(LINES, 0).message)).toBeNull();
     expect(router.state.location.search).toBe('?lines=failures');
     screen.getByText('3 lines');
   });
@@ -271,6 +280,21 @@ describe('RunPage, the header and the log', () => {
     details.getByText(dollar(0.42));
     details.getByText(SUMMARY);
     expect(asked).toEqual([]);
+  });
+
+  test("Given a session in the person's own tenant whose log their retention deleted, when its page opens, then it says the retention is theirs, naming no organization (D174)", async () => {
+    const deletedAt = '2026-11-28T10:00:00.000Z';
+    serveRun(session({ status: 'succeeded', logRemovedAt: deletedAt }), []);
+    renderPage(<RunPage id="run-1" />, {
+      route: '/t/tenant-ada/runs/run-1',
+      path: '/t/:tenantId/runs/:id',
+      me: meView(),
+    });
+
+    await screen.findByText(
+      `This session's log was deleted on ${date(deletedAt)}, after your log retention. Its status, cost and final report stay.`,
+    );
+    expect(screen.queryByText(/organization/)).toBeNull();
   });
 
   test('Given a queued session with a blocked reason, when its page opens, then it says it is waiting and why, and offers Cancel', async () => {
@@ -371,10 +395,10 @@ describe('RunPage, the header and the log', () => {
     const toolLine = await screen.findByRole('button', { name: /Bash: npm test -- installments/ });
 
     await user.click(toolLine);
-    await screen.findByText(LINES[1]!.detail!);
+    await screen.findByText(itemOf(LINES, 1).detail ?? '');
 
     await user.click(toolLine);
-    expect(screen.queryByText(LINES[1]!.detail!)).toBeNull();
+    expect(screen.queryByText(itemOf(LINES, 1).detail ?? '')).toBeNull();
   });
 
   test('Given a session whose log cannot be read, when its page opens, then the log says so and the rest of the page is there', async () => {
@@ -548,7 +572,7 @@ describe('RunPage, the detail pane', () => {
 
     const details = await openDetails(user);
 
-    details.getByText('Manual');
+    details.getByText('Started by you');
     details.getByText('claude-code 2.1.280');
     details.getByText('claude-opus-4-6');
     details.getByText(duration(200_000));
@@ -651,7 +675,7 @@ describe('RunPage, the destinations (D133)', () => {
       expect.stringContaining('127.0.0.1:5432'),
       expect.stringContaining('registry.npmjs.org:443'),
     ]);
-    within(rows[0]!).getByText('the loopback is out of reach');
+    within(itemOf(rows, 0)).getByText('the loopback is out of reach');
   });
 
   test('Given a confined session refused nothing, when its details open, then its destinations wait behind a button, which opens them, and the ones not kept are counted', async () => {
@@ -659,7 +683,7 @@ describe('RunPage, the destinations (D133)', () => {
     serveRun(
       endedWith({
         mode: 'confined',
-        destinations: [CONFINED.destinations[1]!],
+        destinations: [itemOf(CONFINED.destinations, 1)],
         otherDestinations: 3,
       }),
     );
@@ -787,8 +811,9 @@ describe('RunPage, Why it stopped (D159)', () => {
   test('Given a resolver session that stopped with two questions, one answered, when its detail is opened, then Why it stopped says what it tried, the answer given, and that the other waits, with the way to Work', async () => {
     const user = userEvent.setup();
     const stop = askedStop('ha-stopped');
-    stop.questions[0]!.answer = "EUR, the account's";
-    stop.questions[0]!.answeredAt = '2026-11-21T14:02:00.000Z';
+    const answered = itemOf(stop.questions, 0);
+    answered.answer = "EUR, the account's";
+    answered.answeredAt = '2026-11-21T14:02:00.000Z';
     serveRun(session({ status: 'succeeded', stop }));
     openRun();
 

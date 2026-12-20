@@ -1,23 +1,15 @@
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
-import type { ConfirmationAsked } from '@tillerly/runner/protocol/control/control.types';
 import { AppConfirmationsService } from '../../src/app/app-confirmations.service';
 import { AppViewUtils } from '../../src/app/utils/app-view.utils';
 import { AppWordsUtils } from '../../src/app/utils/app-words.utils';
 import { DesktopInMemory, SocketInMemory } from './app-fakes';
-import { factsOf, IDENTITY, statusOf } from './app-fixtures';
+import { ASKED, factsOf, IDENTITY, SECOND_ASKED, statusOf } from './app-fixtures';
 
 // The Machine confirmations in the Runner app (D160): a job waiting for its machine's
 // answer opens a window of its own, closed after the last; the answer and a line removed go to the
 // Runner on its control socket.
 
-const ASKED: ConfirmationAsked = {
-  id: 'asked-1',
-  runId: 'run-7',
-  tickets: ['ACME-143'],
-  lines: [{ variable: 'GCP_TOKEN', command: 'gcloud auth print-access-token' }],
-  askedAt: '2026-11-21T10:00:00.000Z',
-};
 const CONFIRMED = {
   id: 'line-1',
   variable: null,
@@ -46,13 +38,25 @@ describe('AppConfirmationsService (D160)', () => {
     const closed = desktop.windowsClosed;
     socket.status.next(statusOf('online'));
     expect(desktop.windowsClosed).toBe(closed + 1);
-    socket.status.next(
-      statusOf('online', [], null, [
-        { id: 'asked-2', runId: 'run-8', tickets: [], lines: ASKED.lines, askedAt: ASKED.askedAt },
-      ]),
-    );
+    socket.status.next(statusOf('online', [], null, [SECOND_ASKED]));
 
     expect(desktop.windows).toEqual(['Confirm on this machine', 'Confirm on this machine']);
+  });
+
+  test('Given a job asking whose window the person closed, when the Runner says the same job again, then it does not open by itself; asked from the tray or the page, it opens again, and with no job waiting nothing opens (D220)', () => {
+    socket.status.next(statusOf('online', [], null, [ASKED]));
+    expect(desktop.windows).toHaveLength(1);
+    // The person closes the window: the Runner goes on saying the same job, its sessions changing.
+    socket.status.next(statusOf('online', [['ACME-150']], null, [ASKED]));
+    socket.status.next(statusOf('online', [], null, [ASKED]));
+    expect(desktop.windows).toHaveLength(1);
+
+    service.reopen();
+    expect(desktop.windows).toEqual(['Confirm on this machine', 'Confirm on this machine']);
+
+    socket.status.next(statusOf('online'));
+    service.reopen();
+    expect(desktop.windows).toHaveLength(2);
   });
 
   test('Given the member’s answer, when the Runner takes it, then it is written on the socket; when the session ended meanwhile, it is refused', async () => {

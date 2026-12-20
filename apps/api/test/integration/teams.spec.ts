@@ -1,4 +1,9 @@
-import { createPerson, createOrganization, personalTenantOf as tenantOf } from './tenant-rows';
+import {
+  createPerson,
+  createOrganization,
+  personalMemberOf as memberOf,
+  personalTenantOf as tenantOf,
+} from './tenant-rows';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { CurrentMember } from '../../src/members/members.interface';
 import { DEVELOPMENT_SEED } from '../../src/tenancy/tenancy.constants';
@@ -42,7 +47,18 @@ beforeAll(async () => {
 
 afterAll(() => db.close());
 
+// The member as they would be in these teams, every other fact of theirs kept.
+const inTeams = (member: CurrentMember, teams: CurrentMember['teams']): CurrentMember => ({
+  userId: member.userId,
+  memberId: member.memberId,
+  tenantId: member.tenantId,
+  tenantKind: member.tenantKind,
+  organizationRole: member.organizationRole,
+  teams,
+});
+
 const personalTenantOf = (userId: string) => tenantOf(db.prisma, userId);
+const personalMemberOf = (userId: string) => memberOf(db.prisma, userId);
 
 describe('The teams of an organization (D50), on a migrated PostgreSQL database', () => {
   test('Given an organization admin, when they make and rename a team, then the organization lists it by name; a name the organization has is refused TEAM_NAME_TAKEN', async () => {
@@ -104,7 +120,7 @@ describe('The teams of an organization (D50), on a migrated PostgreSQL database'
       { code: 'TEAM_MEMBER_NOT_FOUND' },
     );
 
-    const plainMember = { ...teaAdmin, teams: [{ teamId: risk.id, role: 'member' as const }] };
+    const plainMember = inTeams(teaAdmin, [{ teamId: risk.id, role: 'member' }]);
     await expect(
       tenancy.teams.setMember(plainMember, risk.id, bea.memberId, { role: 'member' }),
     ).rejects.toMatchObject({ code: 'NOT_A_TEAM_ADMIN' });
@@ -201,9 +217,7 @@ describe('The members of an organization and their roles (D36, D38, D50)', () =>
       deactivated: false,
       teams: [{ id: DEVELOPMENT_SEED.teamId, name: 'Development', role: 'admin' }],
     });
-    expect(listed.map((member) => member.name)).toEqual(
-      [...listed.map((member) => member.name)].sort(),
-    );
+    expect(listed.map((member) => member.name)).toEqual(listed.map((member) => member.name).sort());
   });
 
   test('Given a member and a person of no organization, when each asks who they are, then the member has their organization and teams, and the other has no member (D52)', async () => {
@@ -223,12 +237,14 @@ describe('The members of an organization and their roles (D36, D38, D50)', () =>
       tenants: [
         {
           id: await personalTenantOf(DEVELOPMENT_SEED.userId),
+          memberId: await personalMemberOf(DEVELOPMENT_SEED.userId),
           kind: 'personal',
           name: null,
           role: null,
         },
         {
           id: DEVELOPMENT_SEED.organizationId,
+          memberId: DEVELOPMENT_SEED.memberId,
           kind: 'organization',
           name: 'Development',
           role: 'admin',
@@ -241,7 +257,15 @@ describe('The members of an organization and their roles (D36, D38, D50)', () =>
       user: { id: newcomer, name: 'newcomer@example.com', email: 'newcomer@example.com' },
       superAdmin: false,
       member: null,
-      tenants: [{ id: await personalTenantOf(newcomer), kind: 'personal', name: null, role: null }],
+      tenants: [
+        {
+          id: await personalTenantOf(newcomer),
+          memberId: await personalMemberOf(newcomer),
+          kind: 'personal',
+          name: null,
+          role: null,
+        },
+      ],
       entitlements: ['online'],
     });
     await expect(tenancy.members.me({ userId: 'gone' })).rejects.toMatchObject({
@@ -250,8 +274,19 @@ describe('The members of an organization and their roles (D36, D38, D50)', () =>
   });
 
   test('Given a member in a team and one in none, when the run planner asks, then only the first is in a team (D51)', async () => {
-    expect(await tenancy.members.isInATeam(developer)).toBe(true);
+    expect(await tenancy.members.teamRuleHolds(developer)).toBe(true);
     const dana = await currentMember(db.prisma, await addMember(db.prisma, 'dana'));
-    expect(await tenancy.members.isInATeam(dana)).toBe(false);
+    expect(await tenancy.members.teamRuleHolds(dana)).toBe(false);
+  });
+
+  test('Given a person in their own tenant, which has no team, when the run planner asks, then the team rule lets them run sessions: it is an organization’s (D51)', async () => {
+    const person = await addUser(db.prisma, 'alone@example.com');
+
+    expect(
+      await tenancy.members.teamRuleHolds({
+        tenantId: await personalTenantOf(person),
+        memberId: await personalMemberOf(person),
+      }),
+    ).toBe(true);
   });
 });

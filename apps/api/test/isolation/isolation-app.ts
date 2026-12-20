@@ -27,6 +27,7 @@ import type {
 import { McpProbeClient } from '../../src/connectors/probes/mcp-probe.client';
 import { PrismaClient } from '../../src/generated/prisma/client';
 import { PrismaService } from '../../src/prisma/prisma.service';
+import { DATABASE_SESSION_OPTIONS } from '../../src/prisma/prisma.constants';
 import { PrismaPg } from '@prisma/adapter-pg';
 import type { McpProbeInput, McpProbeResult } from '../../src/connectors/probes/probes.interface';
 import { VendorHttpUtils } from '../../src/connectors/vendors/vendor-http.utils';
@@ -177,11 +178,15 @@ export class StatementCount {
   }
 }
 
-// The service's client as PrismaService builds it (its URL and its pool's size), counting what it
-// sends into the count.
+// The service's client as PrismaService builds it (its URL, its pool's size and its session in UTC,
+// D214), counting what it sends into the count.
 const countingClientOf = (config: AppConfig, count: StatementCount): PrismaClient => {
   const client = new PrismaClient({
-    adapter: new PrismaPg({ connectionString: config.databaseUrl, max: config.databasePoolSize }),
+    adapter: new PrismaPg({
+      connectionString: config.databaseUrl,
+      max: config.databasePoolSize,
+      options: DATABASE_SESSION_OPTIONS,
+    }),
     log: [{ emit: 'event', level: 'query' }],
   });
   client.$on('query', ({ query, params }) => count.record({ query, params }));
@@ -232,8 +237,8 @@ const joined = (...parts: string[]): string =>
 // Every route of every controller the service registered, as Nest's metadata states it: the
 // controller's path and the handler's, under the /api prefix but for /mcp (setUpEdge).
 const routesOf = (app: NestExpressApplication): string[] =>
-  [...app.get(ModulesContainer).values()]
-    .flatMap((module) => [...module.controllers.values()])
+  Array.from(app.get(ModulesContainer).values())
+    .flatMap((module) => Array.from(module.controllers.values()))
     .flatMap(({ metatype }) => (metatype === null ? [] : [metatype]))
     .flatMap((metatype) => {
       const prefixes = pathsOf(metatype);
@@ -262,14 +267,34 @@ export const startIsolationApp = async (local?: LocalInstance): Promise<Isolatio
   const port = await freePort();
   // A hosted API, as the tests always started it, when no local instance is asked.
   const config: AppConfig = {
-    ...db.config,
+    environment: db.config.environment,
+    devUserEmail: db.config.devUserEmail,
+    devPassword: db.config.devPassword,
+    signInCookie: db.config.signInCookie,
+    dataDir: db.config.dataDir,
+    credentialsKey: db.config.credentialsKey,
+    databaseUrl: db.config.databaseUrl,
+    databasePoolSize: db.config.databasePoolSize,
+    harnessApiUrl: db.config.harnessApiUrl,
+    host: db.config.host,
+    controlPlaneUrl: db.config.controlPlaneUrl,
+    publicHosts: db.config.publicHosts,
+    tokenKey: db.config.tokenKey,
+    platformToken: db.config.platformToken,
+    mailer: db.config.mailer,
+    trustProxy: db.config.trustProxy,
     localSecret: local?.localSecret ?? null,
     dashboardUrl: local === undefined ? db.config.dashboardUrl : LOCAL_DASHBOARD_URL,
     dashboardOrigins: local === undefined ? db.config.dashboardOrigins : [],
     dashboardDevPorts: local === undefined ? db.config.dashboardDevPorts : [],
     port,
     // A spec calls hundreds of doors in a minute, and signs in as several people.
-    rateLimits: { ...RATE_LIMIT_DEFAULTS, perMinute: 1_000_000, authFailures: 1_000_000 },
+    rateLimits: {
+      perMinute: 1_000_000,
+      pairingPerMinute: RATE_LIMIT_DEFAULTS.pairingPerMinute,
+      authFailures: 1_000_000,
+      authWindowMinutes: RATE_LIMIT_DEFAULTS.authWindowMinutes,
+    },
   };
   const vendors = new FakeVendors();
   const mcpServers = new FakeMcpServers();

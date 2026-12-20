@@ -24,8 +24,8 @@ import { TrayMenuUtils } from './utils/tray-menu.utils';
 // view, its login agent and launchers written again.
 // The dashboard's window opens at once when a person started it (from its icon, a launcher), on
 // the page of the link it was opened with if any; started at login, it opens on Settings › This machine
-// only when the machine must be paired. The Dock's icon, a later start and a link from outside bring the
-// dashboard's window forward.
+// only when the machine must be paired. The Dock's icon — as Open Tillerly, to its root from a page a link
+// opened —, a later start and a link from outside bring the dashboard's window forward.
 @Injectable()
 export class RunnerAppService implements OnApplicationBootstrap, OnApplicationShutdown {
   private readonly logger = new Logger('RunnerApp');
@@ -57,7 +57,7 @@ export class RunnerAppService implements OnApplicationBootstrap, OnApplicationSh
     this.desktop.onAction((action) => this.ipc.background(this.actions.act(action)));
     this.desktop.onSecondInstance((told) => this.startedAgain(told));
     this.desktop.onOutsideLink((link) => this.desktop.openDashboard(this.pathOf(link)));
-    this.desktop.onActivate(() => this.desktop.openDashboard(null));
+    this.desktop.onActivate(() => this.ipc.background(this.actions.act('open_tillerly')));
     this.subscriptions.push(
       combineLatest([this.views.view, this.starts.state]).subscribe(([view, start]) =>
         this.desktop.show(view.icon, this.menu.itemsOf(view, start.phase), view.lines.phase),

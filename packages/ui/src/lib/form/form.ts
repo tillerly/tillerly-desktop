@@ -68,6 +68,33 @@ export const focusTargetOf = (scope: ParentNode, field: string): HTMLElement | n
   scope.querySelector<HTMLElement>(`[name="${field}"]${SHOWN}`) ??
   scope.querySelector<HTMLElement>(`[data-field="${field}"] :is(${CONTROLS})${SHOWN}`);
 
+// The API's refusal of the last body a form sent, as the form forgets it: whether one stands
+// (`isError`), and how it goes (`reset`). A mutation of TanStack Query is one, given whole.
+export interface LastRefusal {
+  isError: boolean;
+  reset: () => void;
+}
+
+// A form with no request behind it: no refusal ever stands.
+export const NO_REFUSAL: LastRefusal = { isError: false, reset: () => undefined };
+
+// The refusal of a form handed its write's error and its `reset` rather than the write itself: one
+// stands while the error is there — none while a body is on its way, which a mutation's error never is.
+export const refusalOf = (error: Error | null, reset: () => void): LastRefusal => ({
+  isError: error !== null,
+  reset,
+});
+
+// The refusal forgotten once the form says something else — only a refusal that stands: a body still
+// on its way is never reset, which would detach its mutation from the form (TanStack's `reset`), its
+// pending state gone with the request still running, and what follows its answer — a page opened, a
+// dialog closed, its refusal said — never done.
+export const forgetSettled = (refusal: LastRefusal): void => {
+  if (refusal.isError) {
+    refusal.reset();
+  }
+};
+
 // After a refused submit, the first field the schema named takes the focus. The inputs are found
 // by their name, which is the field of the body they fill.
 export const focusFirstInvalid = (scope: ParentNode | null, invalid: ReadonlySet<string>): void => {

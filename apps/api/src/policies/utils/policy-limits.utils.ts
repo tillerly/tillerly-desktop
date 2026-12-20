@@ -1,19 +1,21 @@
 import { Injectable } from '@nestjs/common';
 import {
   NEVER_OUTSIDE_THE_SANDBOX,
+  PROGRAM_PREFIX_MARK,
+  NOT_A_PROGRAM,
   PROGRAM_VERSION,
+  REPOSITORY_PROGRAM,
   RESERVED_VARIABLE,
 } from '@tillerly/runner/protocol/policies/policies.constants';
 import { ACTOR_NAMES, ACTOR_PROFILES } from '../../actors/actor-definitions.constants';
 import type { ActorType } from '../../actors/actors.types';
 import type { DomainError } from '../../common/domain-error';
 import { OptionalUtils } from '../../common/utils/optional.utils';
-import { ALL_TOOLS, LOOPBACK_HOSTS, POLICY_CAPACITY, RUNS_COMMANDS } from '../policies.constants';
+import { ALL_TOOLS, POLICY_CAPACITY, RUNS_COMMANDS } from '../policies.constants';
 import {
   AgentRunsNoCommand,
   AllToolsOfCustomServerOnly,
   CommandNeverOutsideTheSandbox,
-  DestinationNeverReached,
   PolicyFull,
   VariableReserved,
 } from '../policies.errors';
@@ -21,15 +23,20 @@ import type { PolicyCapacity, PolicyLimitFacts } from '../policies.interface';
 import type { AddCommandSecretBody, AddPolicyRuleBody, PolicyRuleKind } from '../policies.types';
 import type { PolicyLimitRow } from '../policies-internal.interface';
 import type { ConnectorView } from '../../connectors/connectors.types';
+import { DestinationLimitsUtils } from './destination-limits.utils';
 
 // The code's fixed limits on a member's Policy (D153), checked before a rule or a command secret
 // is written — the Runner checks them again on every job: an agent with no shell runs nothing; git, a
-// shell or what runs other code never leaves the sandbox; the API's port is never a destination; every
+// shell or what runs other code never leaves the sandbox; a destination is never the API's port, a
+// whole top-level domain, a code host or a cloud's metadata (DestinationLimitsUtils); every
 // tool is given only of a custom server; a command secret never sets what changes how a program
 // starts. The first row that holds is the refusal; null: none.
 @Injectable()
 export class PolicyLimitsUtils {
-  constructor(private readonly optional: OptionalUtils) {}
+  constructor(
+    private readonly optional: OptionalUtils,
+    private readonly destinations: DestinationLimitsUtils,
+  ) {}
 
   private readonly rows: readonly PolicyLimitRow[] = [
     {
@@ -48,8 +55,9 @@ export class PolicyLimitsUtils {
       refusalsOf: (facts) =>
         this.optional
           .listOf(facts.destination)
-          .filter(({ host, port }) => LOOPBACK_HOSTS.includes(host) && port === facts.apiPort)
-          .map(() => new DestinationNeverReached(facts.apiPort)),
+          .flatMap((destination) =>
+            this.optional.listOf(this.destinations.refusalOf(destination, facts.apiPort)),
+          ),
     },
     {
       refusalsOf: (facts) =>
@@ -173,9 +181,29 @@ export class PolicyLimitsUtils {
     return agents.find((agent) => !this.runsCommands(agent)) ?? null;
   }
 
+  // The program of a command that never runs outside the sandbox, as its refusal names it: a first
+  // word that is no program (NOT_A_PROGRAM) or the repository's own code by the path written
+  // (REPOSITORY_PROGRAM), else a program of
+  // NEVER_OUTSIDE_THE_SANDBOX by its name, or a prefix's (`git-*`); null: none.
   private forbiddenProgramOf(command: string): string | null {
     const program = this.programOf(command);
-    return NEVER_OUTSIDE_THE_SANDBOX.find((name) => name === program) ?? null;
+    const ways = [
+      {
+        holds: NOT_A_PROGRAM.test(command) || REPOSITORY_PROGRAM.test(command),
+        named: command.split(' ')[0],
+      },
+      {
+        holds: NEVER_OUTSIDE_THE_SANDBOX.some((name) => this.names(name, program)),
+        named: program,
+      },
+    ];
+    return ways.find((way) => way.holds)?.named ?? null;
+  }
+
+  private names(name: string, program: string): boolean {
+    return name.endsWith(PROGRAM_PREFIX_MARK)
+      ? program.startsWith(name.slice(0, -PROGRAM_PREFIX_MARK.length))
+      : name === program;
   }
 
   // A kind's capacity when `held` reached it; null: room left, or a kind with no bound.

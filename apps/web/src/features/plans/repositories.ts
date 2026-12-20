@@ -68,6 +68,13 @@ export const newPlanCandidatesOf = <P extends Candidate>(
     )
     .sort(enabledFirst);
 
+// What a new plan's list says when it lists none: no repository in the folder or imported at all —
+// the search could find nothing, whatever is typed —, else none that matches the search.
+export const noCandidateOf = (
+  projects: readonly Pick<Candidate, 'present'>[],
+): GroupKey<'plans', 'newPlan'> =>
+  projects.some((project) => project.present) ? 'newPlan.noMatch' : 'newPlan.noRepository';
+
 // The legend of a new plan's repositories: how many are checked, once one is.
 export const pickerLegendOf = (picked: number): GroupKey<'plans', 'newPlan'> =>
   picked > 0 ? 'newPlan.repositoriesPicked' : 'newPlan.repositories';

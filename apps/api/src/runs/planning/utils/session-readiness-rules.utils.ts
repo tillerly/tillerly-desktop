@@ -19,8 +19,8 @@ export class SessionReadinessRulesUtils {
 
   private readonly rules: readonly PreparationRule[] = [
     {
-      blockerOf: async ({ run, inATeam }) =>
-        this.ownerRules.blockerOf({ run, inATeam: await inATeam() }),
+      blockerOf: async ({ run, teamRuleHolds }) =>
+        this.ownerRules.blockerOf({ run, teamRuleHolds: await teamRuleHolds() }),
     },
     { blockerOf: async ({ target }) => this.blocked.blockerIn(await target()) },
     { blockerOf: async ({ waiting }) => this.blocked.runner(await waiting()) },

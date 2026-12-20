@@ -82,7 +82,7 @@ describe('A person registers (/register, D174)', () => {
     ]);
   });
 
-  test('Given a code that is wrong, when it is verified, then the API’s sentence says so beside the form, and the person stays on the code', async () => {
+  test('Given a code that is wrong, when it is verified, then the API’s sentence says so beside the form until the code is typed again, and the person stays on the code', async () => {
     registrationApi('482913');
     openRegister();
 
@@ -94,6 +94,10 @@ describe('A person registers (/register, D174)', () => {
       await screen.findByText('This code is not right, or no longer valid: ask for a new one.'),
     ).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Check your email' })).toBeTruthy();
+    await user.clear(screen.getByLabelText('Code'));
+    expect(
+      screen.queryByText('This code is not right, or no longer valid: ask for a new one.'),
+    ).toBeNull();
   });
 
   test('Given the code’s step, when a new code is asked, then the same registration is sent again; when another email is chosen, then the first step returns with what was typed', async () => {

@@ -88,7 +88,8 @@ export class ConnectorsService {
     const connector = await this.getOrThrow(owner, id);
     assertNoRefusal(this.rules.updateRefusal({ connector, change: input }));
     await this.connectors.update(owner, id, input);
-    return this.get(owner, id);
+    if (!this.rules.retestsUpdate(input)) return this.get(owner, id);
+    return this.check(owner, id);
   }
 
   // A project that chose it meanwhile keeps it: the foreign key refuses the delete.
@@ -126,7 +127,8 @@ export class ConnectorsService {
       () => new ConnectorHasNoCredential(connector.name),
     );
     await this.credentials.update(owner, credential.id, input);
-    return this.get(owner, id);
+    if (!this.rules.retestsCredentialChange(input)) return this.get(owner, id);
+    return this.check(owner, id);
   }
 
   async deleteCredential(owner: OwnerRef, id: string): Promise<ConnectorView> {

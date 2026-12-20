@@ -6,7 +6,70 @@ import { signIn } from './support/stack-api';
 // Policies by agent, in the sidebar after Outcomes (D153, D155, D156): a tab per agent — its tools by server, what its sessions
 // were refused with Allow, its commands, network and command secrets —, what the code always refuses.
 test.describe('Policies: what each agent may do (D153, D155, D156)', () => {
-  test('Given the member on Policies, opened from the sidebar, when they allow a host the Resolver was refused, a command and a command secret, try git, read the Planner’s tab, then remove all three, then each shows in its section, git is refused with why, and what is removed goes', async ({
+  test('Given the member on Policies, when they allow their code host, its address, the cloud’s metadata written as a number and a whole top-level domain, then each is refused in the dialog with why, and none is listed', async ({
+    page,
+  }) => {
+    await signIn(page);
+    await page.goto('/policies');
+    await expect(page.getByRole('tab', { name: /Resolver/, selected: true })).toBeVisible();
+    const network = page.getByRole('region', { name: 'Network' });
+    const refusals = [
+      ['github.com', "github.com is a code host's: a session never reaches it"],
+      ['140.82.121.5', "140.82.121.5 is a code host's: a session never reaches it"],
+      ['2852039166', '2852039166 is where a cloud serves its metadata and its credentials'],
+      ['*.com', '*.com names every host of a whole top-level domain'],
+    ] as const;
+
+    for (const [host, why] of refusals) {
+      await network.getByRole('button', { name: 'Allow a host' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Allow a host' });
+      await dialog.getByLabel('Host').fill(host);
+      await dialog.getByLabel('Port').fill('443');
+      await dialog.getByRole('button', { name: 'Allow' }).click();
+      await expect(dialog).toContainText(why);
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+      await expect(network.getByRole('listitem').filter({ hasText: `${host}:443` })).toHaveCount(0);
+    }
+  });
+
+  test('Given the member on Policies, when they read what is always refused and allow a code host’s CLI and a script of the repository, then the page says never these programs with their list, and each command is refused with why, the refusal gone once another command is typed', async ({
+    page,
+  }) => {
+    await signIn(page);
+    await page.goto('/policies');
+    await expect(page.getByRole('tab', { name: /Resolver/, selected: true })).toBeVisible();
+    await expect(
+      page.getByText(
+        'Outside the sandbox: never these programs, a program of the repository (./…), nor a chain of commands.',
+        { exact: false },
+      ),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'See the programs' }).click();
+    await expect(page.getByText("git, the code hosts' CLIs and the shells")).toBeVisible();
+    await expect(page.getByText(/busybox/).first()).toBeVisible();
+
+    const commands = page.getByRole('region', { name: 'Commands outside the sandbox' });
+    const refusals = [
+      ['gh pr merge 1 --admin', 'gh never runs outside the sandbox, whatever a rule says'],
+      ['./run.sh', './run.sh never runs outside the sandbox, whatever a rule says'],
+    ] as const;
+    for (const [command, why] of refusals) {
+      await commands.getByRole('button', { name: 'Allow a command' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Allow a command' });
+      await dialog.getByLabel('Command').fill(command);
+      await dialog.getByRole('button', { name: 'Allow' }).click();
+      await expect(dialog).toContainText(why);
+      // Another command typed: the refusal spoke of the one sent, and goes.
+      await dialog.getByLabel('Command').fill('aws sts get-caller-identity');
+      await expect(dialog).not.toContainText(why);
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+      await expect(commands.getByRole('listitem').filter({ hasText: command })).toHaveCount(0);
+    }
+  });
+
+  test('Given the member on Policies, opened from the sidebar, when they allow a host the Resolver was refused, a command and a command secret, try git, read the Planner’s tab — refused nothing, it says so —, then remove all three, then each shows in its section, git is refused with why, and what is removed goes', async ({
     page,
   }) => {
     // Its own each run: the stack's database outlives a run.
@@ -122,6 +185,10 @@ test.describe('Policies: what each agent may do (D153, D155, D156)', () => {
     await expect(page).toHaveURL(/agent=planner/);
     await expect(page.getByText('Runs no command: tools only.')).toBeVisible();
     await expect(page.getByRole('region', { name: 'Commands outside the sandbox' })).toHaveCount(0);
+    // None of its sessions was refused: Refused recently is there, and says so.
+    await expect(page.getByRole('region', { name: 'Refused recently' })).toContainText(
+      'Nothing refused recently.',
+    );
     // Every agent asks its member through the Runner's server, the Planner too (ask_permission, D154).
     const runnerServer = tools.getByRole('button', { name: 'Show the tools of Machine' });
     await expect(runnerServer).toBeVisible();

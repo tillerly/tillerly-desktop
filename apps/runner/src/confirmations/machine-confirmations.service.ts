@@ -94,9 +94,10 @@ export class MachineConfirmationsService {
   // for an answer nobody can give.
   watching(watched: boolean): void {
     this.watched = watched;
-    this.optional
-      .itemsWhen(!watched, Array.from(this.pending.values()))
-      .forEach((job) => job.settle(false, false));
+    if (watched) {
+      return;
+    }
+    Array.from(this.pending.values()).forEach((job) => job.settle(false, false));
   }
 
   // What a job may run outside the sandbox, once its machine answered for the lines it has not
@@ -158,6 +159,7 @@ export class MachineConfirmationsService {
       tickets: request.tickets,
       lines: Array.from(unconfirmed),
       askedAt: new Date(started).toISOString(),
+      reason: request.reason,
     };
     return new Promise<ConfirmationDecision>((resolve, reject) => {
       const end = (settle: () => void): void => {

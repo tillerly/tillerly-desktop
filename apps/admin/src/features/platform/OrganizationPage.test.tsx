@@ -42,7 +42,7 @@ describe('An organization’s registry in the control panel', () => {
     expect(within(title).getByRole('link', { name: 'Organizations' }).getAttribute('href')).toBe(
       '/',
     );
-    expect(screen.getByText(/Created on 01 Oct 2026/)).toBeTruthy();
+    expect(screen.getByText(/Created on 1 Oct 2026/)).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'People 3', level: 2 })).toBeTruthy();
     const dan = await rowOf('dan@acme.com');
     expect(within(dan).getByText('Deactivated')).toBeTruthy();

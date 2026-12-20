@@ -219,7 +219,7 @@ describe('ProjectsPage', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe(pageInTenant(FIRST)));
     const checkout = await rowOf('acme-loan-checkout-web');
     expect(checkout.textContent).toBe(
-      'acme-loan-checkout-webdevelop · defaultTicketsJira · PAYX · checkoutDocumentationAtlassian · ADRs · Domain modelLogsDatadog',
+      'acme-loan-checkout-webacme/acme-loan-checkout-web · develop · defaultTicketsJira · PAYX · checkoutDocumentationAtlassian · ADRs · Domain modelLogsDatadog',
     );
     expect(within(checkout).getByRole('link').getAttribute('aria-current')).toBe('page');
     const worker = await rowOf('acme-worker');
@@ -228,7 +228,7 @@ describe('ProjectsPage', () => {
     expect(within(worker).getAllByText('Not set')).toHaveLength(2);
     expect(checkout.querySelector('[data-glyph]')).toBeNull();
     const merchant = await rowOf('acme-merchant-portal');
-    expect(within(merchant).getByText('Not in your folder')).toBeTruthy();
+    expect(within(merchant).getByText(/ · Not in your folder$/)).toBeTruthy();
     expect(
       within(merchant)
         .getByRole('switch', { name: 'Enable acme-merchant-portal' })
@@ -362,7 +362,9 @@ describe('ProjectsPage', () => {
     openPage();
     const detail = await configure(user, 'acme-worker');
     const discard = within(detail).getByRole('button', { name: 'Discard' });
+    const save = within(detail).getByRole('button', { name: 'Save' });
     expect(discard.hasAttribute('disabled')).toBe(true);
+    expect(save.hasAttribute('disabled')).toBe(true);
 
     // when
     await user.selectOptions(
@@ -370,6 +372,7 @@ describe('ProjectsPage', () => {
       'connector-jira-lending',
     );
     expect(discard.hasAttribute('disabled')).toBe(false);
+    expect(save.hasAttribute('disabled')).toBe(false);
     await user.type(within(detail).getByLabelText('Project key'), ' LEND ');
     // The pages are asked only once a Documentation connector is chosen.
     expect(within(detail).queryByLabelText('ADRs')).toBeNull();
@@ -545,7 +548,7 @@ describe('ProjectsPage', () => {
     await user.click(within(detail).getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(sent).toHaveLength(1));
     expect(sent[0]).toMatchObject({ chosenBaseBranch: 'release/9' });
-    expect(await screen.findByText('release/9 · chosen')).toBeTruthy();
+    expect(await screen.findByText(/ · release\/9 · chosen$/)).toBeTruthy();
 
     // when
     await user.click(within(detail).getByRole('combobox', { name: 'Base branch' }));
@@ -586,7 +589,7 @@ describe('ProjectsPage', () => {
     expect(patch).not.toHaveBeenCalled();
   });
 
-  test('Given a connector that does not fill the role, when it is saved, then the refusal is said in the detail, which keeps what was typed', async () => {
+  test('Given a connector that does not fill the role, when it is saved, then the refusal is said in the detail, which keeps what was typed, until a field is edited', async () => {
     const user = userEvent.setup();
     answer();
     server.use(
@@ -610,6 +613,12 @@ describe('ProjectsPage', () => {
       ),
     ).toBeTruthy();
     expect((within(detail).getByLabelText('Label') as HTMLInputElement).value).toBe('checkout-web');
+    await user.type(within(detail).getByLabelText('Label'), 's');
+    expect(
+      within(detail).queryByText(
+        'acme-loan-checkout-web has no Logs connector: choose one before turning its triage on',
+      ),
+    ).toBeNull();
   });
 
   test('Given a new folder, when it is saved and listed, then the folder is sent first, then the member’s Runner is asked, and what it found is said', async () => {
@@ -854,7 +863,9 @@ describe("ProjectsPage: where the member's projects come from", () => {
     openPage();
     expect(await screen.findByRole('button', { name: 'Save and list repositories' })).toBeTruthy();
     expect(
-      screen.getByText('One or the other, never a mix. Switching keeps your configuration.'),
+      screen.getByText(
+        'One or the other, never a mix. Switching keeps your configuration: your projects show again once the folder lists them.',
+      ),
     ).toBeTruthy();
 
     // when

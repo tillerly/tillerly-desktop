@@ -43,8 +43,9 @@ export const harness = {
     // What an empty path means: the Runner detects the CLI, in this order — by the harness's way
     // (HarnessCliLookup, CLI_LOOKUP).
     cliLookup: {
-      extension_then_path:
-        'Empty: the {{harness}} of the newest VS Code extension, or the {{command}} in PATH.',
+      // Never an editor's extension: the Runner does not run one (D176).
+      path_then_installers:
+        'Empty: the {{command}} in PATH, or where the {{harness}} installer put it.',
       path: 'Empty: the {{command}} in PATH.',
     },
     save: 'Save',
@@ -66,6 +67,8 @@ export const harness = {
   runner: {
     connecting: 'Your machine is connecting: it can be asked once it is online.',
     offline: 'Your machine is not connected: open Tillerly Desktop on it to ask it.',
+    // The same in Tillerly Desktop's window, which runs on that machine: opening it is already done.
+    notReadyHere: 'This machine is not ready yet: Tillerly gets it ready by itself, then asks it.',
     none: 'No machine yet: it checks the harness and reads the usage once <runner>Settings › This machine</runner> says it is ready.',
     silent: 'Your machine did not answer: try again.',
   },

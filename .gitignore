@@ -30,3 +30,5 @@ apps/api/.published-desktops/
 /documents/plans/
 /.claude/skills/animated-brand/
 /.claude/skills/product-thinking/
+# The bug hunt's bench and what it writes, the same.
+/e2e/hunt/

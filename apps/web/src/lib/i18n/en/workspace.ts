@@ -22,8 +22,9 @@ export const workspace = {
     label: 'Your projects come from',
     folder: 'Your folder',
     code_host: 'Your code host',
-    // Under the choice: never a mix, and the projects keep their configuration.
-    hint: 'One or the other, never a mix. Switching keeps your configuration.',
+    // Under the choice: never a mix, and the projects keep their configuration (D66) — back to the
+    // folder, a project is not present until the folder lists its clone.
+    hint: 'One or the other, never a mix. Switching keeps your configuration: your projects show again once the folder lists them.',
   },
   // Taking repositories of the code host as projects.
   import: {
@@ -33,8 +34,9 @@ export const workspace = {
       'Your machine clones them in a folder of its own, and fetches them before each session.',
     open: 'Import from the code host',
     title: 'Import from the code host',
+    // Its switch is free: nothing holds the order, so the sentence says when it is worth turning on.
     description:
-      'The repositories your code host credential reads. An imported one starts off: configure it, then turn it on.',
+      'The repositories your code host credential reads. An imported one starts off: turn it on once its row says it is ready.',
     // Shown only with a credential on more than one code host.
     codeHost: 'Code host',
     search: 'Search by name',
@@ -74,6 +76,9 @@ export const workspace = {
     runner: {
       connecting: 'Your machine is connecting: list the folder once it is online.',
       offline: 'Your machine is not connected: open Tillerly Desktop on it to list the folder.',
+      // The same in Tillerly Desktop's window, which runs on that machine: opening it is already done.
+      notReadyHere:
+        'This machine is not ready yet: Tillerly gets it ready by itself, then lists the folder.',
       none: 'No machine yet: it lists the folder once <runner>Settings › This machine</runner> says it is ready.',
       silent: 'Your machine did not answer: try again.',
     },
@@ -105,6 +110,8 @@ export const workspace = {
     enable: 'Enable {{name}}',
   },
   row: {
+    // Under the name: its repository on its code host, owner and name, then its base branch.
+    located: '{{repository}} · {{branch}}',
     // Under the name: the base branch its work starts from, and whether its member chose it (D120).
     branch: {
       chosen: '{{name}} · chosen',

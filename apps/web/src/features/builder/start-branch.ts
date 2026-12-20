@@ -1,3 +1,4 @@
+import type { ProjectView } from '@tillerly/contracts/projects/projects.types';
 import type { GroupKey } from '@/lib/i18n/keys';
 
 // What the Branch of Start says it is (D136): the sentence of the existing branch chosen, or of
@@ -21,3 +22,10 @@ export const startBranchSentenceOf = (
   }
   return { key: 'start.branch.newUnnamed', values: { name: '' } };
 };
+
+// The branch Start's list leaves out: the base branch of the project it starts in, which a ticket's
+// branch never is (D136, BRANCH_IS_BASE); none while the projects are read, or for a project unknown.
+export const baseBranchOf = (
+  projects: readonly Pick<ProjectView, 'id' | 'baseBranch'>[] | undefined,
+  projectId: string,
+): string | null => projects?.find(({ id }) => id === projectId)?.baseBranch ?? null;

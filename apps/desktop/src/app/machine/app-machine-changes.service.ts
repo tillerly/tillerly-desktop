@@ -16,9 +16,15 @@ import { MachineChangeUtils } from './utils/machine-change.utils';
 // The changes Settings › This machine and Harness ask of the machine (D206): what opens the sandbox
 // wider, names the program that runs or gives a variable to what runs the sessions is confirmed in a
 // dialog of this process, which the page cannot press; then each step in order, the first refused ending
-// them, what it said kept as a command's is. One change at a time.
+// them, what it said kept as a command's is. One change at a time, from its question to its last step:
+// another asked meanwhile — a second press, another command of the machine running — is refused before
+// anything is asked, in words of its own.
 @Injectable()
 export class AppMachineChangesService {
+  // Whether a change is under way, its question included: read and set in the call that asks, before
+  // any await.
+  private underWay = false;
+
   constructor(
     private readonly settings: AppMachineSettingsService,
     private readonly services: ServiceCommands,
@@ -33,10 +39,18 @@ export class AppMachineChangesService {
   // Whether it was done: false when it was not confirmed, when a step of it was refused, and when the link
   // it names leads to no folder of this machine.
   async change(change: MachineChange): Promise<boolean> {
-    const named = await this.links.named(change);
-    return named === null
-      ? this.commands.said({ ok: false, said: this.words.t('link.nowhere') }, null)
-      : this.confirmed(this.changes.planOf(named, this.host.homeDir));
+    if (this.underWay || this.commands.busy.value !== null) {
+      return this.commands.said({ ok: false, said: this.words.t('changeUnderWay') }, null);
+    }
+    this.underWay = true;
+    try {
+      const named = await this.links.named(change);
+      return await (named === null
+        ? this.commands.said({ ok: false, said: this.words.t('link.nowhere') }, null)
+        : this.confirmed(this.changes.planOf(named, this.host.homeDir)));
+    } finally {
+      this.underWay = false;
+    }
   }
 
   private confirmed(plan: MachineChangePlan): Promise<boolean> {

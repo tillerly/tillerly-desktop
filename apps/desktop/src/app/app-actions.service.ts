@@ -1,4 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import { AppConfirmationsService } from './app-confirmations.service';
+import { AppLogsService } from './app-logs.service';
 import { AppPairingService } from './app-pairing.service';
 import { AppPauseService } from './pause/app-pause.service';
 import { AppViewService } from './app-view.service';
@@ -10,13 +12,14 @@ import { MACHINE_PAGE } from './machine/machine.constants';
 import { SERVICE_REQUESTS, START_REQUESTS } from './runner-app.constants';
 import type { AppAction } from './runner-app.types';
 import { AppUpdatesService } from './app-updates.service';
+import { DashboardLinksUtils } from './utils/dashboard-links.utils';
 
 // What the menu and the windows ask, one handler each: the Runner started, stopped or
 // restarted through its service — Stop and Restart asked first while sessions run —, the person's
 // sessions paused, resumed or stopped (D204), this machine repaired once more (D205), the application
-// updated, the machine paired, or paired again; the dashboard's window, Settings › This machine in it (D206)
-// or the logs opened; the app quit, the Runner left as
-// it is.
+// updated, the machine paired, or paired again; the dashboard's window — its root from a page a link
+// opened —, Settings › This machine in it (D206), a Machine confirmation's window again (D220) or the
+// logs opened; the app quit, the Runner left as it is.
 @Injectable()
 export class AppActionsService {
   // Each ends with whether it did what it was asked, when it may not have — a question not confirmed
@@ -38,9 +41,10 @@ export class AppActionsService {
     download_update: () => this.updates.download(),
     retry_update: () => this.updates.download(),
     restart_to_update: () => this.confirmations.when('update', () => this.updates.install()),
-    open_tillerly: () => this.openDashboard(null),
+    open_tillerly: () => this.openDashboard(this.links.openedFrom(this.desktop.shownPath())),
     open_machine: () => this.openDashboard(MACHINE_PAGE),
-    show_logs: () => this.showLogs(),
+    open_confirmation: () => this.openConfirmation(),
+    show_logs: () => this.logs.show(this.views.current().machine.logs),
     pair: () => this.pairing.pair(),
     cancel_pairing: () => this.pairing.cancel(),
     approve_again: () => this.pairing.tryAgain(),
@@ -57,6 +61,9 @@ export class AppActionsService {
     private readonly desktop: Desktop,
     private readonly pauses: AppPauseService,
     private readonly readiness: AppReadinessService,
+    private readonly machineConfirmations: AppConfirmationsService,
+    private readonly logs: AppLogsService,
+    private readonly links: DashboardLinksUtils,
   ) {}
 
   act(action: AppAction): Promise<boolean | void> {
@@ -75,12 +82,9 @@ export class AppActionsService {
     return Promise.resolve();
   }
 
-  private async showLogs(): Promise<void> {
-    await Promise.all(
-      [this.views.current().machine.logs]
-        .filter((logs): logs is string => logs !== null)
-        .map((logs) => this.desktop.openPath(logs)),
-    );
+  private openConfirmation(): Promise<void> {
+    this.machineConfirmations.reopen();
+    return Promise.resolve();
   }
 
   private quit(): Promise<void> {

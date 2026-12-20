@@ -18,7 +18,7 @@ const SIGNED_IN_USER = {
   user: { id: 'user-1', name: 'Developer', email: 'developer@acme.test' },
   superAdmin: false,
   member: null,
-  tenants: [{ id: 'tenant-1', kind: 'personal', name: null, role: null }],
+  tenants: [{ id: 'tenant-1', memberId: 'member-1', kind: 'personal', name: null, role: null }],
   entitlements: ['online'],
 };
 

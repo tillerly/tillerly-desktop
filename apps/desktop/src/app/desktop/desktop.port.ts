@@ -40,6 +40,9 @@ export abstract class Desktop {
   // dashboard when one is given, else as it is. Closing it hides it.
   abstract openDashboard(path: string | null): void;
 
+  // The path of the page the dashboard's window shows, none while it is not open.
+  abstract shownPath(): string | null;
+
   // Every request of the dashboard's window, answered by the application's scheme.
   abstract serveDashboard(handler: (request: Request) => Promise<Response>): void;
 
@@ -76,8 +79,9 @@ export abstract class Desktop {
   // A page outside the application, in the person's browser: http and https only.
   abstract openExternal(url: string): Promise<void>;
 
-  // A file in the application the system opens it with: the service's logs.
-  abstract openPath(path: string): Promise<void>;
+  // A file in the application the system opens it with: the service's logs. What the system said when it
+  // could not open it; nothing (an empty text) once it opened.
+  abstract openPath(path: string): Promise<string>;
 
   // A notification of the system; a click on it opens its page in the dashboard's window (D180).
   abstract notify(notification: DesktopNotification): void;

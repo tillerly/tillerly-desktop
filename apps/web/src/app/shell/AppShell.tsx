@@ -1,5 +1,4 @@
-import { useTranslation } from 'react-i18next';
-import { NavLink, useLocation, useParams } from 'react-router';
+import { useLocation, useParams } from 'react-router';
 import { useEffect, type ComponentType } from 'react';
 import { TENANT_ROUTE_PARAM } from '@tillerly/contracts/tenants/tenants.constants';
 import { BuilderSidebar } from '@/features/builder';
@@ -15,10 +14,9 @@ import { RunList } from '@/features/runs';
 import { TriageList } from '@/features/triage';
 import { accessIn, tenantOf, useMe, type Access, type KnownAccess } from '@/features/members';
 import { showTenant } from '@/lib/http/tenant';
-import { inShownTenant, pagePathOf } from '@/lib/pages/tenant-paths';
+import { pagePathOf } from '@/lib/pages/tenant-paths';
 import { NotFoundPage } from '../routes/NotFoundPage';
 import { OUTSIDE_HOME } from '../routes/way-home';
-import { SELECTED_ENTRY } from '@tillerly/ui/molecules/selection';
 import {
   Sidebar,
   SidebarContent,
@@ -27,8 +25,6 @@ import {
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
   SidebarProvider,
   SidebarRail,
   SidebarSeparator,
@@ -38,8 +34,9 @@ import { SettingsSectionList } from '../settings/SettingsSectionList';
 import { UpdateBanner } from '@/features/desktop-update';
 import { AlertBanner } from './AlertBanner';
 import { CommandPalette } from './CommandPalette';
-import { isActive, NAV_OF } from './nav';
-import { NavBadgeCount } from './NavBadgeCount';
+import { NAV_OF } from './nav';
+import { NavEntry } from './NavEntry';
+import { useSidebarPlace } from './lit-place';
 import { OrganizationMenu } from './OrganizationMenu';
 import { ReachableOutlet } from './ReachableOutlet';
 import { ToControlPanel } from './ToControlPanel';
@@ -146,14 +143,14 @@ const TenantFrame = ({ known }: { known: KnownAccess }) => {
 };
 
 // The frame every page of the members renders in (D138): the sidebar — the tenant and the person's
-// menu, Search or jump, the navigation, the Runner, the list of the section —, the alerts that block
+// menu, Go to…, the navigation, the Runner, the list of the section —, the alerts that block
 // the agents above the page. What it offers follows who is asking (D51) in the tenant the URL names
 // (D174), and nothing is shown, read or redirected before it is known (WhoIsAsking).
 export const AppShell = () => <WhoIsAsking>{(known) => <TenantFrame known={known} />}</WhoIsAsking>;
 
 const Frame = ({ access }: { access: Access }) => {
   const pathname = pagePathOf(useLocation().pathname);
-  const { t } = useTranslation('shell');
+  const place = useSidebarPlace(pathname);
   const Banner = BANNER_OF[access];
   const BuilderList = BUILDER_LIST_OF[access];
   const WorkList = WORK_LIST_OF[access];
@@ -176,20 +173,7 @@ const Frame = ({ access }: { access: Access }) => {
               <SidebarGroupContent>
                 <SidebarMenu>
                   {NAV_OF[access].map((item) => (
-                    <SidebarMenuItem key={item.to}>
-                      <SidebarMenuButton
-                        asChild
-                        isActive={isActive(pathname, item.to)}
-                        className={SELECTED_ENTRY}
-                        tooltip={t(item.label)}
-                      >
-                        <NavLink to={inShownTenant(item.to)}>
-                          <item.icon />
-                          <span>{t(item.label)}</span>
-                        </NavLink>
-                      </SidebarMenuButton>
-                      {item.badge && <NavBadgeCount badge={item.badge} />}
-                    </SidebarMenuItem>
+                    <NavEntry key={item.to} item={item} access={access} place={place} />
                   ))}
                 </SidebarMenu>
               </SidebarGroupContent>

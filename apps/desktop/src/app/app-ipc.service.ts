@@ -1,6 +1,7 @@
 import { Injectable, Logger, type OnApplicationShutdown } from '@nestjs/common';
 import type { Subscription } from 'rxjs';
 import { ErrorUtils } from '../common/utils/error.utils';
+import type { MachineAction } from '../bridge/bridge.types';
 import { machineActionSchema, machineChangeSchema } from '../bridge/bridge.validators';
 import {
   confirmationAnswerSchema,
@@ -72,7 +73,7 @@ export class AppIpcService implements OnApplicationShutdown {
       this.machines.machine.subscribe((machine) => this.desktop.sendMachine(machine)),
     );
     this.desktop.handle(DESKTOP_CHANNELS.actOnMachine, WINDOWS.dashboard, (payload) =>
-      this.background(this.actions.act(machineActionSchema.parse(payload))),
+      this.background(this.actOffered(machineActionSchema.parse(payload))),
     );
     this.desktop.handle(DESKTOP_CHANNELS.changeMachine, WINDOWS.dashboard, (payload) =>
       this.done(this.changes.change(machineChangeSchema.parse(payload))),
@@ -113,6 +114,14 @@ export class AppIpcService implements OnApplicationShutdown {
   }
 
   // Whether a task was done: one the app failed at was not, and is logged.
+  // An action the page asks of the machine, done only while the machine offers it: a page that asks
+  // for another (a window brought forward at a moment it chooses, a command not offered) is answered
+  // nothing.
+  private actOffered(action: MachineAction): Promise<boolean | void> {
+    if (!this.machines.machine.value.actions.includes(action)) return Promise.resolve(false);
+    return this.actions.act(action);
+  }
+
   private done(task: Promise<boolean>): Promise<boolean> {
     return task.catch((error: unknown) => {
       this.logger.error(this.errors.messageOf(error));

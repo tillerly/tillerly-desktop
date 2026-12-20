@@ -29,6 +29,7 @@ import {
   type JoinValues,
   type JoinWay,
 } from '../join';
+import { BackToTillerly } from '@/lib/desktop/BackToTillerly';
 import { handsOff } from '@/lib/desktop/desktop';
 import { tokenOfHash } from '@/lib/pages/link-token';
 import { JoinHandOff } from './JoinHandOff';
@@ -115,6 +116,7 @@ const JoinWithPassword = ({ token }: JoinWayProps) => {
         onSuccess: () => navigate({ hash: '' }, { replace: true, state: JOINED_STATE }),
       }),
     JOIN_FIELD_ISSUES,
+    join,
   );
 
   return (
@@ -213,6 +215,7 @@ const JoinWith = ({ token }: { token: string }) => {
   return (
     <AuthSplit title={offerTitleOf(offer.data)} description={offerSentenceOf(offer.data)}>
       <Async query={offer}>{(read) => <JoinWayOf token={token} me={me} offer={read} />}</Async>
+      <BackToTillerly />
     </AuthSplit>
   );
 };
@@ -228,7 +231,11 @@ export const JoinPage = () => {
     return <Joined />;
   }
   if (token === null) {
-    return <AuthSplit title={t('join.title')} description={t('join.noToken')} />;
+    return (
+      <AuthSplit title={t('join.title')} description={t('join.noToken')}>
+        <BackToTillerly />
+      </AuthSplit>
+    );
   }
   if (handsOff()) {
     return <JoinHandOff key={token} token={token} />;

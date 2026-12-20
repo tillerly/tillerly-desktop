@@ -1,17 +1,21 @@
 import { ArrowRightIcon } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { cn } from '@tillerly/ui/lib/utils';
 import { StatusGlyph } from '@tillerly/ui/molecules/StatusGlyph';
 import { linkClassName } from '@tillerly/ui/molecules/Link';
-import { ALERT_GLYPH, alertKeyOf } from '../alert-rules';
+import { ALERT_GLYPH, alertKeyOf, leadsElsewhere } from '../alert-rules';
 import type { Alert, AlertAction } from '@tillerly/contracts/overview/overview.types';
 import { inShownTenant } from '@/lib/pages/tenant-paths';
 
-// The way to the page where an alert is fixed.
+// The way to the page where an alert is fixed; none on that page itself.
 const FixItLink = ({ link }: { link: string }) => {
   const { t } = useTranslation('overview');
+  const { pathname } = useLocation();
+  if (!leadsElsewhere(link, pathname)) {
+    return null;
+  }
   return (
     <Link
       to={inShownTenant(link)}

@@ -17,6 +17,15 @@ import { orNull } from '@/lib/form/form';
 // The value of a date input for a stored expiry: its calendar day, never the instant.
 export const dayInputOf = (iso: string | null): string => (iso === null ? '' : day(iso));
 
+// The first day an expiry may be, as a date input's `min`: the person's today, in their own zone. The
+// API refuses a day already past (EXPIRY_IN_THE_PAST).
+export const earliestExpiryDay = (now: Date = new Date()): string =>
+  [
+    String(now.getFullYear()).padStart(4, '0'),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0'),
+  ].join('-');
+
 // --- A credential: added or replaced (PUT), for a connector or for the harness -------------------
 
 export interface CredentialFormValues {

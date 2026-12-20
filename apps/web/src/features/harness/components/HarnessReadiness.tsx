@@ -5,7 +5,8 @@ import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { StatusGlyph } from '@tillerly/ui/molecules/StatusGlyph';
 import { READINESS_GLYPH } from '../labels';
 import { useCheckHarness } from '../queries';
-import { askNoteOf } from '../runner-answer';
+import { clientOf } from '@/lib/desktop/desktop';
+import { askNoteIn } from '../runner-answer';
 import { CliLocation } from './CliLocation';
 import { HarnessFacts } from './HarnessFacts';
 import { RunnerAskNote } from './RunnerAskNote';
@@ -18,7 +19,7 @@ export const HarnessReadiness = ({ harness }: { harness: HarnessView }) => {
   const { t } = useTranslation('harness');
   const check = useCheckHarness();
   const { configuration } = harness;
-  const { canAsk, note } = useRunnerAsk(configuration.answer, askNoteOf);
+  const { canAsk, note } = useRunnerAsk(configuration.answer, askNoteIn(clientOf()));
   return (
     <div className="flex flex-col gap-2">
       <p className="flex items-baseline gap-2 text-sm">

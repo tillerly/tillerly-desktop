@@ -79,7 +79,7 @@ export class HarnessReadinessUtils {
     const configured = harness.configuration.binaryPath;
     return configured
       ? `${harness.name} not found at ${configured}: fix the path, or clear it to detect it`
-      : `${harness.name} not found: install the VS Code extension or the CLI, or set its path`;
+      : `${harness.name} not found: install its CLI, or set its path`;
   }
 
   private error(message: string): HarnessHealth {

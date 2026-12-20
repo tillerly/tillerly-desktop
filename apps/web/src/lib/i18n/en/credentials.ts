@@ -13,6 +13,8 @@ export const credentials = {
   expiry: {
     none: 'No expiry set',
     expired: 'Expired: renew it',
+    // The whole days before its last valid day: none on that day itself.
+    expiring_zero: 'Expires today: renew it',
     expiring_one: 'Expires in {{count}} day: renew it',
     expiring_other: 'Expires in {{count}} days: renew it',
     ok_one: 'Valid for {{count}} day',

@@ -29,6 +29,7 @@ export const TermDefinitionForm = ({ planId, term, onDone }: TermDefinitionFormP
     () => parseTermForm({ term: term.term, definition }),
     (body) => save.mutate({ planId, id: term.id, body }, { onSuccess: onDone }),
     TERM_ISSUES,
+    save,
   );
 
   return (

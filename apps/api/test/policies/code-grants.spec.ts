@@ -5,6 +5,7 @@ import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { IntegrationsUtils } from '../../src/connectors/integrations/utils/integrations.utils';
 import { CodeGrantsUtils } from '../../src/policies/utils/code-grants.utils';
 import { PolicyLimitsUtils } from '../../src/policies/utils/policy-limits.utils';
+import { DestinationLimitsUtils } from '../../src/policies/utils/destination-limits.utils';
 import { INTEGRATIONS } from '../connectors/catalogue-fixtures';
 import { connectorViewOf } from './policy-fixtures';
 import type { CodeServerView } from '../../src/policies/policies.types';
@@ -15,7 +16,7 @@ import type { CodeServerView } from '../../src/policies/policies.types';
 const grants = new CodeGrantsUtils(
   new IntegrationsUtils(INTEGRATIONS),
   new OptionalUtils(),
-  new PolicyLimitsUtils(new OptionalUtils()),
+  new PolicyLimitsUtils(new OptionalUtils(), new DestinationLimitsUtils()),
 );
 
 const ATLASSIAN = connectorViewOf({ id: 'c-atlassian', key: 'atlassian', name: 'Atlassian' });

@@ -8,7 +8,7 @@ export const organizationSettings = {
   // organization is named.
   personalPage: {
     title: 'Personal settings',
-    description: 'What holds for your own work, outside any organization.',
+    description: 'What holds for your own work.',
   },
   // The log retention (CONTEXT.md): the log goes, the session's row stays — said so that an admin
   // knows what a shorter retention costs, and a member what is kept of their sessions.

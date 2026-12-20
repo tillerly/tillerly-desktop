@@ -18,6 +18,7 @@ import {
   launchRunnerApp,
   openedBy,
   openOutsideLink,
+  activateDock,
   removeHome,
   seedForgottenPairing,
   seedServiceLeftBehind,
@@ -82,7 +83,7 @@ test.describe('Tillerly Desktop: the dashboard in the application (D180)', () =>
     await forgetDeveloperRunner();
   });
 
-  test('Given Tillerly Desktop started, then its window is the dashboard on its own scheme — the sign-in, a secure context, the bridge, no cookie —; a vendor’s link and a page elsewhere go to the browser, the window staying; a link of an invitation from outside opens its page, one of another page nothing; nothing is paired while nobody is signed in', async () => {
+  test('Given Tillerly Desktop started, then its window is the dashboard on its own scheme — the sign-in, a secure context, the bridge, no cookie —; a vendor’s link and a page elsewhere go to the browser, the window staying; a link of an invitation or of a password from outside opens its page, which leads back to the dashboard, as the Dock’s icon does from it; one of another page nothing; nothing is paired while nobody is signed in', async () => {
     const home = mkdtempSync('/tmp/tl-e2e-desktop-');
     const app = await started(home);
     try {
@@ -137,6 +138,21 @@ test.describe('Tillerly Desktop: the dashboard in the application (D180)', () =>
       await expect(dashboard.getByRole('heading', { name: /^Join/ })).toBeVisible();
       await openOutsideLink(app, 'tillerly://settings/runner?code=K7QX-M2PA');
       await expect(dashboard).toHaveURL(`${DASHBOARD_ORIGIN}/join#tok-desktop-e2e`);
+
+      // The window has no address bar: the page a link opened leads back to the dashboard's root —
+      // the sign-in, for a person signed in as nobody —, and so does the Dock's icon, as Open Tillerly.
+      await dashboard.getByRole('link', { name: 'Back to Tillerly' }).click();
+      await dashboard.waitForURL(`${DASHBOARD_ORIGIN}/sign-in`);
+      await openOutsideLink(app, 'tillerly://join#tok-desktop-e2e');
+      await dashboard.waitForURL(`${DASHBOARD_ORIGIN}/join#tok-desktop-e2e`);
+      await activateDock(app);
+      await dashboard.waitForURL(`${DASHBOARD_ORIGIN}/sign-in`);
+      // A password link's page the same way.
+      await openOutsideLink(app, 'tillerly://password#tok-desktop-e2e');
+      await dashboard.waitForURL(`${DASHBOARD_ORIGIN}/password#tok-desktop-e2e`);
+      await expect(dashboard.getByRole('link', { name: 'Back to Tillerly' })).toBeVisible();
+      await activateDock(app);
+      await dashboard.waitForURL(`${DASHBOARD_ORIGIN}/sign-in`);
 
       // Nothing was paired nor started on its own: the person is signed in as nobody.
       expect(commandsOf(home)).toEqual([]);

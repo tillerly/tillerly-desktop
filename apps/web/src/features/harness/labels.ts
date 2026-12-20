@@ -37,6 +37,6 @@ export const CLI_LOOKUP: Record<
   HarnessCliLookup,
   GroupKey<'harness', 'configuration.cliLookup'>
 > = {
-  extension_then_path: 'configuration.cliLookup.extension_then_path',
+  path_then_installers: 'configuration.cliLookup.path_then_installers',
   path: 'configuration.cliLookup.path',
 };

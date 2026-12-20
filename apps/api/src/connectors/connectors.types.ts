@@ -24,7 +24,7 @@ export type AuthScheme = z.infer<typeof authSchemeSchema>;
 export type ConnectorGroup = z.infer<typeof connectorGroupSchema>;
 
 // What the URL of the agents' MCP server of an API is joined after (D166): nothing — the URL is whole,
-// GitHub's —, or the connector's URL, which the card edits — gitlab.com's, beside its REST API —, so that
+// GitHub's —, or the connector's URL — gitlab.com's, beside its REST API, read-only on its card —, so that
 // the server moves with the API it belongs to, and the connection test asks it (D166).
 export type AgentMcpBase = 'none' | 'connector_url';
 

@@ -1,11 +1,12 @@
 import type { BuilderStep } from '@tillerly/contracts/builder/builder.types';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useTenantKind } from '@/features/members';
 import { isActiveRun, logGoneOf, logTime, useRun, useRunLog } from '@/features/runs';
 import { useFollowEnd } from '@/lib/layout/use-follow-end';
 import { cn } from '@tillerly/ui/lib/utils';
 import { Async } from '@tillerly/ui/organisms/Async';
-import { STEP_LABEL } from '../labels';
+import { STEP_LABEL, STREAM_GONE } from '../labels';
 import { isAtEnd, STREAM_KIND, streamLinesOf, type StreamLine } from '../ticket-stream';
 import type { RunDetailView } from '@tillerly/contracts/runs/views/views.types';
 
@@ -64,12 +65,13 @@ const SessionLog = ({ run, step }: { run: RunDetailView; step: BuilderStep }) =>
   );
 };
 
-// A session whose log its organization's retention deleted (D119) says so; its facts stay on the Run
-// tab.
+// A session whose log its tenant's retention deleted (D119) says so, in the words of the tenant's kind
+// (D174); its facts stay on the Run tab.
 const SessionOrGone = ({ run, step }: { run: RunDetailView; step: BuilderStep }) => {
   const { t } = useTranslation('builder');
+  const kind = useTenantKind();
   if (logGoneOf(run) !== null) {
-    return <p className={QUIET}>{t('stream.gone')}</p>;
+    return <p className={QUIET}>{t(STREAM_GONE[kind])}</p>;
   }
   return <SessionLog run={run} step={step} />;
 };

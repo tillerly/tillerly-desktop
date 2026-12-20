@@ -3,7 +3,7 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { useParams } from 'react-router';
-import { afterEach, beforeAll, beforeEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { toast } from 'sonner';
 import { planPath } from '@/lib/pages/paths/plans';
 import { actorView } from '@/mocks/fixtures/delivery';
@@ -149,11 +149,6 @@ const rowOf = (key: string): HTMLElement =>
   within(list()).getByRole('link', { name: new RegExp(key) });
 
 const detail = () => screen.getByRole('dialog', { name: 'Ticket' });
-
-beforeAll(() => {
-  // cmdk scrolls the item it selects into view, which jsdom does not do.
-  Element.prototype.scrollIntoView ??= () => {};
-});
 
 beforeEach(() => {
   server.use(get('/me', meView()));
@@ -355,7 +350,9 @@ describe('BuilderStartPage, the ticket chosen and its Start', () => {
       within(pane).getByRole('radio', { name: 'With a plan' }).getAttribute('aria-checked'),
     ).toBe('true');
     within(pane).getByText('A plan is created with this ticket as T1.');
-    await within(pane).findByText('A resolver takes it when a slot is free. Now: 1 of 2 free.');
+    await within(pane).findByText(
+      'A resolver takes it when a slot is free. Now: 1 of 2 free. Until you choose your number on Settings › Harness, you have as many as the limit allows.',
+    );
     // Under the modal sheet, the list is hidden from the tree.
     const row = within(
       screen.getByRole('list', { name: 'Tickets of your projects', hidden: true }),
@@ -411,7 +408,7 @@ describe('BuilderStartPage, the ticket chosen and its Start', () => {
     );
     expect(branch.textContent).toContain('New branch');
     await user.click(within(detail()).getByRole('radio', { name: 'Without a plan' }));
-    within(detail()).getByText('It enters the Builder as its tracker has it: no plan to review.');
+    within(detail()).getByText('Tillerly opens a plan to hold it, with nothing for you to review.');
     await user.click(within(detail()).getByRole('button', { name: 'Start Workflow' }));
 
     await expect

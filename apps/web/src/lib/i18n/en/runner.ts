@@ -17,6 +17,8 @@ export const runner = {
     waiting_one: 'Paused · {{count}} session waiting',
     waiting_other: 'Paused · {{count}} sessions waiting',
     gettingReady: 'Getting ready…',
+    // What runs the sessions stayed silent for a minute: Tillerly repairs it (D205).
+    repairing: 'Tillerly is getting this machine ready again…',
     failed: 'Tillerly can’t run sessions',
     connecting: 'Connecting…',
     offline: 'Offline',

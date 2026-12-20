@@ -27,7 +27,7 @@ describe('HarnessCatalogueUtils: the catalogue read from the harnesses plug-ins 
       command: 'claude',
       login: 'in_cli',
       loginCommand: '/login',
-      cliLookup: 'extension_then_path',
+      cliLookup: 'path_then_installers',
       usageCommand: '/usage',
     });
   });

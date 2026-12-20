@@ -23,14 +23,17 @@ const mapper = new BuilderTicketMapper(
 const at = new Date('2026-10-02T10:00:00Z');
 const earlier = new Date('2026-10-01T10:00:00Z');
 
-const step = (overrides: Partial<BuilderStepRecord> = {}): BuilderStepRecord => ({
-  step: 'resolve',
+// A running Step of the first attempt, started earlier.
+const step = (
+  name: BuilderStepRecord['step'] = 'resolve',
+  detail: BuilderStepRecord['detail'] = { runId: 'r1' },
+): BuilderStepRecord => ({
+  step: name,
   state: 'running',
   attempt: 1,
-  detail: { runId: 'r1' },
+  detail,
   startedAt: earlier,
   finishedAt: null,
-  ...overrides,
 });
 
 describe('BuilderTicketMapper.toStepData', () => {
@@ -60,8 +63,23 @@ describe('BuilderTicketMapper.toStepData', () => {
 
   test('Given a Step back to pending, when it moves, then it has not started', () => {
     expect(
-      mapper.toStepData(step({ step: 'qa' }), { step: 'qa', state: 'pending' }, at).startedAt,
+      mapper.toStepData(step('qa'), { step: 'qa', state: 'pending' }, at).startedAt,
     ).toBeNull();
+  });
+
+  test('Given a detail and a change naming some of its fields, when the Step moves, then a field named replaces its own, an undefined one clearing it, and the others are kept', () => {
+    const data = mapper.toStepData(
+      step('resolve', { runId: 'r1', error: 'The resolver failed', commit: 'abc123' }),
+      { step: 'resolve', state: 'running', detail: { runId: 'r2', error: undefined } },
+      at,
+    );
+
+    expect(data.detail).toStrictEqual({
+      runId: 'r2',
+      error: undefined,
+      pullRequestId: undefined,
+      commit: 'abc123',
+    });
   });
 });
 

@@ -1,6 +1,6 @@
 import type {
   BuilderStep,
-  BuilderStepState,
+  BuilderStepViewState,
   BuilderTicketView,
 } from '@tillerly/contracts/builder/builder.types';
 import type { BuilderKey } from './labels';
@@ -10,11 +10,11 @@ import { actingStepOf } from './ticket-groups';
 // Step that waits for them, what it waits for, and why it failed when it did. Its actions are the
 // Step's own (step-actions.ts).
 
-type AskState = Extract<BuilderStepState, 'needs_you' | 'failed'>;
+type AskState = Extract<BuilderStepViewState, 'needs_you' | 'failed'>;
 
 const ASK_STATES: readonly AskState[] = ['needs_you', 'failed'];
 
-const isAskState = (state: BuilderStepState): state is AskState =>
+const isAskState = (state: BuilderStepViewState): state is AskState =>
   ASK_STATES.some((asking) => asking === state);
 
 const ASK_TITLE: Record<AskState, BuilderKey> = {

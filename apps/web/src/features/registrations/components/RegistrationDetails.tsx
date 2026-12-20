@@ -31,6 +31,7 @@ export const RegistrationDetails = ({ values, onChange, onSent }: RegistrationDe
     () => parseRegistration(values),
     (body) => register.mutate(body, { onSuccess: onSent }),
     FIELD_ISSUES,
+    register,
   );
   return (
     <AuthSplit title={t('title')} description={t('description')}>

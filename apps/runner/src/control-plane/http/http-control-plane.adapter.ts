@@ -7,10 +7,7 @@ import type {
   RunnerScanBody,
   RunnerUsageBody,
 } from '../../protocol/runs/remote-runner/remote-runner.types';
-import {
-  runnerConfigurationSchema,
-  runnerRefusalSchema,
-} from '../../protocol/runs/remote-runner/remote-runner.validators';
+import { runnerConfigurationSchema } from '../../protocol/runs/remote-runner/remote-runner.validators';
 import type {
   ClaimPairingBody,
   PairingClaimAnswer,
@@ -29,6 +26,7 @@ import { ControlPlane } from '../control-plane.port';
 import type { PostOutcome, RunReport } from '../control-plane.types';
 import type { RunnerCredentials } from '../../protocol/control/control.types';
 import { SseParserUtils } from '../utils/sse-parser.utils';
+import { ControlPlaneBodyUtils } from '../utils/control-plane-body.utils';
 import { RunnerCredentialsUtils } from '../utils/runner-credentials.utils';
 import {
   API_PREFIX,
@@ -44,13 +42,15 @@ import { BearerUtils } from '../../common/utils/bearer.utils';
 // request with the token its pairing gave it, both read from its credentials before each request, every body JSON, the events a Server-Sent
 // Events stream (SseParserUtils); before it is paired, the two requests of its pairing, to the control
 // plane it was started with (D75). What the API answers is parsed here; what the Runner sends is never
-// logged (a job carries credentials and the run token).
+// logged (a job carries credentials and the run token), and holds no null character, which the API
+// refuses (ControlPlaneBodyUtils).
 @Injectable()
 export class HttpControlPlane extends ControlPlane {
   constructor(
     private readonly credentials: RunnerCredentialsUtils,
     private readonly bearer: BearerUtils,
     private readonly sse: SseParserUtils,
+    private readonly bodies: ControlPlaneBodyUtils,
   ) {
     super();
   }
@@ -75,7 +75,7 @@ export class HttpControlPlane extends ControlPlane {
   async events(signal: AbortSignal): Promise<AsyncIterable<ControlPlaneEvent[]>> {
     const paired = this.paired();
     const response = await fetch(`${this.baseOf(paired)}/${RUNNER_ROUTES.events}`, {
-      headers: { ...this.authorizationOf(paired), Accept: 'text/event-stream' },
+      headers: { Authorization: this.authorizationOf(paired), Accept: 'text/event-stream' },
       signal,
     });
     await this.assertOk(response);
@@ -118,7 +118,7 @@ export class HttpControlPlane extends ControlPlane {
   async configuration(): Promise<RunnerConfiguration> {
     const paired = this.paired();
     const response = await fetch(`${this.baseOf(paired)}/${RUNNER_ROUTES.configuration}`, {
-      headers: this.authorizationOf(paired),
+      headers: { Authorization: this.authorizationOf(paired) },
       signal: AbortSignal.timeout(RUNNER_REQUEST_TIMEOUT_MS),
     });
     await this.assertOk(response);
@@ -138,17 +138,20 @@ export class HttpControlPlane extends ControlPlane {
   }
 
   // A session's call to the workflow MCP server, with this Runner's token and the run's (D94): its
-  // answer as it came, whatever its status — the session's MCP client reads it.
+  // answer as it came, whatever its status — the session's MCP client reads it. Its body is the
+  // session's own, sent as it came: a null character in it is the API's to refuse, as for any caller.
   async relay({ runToken, body, headers, signal }: RelayedCall): Promise<RelayAnswer> {
     const paired = this.paired();
     const response = await fetch(`${paired.url}/${MCP_PATH}`, {
       method: 'POST',
-      headers: {
-        ...headers,
-        ...this.authorizationOf(paired),
-        [RUN_TOKEN_HEADER]: runToken,
-        'Content-Type': 'application/json',
-      },
+      // The session's headers, a dictionary, then the Runner's, which win.
+      headers: Object.fromEntries(
+        Object.entries(headers).concat([
+          ['Authorization', this.authorizationOf(paired)],
+          [RUN_TOKEN_HEADER, runToken],
+          ['Content-Type', 'application/json'],
+        ]),
+      ),
       body,
       signal,
     });
@@ -177,19 +180,19 @@ export class HttpControlPlane extends ControlPlane {
     const paired = this.paired();
     return fetch(`${this.baseOf(paired)}/${path}`, {
       method: 'POST',
-      headers: { ...this.authorizationOf(paired), 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+      headers: { Authorization: this.authorizationOf(paired), 'Content-Type': 'application/json' },
+      body: this.bodies.sentOf(body),
       signal: AbortSignal.timeout(RUNNER_REQUEST_TIMEOUT_MS),
     });
   }
 
   // A request of the pairing, which needs no credentials: its answer, untyped until parsed.
   private async pairing(url: string, path: readonly string[], body: object): Promise<unknown> {
-    const route = [API_PREFIX, RUNNER_PATH, RUNNER_ROUTES.pairings, ...path].join('/');
+    const route = [API_PREFIX, RUNNER_PATH, RUNNER_ROUTES.pairings].concat(path).join('/');
     const response = await fetch(`${url}/${route}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
+      body: this.bodies.sentOf(body),
       signal: AbortSignal.timeout(RUNNER_REQUEST_TIMEOUT_MS),
     });
     await this.assertOk(response);
@@ -207,21 +210,22 @@ export class HttpControlPlane extends ControlPlane {
     return `${url}/${API_PREFIX}/${RUNNER_PATH}`;
   }
 
-  private authorizationOf({ token }: RunnerCredentials): Record<string, string> {
-    return { Authorization: this.bearer.headerOf(token) };
+  // The value of the Authorization header of a request: the Runner's token.
+  private authorizationOf({ token }: RunnerCredentials): string {
+    return this.bearer.headerOf(token);
   }
 
-  // A refusal says its code and message; its body is read only to say so.
+  // A refusal says its code and message; its body is read only to say so, and one that is no refusal
+  // of the API's (a proxy's page) says none.
   private async assertOk(response: Response): Promise<void> {
     if (response.ok) {
       return;
     }
-    const body: unknown = await response.json().catch(() => null);
-    const refusal = runnerRefusalSchema.safeParse(body);
+    const refusal = this.bodies.refusalOf(await response.text());
     throw new ApiRefused(
       response.status,
-      refusal.success ? refusal.data.code : null,
-      refusal.success ? `${refusal.data.code} ${refusal.data.message}` : 'no reason given',
+      refusal?.code ?? null,
+      refusal === null ? 'no reason given' : `${refusal.code} ${refusal.message}`,
     );
   }
 }

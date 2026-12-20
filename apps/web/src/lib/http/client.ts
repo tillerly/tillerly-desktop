@@ -27,6 +27,14 @@ export class ApiError extends Error {
   }
 }
 
+// The rejection of a write a page awaits (`mutateAsync(…).then(done, saidBeside)`): a refusal of the
+// API is said beside the control by its mutation's error, so nothing more is owed here; anything
+// else is a bug, and is thrown again rather than swallowed.
+export const saidBeside = (failure: unknown): void => {
+  if (failure instanceof ApiError) return;
+  throw failure;
+};
+
 // Tillerly Desktop under the minimum the API supports (D173): a 426 on any request, naming the
 // version it sent and the one it must reach, which the update screen says.
 export class UpdateRequiredError extends ApiError {

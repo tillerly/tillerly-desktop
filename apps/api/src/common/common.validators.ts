@@ -43,6 +43,20 @@ export const booleanFlagSchema = z.enum(['true', 'false']);
 // Bounded, as a refusal names it back.
 export const idParamSchema = z.string().min(1).max(128);
 
+// One place of a JSON body as NullCharacterUtils reads it, a level at a time: a text, a value that
+// holds no text, or a list or an object whose items it reads in their turn — never by recursion, which
+// a body nested deep overflows. Each value of JSON is one of its options, so that a body of a million
+// bytes is read without a refusal built for each of its numbers, the cost of a union none matches.
+export const jsonLevelSchema = z.union([
+  z.string(),
+  z.number(),
+  z.array(z.unknown()),
+  z.record(z.string(), z.unknown()),
+  z.boolean(),
+  z.null(),
+  z.undefined(),
+]);
+
 // What body-parser throws before any route runs: an http-errors error with its 4xx status (a
 // body over the size limit is 413), which is neither an HttpException nor a DomainError.
 export const parserErrorSchema = z.object({

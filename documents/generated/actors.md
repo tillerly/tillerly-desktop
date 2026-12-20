@@ -10,7 +10,7 @@ The prose is in [the node](../actors.md).
 
 ## Where it lives
 
-31 files, each told by its own comment, kind or name.
+32 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -37,18 +37,19 @@ The prose is in [the node](../actors.md).
 | [`apps/runner/src/protocol/actors/actors.constants.ts`](../../apps/runner/src/protocol/actors/actors.constants.ts) | Constants: `MAX_RESOLVERS`. |
 | [`apps/runner/src/protocol/actors/actors.validators.ts`](../../apps/runner/src/protocol/actors/actors.validators.ts) | Schemas: `slotSchema`, `slotQuerySchema`. |
 | [`apps/web/src/features/actors/api.ts`](../../apps/web/src/features/actors/api.ts) | The three endpoints of the actors, typed by the API's contract: the actors, the organization's limit of resolvers, and the member's own resolvers. |
-| [`apps/web/src/features/actors/components/ResolverLimitRow.tsx`](../../apps/web/src/features/actors/components/ResolverLimitRow.tsx) | The most tickets a member of the organization works at once, a setting row of Settings › Organization: an admin changes it (D41), and nobody else sees it. |
+| [`apps/web/src/features/actors/components/ResolverLimitRow.tsx`](../../apps/web/src/features/actors/components/ResolverLimitRow.tsx) | The most tickets a member of the organization works at once, a setting row of Settings › Organization: an admin changes it (D41), and nobody else sees it. In a person's own tenant, the most they work at once, on Personal settings, in words that name no organization nor member. |
 | [`apps/web/src/features/actors/components/TicketsAtOnceRow.tsx`](../../apps/web/src/features/actors/components/TicketsAtOnceRow.tsx) | Tickets worked at once, a row of Settings › Harness: the member's resolvers. |
 | [`apps/web/src/features/actors/components/test-resolvers.ts`](../../apps/web/src/features/actors/components/test-resolvers.ts) | The resolver the actors' rows are tested on, and the API mocked to record what each of its routes is sent: the member's tickets at once and the organization's limit. |
 | [`apps/web/src/features/actors/form.ts`](../../apps/web/src/features/actors/form.ts) | What the actors' rows send: the member's tickets at once and the organization's limit, at least one each, and the resolvers a lowering turns off, for the confirmation that names them. |
 | [`apps/web/src/features/actors/index.ts`](../../apps/web/src/features/actors/index.ts) | Re-exports: `useActors`, `TicketsAtOnceRow`, `ResolverLimitRow`. |
 | [`apps/web/src/features/actors/queries.ts`](../../apps/web/src/features/actors/queries.ts) | The actors' server state: their list, and the writes of the member's tickets at once and of the organization's limit, after which the sessions, the tickets and the alerts are read again. |
+| [`apps/web/src/features/actors/tenant-words.ts`](../../apps/web/src/features/actors/tenant-words.ts) | The words of the resolvers' rows that name an organization or its members, by the kind of the tenant shown (D174): an organization's say its limit and its members; a person's own has neither, and says the limit is theirs, set on Personal settings. |
 | [`apps/web/src/features/actors/use-lowering-confirm.ts`](../../apps/web/src/features/actors/use-lowering-confirm.ts) | A number of resolvers chosen: more is sent at once, fewer waits for the dialog's answer, which names the resolvers turned off. |
-| [`apps/web/src/lib/i18n/en/actors.ts`](../../apps/web/src/lib/i18n/en/actors.ts) | The words of the actors feature, in the first language. There is no Agents page (the agents are the code's); only how many tickets the resolvers work at once is chosen: each member their own on Settings › Harness (D58), up to the organization's limit, which its admins set on Settings › Organization (D72). |
+| [`apps/web/src/lib/i18n/en/actors.ts`](../../apps/web/src/lib/i18n/en/actors.ts) | The words of the actors feature, in the first language. There is no Agents page (the agents are the code's); only how many tickets the resolvers work at once is chosen: each member their own on Settings › Harness (D58), up to the organization's limit, which its admins set on Settings › Organization (D72). In a person's own tenant there is no organization nor member but them (D174): each sentence that names one has a personal form, chosen by the tenant's kind (TENANT_WORDS of features/actors/tenant-words.ts), and the limit is theirs, on Personal settings. |
 
 ## Tests
 
-7 specs, 35 tests.
+7 specs, 37 tests.
 
 - [`apps/api/test/actors/actor-rules.spec.ts`](../../apps/api/test/actors/actor-rules.spec.ts) — 6 tests. `ActorRulesUtils`, built with `new`: the resolvers change their number, another actor asked to run as several is refused; what runs for a member — their own number under the limit, the limit when they set none —; a change that lowers and one that does not; above the limit, or several planners, refused; and `ResolversBusy` naming one resolver, several, or none when their sessions ended meanwhile.
   - ActorRulesUtils.instancesRefusal — 2
@@ -59,10 +60,10 @@ The prose is in [the node](../actors.md).
   - The definitions of the actors — 4
 - [`apps/api/test/actors/slot.spec.ts`](../../apps/api/test/actors/slot.spec.ts) — 2 tests. A slot of an actor, one rule wherever it is read (the Runner's protocol's): past `MAX_RESOLVERS` refused, up to it taken; a slot in a query string (`slotQuerySchema`) read as a number within the same bounds.
   - A slot, one rule wherever it is read — 2
-- [`apps/web/src/features/actors/components/ResolverLimitRow.test.tsx`](../../apps/web/src/features/actors/components/ResolverLimitRow.test.tsx) — 5 tests. The organization's limit of resolvers, a row of Settings › Organization, through the DOM with MSW typed by the contract: an admin's limit with what it limits, one up and one down offered; raised, sent at once; lowered, asked first, saying the members above it are brought down — Cancel sends nothing —; a refusal said under the stepper; a member sees no row.
-  - The organization's limit, a row of Settings › Organization (D72) — 5
-- [`apps/web/src/features/actors/components/TicketsAtOnceRow.test.tsx`](../../apps/web/src/features/actors/components/TicketsAtOnceRow.test.tsx) — 4 tests. A member's own resolvers, a row of Settings › Harness, through the DOM with MSW typed by the contract: their number with the limit said, one up and one down offered; one more sent at once; one fewer asked first, naming the resolver whose tickets wait, nothing sent on Cancel; `RESOLVERS_BUSY` said under the stepper.
-  - A member's own resolvers, a row of Settings › Harness (D58) — 4
+- [`apps/web/src/features/actors/components/ResolverLimitRow.test.tsx`](../../apps/web/src/features/actors/components/ResolverLimitRow.test.tsx) — 6 tests. The organization's limit of resolvers, a row of Settings › Organization, through the DOM with MSW typed by the contract: an admin's limit with what it limits, one up and one down offered; raised, sent at once; lowered, asked first, saying the members above it are brought down — Cancel sends nothing —; a refusal said under the stepper; a member sees no row.
+  - The organization's limit, a row of Settings › Organization (D72) — 6
+- [`apps/web/src/features/actors/components/TicketsAtOnceRow.test.tsx`](../../apps/web/src/features/actors/components/TicketsAtOnceRow.test.tsx) — 5 tests. A member's own resolvers, a row of Settings › Harness, through the DOM with MSW typed by the contract: their number with the limit said, one up and one down offered; one more sent at once; one fewer asked first, naming the resolver whose tickets wait, nothing sent on Cancel; `RESOLVERS_BUSY` said under the stepper.
+  - A member's own resolvers, a row of Settings › Harness (D58) — 5
 - [`apps/web/src/features/actors/form.test.ts`](../../apps/web/src/features/actors/form.test.ts) — 2 tests. The resolvers' rules, without a DOM: a number chosen is the body the contract takes; a lowering names the resolvers it turns off, the same number or more asks nothing.
   - the resolvers — 2
 - [`apps/web/src/features/actors/queries.test.ts`](../../apps/web/src/features/actors/queries.test.ts) — 1 test. What each write of the actors makes the dashboard read again (`invalidatedBy`): either number saved, the organization's limit or the member's own, reads again the agents, the sessions, the open human actions, the projects that count them and the alerts (a session and a human action, D197).

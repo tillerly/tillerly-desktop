@@ -16,7 +16,16 @@ import { DateFormatUtils } from '../../src/common/utils/date-format.utils';
 const rules = new HarnessReadinessUtils(new CredentialExpiryUtils(new DateFormatUtils()));
 const NOW = new Date('2026-10-10T12:00:00Z');
 
-// Claude Code as a member's Runner reported it ready, on the account login with a default model.
+// A field of the report the case gives, else the ready report's: a null given is kept.
+const fieldOf = <K extends keyof HarnessConfigurationRecord>(
+  given: Partial<HarnessConfigurationRecord>,
+  key: K,
+  ready: HarnessConfigurationRecord[K],
+): HarnessConfigurationRecord[K] =>
+  Object.hasOwn(given, key) ? (given[key] as HarnessConfigurationRecord[K]) : ready;
+
+// Claude Code as a member's Runner reported it ready, on the account login with a default model:
+// the fields the readiness reads, each the case's or the ready report's.
 const harnessOf = (
   configuration: Partial<HarnessConfigurationRecord> = {},
   credential: Partial<CredentialRecord> | null = null,
@@ -24,16 +33,16 @@ const harnessOf = (
   ({
     name: 'Claude Code',
     configuration: {
-      binaryPath: null,
-      resolvedBinaryPath: '/opt/claude',
-      authMode: 'account',
-      defaultModelKey: 'claude-opus-5-5',
-      status: 'ok',
-      statusMessage: 'Ready: logged in as dev@example.com',
-      checkedAt: NOW,
-      ...configuration,
+      binaryPath: fieldOf(configuration, 'binaryPath', null),
+      resolvedBinaryPath: fieldOf(configuration, 'resolvedBinaryPath', '/opt/claude'),
+      authMode: fieldOf(configuration, 'authMode', 'account'),
+      defaultModelKey: fieldOf(configuration, 'defaultModelKey', 'claude-opus-5-5'),
+      status: fieldOf(configuration, 'status', 'ok'),
+      statusMessage: fieldOf(configuration, 'statusMessage', 'Ready: logged in as dev@example.com'),
+      version: fieldOf(configuration, 'version', '2.1.280'),
+      checkedAt: fieldOf(configuration, 'checkedAt', NOW),
     },
-    credential: credential && { expiresAt: null, ...credential },
+    credential: credential && { expiresAt: credential.expiresAt ?? null },
   }) as HarnessRecord;
 
 const healthOf = (harness: HarnessRecord) => rules.healthOf({ harness, now: NOW });
@@ -58,12 +67,12 @@ describe("HarnessReadinessUtils.healthOf: whether a member's sessions can start,
       ],
       [
         harnessOf({ resolvedBinaryPath: null }),
-        'Claude Code not found: install the VS Code extension or the CLI, or set its path',
+        'Claude Code not found: install its CLI, or set its path',
       ],
       [harnessOf({ authMode: 'api_key' }), 'No API key: add one, or switch to the account login'],
       [
         harnessOf({ authMode: 'api_key', status: 'error' }, { expiresAt: new Date('2026-10-01') }),
-        'The API key expired on 2026-10-01: renew it on the Harness page',
+        'The API key expired on 1 Oct 2026: renew it on the Harness page',
       ],
       [
         harnessOf({

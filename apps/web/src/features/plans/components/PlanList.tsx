@@ -30,12 +30,17 @@ import { inShownTenant, patternInShownTenant } from '@/lib/pages/tenant-paths';
 // The rows shown while the list is first read.
 const SKELETON_ROWS = 3;
 
-// One plan of the list: its glyph, its title and where it is; a link to its page.
+// A plan's glyph, its title and where it is: a row of the list, and of its menu (D218).
+export const PlanLines = ({ plan }: { plan: PlanSummaryView }) => (
+  <GlyphLines glyph={planGlyphOf(plan)} title={plan.title} meta={planLineOf(plan)} />
+);
+
+// One plan of the list: a link to its page.
 const PlanRow = ({ plan, selected }: { plan: PlanSummaryView; selected: boolean }) => (
   <SidebarMenuItem>
     <SidebarMenuButton asChild size="lg" isActive={selected} className={SELECTED_ENTRY}>
       <NavLink to={inShownTenant(planPath(plan.id))}>
-        <GlyphLines glyph={planGlyphOf(plan)} title={plan.title} meta={planLineOf(plan)} />
+        <PlanLines plan={plan} />
       </NavLink>
     </SidebarMenuButton>
   </SidebarMenuItem>
@@ -111,7 +116,8 @@ const Plans = () => {
 
 // The plans in the sidebar, under the navigation while a page of Plans is open (D138): in four
 // groups — Needs you, Planning, Implementing, Done —, each row a link to its plan's page, and New
-// plan at the foot.
+// plan at the foot. Hidden when the sidebar is collapsed to its icons, where Plans' icon opens it in a
+// menu (PlansListMenu, D218).
 export const PlanList = () => {
   const inPlans = useMatch(patternInShownTenant(`${PLANS_PATH}/*`));
   if (inPlans === null) {

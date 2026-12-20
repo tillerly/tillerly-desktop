@@ -11,6 +11,7 @@ import type {
 import type { MemberFigure, OwnerRef, TenantRef } from '../../tenancy/tenancy.interface';
 import { RunViewsRepository } from './run-views.repository';
 import type {
+  ActiveTicketRun,
   BuilderTicketRunRefs,
   SpendQuery,
   SpendRow,
@@ -75,6 +76,14 @@ export class RunQueriesService {
   // Every session of those Builder tickets, whenever it ran (Outcomes).
   ofBuilderTickets(tenant: TenantRef, refs: BuilderTicketRunRefs): Promise<TicketRunFact[]> {
     return this.views.ofBuilderTickets(tenant, refs);
+  }
+
+  // The queued and running sessions of those Builder tickets: what their Steps wait for (D219).
+  activeOfBuilderTickets(
+    tenant: TenantRef,
+    refs: BuilderTicketRunRefs,
+  ): Promise<ActiveTicketRun[]> {
+    return this.views.activeOfBuilderTickets(tenant, refs);
   }
 
   // When those sessions started and ended (Outcomes' waits, D150).

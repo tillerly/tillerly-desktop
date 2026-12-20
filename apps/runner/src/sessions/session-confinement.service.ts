@@ -1,13 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { homedir, userInfo } from 'node:os';
 import { assertNoRefusal } from '../common/assert';
-import { CODE_HOSTS_UNREACHABLE } from '../code-hosts/code-hosts.constants';
 import { RUNNER_CONFIG } from '../config/config.constants';
 import type { RunnerConfig } from '../config/config.interface';
 import { PERMISSION_CONNECT_HOLD_MS } from '../egress/egress.constants';
 import { EgressService } from '../egress/egress.service';
 import { CloneRemotesUtils } from '../projects/utils/clone-remotes.utils';
 import type { RunFailure } from '../protocol/runs/runs.interface';
+import { CLOUD_METADATA_NAMES, CODE_HOST_NAMES } from '../protocol/sandbox/never-reached.constants';
 import type { SandboxReport } from '../protocol/sandbox/sandbox.types';
 import { SandboxPlaceService } from './sandbox-place.service';
 import type {
@@ -20,8 +20,8 @@ import { WorkingFolderLinksUtils } from './utils/working-folder-links.utils';
 
 // What confines a session on this machine (D193): its network through a proxy of the Runner's, opened
 // before its harness and closed after it (D133), its refusals lines of the log and what it counted
-// the run's; the hosts it never reaches, its job's, the code hosts and its clones' remotes' — the job
-// can only add to them (D176) —; its sandbox and its one table of rules; and the three refusals before
+// the run's; the hosts it never reaches, its job's, the code hosts, the clouds' metadata and its clones'
+// remotes' — the job can only add to them (D176) —; its sandbox and its one table of rules; and the three refusals before
 // its harness: a folder given beside its working folder that its rules protect, a link of its working
 // folders that lands on what it may not read, and its harness's own state importing files outside them.
 @Injectable()
@@ -45,7 +45,8 @@ export class SessionConfinementService {
     const unreachableHosts = Array.from(
       new Set(
         job.unreachableHosts.concat(
-          CODE_HOSTS_UNREACHABLE,
+          CODE_HOST_NAMES,
+          CLOUD_METADATA_NAMES,
           await this.cloneRemotes.hostsOf(input.area.clones),
         ),
       ),

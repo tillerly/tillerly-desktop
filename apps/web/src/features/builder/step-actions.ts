@@ -1,6 +1,6 @@
 import type {
   BuilderStep,
-  BuilderStepState,
+  BuilderStepViewState,
   BuilderTicketView,
 } from '@tillerly/contracts/builder/builder.types';
 import type { FollowUpKind } from '@tillerly/contracts/work/work.types';
@@ -66,7 +66,7 @@ const OFFERED: Record<StepOffer, (ticket: OfferFacts) => StepAction> = {
 // request is resumed too — its comments read, the member's own included, or its red build
 // fixed — and offers nothing while a session is on it; a human action waits on the Work page, but a
 // red build is fixed here first; QA is done here.
-const OFFERS: Record<BuilderStep, Partial<Record<BuilderStepState, StepOffer>>> = {
+const OFFERS: Record<BuilderStep, Partial<Record<BuilderStepViewState, StepOffer>>> = {
   plan: { needs_you: 'openPlan', failed: 'openPlan', running: 'openPlan' },
   publish: { pending: 'openPlan', failed: 'openPlan' },
   resolve: { failed: 'resumeElsePlan', needs_you: 'resumeElsePlan' },

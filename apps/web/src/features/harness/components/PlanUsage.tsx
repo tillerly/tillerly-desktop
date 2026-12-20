@@ -5,7 +5,8 @@ import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { Async } from '@tillerly/ui/organisms/Async';
 import { wordsOf } from '../guidance';
 import { useHarnessUsage, useRefreshHarnessUsage } from '../queries';
-import { askNoteOf } from '../runner-answer';
+import { clientOf } from '@/lib/desktop/desktop';
+import { askNoteIn } from '../runner-answer';
 import { RefreshUsageButton } from './RefreshUsageButton';
 import { RunnerAskNote } from './RunnerAskNote';
 import { UsageReading } from './UsageReading';
@@ -21,7 +22,7 @@ export const PlanUsage = ({ harness }: { harness: HarnessView }) => {
   const usage = useHarnessUsage(harness.id);
   const refresh = useRefreshHarnessUsage();
   const answer = answerOf(usage.data);
-  const { canAsk, note } = useRunnerAsk(answer, askNoteOf);
+  const { canAsk, note } = useRunnerAsk(answer, askNoteIn(clientOf()));
   return (
     <section aria-labelledby={id} className="flex flex-col gap-4">
       <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">

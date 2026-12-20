@@ -2,6 +2,7 @@ import type {
   CreatePromptBlockBody,
   PromptBlockView,
 } from '@tillerly/contracts/custom-prompts/prompt-blocks/prompt-blocks.types';
+import { refusalOf } from '@tillerly/ui/lib/form/form';
 import { useCreateBlock, useUpdateBlock } from '../../queries';
 import { blockChangeOf, type BlockEditing } from './block-form';
 
@@ -18,9 +19,16 @@ export const useSaveBlock = (editing: BlockEditing, onSaved: (block: PromptBlock
     }
     update.mutate({ id: editing.block.id, body: blockChangeOf(body) }, { onSuccess: onSaved });
   };
+  const error = editing.kind === 'new' ? create.error : update.error;
+  // The refusal of the last save, forgotten once a field is edited while it stands: either write's.
+  const forget = () => {
+    create.reset();
+    update.reset();
+  };
   return {
     save,
-    error: editing.kind === 'new' ? create.error : update.error,
+    refusal: refusalOf(error, forget),
+    error,
     busy: create.isPending || update.isPending,
   };
 };

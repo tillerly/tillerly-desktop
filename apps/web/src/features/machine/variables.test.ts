@@ -14,7 +14,11 @@ describe('the name of a variable', () => {
     ['', 'invalid'],
     ['1ST', 'invalid'],
     ['WITH SPACE', 'invalid'],
-    ['PATH', 'reserved'],
+    ['PATH', 'recorded'],
+    ['TILLERLY_DATA_DIR', 'recorded'],
+    ['NODE_OPTIONS', 'startChanging'],
+    ['DYLD_INSERT_LIBRARIES', 'startChanging'],
+    ['npm_config_prefix', 'startChanging'],
     ['NPM_TOKEN', 'taken'],
   ])('Given %s typed for a new variable, then its refusal is %s', (typed, refusal) => {
     expect(nameRefusalOf(ADD, typed, NAMES)).toBe(refusal);

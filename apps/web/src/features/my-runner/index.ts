@@ -19,6 +19,8 @@ export {
   type RunnerCadence,
   type RunnerPresence,
 } from './presence';
+export { type SessionsControl, sessionsControlOf } from './pause';
 export { useMyRunner, useRunnerAsk } from './queries';
 export { ResumeButton } from './components/ResumeButton';
+export { SessionsButton } from './components/SessionsButton';
 export { SessionsMenu } from './components/SessionsMenu';

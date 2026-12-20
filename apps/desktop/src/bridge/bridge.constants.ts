@@ -31,7 +31,8 @@ export const START_FAILURE_KINDS = ['migration', 'postgres', 'api'] as const;
 
 // Where the person's machine is, as the application tells Settings › This machine (D206): what its Runner
 // tells on its control socket, its service stopped until start, the application's own command under way,
-// and, with this machine's own API (D205), getting ready or failed.
+// and, with this machine's own API (D205), getting ready, getting ready again — once silent, repaired —
+// or failed.
 export const DESKTOP_MACHINE_PHASES = [
   'online',
   'connecting',
@@ -46,6 +47,7 @@ export const DESKTOP_MACHINE_PHASES = [
   'pairing',
   'unpairing',
   'getting_ready',
+  'repairing',
   'failed',
 ] as const;
 
@@ -53,7 +55,8 @@ export const DESKTOP_MACHINE_PHASES = [
 // application's failed, what runs the sessions ends as it starts, or it does not answer.
 export const MACHINE_FAILURES = ['refused', 'command', 'ends', 'silent'] as const;
 
-// What the page may ask of the machine, each offered by the application when it can be done.
+// What the page may ask of the machine, each offered by the application when it can be done: the
+// window of a Machine confirmation opened again among them, while a job asks (D220).
 export const MACHINE_ACTIONS = [
   'start',
   'stop',
@@ -64,6 +67,7 @@ export const MACHINE_ACTIONS = [
   'cancel_pairing',
   'approve_again',
   'pair_again',
+  'open_confirmation',
 ] as const;
 
 // What the pairing of the machine says, with another's control plane (D180): sign in first, under way,

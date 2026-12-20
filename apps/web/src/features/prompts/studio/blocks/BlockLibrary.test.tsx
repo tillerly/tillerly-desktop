@@ -37,7 +37,7 @@ import type {
 // own made, copied and deleted.
 //
 // Over MSW, the whole Studio: the Resolver's blocks asked and grouped; a search sent, its empty
-// state, Clear the search; Every actor and Yours; Testing inserted at the cursor in Markdown, the
+// state, Clear the search; Every agent and Yours; Testing inserted at the cursor in Markdown, the
 // five views then changing no byte; in Split, one Undo taking it out; in Outline after the row
 // focused, a row of its own; search, reach and insert by the keyboard alone; New block sent with
 // its fields, `BLOCK_RESTATES_THE_CORE` said in the dialog kept open; a name, an actor and a text
@@ -206,7 +206,7 @@ describe('the Block Library', STUDIO_TEST_TIMEOUT, () => {
     const groups = within(library).getAllByRole('region');
     expect(groups.map((group) => group.getAttribute('aria-label'))).toEqual([
       'For the Resolver',
-      'For every actor',
+      'For every agent',
       'Yours',
     ]);
     within(groups[0]).getByRole('button', { name: 'Insert Testing' });
@@ -233,7 +233,7 @@ describe('the Block Library', STUDIO_TEST_TIMEOUT, () => {
     await within(await findPanel()).findByRole('button', { name: /^Testing/ });
   });
 
-  test('Given the filters, when Every actor and then Yours are chosen, then the API is asked for every actor’s blocks and only the member’s show', async () => {
+  test('Given the filters, when Every agent and then Yours are chosen, then the API is asked for every actor’s blocks and only the member’s show', async () => {
     const sent = answering();
     openStudio();
     const user = userEvent.setup();
@@ -242,7 +242,7 @@ describe('the Block Library', STUDIO_TEST_TIMEOUT, () => {
       { name: /^Testing/ },
     );
 
-    await user.selectOptions(within(panel()).getByRole('combobox', { name: 'For' }), 'Every actor');
+    await user.selectOptions(within(panel()).getByRole('combobox', { name: 'For' }), 'Every agent');
     await waitFor(() => expect(sent.searches).toContain(''));
     await user.click(within(panel()).getByRole('radio', { name: 'Yours' }));
 
@@ -335,7 +335,7 @@ describe('the Block Library', STUDIO_TEST_TIMEOUT, () => {
     expect(view.state.sliceDoc()).toBe(`${DRAFT}\n${TESTING_TEXT}\n`);
   });
 
-  test('Given New block, when it is filled and created, then the API gets its name, description, actors and text; a refusal is said in the dialog, kept open', async () => {
+  test('Given New block, when it is filled and created, then the API gets its name, description, actors and text; a refusal is said in the dialog, kept open, until a field is edited', async () => {
     const sent = answering([ROLE, TESTING, MINE], 'restates the core');
     openStudio();
     const user = userEvent.setup();
@@ -361,6 +361,12 @@ describe('the Block Library', STUDIO_TEST_TIMEOUT, () => {
         text: 'Call claim_ticket first.',
       },
     ]);
+    await user.type(within(dialog).getByRole('textbox', { name: 'Name' }), ' list');
+    expect(
+      within(dialog).queryByText(
+        'A block never restates the Core instructions: it names the workflow tools `claim_ticket`.',
+      ),
+    ).toBeNull();
   });
 
   test('Given New block with no name and no actor, when it is created, then the form says what each needs and sends nothing', async () => {
@@ -375,7 +381,7 @@ describe('the Block Library', STUDIO_TEST_TIMEOUT, () => {
     await user.click(within(dialog).getByRole('button', { name: 'Create block' }));
 
     within(dialog).getByText('A name of 1 to 80 characters.');
-    within(dialog).getByText('Choose at least one actor.');
+    within(dialog).getByText('Choose at least one agent.');
     within(dialog).getByText('Write the block’s text.');
     expect(sent.created).toEqual([]);
   });

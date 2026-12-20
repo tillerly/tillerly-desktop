@@ -47,6 +47,16 @@ export const TOKEN_HASH_ALGORITHM = 'sha256';
 // router matches is not the one the local access policy read. No browser, proxy or Runner sends one.
 export const REPARSED_TARGET = /[\t\n\f\r #\u00a0\ufeff]/;
 
+// The null character (U+0000), which PostgreSQL stores in no text and no jsonb: a request holding one
+// is refused at the edge, in two places. Its target, which carries it as `%00`, is read at the door by
+// nullCharacterMiddleware, before the body parser and every guard; its JSON body, which carries it as
+// `\u0000` and body-parser reads back into the character, by NullCharacterInterceptor, once the guards
+// and the rate limits let the caller in, before the route's pipe.
+export const NULL_CHARACTER = '\u0000';
+export const NULL_CHARACTER_IN_TARGET = /%00/i;
+export const NULL_CHARACTER_REFUSED =
+  'A null character (U+0000) is refused: the service stores no text that holds one.';
+
 // What the local access policy reads of a request (local-access.ts) — beside the names of the loopback
 // a Host may give (LOOPBACK_NAMES, config/local.constants.ts) —: the methods that write, those that
 // carry a body, and the fetch metadata of a browser's own request. A request without Sec-Fetch-Site

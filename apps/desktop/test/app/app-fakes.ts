@@ -201,6 +201,11 @@ export class DesktopInMemory extends Desktop {
   openDashboard(path: string | null): void {
     this.dashboards.push(path);
   }
+  // The path the dashboard's window shows, as the test sets it: none while it is not open.
+  shown: string | null = null;
+  shownPath(): string | null {
+    return this.shown;
+  }
   // The handler of the application's scheme, once served.
   served: ((request: Request) => Promise<Response>) | null = null;
   serveDashboard(handler: (request: Request) => Promise<Response>): void {
@@ -243,8 +248,12 @@ export class DesktopInMemory extends Desktop {
     return Promise.resolve();
   }
 
-  openPath(): Promise<void> {
-    return Promise.resolve();
+  // The files the system was asked to open, and what it says of them: nothing once it opened one.
+  readonly openedPaths: string[] = [];
+  openPathSays = '';
+  openPath(path: string): Promise<string> {
+    this.openedPaths.push(path);
+    return Promise.resolve(this.openPathSays);
   }
 
   openAtLogin(open: boolean): void {

@@ -84,7 +84,9 @@ export const GITLAB_CONNECTOR: CatalogueConnector = {
   guidance: {
     credentialHelp: 'gitlab',
     harnessHelp: null,
-    apiUrlExample: null,
+    // Its card shows its URL read-only, as the service it is: gitlab.com only for now (D162); the
+    // agents' MCP server is under it (D166).
+    apiUrlExample: 'gitlab',
     ticketsKey: 'projectPath',
   },
   group: 'code_host',

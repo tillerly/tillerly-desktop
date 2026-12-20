@@ -1,10 +1,11 @@
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePagedQuery } from '@/lib/query/use-paged-query';
 import { useWrite } from '@/lib/query/use-write';
 import { restartStopped } from './restart';
 import { FAST_MS, LIVE_MS, SLOW_MS, WATCHED_MS } from '@/lib/query/cadences';
 import { cancelRun, getCostTotals, getRun, getRunLogs, listMyActiveRuns, listRuns } from './api';
 import { runKeys } from '@/lib/query/keys/runs';
+import { runSectionOf, type RunSection } from './run-section';
 import type { RunScope } from './run-scope';
 import { LOG_PAGE_SIZE, readLinesAfter } from './run-log';
 import { isActive } from './run-status';
@@ -15,15 +16,29 @@ import type { RunDetailView, RunLogView } from '@tillerly/contracts/runs/views/v
 const runCadence = (data: RunDetailView | undefined): number | false =>
   data && isActive(data.status) ? FAST_MS : false;
 
-// The runs feature's server state: a session (every FAST_MS while it is active, not at all
-// afterwards), its log, the sessions beside it, the viewer's active sessions, the cost totals, and
-// Stop or Cancel with what it makes the dashboard read again.
-export const useRun = (id: string) =>
-  useQuery({
+// A session's read, the page's and the sidebar's alike: one key, one cadence.
+const runOptions = (id: string, enabled: boolean) =>
+  queryOptions({
     queryKey: runKeys.detail(id),
     queryFn: () => getRun(id),
     refetchInterval: (query) => runCadence(query.state.data),
+    enabled,
   });
+
+// The runs feature's server state: a session (every FAST_MS while it is active, not at all
+// afterwards), its log, the sessions beside it, the viewer's active sessions, the cost totals, and
+// Stop or Cancel with what it makes the dashboard read again.
+export const useRun = (id: string) => useQuery(runOptions(id, true));
+
+// No session: the key of a read never made.
+const NO_RUN = '';
+
+// The page a session's work belongs to (D218), once the session is read: what the sidebar lights on
+// its page. The same read as the page's, so nothing more is asked; none off a session's page.
+export const useRunSection = (id: string | null): RunSection | null => {
+  const run = useQuery(runOptions(id ?? NO_RUN, id !== null)).data;
+  return run === undefined ? null : runSectionOf(run);
+};
 
 // The lines of a session's log. Each read asks only for the lines after the ones already in the
 // cache, page after page, and appends them: a long log is read once, not at every tick. TanStack

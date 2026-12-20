@@ -174,6 +174,32 @@ export const confirmationOf = async (app: ElectronApplication): Promise<Page> =>
   return window;
 };
 
+// The windows of a Machine confirmation open now.
+export const confirmationWindowsOf = (app: ElectronApplication): Promise<number> =>
+  app.evaluate(
+    ({ BrowserWindow }, scheme) =>
+      BrowserWindow.getAllWindows().filter((window) =>
+        window.webContents.getURL().startsWith(scheme),
+      ).length,
+    CONFIRMATION_SCHEME,
+  );
+
+// The window of a Machine confirmation closed as its own close button closes it, the job still asking.
+export const closeConfirmationWindows = (app: ElectronApplication): Promise<void> =>
+  app.evaluate(({ BrowserWindow }, scheme) => {
+    BrowserWindow.getAllWindows()
+      .filter((window) => window.webContents.getURL().startsWith(scheme))
+      .forEach((window) => window.close());
+  }, CONFIRMATION_SCHEME);
+
+// The person back on the dashboard's window: a Machine confirmation's window open falls behind it.
+export const focusDashboard = (app: ElectronApplication): Promise<void> =>
+  app.evaluate(({ BrowserWindow }, scheme) => {
+    BrowserWindow.getAllWindows()
+      .find((window) => !window.webContents.getURL().startsWith(scheme))
+      ?.focus();
+  }, CONFIRMATION_SCHEME);
+
 export const dataDirOf = (home: string): string => join(home, 'data');
 
 // The environment of a command typed in the test's home: its data folder, never the member's.
@@ -251,19 +277,28 @@ export const setSystemTheme = (app: ElectronApplication, theme: SystemTheme): Pr
   }, theme);
 
 // The desktop's edges the test cannot drive, replaced in the app's main process: the browser it opens
-// (the links kept for the test), and the questions it asks (kept, and confirmed).
+// (the links kept for the test), the file the system opens — the logs, kept and answered as the test says,
+// never opened on the machine running the tests —, and the questions it asks (kept, and confirmed).
 export const stubDesktop = (app: ElectronApplication): Promise<void> =>
   app.evaluate(({ dialog, shell, Notification }) => {
     const kept = globalThis as unknown as {
       opened: string[];
+      openedPaths: string[];
+      openPathSays: string;
       asked: AskedQuestion[];
       notified: ShownNotification[];
       answer: number;
     };
     kept.opened = [];
+    kept.openedPaths = [];
+    kept.openPathSays = '';
     kept.asked = [];
     kept.notified = [];
     kept.answer = 1;
+    shell.openPath = (path: string) => {
+      kept.openedPaths.push(path);
+      return Promise.resolve(kept.openPathSays);
+    };
     // The system's notifications (D158), kept instead of shown: every system has them here.
     Notification.isSupported = () => true;
     Notification.prototype.show = function (this: ShownNotification) {
@@ -286,6 +321,17 @@ export const answerQuestions = (app: ElectronApplication, confirmed: boolean): P
     (globalThis as unknown as { answer: number }).answer = answer;
   }, Number(confirmed));
 
+// What the system answers when it is asked to open a file from now on: nothing once it opened it, else
+// why it did not (Electron's shell.openPath).
+export const answerOpenPath = (app: ElectronApplication, said: string): Promise<void> =>
+  app.evaluate((_electron, answer) => {
+    (globalThis as unknown as { openPathSays: string }).openPathSays = answer;
+  }, said);
+
+// The files the system was asked to open, as stubDesktop kept them.
+export const openedPathsBy = (app: ElectronApplication): Promise<string[]> =>
+  app.evaluate(() => (globalThis as unknown as { openedPaths: string[] }).openedPaths);
+
 // The cookies of the application's session: the desktop sign-in sets none.
 export const cookiesOf = (app: ElectronApplication): Promise<number> =>
   app.evaluate(async ({ session }) => (await session.defaultSession.cookies.get({})).length);
@@ -299,6 +345,12 @@ export const openOutsideLink = (app: ElectronApplication, link: string): Promise
   app.evaluate(({ app: electron }, given) => {
     electron.emit('open-url', { preventDefault: () => undefined }, given);
   }, link);
+
+// The application's icon in the Dock clicked, as macOS tells it: its activate event.
+export const activateDock = (app: ElectronApplication): Promise<void> =>
+  app.evaluate(({ app: electron }) => {
+    electron.emit('activate');
+  });
 
 export const openedBy = (app: ElectronApplication): Promise<string[]> =>
   app.evaluate(() => (globalThis as unknown as { opened: string[] }).opened);

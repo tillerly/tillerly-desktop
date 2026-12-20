@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { RUNNER_SERVER, WORKFLOW_SERVER } from '@tillerly/runner/protocol/runs/runs.constants';
 
 import { ticketTrackerSchema } from './trackers/trackers.validators';
 import { connectorRoleSchema } from './integrations/integrations.validators';
@@ -22,16 +23,26 @@ export const connectorGroupSchema = z.enum([
   'other',
 ]);
 
-// The key of a connector: what the actors choose it by, and what {key} names in a permission rule.
+// The key of a connector: what the actors choose it by, and what {key} names in a permission rule —
+// never the name of a server of Tillerly's own a session is given beside it (the workflow's, the
+// Runner's), which would hide it.
 const connectorKeySchema = z
   .string()
-  .regex(/^[a-z][a-z0-9-]{1,30}$/, 'lowercase letters, digits and dashes');
+  .regex(/^[a-z][a-z0-9-]{1,30}$/, 'lowercase letters, digits and dashes')
+  .refine(
+    (key) => key !== WORKFLOW_SERVER && key !== RUNNER_SERVER,
+    "the name of one of Tillerly's own servers",
+  );
+
+// The address of a connector — an MCP server's, a tracker's Site URL, an API URL —: an http or https
+// URL, never another scheme a page would make a link of (javascript:, data:, file:).
+export const connectorUrlSchema = z.url({ protocol: /^https?$/ });
 
 export const createConnectorBodySchema = z.object({
   key: connectorKeySchema,
   name: z.string().trim().min(1).max(60),
   description: z.string().trim().max(300).default(''),
-  url: z.url(),
+  url: connectorUrlSchema,
   authScheme: authSchemeSchema,
   // A site of a ticket tracker: the projects whose tracker URL is this URL are read with its
   // credential. Without it, an MCP server.
@@ -41,16 +52,16 @@ export const createConnectorBodySchema = z.object({
 export const updateConnectorBodySchema = z.object({
   name: z.string().trim().min(1).max(60).optional(),
   description: z.string().trim().max(300).optional(),
-  url: z.url().nullable().optional(),
+  url: connectorUrlSchema.nullable().optional(),
   authMode: connectorAuthModeSchema.optional(),
   authScheme: authSchemeSchema.optional(),
   harnessServerName: z.string().trim().max(100).nullable().optional(),
 });
 
 // What the dashboard says of a built-in connector, named by its plug-in's catalogue row: the key of
-// the help on how to create its stored credential, and on how to authorize it in the harness, and,
-// when its API URL is edited on its card (the CI provider's names its organization), the key of the
-// example in that field. null for each it has none of. The keys are strings of the catalogue:
+// the help on how to create its stored credential, and on how to authorize it in the harness, and the
+// key of its API URL's words: the example in that field where the card edits it (the CI provider's
+// names its organization), the service it is where the card shows it read-only (a code host's). null for each it has none of. The keys are strings of the catalogue:
 // the words are the dashboard's bundle's (connectors:help.credential.<key>, help.harness.<key>,
 // help.apiUrl.<key>), and a key its bundle lacks shows no help. For a tracker's site, ticketsKey names
 // what a project's form calls the project its tickets are read in (workspace:configure.ticketsKey.<key>):

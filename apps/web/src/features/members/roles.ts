@@ -39,8 +39,10 @@ export const managesTeam = (me: MeView, teamId: string): boolean =>
 export const mayInvite = (me: MeView): boolean =>
   isOrganizationAdmin(me) || adminTeamIdsOf(me).size > 0;
 
-// Whether a member of the organization is the person asking: their row says so.
-export const isViewer = (me: MeView, memberId: string): boolean => me.member?.id === memberId;
+// Whether a member is the person asking: one of their members, one in each tenant of theirs — in
+// their own tenant as in an organization (D69).
+export const isViewer = (me: MeView, memberId: string): boolean =>
+  me.tenants.some((tenant) => tenant.memberId === memberId);
 
 // Whether the viewer may change a member at all: an organization admin, of a member still there —
 // one deactivated is changed by nothing but an invitation (D74).

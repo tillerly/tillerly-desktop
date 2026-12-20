@@ -22,16 +22,6 @@
       "count": 1
     }
   },
-  "apps/api/src/builder/builder-ticket.mapper.ts": {
-    "no-restricted-syntax": {
-      "count": 8
-    }
-  },
-  "apps/api/src/builder/builder.service.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "apps/api/src/builder/planned-tickets.service.ts": {
     "no-restricted-syntax": {
       "count": 3
@@ -99,16 +89,6 @@
       "count": 1
     }
   },
-  "apps/api/src/config/config.validators.ts": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "apps/api/src/connectors/code-hosts/code-hosts.service.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "apps/api/src/connectors/connector-plugin.interface.ts": {
     "no-restricted-imports": {
       "count": 5
@@ -127,11 +107,6 @@
   "apps/api/src/connectors/connectors.module.ts": {
     "no-restricted-syntax": {
       "count": 3
-    }
-  },
-  "apps/api/src/connectors/prisma/prisma-connector.repository.ts": {
-    "no-restricted-syntax": {
-      "count": 5
     }
   },
   "apps/api/src/connectors/probes/connector-tools.service.ts": {
@@ -177,11 +152,6 @@
   "apps/api/src/connectors/vendors/vendors.interface.ts": {
     "no-restricted-imports": {
       "count": 1
-    }
-  },
-  "apps/api/src/credentials/credential.mapper.ts": {
-    "no-restricted-syntax": {
-      "count": 4
     }
   },
   "apps/api/src/credentials/prisma/prisma-credential.repository.ts": {
@@ -268,11 +238,6 @@
       "count": 1
     }
   },
-  "apps/api/src/harnesses/prisma/prisma-harness.repository.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "apps/api/src/harnesses/utils/harness-selection.utils.ts": {
     "no-restricted-syntax": {
       "count": 1
@@ -296,11 +261,6 @@
       "count": 2
     }
   },
-  "apps/api/src/mcp/tools/planner.tools.ts": {
-    "no-restricted-syntax": {
-      "count": 4
-    }
-  },
   "apps/api/src/mcp/tools/publisher.tools.ts": {
     "no-restricted-syntax": {
       "count": 2
@@ -321,16 +281,6 @@
       "count": 2
     }
   },
-  "apps/api/src/members/member.mapper.ts": {
-    "no-restricted-syntax": {
-      "count": 3
-    }
-  },
-  "apps/api/src/members/members.service.ts": {
-    "no-restricted-syntax": {
-      "count": 4
-    }
-  },
   "apps/api/src/notifications/notifications.service.ts": {
     "no-restricted-syntax": {
       "count": 1
@@ -347,14 +297,6 @@
   "apps/api/src/organizations/organization.mapper.ts": {
     "no-restricted-syntax": {
       "count": 2
-    }
-  },
-  "apps/api/src/overview/utils/alert-rules.utils.ts": {
-    "no-nested-ternary": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 5
     }
   },
   "apps/api/src/password-links/prisma/prisma-password-link.repository.ts": {
@@ -396,11 +338,6 @@
       "count": 2
     }
   },
-  "apps/api/src/plans/implementation/plan-implementation.service.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "apps/api/src/plans/implementation/plan-ticket-views.service.ts": {
     "complexity": {
       "count": 1
@@ -423,11 +360,6 @@
     },
     "sonarjs/no-nested-template-literals": {
       "count": 1
-    }
-  },
-  "apps/api/src/plans/plan.mapper.ts": {
-    "no-restricted-syntax": {
-      "count": 7
     }
   },
   "apps/api/src/plans/plans.types.ts": {
@@ -710,11 +642,6 @@
       "count": 3
     }
   },
-  "apps/api/src/runners/runners.service.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 2
-    }
-  },
   "apps/api/src/runners/utils/runner-secrets.utils.ts": {
     "no-restricted-syntax": {
       "count": 1
@@ -752,11 +679,6 @@
   "apps/api/src/runs/planning/publisher-session-target.service.ts": {
     "no-restricted-syntax": {
       "count": 3
-    }
-  },
-  "apps/api/src/runs/planning/session-readiness.service.ts": {
-    "no-restricted-syntax": {
-      "count": 1
     }
   },
   "apps/api/src/runs/planning/session-target-parts.service.ts": {
@@ -803,11 +725,6 @@
   "apps/api/src/runs/prisma/prisma-run-queue.repository.ts": {
     "no-restricted-syntax": {
       "count": 5
-    }
-  },
-  "apps/api/src/runs/prisma/prisma-run-views.repository.ts": {
-    "no-restricted-syntax": {
-      "count": 2
     }
   },
   "apps/api/src/runs/prisma/prisma-run.queries.ts": {
@@ -865,14 +782,6 @@
       "count": 1
     },
     "sonarjs/no-nested-template-literals": {
-      "count": 1
-    }
-  },
-  "apps/api/src/runs/views/run-view.mapper.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
       "count": 1
     }
   },
@@ -996,11 +905,6 @@
       "count": 2
     }
   },
-  "apps/api/test/builder/builder-ticket.mapper.spec.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "apps/api/test/builder/project-tickets.spec.ts": {
     "no-restricted-syntax": {
       "count": 4
@@ -1039,11 +943,6 @@
       "count": 1
     }
   },
-  "apps/api/test/connectors/connector-rules.spec.ts": {
-    "no-restricted-syntax": {
-      "count": 3
-    }
-  },
   "apps/api/test/connectors/github-code-host.spec.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
@@ -1062,11 +961,6 @@
   "apps/api/test/connectors/tracker-sites.spec.ts": {
     "no-restricted-syntax": {
       "count": 1
-    }
-  },
-  "apps/api/test/connectors/vendor-connections.spec.ts": {
-    "no-restricted-syntax": {
-      "count": 2
     }
   },
   "apps/api/test/deactivation/deactivation-rules.spec.ts": {
@@ -1089,34 +983,14 @@
       "count": 2
     }
   },
-  "apps/api/test/harnesses/claude-permissions.spec.ts": {
-    "no-restricted-syntax": {
-      "count": 6
-    }
-  },
   "apps/api/test/harnesses/claude-settings.spec.ts": {
     "no-restricted-syntax": {
       "count": 1
     }
   },
-  "apps/api/test/harnesses/claude-usage.spec.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "apps/api/test/harnesses/harness-readiness.spec.ts": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "apps/api/test/harnesses/harness-usage.spec.ts": {
     "no-restricted-syntax": {
       "count": 1
-    }
-  },
-  "apps/api/test/integration/builder-start.spec.ts": {
-    "no-restricted-syntax": {
-      "count": 17
     }
   },
   "apps/api/test/integration/connection.spec.ts": {
@@ -1130,11 +1004,6 @@
     }
   },
   "apps/api/test/integration/credentials.spec.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "apps/api/test/integration/database.ts": {
     "no-restricted-syntax": {
       "count": 1
     }
@@ -1174,11 +1043,6 @@
       "count": 4
     }
   },
-  "apps/api/test/integration/member-settings.spec.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "apps/api/test/integration/outbox.spec.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 7
@@ -1209,14 +1073,6 @@
       "count": 10
     }
   },
-  "apps/api/test/integration/planned-builder-tickets.spec.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 2
-    },
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "apps/api/test/integration/project-connectors.spec.ts": {
     "no-restricted-syntax": {
       "count": 15
@@ -1233,14 +1089,6 @@
   "apps/api/test/integration/project-scan.spec.ts": {
     "no-restricted-syntax": {
       "count": 1
-    }
-  },
-  "apps/api/test/integration/reassign.spec.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 30
-    },
-    "no-restricted-syntax": {
-      "count": 6
     }
   },
   "apps/api/test/integration/run-credentials.spec.ts": {
@@ -1266,14 +1114,6 @@
       "count": 10
     }
   },
-  "apps/api/test/integration/runner-link.spec.ts": {
-    "no-duplicate-imports": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 5
-    }
-  },
   "apps/api/test/integration/runner-pairing.spec.ts": {
     "no-restricted-syntax": {
       "count": 1
@@ -1285,11 +1125,6 @@
     },
     "no-restricted-syntax": {
       "count": 13
-    }
-  },
-  "apps/api/test/integration/teams.spec.ts": {
-    "no-restricted-syntax": {
-      "count": 2
     }
   },
   "apps/api/test/integration/tenancy.spec.ts": {
@@ -1317,11 +1152,6 @@
       "count": 3
     }
   },
-  "apps/api/test/integration/triages.spec.ts": {
-    "no-restricted-syntax": {
-      "count": 6
-    }
-  },
   "apps/api/test/invitations/invitation-body.spec.ts": {
     "no-restricted-syntax": {
       "count": 1
@@ -1338,11 +1168,6 @@
     }
   },
   "apps/api/test/isolation/harnesses.isolation.spec.ts": {
-    "no-restricted-syntax": {
-      "count": 4
-    }
-  },
-  "apps/api/test/isolation/isolation-app.ts": {
     "no-restricted-syntax": {
       "count": 4
     }
@@ -1455,11 +1280,6 @@
       "count": 1
     }
   },
-  "apps/api/test/plans/publishing.spec.ts": {
-    "no-restricted-syntax": {
-      "count": 4
-    }
-  },
   "apps/api/test/plans/ticket-order.spec.ts": {
     "no-restricted-syntax": {
       "count": 2
@@ -1563,14 +1383,6 @@
       "count": 4
     }
   },
-  "apps/api/test/runs/run-planner.spec.ts": {
-    "no-nested-ternary": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 21
-    }
-  },
   "apps/api/test/runs/run-queue-slots.spec.ts": {
     "no-duplicate-imports": {
       "count": 1
@@ -1579,11 +1391,6 @@
   "apps/api/test/runs/session-policy.spec.ts": {
     "no-restricted-syntax": {
       "count": 3
-    }
-  },
-  "apps/api/test/runs/session-readiness-rules.spec.ts": {
-    "no-restricted-syntax": {
-      "count": 5
     }
   },
   "apps/api/test/work/build-state.spec.ts": {
@@ -1598,11 +1405,6 @@
   },
   "apps/desktop/scripts/draw-icons.mjs": {
     "sonarjs/cognitive-complexity": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/app/app-confirmations.service.ts": {
-    "no-restricted-syntax": {
       "count": 1
     }
   },
@@ -1621,14 +1423,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/app/utils/app-view.utils.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 6
-    }
-  },
   "apps/desktop/src/app/utils/app-words.utils.ts": {
     "no-restricted-syntax": {
       "count": 2
@@ -1642,22 +1436,12 @@
       "count": 2
     }
   },
-  "apps/desktop/src/app/utils/dashboard-links.utils.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/app/utils/login-files.utils.ts": {
     "sonarjs/no-duplicate-string": {
       "count": 1
     },
     "sonarjs/no-nested-template-literals": {
       "count": 2
-    }
-  },
-  "apps/desktop/src/bridge/bridge.validators.ts": {
-    "sonarjs/concise-regex": {
-      "count": 1
     }
   },
   "apps/desktop/src/common/json-file.service.ts": {
@@ -1751,7 +1535,7 @@
   },
   "apps/runner/src/confirmations/machine-confirmations.service.ts": {
     "no-restricted-syntax": {
-      "count": 2
+      "count": 1
     }
   },
   "apps/runner/src/confirmations/utils/confirmation-lines.utils.ts": {
@@ -1770,11 +1554,6 @@
     },
     "no-duplicate-imports": {
       "count": 1
-    }
-  },
-  "apps/runner/src/control-plane/http/http-control-plane.adapter.ts": {
-    "no-restricted-syntax": {
-      "count": 6
     }
   },
   "apps/runner/src/control-plane/outbox/runner-outbox.service.ts": {
@@ -1814,14 +1593,6 @@
   "apps/runner/src/harnesses/claude/claude-server-list.service.ts": {
     "no-restricted-syntax": {
       "count": 9
-    }
-  },
-  "apps/runner/src/harnesses/claude/claude.constants.ts": {
-    "no-restricted-syntax": {
-      "count": 11
-    },
-    "sonarjs/super-linear-regex": {
-      "count": 2
     }
   },
   "apps/runner/src/harnesses/claude/utils/claude-event-parser.utils.ts": {
@@ -1941,11 +1712,6 @@
   "apps/runner/src/protocol/machine-settings/machine-settings.validators.ts": {
     "sonarjs/concise-regex": {
       "count": 1
-    }
-  },
-  "apps/runner/src/protocol/policies/policies.constants.ts": {
-    "sonarjs/regex-complexity": {
-      "count": 2
     }
   },
   "apps/runner/src/protocol/projects/projects.constants.ts": {
@@ -2069,11 +1835,6 @@
       "count": 3
     }
   },
-  "apps/runner/test/egress/egress-service.spec.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "apps/runner/test/harnesses/claude-known-servers.spec.ts": {
     "no-restricted-syntax": {
       "count": 1
@@ -2155,16 +1916,6 @@
       "count": 1
     }
   },
-  "apps/web/src/features/builder/BuilderPage.test.tsx": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "apps/web/src/features/builder/BuilderStartPage.test.tsx": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "apps/web/src/features/builder/components/StartFields.tsx": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
@@ -2190,39 +1941,13 @@
       "count": 3
     }
   },
-  "apps/web/src/features/builder/ticket-groups.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    },
-    "sonarjs/use-type-alias": {
-      "count": 1
-    }
-  },
   "apps/web/src/features/builder/unconfigured-notice.ts": {
     "sonarjs/no-duplicate-string": {
       "count": 1
     }
   },
-  "apps/web/src/features/connectors/components/ConnectorDetail.tsx": {
-    "no-restricted-syntax": {
-      "count": 3
-    }
-  },
-  "apps/web/src/features/connectors/connector-form.ts": {
-    "sonarjs/cognitive-complexity": {
-      "count": 1
-    }
-  },
   "apps/web/src/features/connectors/connector-groups.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "apps/web/src/features/connectors/connector-state.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "sonarjs/cognitive-complexity": {
       "count": 1
     }
   },
@@ -2256,17 +1981,7 @@
       "count": 1
     }
   },
-  "apps/web/src/features/harness/facts.ts": {
-    "no-restricted-syntax": {
-      "count": 5
-    }
-  },
   "apps/web/src/features/harness/guidance.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "apps/web/src/features/invitations/components/JoinPage.test.tsx": {
     "no-restricted-syntax": {
       "count": 1
     }
@@ -2286,32 +2001,12 @@
       "count": 1
     }
   },
-  "apps/web/src/features/outcomes/OutcomesPage.test.tsx": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "apps/web/src/features/outcomes/chart-data.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     }
   },
   "apps/web/src/features/outcomes/components/TooltipFigure.tsx": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "apps/web/src/features/outcomes/periods.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 3
-    }
-  },
-  "apps/web/src/features/overview/alert-rules.test.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "apps/web/src/features/plans/NewPlanPage.test.tsx": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     }
@@ -2349,16 +2044,6 @@
   "apps/web/src/features/plans/form/adr-draft.ts": {
     "no-restricted-syntax": {
       "count": 2
-    }
-  },
-  "apps/web/src/features/plans/form/form.test.ts": {
-    "no-restricted-syntax": {
-      "count": 9
-    }
-  },
-  "apps/web/src/features/plans/form/new-plan.ts": {
-    "no-restricted-syntax": {
-      "count": 1
     }
   },
   "apps/web/src/features/plans/form/ticket-draft.ts": {
@@ -2469,26 +2154,6 @@
       "count": 1
     }
   },
-  "apps/web/src/features/runs/RunPage.test.tsx": {
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 10
-    }
-  },
-  "apps/web/src/features/runs/labels.ts": {
-    "sonarjs/no-duplicate-string": {
-      "count": 5
-    }
-  },
-  "apps/web/src/features/runs/run-log.ts": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "apps/web/src/features/teams/TeamsPage.test.tsx": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "apps/web/src/features/teams/components/MemberListRow.tsx": {
     "complexity": {
       "count": 1
@@ -2509,27 +2174,9 @@
       "count": 1
     }
   },
-  "apps/web/src/features/workspace/import-selection.test.ts": {
-    "no-restricted-syntax": {
-      "count": 3
-    }
-  },
   "apps/web/src/features/workspace/project-detail.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
-    }
-  },
-  "apps/web/src/features/workspace/project-row.ts": {
-    "no-nested-ternary": {
-      "count": 1
-    },
-    "sonarjs/cognitive-complexity": {
-      "count": 1
-    }
-  },
-  "apps/web/src/features/workspace/scan-summary.test.ts": {
-    "no-restricted-syntax": {
-      "count": 4
     }
   },
   "apps/web/src/features/workspace/shared-filter.test.ts": {
@@ -2542,29 +2189,14 @@
       "count": 2
     }
   },
-  "apps/web/src/lib/i18n/en/builder.ts": {
-    "sonarjs/no-duplicate-string": {
-      "count": 1
-    }
-  },
   "apps/web/src/lib/i18n/en/plans.ts": {
     "no-restricted-syntax": {
       "count": 6
     }
   },
-  "apps/web/src/lib/i18n/en/prompts.ts": {
-    "sonarjs/no-duplicate-string": {
-      "count": 2
-    }
-  },
   "apps/web/src/lib/pages/page.ts": {
     "no-restricted-syntax": {
       "count": 2
-    }
-  },
-  "apps/web/src/mocks/fixtures/builder.ts": {
-    "no-restricted-syntax": {
-      "count": 3
     }
   },
   "apps/web/src/mocks/fixtures/delivery.ts": {
@@ -2574,11 +2206,6 @@
   },
   "apps/web/src/mocks/fixtures/member-activity.ts": {
     "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "apps/web/src/mocks/fixtures/members.ts": {
-    "sonarjs/no-duplicate-string": {
       "count": 1
     }
   },
@@ -2666,32 +2293,12 @@
       "count": 1
     }
   },
-  "e2e/vendors/vendors.constants.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "packages/ui/src/lib/form/use-schema-form.ts": {
-    "sonarjs/deprecation": {
-      "count": 2
-    }
-  },
   "packages/ui/src/molecules/BoundedTextarea.tsx": {
     "no-restricted-syntax": {
       "count": 2
     }
   },
-  "packages/ui/src/molecules/BusyButton.tsx": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "packages/ui/src/molecules/ConfirmButton.tsx": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "packages/ui/src/molecules/ConfirmDialog.tsx": {
     "no-restricted-syntax": {
       "count": 2
     }
@@ -2759,14 +2366,6 @@
   "packages/ui/src/organisms/text-compare.ts": {
     "sonarjs/no-duplicate-string": {
       "count": 1
-    }
-  },
-  "scripts/check-boundaries.mjs": {
-    "complexity": {
-      "count": 2
-    },
-    "sonarjs/cognitive-complexity": {
-      "count": 2
     }
   },
   "scripts/check-documents.mjs": {

@@ -27,7 +27,7 @@ const codeOf = async (response: APIResponse | Response): Promise<string> =>
   ((await response.json()) as { code: string }).code;
 
 test.describe('A person’s own way in', () => {
-  test('Given a new email, when the person creates their account from the sign-in page, types the code sent to it, forgets their password and chooses another from the sign-in page with a new code, then each time their own tenant’s Work opens, and no route makes them an organization', async ({
+  test('Given a new email, when the person creates their account from the sign-in page, types the code sent to it, opens a new plan with no repository yet, forgets their password and chooses another from the sign-in page with a new code, then each time their own tenant’s Work opens, and no route makes them an organization', async ({
     page,
   }) => {
     const email = recipientOf('registrations');
@@ -57,8 +57,21 @@ test.describe('A person’s own way in', () => {
     expect(page.url()).not.toContain(PASSWORD);
     const { tenants } = await api.get<MeRow>('/me');
     const tenantId = tenants[0]?.id ?? '';
-    expect(tenants).toEqual([{ id: tenantId, kind: 'personal', name: null, role: null }]);
+    expect(tenants).toEqual([
+      { id: tenantId, memberId: expect.any(String), kind: 'personal', name: null, role: null },
+    ]);
     expect(new URL(page.url()).pathname).toBe(`/t/${tenantId}/work`);
+
+    // No repository yet: a new plan's list says so and where they come from, never that a search
+    // matched none; its link opens Settings › Projects.
+    await page.goto(`/t/${tenantId}/plans/new`);
+    await expect(
+      page.getByText('No repository yet: import yours or set their folder on Settings › Projects.'),
+    ).toBeVisible();
+    await expect(page.getByText('No repository matches.')).toHaveCount(0);
+    await page.getByRole('link', { name: 'Settings › Projects' }).click();
+    await expect(page).toHaveURL(new RegExp(`/t/${tenantId}/settings/projects$`));
+    await page.goto(`/t/${tenantId}/work`);
 
     // Born whole (D199): online by their registration, their own tenant with its settings.
     expect((await api.get<MeView>('/me')).entitlements).toEqual([ENTITLEMENT.online]);
@@ -73,7 +86,7 @@ test.describe('A person’s own way in', () => {
     });
     expect(organization.status()).toBe(404);
     expect((await api.get<MeRow>('/me')).tenants).toEqual([
-      { id: tenantId, kind: 'personal', name: null, role: null },
+      { id: tenantId, memberId: expect.any(String), kind: 'personal', name: null, role: null },
     ]);
 
     // Their password forgotten, from the sign-in page: the email, then the code — which

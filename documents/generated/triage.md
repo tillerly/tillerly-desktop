@@ -10,7 +10,7 @@ The prose is in [the node](../triage.md).
 
 ## Where it lives
 
-47 files, each told by its own comment, kind or name.
+48 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -46,12 +46,13 @@ The prose is in [the node](../triage.md).
 | [`apps/web/src/features/triage/components/ScheduleToggle.tsx`](../../apps/web/src/features/triage/components/ScheduleToggle.tsx) | The member's schedule of a project: Off or every N hours, saved as it is chosen — the choice shown while it saves, a refusal toasted and the row back to what the API holds. Disabled on a project without logs, whose triage the API refuses to turn on. |
 | [`apps/web/src/features/triage/components/TriageBugs.tsx`](../../apps/web/src/features/triage/components/TriageBugs.tsx) | The bugs a triage filed: each its key, linked on the tracker of its project, and Start Workflow, as Work offers it on the bug's human action. |
 | [`apps/web/src/features/triage/components/TriageDetail.tsx`](../../apps/web/src/features/triage/components/TriageDetail.tsx) | The triage chosen: when and how it started, its project; the bugs it filed, each with Start Workflow; its facts; its session, and Delete. |
-| [`apps/web/src/features/triage/components/TriageList.tsx`](../../apps/web/src/features/triage/components/TriageList.tsx) | The triages run, in the sidebar under the navigation while Triage is open: newest first, each a link that shows it beside the projects, the one shown marked; Load more; New triage at the foot. Hidden when the sidebar is collapsed to its icons. |
+| [`apps/web/src/features/triage/components/TriageList.tsx`](../../apps/web/src/features/triage/components/TriageList.tsx) | A triage's glyph, its project, when and what it found: a row of the list, and of its menu (D218). |
+| [`apps/web/src/features/triage/components/TriageListMenu.tsx`](../../apps/web/src/features/triage/components/TriageListMenu.tsx) | Triage's list in a menu, the sidebar collapsed to its icons (D218): the triages run, newest first, each a link that shows it; Load more; New triage, whose dialog stays outside the menu, which closes as it opens. The list's own query: the same reads, at the same pace. |
 | [`apps/web/src/features/triage/components/TriageProjectRow.tsx`](../../apps/web/src/features/triage/components/TriageProjectRow.tsx) | One enabled project: its name and the connector its errors are read in, the member's schedule of it, its triage now, and How far back in its menu. Without logs, its schedule is disabled and its line says why. |
 | [`apps/web/src/features/triage/components/TriageProjects.tsx`](../../apps/web/src/features/triage/components/TriageProjects.tsx) | The enabled projects, each with the connector its errors are read in, the member's schedule of it and its triage now. |
 | [`apps/web/src/features/triage/components/WindowDialog.tsx`](../../apps/web/src/features/triage/components/WindowDialog.tsx) | How far back a project's triage reads (D60), from its row's menu: on its schedule and by hand, so set whether the schedule is on or off. Seeded each time it opens. |
 | [`apps/web/src/features/triage/components/WindowField.tsx`](../../apps/web/src/features/triage/components/WindowField.tsx) | How far back a triage reads, at most (D60): the API's windows, as it offers them. |
-| [`apps/web/src/features/triage/index.ts`](../../apps/web/src/features/triage/index.ts) | Re-exports: `TriageList`, `TRIAGE_PAGE`, `TRIAGE_RUN_PAGE`. |
+| [`apps/web/src/features/triage/index.ts`](../../apps/web/src/features/triage/index.ts) | Re-exports: `TriageList`, `TriageListMenu`, `TRIAGE_PAGE`, `TRIAGE_RUN_PAGE`. |
 | [`apps/web/src/features/triage/labels.ts`](../../apps/web/src/features/triage/labels.ts) | The keys of the Triage page's words, by state: who started a triage, a project's triage now, and Delete or why it waits. |
 | [`apps/web/src/features/triage/pages.tsx`](../../apps/web/src/features/triage/pages.tsx) | The Triage page, in the sidebar: the triage finds the bugs the Builder starts. It shows the newest triage beside the projects. |
 | [`apps/web/src/features/triage/past-triages.ts`](../../apps/web/src/features/triage/past-triages.ts) | The triages run: their rows in the sidebar, the one the detail pane shows, and what it says. |
@@ -64,7 +65,7 @@ The prose is in [the node](../triage.md).
 
 ## Tests
 
-6 specs, 54 tests.
+7 specs, 58 tests.
 
 - [`apps/api/test/error-signatures/signature-claim.spec.ts`](../../apps/api/test/error-signatures/signature-claim.spec.ts) — 7 tests. An error's signature as the claims key it (D107), without a database: an issue keyed by its id, a frame by its type, file and function, the file a path of the repository however it is written; the parts trimmed and a line number refused by the tool's schema; what a claim answers its triage — claimed while the run holds it with no bug, else the bug that tracks it or none —; and a claim's row mapped to who holds it and its bug, nothing else.
   - SignatureClaimUtils.keyOf: an error's signature as the claims key it (D107) — 5
@@ -77,11 +78,13 @@ The prose is in [the node](../triage.md).
   - TriagePage, the projects — 8
   - TriagePage, the triages run — 5
   - TriagePage, New triage — 3
+- [`apps/web/src/features/triage/components/TriageListMenu.test.tsx`](../../apps/web/src/features/triage/components/TriageListMenu.test.tsx) — 3 tests. Triage's list in a menu, the sidebar collapsed to its icons (D218): the triages run, each a link that shows it; its own empty and error sentences; New triage opening its dialog, which stays once the menu closes.
+  - TriageListMenu — 3
 - [`apps/web/src/features/triage/queries.test.ts`](../../apps/web/src/features/triage/queries.test.ts) — 2 tests. What each write of the Triage page makes the dashboard read again, through `invalidatedBy`: New triage queues a session on a project — the triages, the project's "Now", the sessions, the slots and the alerts —; a triage deleted, the triages and the sessions (its session's log is gone).
   - the writes of the triage — 2
-- [`apps/web/src/features/triage/triage-modules.test.ts`](../../apps/web/src/features/triage/triage-modules.test.ts) — 16 tests. What the Triage page decides outside its components: the projects listed and their Now, a row's schedule choices and what it sends (D60), and of the triages run, Delete (D69), the one shown, the bugs' line, where a bug starts and the facts.
+- [`apps/web/src/features/triage/triage-modules.test.ts`](../../apps/web/src/features/triage/triage-modules.test.ts) — 17 tests. What the Triage page decides outside its components: the projects listed and their Now, a row's schedule choices and what it sends (D60), and of the triages run, Delete (D69), the one shown, the bugs' line, where a bug starts and the facts.
   - the projects of the page — 2
   - the schedule of a row — 6
-  - the triages run — 8
+  - the triages run — 9
 - [`e2e/tests/triage.spec.ts`](../../e2e/tests/triage.spec.ts) — 1 test. Triage: a project's schedule saved as it is chosen, a triage's bugs with Start, the window from the row's menu, New triage queuing one that cannot be deleted while it waits — its session waiting for a Runner once its target is built, or for its project once disabled (D193) —, and an ended triage deleted after asking.
   - Triage: the schedule of a project, a triage’s bugs, Delete and New triage — 1

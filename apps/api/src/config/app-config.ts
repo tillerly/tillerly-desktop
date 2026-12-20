@@ -143,6 +143,7 @@ export const loadAppConfig = (keychain: KeychainSecretsUtils): AppConfig => {
     credentialsKey: credentialsKey[source](),
     databaseUrl: secrets.DATABASE_URL,
     databasePoolSize: variables.TILLERLY_DATABASE_POOL_SIZE,
+    harnessApiUrl: variables.TILLERLY_HARNESS_API_URL ?? null,
     host,
     port,
     dashboardDevPorts: DASHBOARD_DEV_PORTS[environment](vitePort),

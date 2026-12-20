@@ -8,6 +8,8 @@ import {
   ConnectorInUse,
 } from '../connectors.errors';
 import type { ConnectorDeleteFacts, ConnectorUpdateFacts } from '../connectors.interface';
+import type { UpdateConnectorBody } from '../connectors.types';
+import type { CredentialUpdateBody } from '../../credentials/credentials.types';
 
 const UPDATE_RULES: readonly Rule<ConnectorUpdateFacts, DomainError>[] = [
   // An API connector is called by this service: the harness cannot authorize it.
@@ -36,9 +38,24 @@ const DELETE_RULES: readonly Rule<ConnectorDeleteFacts, DomainError>[] = [
 
 // `ConnectorRulesUtils`: the refusals of a connector's update (an API connector the harness
 // cannot authorize, a built-in's scheme fixed) and of its delete (a built-in one, one a project
-// uses), each the first rule of its table that does not hold.
+// uses), each the first rule of its table that does not hold; and whether a change is tested again.
 @Injectable()
 export class ConnectorRulesUtils {
+  // Whether a change of the connector is tested again at once: a new address, a new way to send its
+  // credential or a new mode is a connection never tried, whose last test says nothing of it.
+  retestsUpdate(change: UpdateConnectorBody): boolean {
+    return [change.url, change.authScheme, change.authMode, change.harnessServerName].some(
+      (field) => field !== undefined,
+    );
+  }
+
+  // Whether a change of the credential is tested again at once: a new username, or a new expiry —
+  // whose verdict the last test may have stopped at, the secret itself never sent. A label alone
+  // keeps the last test.
+  retestsCredentialChange(change: CredentialUpdateBody): boolean {
+    return change.username !== undefined || change.expiresAt !== undefined;
+  }
+
   updateRefusal(facts: ConnectorUpdateFacts): DomainError | null {
     return UPDATE_RULES.find((rule) => !rule.holds(facts))?.refusal(facts) ?? null;
   }

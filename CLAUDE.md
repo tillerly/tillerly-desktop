@@ -193,6 +193,8 @@ they do not settle one question several ways:
   turn of the session on them;
 - **an agent's scratch files carry its own prefix**: the session's scratchpad is shared, and two
   agents writing one name overwrite each other's file;
+- **an agent checks that a path is free before it creates a file there**: a new file written over a
+  name that exists replaces it whole, and another agent's uncommitted work in it is gone;
 - **a brief names every path that is never edited** — the vendored primitives
   (`packages/ui/src/atoms/`) and the committed migrations
   (`apps/api/prisma/migrations/`): an agent sweeping a folder edits what it was not told is closed;

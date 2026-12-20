@@ -1,11 +1,19 @@
 import { describe, expect, test } from 'vitest';
-import { branchLineOf, canSwitch, logsCellOf, projectLocation, ticketsCellOf } from './project-row';
+import {
+  branchLineOf,
+  canSwitch,
+  logsCellOf,
+  projectLocation,
+  rowLineOf,
+  ticketsCellOf,
+} from './project-row';
 import { DATADOG_LOGS, JIRA_TICKETS, projectView } from '@/mocks/fixtures/workspace';
 
 // What a project's row says, without a DOM: its Tickets cell — the connector and the filter, or
 // what needs the member (no Tickets, no project read, a key shared without a label) —; its Logs
 // cell; whether its switch works for a repository gone from the folder; what git told of it; the
-// line under its name (chosen, detected, none, not in the folder).
+// line under its name (its repository on its code host, then chosen, detected, none, not in the
+// folder).
 const CHECKOUT = projectView();
 
 describe('ticketsCellOf', () => {
@@ -119,6 +127,16 @@ describe('branchLineOf', () => {
     });
     expect(branchLineOf(projectView({ present: false, chosenBaseBranch: 'release/9' })).line).toBe(
       'notPresent',
+    );
+  });
+});
+
+describe('rowLineOf', () => {
+  test('Given a project on its code host, when the line under its name is read, then it names the repository, owner and name, before the base branch; one on no code host, the base branch alone', () => {
+    expect(rowLineOf(CHECKOUT)).toBe('acme/acme-loan-checkout-web · develop · default');
+    expect(rowLineOf(projectView({ codeHostRepo: null }))).toBe('develop · default');
+    expect(rowLineOf(projectView({ codeHostRepo: 'globex/acme-loan-checkout-web' }))).toBe(
+      'globex/acme-loan-checkout-web · develop · default',
     );
   });
 });

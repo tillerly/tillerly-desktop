@@ -74,6 +74,16 @@ export interface RequestFacts {
   cookie?: string;
 }
 
+// A place of a body still to read (NullCharacterUtils): its value, read by jsonLevelSchema, its key
+// in the place holding it, and that place's index among those read — none for the body's root. A
+// place names its holder rather than its whole path, so that a body nested deep takes no more memory
+// than its places.
+export interface JsonPlace {
+  value: unknown;
+  key: string;
+  holder: number | null;
+}
+
 export interface LocalAccessRefusal {
   status: number;
   code: string;

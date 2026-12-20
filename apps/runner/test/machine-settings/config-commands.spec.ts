@@ -1,23 +1,27 @@
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { JsonFileService } from '../../src/common/json-file.service';
+import { PathContainmentUtils } from '../../src/common/utils/path-containment.utils';
 import type { RunnerConfig } from '../../src/config/config.interface';
 import type { HarnessAdapters } from '../../src/harnesses/harness-adapters';
 import { ConfigCommandsService } from '../../src/machine-settings/config-commands.service';
 import {
+  CacheFolderProtected,
   ConfigCommandRefused,
   MachineSettingsUnreadable,
 } from '../../src/machine-settings/machine-settings.errors';
 import { MachineSettingsService } from '../../src/machine-settings/machine-settings.service';
 import { configArgumentsSchema } from '../../src/machine-settings/machine-settings.validators';
+import { CacheFolderUtils } from '../../src/machine-settings/utils/cache-folder.utils';
 import { MachineSettingsUtils } from '../../src/machine-settings/utils/machine-settings.utils';
 
 // `tillerly-runner config` over a real settings file (D176): none written names nothing; a
 // harness's path, caches, folders never read and variables set once each, the user's only, and
 // shown; values removed or unset, the rest kept; a file written before link-allow read with none
-// allowed; a relative path made absolute; a file not of its shape refused, never read as none.
+// allowed; a relative path made absolute; a file not of its shape refused, never read as none; a
+// folder of code inside what no session writes refused, removed all the same, one holding it added.
 
 let dataDir: string;
 let path: string;
@@ -35,7 +39,13 @@ beforeEach(async () => {
     new JsonFileService(),
     new MachineSettingsUtils(),
   );
-  commands = new ConfigCommandsService(settings, new MachineSettingsUtils(), harnesses);
+  commands = new ConfigCommandsService(
+    { machineSettingsPath: path, dataDir } as RunnerConfig,
+    settings,
+    new MachineSettingsUtils(),
+    harnesses,
+    new CacheFolderUtils(new PathContainmentUtils()),
+  );
 });
 
 afterEach(() => rm(dataDir, { recursive: true, force: true }));
@@ -150,5 +160,51 @@ describe('tillerly-runner config: the machine’s settings, written by the Runne
     await writeFile(path, '{"noRead": "everything"}');
 
     expect(() => settings.read()).toThrow(MachineSettingsUnreadable);
+  });
+
+  test.each([
+    ['your SSH keys', () => join(homedir(), '.ssh')],
+    ["a folder inside Tillerly's data", () => join(dataDir, 'runner', 'cache')],
+    ["git's settings", () => join(homedir(), '.config', 'git')],
+    ["a login's files", () => join(homedir(), '.config', 'gh', 'cache')],
+    ['a folder no session reads', () => join(homedir(), '.aws')],
+  ])(
+    'Given %s, when it is added as a folder of code, then it is refused and nothing is written: the sandbox would keep it closed (D176)',
+    async (_what, folder) => {
+      await expect(config(['cache', 'add', folder()])).rejects.toThrow(CacheFolderProtected);
+      expect(settings.read().caches).toStrictEqual([]);
+    },
+  );
+
+  test("Given a folder the machine's settings deny reading, when a folder of code inside it is added, then it is refused", async () => {
+    await config(['no-read', 'add', '/srv/secrets']);
+
+    await expect(config(['cache', 'add', '/srv/secrets/cache'])).rejects.toThrow(
+      CacheFolderProtected,
+    );
+  });
+
+  test('Given a folder holding the SSH keys, when it is added, then it is added: what it holds stays closed', async () => {
+    await config(['cache', 'add', homedir()]);
+
+    expect(settings.read().caches).toStrictEqual([homedir()]);
+  });
+
+  test('Given a protected folder written by an older Runner, when it is removed, then it is removed', async () => {
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(
+      path,
+      JSON.stringify({
+        harnessPaths: {},
+        caches: [join(homedir(), '.ssh')],
+        noRead: [],
+        variables: [],
+        linkAllow: [],
+      }),
+    );
+
+    await config(['cache', 'remove', join(homedir(), '.ssh')]);
+
+    expect(settings.read().caches).toStrictEqual([]);
   });
 });

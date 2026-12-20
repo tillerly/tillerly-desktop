@@ -26,7 +26,8 @@ import { currentMember, migratedDatabase, type TestDatabase, tenancyOver } from 
 
 // The catalogue of harnesses and models the bootstrap ensures, on a migrated PostgreSQL database:
 // ensured twice, Claude Code and OpenAI Codex are there once with the four Claude models, and
-// Claude Opus 5.5 is the default model of a member who chose none.
+// Claude Opus 5.5 is the default model of a member who chose none; a name or a description an earlier
+// version wrote is the code's again.
 let db: TestDatabase;
 let harnesses: HarnessesService;
 
@@ -55,7 +56,10 @@ beforeAll(async () => {
     repository,
     mapper,
     registry,
-    { harnessApiKey: () => Promise.resolve(null) } as unknown as CredentialsService,
+    {
+      harnessApiKey: () => Promise.resolve(null),
+      storedForHarness: () => Promise.resolve(null),
+    } as unknown as CredentialsService,
     new HarnessUsageService(
       repository,
       registry,
@@ -71,6 +75,7 @@ beforeAll(async () => {
     presence,
     owners,
     new HarnessCatalogueUtils(),
+    db.config,
   );
 }, 60_000);
 
@@ -101,7 +106,7 @@ describe('The catalogue of harnesses and models the bootstrap ensures, on a migr
         key: 'claude',
         name: 'Claude Code',
         description:
-          'Anthropic Claude Code CLI: the one bundled with the VS Code extension, or the claude in PATH.',
+          'Anthropic Claude Code CLI: the claude in PATH, or where its installer put it.',
         available: true,
         models: [
           { key: 'claude-opus-5-5', name: 'Claude Opus 5.5' },
@@ -132,6 +137,30 @@ describe('The catalogue of harnesses and models the bootstrap ensures, on a migr
       account: 'Claude',
       keyVendor: 'Anthropic',
       apiKeyEnv: 'ANTHROPIC_API_KEY',
+    });
+  });
+
+  test('Given a database whose Claude Code row says what an earlier version said of it, when the defaults are ensured, then its name and description are the code’s again', async () => {
+    await harnesses.ensureDefaults();
+    await db.prisma.harness.update({
+      where: { key: 'claude' },
+      data: {
+        name: 'Claude',
+        description:
+          'Anthropic Claude Code CLI: the one bundled with the VS Code extension, or the claude in PATH.',
+      },
+    });
+
+    await harnesses.ensureDefaults();
+
+    expect(
+      await db.prisma.harness.findUnique({
+        where: { key: 'claude' },
+        select: { name: true, description: true },
+      }),
+    ).toEqual({
+      name: 'Claude Code',
+      description: 'Anthropic Claude Code CLI: the claude in PATH, or where its installer put it.',
     });
   });
 });

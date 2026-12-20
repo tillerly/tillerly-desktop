@@ -86,7 +86,7 @@ export const ImportForm = ({ onDone }: { onDone: () => void }) => {
           />
         )}
       </Async>
-      <CodeHostRefusal failed={importable.isLoadingError} />
+      <CodeHostRefusal failed={importable.isLoadingError} codeHost={shown} />
       <LoadMore list={importable} />
       <FieldDescription>{t('import.max', { count: MAX_IMPORT })}</FieldDescription>
       <ErrorNotice error={save.error} />

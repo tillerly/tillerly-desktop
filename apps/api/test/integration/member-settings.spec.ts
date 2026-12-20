@@ -80,16 +80,17 @@ let checks = 0;
 // second after the one before: a report checked earlier than the one recorded is never recorded.
 const reportOf = (change: Partial<HarnessReport> = {}): HarnessReport => {
   checks += 1;
-  return {
-    key: 'claude',
-    binaryPath: '/opt/bea/claude',
-    version: '2.1.295 (Claude Code)',
-    ok: true,
-    message: 'Ready: logged in as bea@example.com',
-    servers: [],
-    checkedAt: new Date(Date.parse(CHECKED_AT) + checks * 1_000).toISOString(),
-    ...change,
-  };
+  // A field the change names wins, null included; one it leaves out takes the ready report's.
+  const {
+    key = 'claude',
+    binaryPath = '/opt/bea/claude',
+    version = '2.1.295 (Claude Code)',
+    ok = true,
+    message = 'Ready: logged in as bea@example.com',
+    servers = [],
+    checkedAt = new Date(Date.parse(CHECKED_AT) + checks * 1_000).toISOString(),
+  } = change;
+  return { key, binaryPath, version, ok, message, servers, checkedAt };
 };
 
 // What the member's Runner on the ThinkPad reports, answering the ask given (none by default).
@@ -136,6 +137,7 @@ beforeAll(async () => {
     registry,
     {
       harnessApiKey: () => Promise.resolve(null),
+      storedForHarness: () => Promise.resolve(null),
       saveForHarness: () => Promise.resolve(),
     } as unknown as CredentialsService,
     new HarnessUsageService(
@@ -153,6 +155,7 @@ beforeAll(async () => {
     presence,
     owners,
     new HarnessCatalogueUtils(),
+    db.config,
   );
   await harnesses.ensureDefaults();
   await db.prisma.harness.create({

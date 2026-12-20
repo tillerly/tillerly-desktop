@@ -23,5 +23,10 @@ export const CONTROL_PATHS = {
 } as const;
 export const CONTROL_EVENT = 'status';
 
+// Why a job's lines are asked of its machine (D160): lines of its member's Policy, before its harness
+// starts, or a command its member allowed in a Permission request during the session (D154). The
+// application's window says one or the other.
+export const CONFIRMATION_REASONS = ['policy', 'permission_request'] as const;
+
 // The longest id of a job asked for or of a line confirmed (a UUID is 36).
 export const CONFIRMATION_ID_MAX = 64;

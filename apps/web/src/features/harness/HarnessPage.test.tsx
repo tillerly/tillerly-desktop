@@ -95,8 +95,7 @@ const claude = (
   id: 'harness-claude',
   key: 'claude',
   name: 'Claude Code',
-  description:
-    'Anthropic Claude Code CLI: the one bundled with the VS Code extension, or the claude in PATH.',
+  description: 'Anthropic Claude Code CLI: the claude in PATH, or where its installer put it.',
   available: true,
   selected,
   configuration,
@@ -509,6 +508,20 @@ describe('HarnessPage: the rows', () => {
     expect(
       (await within(usage).findByRole('button', { name: 'Refresh' })).hasAttribute('disabled'),
     ).toBe(true);
+  });
+
+  test('Given Tillerly Desktop with its machine not connected, when the page opens, then Check now says Tillerly gets the machine ready by itself, never to open Tillerly Desktop', async () => {
+    stubDesktopBridge(desktopMachine());
+    serve([CLAUDE, CODEX], USAGE, myRunnerView(runnerView({ online: false, state: 'offline' })));
+    renderPage(<HarnessPage />, { route: '/settings/harness' });
+    const harness = await rowOf('Harness');
+
+    expect(
+      await within(harness).findByText(
+        'This machine is not ready yet: Tillerly gets it ready by itself, then asks it.',
+      ),
+    ).toBeTruthy();
+    expect(within(harness).queryByText(/open Tillerly Desktop/)).toBeNull();
   });
 
   test('Given a Runner paired and not connected yet, when the page opens, then Check now says it can be asked once online', async () => {

@@ -8,6 +8,8 @@ export const chatWords = {
       agent: 'Planner',
       // The messages the dashboard writes: the publisher's outcome, a turn that did not answer.
       system: 'Dashboard',
+      // The brief of the plan Tillerly opens to hold a Builder ticket's ticket: the service wrote it.
+      tillerly: 'Tillerly',
     },
     header: '{{speaker}} · {{at}}',
     // The first message of the conversation, the brief.

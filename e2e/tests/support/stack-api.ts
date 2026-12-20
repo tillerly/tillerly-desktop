@@ -19,7 +19,7 @@ import type {
 } from '../../vendors/vendors.interface';
 import { doorOf, misreadOf } from './answers';
 import type { ConnectorRow, MeRow, ProjectRow, Refusal, WorkTenantRow } from './support.interface';
-import type { CodeHostKey } from './support.types';
+import type { CodeHostKey, TenantKind } from './support.types';
 
 // The stack's API as the specs reach it: the member signed in through the page, a link the API
 // wrote read as a path of the dashboard, StackApi for what a test sets up rather than tests — under
@@ -56,12 +56,16 @@ const isApiPathAsWritten = (path: string): boolean =>
 
 // The API as the signed-in dashboard calls it, for what a test sets up rather than tests: a write
 // carries the dashboard's Origin, or the API refuses it. A route of the work is written as the
-// dashboard writes it, under the tenant (D174) — here the member's organization, the tenant every
-// test of the work acts in —, unless the test names a tenant itself.
+// dashboard writes it, under the tenant (D174) — the member's organization, the tenant every test of
+// the work acts in, or their own tenant when the test asks it —, unless the test names a tenant itself.
 export class StackApi {
   private organization: Promise<WorkTenantRow> | undefined;
+  private work: Promise<string> | undefined;
 
-  constructor(private readonly page: Page) {}
+  constructor(
+    private readonly page: Page,
+    private readonly workIn: TenantKind = 'organization',
+  ) {}
 
   async get<T>(path: string): Promise<T> {
     const url = await this.urlOf(path);
@@ -74,7 +78,15 @@ export class StackApi {
   // member's organization.
   private async urlOf(path: string): Promise<string> {
     if (isApiPathAsWritten(path)) return `/api${path}`;
-    return `/api/tenants/${(await this.organizationTenant()).id}${path}`;
+    return `/api/tenants/${await this.workTenantId()}${path}`;
+  }
+
+  // The tenant the routes of the work are asked in: the organization's, or the person's own.
+  workTenantId(): Promise<string> {
+    this.work ??= this.get<MeRow>('/me').then(
+      ({ tenants }) => tenants.find((tenant) => tenant.kind === this.workIn)?.id ?? '',
+    );
+    return this.work;
   }
 
   // An answer the test reads, parsed first as the dashboard reads it (answers.ts, D177): what the

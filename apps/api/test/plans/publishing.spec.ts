@@ -39,7 +39,8 @@ import { DateFormatUtils } from '../../src/common/utils/date-format.utils';
 // order; published without the documentation as the member agreed (D135), what has no page left
 // out and `finish` judging the rest; the repository Publish stores; what the publisher reads of the
 // plan. And `PlanMapper.toSummary`: where a plan publishes, what Publish leaves out, what the list
-// counts (D122).
+// counts (D122), its owner and whether the viewer may reassign it; `toDetailView` and
+// `toPlannerPlan` writing a plan whole.
 const ADRS = 'https://acme.atlassian.net/wiki/spaces/ENG/pages/43/Decisions';
 const DOMAIN = 'https://acme.atlassian.net/wiki/spaces/ENG/pages/44/Domain+model';
 
@@ -50,6 +51,9 @@ const PAYMENTS = projectRecord('payments', {
 const LENDING = projectRecord('lending', {
   documentation: documentationOf({ adrLocation: ADRS }),
 });
+
+// The owner of the plans, as MembersService.ownersOf reads them.
+const OWNER_VIEW = { id: OWNER.memberId, name: 'Ada' };
 
 // Publish as the dashboard asks it: the documentation required, or left out as the human agreed.
 const ASKED: PublishPlanBody = { withoutDocumentation: false };
@@ -154,8 +158,27 @@ describe('Publish: the ADRs and terms of a plan need the Documentation it publis
       'an ADR and a term already published, and no Documentation',
       planOf({
         projects: [CHECKOUT],
-        adrs: [{ ...ADR, pageUrl: `${ADRS}/1` }],
-        domainTerms: [{ ...TERM, publishedAt: new Date() }],
+        adrs: [
+          {
+            id: ADR.id,
+            title: ADR.title,
+            tags: ADR.tags,
+            body: ADR.body,
+            pageId: ADR.pageId,
+            pageUrl: `${ADRS}/1`,
+            publishError: ADR.publishError,
+            publishedAt: ADR.publishedAt,
+          },
+        ],
+        domainTerms: [
+          {
+            id: TERM.id,
+            term: TERM.term,
+            definition: TERM.definition,
+            publishError: TERM.publishError,
+            publishedAt: new Date(),
+          },
+        ],
       }),
     ],
   ])('Given a plan with %s, when it is published, then the publisher starts', async (_, plan) => {
@@ -348,6 +371,8 @@ describe('PlanMapper.toSummary: where a plan publishes', () => {
     runs: { activeRun: null, planningCostUsd: 0, implementationCostUsd: 0 },
     openQuestions: 0,
     mergedTickets: 0,
+    owner: OWNER_VIEW,
+    reassignable: false,
   };
 
   test('Given a plan with the repository chosen, when it is shown, then it names it as chosen and as where it publishes', () => {
@@ -380,6 +405,8 @@ describe('PlanMapper.toSummary: where a plan publishes', () => {
         runs: RUNS.runs,
         openQuestions: 2,
         mergedTickets: 1,
+        owner: RUNS.owner,
+        reassignable: RUNS.reassignable,
       }),
     ).toMatchObject({ openQuestions: 2, tickets: { merged: 1 } });
   });
@@ -404,6 +431,8 @@ describe('PlanMapper.toSummary: what Publish leaves out', () => {
     runs: { activeRun: null, planningCostUsd: 0, implementationCostUsd: 0 },
     openQuestions: 0,
     mergedTickets: 0,
+    owner: OWNER_VIEW,
+    reassignable: false,
   };
 
   test.each([
@@ -430,18 +459,26 @@ describe('PlanMapper.toSummary: what the list counts (D122)', () => {
     runs: { activeRun: null, planningCostUsd: 0, implementationCostUsd: 0 },
     openQuestions: 0,
     mergedTickets: 0,
+    owner: OWNER_VIEW,
+    reassignable: false,
   };
   const CHANGED_AT = new Date('2026-11-04T09:00:00Z');
 
   // A plan as the list reads it: of its drafts, only the columns counted.
-  const {
-    summary: _summary,
-    harnessSessionId: _session,
-    publishedAt: _published,
-    ...columns
-  } = planOf();
+  const plan = planOf();
   const listed: PlanSummaryRecord = {
-    ...columns,
+    id: plan.id,
+    owner: plan.owner,
+    title: plan.title,
+    status: plan.status,
+    epicKey: plan.epicKey,
+    createEpic: plan.createEpic,
+    implementationRequestedAt: plan.implementationRequestedAt,
+    documentationProjectId: plan.documentationProjectId,
+    builderTicket: plan.builderTicket,
+    createdAt: plan.createdAt,
+    updatedAt: plan.updatedAt,
+    projects: plan.projects,
     tickets: [
       { id: 't-1', ticketKey: 'PAY-1', changedAt: null },
       { id: 't-2', ticketKey: 'PAY-2', changedAt: CHANGED_AT },
@@ -460,6 +497,76 @@ describe('PlanMapper.toSummary: what the list counts (D122)', () => {
     expect(mapper.toPlanTickets(listed)).toEqual({
       planId: 'plan-1',
       planTicketIds: ['t-1', 't-2', 't-3'],
+    });
+  });
+
+  test('Given the owner and whether the viewer may reassign it, read for the list, when a plan is shown, then its summary carries both, after its own fields', () => {
+    const summary = mapper.toSummary(listed, {
+      runs: RUNS.runs,
+      openQuestions: 0,
+      mergedTickets: 0,
+      owner: OWNER_VIEW,
+      reassignable: true,
+    });
+
+    expect(summary).toMatchObject({ owner: OWNER_VIEW, reassignable: true });
+    expect(Object.keys(summary).slice(-2)).toEqual(['owner', 'reassignable']);
+  });
+});
+
+describe('PlanMapper.toDetailView and toPlannerPlan: a plan written whole', () => {
+  const mapper = new PlanMapper(
+    new ProjectMapper(new ScheduleUtils(), new TriageScheduleMapper()),
+    new DocumentationUtils(),
+    new OwnerUtils(),
+  );
+  const plan = planOf({
+    projects: [LENDING],
+    adrs: [ADR],
+    domainTerms: [TERM],
+    summary: 'Retry on a timeout',
+  });
+  const summary = mapper.toSummary(plan, {
+    runs: { activeRun: null, planningCostUsd: 0.5, implementationCostUsd: 0 },
+    openQuestions: 1,
+    mergedTickets: 0,
+    owner: OWNER_VIEW,
+    reassignable: true,
+  });
+
+  test('Given its summary, read with its owner, when the dashboard reads the plan, then its page has every field of the summary, its drafts, its owner and whether the viewer may reassign it', () => {
+    const detail = mapper.toDetailView(plan, {
+      summary,
+      messages: [],
+      questions: [],
+      ticketDrafts: [],
+    });
+
+    expect(detail).toMatchObject(summary);
+    expect(detail).toMatchObject({
+      summary: 'Retry on a timeout',
+      publishedAt: null,
+      adrDrafts: [{ id: 'adr-1', title: 'Retry with backoff' }],
+      domainTermDrafts: [{ id: 'term-1', term: 'Retry' }],
+      owner: OWNER_VIEW,
+      reassignable: true,
+    });
+  });
+
+  test('Given a plan, when its planner reads it, then it has its drafts and repositories, and neither its owner nor whether anyone may reassign it', () => {
+    const read = mapper.toPlannerPlan(plan, { questions: [], ticketDrafts: [] });
+
+    expect(read).toEqual({
+      title: 'Checkout retries',
+      summary: 'Retry on a timeout',
+      status: 'draft',
+      epicKey: null,
+      createEpic: true,
+      repositories: [summary.repositories[0]],
+      ticketDrafts: [],
+      adrDrafts: [mapper.toAdrView(ADR)],
+      questions: [],
+      domainTermDrafts: [mapper.toDomainTermView(TERM)],
     });
   });
 });

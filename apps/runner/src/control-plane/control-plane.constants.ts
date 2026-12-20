@@ -28,6 +28,11 @@ export const POST_ANSWERS: readonly PostAnswer[] = [
   { holds: (status) => status >= 400 && status < 500, outcome: 'rejected' },
 ];
 
+// The null character (U+0000), which the API refuses in any text, as PostgreSQL stores it in none: the
+// Runner takes it out of every text it sends (ControlPlaneBodyUtils) — a line a command printed may hold
+// one —, so that a report is never refused for it, and dropped.
+export const NULL_CHARACTER = '\u0000';
+
 // A request of the Runner to the API that has no answer after this long fails, and is sent again as
 // any failure is: a report, a hello, its configuration, a request of its pairing. The stream of events is the one request
 // without, open until either side closes it.

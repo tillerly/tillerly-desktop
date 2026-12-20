@@ -73,8 +73,8 @@ organization of the member looking (`costTotals(tenant, windows)`,
 
 | What | Sums | How | Endpoint | Shown |
 | --- | --- | --- | --- | --- |
-| Cost today | `costUsd` of the runs with `finishedAt` ≥ the server's local midnight (`setHours(0, 0, 0, 0)`); `_count` of the same runs as `runsToday` (a run without a cost counts) | `RunsService.costTotals` ([`runs.service.ts`](../apps/api/src/runs/views/runs.service.ts)) computes the windows from the server's clock, `PrismaRunViewsRepository.costTotals` runs four `run.aggregate` and a `run.groupBy` by actor, `RunViewMapper.toCostTotals` builds the view | `GET /api/runs/costs`: `CostTotals` `{ todayUsd, last7DaysUsd, last30DaysUsd, totalUsd, runsToday, byActor }` ([runs](runs.md#the-api)) | Settings › Harness, the card "What the agents cost" (`CostTotalsCard`) |
-| Last 7 days, last 30 days | `costUsd` with `finishedAt` ≥ now − `COST_WEEK_MS`, − `COST_MONTH_MS` (7 and 30 × `DAY_MS`, `runs.constants.ts`; rolling) | same | same | same |
+| Cost today | `costUsd` of the runs that started and have `finishedAt` ≥ the server's local midnight (`setHours(0, 0, 0, 0)`); `_count` of the same runs as `runsToday` (a run without a cost counts; one cancelled before it started — `startedAt` null — never ran and counts nowhere) | `RunsService.costTotals` ([`runs.service.ts`](../apps/api/src/runs/views/runs.service.ts)) computes the windows from the server's clock, `PrismaRunViewsRepository.costTotals` runs four `run.aggregate` and a `run.groupBy` by actor, `RunViewMapper.toCostTotals` builds the view | `GET /api/runs/costs`: `CostTotals` `{ todayUsd, last7DaysUsd, last30DaysUsd, totalUsd, runsToday, byActor }` ([runs](runs.md#the-api)) | Settings › Harness, the card "What the agents cost" (`CostTotalsCard`) |
+| Last 7 days, last 30 days | `costUsd` of the runs that started, with `finishedAt` ≥ now − `COST_WEEK_MS`, − `COST_MONTH_MS` (7 and 30 × `DAY_MS`, `runs.constants.ts`; rolling) | same | same | same |
 | In total | `costUsd` of every run | same | same | same |
 | The last 7 days by agent | `costUsd` of the last 7 days' runs, grouped by `actorId` and summed by its actor's type, every type named — 0 for one that ran nothing | a `run.groupBy`, the actors' types read by their ids; `toCostByActor` | `CostTotals.byActor` (`CostByActor`, a `Record<ActorType, number>`) | a bar per agent under the figures of Settings › Harness |
 | A ticket | `costUsd` of the runs linked to it in `runs_tickets` | a reduce in Node, `TicketMapper.toView` ([`ticket.mapper.ts`](../apps/api/src/work/tickets/ticket.mapper.ts)) | `GET /api/tickets`, `GET /api/tickets/:id` (`TicketView.costUsd`) | none: the Work page leaves the cost off its rows |
@@ -120,8 +120,9 @@ the ticket tools of the workflow server ([delivery](delivery.md)).
   totals. Implementation runs survive (`planTicket` is `onDelete: SetNull`).
 - **"Cost today" is the server's day; the other windows roll.** Today starts at local midnight in the
   time zone of the Node process; 7 and 30 days are multiples of 24 hours back from now. The "`N`
-  sessions" hint counts every run finished today, including sessions cancelled while queued
-  (cancelling sets `finishedAt`).
+  sessions" hint counts every run that started and finished today; a session cancelled while queued
+  has a `finishedAt` (cancelling sets it) but no `startedAt`, and every window leaves it out — it
+  never ran and cost nothing.
 - **Totals are sums of floats.** Each total adds `Float` costs and is shown with two decimals: a total can differ by a cent from the sum of the rows on screen.
 - **The format is stated twice.** `MoneyUtils.dollars` (the run log, API) and `dollar` of
   `lib/format/format.ts` (`Intl.NumberFormat`, the dashboard) each apply their own rule; in English the
@@ -149,7 +150,8 @@ with its dollars (`· $0.50`) and the cost stored. The costs of the plans list a
 [`TriagePage.test.tsx`](../apps/web/src/features/triage/TriagePage.test.tsx).
 [`WorkPage.test.tsx`](../apps/web/src/features/delivery/WorkPage.test.tsx) asserts that a ticket's row
 shows no cost. `run-costs.spec.ts` builds `RunsService` with a stand-in `HumanActionsService` it never
-reaches: no case reads a session's page.
+reaches: no case reads a session's page; a session cancelled before it started counts in no window.
+`triage.spec.ts` reads Settings › Harness after a triage queued then cancelled: no session more today.
 
 Not tested: the sums of a ticket and of a plan (ticket overlap, plan costs), and today's boundary in
 another time zone ([testing](testing.md)).

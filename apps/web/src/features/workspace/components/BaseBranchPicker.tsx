@@ -30,6 +30,7 @@ export const BaseBranchPicker = ({
       describedBy={describedBy}
       name="chosenBaseBranch"
       projectId={projectId}
+      excluded={null}
       shown={t(shown.key, shown.values)}
       firstChoice={t('configure.baseBranch.followDefault')}
       onChange={onChange}

@@ -79,8 +79,8 @@ export interface SpendRow {
   interrupted: number;
 }
 
-// What links a session to the Builder tickets Outcomes reads: the plans of their own, the
-// planned tickets they are, and their keys, which their follow-up sessions name.
+// What links a session to Builder tickets — those Outcomes reads, those the Builder shows —: the plans
+// of their own, the planned tickets they are, and their keys, which their follow-up sessions name.
 export interface BuilderTicketRunRefs {
   planIds: string[];
   planTicketIds: string[];
@@ -91,6 +91,18 @@ export interface BuilderTicketRunRefs {
 // a publisher's), its planned ticket and that ticket's plan (a resolver's), the key it follows up.
 export interface TicketRunFact {
   costUsd: number | null;
+  planId: string | null;
+  planTicketId: string | null;
+  planTicketPlanId: string | null;
+  followUpKey: string | null;
+}
+
+// A queued or running session of one of those Builder tickets (the Builder's view, D219): its actor,
+// which names the Step it moves, its status, why it waits, and the same links as TicketRunFact's.
+export interface ActiveTicketRun {
+  actorType: ActorType;
+  status: RunStatus;
+  blockedReason: string | null;
   planId: string | null;
   planTicketId: string | null;
   planTicketPlanId: string | null;

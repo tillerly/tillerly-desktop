@@ -132,6 +132,7 @@ export const InviteInline = ({ me, teams }: InviteInlineProps) => {
         },
       }),
     FIELD_ISSUES,
+    invite,
   );
   const set = (change: Partial<InvitationValues>) =>
     setValues((current) => invitationValuesOf(current, change));

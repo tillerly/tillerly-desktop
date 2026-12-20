@@ -45,6 +45,7 @@ export const PlatformInviteForm = ({
     () => parsePlatformInvitation(values),
     (body) => invite.mutate({ organizationId, body }, { onSuccess: onCreated }),
     INVITATION_ISSUES,
+    invite,
   );
 
   const set = (change: Partial<PlatformInvitationValues>) =>

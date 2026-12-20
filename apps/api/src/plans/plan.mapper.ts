@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import type { Unnamed, WithoutReassignable } from '../tenancy/tenancy.types';
 import type { NewDomainEvent } from '../domain-events/domain-events.interface';
 import { storedPrioritySchema } from './plans.validators';
 import type { Prisma } from '../generated/prisma/client';
@@ -19,6 +18,8 @@ import type {
   PlanTicketFacts,
   PlanTicketRecord,
   PlannedTicketRef,
+  PlannerPlan,
+  PlannerPlanFacts,
 } from './plans.interface';
 import type {
   OpenQuestionCountRow,
@@ -41,14 +42,18 @@ import type {
   PlanDomainTermView,
   PlanMessageView,
   PlanQuestionView,
+  PlanRepositoryView,
   PlanSummaryView,
   PlanTicketView,
 } from './plans.types';
 import { DocumentationUtils } from './publishing/utils/documentation.utils';
 import type { OwnedRow, OwnerRef, TenantRef } from '../tenancy/tenancy.interface';
+import type { ProjectRecord } from '../projects/projects.interface';
 
 // Planning's selects and PlanMapper: rows to records (`PlanRecord`, `PlanSummaryRecord`) and to the
-// views the dashboard imports — summary, detail, ticket, ADR, term, message and question.
+// views the dashboard imports — summary, detail, ticket, ADR, term, message and question — and to the
+// plan its planner reads (`toPlannerPlan`). A view is written whole, its owner and whether its viewer
+// may reassign it included, from the facts the service gathered for the list.
 //
 // The summary (`toSummary`) is of a `PlanSummaryRecord`, which a `PlanRecord` is too: the list,
 // read by `planSummarySelect` with no draft's text, and a plan's page count its drafts by one rule.
@@ -205,8 +210,20 @@ export class PlanMapper {
 
   toRecord(row: PlanRow): PlanRecord {
     return {
-      ...row,
+      id: row.id,
       owner: this.owners.ownerOf(row),
+      title: row.title,
+      summary: row.summary,
+      status: row.status,
+      epicKey: row.epicKey,
+      createEpic: row.createEpic,
+      harnessSessionId: row.harnessSessionId,
+      implementationRequestedAt: row.implementationRequestedAt,
+      publishedAt: row.publishedAt,
+      documentationProjectId: row.documentationProjectId,
+      builderTicket: row.builderTicket,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
       projects: row.projects.map((link) => this.projects.toRecord(link.project)),
       tickets: row.tickets.map((ticket) => this.toTicket(ticket)),
       adrs: row.adrs.map((adr) => this.toAdr(adr)),
@@ -216,31 +233,73 @@ export class PlanMapper {
 
   toSummaryRecord(row: PlanSummaryRow): PlanSummaryRecord {
     return {
-      ...row,
+      id: row.id,
       owner: this.owners.ownerOf(row),
+      title: row.title,
+      status: row.status,
+      epicKey: row.epicKey,
+      createEpic: row.createEpic,
+      implementationRequestedAt: row.implementationRequestedAt,
+      documentationProjectId: row.documentationProjectId,
+      builderTicket: row.builderTicket,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
       projects: row.projects.map((link) => this.projects.toRecord(link.project)),
+      tickets: row.tickets.map((ticket) => ({
+        id: ticket.id,
+        ticketKey: ticket.ticketKey,
+        changedAt: ticket.changedAt,
+      })),
+      adrs: row.adrs.map((adr) => ({ pageUrl: adr.pageUrl })),
+      domainTerms: row.domainTerms.map((term) => ({ publishedAt: term.publishedAt })),
     };
   }
 
-  toTicket({ builderTicket, ...row }: PlanTicketRow): PlanTicketRecord {
+  toTicket(row: PlanTicketRow): PlanTicketRecord {
     return {
-      ...row,
-      inBuilder: builderTicket?.status === BUILDER_ACTIVE,
-      priority: storedPrioritySchema.parse(row.priority),
+      id: row.id,
+      projectId: row.projectId,
       project: this.projects.toRecord(row.project),
+      position: row.position,
+      origin: row.origin,
+      type: row.type,
+      title: row.title,
+      impactedService: row.impactedService,
+      storyPoints: row.storyPoints,
+      priority: storedPrioritySchema.parse(row.priority),
+      description: row.description,
+      ticketKey: row.ticketKey,
+      branch: row.branch,
+      publishError: row.publishError,
+      publishedAt: row.publishedAt,
+      changedAt: row.changedAt,
+      implementationWithdrawnAt: row.implementationWithdrawnAt,
+      inBuilder: row.builderTicket?.status === BUILDER_ACTIVE,
       blockedBy: row.blockedBy.map((dependency) => dependency.blockerId),
     };
   }
 
   toAdr(row: PlanAdrRow): PlanAdrRecord {
     return {
-      ...row,
+      id: row.id,
+      title: row.title,
       tags: row.tags.map(({ tag }) => tag),
+      body: row.body,
+      pageId: row.pageId,
+      pageUrl: row.pageUrl,
+      publishError: row.publishError,
+      publishedAt: row.publishedAt,
     };
   }
 
   toDomainTerm(row: PlanDomainTermRow): PlanDomainTermRecord {
-    return { ...row };
+    return {
+      id: row.id,
+      term: row.term,
+      definition: row.definition,
+      publishError: row.publishError,
+      publishedAt: row.publishedAt,
+    };
   }
 
   toMessage(row: PlanMessageRow): PlanMessageView {
@@ -325,10 +384,11 @@ export class PlanMapper {
     return { planId: plan.id, planTicketIds: plan.tickets.map((ticket) => ticket.id) };
   }
 
+  // A plan of the list, with its owner and whether the viewer may reassign it.
   toSummary(
     plan: PlanSummaryRecord,
-    { runs, openQuestions, mergedTickets }: PlanSummaryFacts,
-  ): Unnamed<WithoutReassignable<PlanSummaryView>> {
+    { runs, openQuestions, mergedTickets, owner, reassignable }: PlanSummaryFacts,
+  ): PlanSummaryView {
     const count = <T>(items: T[], isPublished: (item: T) => boolean) => ({
       total: items.length,
       published: items.filter(isPublished).length,
@@ -338,20 +398,12 @@ export class PlanMapper {
       chosenId: plan.documentationProjectId,
     });
     return {
-      ownerId: plan.owner.memberId,
       id: plan.id,
       title: plan.title,
       status: plan.status,
       epicKey: plan.epicKey,
       createEpic: plan.createEpic,
-      repositories: plan.projects.map((project) => ({
-        id: project.id,
-        name: project.name,
-        path: project.path,
-        codeHostRepo: project.codeHostRepo,
-        enabled: project.enabled,
-        present: project.present,
-      })),
+      repositories: plan.projects.map((project) => this.toRepositoryView(project)),
       tickets: {
         total: plan.tickets.length,
         published: plan.tickets.filter((ticket) => Boolean(ticket.ticketKey)).length,
@@ -371,6 +423,19 @@ export class PlanMapper {
       implementationCostUsd: runs.implementationCostUsd,
       createdAt: plan.createdAt.toISOString(),
       updatedAt: plan.updatedAt.toISOString(),
+      owner,
+      reassignable,
+    };
+  }
+
+  toRepositoryView(project: ProjectRecord): PlanRepositoryView {
+    return {
+      id: project.id,
+      name: project.name,
+      path: project.path,
+      codeHostRepo: project.codeHostRepo,
+      enabled: project.enabled,
+      present: project.present,
     };
   }
 
@@ -382,19 +447,57 @@ export class PlanMapper {
     return planIds.map((planId) => rows.find((row) => row.planId === planId)?._count._all ?? 0);
   }
 
-  // A plan as the dashboard shows it, composed of what the service gathered.
+  // A plan as the dashboard shows it, composed of what the service gathered: its summary's fields,
+  // then its drafts and its conversation.
   toDetailView(
     plan: PlanRecord,
     { summary, messages, questions, ticketDrafts }: PlanDetailFacts,
-  ): Unnamed<WithoutReassignable<PlanDetailView>> {
+  ): PlanDetailView {
     return {
-      ...summary,
+      id: summary.id,
+      title: summary.title,
+      status: summary.status,
+      epicKey: summary.epicKey,
+      createEpic: summary.createEpic,
+      repositories: summary.repositories,
+      tickets: summary.tickets,
+      openQuestions: summary.openQuestions,
+      adrs: summary.adrs,
+      domainTerms: summary.domainTerms,
+      documentationProjectId: summary.documentationProjectId,
+      builderTicket: summary.builderTicket,
+      publishesIn: summary.publishesIn,
+      documentationLeftOut: summary.documentationLeftOut,
+      activeRun: summary.activeRun,
+      implementationRequestedAt: summary.implementationRequestedAt,
+      planningCostUsd: summary.planningCostUsd,
+      implementationCostUsd: summary.implementationCostUsd,
+      createdAt: summary.createdAt,
+      updatedAt: summary.updatedAt,
       summary: plan.summary,
       publishedAt: plan.publishedAt?.toISOString() ?? null,
       messages,
       questions,
       ticketDrafts,
       adrDrafts: plan.adrs.map((adr) => this.toAdrView(adr)),
+      domainTermDrafts: plan.domainTerms.map((term) => this.toDomainTermView(term)),
+      owner: summary.owner,
+      reassignable: summary.reassignable,
+    };
+  }
+
+  // The plan as its planner reads it: its drafts, its questions and its repositories.
+  toPlannerPlan(plan: PlanRecord, { questions, ticketDrafts }: PlannerPlanFacts): PlannerPlan {
+    return {
+      title: plan.title,
+      summary: plan.summary,
+      status: plan.status,
+      epicKey: plan.epicKey,
+      createEpic: plan.createEpic,
+      repositories: plan.projects.map((project) => this.toRepositoryView(project)),
+      ticketDrafts,
+      adrDrafts: plan.adrs.map((adr) => this.toAdrView(adr)),
+      questions,
       domainTermDrafts: plan.domainTerms.map((term) => this.toDomainTermView(term)),
     };
   }

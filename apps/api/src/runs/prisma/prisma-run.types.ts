@@ -21,6 +21,7 @@ import type {
   waitingReasonSelect,
   runViewSelect,
   ticketRunFactSelect,
+  activeTicketRunSelect,
   triageRunSelect,
 } from '../views/run-view.mapper';
 
@@ -73,6 +74,8 @@ export type RunningRunRow = Prisma.RunGetPayload<{ select: typeof runningRunSele
 export type RunStatusOfRow = Prisma.RunGetPayload<{ select: typeof runStatusOfSelect }>;
 
 export type TicketRunFactRow = Prisma.RunGetPayload<{ select: typeof ticketRunFactSelect }>;
+
+export type ActiveTicketRunRow = Prisma.RunGetPayload<{ select: typeof activeTicketRunSelect }>;
 
 export type RunSpanRow = Prisma.RunGetPayload<{ select: typeof runSpanSelect }>;
 

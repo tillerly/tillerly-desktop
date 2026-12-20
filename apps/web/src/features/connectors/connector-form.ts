@@ -15,7 +15,7 @@ import {
 import type { z } from 'zod';
 import { parseWith, type FormResult } from '@tillerly/ui/lib/form/form';
 import { inputValueOf, orNull } from '@/lib/form/form';
-import { urlFieldOf } from './connector-card';
+import { urlEdited } from './connector-card';
 import {
   credentialBody,
   dayInputOf,
@@ -118,22 +118,33 @@ export interface ConnectorSaves {
   expiry: CredentialUpdateBody | null;
 }
 
+// A field of the connector sent: its value trimmed, null when emptied; nothing when it is not shown
+// or did not change.
+const fieldChangeOf = (shown: boolean, value: string, saved: string): string | null | undefined =>
+  shown && value !== saved ? orNull(value.trim()) : undefined;
+
 const connectorChangeOf = (
   connector: ConnectorView,
   values: ConnectorFormValues,
 ): UpdateConnectorBody | null => {
   const saved = connectorFormOf(connector);
-  const urlShown = connector.authMode === 'credential' && urlFieldOf(connector) !== null;
-  const url = urlShown && values.url !== saved.url ? orNull(values.url.trim()) : undefined;
-  const harnessServerName =
-    connector.authMode === 'harness' && values.harnessServerName !== saved.harnessServerName
-      ? orNull(values.harnessServerName.trim())
-      : undefined;
+  const credential = connector.authMode === 'credential';
+  const url = fieldChangeOf(credential && urlEdited(connector), values.url, saved.url);
+  const harnessServerName = fieldChangeOf(
+    !credential,
+    values.harnessServerName,
+    saved.harnessServerName,
+  );
   if (url === undefined && harnessServerName === undefined) {
     return null;
   }
   return { url, harnessServerName };
 };
+
+// The account of a credential replaced: the one typed, else the stored one its field shows — a new
+// token alone keeps its account.
+const usernameOf = (connector: ConnectorView, values: ConnectorFormValues): string =>
+  values.username === '' ? (connector.credential?.username ?? '') : values.username;
 
 const credentialOf = (
   connector: ConnectorView,
@@ -145,7 +156,7 @@ const credentialOf = (
   }
   return credentialBody(connector.authScheme, {
     label: connector.credential?.label ?? label,
-    username: values.username,
+    username: usernameOf(connector, values),
     secret: values.secret,
     applicationKey: values.applicationKey,
     expiresAt: values.expiresAt,

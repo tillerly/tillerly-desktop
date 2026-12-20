@@ -26,4 +26,12 @@ describe('DashboardLinksUtils', () => {
     );
     expect(links.pathOf('nonsense')).toBe('/');
   });
+
+  test('Given the page the window shows, when Open Tillerly is asked, then a page a link from outside opened goes to the root — it offers no way into the dashboard —; any other page, or no window, stays as it is', () => {
+    expect(links.openedFrom('/join')).toBe('/');
+    expect(links.openedFrom('/password')).toBe('/');
+    expect(links.openedFrom('/t/acme/work')).toBeNull();
+    expect(links.openedFrom('/')).toBeNull();
+    expect(links.openedFrom(null)).toBeNull();
+  });
 });

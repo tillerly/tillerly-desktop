@@ -1,13 +1,14 @@
 import type { MemberGrants } from '../protocol/policies/policies.types';
-import type { ConfirmationLine } from '../protocol/control/control.types';
+import type { ConfirmationLine, ConfirmationReason } from '../protocol/control/control.types';
 
-// A job's Policy before its harness starts (MachineConfirmationsService.grantsOf): its run, the keys
-// of its tickets, what it asks to run outside the sandbox, what stops it, how long it may wait, and
-// where a line of its log is told.
+// A job's Policy before its harness starts, or a command a Permission request allowed during its session
+// (MachineConfirmationsService.grantsOf): its run, the keys of its tickets, what it asks to run outside the
+// sandbox and why, what stops it, how long it may wait, and where a line of its log is told.
 export interface ConfirmationRequest {
   runId: string;
   tickets: string[];
   grants: MemberGrants;
+  reason: ConfirmationReason;
   signal: AbortSignal;
   timeoutMs: number;
   tell: (message: string) => void;

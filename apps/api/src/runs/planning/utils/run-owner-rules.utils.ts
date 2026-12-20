@@ -6,8 +6,9 @@ import { BlockedUtils } from './blocked.utils';
 
 // Whose a session is, before anything of it is prepared, in the order it is told: a session of a plan
 // no longer its member's — queued by its former owner as a Reassign moved the plan — has nothing
-// left to do, and is dropped, whether or not its member is in a team; a member of no team runs
-// nothing (D51), and their session waits.
+// left to do, and is dropped, whether or not its member is in a team; a member of an organization
+// in no team runs nothing (D51), and their session waits — a person in their own tenant, which has no
+// team, runs theirs.
 @Injectable()
 export class RunOwnerRulesUtils {
   constructor(private readonly blocked: BlockedUtils) {}
@@ -21,7 +22,10 @@ export class RunOwnerRulesUtils {
           true,
         ),
     },
-    { holds: ({ inATeam }) => inATeam, refusal: () => this.blocked.of(OWNER_IN_NO_TEAM) },
+    {
+      holds: ({ teamRuleHolds }) => teamRuleHolds,
+      refusal: () => this.blocked.of(OWNER_IN_NO_TEAM),
+    },
   ];
 
   blockerOf(facts: RunOwnerFacts): Blocked | null {

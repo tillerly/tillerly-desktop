@@ -73,6 +73,9 @@ interface FakeAsked {
   tickets: string[];
   lines: FakeLine[];
   askedAt: string;
+  // Why its lines are asked: its Policy, or a Permission request allowed; none from a Runner of an
+  // earlier version.
+  reason?: 'policy' | 'permission_request';
 }
 
 interface FakeConfirmed extends FakeLine {

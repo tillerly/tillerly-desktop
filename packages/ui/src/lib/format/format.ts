@@ -88,11 +88,12 @@ export const dateTime = (iso: string | null | undefined, locale = currentLocale(
       })
     : none();
 
-// 29 Oct 2026: the day of an instant — when an organization was created —, in the person's time
-// zone.
+// 1 Oct 2026: the day of an instant — when an organization was created, when a credential was
+// refused —, in the person's time zone; written as a calendar day is (`calendarDay`, 'full'), so that
+// one screen writes a day one way.
 export const date = (iso: string | null | undefined, locale = currentLocale()): string =>
   iso
-    ? new Date(iso).toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' })
+    ? new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })
     : none();
 
 // The calendar day of an ISO date, as the API wrote it: a day is not an instant.

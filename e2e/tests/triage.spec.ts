@@ -22,7 +22,7 @@ const REPOSITORY = 'acme/service-57';
 // Triage: the projects with the member's schedule of each, the triages run in the sidebar,
 // the one chosen beside them with its bugs and Delete, and New triage.
 test.describe('Triage: the schedule of a project, a triage’s bugs, Delete and New triage', () => {
-  test('Given a project whose logs Datadog reads and a triage that filed two bugs, when the member opens Triage, then the triage shows its bugs with Start, the schedule saves as it is chosen, the window from the row’s menu, New triage queues one that cannot be deleted while it waits, and the ended one is deleted after asking', async ({
+  test('Given a project whose logs Datadog reads and a triage that filed two bugs, when the member opens Triage, then the triage shows its bugs with Start, the schedule saves as it is chosen, the window from the row’s menu, New triage queues one that has filed no bug yet and cannot be deleted while it waits — cancelled, no session of the day —, and the ended one is deleted after asking', async ({
     page,
   }) => {
     await signIn(page);
@@ -90,6 +90,8 @@ test.describe('Triage: the schedule of a project, a triage’s bugs, Delete and 
     await window.getByRole('button', { name: 'Save' }).click();
     await expect(page.getByText(`How far back ${imported.name} is read saved`)).toBeVisible();
 
+    // The sessions of the day Settings › Harness counts, before one is queued.
+    const { runsToday } = await api.get<{ runsToday: number }>('/runs/costs');
     // New triage, at the foot of the sidebar: queued, it waits for a Runner, and Delete waits for it.
     await sidebar.getByRole('button', { name: 'New triage' }).click();
     const dialog = page.getByRole('dialog', { name: 'New triage' });
@@ -102,6 +104,8 @@ test.describe('Triage: the schedule of a project, a triage’s bugs, Delete and 
     await queued.click();
     await expect(detail.getByRole('button', { name: 'Delete this triage' })).toBeDisabled();
     await expect(detail.getByText('Stop it on its session to delete it.')).toBeVisible();
+    // Not run yet, it has filed nothing yet — never "No bug filed", which only an ended one says.
+    await expect(detail.getByRole('region', { name: 'No bug filed yet' })).toBeVisible();
     const queuedId = (await queued.getAttribute('href'))?.split('/').at(-1) ?? '';
     // Its session waits for its member's Runner: its target — the project's rules, what a triage reads,
     // its repository, its prompt — was built (D193). Disabled, its project's rule is why it waits.
@@ -112,6 +116,11 @@ test.describe('Triage: the schedule of a project, a triage’s bugs, Delete and 
       timeout: DISPATCH_PASS_MS,
     });
     await api.write('POST', `/runs/${queuedId}/cancel`, {});
+    // Cancelled before it started, it never ran: Settings › Harness counts no session more today.
+    await page.goto('/settings/harness');
+    await expect(page.getByRole('region', { name: 'Cost' })).toContainText(
+      new RegExp(`Today\\$[\\d,]+\\.\\d{2}${runsToday} sessions?`),
+    );
 
     // The triage that ended, deleted after asking: it leaves the list.
     await page.goto(`${TRIAGE}/${triageId}`);

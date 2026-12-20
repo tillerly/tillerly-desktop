@@ -1,6 +1,8 @@
 import { MAX_IMPORT } from '@tillerly/contracts/projects/projects.constants';
 import { describe, expect, test } from 'vitest';
+import { connectorView } from '@/mocks/fixtures/workspace';
 import {
+  codeHostConnectorPathOf,
   DEFAULT_CODE_HOST,
   factsLineOf,
   hasCodeHostChoice,
@@ -16,7 +18,8 @@ import {
 // What the import dialog lets be checked and sends: a repository already the member's checked and
 // locked, no more than one import takes, a toggle; the body with the code host shown, none before
 // it is known, and the button's words; the code host shown and whether one is to be chosen; the
-// empty list's words; a repository's facts, only those the code host names.
+// empty list's words; a repository's facts, only those the code host names; where a refusal sends the
+// member.
 const ledger = { slug: 'acme/ledger', projectId: null };
 const mine = { slug: 'acme/worker', projectId: 'project-worker' };
 const full = new Set(Array.from({ length: MAX_IMPORT }, (_, index) => `acme/r${index}`));
@@ -29,13 +32,13 @@ describe('What the import dialog lets the member check', () => {
 
   test('Given as many checked as one import takes, then another cannot be picked, and a checked one can still be unchecked', () => {
     expect(isPickable(ledger, full)).toBe(false);
-    expect(isPickable({ ...ledger, slug: 'acme/r0' }, full)).toBe(true);
+    expect(isPickable({ slug: 'acme/r0', projectId: null }, full)).toBe(true);
   });
 
   test('Given a slug, when it is toggled twice, then it is checked, then not', () => {
     const once = toggled(new Set(), 'acme/ledger');
-    expect([...once]).toEqual(['acme/ledger']);
-    expect([...toggled(once, 'acme/ledger')]).toEqual([]);
+    expect(Array.from(once)).toEqual(['acme/ledger']);
+    expect(Array.from(toggled(once, 'acme/ledger'))).toEqual([]);
   });
 
   test('Given nothing checked, then there is no body and the button says Import; with two, it counts them, on the code host shown; none before it is known', () => {
@@ -79,5 +82,25 @@ describe('What the import dialog lets the member check', () => {
       'updated 2026-10-08',
     );
     expect(factsLineOf({ mainBranch: 'main', updatedOn: null }, updated)).toBe('main');
+  });
+});
+
+describe('Where a refusal of the import sends the member', () => {
+  const jira = connectorView({ id: 'connector-jira', key: 'jira', group: 'tickets' });
+  const bitbucket = connectorView({
+    id: 'connector-bitbucket',
+    key: 'bitbucket',
+    group: 'code_host',
+  });
+  const github = connectorView({ id: 'connector-github', key: 'github', group: 'code_host' });
+
+  test('Given the code host it read, then none, then no connector read yet, when the link is made, then that code host’s connector, the first code host’s — never a tracker’s —, else Connectors', () => {
+    expect(codeHostConnectorPathOf([jira, bitbucket, github], 'github')).toBe(
+      '/settings/connectors/connector-github',
+    );
+    expect(codeHostConnectorPathOf([jira, bitbucket, github], DEFAULT_CODE_HOST)).toBe(
+      '/settings/connectors/connector-bitbucket',
+    );
+    expect(codeHostConnectorPathOf(undefined, DEFAULT_CODE_HOST)).toBe('/settings/connectors');
   });
 });

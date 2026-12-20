@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { connectorView } from '@/mocks/fixtures/workspace';
-import { blockOf, connectorStateOf, stateValuesOf } from './connector-state';
+import { blockOf, connectorStateOf, stateValuesOf, stoppedDayOf } from './connector-state';
 import type { CredentialSummary } from '@tillerly/contracts/credentials/credentials.types';
 
 // What a connector's row says of it: authorized in the harness, or a stored credential's first
@@ -30,12 +30,15 @@ const storedWith = (credential: CredentialSummary | null) =>
   connectorView({ authMode: 'credential', credential, usedBy: ['api', 'billing'] });
 
 describe('connectorStateOf', () => {
-  test('Given a connector authorized in the harness, when its state is read, then it is authorized, or a problem once a check failed', () => {
+  test('Given a connector authorized in the harness, when its state is read, then it is authorized, a problem once a check failed, and not checked before any check — never a tick nobody earned (D139)', () => {
     expect(connectorStateOf(connectorView({ authMode: 'harness', status: 'ok' })).kind).toBe(
       'harness',
     );
     expect(connectorStateOf(connectorView({ authMode: 'harness', status: 'error' })).kind).toBe(
       'problem',
+    );
+    expect(connectorStateOf(connectorView({ authMode: 'harness', status: 'unknown' })).kind).toBe(
+      'notChecked',
     );
   });
 
@@ -46,6 +49,17 @@ describe('connectorStateOf', () => {
         storedWith(credentialOf({ status: 'error', expiry: { state: 'expired', daysLeft: 0 } })),
       ),
     ).toEqual({ kind: 'expired', day: '2027-01-31' });
+    // The end of its last day, stored: its calendar day, never the next one.
+    expect(
+      connectorStateOf(
+        storedWith(
+          credentialOf({
+            expiresAt: '2020-01-01T23:59:59.999Z',
+            expiry: { state: 'expired', daysLeft: -2000 },
+          }),
+        ),
+      ),
+    ).toEqual({ kind: 'expired', day: '2020-01-01' });
     expect(connectorStateOf(storedWith(credentialOf({ status: 'error' })))).toEqual({
       kind: 'refused',
       day: '2026-11-12T08:58:00Z',
@@ -59,12 +73,43 @@ describe('connectorStateOf', () => {
     );
   });
 
+  test('Given a credential with no expiry date, no test, or no days left known, when its state is read, then its day is when it was stored or when the connector was last checked, and none of its days are left', () => {
+    expect(
+      connectorStateOf(
+        storedWith(credentialOf({ expiresAt: null, expiry: { state: 'expired', daysLeft: 0 } })),
+      ),
+    ).toEqual({ kind: 'expired', day: '2026-09-12' });
+    expect(
+      connectorStateOf(
+        connectorView({
+          authMode: 'credential',
+          checkedAt: '2026-11-20T10:00:00Z',
+          credential: credentialOf({ status: 'error', validatedAt: null }),
+        }),
+      ),
+    ).toEqual({ kind: 'refused', day: '2026-11-20T10:00:00Z' });
+    expect(
+      connectorStateOf(storedWith(credentialOf({ status: 'error', validatedAt: null }))),
+    ).toEqual({ kind: 'refused', day: '2026-09-12T09:15:00Z' });
+    expect(
+      connectorStateOf(storedWith(credentialOf({ expiry: { state: 'expiring', daysLeft: null } }))),
+    ).toEqual({ kind: 'expiring', days: 0 });
+  });
+
   test('Given a state, when its words are read, then they have its day, its days left and the account', () => {
     expect(stateValuesOf({ kind: 'expiring', days: 12 }, 'Claude')).toMatchObject({
       account: 'Claude',
       count: 12,
       day: '',
     });
+  });
+
+  test('Given a credential expired at the end of 1 Jan 2020 and one refused late on 1 Jan, read in a zone east of UTC (the tests’ Rome), when their day is written, then each is 1 Jan 2020 — never the next day, never the ISO form', () => {
+    expect([
+      stateValuesOf({ kind: 'expired', day: '2020-01-01' }, 'Claude').day,
+      stoppedDayOf({ kind: 'expired', day: '2020-01-01' }),
+      stoppedDayOf({ kind: 'refused', day: '2020-01-01T21:00:00Z' }),
+    ]).toEqual(['1 Jan 2020', '1 Jan 2020', '1 Jan 2020']);
   });
 });
 

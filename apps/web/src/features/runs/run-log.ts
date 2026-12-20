@@ -1,4 +1,6 @@
 import { logsQuerySchema } from '@tillerly/contracts/runs/views/views.validators';
+import type { TenantKind } from '@tillerly/contracts/tenants/tenants.types';
+import type { GroupKey } from '@/lib/i18n/keys';
 import type { RunsKey } from './labels';
 import type { RunDetailView, RunLogView } from '@tillerly/contracts/runs/views/views.types';
 
@@ -26,7 +28,7 @@ export const readLinesAfter = async ({
   readPage,
 }: ReadLinesAfter): Promise<RunLogView[]> => {
   const page = await readPage(lastSeqOf(lines));
-  const read = [...lines, ...page];
+  const read = lines.concat(page);
   return page.length < LOG_PAGE_SIZE ? read : readLinesAfter({ lines: read, readPage });
 };
 
@@ -45,14 +47,15 @@ export const logTime = (iso: string): string =>
     second: '2-digit',
   });
 
-// Why a session's log is gone (D119): its organization's log retention, or its triage removed from
-// the Triage page, which deletes the log with it.
+// Why a session's log is gone (D119): its tenant's log retention, or its triage removed from the
+// Triage page, which deletes the log with it.
 export type LogGone = 'expired' | 'removed';
 
-// The sentence of each, under the Log card's title, with the day it went.
-export const LOG_GONE: Record<LogGone, RunsKey> = {
-  expired: 'log.expired',
-  removed: 'log.removed',
+// The sentence of each, under the Log card's title, with the day it went, by the kind of the tenant
+// shown (D174): the retention is the organization's, or in a person's own tenant theirs.
+export const LOG_GONE: Record<LogGone, Record<TenantKind, GroupKey<'runs', 'log'>>> = {
+  expired: { organization: 'log.expired.organization', personal: 'log.expired.personal' },
+  removed: { organization: 'log.removed', personal: 'log.removed' },
 };
 
 // Whether a session's log is gone, and why; null while it is there.

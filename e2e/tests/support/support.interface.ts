@@ -458,6 +458,9 @@ export interface ConfirmationAskedOfMachine {
   tickets: string[];
   lines: MachineLine[];
   askedAt: string;
+  // Why its lines are asked (D160): its Policy, or a Permission request allowed; none from a Runner of an
+  // earlier version, read as its Policy.
+  reason?: 'policy' | 'permission_request';
 }
 
 // A line the machine confirmed, kept until removed.
@@ -564,9 +567,10 @@ export interface Refusal {
   code: string;
 }
 
-// A tenant of GET /api/me: the person's own, or their organization.
+// A tenant of GET /api/me: the person's own, or their organization, and their member in it (D69).
 export interface MeTenantRow {
   id: string;
+  memberId: string;
   kind: TenantKind;
   name: string | null;
   role: OrganizationRole | null;

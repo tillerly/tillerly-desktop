@@ -48,6 +48,7 @@ const requestOf = (
   runId: 'run-1',
   tickets: ['ACME-143'],
   grants,
+  reason: 'policy',
   signal,
   timeoutMs,
   tell: (message) => told.push(message),
@@ -107,6 +108,7 @@ describe('MachineConfirmationsService (D160)', () => {
       runId: 'run-1',
       tickets: ['ACME-143'],
       lines: [{ variable: null, command: COMMAND }, SECRET],
+      reason: 'policy',
     });
 
     confirmations.answer({ id: asked.id, confirmed: true });

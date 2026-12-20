@@ -121,6 +121,17 @@ How the tree is walked:
   the whole unit and leaves out the variables the person had added to it. The
   build had to repair by `env` then `start` instead. The option names each
   thing the command replaces, resets or ends, beside what it does.
+- **An option that asks a harness's sandbox to deny something names the setting that denies
+  it**, read in the harness's own code (its binary, its bundle), never in its documentation; **an
+  option that orders the steps of a security check is read against "A security check refuses before
+  it uses what it checks"** (`standards-review`) and the decisions that ordered them; **and a list of
+  addresses offered as one vendor's is read in the vendor's own publication**, for who else it
+  serves. The keychain of macOS was offered as denied in a confined session's sandbox, while Claude
+  Code's profile always lets a command reach `com.apple.SecurityServer` and a file denied to reading
+  still runs; a Permission request was offered as showing the address its host resolves to, which
+  would have looked the host up before its member allowed it (D202); and Bitbucket's published
+  ranges are Jira's and Confluence's too. The build stopped on three questions the grilling should
+  have answered.
 - **An option on where a fact is kept is read against what persistence already decided.**
   [`persistence.md`](../../../documents/persistence.md) says how each shape is stored — a list is a
   table, never JSON in a column — before any option is written: the folders a session was refused were

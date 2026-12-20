@@ -120,11 +120,13 @@ describe('Policies by agent (D155)', () => {
     expect(within(always).getByText(/^git,? (and )?bash$/)).toBeTruthy();
   });
 
-  test('Given an agent that runs no command, when its tab opens, then it says so and shows its tools only', async () => {
+  test('Given an agent that runs no command and was refused nothing, when its tab opens, then it says so and shows its tools only, and Refused recently says nothing was', async () => {
     answering();
     openPage(`${POLICIES_PATH}?agent=planner`);
 
     expect(await screen.findByText('Runs no command: tools only.')).toBeTruthy();
+    const refused = screen.getByRole('region', { name: 'Refused recently' });
+    expect(await within(refused).findByText('Nothing refused recently.')).toBeTruthy();
     expect(screen.getByRole('region', { name: 'Tools' })).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'Commands outside the sandbox' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Network' })).toBeNull();
@@ -139,7 +141,8 @@ describe('Policies by agent (D155)', () => {
     const user = userEvent.setup();
 
     const refused = await screen.findByRole('region', { name: 'Refused recently' });
-    expect(within(refused).getByText('Acme tools · fetch_page')).toBeTruthy();
+    // The section is there at once; its lines once they are read.
+    expect(await within(refused).findByText('Acme tools · fetch_page')).toBeTruthy();
     const line = within(refused).getByText('localhost:5432').closest('li');
     await user.click(within(line as HTMLElement).getByRole('button', { name: 'Allow a host' }));
     const dialog = await screen.findByRole('dialog');

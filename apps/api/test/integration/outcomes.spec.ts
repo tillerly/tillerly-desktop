@@ -562,6 +562,29 @@ describe('Outcomes over a range of days, through the real repositories (D149)', 
     expect(view.current.totals).toMatchObject({ sessions: 6, interruptedSessions: 5 });
   });
 
+  test('Given a session that ran and one cancelled on Tuesday before it started, when they are counted, then only the one that ran is a session, as Settings › Harness counts them', async () => {
+    const memberId = await addMember(db.prisma, 'noa');
+    await session(ids.resolver, 6, {}, ranOnTuesday, memberId);
+    await db.prisma.run.create({
+      data: {
+        tenantId: developer.tenantId,
+        memberId,
+        actorId: ids.resolver,
+        slot: 2,
+        trigger: 'manual',
+        status: 'cancelled',
+        queuedAt: ranOnTuesday.queuedAt,
+        startedAt: null,
+        finishedAt: ranOnTuesday.finishedAt,
+      },
+    });
+
+    const noa = signedInAs({ tenantId: developer.tenantId, memberId });
+    const view = await service.get(noa, ofQuery('member', undefined));
+
+    expect(view.current.totals).toMatchObject({ spentUsd: 6, sessions: 1 });
+  });
+
   test('Given a member who is no admin, when they ask for the team, the organization or a colleague, then each is refused; their own is read', async () => {
     const lin = signedInAs({
       tenantId: developer.tenantId,

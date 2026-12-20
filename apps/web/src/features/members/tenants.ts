@@ -10,6 +10,16 @@ import { accessOf, type Access } from './access';
 export const tenantOf = (me: MeView, tenantId: string): MeTenantView | null =>
   me.tenants.find((tenant) => tenant.id === tenantId) ?? null;
 
+// The kind of the tenant shown, by which a page chooses its words — an organization's, or a
+// person's own (D174) —: an organization's outside every tenant (a page rendered alone, in a test),
+// before who is asking is read, or for a tenant not the person's, as the pages read before the
+// tenant was in the URL.
+const OUTSIDE_A_TENANT: TenantKind = 'organization';
+
+export const tenantKindOf = (me: MeView | undefined, tenantId: string | undefined): TenantKind =>
+  (me === undefined || tenantId === undefined ? null : tenantOf(me, tenantId))?.kind ??
+  OUTSIDE_A_TENANT;
+
 const tenantOfKind = (me: MeView, kind: TenantKind): MeTenantView | null =>
   me.tenants.find((tenant) => tenant.kind === kind) ?? null;
 

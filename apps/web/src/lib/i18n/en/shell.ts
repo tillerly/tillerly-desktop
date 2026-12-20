@@ -1,5 +1,5 @@
-// The frame around every page: the sidebar, its head and its menu, Search or jump, the Runner's line,
-// the theme, the page that is not there.
+// The frame around every page: the sidebar, its head and its menu, Go to…, the Runner's line, the
+// theme, the page that is not there.
 export const shell = {
   // The head of the sidebar opens the person's menu: its name says whose (D138).
   account: {
@@ -11,11 +11,12 @@ export const shell = {
     label: 'Work in',
     personal: 'Personal',
   },
-  // Search or jump (D138): the palette goes to a page, a section, or a form that starts something.
+  // Go to… (D138): the palette goes to a page, a section, or a form that starts something. It searches
+  // nothing — no ticket, no plan —, and its name says so.
   palette: {
-    open: 'Search or jump',
+    open: 'Go to…',
     shortcut: '⌘K',
-    title: 'Search or jump',
+    title: 'Go to',
     description: 'Start a plan, or go to a page or a section of Settings.',
     placeholder: 'Go to…',
     empty: 'Nothing matches.',
@@ -25,7 +26,9 @@ export const shell = {
     pages: 'Pages',
     settings: 'Settings',
   },
-  // The member's Runner, under the navigation: the words of CONTEXT.md, Runner (online).
+  // The member's machine, under the navigation, in a browser: the connection's words of CONTEXT.md
+  // (Machine), whether the API hears it. In Tillerly Desktop the line says what This machine's head
+  // says (runner:head).
   runner: {
     online: 'Machine online',
     connecting: 'Machine connecting',
@@ -37,6 +40,10 @@ export const shell = {
     unknown: 'Machine unknown',
     sessions_one: '{{count}} session',
     sessions_other: '{{count}} sessions',
+  },
+  // The sidebar collapsed to its icons (D218): the page open's icon opens its list in a menu.
+  listMenu: {
+    open: '{{page}} list',
   },
   nav: {
     work: 'Work',

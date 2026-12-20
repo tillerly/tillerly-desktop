@@ -50,7 +50,8 @@
  *                      adapter's folder
  *   a vendor's or a harness's name     in no identifier and no string of the domain's code, in the
  *                      API and the Runner — only in providers/ and harnesses/, which hold the adapters
- *                      (and the Runner's code-hosts/, its fixed list of the code hosts, D176)
+ *                      (and the Runner's code-hosts/, the downloads of the code hosts, D176, and the
+ *                      protocol's never-reached.constants.ts, the code hosts no session reaches, D213)
  *                      and their lists; a comment may name one. The names are read from the
  *                      tree: the folders of providers/, the names its adapters' files start with
  *                      (bitbucket.client.ts), and the harnesses
@@ -196,17 +197,33 @@ const outsideOnly = (rule, specifier) =>
   specifier.startsWith(rule.only.scope) &&
   !rule.only.prefixes.some((prefix) => specifier.startsWith(prefix));
 
-const crossingOf = (rule, file, specifier) => {
-  if (!specifier.startsWith('.')) {
-    if (rule.packages) return rule.packages.includes(specifier) ? null : specifier;
-    if (outsideOnly(rule, specifier)) return specifier;
-    if (specifier.startsWith(PROTOCOL_ALIAS) && !rule.aliases.includes(PROTOCOL_ALIAS)) return null;
-    return rule.aliases.some((alias) => specifier.startsWith(alias)) ? specifier : null;
-  }
+// The Runner's protocol, open to a rule that does not name its alias among those it refuses.
+const protocolOpen = (rule, specifier) =>
+  specifier.startsWith(PROTOCOL_ALIAS) && !rule.aliases.includes(PROTOCOL_ALIAS);
+// An alias the rule refuses, the protocol's when it is open aside.
+const refusedAlias = (rule, specifier) =>
+  !protocolOpen(rule, specifier) && rule.aliases.some((alias) => specifier.startsWith(alias));
+// A package or an alias a rule refuses: with a list of packages, any not listed; else a name of the
+// scope it narrows outside its prefixes, or an alias it refuses.
+const refusedName = (rule, specifier) =>
+  rule.packages
+    ? !rule.packages.includes(specifier)
+    : outsideOnly(rule, specifier) || refusedAlias(rule, specifier);
+// A path a rule refuses: into a folder it never reaches, but those it may.
+const refusedPath = (rule, target) =>
+  !(rule.but ?? []).some((folder) => target.startsWith(folder)) &&
+  rule.never.some((folder) => target.startsWith(folder));
+
+// What an import crosses, by its kind: a relative path is read from the file's folder, any other
+// name as it is written.
+const crossingOfName = (rule, _file, specifier) =>
+  refusedName(rule, specifier) ? specifier : null;
+const crossingOfPath = (rule, file, specifier) => {
   const target = relative(ROOT, resolve(ROOT, dirname(file), specifier));
-  const allowed = (rule.but ?? []).some((folder) => target.startsWith(folder));
-  return !allowed && rule.never.some((folder) => target.startsWith(folder)) ? target : null;
+  return refusedPath(rule, target) ? target : null;
 };
+const crossingOf = (rule, file, specifier) =>
+  (specifier.startsWith('.') ? crossingOfPath : crossingOfName)(rule, file, specifier);
 
 const crossings = RULES.flatMap((rule) =>
   filesUnder(rule.from, READ).flatMap((file) =>
@@ -259,27 +276,45 @@ const sourceFileOf = (target) =>
     }
   }) ?? `${target}.ts`;
 
+// What an adapter's folder may import besides its own: a contract file, or a folder open to it — to a
+// provider, FOR_PROVIDERS; to a harness, its package's FOR_HARNESSES.
+const openFoldersOf = (adapter) =>
+  adapter.startsWith(PROVIDERS) ? FOR_PROVIDERS : FOR_HARNESSES[homeOf(adapter)];
+const reachable = (adapter, target) =>
+  openFoldersOf(adapter).some((folder) => target.startsWith(folder)) || CONTRACT.test(target);
+
+// Why an import from one file of the API or the Runner to another crosses the boundary: the first of
+// these that holds of it — `from` and `to` are the adapters' folders the file and its target are in,
+// or null. An adapter importing out of its folder is held by the second alone: what it may reach
+// crosses nothing, and the others are of the domain's files.
+const ADAPTER_CROSSINGS = [
+  {
+    holds: ({ from, to }) => from && to && from !== to,
+    why: 'another adapter',
+  },
+  {
+    holds: ({ from, to, target }) => from && to !== from && !reachable(from, target),
+    why: 'a part of the domain an adapter must not reach',
+  },
+  {
+    holds: ({ file, from, to }) => !from && to?.startsWith(PROVIDERS) && file !== PROVIDER_LIST,
+    why: 'a provider',
+  },
+  {
+    holds: ({ file, from, to }) => !from && to && !file.startsWith(homeOf(to)),
+    why: "a harness, outside its package's list",
+  },
+  {
+    holds: ({ file, from, target }) =>
+      !from && target === PROVIDER_LIST && file !== COMPOSITION_ROOT,
+    why: 'the list of providers, which only the composition root imports',
+  },
+];
+
 // Why an import from one file of the API or the Runner to another crosses the boundary, or null.
 const adapterCrossingOf = (file, target) => {
-  const from = adapterOf(file);
-  const to = adapterOf(target);
-  if (from && to && from !== to) return 'another adapter';
-  if (from && to !== from) {
-    const open = from.startsWith(PROVIDERS) ? FOR_PROVIDERS : FOR_HARNESSES[homeOf(from)];
-    const allowed = open.some((folder) => target.startsWith(folder)) || CONTRACT.test(target);
-    return allowed ? null : 'a part of the domain an adapter must not reach';
-  }
-  if (!from && to?.startsWith(PROVIDERS) && file !== PROVIDER_LIST) return 'a provider';
-  if (!from && to && !file.startsWith(homeOf(to))) return "a harness, outside its package's list";
-  if (
-    !from &&
-    target.startsWith(PROVIDERS) &&
-    target === PROVIDER_LIST &&
-    file !== COMPOSITION_ROOT
-  ) {
-    return 'the list of providers, which only the composition root imports';
-  }
-  return null;
+  const link = { file, target, from: adapterOf(file), to: adapterOf(target) };
+  return ADAPTER_CROSSINGS.find(({ holds }) => holds(link))?.why ?? null;
 };
 
 const adapterCrossings = ['apps/api/src', 'apps/runner/src'].flatMap((dir) =>
@@ -317,12 +352,13 @@ const VENDOR_NAMES = Array.from(
 );
 const NAMED = new RegExp(VENDOR_NAMES.join('|'), 'i');
 // Where the names belong: the adapters' folders and their lists, the harnesses' contracts in the
-// protocol (D96), and the Runner's fixed list of the code hosts no session reaches (D176: the Runner
-// has no providers/).
+// protocol (D96), and the Runner's fixed lists of the code hosts — their anonymous downloads (D176:
+// the Runner has no providers/) and, read by the API too, those no session reaches (D213).
 const RUNNER_CODE_HOSTS = 'apps/runner/src/code-hosts/';
 const NAME_HOMES = [PROVIDERS].concat(HARNESS_HOMES, [
   'apps/runner/src/protocol/harnesses/',
   RUNNER_CODE_HOSTS,
+  'apps/runner/src/protocol/sandbox/never-reached.constants.ts',
 ]);
 // A comment may name a vendor: block comments and line comments are blanked, line by line, before
 // the code is read. A `//` inside a string (a URL) is no comment.

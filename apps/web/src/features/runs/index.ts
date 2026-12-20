@@ -10,6 +10,11 @@ export { useMyActiveRuns, useRun, useRunLog } from './queries';
 export { CostSummary } from './components/CostSummary';
 // The sessions beside the one shown, in the sidebar while a session's page is open.
 export { RunList } from './components/RunList';
+// The same list in a menu, the sidebar collapsed to its icons, and the page of the sidebar a
+// session's work belongs to, which it lights on the session's page (D218).
+export { RunsListMenu } from './components/RunsListMenu';
+export { useRunSection } from './queries';
+export { runSectionOf, type RunSection } from './run-section';
 // The descriptors of the feature's pages, which app/pages.ts lists for the router, the sidebar and
 // Settings.
 export { RUN_PAGE } from './pages';

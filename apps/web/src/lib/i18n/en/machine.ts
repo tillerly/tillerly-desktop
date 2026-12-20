@@ -12,6 +12,7 @@ export const machine = {
     cancel_pairing: 'Cancel the pairing',
     approve_again: 'Try again',
     pair_again: 'Pair again…',
+    open_confirmation: 'Confirm on this machine',
   },
   // Why the machine can't run sessions, under its state (D205).
   why: {
@@ -54,13 +55,20 @@ export const machine = {
     name: {
       label: 'Name',
       invalid: 'Letters, digits and _, not starting with a digit.',
-      reserved: 'Tillerly sets this one itself: choose another name.',
+      // The two reasons a name is refused, each said as it is (the bridge's unrecordedNameSchema,
+      // startNeutralNameSchema): PATH, LANG, NODE_EXTRA_CA_CERTS and the data folder are the service's
+      // own; NODE_OPTIONS, LD_*, DYLD_*, ELECTRON_*, npm's settings change how what runs the sessions starts.
+      recorded: 'Tillerly sets this one itself: choose another name.',
+      startChanging: 'It changes how each command of your sessions starts: choose another name.',
       taken: 'Already a variable: change it instead.',
     },
     dialog: {
+      // Why a name a command secret may not take is taken here (D153, D176): the Policy is the control
+      // plane's, sent to every machine; a variable is the person's, set on this one.
       add: {
         title: 'Add a variable',
-        description: 'Every session on this machine gets it. Tillerly asks you to confirm it.',
+        description:
+          'Every session on this machine gets it — even a name a Policy may not give, such as HTTPS_PROXY: a Policy reaches each machine it is sent to, a variable here only this one, set by you. Tillerly asks you to confirm it.',
         confirm: 'Add',
       },
       change: {
@@ -79,7 +87,12 @@ export const machine = {
   },
   notifications: {
     title: 'Notifications',
-    hint: 'What your machines tell you. The same on each of them.',
+    // By the tenant shown (NOTIFICATIONS_HINT): the mutes are the person's, the same on every machine of
+    // theirs; on their own, they have this one.
+    hint: {
+      organization: 'What your machines tell you. The same on each of them.',
+      personal: 'What this machine tells you.',
+    },
     kinds: {
       human_action: 'Needs you',
       build_failed: 'Build failed',
@@ -124,5 +137,15 @@ export const machine = {
   logs: {
     title: 'Logs',
     hint: 'What runs your sessions writes there what it does.',
+    // Where the logs are no file (systemd's journal): the command that reads them, in place of the button.
+    command: 'Read them in a terminal:',
+    // Show the logs, which the system did not open: what it said.
+    notOpened: 'The logs did not open: {{reason}}',
+  },
+  // A job waits for this machine's confirmation, its window closed (D160, D220): opened again from here.
+  confirmation: {
+    waiting_one: 'A session waits for you to confirm what it runs on this machine.',
+    waiting_other: '{{count}} sessions wait for you to confirm what they run on this machine.',
+    open: 'Confirm on this machine',
   },
 } as const;

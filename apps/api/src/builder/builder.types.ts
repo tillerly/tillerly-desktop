@@ -5,6 +5,7 @@ import type {
   builderStepDetailSchema,
   builderStepSchema,
   builderStepStateSchema,
+  builderStepViewStateSchema,
   builderTicketsQuerySchema,
   builderTicketOriginSchema,
   builderTicketStatusSchema,
@@ -20,6 +21,10 @@ import type {
 export type BuilderStep = z.infer<typeof builderStepSchema>;
 
 export type BuilderStepState = z.infer<typeof builderStepStateSchema>;
+
+// A Step's state as its view says it: the stored states, and queued while its session waits to start
+// (D219).
+export type BuilderStepViewState = z.infer<typeof builderStepViewStateSchema>;
 
 export type BuilderTicketStatus = z.infer<typeof builderTicketStatusSchema>;
 

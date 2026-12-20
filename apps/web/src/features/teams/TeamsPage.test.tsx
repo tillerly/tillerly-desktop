@@ -5,7 +5,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { useParams } from 'react-router';
-import { beforeAll, describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { apiUrl, get, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
 import { renderRoutes, pageInTenant } from '@/test/render';
@@ -28,11 +28,6 @@ import type {
 // Deactivate and the live work that keeps a member — each by role, an organization admin, a team
 // admin, a plain member.
 type User = ReturnType<typeof userEvent.setup>;
-
-beforeAll(() => {
-  // The member picker (cmdk) does not scroll an item into view in jsdom.
-  Element.prototype.scrollIntoView ??= () => {};
-});
 
 // The member of the URL, if any, as the router gives it to the page: one component for both routes,
 // as the app's PageRoute is, so that choosing a member keeps the page mounted.
@@ -351,7 +346,7 @@ describe('Settings › Teams, the roles and the teams of a member (D50)', () => 
     await waitFor(() => expect(added).toMatch(/\/teams\/team-dev\/members\/member-cleo$/));
   });
 
-  test('Given an organization admin, when they make a team with a name the organization has, then the refusal is said in the dialog; with a new name, it is made and the dialog closes', async () => {
+  test('Given an organization admin, when they make a team with a name the organization has, then the refusal is said in the dialog until the name is edited; with a new name, it is made and the dialog closes', async () => {
     const user = userEvent.setup();
     answersAs();
     server.use(
@@ -375,7 +370,9 @@ describe('Settings › Teams, the roles and the teams of a member (D50)', () => 
     await user.click(within(dialog).getByRole('button', { name: 'Create team' }));
     expect(await within(dialog).findByText('The organization has a team Lending.')).toBeTruthy();
 
+    // The name edited: the refusal spoke of the one sent, and goes.
     await user.clear(within(dialog).getByLabelText('Name'));
+    expect(within(dialog).queryByText('The organization has a team Lending.')).toBeNull();
     await user.type(within(dialog).getByLabelText('Name'), 'Payments');
     await user.click(within(dialog).getByRole('button', { name: 'Create team' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());

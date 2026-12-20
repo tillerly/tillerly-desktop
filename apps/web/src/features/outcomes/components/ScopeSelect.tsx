@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { NativeSelect, NativeSelectOption } from '@tillerly/ui/atoms/native-select';
 import { scopeLabelOf } from '../labels';
-import { scopeValueOf, type ScopeOption } from '../scopes';
+import { offersScopeChoice, scopeValueOf, type ScopeOption } from '../scopes';
 import type { OutcomesSearch } from '../search';
 
 interface ScopeSelectProps {
@@ -10,9 +10,13 @@ interface ScopeSelectProps {
   onScope: (option: ScopeOption) => void;
 }
 
-// Whose figures are shown: Me, the organization, a team, or the member opened from a row.
+// Whose figures are shown: Me, the organization, a team, or the member opened from a row; no menu
+// when Me is all there is.
 export const ScopeSelect = ({ options, search, onScope }: ScopeSelectProps) => {
   const { t } = useTranslation('outcomes');
+  if (!offersScopeChoice(options)) {
+    return null;
+  }
   return (
     <NativeSelect
       size="sm"

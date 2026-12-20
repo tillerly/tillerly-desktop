@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { SECRET_VARIABLE } from '../policies/policies.constants';
 import { policyCommandSchema } from '../policies/policies.validators';
-import { CONFIRMATION_ID_MAX } from './control.constants';
+import { CONFIRMATION_ID_MAX, CONFIRMATION_REASONS } from './control.constants';
 
 // What the Runner tells its application on the machine (D157, D200): the state on its control socket,
 // the confirmations of its machine (D160) and the shape of the files the application reads — never
@@ -33,13 +33,18 @@ export const confirmedLineSchema = confirmationLineSchema.extend({
   confirmedAt: z.iso.datetime(),
 });
 
-// A job waiting for its machine's answer: its run, the keys of its tickets, the lines not confirmed.
+// Why a job's lines are asked: its member's Policy, or a Permission request allowed during the session.
+export const confirmationReasonSchema = z.enum(CONFIRMATION_REASONS);
+
+// A job waiting for its machine's answer: its run, the keys of its tickets, the lines not confirmed, and
+// why they are asked — a Policy's, from a Runner that does not say it.
 export const confirmationAskedSchema = z.object({
   id: z.string().min(1).max(CONFIRMATION_ID_MAX),
   runId: z.string().min(1),
   tickets: z.array(z.string()),
   lines: z.array(confirmationLineSchema),
   askedAt: z.iso.datetime(),
+  reason: confirmationReasonSchema.default('policy'),
 });
 
 // POST /confirmations: the application's answer to the job it asked for, every line at once.

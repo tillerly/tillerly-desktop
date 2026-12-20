@@ -11,7 +11,7 @@ export const CLAUDE_GUIDANCE: HarnessGuidance = {
   command: 'claude',
   login: 'in_cli',
   loginCommand: '/login',
-  cliLookup: 'extension_then_path',
+  cliLookup: 'path_then_installers',
   usageCommand: '/usage',
 };
 

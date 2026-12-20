@@ -28,6 +28,7 @@ export const SignInPage = () => {
     (body) =>
       signIn.mutate(body, { onSuccess: () => navigate(nextPathOf(state), { replace: true }) }),
     FIELD_ISSUES,
+    signIn,
   );
 
   return (

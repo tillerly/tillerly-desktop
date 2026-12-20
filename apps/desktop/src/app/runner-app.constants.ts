@@ -159,6 +159,7 @@ export const ICON_OF: Readonly<Record<AppPhase, TrayIcon>> = {
   pairing: 'problem',
   unpairing: 'connecting',
   getting_ready: 'connecting',
+  repairing: 'connecting',
   failed: 'problem',
 };
 
@@ -178,6 +179,7 @@ export const OFFERED: Readonly<Record<AppPhase, readonly OfferedAction[]>> = {
   pairing: [],
   unpairing: [],
   getting_ready: [],
+  repairing: [],
   failed: ['try_again', 'show_logs'],
 };
 
@@ -201,6 +203,26 @@ export const PHASE_HERE: Readonly<Record<AppPhase, AppPhase>> = {
   pairing: 'getting_ready',
   unpairing: 'getting_ready',
   getting_ready: 'getting_ready',
+  repairing: 'repairing',
+  failed: 'failed',
+};
+
+// The same once a silent Runner is being repaired (D205): what was getting ready is getting ready again.
+export const PHASE_REPAIRING: Readonly<Record<AppPhase, AppPhase>> = {
+  online: 'online',
+  connecting: 'repairing',
+  offline: 'repairing',
+  not_paired: 'repairing',
+  revoked: 'repairing',
+  stopped: 'repairing',
+  starting: 'repairing',
+  stopping: 'repairing',
+  restarting: 'repairing',
+  saving: 'saving',
+  pairing: 'repairing',
+  unpairing: 'repairing',
+  getting_ready: 'repairing',
+  repairing: 'repairing',
   failed: 'failed',
 };
 
@@ -227,6 +249,7 @@ export const UPDATABLE: Readonly<Record<AppPhase, boolean>> = {
   pairing: false,
   unpairing: false,
   getting_ready: true,
+  repairing: true,
   failed: true,
 };
 
@@ -323,6 +346,10 @@ export const OUTSIDE_LINK_SCHEME = 'tillerly';
 export const OUTSIDE_LINK_PREFIX = `${OUTSIDE_LINK_SCHEME}://`;
 // The longest link it reads: a page and a token.
 export const OUTSIDE_LINK_MAX = 2048;
+// The dashboard's root: where a link that names no page, and Open Tillerly from a page a link opened,
+// take its window.
+export const DASHBOARD_HOME = '/';
+
 // The pages a link may open, by the link's host: the dashboard's path of each.
 export const OUTSIDE_PAGES: Readonly<Record<string, string>> = {
   join: '/join',

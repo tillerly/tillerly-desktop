@@ -38,6 +38,7 @@ export const AdrForm = ({ planId, adr, onDone }: AdrFormProps) => {
     () => parseAdrForm(values),
     (body) => save.mutate({ planId, id: adr?.id, body }, { onSuccess: onDone }),
     ADR_ISSUES,
+    save,
   );
 
   return (

@@ -20,6 +20,8 @@ interface BranchPickerProps {
   // The form field it is, when a form reads it by name.
   name?: string;
   projectId: string;
+  // A branch the list never offers (Start's base branch); null for none.
+  excluded: string | null;
   // What the trigger says is chosen now, and the first choice of the list, which chooses no branch.
   shown: string;
   firstChoice: string;
@@ -35,6 +37,7 @@ export const BranchPicker = ({
   describedBy,
   name,
   projectId,
+  excluded,
   shown,
   firstChoice,
   onChange,
@@ -78,7 +81,12 @@ export const BranchPicker = ({
                 {firstChoice}
               </CommandItem>
             </CommandGroup>
-            <BranchOptions projectId={projectId} search={settledSearch} onPick={choose} />
+            <BranchOptions
+              projectId={projectId}
+              search={settledSearch}
+              excluded={excluded}
+              onPick={choose}
+            />
           </CommandList>
         </Command>
       </PopoverContent>

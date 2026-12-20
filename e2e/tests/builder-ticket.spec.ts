@@ -18,7 +18,8 @@ import { inATenant } from './support/tenant-pages';
 
 // The page of a Builder ticket in the states a Runner and a code host would bring it to, put in the
 // database: its rail, its stream, its ask card, its Checks and Run tabs and QA done; Read the
-// comments on a ticket waiting on its reviewers; Reassign and Cancel in its menu, a cancel refused on a
+// comments on a ticket waiting on its reviewers, its resolve Step queued while that session waits
+// for its machine (D219) and its key linked to its tracker; Reassign and Cancel in its menu, a cancel refused on a
 // ticket merged while it waited for an answer (D63); the groups of the
 // sidebar's list; and its detail pane's width kept (D143), a sheet on a narrow window.
 
@@ -219,18 +220,44 @@ test.describe('The page of a Builder ticket', () => {
     // being the file's.
     const api = new StackApi(page);
     await api.ticketsOnJira(project.id, 'ACME');
-    const sessionId = (await queuedFollowUpOf(key)) ?? '';
-    await page.goto(`/runs/${sessionId}`);
-    await expect(sessionWaitOf(page, RUNNER_WAIT)).toBeVisible({ timeout: DISPATCH_PASS_MS });
-    await api.write('PATCH', `/projects/${project.id}`, { enabled: false });
-    await expect(sessionWaitOf(page, disabledProjectWaitOf(project.name))).toBeVisible({
-      timeout: DISPATCH_PASS_MS,
-    });
-    await api.write('POST', `/runs/${sessionId}/cancel`, {});
-    await api.write('PATCH', `/projects/${project.id}`, {
-      enabled: true,
-      connectors: { tickets: null },
-    });
+    // Undone however the test ends: the project is the file's, and the stack's database every spec's —
+    // left linked, its Tickets would read the ACME tickets other specs filter.
+    try {
+      const sessionId = (await queuedFollowUpOf(key)) ?? '';
+      await page.goto(`/runs/${sessionId}`);
+      await expect(sessionWaitOf(page, RUNNER_WAIT)).toBeVisible({ timeout: DISPATCH_PASS_MS });
+
+      // On the ticket's page its resolve Step says so until the session starts (D219): queued, with
+      // the session's reason, and the ticket waits on others; its key links to it on its tracker, now
+      // that its project's Tickets are linked (D102).
+      await page.goto(`/builder/${id}`);
+      const rail = main.getByRole('group', { name: `The Steps of ${key}` });
+      await expect(
+        rail.getByRole('button', {
+          name: new RegExp(`^Resolve: Queued — .*(${RUNNER_WAIT.source})`),
+        }),
+      ).toBeVisible();
+      await expect(
+        page
+          .getByRole('navigation', { name: 'Builder tickets' })
+          .getByRole('heading', { name: /^Waiting on others/ }),
+      ).toBeVisible();
+      await expect(main.getByRole('link', { name: key, exact: true })).toHaveAttribute(
+        'href',
+        new RegExp(`/browse/${key}$`),
+      );
+      await page.goto(`/runs/${sessionId}`);
+      await api.write('PATCH', `/projects/${project.id}`, { enabled: false });
+      await expect(sessionWaitOf(page, disabledProjectWaitOf(project.name))).toBeVisible({
+        timeout: DISPATCH_PASS_MS,
+      });
+      await api.write('POST', `/runs/${sessionId}/cancel`, {});
+    } finally {
+      await api.write('PATCH', `/projects/${project.id}`, {
+        enabled: true,
+        connectors: { tickets: null },
+      });
+    }
   });
 
   test('Given a ticket of the member a resolver works on, when they open its menu, then Reassign… opens the dialog of its plan, focus back on the menu once dismissed; and Cancel the ticket… asks first, then takes it out of the Builder', async ({

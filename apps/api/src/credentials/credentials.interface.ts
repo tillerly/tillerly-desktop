@@ -76,9 +76,10 @@ export interface CredentialProblemFacts {
   expiredOn: string | null;
 }
 
-// A credential and who it belongs to: a connector or a harness.
+// A credential and who it belongs to: a connector — its id, where it is renewed — or a harness.
 export interface OwnedCredential {
   credential: CredentialRecord;
+  connectorId: string | null;
   connectorName: string | null;
   harnessName: string | null;
 }

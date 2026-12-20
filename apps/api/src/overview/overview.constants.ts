@@ -18,3 +18,11 @@ export const ALERT_LINKS = {
   // The person's machine: where its sessions are paused and resumed (D204).
   machine: RUNNER_SETTINGS_PATH,
 } as const;
+
+// Where a waiting session's Fix it goes, by whether its machine's state says its wait (D150): the
+// machine's page for a machine offline, connecting or never paired; Settings for any other wait,
+// whose sentence says where its cause is.
+export const WAIT_LINKS: Readonly<Record<`${boolean}`, string>> = {
+  true: ALERT_LINKS.machine,
+  false: ALERT_LINKS.settings,
+};

@@ -146,10 +146,12 @@ export class ElectronDesktop extends Desktop implements OnApplicationShutdown {
     app.on('activate', () => listener());
   }
 
+  // Open and in front already, asked again — the tray's item, the page's button, pressed once more —, it is
+  // left as it is: no focus taken again and again (D220).
   openConfirmation(title: string): void {
     const open = this.confirmation;
     if (open && !open.isDestroyed()) {
-      this.bringForward(open);
+      this.bringForwardUnlessInFront(open);
       return;
     }
     const window = new BrowserWindow({
@@ -226,6 +228,14 @@ export class ElectronDesktop extends Desktop implements OnApplicationShutdown {
     void window.loadURL(`${DASHBOARD_ORIGIN}${path ?? '/'}`);
   }
 
+  shownPath(): string | null {
+    const shown = this.contents.dashboard()?.getURL() ?? '';
+    if (!URL.canParse(shown)) {
+      return null;
+    }
+    return new URL(shown).pathname;
+  }
+
   serveDashboard(handler: (request: Request) => Promise<Response>): void {
     protocol.handle(DASHBOARD_SCHEME, handler);
   }
@@ -292,8 +302,8 @@ export class ElectronDesktop extends Desktop implements OnApplicationShutdown {
     }
   }
 
-  async openPath(path: string): Promise<void> {
-    await shell.openPath(path);
+  openPath(path: string): Promise<string> {
+    return shell.openPath(path);
   }
 
   // Electron's Notification, where the system has notifications (a Linux without a notification
@@ -343,6 +353,17 @@ export class ElectronDesktop extends Desktop implements OnApplicationShutdown {
       webviewTag: false,
       spellcheck: false,
     };
+  }
+
+  // A confirmation's window already open, brought in front unless it is: told so, its answers off a
+  // moment again (use-armed.ts) — the main process says it, the window does not wait for the system's
+  // focus, which a window raised while the application is not active never receives.
+  private bringForwardUnlessInFront(window: BrowserWindow): void {
+    if (window.isVisible() && window.isFocused()) {
+      return;
+    }
+    window.webContents.send(APP_CHANNELS.shown);
+    this.bringForward(window);
   }
 
   private bringForward(window: BrowserWindow): void {

@@ -83,7 +83,8 @@ export const platform = {
     description:
       "The built-in blocks of every member's Prompt Studio, in this order. A change reaches their Block Library at its next read; prompts that already contain a block keep their copy.",
     empty: "No built-in blocks yet. Members' Prompt Studios offer none until you create the first.",
-    everyActor: 'Every actor',
+    // The four kinds of agent are "agents" on screen, as on the dashboard: "actor" is the code's word.
+    everyActor: 'Every agent',
     columns: {
       name: 'Block',
       id: 'Id',
@@ -107,7 +108,7 @@ export const platform = {
     newTitle: 'New block',
     editTitle: 'Edit {{name}}',
     description:
-      "Every member's Block Library offers it. Its text is copied into a prompt as it is: never a workflow tool, only the placeholders of its actors.",
+      "Every member's Block Library offers it. Its text is copied into a prompt as it is: never a workflow tool, only the placeholders of its agents.",
     id: 'Id',
     idDescription:
       'Lowercase words joined by hyphens, as testing or role-and-objective. It never changes.',
@@ -126,7 +127,7 @@ export const platform = {
     blockId: 'Enter lowercase words joined by hyphens, at most {{max}} characters.',
     blockName: 'Enter a name of at most {{max}} characters.',
     blockDescription: 'Enter a description of at most {{max}} characters.',
-    blockActors: 'Choose at least one actor.',
+    blockActors: 'Choose at least one agent.',
     blockText: 'Write the text of the block, at most {{max}} characters.',
   },
 } as const;

@@ -11,6 +11,7 @@ import type { ProcessUtils } from '../../src/common/utils/process.utils';
 import { TextUtils } from '../../src/common/utils/text.utils';
 import { ClaudeExternalImportsUtils } from '../../src/harnesses/claude/utils/claude-external-imports.utils';
 import { ClaudeHarnessAdapter } from '../../src/harnesses/claude/claude-harness.adapter';
+import { CLAUDE_MCP_TOOL } from '../../src/harnesses/claude/claude.constants';
 import type { ClaudeServerListService } from '../../src/harnesses/claude/claude-server-list.service';
 import type { ClaudeBinaryUtils } from '../../src/harnesses/claude/utils/claude-binary.utils';
 import type { ClaudeEventParserUtils } from '../../src/harnesses/claude/utils/claude-event-parser.utils';
@@ -23,7 +24,8 @@ import type { HarnessRunSpec } from '../../src/harnesses/harnesses.interface';
 // The Claude adapter and the Permission requests (D154): the Runner's ask_permission named as
 // Claude Code's permission prompt tool for a session that asks, the Runner's server given the
 // session's timeout in the MCP configuration, and Claude Code's idle timeout of an MCP call raised to
-// it — so that a call waiting for a member is not cut at 5 minutes.
+// it — so that a call waiting for a member is not cut at 5 minutes. And the names a prompt reads as an
+// MCP server's tool (CLAUDE_MCP_TOOL).
 const adapter = new ClaudeHarnessAdapter(
   {} as ProcessUtils,
   {} as ClaudeBinaryUtils,
@@ -150,5 +152,37 @@ describe('ClaudeHarnessAdapter: a call of its permission prompt tool', () => {
       { behavior: 'allow', updatedInput: { issueIdOrKey: 'ACME-1' } },
       { behavior: 'deny', message: 'Denied by your member' },
     ]);
+  });
+});
+
+describe('CLAUDE_MCP_TOOL: the name of an MCP server’s tool a permission prompt is about', () => {
+  test.each([
+    'mcp__runner__ask_permission',
+    'mcp__Atlassian__createJiraIssue',
+    'mcp__a__b',
+    'mcp___x__y',
+    'mcp__a___',
+    'mcp__a____b',
+    'mcp__a__b__c',
+    'mcp__claude_ai_Slack__send',
+  ])('Given %s, then it is an MCP tool', (tool) => {
+    expect(CLAUDE_MCP_TOOL.test(tool)).toBe(true);
+  });
+
+  test.each([
+    ['Bash', 'Bash'],
+    ['no server', 'mcp__'],
+    ['no tool', 'mcp__runner__'],
+    ['no server before the tool', 'mcp____ask'],
+    ['an underscore for a server and no tool', 'mcp_____'],
+    ['one underscore after mcp', 'mcp_runner__ask'],
+    ['a capital', 'MCP__runner__ask'],
+    ['a server and no second `__`', 'mcp__runner_ask'],
+    ['a line in the server', 'mcp__run\nner__ask'],
+    ['a line in the tool', 'mcp__runner__ask\nx'],
+    ['a line at the end', 'mcp__runner__ask\n'],
+    ['something before', 'x mcp__runner__ask'],
+  ])('Given %s (%j), then it is not', (_what, tool) => {
+    expect(CLAUDE_MCP_TOOL.test(tool)).toBe(false);
   });
 });

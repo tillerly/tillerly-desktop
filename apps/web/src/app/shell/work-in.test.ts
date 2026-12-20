@@ -30,12 +30,27 @@ describe('Work in, at the top of the sidebar’s menu', () => {
   test('Given each tenant, when its name is said, then an organization by its name, their own as Personal (D174)', () => {
     expect(
       tenantNameOf(
-        { id: 'org-acme', kind: 'organization', name: 'Acme', role: 'admin' },
+        {
+          id: 'org-acme',
+          memberId: 'member-ada',
+          kind: 'organization',
+          name: 'Acme',
+          role: 'admin',
+        },
         'Personal',
       ),
     ).toBe('Acme');
     expect(
-      tenantNameOf({ id: 'tenant-ada', kind: 'personal', name: null, role: null }, 'Personal'),
+      tenantNameOf(
+        {
+          id: 'tenant-ada',
+          memberId: 'member-ada-personal',
+          kind: 'personal',
+          name: null,
+          role: null,
+        },
+        'Personal',
+      ),
     ).toBe('Personal');
   });
 });

@@ -11,9 +11,14 @@ interface ExternalLinkProps {
   className?: string;
 }
 
-// A link outside the dashboard (a ticket, a pull request, a page of the documentation), in a new tab. Without a URL, only the text.
+// What a link outside the dashboard may open: a web page or a mail, never a `javascript:` or a
+// `data:` address an older row may still hold.
+const OPENED = /^(?:https?:\/\/|mailto:)/i;
+
+// A link outside the dashboard (a ticket, a pull request, a page of the documentation), in a new tab.
+// Without a URL, or with one no browser should open from here, only the text.
 export const ExternalLink = ({ href, children, className }: ExternalLinkProps) => {
-  if (!href) {
+  if (!href || !OPENED.test(href)) {
     return <>{children}</>;
   }
   return (

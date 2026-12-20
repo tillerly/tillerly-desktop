@@ -1,6 +1,7 @@
 import type { PeriodBucket } from '@tillerly/contracts/common/common.types';
 import { DAY_MS } from '@tillerly/contracts/common/common.constants';
 import { MAX_DAY_POINTS } from '@tillerly/contracts/outcomes/outcomes.constants';
+import type { GroupKey } from '@/lib/i18n/keys';
 
 // The days Outcomes reads: calendar days of the viewer's time zone, written YYYY-MM-DD as the API
 // takes them, and reckoned at UTC midnight so that no zone moves one to the day before.
@@ -22,12 +23,6 @@ export const OUTCOME_PRESETS: readonly OutcomePreset[] = [
   'last12Months',
   'allTime',
 ];
-
-// What a period with nothing offers (the brief): longer ones, All time once its first day is known.
-export const QUIET_PRESETS: readonly OutcomePreset[] = ['last90', 'last12Months', 'allTime'];
-
-export const quietPresetsOf = (historyFrom: string | null): readonly OutcomePreset[] =>
-  QUIET_PRESETS.filter((preset) => preset !== 'allTime' || historyFrom !== null);
 
 // What the page opens on when the URL names no period: the last 30 days, by day.
 export const DEFAULT_PRESET: OutcomePreset = 'last30';
@@ -59,7 +54,7 @@ export const dayIn = (instant: Date, tz: string): string =>
 // works in the browser's time zone, the viewer's).
 export const dateOfDay = (name: string): Date => {
   const [year, month, date] = name.split('-').map(Number);
-  return new Date(year ?? 0, (month ?? 1) - 1, date ?? 1);
+  return new Date(year, month - 1, date);
 };
 
 const twoDigits = (value: number): string => String(value).padStart(2, '0');
@@ -121,6 +116,30 @@ export const presetOf = (
       days.to === range.to
     );
   }) ?? null;
+
+// What a period with nothing offers (the brief): the longer ones among these, All time once its
+// first day is known.
+export const QUIET_PRESETS: readonly OutcomePreset[] = ['last90', 'last12Months', 'allTime'];
+
+// The presets a quiet period offers: those that reach further back than the period shown — none once
+// it begins on or before the first day of the history, which no longer period adds to; All time once
+// that day is known.
+export const quietPresetsOf = (
+  shown: DayRange,
+  today: string,
+  historyFrom: string | null,
+): readonly OutcomePreset[] =>
+  QUIET_PRESETS.filter(
+    (preset) =>
+      (preset !== 'allTime' || historyFrom !== null) &&
+      (historyFrom === null || historyFrom < shown.from) &&
+      presetRange(preset, today, historyFrom ?? today).from < shown.from,
+  );
+
+// What a quiet period says: to try a longer one while one is offered, else only that nothing happened.
+export const quietDescriptionOf = (
+  presets: readonly OutcomePreset[],
+): GroupKey<'outcomes', 'quiet'> => (presets.length > 0 ? 'quiet.description' : 'quiet.longest');
 
 // Day is offered up to a year of points (the API's bound).
 export const dayBucketAllowed = (range: DayRange): boolean => daysIn(range) <= MAX_DAY_POINTS;

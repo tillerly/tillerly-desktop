@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'vitest';
-import { deactivatedMember, meView, memberViews, superAdminView } from '@/mocks/fixtures/members';
+import {
+  deactivatedMember,
+  meView,
+  memberViews,
+  superAdminView,
+  ADA_PERSONAL_MEMBER,
+  localMeView,
+} from '@/mocks/fixtures/members';
 import { ApiError } from '@/lib/http/client';
 import { accessOf, viewerAccessOf } from './access';
 import {
@@ -99,6 +106,14 @@ describe('isMine', () => {
     expect(isMine(meView(), { id: 'member-ada', name: 'Ada' })).toBe(true);
     expect(isMine(meView(), { id: 'member-bea', name: 'Bea' })).toBe(false);
     expect(isMine(undefined, { id: 'member-ada', name: 'Ada' })).toBe(false);
+  });
+
+  test('Given a person in their own tenant — of no organization, or on their machine —, when a piece of work of their member there is read, then it is theirs (D69)', () => {
+    const own = { id: ADA_PERSONAL_MEMBER, name: 'Ada' };
+
+    expect(isMine(meView(), own)).toBe(true);
+    expect(isMine(meView({ member: false }), own)).toBe(true);
+    expect(isMine(localMeView, own)).toBe(true);
   });
 });
 

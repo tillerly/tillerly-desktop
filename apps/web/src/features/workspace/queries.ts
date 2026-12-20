@@ -25,7 +25,8 @@ import {
   updateSettings,
 } from './api';
 import { workspaceKeys } from '@/lib/query/keys/workspace';
-import { listingLanded, scanNoteOf, shownFindingOf } from './scan-summary';
+import { clientOf } from '@/lib/desktop/desktop';
+import { listingLanded, scanNoteIn, shownFindingOf } from './scan-summary';
 import { DEFAULT_CODE_HOST, importChoicesOf } from './import-selection';
 import type { ImportablePage } from '@tillerly/contracts/projects/projects.types';
 
@@ -84,7 +85,7 @@ export const useFolderListing = () => {
   const ask = useScanProjects();
   const view = useScan();
   const answer = answerOf(view.data);
-  const { canAsk, note } = useRunnerAsk(answer, scanNoteOf);
+  const { canAsk, note } = useRunnerAsk(answer, scanNoteIn(clientOf()));
   return {
     ask,
     view,

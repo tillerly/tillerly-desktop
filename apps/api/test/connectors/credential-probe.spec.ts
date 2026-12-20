@@ -472,6 +472,7 @@ const datadog: ConnectorForUse = {
 // What a test sets of the owner's harness's readiness: ready, with no server reported, by default.
 interface ReadinessGiven {
   ok?: boolean;
+  status?: HarnessReadiness['status'];
   message?: string;
   servers?: HarnessServer[];
 }
@@ -498,6 +499,7 @@ const harnessConnectors = (readiness: ReadinessGiven = {}) => {
       readiness: (): Promise<Partial<HarnessReadiness>> =>
         Promise.resolve({
           ok: readiness.ok ?? true,
+          status: readiness.status ?? 'ok',
           message: readiness.message ?? '',
           descriptor: claude,
           binaryPath: '/opt/claude',
@@ -564,12 +566,19 @@ describe("The connectors of a run and their test: a server authorized in the har
 
   test("Given Test connection, when the owner's harness is ready, then the server's status in their Runner's report is recorded; when it is not, why it is not", async () => {
     const ready = harnessConnectors({ servers: LISTED });
+    const notChecked = harnessConnectors({
+      ok: false,
+      status: 'unknown',
+      message: 'Not checked yet: your machine checks it when it connects',
+    });
     const notReady = harnessConnectors({
       ok: false,
-      message: 'Not checked yet: your machine checks it when it connects',
+      status: 'error',
+      message: 'No API key: add one, or switch to the account login',
     });
 
     await ready.probes.check(OWNER, 'conn-1');
+    await notChecked.probes.check(OWNER, 'conn-1');
     await notReady.probes.check(OWNER, 'conn-1');
 
     expect(ready.statuses).toEqual([
@@ -579,8 +588,12 @@ describe("The connectors of a run and their test: a server authorized in the har
           'claude.ai Datadog (2) needs a login: run /opt/claude, use /mcp and log in to claude.ai Datadog (2)',
       },
     ]);
+    // Not checked yet is no error: unknown, as the readiness says it (D139).
+    expect(notChecked.statuses).toEqual([
+      { status: 'unknown', message: 'Not checked yet: your machine checks it when it connects' },
+    ]);
     expect(notReady.statuses).toEqual([
-      { status: 'error', message: 'Not checked yet: your machine checks it when it connects' },
+      { status: 'error', message: 'No API key: add one, or switch to the account login' },
     ]);
   });
 });

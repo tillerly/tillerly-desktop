@@ -32,13 +32,30 @@ export const credentialSelect = {
 
 // What the code that uses a credential reads: the secret too, still encrypted.
 export const storedCredentialSelect = {
-  ...credentialSelect,
+  id: true,
+  label: true,
+  username: true,
+  hint: true,
+  expiresAt: true,
+  status: true,
+  statusMessage: true,
+  validatedAt: true,
+  updatedAt: true,
   secret: true,
 } satisfies Prisma.CredentialSelect;
 
+// A credential with who it belongs to: its connector (its id, where it is renewed) or its harness.
 export const ownedCredentialSelect = {
-  ...credentialSelect,
-  connector: { select: { name: true } },
+  id: true,
+  label: true,
+  username: true,
+  hint: true,
+  expiresAt: true,
+  status: true,
+  statusMessage: true,
+  validatedAt: true,
+  updatedAt: true,
+  connector: { select: { id: true, name: true } },
   harness: { select: { name: true } },
 } satisfies Prisma.CredentialSelect;
 
@@ -61,16 +78,27 @@ export class CredentialMapper {
   }
 
   toOwned(row: OwnedCredentialRow): OwnedCredential {
-    const { connector, harness, ...credential } = row;
     return {
-      credential: this.toRecord(credential),
-      connectorName: connector?.name ?? null,
-      harnessName: harness?.name ?? null,
+      credential: this.toRecord(row),
+      connectorId: row.connector?.id ?? null,
+      connectorName: row.connector?.name ?? null,
+      harnessName: row.harness?.name ?? null,
     };
   }
 
   toStored(row: StoredCredentialRow): StoredCredential {
-    return { ...this.toRecord(row), encryptedSecret: row.secret };
+    return {
+      id: row.id,
+      label: row.label,
+      username: row.username,
+      hint: row.hint,
+      expiresAt: row.expiresAt,
+      status: row.status,
+      statusMessage: row.statusMessage,
+      validatedAt: row.validatedAt,
+      updatedAt: row.updatedAt,
+      encryptedSecret: row.secret,
+    };
   }
 
   toSummary(credential: CredentialRecord, now: Date): CredentialSummary {

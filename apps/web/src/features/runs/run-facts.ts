@@ -57,15 +57,23 @@ export const promptFactOf = ({
   return { text: i18n.t(`runs:${RUN_PROMPT[prompt.kind]}`), to: null };
 };
 
-// The facts of a session, in the detail pane (06-run): how it was queued, its harness and model, the
-// prompt it ran (promptFactOf, given as the page renders it: a link to a version) —, its sandbox, when
-// it started and for how long, what it cost — so far, while it runs —, the tickets it claimed. Its
-// owner, when a colleague's, is the page's to add.
+// How a session was queued, as its facts say it to the viewer: "Started by you" on their own session
+// they started, by its owner's name on a colleague's, "Automatic" for the schedule's.
+export const triggerOf = (run: Pick<RunView, 'trigger' | 'owner'>, mine: boolean): string => {
+  const key = RUN_TRIGGER[run.trigger][mine ? 'true' : 'false'];
+  return i18n.t(`runs:${key}`, { name: run.owner.name });
+};
+
+// The facts of a session, in the detail pane (06-run): how it was queued (triggerOf), its harness and
+// model, the prompt it ran (promptFactOf, given as the page renders it: a link to a version) —, its
+// sandbox, when it started and for how long, what it cost — so far, while it runs —, the tickets it
+// claimed. Its owner, when a colleague's, is the page's to add.
 export const runFactsOf = (
   run: RunDetailView,
+  mine: boolean,
   prompt: ReactNode = promptFactOf(run).text,
 ): FactRow[] => [
-  { label: i18n.t('runs:fields.trigger'), value: i18n.t(`runs:${RUN_TRIGGER[run.trigger].label}`) },
+  { label: i18n.t('runs:fields.trigger'), value: triggerOf(run, mine) },
   { label: i18n.t('runs:fields.harness'), value: harnessOf(run), mono: true },
   { label: i18n.t('runs:fields.model'), value: run.model ?? none(), mono: true },
   { label: i18n.t('runs:fields.prompt'), value: prompt },

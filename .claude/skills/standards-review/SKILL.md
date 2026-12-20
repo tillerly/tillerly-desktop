@@ -217,6 +217,17 @@ every check the change adds, read the order of its steps, and ask of each one be
 *what does this do with a value the attacker chose?* A test proves the order: the refused value
 reaches no lookup, no log, no open.
 
+**A check over what an attacker shapes is measured on its worst shape, never the typical one.** A
+walk, a parse or a scan that reads a body, a path or a payload someone else wrote costs what its
+worst shape costs, and that shape is the attacker's to send: the check of U+0000 in a request's body
+read a place for every hit, and a body of under a million bytes — 110,000 texts each the character
+alone, or 30,000 objects nested by a key that is the character — held the service for seconds,
+while every test of a typical body passed in a millisecond. So, for every check the change adds over
+such input, ask what shape makes it slowest — every place a hit, the deepest nesting, the longest
+key, the most entries the size limit lets through — and write that shape as a test with a bound
+(`DENSE_BODY_BOUND_MS` of `null-character.spec.ts`), measured on the check before its fix, so that
+the bound fails where the defect was. A **Blocker** when the input reaches it before a sign-in.
+
 **A large change is reviewed in parallel.** When it touches more than one
 package, or more than about fifteen files, give each area to its own agent
 (`Agent`, `general-purpose`), in one message: the backend files with
@@ -290,7 +301,11 @@ of them. **An inversion that removes the only use of a parameter
 does not compile** (`noUnusedParameters`): the end-to-end stack stops before
 its first test. Replace the line with a use that writes nothing
 (`await Promise.resolve(givenBy);`), and read in the stack's log that the spec
-ran. **An end-to-end action asserts its target before it acts**
+ran. **A rule held by a value is inverted by giving it the value of the defect**, never by
+removing its use: the API's sessions in UTC were inverted into the machine's zone
+(`TimeZone=Europe/Rome`), and failed by the hour the defect was; removing the option left its constant
+unread, and comparing it with another literal was refused by the typecheck — each a build of the stack
+for nothing. **An end-to-end action asserts its target before it acts**
 (`await expect(button).toBeVisible()`, then `click`): a `click` waits for its
 target up to the test's whole timeout, so an inversion that takes the target
 away holds the run four minutes before it fails, where the assertion fails in
@@ -343,10 +358,15 @@ No nits. A preference no home states is not reported.
    changes `eslint-suppressions.json`, which the `build-and-tooling` node owns:
    its gap of the pruned suppressions moves with it, and `npm run
    docs:changed` runs right after the prune, in the same turn — otherwise the
-   Stop hook asks for it once the work looks done.
+   Stop hook asks for it once the work looks done. **The prune is the last edit
+   before `verify`**, after every fix of the review: a fix made after it leaves
+   the suppression of the defect it removed, unused, and `verify`'s lint stops
+   on it minutes in.
 3. Put each **Ask** to the user (`AskUserQuestion` when the session is
    interactive), and do not call the change done while one is open.
-4. Run the scan again on the files you touched, then `npx prettier --check` on
+4. Run the scan again on the files you touched, and the lint on them — a fix a review asked for is
+   new code, and a regular expression written for a security finding was refused by `concise-regex`
+   only in `verify` —, then `npx prettier --check` on
    every file of the change — a script that edits a file after it was
    formatted undoes the format, and `verify` stops on it minutes later —, then
    `npm run verify` (whose
@@ -372,7 +392,10 @@ No nits. A preference no home states is not reported.
    API's contracts and never the Runner's protocol
    (`scripts/check-boundaries.mjs`) — `desktop-sign-in.spec.ts` reads the
    pairing's shapes from `@tillerly/contracts/runners/` —, and otherwise only
-   `verify`, minutes later, says so. **And to its types**, `npm run typecheck -w
+   `verify`, minutes later, says so. **So is a file added to the protocol, or one that names a
+   vendor**: the protocol names no vendor but in its homes (`NAME_HOMES` of
+   `scripts/check-boundaries.mjs`), and a list of the code hosts written there was refused only by
+   `verify`. **And to its types**, `npm run typecheck -w
    @tillerly/e2e` beside it: Playwright runs a spec without typechecking it, so
    a spec that passes alone can still hold a wrong type — `page.waitForResponse`
    answers a `Response`, never the `APIResponse` of `page.request` — that only

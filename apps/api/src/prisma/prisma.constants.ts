@@ -15,3 +15,10 @@ export const BUSY_RETRY_AFTER_SECONDS = 1;
 
 // The SQLSTATE of a trigger's RAISE EXCEPTION with no code of its own (raise_exception).
 export const RAISED_BY_TRIGGER = 'P0001';
+
+// What every connection of the API's pool starts its session with: the time zone UTC. The driver
+// writes an instant as text with no zone, which PostgreSQL reads in the session's zone, and reads a
+// relation's instant back as JSON in that zone: a database whose zone is the machine's — the cluster
+// of Tillerly on a person's machine, born with no zone of its own — stored every instant the machine's
+// offset off, and answered a relation's an hour away from a column's (D214).
+export const DATABASE_SESSION_OPTIONS = '-c TimeZone=UTC';

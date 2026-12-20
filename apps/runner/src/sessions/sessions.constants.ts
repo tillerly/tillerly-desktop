@@ -191,6 +191,18 @@ export const SESSION_ENV_NAMES: readonly string[] = [
 ];
 export const SESSION_ENV_PREFIXES: readonly string[] = ['LC_', 'XDG_'];
 
+// What every session's git is given, whatever its harness (D87): no credential helper — the list of
+// helpers reset by an empty `credential.helper`, which git reads after every file of its own — and no
+// prompt for a login, so that the git a session runs is never handed the member's login. An obstacle,
+// not a wall: a command may set its own environment, and macOS's keychain answers in the sandbox; the
+// code hosts stay closed to a session by name, address and server name (D133).
+export const SESSION_GIT_ENV: Readonly<Record<string, string>> = {
+  GIT_CONFIG_COUNT: '1',
+  GIT_CONFIG_KEY_0: 'credential.helper',
+  GIT_CONFIG_VALUE_0: '',
+  GIT_TERMINAL_PROMPT: '0',
+};
+
 // The variables no session receives, whatever its harness (D113): the Tillerly service's
 // secrets, which a member who exports them in the shell they start the Runner from would otherwise hand
 // every session's commands — the database's password, and the key the service's tokens are made with.

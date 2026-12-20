@@ -127,7 +127,7 @@ export class ConnectorProbesService {
   private async probeHarnessServer(connector: ConnectorForUse): Promise<ProbeOutcome> {
     const harness = await this.harnesses.readiness(connector);
     if (!harness.ok) {
-      return { status: 'error', message: harness.message };
+      return { status: harness.status, message: harness.message };
     }
     const result = harness.descriptor.serverStatusOf({
       servers: harness.servers,

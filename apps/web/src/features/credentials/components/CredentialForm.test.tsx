@@ -18,6 +18,7 @@ describe('CredentialForm', () => {
         defaultLabel="Anthropic API key"
         busy={false}
         error={null}
+        forgetError={() => undefined}
         onSubmit={(body) => sent.push(body)}
       />,
     );
@@ -46,6 +47,7 @@ describe('CredentialForm', () => {
         defaultLabel="Jira token"
         busy
         error={null}
+        forgetError={() => undefined}
         onSubmit={() => undefined}
         onCancel={() => undefined}
       />,
@@ -55,5 +57,26 @@ describe('CredentialForm', () => {
 
     expect(button.disabled).toBe(true);
     expect(screen.getByLabelText('Account email')).toBeTruthy();
+  });
+
+  test('Given the save refused, when a field is edited, then the refusal is forgotten', async () => {
+    const user = userEvent.setup();
+    const forgotten: string[] = [];
+    render(
+      <CredentialForm
+        scheme="bearer"
+        secretLabel="API key"
+        defaultLabel="Anthropic API key"
+        busy={false}
+        error={new Error('Anthropic refused the API key (401)')}
+        forgetError={() => forgotten.push('refusal')}
+        onSubmit={() => undefined}
+      />,
+    );
+    expect(screen.getByText('Anthropic refused the API key (401)')).toBeTruthy();
+
+    await user.type(screen.getByLabelText('API key'), 's');
+
+    expect(forgotten).toEqual(['refusal']);
   });
 });

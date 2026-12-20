@@ -15,11 +15,14 @@ export type AppBusy = 'starting' | 'stopping' | 'restarting' | 'saving' | 'pairi
 
 // Where the Runner is, as the Runner app says it: what the Runner tells on its control socket, a
 // service stopped until start, or the app's own command under way; and, with this machine's own API
-// (D205), getting ready or failed, in place of what only a Runner to run would say.
-export type AppPhase = RunnerConnection | 'stopped' | AppBusy | 'getting_ready' | 'failed';
+// (D205), getting ready, getting ready again once repaired, or failed, in place of what only a Runner to
+// run would say.
+export type AppPhase =
+  RunnerConnection | 'stopped' | AppBusy | 'getting_ready' | 'repairing' | 'failed';
 
 // What the menu and the window may ask: the Runner stopped, started, restarted or
-// updated, a page of the dashboard or the logs opened, the pairing followed or made again.
+// updated, a page of the dashboard, the logs or a Machine confirmation's window opened, the pairing
+// followed or made again.
 export type AppAction = z.infer<typeof appActionSchema>;
 
 // The Runner's own actions the menu and the window's state bar offer, and what a machine that failed
@@ -33,6 +36,10 @@ export type OfferedAction =
   | 'download_update'
   | 'retry_update'
   | 'restart_to_update';
+
+// How the logs of what runs the sessions are read: a file the system opens (launchd's), or a command
+// typed in a terminal (systemd's journal).
+export type LogsKind = 'file' | 'command';
 
 // What the menu offers of the person's sessions (D204): Pause or Resume, and Stop now while some run.
 export type PauseAction = 'pause' | 'resume' | 'stop_now';

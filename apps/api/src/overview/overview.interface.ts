@@ -23,3 +23,10 @@ export interface WorkAlertFacts {
   enabledProjects: number;
   openHumanActions: number;
 }
+
+// A reason a session waits, as the alert says it, and the page its Fix it opens: the machine's for a
+// wait the machine's state says, Settings for any other (WAIT_LINKS).
+export interface WaitingAlertReason {
+  reason: string;
+  link: string;
+}

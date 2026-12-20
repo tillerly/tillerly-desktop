@@ -282,10 +282,10 @@ export class RunnersService {
   // or null when it can be handed to it.
   async waitOf(owner: OwnerRef): Promise<RunnerWait | null> {
     const userId = await this.owners.userOf(owner);
-    const [runner, paused, [named]] = await Promise.all([
+    const [runner, paused, [member]] = await Promise.all([
       this.runners.findPaired(userId),
       this.settings.isPaused(userId),
-      this.members.named(owner, [{ ownerId: owner.memberId }]),
+      this.members.ownersOf(owner, [owner.memberId]),
     ]);
     return this.waits.waitOf({
       paused,
@@ -294,7 +294,7 @@ export class RunnersService {
         connected: this.presence.isConnected(userId),
         now: new Date(),
       }),
-      memberName: named?.owner.name ?? '',
+      memberName: member.name,
       machine: runner?.name ?? '',
     });
   }

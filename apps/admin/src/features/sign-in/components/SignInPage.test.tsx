@@ -65,7 +65,7 @@ describe('The sign-in page (/sign-in, D115)', () => {
     expect(await screen.findByRole('heading', { name: 'Home' })).toBeTruthy();
   });
 
-  test('Given a wrong password, when the person signs in, then the refusal of the API is said, and they stay on the page', async () => {
+  test('Given a wrong password, when the person signs in, then the refusal of the API is said until a field is edited, and they stay on the page', async () => {
     server.use(
       http.post(apiUrl('/sign-in'), () =>
         refusal(401, { code: 'SIGN_IN_REFUSED', message: 'Email or password is wrong.' }),
@@ -73,9 +73,12 @@ describe('The sign-in page (/sign-in, D115)', () => {
     );
     const { router } = openSignIn();
 
-    await fill('ada@acme.com', 'wrong password');
+    const user = await fill('ada@acme.com', 'wrong password');
 
     expect(await screen.findByText('Email or password is wrong.')).toBeTruthy();
+    // The password typed again: the refusal spoke of the last one sent.
+    await user.type(screen.getByLabelText('Password'), '!');
+    expect(screen.queryByText('Email or password is wrong.')).toBeNull();
     expect(router.state.location.pathname).toBe(SIGN_IN_PATH);
   });
 

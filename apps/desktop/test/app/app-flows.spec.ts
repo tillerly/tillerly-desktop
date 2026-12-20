@@ -14,6 +14,8 @@ import { AppActionsService } from '../../src/app/app-actions.service';
 import { AppAutoPairingService } from '../../src/app/app-auto-pairing.service';
 import { AppConfirmationsService } from '../../src/app/app-confirmations.service';
 import { AppIpcService } from '../../src/app/app-ipc.service';
+import { AppLogsService } from '../../src/app/app-logs.service';
+import { MachineLogsUtils } from '../../src/app/utils/machine-logs.utils';
 import { RunnerAppService } from '../../src/app/runner-app.service';
 import { DashboardLinksUtils } from '../../src/app/utils/dashboard-links.utils';
 import { TrayMenuUtils } from '../../src/app/utils/tray-menu.utils';
@@ -33,7 +35,6 @@ import { AppUpdatesService } from '../../src/app/app-updates.service';
 import { AppViewService } from '../../src/app/app-view.service';
 import { ConfirmationsService } from '../../src/app/confirmations.service';
 import { LoginItemsRegistry } from '../../src/app/login/login-items.registry';
-import { RunnerAppBusy } from '../../src/app/runner-app.errors';
 import { RunnerCommandsService } from '../../src/app/runner-commands.service';
 import type { AppOptions, AppPhase } from '../../src/app/runner-app.types';
 import { UpdateStateUtils } from '../../src/app/utils/update-state.utils';
@@ -60,7 +61,14 @@ import { AppReadinessService } from '../../src/app/readiness/app-readiness.servi
 import { ReadinessRulesUtils } from '../../src/app/readiness/utils/readiness-rules.utils';
 import { PauseAnswersUtils } from '../../src/app/pause/utils/pause-answers.utils';
 import { PathContainmentUtils } from '../../src/common/utils/path-containment.utils';
-import { CONTROL_PLANE, reportOf, statusOf } from './app-fixtures';
+import {
+  ASKED,
+  CONTROL_PLANE,
+  LAUNCHD_LOGS,
+  reportOf,
+  statusOf,
+  SYSTEMD_LOGS,
+} from './app-fixtures';
 import {
   DesktopInMemory,
   KeychainInMemory,
@@ -108,6 +116,8 @@ let network: NetworkInMemory;
 let pauses: AppPauseService;
 let readiness: AppReadinessService;
 let forwarder: ControlPlaneForwarder;
+let logs: AppLogsService;
+let machineConfirmations: AppConfirmationsService;
 
 beforeEach(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'tl-app-flows-'));
@@ -225,6 +235,7 @@ beforeEach(async () => {
     new NotificationMutesUtils(optional),
     new ErrorUtils(),
   );
+  logs = new AppLogsService(desktop, new MachineLogsUtils());
   views = new AppViewService(
     socket,
     reports,
@@ -236,6 +247,7 @@ beforeEach(async () => {
     approval,
     pauses,
     readiness,
+    logs,
     new AppViewUtils(words, optional),
     config,
   );
@@ -279,9 +291,10 @@ beforeEach(async () => {
   machines = new AppMachineService(
     views,
     machineSettings,
-    new DesktopMachineUtils(optional),
+    new DesktopMachineUtils(optional, new MachineLogsUtils()),
     config,
   );
+  machineConfirmations = new AppConfirmationsService(socket, desktop, words);
   actions = new AppActionsService(
     views,
     commands,
@@ -291,6 +304,9 @@ beforeEach(async () => {
     desktop,
     pauses,
     readiness,
+    machineConfirmations,
+    logs,
+    new DashboardLinksUtils(optional),
   );
   await reports.refresh();
   phases = [];
@@ -476,14 +492,18 @@ describe('one command at a time (D157)', () => {
     ]);
   });
 
-  test('Given a pairing waiting, when a variable is saved, then it is refused: the pairing goes on', async () => {
+  test('Given a pairing waiting, when a variable is saved, then it is refused before anything is asked, in words of its own: the pairing goes on', async () => {
     services.report = reportOf(false, false, false);
     await reports.refresh();
     const paired = pairing.pair();
     await started();
 
-    await expect(changes.change({ kind: 'remove_variable', name: 'HTTPS_PROXY' })).rejects.toThrow(
-      RunnerAppBusy,
+    await expect(changes.change({ kind: 'remove_variable', name: 'HTTPS_PROXY' })).resolves.toBe(
+      false,
+    );
+    expect(desktop.asked).toEqual([]);
+    expect(views.current().failure?.said).toBe(
+      'Another change of this machine is under way: try again once it is done.',
     );
 
     await actions.act('cancel_pairing');
@@ -505,6 +525,16 @@ describe('the machine changed from its page (D206)', () => {
     expect(services.requests).toEqual([
       { command: 'env', set: [{ name: 'GCP_PROJECT', value: VALUE }], unset: [] },
     ]);
+  });
+
+  test('Given a double press on Add, when the second arrives while the first is asked, then it is refused at once, never asked: the first saves, its answer true', async () => {
+    const first = changes.change({ kind: 'set_variable', name: 'GCP_PROJECT', value: VALUE });
+    const second = changes.change({ kind: 'set_variable', name: 'GCP_PROJECT', value: VALUE });
+
+    expect(await second).toBe(false);
+    expect(await first).toBe(true);
+    expect(desktop.asked.map(({ title }) => title)).toEqual(['Give GCP_PROJECT to your sessions?']);
+    expect(runner.configured).toEqual([['variable', 'add', 'GCP_PROJECT']]);
   });
 
   test('Given a session running, when a variable is given, then the question says it will fail too; removed, it is asked only then', async () => {
@@ -948,6 +978,17 @@ describe('Tillerly Desktop’s windows (D180)', () => {
     expect(desktop.quitted).toBe(false);
   });
 
+  test('Given an action the machine does not offer now, when the page asks it, then nothing is done: a page cannot run a command of the machine at a moment it chooses', async () => {
+    const { ipc } = shellWith(options);
+    ipc.register();
+    expect(machines.machine.value.actions).not.toContain('start');
+
+    await desktop.handlers.get('tillerly-desktop:act-on-machine')?.handler('start');
+    await Promise.resolve();
+
+    expect(services.ran).toEqual([]);
+  });
+
   test('Given a change the application fails at — another command runs —, when the page asks it, then it is told it was not done', async () => {
     const { ipc } = shellWith(options);
     ipc.register();
@@ -963,6 +1004,65 @@ describe('Tillerly Desktop’s windows (D180)', () => {
 
     expect(desktop.dashboards).toEqual([null, '/settings/runner']);
     expect(desktop.opened).toEqual([]);
+  });
+
+  test('Given the window on the join page a link opened, when Open Tillerly or the Dock’s icon is asked, then the window goes to the dashboard’s root; on a page of the dashboard it stays where it is', async () => {
+    const { shell } = shellWith(options);
+    shell.onApplicationBootstrap();
+    desktop.dashboards.length = 0;
+    desktop.shown = '/join';
+
+    await actions.act('open_tillerly');
+    desktop.activated();
+    desktop.shown = '/t/acme/work';
+    await actions.act('open_tillerly');
+
+    await vi.waitFor(() => expect(desktop.dashboards).toEqual(['/', '/', null]));
+    shell.onApplicationShutdown();
+  });
+});
+
+describe('Show the logs (D205)', () => {
+  test('Given the logs in a file the system opens, when they are shown, then nothing is said; when it answers why it did not, the menu and the page say it, until they open', async () => {
+    await actions.act('show_logs');
+    expect(desktop.openedPaths).toEqual([LAUNCHD_LOGS]);
+    expect(views.current().machine.logsNotOpened).toBeNull();
+
+    desktop.openPathSays = 'Failed to open path';
+    await actions.act('show_logs');
+    expect(views.current().machine.logsNotOpened).toBe('Failed to open path');
+    expect(machines.machine.value.logs.notOpened).toBe('Failed to open path');
+
+    desktop.openPathSays = '';
+    await actions.act('show_logs');
+    expect(views.current().machine.logsNotOpened).toBeNull();
+  });
+
+  test('Given logs read by a command — systemd’s journal —, when they are shown, then nothing is opened: the window shows This machine, which names the command', async () => {
+    services.report = reportOf(true, true, true, false, SYSTEMD_LOGS);
+    await reports.refresh();
+
+    await actions.act('show_logs');
+
+    expect(desktop.openedPaths).toEqual([]);
+    expect(desktop.dashboards).toEqual(['/settings/runner']);
+    expect(machines.machine.value.logs.command).toBe(SYSTEMD_LOGS);
+  });
+});
+
+describe('a Machine confirmation’s window opened again (D220)', () => {
+  test('Given a job asking whose window the person closed, when the tray or the page asks it, then the window opens again; with none asking, nothing opens', async () => {
+    machineConfirmations.onApplicationBootstrap();
+    socket.status.next(statusOf('online', [], null, [ASKED]));
+    expect(desktop.windows).toHaveLength(1);
+
+    await actions.act('open_confirmation');
+    expect(desktop.windows).toHaveLength(2);
+
+    socket.status.next(statusOf('online'));
+    await actions.act('open_confirmation');
+    expect(desktop.windows).toHaveLength(2);
+    machineConfirmations.onApplicationShutdown();
   });
 });
 

@@ -14,6 +14,13 @@ const bridge: RunnerAppBridge = {
       ipcRenderer.removeListener(APP_CHANNELS.view, handler);
     };
   },
+  onShown: (listener) => {
+    const handler = () => listener();
+    ipcRenderer.on(APP_CHANNELS.shown, handler);
+    return () => {
+      ipcRenderer.removeListener(APP_CHANNELS.shown, handler);
+    };
+  },
   answerConfirmation: (answer) => ipcRenderer.invoke(APP_CHANNELS.confirmation, answer),
 };
 

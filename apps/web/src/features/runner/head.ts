@@ -34,6 +34,7 @@ const PHASE_HEAD: Record<Exclude<DesktopMachinePhase, 'online'>, MachineHead> = 
   pairing: { glyph: 'running', key: 'head.pairing' },
   unpairing: { glyph: 'running', key: 'head.unpairing' },
   getting_ready: { glyph: 'running', key: 'head.gettingReady' },
+  repairing: { glyph: 'running', key: 'head.repairing' },
   failed: { glyph: 'failed', key: 'head.failed' },
 };
 

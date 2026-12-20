@@ -17,8 +17,10 @@ import {
   PORTS,
   ROOT,
   STACK_DIR,
+  VENDORS_URL,
   WEB_DIR,
 } from './stack.constants';
+import { ANTHROPIC_PATH } from '../vendors/vendors.constants';
 
 const NODE = process.execPath;
 const TSC = resolve(ROOT, 'node_modules', 'typescript', 'bin', 'tsc');
@@ -103,6 +105,8 @@ const apiEnvironment = (): NodeJS.ProcessEnv => ({
   DATABASE_URL: e2eDatabaseUrl(),
   // Development's Mailpit (compose.yaml): each spec reads the codes sent to recipients of its own.
   TILLERLY_SMTP_URL: MAILPIT.smtpUrl,
+  // A harness's API key is tested against the fake vendors' Anthropic (D216), never the real one.
+  TILLERLY_HARNESS_API_URL: `${VENDORS_URL}${ANTHROPIC_PATH}`,
 });
 
 // The whole stack, started before the first test; what it returns stops it after the last.

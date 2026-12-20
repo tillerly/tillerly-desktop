@@ -24,6 +24,8 @@ export const appActionSchema = z.enum([
   'open_tillerly',
   'open_machine',
   'show_logs',
+  // The window of a Machine confirmation opened again, while a job asks (D220).
+  'open_confirmation',
   // The pairing, with another's control plane (D180).
   'pair',
   'cancel_pairing',

@@ -8,7 +8,7 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from '@tillerly/ui/atoms/message-scroller';
-import { isBrief, SCROLL_ANCHOR } from '../chat';
+import { briefByOf, SCROLL_ANCHOR } from '../chat';
 import { plannerRunOf } from '../plan-status';
 import {
   answersOf,
@@ -51,7 +51,7 @@ const Stream = ({ plan, mine, questions }: StreamProps) => (
                 message={message}
                 owner={plan.owner}
                 mine={mine}
-                brief={isBrief(index, message)}
+                briefBy={briefByOf(index, message, plan, mine)}
               />
             </MessageScrollerItem>
           ))}

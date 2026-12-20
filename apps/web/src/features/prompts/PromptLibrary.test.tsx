@@ -522,7 +522,7 @@ describe('the actors in the sidebar', () => {
       meView(),
     );
 
-    const list = await screen.findByRole('navigation', { name: 'Actors' });
+    const list = await screen.findByRole('navigation', { name: 'Agents' });
     await within(list).findByText('Careful resolver · v3');
     const links = within(list).getAllByRole('link');
     expect(links.map((link) => link.getAttribute('href'))).toEqual(

@@ -36,6 +36,7 @@ export const HarnessApiKey = ({ harness }: { harness: HarnessView }) => {
       expires={false}
       busy={save.isPending}
       error={save.error}
+      forgetError={save.reset}
       onCancel={credential === null ? undefined : () => setReplacing(false)}
       onSubmit={(body) =>
         save.mutate({ id: harness.id, body }, { onSuccess: () => setReplacing(false) })

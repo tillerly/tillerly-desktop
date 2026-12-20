@@ -89,7 +89,12 @@ export class PrismaConnectorRepository extends ConnectorRepository {
     return this.prisma.connector
       .create({
         data: {
-          ...connector,
+          key: connector.key,
+          name: connector.name,
+          description: connector.description,
+          url: connector.url,
+          authScheme: connector.authScheme,
+          tracker: connector.tracker,
           tenantId,
           memberId,
           kind: this.mapper.kindOf(connector),
@@ -104,11 +109,10 @@ export class PrismaConnectorRepository extends ConnectorRepository {
       );
   }
 
+  // The connector's fields changed, its last test kept: a change of what is tested is tested again by
+  // the service, which records its outcome (ConnectorRulesUtils.retestsUpdate).
   async update({ memberId }: OwnerRef, id: string, change: ConnectorChange): Promise<void> {
-    await this.prisma.connector.update({
-      where: { id, memberId },
-      data: { ...change, ...UNCHECKED },
-    });
+    await this.prisma.connector.update({ where: { id, memberId }, data: change });
   }
 
   async resetStatus({ memberId }: OwnerRef, id: string): Promise<void> {
@@ -147,12 +151,25 @@ export class PrismaConnectorRepository extends ConnectorRepository {
 
   // The minimum of tools is the catalogue's, never a column.
   async ensureDefault(
-    { minimumTools: _code, ...defaults }: ConnectorDefaults,
+    defaults: ConnectorDefaults,
     { tenantId, memberId }: OwnerRef,
   ): Promise<void> {
     await this.prisma.connector.upsert({
       where: { memberId_key: { memberId, key: defaults.key } },
-      create: { ...defaults, tenantId, memberId, builtIn: true },
+      create: {
+        key: defaults.key,
+        name: defaults.name,
+        description: defaults.description,
+        kind: defaults.kind,
+        authMode: defaults.authMode,
+        authScheme: defaults.authScheme,
+        url: defaults.url,
+        harnessServerName: defaults.harnessServerName,
+        tracker: defaults.tracker,
+        tenantId,
+        memberId,
+        builtIn: true,
+      },
       // The description is the code's, rewritten at every start like an actor's: the member
       // never edits a built-in one.
       update: {

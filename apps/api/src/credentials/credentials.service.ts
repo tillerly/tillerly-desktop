@@ -22,6 +22,7 @@ import type {
   CredentialSummary,
 } from './credentials.types';
 import { credentialSecretSchema } from './credentials.validators';
+import { CredentialExpiryUtils } from './utils/credential-expiry.utils';
 import { CredentialSecretUtils } from './utils/credential-secret.utils';
 import type { OwnerRef } from '../tenancy/tenancy.interface';
 
@@ -35,6 +36,7 @@ export class CredentialsService {
     private readonly crypto: CryptoService,
     private readonly secrets: CredentialSecretUtils,
     private readonly json: JsonUtils,
+    private readonly expiry: CredentialExpiryUtils,
   ) {}
 
   summarize(credential: CredentialRecord, now = new Date()): CredentialSummary {
@@ -64,6 +66,7 @@ export class CredentialsService {
   }
 
   async update(owner: OwnerRef, id: string, input: CredentialUpdateBody): Promise<void> {
+    assertNoRefusal(this.expiry.pastRefusalOf(input.expiresAt, new Date()));
     assertAffected(
       await this.credentials.update(owner, id, this.mapper.toChange(input)),
       () => new CredentialNotFound(id),
@@ -91,6 +94,11 @@ export class CredentialsService {
     await this.credentials.recordValidation(validation, new Date());
   }
 
+  // The member's API key of a harness as it is stored, to be tested: null without one.
+  async storedForHarness(harnessId: string, owner: OwnerRef): Promise<StoredCredential | null> {
+    return this.credentials.findStoredForHarness(harnessId, owner);
+  }
+
   // The member's API key the harness runs with, decrypted for that run (D30).
   async harnessApiKey(harnessId: string, owner: OwnerRef): Promise<string | null> {
     const stored = await this.credentials.findStoredForHarness(harnessId, owner);
@@ -103,6 +111,7 @@ export class CredentialsService {
 
   private dataOf(scheme: AuthScheme, input: CredentialInputBody): CredentialData {
     assertNoRefusal(this.secrets.refusalOf({ scheme, input }));
+    assertNoRefusal(this.expiry.pastRefusalOf(input.expiresAt, new Date()));
     const { secret, hint } = this.secrets.seal({ scheme, input });
     return {
       label: input.label,

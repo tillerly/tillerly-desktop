@@ -58,6 +58,8 @@ export const ProjectForm = ({ project, projects, connectors, editing }: ProjectF
   const update = useUpdateProject();
   const { edits, edit, reset, saved } = editing;
   const values = withProjectEdits(project, edits);
+  // Nothing changed, nothing to send or to discard: both buttons wait for a change.
+  const changed = projectFormChanged(project, values);
   const form = useSchemaForm(
     () => projectBody(values),
     (body) =>
@@ -72,6 +74,7 @@ export const ProjectForm = ({ project, projects, connectors, editing }: ProjectF
         },
       ),
     PROJECT_FIELD_ISSUES,
+    update,
   );
 
   const roleField = (role: ConnectorRole) => {
@@ -144,14 +147,10 @@ export const ProjectForm = ({ project, projects, connectors, editing }: ProjectF
         <ErrorNotice error={update.error} />
       </FieldGroup>
       <footer className="flex justify-end gap-2 border-t px-6 py-4">
-        <Button
-          variant="outline"
-          disabled={!projectFormChanged(project, values)}
-          onClick={() => reset()}
-        >
+        <Button variant="outline" disabled={!changed} onClick={() => reset()}>
           {t('configure.discard')}
         </Button>
-        <BusyButton busy={update.isPending} onClick={form.submit}>
+        <BusyButton busy={update.isPending} disabled={!changed} onClick={form.submit}>
           {t('configure.save')}
         </BusyButton>
       </footer>

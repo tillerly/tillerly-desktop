@@ -56,7 +56,9 @@ counts in every group its member was in at its instant — once per group, thoug
 hold it.
 
 - **The sessions' spend** (`RunQueriesService.spendWithin`): grouped by PostgreSQL by group, period,
-  bucket and agent, and over each period (`GROUPING SETS`), on `runs (tenant_id, finished_at)`:
+  bucket and agent, and over each period (`GROUPING SETS`), on `runs (tenant_id, finished_at)`, of
+  the sessions that started — one cancelled before it started never ran and is no session, as Settings ›
+  Harness counts them (`costTotals`, [costs](costs.md#where-costs-are-summed)) —:
   what they cost, how many, how many were interrupted — ended by `RUN_ENDINGS.interrupted`,
   `runnerStopped` or `runnerRevoked` (`INTERRUPTED_ENDINGS`), never by their harness —, read from the
   sentence kept on the run: one reworded keeps its former words beside it
@@ -129,9 +131,13 @@ it getting better? Nothing to do there but read.
   day, Spent on a chart, no previous period. A period after today falls back on it, Day over 366 days
   on the period's own granularity, a team with no id on the viewer. A control replaces the history's
   entry; a breakdown's row is a link, a page of it.
-- **The head**: whose figures (`ScopeSelect`, `scopes.ts`: **Me**; the organization and every team for
-  its admin; the teams a team's admin administers; the member opened from a row, named as the scope
-  shown), the period (`PeriodPicker`: the presets and the Calendar in range mode, opened on the
+- **The head**: whose figures (`ScopeSelect`, `scopes.ts`: **Me**; in an organization, the organization
+  and every team for its admin, the teams a team's admin administers; the member opened from a row,
+  named as the scope shown — no menu at all when **Me** is all it would offer, `offersScopeChoice`: in a person's own tenant, and for an organization's member who administers no team).
+  In a person's own tenant (D174) it offers nothing but **Me**, whatever their organization's teams
+  (`OFFERED_IN` by the tenant's kind, `useTenantKind` of the members barrel), and the teams are never
+  asked for there: `useTeams` of the teams barrel is enabled in an organization only, which the API
+  would otherwise refuse `403 NOT_AN_ORGANIZATION` at every open and slow poll. Then the period (`PeriodPicker`: the presets and the Calendar in range mode, opened on the
   period shown, a click starting another — its first day alone is one day —, **Show these days**;
   All time waits for `historyFrom`), the granularity (`BucketChoice`, a `Segmented`: chosen from the
   period by `bucketFor` — 31 days by day, 183 by week, beyond by month —, Day disabled over 366 days
@@ -149,7 +155,10 @@ it getting better? Nothing to do there but read.
   column — short heads, the tiles saying them whole —, sorted by Spent and by any column pressed, a
   figure missing last; the name a link to its scope over the same days.
 - **States**: the tiles' and the chart's places kept while the first figures are read
-  (`OutcomesSkeleton`); a period where nothing happened says so and offers longer ones (`QuietPeriod`);
+  (`OutcomesSkeleton`); a period where nothing happened says so and offers the presets that reach
+  further back — Last 90 days, Last 12 months, All time once the first day is known — with "Try a
+  longer period"; none, nor that sentence, once the period begins on or before the history's first day,
+  All time's always (`quietPresetsOf`, `quietDescriptionOf`, `QuietPeriod`);
   a refusal in the API's words (`Async`'s `ErrorNotice`); the stale line when a refresh failed. Another
   period keeps the figures shown until its own arrive (`keepPreviousData`); they are read again at
   `SLOW_MS`.
@@ -210,7 +219,7 @@ flowchart LR
 
 ## Tests
 
-[`outcomes.spec.ts`](../apps/api/test/integration/outcomes.spec.ts) builds its human actions' repository with `OptionalUtils` (D159).
+[`outcomes.spec.ts`](../apps/api/test/integration/outcomes.spec.ts) builds its human actions' repository with `OptionalUtils` (D159); a session cancelled before it started is counted in no period, seen failing without `r.started_at IS NOT NULL` in `spendWithin`.
 [`statement-budget.spec.ts`](../apps/api/test/budget/statement-budget.spec.ts): 700 days of an organization of 5 members — 140,000 sessions with their events, 2,800 merges, 7,000 waits — read by week in as many statements as one week, within `OUTCOMES_BUDGET_MS` (500 ms on the development machine, about 190 measured).
 [`people.isolation.spec.ts`](../apps/api/test/isolation/people.isolation.spec.ts): the route as a door, the viewer's own naming nobody and another organization's team or member answered as a missing one ([tenancy](tenancy.md)).
 

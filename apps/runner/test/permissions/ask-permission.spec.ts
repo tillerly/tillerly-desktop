@@ -199,6 +199,8 @@ describe('ask_permission: a command outside the sandbox', () => {
     await until(() => permissions.asked().length === 1);
     answerLast('once');
     await until(() => confirmations.asking.value.length === 1);
+    // Asked of the machine as what a Permission request allowed, not as a line of the Policy.
+    expect(confirmations.asking.value[0]?.reason).toBe('permission_request');
     confirmations.answer({ id: confirmations.asking.value[0]?.id ?? '', confirmed: true });
 
     expect(await answer).toEqual({

@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { assertFound } from '../../common/assert';
 import { DEFAULT_PRIORITY, REPOSITORIES_NOTICE } from '../../plans/plans.constants';
-import type { WithoutReassignable } from '../../tenancy/tenancy.types';
 import { PlanDraftsService } from '../../plans/drafts/plan-drafts.service';
 import { PlanConversationService } from '../../plans/plan-conversation.service';
 import { PlansService } from '../../plans/plans.service';
@@ -18,7 +17,7 @@ import {
   updatePlanShape,
 } from '../mcp.validators';
 import { ToolResultUtils } from '../utils/tool-result.utils';
-import type { PlanDetailView } from '../../plans/plans.types';
+import type { PlannerPlan } from '../../plans/plans.interface';
 
 // The planner reads its plan and edits its drafts, the same drafts the human edits on the dashboard.
 @Injectable()
@@ -38,7 +37,9 @@ export class PlannerTools implements ToolRegistrar<PlanRunContext> {
           'The plan: its title, summary, epic, repositories, and every draft with its id. The human may have edited the drafts.',
       },
       () =>
-        this.results.guarded(async () => this.plannerView(await this.plans.detail(owner, planId))),
+        this.results.guarded(async () =>
+          this.plannerView(await this.plans.ofPlanner(owner, planId)),
+        ),
     );
 
     server.registerTool(
@@ -65,7 +66,7 @@ export class PlannerTools implements ToolRegistrar<PlanRunContext> {
             },
             REPOSITORIES_NOTICE.planner,
           );
-          const plan = await this.plans.detail(owner, planId);
+          const plan = await this.plans.ofPlanner(owner, planId);
           return {
             saved: true,
             repositories: plan.repositories.map((repository) => repository.name),
@@ -80,25 +81,30 @@ export class PlannerTools implements ToolRegistrar<PlanRunContext> {
           'Create a ticket draft, or update the one with this id. One repository per ticket. position is T<N>: omitted, the ticket goes last; a ticket can only be blocked by tickets before it.',
         inputSchema: saveTicketDraftShape,
       },
-      ({ id, repository, ...input }) =>
+      (draft) =>
         this.results.guarded(async () => {
           const plan = await this.plans.getOrThrow(owner, planId);
           const project = assertFound(
-            plan.projects.find((candidate) => candidate.name === repository),
+            plan.projects.find((candidate) => candidate.name === draft.repository),
             () =>
               new NotARepositoryOfPlan(
-                repository,
+                draft.repository,
                 plan.projects.map((candidate) => candidate.name),
               ),
           );
           const ticket = await this.drafts.saveTicket(owner, {
             planId,
-            id,
+            id: draft.id,
             input: {
-              ...input,
               projectId: project.id,
-              priority: input.priority ?? DEFAULT_PRIORITY,
-              blockedBy: input.blockedBy ?? [],
+              type: draft.type,
+              title: draft.title,
+              impactedService: draft.impactedService,
+              storyPoints: draft.storyPoints,
+              priority: draft.priority ?? DEFAULT_PRIORITY,
+              description: draft.description,
+              blockedBy: draft.blockedBy ?? [],
+              position: draft.position,
             },
           });
           return {
@@ -129,9 +135,9 @@ export class PlannerTools implements ToolRegistrar<PlanRunContext> {
           'Create an ADR draft, or update the one with this id. body: Context, Decisions (Decision, Alternatives rejected, Rationale), Consequences.',
         inputSchema: saveAdrDraftShape,
       },
-      ({ id, ...input }) =>
+      ({ id, title, tags, body }) =>
         this.results.guarded(async () => ({
-          id: (await this.drafts.saveAdr(owner, { planId, id, input })).id,
+          id: (await this.drafts.saveAdr(owner, { planId, id, input: { title, tags, body } })).id,
         })),
     );
 
@@ -152,9 +158,10 @@ export class PlannerTools implements ToolRegistrar<PlanRunContext> {
           'Add a term of the ubiquitous language to publish on the domain page, or update it (same id, or same term).',
         inputSchema: saveDomainTermShape,
       },
-      ({ id, ...input }) =>
+      ({ id, term, definition }) =>
         this.results.guarded(async () => ({
-          id: (await this.drafts.saveDomainTerm(owner, { planId, id, input })).id,
+          id: (await this.drafts.saveDomainTerm(owner, { planId, id, input: { term, definition } }))
+            .id,
         })),
     );
 
@@ -183,7 +190,7 @@ export class PlannerTools implements ToolRegistrar<PlanRunContext> {
   }
 
   // What the planner reads of its plan: the drafts with their ids, and what is already published.
-  private plannerView(plan: WithoutReassignable<PlanDetailView>): object {
+  private plannerView(plan: PlannerPlan): object {
     return {
       title: plan.title,
       summary: plan.summary,

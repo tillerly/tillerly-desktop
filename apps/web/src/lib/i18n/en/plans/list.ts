@@ -55,12 +55,23 @@ export const listWords = {
     repositoriesPicked: 'Repositories involved ({{count}})',
     search: 'Search',
     noMatch: 'No repository matches.',
+    // No repository listed at all: the search finds nothing whatever is typed, so it says where they
+    // come from.
+    noRepository:
+      'No repository yet: import yours or set their folder on <projects>Settings › Projects</projects>.',
     brief: 'What do you want to build?',
     // The brief: CONTEXT.md, Planning. The planner writes the drafts in English whatever the brief's language.
     briefDescription:
       'Your first message to the planner. Write it in any language: the drafts will be in English.',
     start: 'Start planning',
     starting: 'Starting…',
+    // Leaving the form with something typed or chosen, before the plan starts.
+    leave: {
+      title: 'Discard this new plan?',
+      description: 'What you wrote and chose is not saved: no plan starts.',
+      confirm: 'Discard',
+      keep: 'Keep editing',
+    },
   },
   // A plan's epic (CONTEXT.md, Epic), optional: none, a new one, or an open epic of the trackers of
   // its repositories. The words name no tracker.

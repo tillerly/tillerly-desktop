@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { MembersService } from '../members/members.service';
-import type { Unnamed, WithoutReassignable } from '../tenancy/tenancy.types';
 import type { CurrentMember } from '../members/members.interface';
 import { assertAffectedOr, assertFound, assertNoRefusal } from '../common/assert';
 import type { DomainError } from '../common/domain-error';
@@ -15,7 +14,12 @@ import { PlanConversationRepository } from './plan-conversation.repository';
 import { PlanMapper } from './plan.mapper';
 import { PlanRepository } from './plan.repository';
 import { PlanBeingPublished, PlanNotFound, PlanNotYours } from './plans.errors';
-import type { ImportTicketInput, PlanRecord, PlanSummaryRecord } from './plans.interface';
+import type {
+  ImportTicketInput,
+  PlannerPlan,
+  PlanRecord,
+  PlanSummaryRecord,
+} from './plans.interface';
 import type {
   CreatePlanBody,
   NoticeAuthor,
@@ -57,32 +61,29 @@ export class PlansService {
   // may reassign it.
   async list(viewer: CurrentMember, query: PageQuery): Promise<Page<PlanSummaryView>> {
     const { rows, next } = await this.plans.page(viewer, query);
-    const items = await this.members.reassignableFor(
-      viewer,
-      await this.members.named(viewer, await this.summariesOf(viewer, rows)),
-    );
-    return { items, next };
+    return { items: await this.summariesOf(viewer, rows), next };
   }
 
   // The plan as the dashboard shows it to the viewer.
   async get(viewer: CurrentMember, id: string): Promise<PlanDetailView> {
-    const [view] = await this.members.reassignableFor(viewer, [await this.detail(viewer, id)]);
-    return assertFound(view, () => new PlanNotFound(id));
-  }
-
-  // The plan as anyone reads it, its planner included.
-  async detail(tenant: TenantRef, id: string): Promise<WithoutReassignable<PlanDetailView>> {
-    const plan = await this.getOrThrow(tenant, id);
+    const plan = await this.getOrThrow(viewer, id);
     const [[summary], messages, questions, ticketDrafts] = await Promise.all([
-      this.summariesOf(tenant, [plan]),
+      this.summariesOf(viewer, [plan]),
       this.conversation.messages(id),
       this.conversation.questions(id),
       this.ticketViews.of(plan),
     ]);
-    const [named] = await this.members.named(tenant, [
-      this.mapper.toDetailView(plan, { summary, messages, questions, ticketDrafts }),
+    return this.mapper.toDetailView(plan, { summary, messages, questions, ticketDrafts });
+  }
+
+  // The plan as its planner reads it: its drafts, its questions and its repositories.
+  async ofPlanner(tenant: TenantRef, id: string): Promise<PlannerPlan> {
+    const plan = await this.getOrThrow(tenant, id);
+    const [questions, ticketDrafts] = await Promise.all([
+      this.conversation.questions(id),
+      this.ticketViews.of(plan),
     ]);
-    return assertFound(named, () => new PlanNotFound(id));
+    return this.mapper.toPlannerPlan(plan, { questions, ticketDrafts });
   }
 
   // A new plan starts with the human's brief, which the planner answers right away. The repository
@@ -147,7 +148,7 @@ export class PlansService {
   // write too: the planner reads it at its next turn, with the repositories as they are then.
   // Only its owner changes a plan: the notice names them.
   async update(viewer: CurrentMember, id: string, input: UpdatePlanBody): Promise<PlanDetailView> {
-    const [{ owner }] = await this.members.named(viewer, [{ ownerId: viewer.memberId }]);
+    const [owner] = await this.members.ownersOf(viewer, [viewer.memberId]);
     await this.change(viewer, id, input, owner.name);
     return this.get(viewer, id);
   }
@@ -251,22 +252,28 @@ export class PlansService {
     return plan;
   }
 
-  // Each plan with its sessions' facts, its open questions and its merged tickets, each read for the
-  // whole list at once (D122): a statement per plan took the pool whole.
+  // Each plan with its sessions' facts, its open questions, its merged tickets, its owner and whether
+  // the viewer may reassign it, each read for the whole list at once (D122): a statement per plan
+  // took the pool whole.
   private async summariesOf(
-    tenant: TenantRef,
+    viewer: CurrentMember,
     plans: readonly PlanSummaryRecord[],
-  ): Promise<Unnamed<WithoutReassignable<PlanSummaryView>>[]> {
-    const [runs, openQuestions, mergedTickets] = await Promise.all([
+  ): Promise<PlanSummaryView[]> {
+    const ownerIds = plans.map((plan) => plan.owner.memberId);
+    const [runs, openQuestions, mergedTickets, owners, reassignable] = await Promise.all([
       this.runs.planRunFactsOf(plans.map((plan) => this.mapper.toPlanTickets(plan))),
       this.conversation.openQuestionCounts(plans.map((plan) => plan.id)),
-      this.ticketViews.mergedCountsOf(tenant, plans),
+      this.ticketViews.mergedCountsOf(viewer, plans),
+      this.members.ownersOf(viewer, ownerIds),
+      this.members.reassignableOwners(viewer, ownerIds),
     ]);
     return plans.map((plan, index) =>
       this.mapper.toSummary(plan, {
         runs: runs[index],
         openQuestions: openQuestions[index],
         mergedTickets: mergedTickets[index],
+        owner: owners[index],
+        reassignable: reassignable[index],
       }),
     );
   }

@@ -1,10 +1,14 @@
 import type { MyRunnerView, RunnerView } from '@tillerly/contracts/runners/runners.types';
+import type { DesktopMachinePhase } from '@tillerly/desktop/bridge/bridge.types';
 import type { ParseKeys } from 'i18next';
 import { cadenceOf, PRESENCE_GLYPH, type RunnerCadence } from '@/features/my-runner';
+import type { MachineHead } from '@/features/runner';
 import type { GlyphState } from '@tillerly/ui/molecules/StatusGlyph';
 
-// The line of the member's Runner in the sidebar (D138): the glyph on its icon's corner, when there is
-// one, what it says, and the sessions it runs while it is online.
+// The line of the member's machine in the sidebar (D138). In a browser it says the connection's words
+// (CONTEXT.md, Machine): whether the API hears the machine — the glyph on its icon's corner, when there
+// is one, what it says, and the sessions it runs while it is online. In Tillerly Desktop it says what
+// This machine's head says, read from the application as the head reads it.
 export interface RunnerLine {
   badge: GlyphState | null;
   label: ParseKeys<'shell'>;
@@ -43,3 +47,15 @@ export const runnerLineOf = (
   const line = mine.paused ? PAUSED : LINE[cadenceOf(mine.runner)];
   return { badge: line.badge, label: line.label, sessions: sessionsOf(mine.runner) };
 };
+
+// In Tillerly Desktop, the glyph of This machine's head on the bot's corner, but while the machine is at
+// work — ready, running sessions —: the bot alone then, as a machine online in a browser.
+export const machineBadgeOf = ({ glyph }: MachineHead): GlyphState | null =>
+  glyph === 'done' ? null : glyph;
+
+// Whether the machine's phase the application tells moved since the line last read it: the first one
+// told, while the API is read anyway, is no move.
+export const phaseMoved = (
+  before: DesktopMachinePhase | undefined,
+  now: DesktopMachinePhase | undefined,
+): boolean => before !== undefined && now !== undefined && before !== now;

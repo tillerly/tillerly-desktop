@@ -15,6 +15,7 @@ import { INTEGRATIONS } from '../connectors/catalogue-fixtures';
 import { connectorViewOf } from './policy-fixtures';
 import type { AddPolicyRuleBody } from '../../src/policies/policies.types';
 import { PolicyLimitsUtils } from '../../src/policies/utils/policy-limits.utils';
+import { DestinationLimitsUtils } from '../../src/policies/utils/destination-limits.utils';
 import { PolicyPromptUtils } from '../../src/policies/utils/policy-prompt.utils';
 import { addPolicyRuleBodySchema } from '../../src/policies/policies.validators';
 
@@ -22,12 +23,12 @@ import { addPolicyRuleBodySchema } from '../../src/policies/policies.validators'
 // Always's transaction counts it; a command written as a line refused by the schema; the note a
 // session's prompt is given; the mapper's rows, views, connector tools and refusals (D155); and
 // the capability a job of the member's Policy needs of its Runner.
-const limits = new PolicyLimitsUtils(new OptionalUtils());
+const limits = new PolicyLimitsUtils(new OptionalUtils(), new DestinationLimitsUtils());
 const mapper = new PolicyMapper();
 const codeGrants = new CodeGrantsUtils(
   new IntegrationsUtils(INTEGRATIONS),
   new OptionalUtils(),
-  new PolicyLimitsUtils(new OptionalUtils()),
+  new PolicyLimitsUtils(new OptionalUtils(), new DestinationLimitsUtils()),
 );
 const API_PORT = 4100;
 
@@ -51,6 +52,24 @@ describe("The code's fixed limits on a member's Policy (D153)", () => {
     ['pip3 install acme-tools', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
     ['uvx --from acme-tools acme', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
     ['kubectl get pods', null],
+    ['busybox sh', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
+    ['toybox sh', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
+    ['nodejs x.js', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
+    ['pypy3 x.py', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
+    ['caffeinate -i sh', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
+    ['openssl s_client -connect evil.test:443', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
+    ['git-receive-pack x', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
+    ['/usr/libexec/git-core/git-upload-pack x', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
+    ['gh pr merge 1 --admin', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
+    ['glab mr merge 1', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
+    ['./run.sh', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
+    ['bin/deploy --prod', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
+    ['A=1 git push', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
+    ['X=1 ./run.sh', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
+    ['. run.sh', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
+    ['source run.sh', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
+    ['/usr/local/bin/aws s3 ls', null],
+    ['gitleaks detect', null],
   ])(
     'Given the command %s for the Resolver, when it is checked, then the refusal is %s',
     (command, code) => {
@@ -141,6 +160,57 @@ describe("The code's fixed limits on a member's Policy (D153)", () => {
     expect(
       refusalOf({ kind: 'destination', host: '127.0.0.1', port: 5432, agents: ['resolver'] }),
     ).toBeNull();
+  });
+
+  test.each([
+    ['0x7f.1', API_PORT, 'DESTINATION_NEVER_REACHED'],
+    ['0.0.0.0', API_PORT, 'DESTINATION_NEVER_REACHED'],
+    ['2130706433', API_PORT, 'DESTINATION_NEVER_REACHED'],
+    ['*.com', 443, 'DESTINATION_WHOLE_DOMAIN'],
+    ['github.com', 443, 'DESTINATION_CODE_HOST'],
+    ['api.github.com', 443, 'DESTINATION_CODE_HOST'],
+    ['*.github.com', 443, 'DESTINATION_CODE_HOST'],
+    ['gitlab.com', 22, 'DESTINATION_CODE_HOST'],
+    ['bitbucket.org', 443, 'DESTINATION_CODE_HOST'],
+    ['140.82.121.5', 443, 'DESTINATION_CODE_HOST'],
+    ['2354215173', 443, 'DESTINATION_CODE_HOST'],
+    ['169.254.169.254', 80, 'DESTINATION_CLOUD_METADATA'],
+    ['2852039166', 80, 'DESTINATION_CLOUD_METADATA'],
+    ['0xa9.0xfe.0xa9.0xfe', 80, 'DESTINATION_CLOUD_METADATA'],
+    ['metadata.google.internal', 80, 'DESTINATION_CLOUD_METADATA'],
+    ['100.100.100.200', 80, 'DESTINATION_CLOUD_METADATA'],
+    ['*.githubusercontent.com', 443, null],
+    ['*.example.com', 443, null],
+    ['notgithub.com', 443, null],
+    ['203.0.113.7', 443, null],
+    ['localhost', 5432, null],
+  ])(
+    'Given the destination %s:%i, when it is checked — an address written as a number read as the one it is —, then the refusal is %s (D153)',
+    (host, port, code) => {
+      expect(refusalOf({ kind: 'destination', host, port, agents: ['resolver'] })).toBe(code);
+    },
+  );
+
+  test('Given a code host, the metadata and a whole domain, when they are refused, then the words name the host as written and why', () => {
+    const messageOf = (host: string) =>
+      limits.refusalOf(
+        limits.factsOfRule(
+          { kind: 'destination', host, port: 443, agents: ['resolver'] },
+          false,
+          API_PORT,
+          0,
+        ),
+      )?.message;
+
+    expect(messageOf('api.github.com')).toBe(
+      "api.github.com is a code host's: a session never reaches it, whatever a rule says — the machine pushes its branches.",
+    );
+    expect(messageOf('2852039166')).toBe(
+      '2852039166 is where a cloud serves its metadata and its credentials: a session never reaches it.',
+    );
+    expect(messageOf('*.com')).toBe(
+      '*.com names every host of a whole top-level domain: name one domain of it, such as *.example.com.',
+    );
   });
 
   test('Given every tool, when its connector is one the code integrates, then it is refused; a custom server may give every tool, and an integrated one a tool by name', () => {

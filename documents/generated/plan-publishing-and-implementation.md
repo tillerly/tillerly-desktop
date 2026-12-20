@@ -14,7 +14,7 @@ The prose is in [the node](../plan-publishing-and-implementation.md).
 
 | File | What it is |
 | --- | --- |
-| [`apps/api/src/plans/implementation/implementation.constants.ts`](../../apps/api/src/plans/implementation/implementation.constants.ts) | Constants: `PLAN_IMPLEMENTATION_MS`, `PLAN_IMPLEMENTATION`. |
+| [`apps/api/src/plans/implementation/implementation.constants.ts`](../../apps/api/src/plans/implementation/implementation.constants.ts) | Constants: `PLAN_IMPLEMENTATION_MS`, `PLAN_IMPLEMENTATION`, `IMPLEMENTATION_TRIGGER`, `START_TRIGGER`. |
 | [`apps/api/src/plans/implementation/implementation.errors.ts`](../../apps/api/src/plans/implementation/implementation.errors.ts) | Refusals: `PlanNotPublished`, `PlanTicketNotFound`, `TicketNotPublished`, `ProjectOfTicketDisabled`. |
 | [`apps/api/src/plans/implementation/implementation.interface.ts`](../../apps/api/src/plans/implementation/implementation.interface.ts) | Interfaces: `ImplementationInput`, `ImplementationRequest`, `PlanTicketImplementationFacts`. |
 | [`apps/api/src/plans/implementation/plan-implementation.repository.ts`](../../apps/api/src/plans/implementation/plan-implementation.repository.ts) | The implementation of a plan's published tickets: its request, the tickets a cancelled Builder ticket withdrew from it (D80), and the planned tickets the Builder reads by key. |
@@ -45,7 +45,7 @@ The prose is in [the node](../plan-publishing-and-implementation.md).
 
 ## Tests
 
-8 specs, 66 tests.
+8 specs, 69 tests.
 
 - [`apps/api/test/integration/plan-publishing.spec.ts`](../../apps/api/test/integration/plan-publishing.spec.ts) — 2 tests. `PrismaPlanPublishingRepository` on a migrated PostgreSQL database: `finishPublishing` twice ends the plan once and announces its outcome once; `startPublishing` twice stores the repository with the status the first time, and the second writes nothing.
   - Ending the publishing of a plan, on a migrated PostgreSQL database — 1
@@ -58,14 +58,15 @@ The prose is in [the node](../plan-publishing-and-implementation.md).
   - PlanRunListener: a publisher's end, from the outbox — 3
   - PlanRunListener: a planner turn's start records what its conversation started with — 3
   - PlanRunListener: a planner turn's end — 2
-- [`apps/api/test/plans/publishing.spec.ts`](../../apps/api/test/plans/publishing.spec.ts) — 17 tests. `PlanPublishingService` over stand-ins of its edges, with the real `DocumentationUtils`, `PublishRulesUtils` and `TicketTrackersService`: Publish refused `DOCUMENTATION_PAGE_NOT_SET` while an ADR or a term has no page to go to, let through otherwise, the earlier refusals in their order; published without the documentation as the member agreed (D135), what has no page left out and `finish` judging the rest; the repository Publish stores; what the publisher reads of the plan. And `PlanMapper.toSummary`: where a plan publishes, what Publish leaves out, what the list counts (D122).
+- [`apps/api/test/plans/publishing.spec.ts`](../../apps/api/test/plans/publishing.spec.ts) — 20 tests. `PlanPublishingService` over stand-ins of its edges, with the real `DocumentationUtils`, `PublishRulesUtils` and `TicketTrackersService`: Publish refused `DOCUMENTATION_PAGE_NOT_SET` while an ADR or a term has no page to go to, let through otherwise, the earlier refusals in their order; published without the documentation as the member agreed (D135), what has no page left out and `finish` judging the rest; the repository Publish stores; what the publisher reads of the plan. And `PlanMapper.toSummary`: where a plan publishes, what Publish leaves out, what the list counts (D122), its owner and whether the viewer may reassign it; `toDetailView` and `toPlannerPlan` writing a plan whole.
   - Publish: the ADRs and terms of a plan need the Documentation it publishes on — 3
   - Publish without the documentation, as the human agreed: the ADRs and terms with no page are left out — 4
   - Publish stores the repository it publishes on (Planning’s rule, read by the publisher’s session) — 2
   - What the publisher reads of a plan — 2
   - PlanMapper.toSummary: where a plan publishes — 4
   - PlanMapper.toSummary: what Publish leaves out — 1
-  - PlanMapper.toSummary: what the list counts (D122) — 1
+  - PlanMapper.toSummary: what the list counts (D122) — 2
+  - PlanMapper.toDetailView and toPlannerPlan: a plan written whole — 2
 - [`apps/api/test/plans/ticket-summary.spec.ts`](../../apps/api/test/plans/ticket-summary.spec.ts) — 3 tests. `TicketSummaryUtils`: a planned ticket's summary in the ship-design format, with the short name of its repository; an imported ticket's own title; a ticket type as its tracker's issue type.
   - TicketSummaryUtils — 3
 - [`apps/web/src/features/plans/implementation.test.ts`](../../apps/web/src/features/plans/implementation.test.ts) — 7 tests. What a planned ticket offers and shows: Start now for a ticket waiting, ready or not requested, Start again for one whose session did not claim it or whose Builder ticket was cancelled (D80), none in a session, once claimed, without a key or on a colleague's plan (`ticketStartOf`); its badge — waiting naming its blockers, running and spinning, a claimed ticket in Delivery's words (`implementationBadgeOf`).

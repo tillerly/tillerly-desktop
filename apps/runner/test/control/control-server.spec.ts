@@ -187,6 +187,7 @@ describe('The control socket (D157)', () => {
       runId: 'run-7',
       tickets: ['ACME-143'],
       grants: { commands: ['gcloud auth print-access-token'], destinations: [], secrets: [] },
+      reason: 'policy',
       signal: new AbortController().signal,
       timeoutMs: 60_000,
       tell: (message) => told.push(message),

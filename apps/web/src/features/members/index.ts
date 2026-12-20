@@ -10,8 +10,9 @@ export {
   useMe,
   useMembers,
   useSetMemberRole,
+  useTenantKind,
 } from './queries';
-export { accessIn, defaultTenantOf, tenantOf } from './tenants';
+export { accessIn, defaultTenantOf, tenantKindOf, tenantOf } from './tenants';
 export {
   organizationNameOf,
   viewerAccessOf,

@@ -20,7 +20,7 @@ const promptIdOf = (page: Page): string => new URL(page.url()).pathname.split('/
 // actors in the sidebar, what each runs, the member's Custom prompts and the Default prompt; a
 // session's page names the prompt it ran and links to it.
 test.describe('Prompts: the Prompt Library of each actor', () => {
-  test('Given the member on Prompts, opened from the sidebar, when they choose the Resolver, create a prompt from the default, activate its version, go back to the default and archive it, then each state says so', async ({
+  test('Given the member on Prompts, opened from the sidebar, when they read the Triage’s Default prompt — a placeholder link its words alone —, choose the Resolver, create a prompt from the default, activate its version, go back to the default and archive it, then each state says so', async ({
     page,
   }) => {
     await signIn(page);
@@ -33,7 +33,7 @@ test.describe('Prompts: the Prompt Library of each actor', () => {
     // Prompts opens on the Triage; the four actors in the sidebar, each on its Default prompt.
     await expect(page).toHaveURL(/\/prompts\/triage$/);
     await expect(page.getByRole('heading', { name: 'Triage', level: 1 })).toBeVisible();
-    const actors = page.getByRole('navigation', { name: 'Actors' });
+    const actors = page.getByRole('navigation', { name: 'Agents' });
     await expect(actors.getByRole('link')).toHaveText([
       /^Triage/,
       /^Resolver/,
@@ -41,6 +41,11 @@ test.describe('Prompts: the Prompt Library of each actor', () => {
       /^Publisher/,
     ]);
     await expect(actors.getByText('Default prompt')).toHaveCount(4);
+    // The Triage's Default prompt beside: its report's trace is a placeholder, read as its words
+    // alone — never a link that would open a page of the dashboard of that name.
+    const triagePrompt = page.getByRole('complementary', { name: 'Prompt' });
+    await expect(triagePrompt.getByText('View Trace', { exact: true })).toBeVisible();
+    await expect(triagePrompt.getByRole('link', { name: 'View Trace' })).toHaveCount(0);
 
     // The Resolver: no Custom prompt, the Default prompt runs and is shown beside, read-only.
     await actors.getByRole('link', { name: /^Resolver/ }).click();

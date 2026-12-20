@@ -24,6 +24,14 @@ towards it in the same change when the step is small and mechanical, and is
 named as a gap in the node when it is not. Never copy a pattern from the
 existing code because it is there — check it against this file first.
 
+**A file rewritten loses its suppressions.** Before its first edit, its entry
+in `eslint-suppressions.json` is read: each suppressed rule is a defect left
+for whoever touches the file next, never a permission. The rewrite fixes each
+one, then `npm run lint:prune` drops the entry; one whose fix is not small and
+mechanical is recorded as a gap of its node. A spread of props kept under a
+suppression in a file rewritten for another reason was found only by the
+review, a round after it could have been fixed with the rest.
+
 Code, file names and comments are in **English**. Every word on screen comes
 from a translation bundle through **i18next**; **English is the first
 language** — its bundle is the source every other language translates — and its
@@ -340,6 +348,14 @@ Forbidden: an object built from another (`{ ...a, field }`, `{ ...a, ...b }`,
 destructuring (`const { a, ...rest } = props`). Allowed: a function's rest
 parameter in its signature.
 
+**A shape is written field by field; only a dictionary is joined.** An object
+whose fields its type names — a body, a view, a props object — is never
+merged, by `Object.assign` nor by
+`Object.fromEntries(Object.entries(a).concat(Object.entries(b)))`, which is the
+same spread disguised: each field is written. A record whose keys are known
+only when the code runs is a dictionary, and is joined by
+`Object.fromEntries(entries.concat(more))`, the later entries winning.
+
 | You were about to write | Write instead |
 |---|---|
 | `<Button {...props} />` in a molecule | each prop passed by name; the molecule's props type names what it forwards |
@@ -381,6 +397,7 @@ review. They are not style preferences: every one is silent.
 | `mutate(body, { onSuccess })` in a component the write makes disappear | The component unmounts as the queries are read again, and what had to follow never runs | the hook takes it and calls it in its `mutationFn` (`references/api-and-state.md`) |
 | `<h2><span role="status">…</span></h2>` | The heading loses its name | the status region around the heading (`references/ui-ux.md`) |
 | a test helper that builds its own `QueryClient` | The policy under test lives on the real one | `createQueryClient()`, with one default overridden |
+| the dashboard reading a part of Tillerly Desktop's bridge it did not read before | The end-to-end spec that plays the bridge in a browser (`desktop-update.spec.ts`) lacks it, and the frame crashes there, in the full suite alone | the played bridge given that part in the same change, as the preload gives it |
 
 The two questions that catch most of this before it is written:
 
@@ -400,7 +417,7 @@ The two questions that catch most of this before it is written:
 | `ui/templates/` | the page frame (`Page`), no data | us |
 | `features/<feature>/` | api + keys + queries + pages + screens + rules for one feature | us |
 | `app/` | the router, the sidebar and Settings, all read from `PAGES` (`app/pages.ts`), providers, the shell, query client | us |
-| `lib/` | `http/` (the one `fetch`), `i18n/` (i18next, the typed resources, `en/` and the other languages), `format/` (dates, durations, numbers, money in the current locale), `form/` (`useEdits`, `useLeaveGuard`, what one feature's body needs: `orNull`, `soleOptionOf`) — the schema-checked form itself is the interface's, `packages/ui/src/lib/form/` (`parseWith`, `useSchemaForm`) with `SchemaField` in its molecules (D191), `pages/` (`pageOf`, `parsedPageOf`, the route params) | us |
+| `lib/` | `http/` (the one `fetch`), `i18n/` (i18next, the typed resources, `en/` and the other languages), `format/` (dates, durations, numbers, money in the current locale), `form/` (`useEdits`, `useLeaveGuard`, what one feature's body needs: `orNull`, `soleOptionOf`) — the schema-checked form itself is the interface's, `packages/ui/src/lib/form/` (`parseWith`, `useSchemaForm`) with `SchemaField` in its molecules (D191), `pages/` (`pageOf`, `parsedPageOf`, the route params), `desktop/` (what reads Tillerly Desktop's bridge: `clientOf`, and `BackToTillerly`, the one link it renders, used by two features) | us |
 
 Rules that keep it honest:
 

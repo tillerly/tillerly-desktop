@@ -26,16 +26,21 @@ import { inShownTenant, patternInShownTenant } from '@/lib/pages/tenant-paths';
 // The rows shown while the list is first read.
 const SKELETON_ROWS = 3;
 
-// One triage of the list: its glyph, its project, when and what it found; a link that shows it.
+// A triage's glyph, its project, when and what it found: a row of the list, and of its menu (D218).
+export const TriageLines = ({ triage }: { triage: TriageRunView }) => (
+  <GlyphLines
+    glyph={runGlyphOf({ status: triage.status, blocked: triage.blockedReason !== null })}
+    title={triage.projectName}
+    meta={triageLineOf(triage)}
+  />
+);
+
+// One triage of the list: a link that shows it.
 const TriageRow = ({ triage, selected }: { triage: TriageRunView; selected: boolean }) => (
   <SidebarMenuItem>
     <SidebarMenuButton asChild size="lg" isActive={selected} className={SELECTED_ENTRY}>
       <NavLink to={inShownTenant(triagePath(triage.id))}>
-        <GlyphLines
-          glyph={runGlyphOf({ status: triage.status, blocked: triage.blockedReason !== null })}
-          title={triage.projectName}
-          meta={triageLineOf(triage)}
-        />
+        <TriageLines triage={triage} />
       </NavLink>
     </SidebarMenuButton>
   </SidebarMenuItem>
@@ -105,7 +110,8 @@ const Triages = () => {
 
 // The triages run, in the sidebar under the navigation while Triage is open: newest first,
 // each a link that shows it beside the projects, the one shown marked; Load more; New triage at the
-// foot. Hidden when the sidebar is collapsed to its icons.
+// foot. Hidden when the sidebar is collapsed to its icons, where Triage's icon opens it in a menu
+// (TriageListMenu, D218).
 export const TriageList = () => {
   const inTriage = useMatch(patternInShownTenant(`${TRIAGE_PATH}/*`));
   if (inTriage === null) {

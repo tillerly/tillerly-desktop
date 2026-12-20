@@ -181,9 +181,7 @@ describe('Settings › Organization (D119)', () => {
     expect(
       await screen.findByRole('heading', { name: 'Personal settings', level: 1 }),
     ).toBeTruthy();
-    expect(
-      screen.getByText('What holds for your own work, outside any organization.'),
-    ).toBeTruthy();
+    expect(screen.getByText('What holds for your own work.')).toBeTruthy();
     expect(screen.queryByText(/everyone in/)).toBeNull();
   });
 

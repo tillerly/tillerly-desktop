@@ -1,15 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { OptionalUtils } from '../../common/utils/optional.utils';
-import { OUTSIDE_LINK_SCHEME, OUTSIDE_PAGES } from '../runner-app.constants';
+import { DASHBOARD_HOME, OUTSIDE_LINK_SCHEME, OUTSIDE_PAGES } from '../runner-app.constants';
 
 // The page of the dashboard's window a link names (D180): a link from outside —
 // tillerly://join#… and tillerly://password#… alone, their fragment kept, never a query: a link opens a
 // page, never acts —, and a notification's link (D158), the control plane's URL of the page, of which
-// the window takes the path.
+// the window takes the path. And where Open Tillerly takes the window: its root, from a page a link opened.
 @Injectable()
 export class DashboardLinksUtils {
   // What an outside link's own path may be: none, or a slash (tillerly://join#…, tillerly://join/#…).
   private readonly bare: ReadonlySet<string> = new Set(['', '/']);
+  // The pages a link from outside opens, by their paths.
+  private readonly outside: ReadonlySet<string> = new Set(Object.values(OUTSIDE_PAGES));
 
   constructor(private readonly optional: OptionalUtils) {}
 
@@ -30,12 +32,21 @@ export class DashboardLinksUtils {
 
   // The path, query and fragment of a page of the control plane: the window opens it on its own origin.
   pathOf(link: string): string {
-    return (
-      this.optional
-        .listOf(this.parsed(link))
-        .map((url) => `${url.pathname}${url.search}${url.hash}`)
-        .at(0) ?? '/'
-    );
+    const url = this.parsed(link);
+    if (url === null) {
+      return DASHBOARD_HOME;
+    }
+    return `${url.pathname}${url.search}${url.hash}`;
+  }
+
+  // Where Open Tillerly and the Dock's icon take the dashboard's window, by the path it shows: its root
+  // from a page a link from outside opened — which offers no way into the dashboard —, else nowhere, the
+  // window as it is.
+  openedFrom(shown: string | null): string | null {
+    if (shown === null || !this.outside.has(shown)) {
+      return null;
+    }
+    return DASHBOARD_HOME;
   }
 
   private parsed(link: string): URL | null {

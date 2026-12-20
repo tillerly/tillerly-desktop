@@ -17,13 +17,13 @@ the email sent moves to the code; a new code stays there; another email goes bac
   and the code, **Verify** (`/registrations/verify` with the password typed before). The
   password stays in the page's state alone, never in the URL, the router's state or a storage: a
   reload loses it, and the person registers again. Right, their own tenant opens, on its home, Work
-  (`/t/<tenantId>/`); the code refused says the API's sentence; **Send a new code** posts the same
+  (`/t/<tenantId>/`); the code refused says the API's sentence until a field is edited (the form's `forget`, the write's `reset`, [api-boundary](api-boundary.md)); **Send a new code** posts the same
   registration again, too many sends saying the errors bundle's `TOO_MANY_CODES_SENT`; **Use
   another email** goes back to the first step with what was typed.
 - **`/password-reset`** ([`features/password-resets/`](../apps/web/src/features/password-resets/)): the email, **Send a code** (`POST /api/password-resets`), then *If an account uses ‹email›,
   we sent it a code* — never whether one does —, the code and the new password, **Set the new
   password** (`/password-resets/use`), *Signs you out everywhere else.* under it. Right, the API has
-  ended every sign-in and begun one: the root opens the person's organization, else their own tenant. **Back to sign in**
+  ended every sign-in and begun one: the root opens the person's organization, else their own tenant; a refusal said until a field is edited, as on `/register`. **Back to sign in**
   from the first step.
 
 The code's field and the two ways out of its step are the sign-in feature's (`OneTimeCodeField`,

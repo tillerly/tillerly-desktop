@@ -12,13 +12,16 @@ import type {
   QuestionAnswer,
   UpdatePlanBody,
   PlanTicketView,
+  PlanRepositoryView,
   PlanSummaryView,
+  PlanAdrView,
+  PlanDomainTermView,
   PlanMessageView,
   PlanQuestionView,
   PlanBuilderTicket,
 } from './plans.types';
 import type { OwnerChange, OwnerRef, TenantRef } from '../tenancy/tenancy.interface';
-import type { Unnamed, WithoutReassignable } from '../tenancy/tenancy.types';
+import type { OwnerView } from '../tenancy/tenancy.types';
 
 // What a ticket of a plan's view is composed of beside its row (PlanMapper.toTicketView): its summary
 // on its tracker, and where its implementation is.
@@ -28,20 +31,45 @@ export interface PlanTicketFacts {
 }
 
 // What a plan's summary is composed of beside its row (PlanMapper.toSummary), read for a whole page
-// at once (D122): its sessions' facts, its questions still open, and its tickets the resolvers
-// merged.
+// at once (D122): its sessions' facts, its questions still open, its tickets the resolvers merged,
+// its owner by name (MembersService.ownersOf) and whether the viewer may reassign it
+// (MembersService.reassignableOwners).
 export interface PlanSummaryFacts {
   runs: PlanRunFacts;
   openQuestions: number;
   mergedTickets: number;
+  owner: OwnerView;
+  reassignable: boolean;
 }
 
 // What a plan's detail is composed of beside its row (PlanMapper.toDetailView).
 export interface PlanDetailFacts {
-  summary: Unnamed<WithoutReassignable<PlanSummaryView>>;
+  summary: PlanSummaryView;
   messages: PlanMessageView[];
   questions: PlanQuestionView[];
   ticketDrafts: PlanTicketView[];
+}
+
+// What the planner's plan is composed of beside its row (PlanMapper.toPlannerPlan).
+export interface PlannerPlanFacts {
+  questions: PlanQuestionView[];
+  ticketDrafts: PlanTicketView[];
+}
+
+// The plan as its planner reads it (get_plan, update_plan): its drafts with their ids, its questions
+// and its repositories — neither its owner nor whether anyone may reassign it, which are the
+// dashboard's.
+export interface PlannerPlan {
+  title: string;
+  summary: string | null;
+  status: PlanStatus;
+  epicKey: string | null;
+  createEpic: boolean;
+  repositories: PlanRepositoryView[];
+  ticketDrafts: PlanTicketView[];
+  adrDrafts: PlanAdrView[];
+  questions: PlanQuestionView[];
+  domainTermDrafts: PlanDomainTermView[];
 }
 
 export interface PlanTicketRecord {

@@ -408,7 +408,8 @@ describe('TriagePage, the triages run', () => {
       within(pane).getByRole('button', { name: 'Delete this triage' }).hasAttribute('disabled'),
     ).toBe(true);
     expect(within(pane).getByText('Stop it on its session to delete it.')).toBeTruthy();
-    expect(within(pane).getByText('No bug filed')).toBeTruthy();
+    // Running, it has filed none yet — never "No bug filed", which only an ended one says.
+    expect(within(pane).getByText('No bug filed yet')).toBeTruthy();
   });
 
   test("Given a colleague's triage that ended, when it is chosen, then its owner is named and its session offered, not Delete (D69)", async () => {

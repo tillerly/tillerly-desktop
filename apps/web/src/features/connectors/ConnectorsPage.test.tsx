@@ -14,6 +14,7 @@ import { connectorView, ROLE_CONNECTORS } from '@/mocks/fixtures/workspace';
 import { apiUrl, get, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
 import { renderRoutes, pageInTenant } from '@/test/render';
+import { inAWideWindow } from '@/test/window';
 import { Toaster } from '@tillerly/ui/atoms/sonner';
 import { FirstConnectorRedirect } from './components/FirstConnectorRedirect';
 import { ConnectorsPage } from './ConnectorsPage';
@@ -250,6 +251,14 @@ describe('ConnectorsPage', () => {
     expect(await screen.findByText('Expires in 1 day')).toBeTruthy();
   });
 
+  test('Given a credential on its last valid day, none whole left, when its row shows, then it expires today', async () => {
+    openPage([
+      bitbucketOf(credentialOf({ expiry: { state: 'expiring', daysLeft: 0 }, status: 'ok' })),
+    ]);
+
+    expect(await screen.findByText('Expires today')).toBeTruthy();
+  });
+
   test('Given no connector, when the page opens, then a connector can still be added, and the detail says there is none', async () => {
     const user = userEvent.setup();
     openPage([], CONNECTORS_PATH);
@@ -321,7 +330,7 @@ describe('ConnectorsPage', () => {
     );
   });
 
-  test('Given a code host whose help is a procedure, when it is chosen, then its steps are a numbered list, each one item, in the words of its vendor’s token page (D166)', async () => {
+  test('Given a code host whose help is a procedure, when it is chosen, then its steps are a numbered list, each one item, in the words of its vendor’s token page (D166), and its URL is the hosted service, read-only', async () => {
     const user = userEvent.setup();
     const gitlab = connectorView({
       id: 'conn-gitlab',
@@ -336,7 +345,7 @@ describe('ConnectorsPage', () => {
       guidance: {
         credentialHelp: 'gitlab',
         harnessHelp: null,
-        apiUrlExample: null,
+        apiUrlExample: 'gitlab',
         ticketsKey: null,
       },
     });
@@ -350,6 +359,16 @@ describe('ConnectorsPage', () => {
     expect(steps[2].textContent).toContain('Read, Create and Update on Work Item');
     expect(steps[3].textContent).toContain('Execute on MCP tool');
     expect(detail.textContent).toContain('MCP client access → Allow connection to GitLab');
+    // gitlab.com only for now (D162): the field kept, read-only, saying so.
+    const hosted = within(detail).getByLabelText('Hosted on') as HTMLInputElement;
+    expect(hosted.value).toBe('gitlab.com');
+    expect(hosted.readOnly).toBe(true);
+    expect(
+      within(detail).getByText(
+        'Only gitlab.com for now: a self-managed GitLab is not supported yet.',
+      ),
+    ).toBeTruthy();
+    expect(within(detail).queryByLabelText('Site URL')).toBeNull();
   });
 
   test('Given a connector with no credential, when a token is typed and Connect pressed, then the bearer body is sent with the connector’s label, the page says so, and the fields are empty again', async () => {
@@ -530,7 +549,7 @@ describe('ConnectorsPage', () => {
     await user.click(within(detail).getByRole('button', { name: 'Save' }));
 
     expect(
-      await within(detail).findByText('Write a full URL, starting with https://.'),
+      await within(detail).findByText('Write a full URL, starting with https:// or http://.'),
     ).toBeTruthy();
     expect(calls).toBe(0);
   });
@@ -630,7 +649,7 @@ describe('ConnectorsPage', () => {
     ).toBeTruthy();
   });
 
-  test('Given a custom MCP server, when it is deleted, then the dialog names what is lost, and a refusal is said in the detail; a built-in one offers no delete', async () => {
+  test('Given a custom MCP server, when it is deleted, then the dialog names what is lost — its credential and its Policy rules —, and a refusal is said in the detail; a built-in one offers no delete', async () => {
     const user = userEvent.setup();
     openPage();
     let detail = await detailOf(user, 'Atlassian');
@@ -648,7 +667,7 @@ describe('ConnectorsPage', () => {
     expect(within(dialog).getByText('Delete Sentry?')).toBeTruthy();
     expect(
       within(dialog).getByText(
-        'Its credential is deleted too. A project that uses it keeps it from being deleted: choose another connector in its configuration on Settings › Projects first.',
+        'Its credential is deleted too, and so are the rules of your Policy that allow its tools. A project that uses it keeps it from being deleted: choose another connector in its configuration on Settings › Projects first.',
       ),
     ).toBeTruthy();
     await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
@@ -663,6 +682,33 @@ const addFrom = async (user: User, item: string): Promise<HTMLElement> => {
   await user.click(await screen.findByRole('menuitem', { name: item }));
   return screen.findByRole('dialog');
 };
+
+describe('ConnectorsPage: the detail beside the list, in a wide window', () => {
+  inAWideWindow();
+  beforeEach(() => {
+    server.use(get('/harnesses', [harnessInUse()]));
+  });
+
+  test('Given a connector whose test was refused, when another connector is chosen, then its panel says nothing of that refusal', async () => {
+    const user = userEvent.setup();
+    openPage(CONNECTORS, '/settings/connectors/conn-atlassian');
+    const detail = await screen.findByRole('complementary', { name: 'Connector' });
+    await within(detail).findByRole('heading', { name: 'Atlassian' });
+    server.use(
+      http.post(apiUrl('/connectors/conn-atlassian/check'), () =>
+        refusal(400, { code: 'CHECK_REFUSED', message: 'Atlassian refused the test' }),
+      ),
+    );
+    await user.click(within(detail).getByRole('button', { name: 'Test' }));
+    expect(await within(detail).findByText('Atlassian refused the test')).toBeTruthy();
+
+    await user.click(await rowOf('Sentry'));
+
+    const next = screen.getByRole('complementary', { name: 'Connector' });
+    await within(next).findByRole('heading', { name: 'Sentry' });
+    expect(within(next).queryByText('Atlassian refused the test')).toBeNull();
+  });
+});
 
 describe('ConnectorsPage: Add a connector', () => {
   beforeEach(() => {
@@ -816,7 +862,7 @@ describe('ConnectorsPage: Add a connector', () => {
 
     expect(
       await within(dialog).findByText(
-        'Use lowercase letters, digits and dashes, starting with a letter.',
+        'Use lowercase letters, digits and dashes, starting with a letter: never workflow or runner, the names of Tillerly’s own servers.',
       ),
     ).toBeTruthy();
     expect(document.activeElement).toBe(within(dialog).getByLabelText('Key'));

@@ -1,5 +1,6 @@
 import type { RunnerAnswer } from '@tillerly/contracts/runners/runners.types';
 import { type RunnerReach, type RunnerSilence, silenceOf } from '@/features/my-runner';
+import type { DashboardClient } from '@/lib/desktop/desktop';
 import type { GroupKey } from '@/lib/i18n/keys';
 import type {
   ScanFinding,
@@ -9,7 +10,7 @@ import type {
 
 // What the Projects page says of a listing of the folder by the member's Runner: its sentence
 // (`scanSummary`), the clones not listed (`skippedCountOf`), the note on a Runner that cannot list
-// it or did not answer (`scanNoteOf`), what of the last listing is said while a new one is awaited
+// it or did not answer (`scanNoteIn`, by where the dashboard runs), what of the last listing is said while a new one is awaited
 // (`shownFindingOf`), and whether a listing landed (`listingLanded`).
 export interface ScanSummary {
   key: GroupKey<'workspace', 'scan'>;
@@ -32,19 +33,32 @@ export const skippedCountOf = ({ skipped }: ScanResult): number | null =>
 export type ScanNote = GroupKey<'workspace', 'scan.runner'> | null;
 
 // Why the member's Runner does not list the folder now: it cannot be asked — a folder
-// saved meanwhile is listed once it can —, or it did not answer.
-const RUNNER_NOTE: Record<RunnerSilence, NonNullable<ScanNote>> = {
-  connecting: 'scan.runner.connecting',
-  offline: 'scan.runner.offline',
-  none: 'scan.runner.none',
-  silent: 'scan.runner.silent',
+// saved meanwhile is listed once it can —, or it did not answer. By where the dashboard runs: a
+// browser tells the person to open Tillerly Desktop on their machine; Tillerly Desktop's window is
+// open on it, and gets it ready by itself.
+const RUNNER_NOTE_IN: Record<DashboardClient, Record<RunnerSilence, NonNullable<ScanNote>>> = {
+  browser: {
+    connecting: 'scan.runner.connecting',
+    offline: 'scan.runner.offline',
+    none: 'scan.runner.none',
+    silent: 'scan.runner.silent',
+  },
+  desktop: {
+    connecting: 'scan.runner.notReadyHere',
+    offline: 'scan.runner.notReadyHere',
+    none: 'scan.runner.none',
+    silent: 'scan.runner.silent',
+  },
 };
 
-// What is said under the folder: why the Runner cannot list it, else that it did not answer.
-export const scanNoteOf = (reach: RunnerReach, answer: RunnerAnswer): ScanNote => {
-  const silence = silenceOf(reach, answer);
-  return silence === null ? null : RUNNER_NOTE[silence];
-};
+// What is said under the folder where the dashboard runs: why the Runner cannot list it, else that
+// it did not answer.
+export const scanNoteIn =
+  (client: DashboardClient) =>
+  (reach: RunnerReach, answer: RunnerAnswer): ScanNote => {
+    const silence = silenceOf(reach, answer);
+    return silence === null ? null : RUNNER_NOTE_IN[client][silence];
+  };
 
 // What the last listing came to is said while no ask awaits an answer: during a new one, or once it
 // went unanswered, the last one's would read as the answer to it.

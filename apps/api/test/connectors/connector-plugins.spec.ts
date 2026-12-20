@@ -127,7 +127,7 @@ const CATALOGUE_ROWS: ConnectorDefaults[] = [
     key: 'slack',
     name: 'Slack',
     description:
-      'Not integrated in any role of a project yet: no agent reaches it until the code integrates it.',
+      'It fills no role of a project: an agent reaches its tools only when a rule of your Policy allows them.',
     kind: 'mcp',
     authMode: 'harness',
     authScheme: 'bearer',

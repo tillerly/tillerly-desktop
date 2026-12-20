@@ -5,7 +5,7 @@ import { Button } from '@tillerly/ui/atoms/button';
 import { Input } from '@tillerly/ui/atoms/input';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
-import { CREDENTIAL_ISSUES, dayInputOf, parseExpiryChange } from '../form';
+import { CREDENTIAL_ISSUES, dayInputOf, earliestExpiryDay, parseExpiryChange } from '../form';
 import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 
 interface ExpiryEditorProps {
@@ -34,6 +34,7 @@ export const ExpiryEditor = ({ expiresAt, busy, onSave, onCancel }: ExpiryEditor
             id={control.id}
             name={control.name}
             type="date"
+            min={earliestExpiryDay()}
             className="w-auto"
             aria-label={t('form.expiresOn')}
             value={day}

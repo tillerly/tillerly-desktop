@@ -108,5 +108,8 @@ export const outcomes = {
   quiet: {
     title: 'Nothing in this period',
     description: 'No session ran and nothing was merged on these days. Try a longer period.',
+    // The period shown begins on or before the first day of the history: no longer one is offered,
+    // and none is asked for.
+    longest: 'No session ran and nothing was merged on these days.',
   },
 } as const;

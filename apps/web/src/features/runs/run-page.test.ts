@@ -10,7 +10,7 @@ import {
   withLogFilter,
 } from './log-filter';
 import { crumbsOf } from './run-crumbs';
-import { ownerFactsOf, runFactsOf, runRowLineOf } from './run-facts';
+import { ownerFactsOf, runFactsOf, runRowLineOf, triggerOf } from './run-facts';
 import { runScopeOf } from './run-scope';
 import { runGlyphOf } from './run-status';
 import type { RunView } from '@tillerly/contracts/runs/views/views.types';
@@ -80,7 +80,8 @@ describe('the breadcrumb of a session', () => {
       { label: 'Triage', to: '/triage' },
       { label: 'checkout', to: null },
     ]);
-    expect(crumbsOf(scoped({ projectName: null }))).toEqual([{ label: 'Builder', to: '/builder' }]);
+    // A resolver that holds no ticket yet is no Builder ticket's: its work is on Work (D218).
+    expect(crumbsOf(scoped({ projectName: null }))).toEqual([{ label: 'Work', to: '/work' }]);
   });
 });
 
@@ -108,9 +109,19 @@ describe('the filter of the log', () => {
 describe('the facts of a session', () => {
   test('Given a running session, when its facts are read, then its cost is the cost so far; ended, its cost', () => {
     const labels = (run: Parameters<typeof runFactsOf>[0]) =>
-      runFactsOf(run).map((fact) => fact.label);
+      runFactsOf(run, true).map((fact) => fact.label);
     expect(labels(runDetail('run-1', 'running'))).toContain('Cost so far');
     expect(labels(runDetail('run-1', 'succeeded'))).toContain('Cost');
+  });
+
+  test('Given a session its owner started and one of the schedule, when its trigger is said, then Started by you on the viewer’s own, by the owner’s name on a colleague’s, else Automatic', () => {
+    const started = runDetail('run-1', 'queued');
+    const scheduled = runDetail('run-2', 'queued');
+    scheduled.trigger = 'schedule';
+
+    expect(triggerOf(started, true)).toBe('Started by you');
+    expect(triggerOf(started, false)).toBe('Started by Ada');
+    expect(triggerOf(scheduled, true)).toBe('Automatic');
   });
 
   test('Given a colleague’s session and the viewer’s own, when the owner is said, then the colleague is named, the viewer not', () => {

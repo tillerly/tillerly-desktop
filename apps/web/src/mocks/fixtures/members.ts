@@ -19,8 +19,15 @@ export const BEA: OwnerView = { id: 'member-bea', name: 'Bea' };
 
 export const DEVELOPMENT: MemberTeamView = { id: 'team-dev', name: 'Development', role: 'admin' };
 
-// Ada's own tenant (D174): no name, no role.
-const ADA_PERSONAL: MeTenantView = { id: 'tenant-ada', kind: 'personal', name: null, role: null };
+// Ada's own tenant (D174): no name, no role; her member there, which owns her own work (D69).
+export const ADA_PERSONAL_MEMBER = 'member-ada-personal';
+const ADA_PERSONAL: MeTenantView = {
+  id: 'tenant-ada',
+  memberId: ADA_PERSONAL_MEMBER,
+  kind: 'personal',
+  name: null,
+  role: null,
+};
 
 // Who is asking: Ada, a member of Acme with the role and the teams given; null member, a person of
 // no organization.
@@ -32,11 +39,11 @@ export const meView = ({
   user: { id: 'user-ada', name: 'Ada', email: 'ada@acme.com' },
   superAdmin: false,
   member: member
-    ? { id: 'member-ada', organization: { id: 'org-acme', name: 'Acme', role }, teams }
+    ? { id: ADA.id, organization: { id: 'org-acme', name: 'Acme', role }, teams }
     : null,
   // Her own tenant, and Acme's when she is a member of it.
   tenants: member
-    ? [ADA_PERSONAL, { id: 'org-acme', kind: 'organization', name: 'Acme', role }]
+    ? [ADA_PERSONAL, { id: 'org-acme', memberId: ADA.id, kind: 'organization', name: 'Acme', role }]
     : [ADA_PERSONAL],
   // Online, as every person of a hosted service (D185).
   entitlements: ['online'],
@@ -64,7 +71,7 @@ export const superAdminView: MeView = {
 
 export const memberViews: MemberView[] = [
   {
-    id: 'member-ada',
+    id: ADA.id,
     name: 'Ada',
     email: 'ada@acme.com',
     role: 'admin',

@@ -33,6 +33,7 @@ import { DashboardLinksUtils } from './utils/dashboard-links.utils';
 import { RunnerCommonModule } from '../common/runner-common.module';
 import { RunnerConfigModule } from '../config/config.module';
 import { AppActionsService } from './app-actions.service';
+import { AppLogsService } from './app-logs.service';
 import { AppMachineChangesService } from './machine/app-machine-changes.service';
 import { AppMachineSettingsService } from './machine/app-machine-settings.service';
 import { AppMachineService } from './machine/app-machine.service';
@@ -91,6 +92,7 @@ import { ConfirmationUtils } from './utils/confirmation.utils';
 import { RunnerCommandUtils } from './utils/runner-command.utils';
 import { SseUtils } from './utils/sse.utils';
 import { TrayMenuUtils } from './utils/tray-menu.utils';
+import { MachineLogsUtils } from './utils/machine-logs.utils';
 import { NotificationMutesUtils } from './utils/notification-mutes.utils';
 import { FileLocalSecret } from './local-api/file-local-secret.adapter';
 import { KeyringLocalSecret } from './local-api/keyring-local-secret.adapter';
@@ -207,6 +209,7 @@ const LOCAL_SECRETS: Readonly<Record<LocalSecretKind, (testKeychain: string) => 
     SseUtils,
     SseParserUtils,
     TrayMenuUtils,
+    MachineLogsUtils,
     NotificationMutesUtils,
     AppSettingsService,
     LocalApiRulesUtils,
@@ -230,6 +233,7 @@ const LOCAL_SECRETS: Readonly<Record<LocalSecretKind, (testKeychain: string) => 
     AppMachineChangesService,
     AppMachineService,
     AppActionsService,
+    AppLogsService,
     AppIpcService,
     AppNotificationsService,
     AppConfirmationsService,

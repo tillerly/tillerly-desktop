@@ -32,6 +32,7 @@ export class SessionGrantsService {
       runId: job.runId,
       tickets,
       grants: job.memberPolicy,
+      reason: 'policy',
       signal: active.stopping.signal,
       timeoutMs: job.timeoutMs,
       tell,

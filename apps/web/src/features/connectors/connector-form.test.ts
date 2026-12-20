@@ -92,6 +92,61 @@ describe('the form of a connector', () => {
     });
   });
 
+  test('Given a Basic credential stored, when a new token alone replaces it, then its stored account is sent with it; one typed is sent instead', () => {
+    const jira = connectorView({
+      id: 'jira',
+      name: 'Jira',
+      kind: 'api',
+      authMode: 'credential',
+      authScheme: 'basic',
+      url: 'https://acme.atlassian.net',
+      credential: {
+        id: 'cred',
+        label: 'Jira token',
+        username: 'ada@acme.test',
+        hint: '••••9c9a',
+        expiresAt: null,
+        expiry: { state: 'none', daysLeft: null },
+        status: 'ok',
+        statusMessage: null,
+        validatedAt: null,
+        updatedAt: '2026-11-01T00:00:00Z',
+      },
+    });
+
+    expect([
+      savesOf(jira, { secret: 'new-token' }),
+      savesOf(jira, { username: 'grace@acme.test', secret: 'new-token' }),
+    ]).toEqual([
+      {
+        ok: true,
+        body: {
+          connector: null,
+          credential: {
+            label: 'Jira token',
+            username: 'ada@acme.test',
+            token: 'new-token',
+            expiresAt: null,
+          },
+          expiry: null,
+        },
+      },
+      {
+        ok: true,
+        body: {
+          connector: null,
+          credential: {
+            label: 'Jira token',
+            username: 'grace@acme.test',
+            token: 'new-token',
+            expiresAt: null,
+          },
+          expiry: null,
+        },
+      },
+    ]);
+  });
+
   test('Given only the expiry changed over a stored credential, when the button sends it, then the expiry alone, the stored label kept', () => {
     expect(savesOf(serverWith(true), { expiresAt: '' })).toEqual({
       ok: true,

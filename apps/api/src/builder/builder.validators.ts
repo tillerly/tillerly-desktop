@@ -16,10 +16,12 @@ export const builderStepSchema = z.enum([
   'merge',
 ]);
 
-// pending: not reached. waiting: on something outside (a reviewer, a build that has not started).
-// needs_you: on the member. closed: the pull request was declined.
-export const builderStepStateSchema = z.enum([
+// A Step's state as its view says it. pending: not reached. queued: its session waits to start,
+// derived from the session and never stored (D219). waiting: on something outside (a reviewer, a
+// build that has not started). needs_you: on the member. closed: the pull request was declined.
+export const builderStepViewStateSchema = z.enum([
   'pending',
+  'queued',
   'running',
   'waiting',
   'needs_you',
@@ -28,6 +30,9 @@ export const builderStepStateSchema = z.enum([
   'failed',
   'closed',
 ]);
+
+// A Step's state as the flow stores and moves it: every state of the view but queued.
+export const builderStepStateSchema = builderStepViewStateSchema.exclude(['queued']);
 
 export const builderTicketStatusSchema = z.enum(['active', 'done', 'declined']);
 
@@ -84,7 +89,10 @@ export const timelineEventNameSchema = domainEventNameSchema.exclude([
 
 export const builderStepViewSchema = z.object({
   step: builderStepSchema,
-  state: builderStepStateSchema,
+  state: builderStepViewStateSchema,
+  // Queued: why its session cannot start yet (its blocked reason), null when it only waits for its
+  // turn. Null in every other state.
+  blockedReason: z.string().nullable(),
   // How many times the Step started.
   attempt: z.number(),
   detail: builderStepDetailSchema,

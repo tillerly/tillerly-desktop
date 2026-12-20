@@ -16,7 +16,7 @@ The prose is in [the node](../harness.md).
 | --- | --- |
 | [`apps/api/src/common/registry.ts`](../../apps/api/src/common/registry.ts) | What a process knows of one kind of plug-in, by key: the harnesses' descriptors and adapters (HarnessRegistry), a ticket tracker by its kind, a code host or a CI provider by the connector of its credential. A new one is one more entry in the list it is built from — a plug-in's port binding (ConnectorsModule.forPlugins in the API) or a module's factory —, never a change here. A key missing is the kind's own refusal. |
 | [`apps/api/src/harnesses/claude/claude-harness.descriptor.ts`](../../apps/api/src/harnesses/claude/claude-harness.descriptor.ts) | Claude Code as the API knows it: what it guarantees, and what a Runner's report of its servers says. |
-| [`apps/api/src/harnesses/claude/claude.constants.ts`](../../apps/api/src/harnesses/claude/claude.constants.ts) | Constants: `CLAUDE_HARNESS`, `CLAUDE_MODELS`, `CLAUDE_DEFAULT_MODEL_KEY`, `CLAUDE_GUIDANCE`. |
+| [`apps/api/src/harnesses/claude/claude.constants.ts`](../../apps/api/src/harnesses/claude/claude.constants.ts) | Constants: `CLAUDE_HARNESS`, `CLAUDE_MODELS`, `CLAUDE_DEFAULT_MODEL_KEY`, `CLAUDE_GUIDANCE`, `ANTHROPIC_API_URL`, `API_KEY_CHECK_TIMEOUT_MS`, `API_KEY_VERDICTS`. |
 | [`apps/api/src/harnesses/claude/claude.plugin.ts`](../../apps/api/src/harnesses/claude/claude.plugin.ts) | Claude Code, as the API offers it: the default harness (DEFAULT_HARNESS_KEY), its four models. |
 | [`apps/api/src/harnesses/claude/utils/claude-server-name.utils.ts`](../../apps/api/src/harnesses/claude/utils/claude-server-name.utils.ts) | The API's copy of Claude Code's server-name rule (`toolPrefixOf`): the name it gives a server's tools, which every comparison of two server names reads — the descriptor's and the connectors'. The Runner's own copy, for the adapter and its permissions, is held equal by `claude-harness-pair.spec.ts` (D96). |
 | [`apps/api/src/harnesses/codex/codex.constants.ts`](../../apps/api/src/harnesses/codex/codex.constants.ts) | Constants: `CODEX_HARNESS`, `CODEX_GUIDANCE`. |
@@ -125,8 +125,10 @@ The prose is in [the node](../harness.md).
 
 ## Tests
 
-33 specs, 184 tests.
+35 specs, 198 tests.
 
+- [`apps/api/test/harnesses/claude-api-key.spec.ts`](../../apps/api/test/harnesses/claude-api-key.spec.ts) — 5 tests. `ClaudeHarnessDescriptor.checkApiKey` (D216), through the official SDK against a server standing for Anthropic's API: a key it lists the models for is accepted; one it answers 401 or 403 is refused; another answer is said, and a server out of reach too — the key sent as the SDK sends it, a bearer token, and no other.
+  - The API key of Claude Code, asked of Anthropic (D216) — 5
 - [`apps/api/test/harnesses/claude-harness-descriptor.spec.ts`](../../apps/api/test/harnesses/claude-harness-descriptor.spec.ts) — 4 tests. Claude Code as the API knows it, with no CLI: what a Runner's report of its servers says.
   - ClaudeHarnessDescriptor.serverStatusOf: a connector authorized in Claude Code, from the Runner's report — 3
   - ClaudeHarnessDescriptor.toolOf: a tool read back from the name Claude Code gives it (D155) — 1
@@ -138,8 +140,8 @@ The prose is in [the node](../harness.md).
   - ClaudeServerNameUtils.toolPrefixOf: the name Claude Code gives a server's tools (its hn, 2.1.280) — 1
 - [`apps/api/test/harnesses/claude-settings.spec.ts`](../../apps/api/test/harnesses/claude-settings.spec.ts) — 5 tests. `ClaudeSettingsUtils` of the Runner, through `@runner/*`: a session's `settings.json`. Not confined, its permissions and the repository's servers turned off, each by name, nothing else; confined, Claude Code's sandbox on, never skipped, its network through the Runner's proxy (D133), no Unix socket (D160), a command retried outside it asked through the Runner's permission prompt tool (D154); a sandbox of git's history approving no command and reaching no host; a command the member's Policy runs outside the sandbox excluded from it, exactly as written (D153).
   - ClaudeSettingsUtils.of: a session's settings file — 5
-- [`apps/api/test/harnesses/claude-usage.spec.ts`](../../apps/api/test/harnesses/claude-usage.spec.ts) — 7 tests. `ClaudeUsageUtils` of the Runner, through `@runner/*`: `/usage`'s text read as limits with their share and their reset; the JSON of print mode read, failing when `/usage` was sent to the model, when no limit is in the answer (with what Claude Code said) and when it is not JSON (asking for a newer Claude Code). And the alerts of a usage near and at its limits (`UsageAlertsUtils.alertsOf`).
-  - ClaudeUsageUtils.parseText — 2
+- [`apps/api/test/harnesses/claude-usage.spec.ts`](../../apps/api/test/harnesses/claude-usage.spec.ts) — 8 tests. `ClaudeUsageUtils` of the Runner, through `@runner/*`: `/usage`'s text read as limits with their share and their reset; the JSON of print mode read, failing when `/usage` was sent to the model, when no limit is in the answer (with what Claude Code said) and when it is not JSON (asking for a newer Claude Code). And the alerts of a usage near and at its limits (`UsageAlertsUtils.alertsOf`).
+  - ClaudeUsageUtils.parseText — 3
   - ClaudeUsageUtils.parseOutput — 4
   - UsageAlertsUtils.alertsOf — 1
 - [`apps/api/test/harnesses/harness-catalogue.spec.ts`](../../apps/api/test/harnesses/harness-catalogue.spec.ts) — 4 tests. `HarnessCatalogueUtils`, the catalogue read from the harnesses' plug-ins (D105): Claude Code then OpenAI Codex, each key once; each harness's default model, none with no models or no plug-in; Claude Code's names as the page always said them, another harness's its own, and a key no plug-in has any more said in the default harness's names.
@@ -172,9 +174,10 @@ The prose is in [the node](../harness.md).
   - ClaudeHarnessAdapter.serversMissing: the servers a session is given that its init does not bring (D182) — 3
   - ClaudeHarnessAdapter.prepare: the servers a session is given (D182) — 1
   - ClaudeHarnessAdapter.prepare: a resumed conversation — 3
-- [`apps/runner/test/harnesses/claude-permission-prompt.spec.ts`](../../apps/runner/test/harnesses/claude-permission-prompt.spec.ts) — 5 tests. The Claude adapter and the Permission requests (D154): the Runner's ask_permission named as Claude Code's permission prompt tool for a session that asks, the Runner's server given the session's timeout in the MCP configuration, and Claude Code's idle timeout of an MCP call raised to it — so that a call waiting for a member is not cut at 5 minutes.
+- [`apps/runner/test/harnesses/claude-permission-prompt.spec.ts`](../../apps/runner/test/harnesses/claude-permission-prompt.spec.ts) — 7 tests. The Claude adapter and the Permission requests (D154): the Runner's ask_permission named as Claude Code's permission prompt tool for a session that asks, the Runner's server given the session's timeout in the MCP configuration, and Claude Code's idle timeout of an MCP call raised to it — so that a call waiting for a member is not cut at 5 minutes. And the names a prompt reads as an MCP server's tool (CLAUDE_MCP_TOOL).
   - ClaudeHarnessAdapter.prepare: the permission prompt tool (D154) — 2
   - ClaudeHarnessAdapter: a call of its permission prompt tool — 3
+  - CLAUDE_MCP_TOOL: the name of an MCP server’s tool a permission prompt is about — 2
 - [`apps/runner/test/harnesses/claude-project-servers.spec.ts`](../../apps/runner/test/harnesses/claude-project-servers.spec.ts) — 4 tests. `ClaudeProjectServersUtils.namesAround`, on real folders: the servers of the `.mcp.json` of the session's folder and of one above it, each named once; none, and nothing thrown, for a file missing, not JSON, or without servers; a file the Runner cannot read refusing the session, never read as none (D165); the one above the real path of a folder reached through a symbolic link.
   - ClaudeProjectServersUtils.namesAround: the servers of the .mcp.json Claude Code would load — 4
 - [`apps/runner/test/harnesses/claude-server-list.spec.ts`](../../apps/runner/test/harnesses/claude-server-list.spec.ts) — 10 tests. ClaudeServerListService over a faked `claude mcp list`: each server named as Claude Code knows it, and its status for the Runner's report; the list read once a day per binary and account, a failure hiding nothing and not run again before CLAUDE_SERVER_LIST_RETRY_MS, the servers a session met unlisted kept across a restart, and the list read with neither the API key nor the Claude Code session the service was started with.
@@ -183,14 +186,16 @@ The prose is in [the node](../harness.md).
   - ClaudeVersionUtils.warningOf: a Claude Code older than the one tried (D176) — 2
 - [`apps/runner/test/harnesses/runner-harnesses.spec.ts`](../../apps/runner/test/harnesses/runner-harnesses.spec.ts) — 9 tests. `RunnerHarnessesService`, what a Runner reports of the harnesses on its machine: the first hello checks with the login the member set, a reconnection sends that report again, a revoked Runner checks again, what was under way neither kept nor sent; each harness says what it found, only its member's harnesses this Runner can run reported; the machine's path run, never the control plane's (D176); a check asked again while one runs runs once more after it; the readable usage sent with the last ask heard, a refused harness not stopping the others; every text cut to the API's bounds.
   - RunnerHarnessesService: what a Runner reports of the harnesses on its machine — 9
-- [`apps/web/src/features/harness/HarnessPage.test.tsx`](../../apps/web/src/features/harness/HarnessPage.test.tsx) — 30 tests. The Harness page, MSW typed by the contract and the real English bundle, a Runner's state given as the API says it: the rows with Claude Code in use, none selected, the list refused; Check now spinning while the API awaits the Runner's answer, a Runner that never answers, offline, connecting or none; a refusal by its code for every write, each said where its control is; another harness said in its own names. In the detail pane: the plan usage — its bars, near its limit, a failed poll or reading, an API key's, one not read yet, Refresh refused or awaited — and the cost.
-  - HarnessPage: the rows — 21
+- [`apps/web/src/features/harness/HarnessPage.test.tsx`](../../apps/web/src/features/harness/HarnessPage.test.tsx) — 31 tests. The Harness page, MSW typed by the contract and the real English bundle, a Runner's state given as the API says it: the rows with Claude Code in use, none selected, the list refused; Check now spinning while the API awaits the Runner's answer, a Runner that never answers, offline, connecting or none; a refusal by its code for every write, each said where its control is; another harness said in its own names. In the detail pane: the plan usage — its bars, near its limit, a failed poll or reading, an API key's, one not read yet, Refresh refused or awaited — and the cost.
+  - HarnessPage: the rows — 22
   - HarnessPage: the plan usage and the cost, in the detail pane — 9
 - [`apps/web/src/features/harness/cli-path.test.ts`](../../apps/web/src/features/harness/cli-path.test.ts) — 2 tests. The CLI's path, the machine's own setting (D206): the one its settings name for the harness, none when they name none or are not read; a path typed sets it, an emptied one has it looked up again.
   - the path of the CLI on this machine — 2
 - [`apps/web/src/features/harness/configuration.test.ts`](../../apps/web/src/features/harness/configuration.test.ts) — 4 tests. The Models row (`modelRowOf`, `isDefaultModel`): the default locked on, an enabled model offered as the default, one turned off not; a default turned off still the default; none with no default.
   - modelRowOf — 2
   - isDefaultModel — 2
+- [`apps/web/src/features/harness/facts.test.ts`](../../apps/web/src/features/harness/facts.test.ts) — 3 tests. A configuration with what the last check found: its version, its path, when and where it ran.
+  - harnessFactsOf — 3
 - [`apps/web/src/features/harness/form.test.ts`](../../apps/web/src/features/harness/form.test.ts) — 5 tests. Every body the Harness page sends: the default model, or none for Choose a model; only the auth mode, nothing for the pressed one pressed again; only `enabled` for a model.
   - the configuration controls — 4
   - the models — 1
@@ -206,8 +211,8 @@ The prose is in [the node](../harness.md).
   - barValueOf — 1
 - [`apps/web/src/features/harness/queries.test.ts`](../../apps/web/src/features/harness/queries.test.ts) — 2 tests. What each write of the Harness page makes the dashboard read again, through `invalidatedBy`: a harness selected or configured, its API key saved or removed, a model changed — the harness effect (D197): the harness, the agents that name it, the connectors checked through it and the alerts; a check or a refresh the harness only, the Runner answering on its own.
   - the writes of the harness — 2
-- [`apps/web/src/features/harness/runner-answer.test.ts`](../../apps/web/src/features/harness/runner-answer.test.ts) — 2 tests. The Runner's answer on the Harness page: the list awaits one while any harness does (`listAnswerOf`), and the note under Check and Refresh says why a Runner cannot be asked before whether it answered (`askNoteOf`).
+- [`apps/web/src/features/harness/runner-answer.test.ts`](../../apps/web/src/features/harness/runner-answer.test.ts) — 3 tests. The Runner's answer on the Harness page: the list awaits one while any harness does (`listAnswerOf`), and the note under Check and Refresh says why a Runner cannot be asked before whether it answered (`askNoteIn`), in the words of where the dashboard runs.
   - listAnswerOf: the harnesses' answer — 1
-  - the Runner asked from the Harness page — 1
-- [`e2e/tests/harness.spec.ts`](../../e2e/tests/harness.spec.ts) — 2 tests. Settings › Harness in the browser, on a stack with no Runner: Claude Code in use and never checked, another model made the default and back with the default's switch locked, the plan usage and the cost by agent in the detail pane; and the organization's limit of tickets at once, moved to Settings › Organization, which the member's resolvers follow — lowering asks first.
-  - Settings › Harness: the rows, the detail pane, and the limit moved to Organization — 2
+  - the Runner asked from the Harness page — 2
+- [`e2e/tests/harness.spec.ts`](../../e2e/tests/harness.spec.ts) — 3 tests. Settings › Harness in the browser, on a stack with no Runner: Claude Code in use and never checked, another model made the default and back with the default's switch locked, the plan usage and the cost by agent in the detail pane; and the organization's limit of tickets at once, moved to Settings › Organization, which the member's resolvers follow — lowering asks first.
+  - Settings › Harness: the rows, the detail pane, and the limit moved to Organization — 3

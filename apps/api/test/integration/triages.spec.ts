@@ -44,13 +44,15 @@ const triage = (
 ) =>
   db.prisma.run.create({
     data: {
-      ...developer,
+      tenantId: developer.tenantId,
+      memberId: developer.memberId,
       actorId: triageId,
       slot: 1,
       projectId,
       trigger: 'manual',
-      status: 'succeeded',
-      ...data,
+      status: data.status ?? 'succeeded',
+      costUsd: data.costUsd,
+      queuedAt: data.queuedAt,
     },
     select: { id: true },
   });
@@ -58,7 +60,8 @@ const triage = (
 const fileBug = (runId: string, ticketKey: string) =>
   db.prisma.humanAction.create({
     data: {
-      ...developer,
+      tenantId: developer.tenantId,
+      memberId: developer.memberId,
       projectId,
       actorType: 'triage',
       slot: 1,
@@ -70,17 +73,19 @@ const fileBug = (runId: string, ticketKey: string) =>
 
 beforeAll(async () => {
   db = await migratedDatabase();
+  const runs = runRepositoriesOver({
+    prisma: db.prisma,
+    writer: db.writer,
+    projects: new ProjectMapper(new ScheduleUtils(), new TriageScheduleMapper()),
+    transactions: new PrismaTransactions(
+      db.prisma,
+      new PrismaErrorsUtils(),
+      new TransactionPauseUtils(),
+    ),
+  });
   service = new RunsService(
-    runRepositoriesOver({
-      prisma: db.prisma,
-      writer: db.writer,
-      projects: new ProjectMapper(new ScheduleUtils(), new TriageScheduleMapper()),
-      transactions: new PrismaTransactions(
-        db.prisma,
-        new PrismaErrorsUtils(),
-        new TransactionPauseUtils(),
-      ),
-    }).views,
+    runs.views,
+    runs.viewMapper,
     tenancyOver(db.prisma).members,
     new OwnershipUtils(),
     new HumanActionsService(
@@ -119,7 +124,14 @@ describe('The Triage page’s sessions, on a migrated PostgreSQL database', () =
     const older = await triage({ queuedAt: new Date('2026-10-05T08:00:00Z'), costUsd: 0.4 });
     const newer = await triage({ queuedAt: new Date('2026-10-06T08:00:00Z') });
     await db.prisma.run.create({
-      data: { ...developer, actorId: resolverId, slot: 1, projectId, trigger: 'manual' },
+      data: {
+        tenantId: developer.tenantId,
+        memberId: developer.memberId,
+        actorId: resolverId,
+        slot: 1,
+        projectId,
+        trigger: 'manual',
+      },
     });
     await fileBug(older.id, 'ACME-2');
     await fileBug(older.id, 'ACME-3');
@@ -169,7 +181,8 @@ describe('The Triage page’s sessions, on a migrated PostgreSQL database', () =
     await service.removeTriage(developer, id);
     const resolver = await db.prisma.run.create({
       data: {
-        ...developer,
+        tenantId: developer.tenantId,
+        memberId: developer.memberId,
         actorId: resolverId,
         slot: 1,
         projectId,
@@ -189,7 +202,10 @@ describe('The Triage page’s sessions, on a migrated PostgreSQL database', () =
 
   test("Given a member's triage that ended, when a colleague deletes it, then it is refused RUN_NOT_YOURS and stays with its log; the list names its owner to everyone", async () => {
     const { id } = await triage();
-    const colleague = { ...developer, memberId: await addMember(db.prisma, 'triage-colleague') };
+    const colleague = {
+      tenantId: developer.tenantId,
+      memberId: await addMember(db.prisma, 'triage-colleague'),
+    };
 
     await expect(service.removeTriage(colleague, id)).rejects.toMatchObject({
       code: 'RUN_NOT_YOURS',

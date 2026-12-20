@@ -35,10 +35,12 @@ export const runs = {
     // which "Queued" would not say.
     waiting: 'Waiting',
   },
-  // Why a session was queued (CONTEXT.md, Trigger): a schedule, or the member.
+  // Why a session was queued (CONTEXT.md, Trigger): a schedule, or the member's own press — a Start
+  // of the Builder included —, said as theirs on their own session and by name on a colleague's.
   trigger: {
     schedule: 'Automatic',
-    manual: 'Manual',
+    manual: 'Started by you',
+    manualBy: 'Started by {{name}}',
   },
   // What a session shows of itself, on its page.
   fields: {
@@ -123,8 +125,13 @@ export const runs = {
     noneShown: 'No line of this kind.',
     empty: 'No output yet.',
     // A log deleted (D119): the session's row stays, so the sentence says what is still on the page.
-    expired:
-      "This session's log was deleted on {{date}}, after the organization's log retention. Its status, cost and final report stay.",
+    // The retention is the organization's, or in a person's own tenant theirs (D174).
+    expired: {
+      organization:
+        "This session's log was deleted on {{date}}, after the organization's log retention. Its status, cost and final report stay.",
+      personal:
+        "This session's log was deleted on {{date}}, after your log retention. Its status, cost and final report stay.",
+    },
     removed:
       "This session's log was deleted on {{date}}, when its triage was deleted from the Triage page. Its status and cost stay.",
   },

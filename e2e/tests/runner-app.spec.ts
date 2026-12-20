@@ -4,8 +4,13 @@ import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { API_URL } from '../stack/stack.constants';
 import {
+  answerOpenPath,
   askConfirmation,
   askedBy,
+  closeConfirmationWindows,
+  focusDashboard,
+  confirmationWindowsOf,
+  openedPathsBy,
   commandsOf,
   confirmationsOf,
   launchFollowingSystem,
@@ -75,6 +80,18 @@ const ASKED = {
   tickets: ['ACME-143'],
   lines: [{ variable: 'GCP_TOKEN', command: SECRET_COMMAND }],
   askedAt: new Date().toISOString(),
+};
+
+// A command its member allowed in a Permission request during the session, asked of the machine too
+// (D154, D160).
+const REQUESTED_COMMAND = 'kubectl get pods --namespace acme';
+const ALLOWED_IN_REQUEST = {
+  id: 'asked-request-e2e',
+  runId: 'run-e2e',
+  tickets: ['ACME-143'],
+  lines: [{ variable: null, command: REQUESTED_COMMAND }],
+  askedAt: new Date().toISOString(),
+  reason: 'permission_request' as const,
 };
 
 // What the page is answered of who is asking, through the application: whatever its control plane answers,
@@ -237,6 +254,10 @@ test.describe('The person’s machine in Tillerly Desktop, with another’s cont
       const window = await confirmationOf(app);
       await expect(window.getByRole('heading', { name: 'Confirm on this machine' })).toBeVisible();
       await expect(window.getByText('ACME-143 · waiting to start')).toBeVisible();
+      // A job that does not say why, as a Runner of an earlier version asks: its Policy's lines.
+      await expect(
+        window.getByText('Your Policy lets these out of the sandbox.', { exact: false }),
+      ).toBeVisible();
       await expect(window.getByText(`$GCP_TOKEN ← ${SECRET_COMMAND}`)).toBeVisible();
       await expect(
         window.getByText('Outside the sandbox a command reaches every file and every host'),
@@ -259,6 +280,118 @@ test.describe('The person’s machine in Tillerly Desktop, with another’s cont
 
       await expect(confirmed.getByText(CONFIRMED_NONE)).toBeVisible();
       expect(confirmationsOf(home).confirmed).toEqual([]);
+    } finally {
+      await app.close();
+      stopFakeService(home);
+      removeHome(home);
+    }
+  });
+
+  test('Given a job waiting for this machine’s confirmation whose window the person closed, then the window — a command allowed in a Permission request, said as such — does not open again by itself while the job asks; Settings › This machine says a session waits, and its button opens the window again, where the job is confirmed (D160, D220)', async () => {
+    const home = mkdtempSync('/tmp/tl-e2e-app-');
+    seedPairedRunner(home, API_URL);
+    const app = await launchRunnerApp(home, API_URL, process.execPath);
+    try {
+      await stubDesktop(app);
+      await signInInApp(await dashboardOf(app));
+      const page = await machineOf(app);
+      await expect(machineStateOf(page)).toHaveText('Ready', { timeout: PAIRED_MS });
+      askConfirmation(home, ALLOWED_IN_REQUEST);
+      const first = await confirmationOf(app);
+      // A command its member allowed in a Permission request: said as such, never as the Policy's.
+      await expect(
+        first.getByText('You allowed this in a Permission request of the session.', {
+          exact: false,
+        }),
+      ).toBeVisible();
+      await expect(first.getByText('Your Policy lets', { exact: false })).toHaveCount(0);
+
+      // Closed by its own button, as the person closes it: the job still asks.
+      const closed = first.waitForEvent('close');
+      await closeConfirmationWindows(app);
+      await closed;
+      const waiting = page.getByText(
+        'A session waits for you to confirm what it runs on this machine.',
+      );
+      await expect(waiting).toBeVisible();
+      // The Runner tells its state again, the same job asking: nothing opens by itself.
+      runSessions(home, [{ runId: 'run-e2e-1', tickets: ['ACME-150'] }]);
+      await expect(machineStateOf(page)).toHaveText('Ready · 1 session running');
+      expect(await confirmationWindowsOf(app)).toBe(0);
+
+      await page.getByRole('button', { name: 'Confirm on this machine' }).click();
+
+      const again = await confirmationOf(app);
+      await expect(again.getByText('ACME-143 · waiting to start')).toBeVisible();
+      await expect(again.getByText(REQUESTED_COMMAND)).toBeVisible();
+      const confirmed = again.waitForEvent('close');
+      await again.getByRole('button', { name: 'Confirm', exact: true }).click();
+      await confirmed;
+      expect(confirmationsOf(home).asking).toEqual([]);
+      await expect(waiting).toHaveCount(0);
+    } finally {
+      await app.close();
+      stopFakeService(home);
+      removeHome(home);
+    }
+  });
+
+  test('Given a job’s window armed and the person back on the dashboard, when the page asks for the window again, then it comes in front with its answers off a moment, as when it was first shown: a click meant for the dashboard never confirms (D160, D220)', async () => {
+    const home = mkdtempSync('/tmp/tl-e2e-app-');
+    seedPairedRunner(home, API_URL);
+    const app = await launchRunnerApp(home, API_URL, process.execPath);
+    try {
+      await stubDesktop(app);
+      await signInInApp(await dashboardOf(app));
+      const page = await machineOf(app);
+      await expect(machineStateOf(page)).toHaveText('Ready', { timeout: PAIRED_MS });
+      askConfirmation(home, ALLOWED_IN_REQUEST);
+      const confirmation = await confirmationOf(app);
+      const confirm = confirmation.getByRole('button', { name: 'Confirm', exact: true });
+      await expect(confirm).toBeEnabled();
+
+      // The person goes back to the dashboard: the window of the job falls behind it.
+      await focusDashboard(app);
+      // What a page of the dashboard can do: ask for the window, at the moment it chooses.
+      await page.evaluate(() => {
+        (
+          window as unknown as { tillerlyDesktop: { actOnMachine: (action: string) => void } }
+        ).tillerlyDesktop.actOnMachine('open_confirmation');
+      });
+
+      await expect(confirm).toBeDisabled();
+      await expect(confirm).toBeEnabled();
+    } finally {
+      await app.close();
+      stopFakeService(home);
+      removeHome(home);
+    }
+  });
+
+  test('Given a paired machine, when Show the logs is asked and the system does not open them, then This machine says what the system said; opened, it says nothing more', async () => {
+    const home = mkdtempSync('/tmp/tl-e2e-app-');
+    seedPairedRunner(home, API_URL);
+    const app = await launchRunnerApp(home, API_URL, process.execPath);
+    try {
+      await stubDesktop(app);
+      await signInInApp(await dashboardOf(app));
+      const page = await machineOf(app);
+      await expect(machineStateOf(page)).toHaveText('Ready', { timeout: PAIRED_MS });
+      const logs = page.getByRole('region', { name: 'Logs' });
+      await answerOpenPath(app, 'Failed to open path');
+
+      await logs.getByRole('button', { name: 'Show the logs' }).click();
+
+      await expect(logs.getByRole('alert')).toHaveText(
+        'The logs did not open: Failed to open path',
+      );
+      expect(await openedPathsBy(app)).toEqual([join(dataDirOf(home), 'fake-runner.log')]);
+
+      await answerOpenPath(app, '');
+      await logs.getByRole('button', { name: 'Show the logs' }).click();
+
+      await expect(logs.getByRole('alert')).toHaveCount(0);
+      expect(await openedPathsBy(app)).toHaveLength(2);
     } finally {
       await app.close();
       stopFakeService(home);

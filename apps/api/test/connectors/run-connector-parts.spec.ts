@@ -54,12 +54,12 @@ describe('RunConnectorPartsUtils.credentialPartOf: what a connector with a store
     const part = parts.credentialPartOf({
       connector: grafana,
       server: GRAFANA_SERVER,
-      problem: 'The Grafana credential expired on 2026-10-05: renew it on the Connectors page',
+      problem: 'The Grafana credential expired on 5 Oct 2026: renew it on the Connectors page',
       headers: UNASKED,
     });
 
     expect(part).toEqual({
-      blocker: 'The Grafana credential expired on 2026-10-05: renew it on the Connectors page',
+      blocker: 'The Grafana credential expired on 5 Oct 2026: renew it on the Connectors page',
     });
   });
 

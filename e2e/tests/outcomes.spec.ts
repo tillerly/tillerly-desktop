@@ -8,8 +8,9 @@ import type { OutcomesRow, SeededStep, TeamRow } from './support/support.interfa
 
 // Outcomes (D149, D152): over the API, a merged ticket counted in the member's, their team's and
 // the organization's last 7 days, a team of nobody's not found and a range refused; on the page,
-// the figures over the days chosen, a tile's chart, the breakdown and the previous period, and a
-// member who is no admin offered only themselves.
+// the figures over the days chosen, a tile's chart, the breakdown and the previous period, a
+// member who is no admin offered only themselves — no choice to make —, and a person's own tenant,
+// whose teams are never asked for.
 
 // A repository no other spec imports, and a key no other spec seeds.
 const REPOSITORY = 'acme/service-58';
@@ -187,10 +188,28 @@ test.describe('/outcomes: the figures over any days, a tile’s chart, the break
     ).not.toContainText(/^Merged through the Builder0/);
   });
 
+  test('Given the person in their own tenant, when they open Outcomes, then their own figures show, the teams are never asked for, and there is no Whose figures to choose (D174)', async ({
+    page,
+  }) => {
+    await signIn(page);
+    const own = await new StackApi(page, 'personal').workTenantId();
+    const teamsAsked: string[] = [];
+    page.on('request', (request) => {
+      if (new URL(request.url()).pathname.endsWith('/teams')) teamsAsked.push(request.url());
+    });
+
+    await page.goto(`/t/${own}/outcomes`);
+
+    await expect(page.getByRole('heading', { name: 'Outcomes', level: 1 })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Period' })).toBeVisible();
+    await expect(page.getByRole('combobox', { name: 'Whose figures' })).toHaveCount(0);
+    expect(teamsAsked).toEqual([]);
+  });
+
   test.describe('a member who joined', () => {
     test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
-    test('Given a member who joined Development and is no admin, when they open Outcomes, then they are offered only themselves, a period with nothing says so; asking for the team, they are refused', async ({
+    test('Given a member who joined Development and is no admin, when they open Outcomes, then they are offered only themselves — no Whose figures to choose —, a period with nothing says so, and All time offers no longer one; asking for the team, they are refused', async ({
       page,
       browser,
     }) => {
@@ -215,11 +234,29 @@ test.describe('/outcomes: the figures over any days, a tile’s chart, the break
       await joined.getByRole('link', { name: 'Open the dashboard' }).click();
 
       await joined.getByRole('link', { name: 'Outcomes' }).click();
-      const scope = joined.getByRole('combobox', { name: 'Whose figures' });
-      await expect(scope.getByRole('option')).toHaveText(['Me']);
       await expect(joined.getByText('Nothing in this period')).toBeVisible();
-      await joined.getByRole('button', { name: 'Last 90 days' }).click();
+      await expect(joined.getByRole('combobox', { name: 'Whose figures' })).toHaveCount(0);
+      // From the period's menu: 90 days, read by week; then All time, which holds the whole history,
+      // so the quiet page offers no longer period, nor asks for one — the stack's history may begin
+      // today, which offers none at 30 days either.
+      const period = joined.getByRole('button', { name: 'Period' });
+      const presets = joined.getByRole('dialog');
+      await period.click();
+      await presets.getByRole('button', { name: 'Last 90 days' }).click();
       await expect(joined).toHaveURL(/bucket=week/);
+      await period.click();
+      await presets.getByRole('button', { name: 'All time' }).click();
+      // The button then names the days it holds: on a history begun today, today's date.
+      await expect(period).not.toHaveText('Last 90 days');
+      const quiet = joined.getByRole('main');
+      await expect(quiet.getByText('Nothing in this period')).toBeVisible();
+      await expect(
+        quiet.getByText('No session ran and nothing was merged on these days.', { exact: true }),
+      ).toBeVisible();
+      await expect(quiet.getByText(/Try a longer period/)).toHaveCount(0);
+      for (const preset of ['Last 90 days', 'Last 12 months']) {
+        await expect(quiet.getByRole('button', { name: preset })).toHaveCount(0);
+      }
 
       await joined.goto(
         new URL(`/outcomes?scope=team&id=${team?.id ?? ''}`, page.url()).toString(),

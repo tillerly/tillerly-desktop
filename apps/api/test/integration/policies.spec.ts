@@ -9,6 +9,7 @@ import { INTEGRATIONS } from '../connectors/catalogue-fixtures';
 import { PolicyMapper } from '../../src/policies/policy.mapper';
 import { PrismaPolicyRepository } from '../../src/policies/prisma/prisma-policy.repository';
 import { PolicyLimitsUtils } from '../../src/policies/utils/policy-limits.utils';
+import { DestinationLimitsUtils } from '../../src/policies/utils/destination-limits.utils';
 import { PolicyRulesService } from '../../src/policies/policy-rules.service';
 import { PrismaTransactions } from '../../src/prisma/prisma-transactions';
 import { PrismaErrorsUtils } from '../../src/prisma/utils/prisma-errors.utils';
@@ -49,18 +50,18 @@ const service = (roles: ConnectorView['roles'] = []) =>
     connectorsOf(roles),
     {} as ConnectorToolsService,
     new PolicyMapper(),
-    new PolicyLimitsUtils(new OptionalUtils()),
+    new PolicyLimitsUtils(new OptionalUtils(), new DestinationLimitsUtils()),
     new CodeGrantsUtils(
       new IntegrationsUtils(INTEGRATIONS),
       new OptionalUtils(),
-      new PolicyLimitsUtils(new OptionalUtils()),
+      new PolicyLimitsUtils(new OptionalUtils(), new DestinationLimitsUtils()),
     ),
     new PolicyRulesService(
       db.config,
       repository(),
       connectorsOf(roles),
       new PolicyMapper(),
-      new PolicyLimitsUtils(new OptionalUtils()),
+      new PolicyLimitsUtils(new OptionalUtils(), new DestinationLimitsUtils()),
       new OptionalUtils(),
     ),
   );

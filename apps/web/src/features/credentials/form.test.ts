@@ -4,6 +4,7 @@ import {
   parseCredentialForm,
   parseExpiryChange,
   type CredentialFormValues,
+  earliestExpiryDay,
 } from './form';
 
 // The bodies a credential's forms send, accepted by the contract first: a credential by its scheme,
@@ -81,5 +82,12 @@ describe('parseCredentialForm', () => {
 describe('parseExpiryChange', () => {
   test('Given an emptied expiry, when the change is parsed, then it removes the date', () => {
     expect(parseExpiryChange('')).toEqual({ ok: true, body: { expiresAt: null } });
+  });
+});
+
+describe('earliestExpiryDay: the first day a date input offers for an expiry', () => {
+  test('Given a moment, when its day is asked, then it is the person’s own day, written as a date input reads it', () => {
+    expect(earliestExpiryDay(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05');
+    expect(earliestExpiryDay(new Date(2026, 11, 18, 0, 1))).toBe('2026-12-18');
   });
 });

@@ -2,7 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { CredentialExpiryUtils } from '../../credentials/utils/credential-expiry.utils';
 import { OptionalUtils } from '../../common/utils/optional.utils';
 import { ALERT_LINKS } from '../overview.constants';
-import type { CredentialAlertFacts, WorkAlertFacts } from '../overview.interface';
+import type {
+  CredentialAlertFacts,
+  WaitingAlertReason,
+  WorkAlertFacts,
+} from '../overview.interface';
 import type { ConnectorView } from '../../connectors/connectors.types';
 import type { Alert } from '../overview.types';
 
@@ -14,11 +18,13 @@ export class AlertRulesUtils {
     private readonly optional: OptionalUtils,
   ) {}
 
-  // An expired credential says only that; otherwise a refusal and a near expiry both show.
+  // An expired credential says only that; otherwise a refusal and a near expiry both show. Its Fix
+  // it is its connector's own panel; one owned by no connector is a harness's (a credential has exactly
+  // one owner, credentials_of_one_owner), fixed on the Harness page.
   credentialAlerts({ owned, now }: CredentialAlertFacts): Alert[] {
-    const { credential, connectorName, harnessName } = owned;
+    const { credential, connectorId, connectorName, harnessName } = owned;
     const owner = connectorName ?? harnessName ?? 'A';
-    const link = harnessName ? ALERT_LINKS.harness : ALERT_LINKS.connectors;
+    const link = connectorId === null ? ALERT_LINKS.harness : this.connectorLinkOf(connectorId);
     const expiry = this.expiry.of({ expiresAt: credential.expiresAt, now });
     const day = credential.expiresAt ? this.expiry.formatDay(credential.expiresAt) : '';
     if (expiry.state === 'expired') {
@@ -32,27 +38,28 @@ export class AlertRulesUtils {
         },
       ];
     }
-    const days = expiry.daysLeft === 1 ? '1 day' : `${expiry.daysLeft} days`;
-    return [
-      ...this.optional.itemsWhen(credential.status === 'error', [
+    const days = this.expiry.daysLeftWords(expiry.daysLeft ?? 0);
+    return this.optional
+      .itemsWhen<Alert>(credential.status === 'error', [
         {
-          level: 'error' as const,
+          level: 'error',
           title: `${owner} credential refused`,
           message: credential.statusMessage ?? 'Renew it',
           link,
           action: null,
         },
-      ]),
-      ...this.optional.itemsWhen(expiry.state === 'expiring', [
-        {
-          level: 'warning' as const,
-          title: `${owner} credential expires in ${days}`,
-          message: `It expires on ${day}: renew it before then, or the agents stop`,
-          link,
-          action: null,
-        },
-      ]),
-    ];
+      ])
+      .concat(
+        this.optional.itemsWhen<Alert>(expiry.state === 'expiring', [
+          {
+            level: 'warning',
+            title: `${owner} credential expires ${days}`,
+            message: `It expires on ${day}: renew it before then, or the agents stop`,
+            link,
+            action: null,
+          },
+        ]),
+      );
   }
 
   // A connector the agents use that is not connected, or whose check failed for another reason
@@ -67,7 +74,7 @@ export class AlertRulesUtils {
           level: 'warning',
           title: `${connector.name} not connected`,
           message: 'The agents need it: add its credential',
-          link: ALERT_LINKS.connectors,
+          link: this.connectorLinkOf(connector.id),
           action: null,
         },
       ];
@@ -78,7 +85,7 @@ export class AlertRulesUtils {
           level: 'warning',
           title: `${connector.name} has a problem`,
           message: connector.statusMessage ?? 'Check it',
-          link: ALERT_LINKS.connectors,
+          link: this.connectorLinkOf(connector.id),
           action: null,
         },
       ];
@@ -86,15 +93,21 @@ export class AlertRulesUtils {
     return [];
   }
 
-  // One alert per reason the queued runs wait for.
-  runAlerts(reasons: string[]): Alert[] {
-    return [...new Set(reasons)].map((reason) => {
-      const count = reasons.filter((candidate) => candidate === reason).length;
+  // A connector's own panel on Settings › Connectors, where its alert is fixed.
+  private connectorLinkOf(connectorId: string): string {
+    return `${ALERT_LINKS.connectors}/${connectorId}`;
+  }
+
+  // One alert per reason the queued runs wait for, its Fix it the page of its cause (WAIT_LINKS).
+  runAlerts(reasons: readonly WaitingAlertReason[]): Alert[] {
+    const links = new Map(reasons.map(({ reason, link }) => [reason, link]));
+    return Array.from(links).map(([reason, link]) => {
+      const count = reasons.filter((candidate) => candidate.reason === reason).length;
       return {
         level: 'error',
         title: count === 1 ? '1 session waiting' : `${count} sessions waiting`,
         message: reason,
-        link: ALERT_LINKS.settings,
+        link,
         action: null,
       };
     });
@@ -117,41 +130,44 @@ export class AlertRulesUtils {
 
   // What the first start lacks — the folder, only for who lists their projects from one; then a project
   // enabled, wherever they come from — and what waits for the human.
-  workAlerts({ workspace, enabledProjects, openHumanActions }: WorkAlertFacts): Alert[] {
+  workAlerts(facts: WorkAlertFacts): Alert[] {
+    return this.setupAlerts(facts).concat(
+      this.optional.itemsWhen<Alert>(facts.openHumanActions > 0, [
+        {
+          level: 'info',
+          title: `${facts.openHumanActions} items need you`,
+          message: 'Pull requests to open, comments to answer, decisions to take',
+          link: ALERT_LINKS.work,
+          action: null,
+        },
+      ]),
+    );
+  }
+
+  // The first of what the first start lacks: the folder, then a project enabled; nothing once both are
+  // there.
+  private setupAlerts({ workspace, enabledProjects }: WorkAlertFacts): Alert[] {
     const folderMissing = workspace.projectsSource === 'folder' && !workspace.reposRoot;
-    const setup: Alert[] = folderMissing
-      ? [
+    return this.optional
+      .itemsWhen<Alert>(folderMissing, [
+        {
+          level: 'info',
+          title: 'No repositories folder',
+          message: 'Set the folder that holds your repositories',
+          link: ALERT_LINKS.projects,
+          action: null,
+        },
+      ])
+      .concat(
+        this.optional.itemsWhen<Alert>(!folderMissing && enabledProjects === 0, [
           {
             level: 'info',
-            title: 'No repositories folder',
-            message: 'Set the folder that holds your repositories',
+            title: 'No project enabled',
+            message: 'Choose the repositories the agents work on',
             link: ALERT_LINKS.projects,
             action: null,
           },
-        ]
-      : enabledProjects === 0
-        ? [
-            {
-              level: 'info',
-              title: 'No project enabled',
-              message: 'Choose the repositories the agents work on',
-              link: ALERT_LINKS.projects,
-              action: null,
-            },
-          ]
-        : [];
-    const waiting: Alert[] =
-      openHumanActions > 0
-        ? [
-            {
-              level: 'info',
-              title: `${openHumanActions} items need you`,
-              message: 'Pull requests to open, comments to answer, decisions to take',
-              link: ALERT_LINKS.work,
-              action: null,
-            },
-          ]
-        : [];
-    return [...setup, ...waiting];
+        ]),
+      );
   }
 }

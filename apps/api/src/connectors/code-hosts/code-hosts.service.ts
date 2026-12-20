@@ -4,7 +4,7 @@ import { Registry } from '../../common/registry';
 import { RepositoryUrlUtils } from '../../common/utils/repository-url.utils';
 import { CodeHost } from './code-host.port';
 import { CODE_HOSTS, NO_CODE_HOST } from './code-hosts.constants';
-import { CodeHostAdapterMissing } from './code-hosts.errors';
+import { CodeHostAdapterMissing, NoCodeHostCredential } from './code-hosts.errors';
 import type { CodeHostLocation, PullRequestLinkFacts } from './code-hosts.interface';
 import type { CodeHostChoice, CodeHostRef } from './code-hosts.types';
 
@@ -31,14 +31,12 @@ export class CodeHostsService {
     return this.hosts.get(codeHost ?? '');
   }
 
-  // The code host an import reads: the one it names, else the first the member has a
-  // credential on, else the first the plug-ins bring — whose refusal says the credential is missing.
-  // Refused for a key of no code host.
+  // The code host an import reads: the one it names, else the first the member has a credential on.
+  // Refused for a key of no code host, and, naming none, for a member with a credential on none — a
+  // refusal that names no vendor, none being chosen.
   forImport(codeHost: string | undefined, choices: readonly CodeHostChoice[]): CodeHost {
     return this.hosts.get(
-      codeHost ??
-        choices[0]?.key ??
-        assertFound(this.hosts.all()[0], () => new CodeHostAdapterMissing('')).connectorKey,
+      codeHost ?? assertFound(choices.at(0), () => new NoCodeHostCredential()).key,
     );
   }
 

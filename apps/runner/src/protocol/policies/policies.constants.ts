@@ -19,10 +19,13 @@ export const POLICY_COMMAND = new RegExp(
 // The longest command a rule or a command secret holds.
 export const POLICY_COMMAND_MAX_CHARS = 200;
 
-// The programs that never run outside the sandbox, whatever a rule says (D153): git, whose push is
-// the Runner's alone (D86); a shell or an interpreter, which would run anything; what installs or runs
-// a package, another program or the repository's own code, which the session writes; an editor or a
-// pager, which opens a shell; what relays a connection. Compared by the program's name, each side's
+// The programs that never run outside the sandbox, whatever a rule says (D153): git — its own programs
+// `git-<command>` too, `*` ending a name that is a prefix — and the code hosts' CLIs, whose push and
+// merge are the Runner's alone (D86); a shell or an interpreter, which would run anything; what
+// installs or runs a package or another program — a wrapper that starts the program after it
+// included —; an editor or a pager, which opens a shell; what relays or opens a connection. And never
+// the repository's own code, which the session writes: a program named by a relative path
+// (REPOSITORY_PROGRAM). Compared by the program's name, each side's
 // `programOf`: a path's last part, in lower case, its version dropped (`/usr/bin/Python3.12` is
 // `python`). A
 // deterrent of the code, not a guarantee: a program not named here runs as the member allowed it, and a
@@ -31,6 +34,12 @@ export const POLICY_COMMAND_MAX_CHARS = 200;
 export const NEVER_OUTSIDE_THE_SANDBOX_BY_KIND: Readonly<Record<ProgramKind, readonly string[]>> = {
   git_and_shells: [
     'git',
+    'git-*',
+    'gh',
+    'glab',
+    'hub',
+    'busybox',
+    'toybox',
     'sh',
     'bash',
     'zsh',
@@ -44,7 +53,9 @@ export const NEVER_OUTSIDE_THE_SANDBOX_BY_KIND: Readonly<Record<ProgramKind, rea
   ],
   interpreters: [
     'python',
+    'pypy',
     'node',
+    'nodejs',
     'deno',
     'bun',
     'bunx',
@@ -73,6 +84,7 @@ export const NEVER_OUTSIDE_THE_SANDBOX_BY_KIND: Readonly<Record<ProgramKind, rea
   program_runners: [
     'eval',
     'exec',
+    'source',
     'env',
     'sudo',
     'su',
@@ -101,6 +113,12 @@ export const NEVER_OUTSIDE_THE_SANDBOX_BY_KIND: Readonly<Record<ProgramKind, rea
     'sed',
     'tar',
     'zip',
+    'caffeinate',
+    'arch',
+    'stdbuf',
+    'setsid',
+    'flock',
+    'parallel',
   ],
   editors: ['vi', 'vim', 'nvim', 'emacs', 'ed', 'less', 'more', 'man'],
   packages: [
@@ -134,8 +152,33 @@ export const NEVER_OUTSIDE_THE_SANDBOX_BY_KIND: Readonly<Record<ProgramKind, rea
     'docker',
     'podman',
   ],
-  network: ['ssh', 'scp', 'sftp', 'rsync', 'curl', 'wget', 'nc', 'ncat', 'socat', 'telnet'],
+  network: [
+    'ssh',
+    'scp',
+    'sftp',
+    'rsync',
+    'curl',
+    'wget',
+    'nc',
+    'ncat',
+    'socat',
+    'telnet',
+    'openssl',
+  ],
 };
+
+// A name of NEVER_OUTSIDE_THE_SANDBOX ending so is a prefix: `git-*` is every `git-<command>`.
+export const PROGRAM_PREFIX_MARK = '*';
+
+// The first word of a command that names a program by a relative path (`./run.sh`, `bin/test`,
+// `../x`): the repository's own code, which a session writes, never run outside the sandbox. An
+// absolute path is compared by its last part: one into the session's worktree is not told apart here.
+export const REPOSITORY_PROGRAM = /^[^/][^ ]*\//;
+
+// A first word that is no program: a variable set before it (`A=1 git push`, which a shell reads as
+// the program after it), or `.` (`. run.sh`, a shell's `source`), whose name reads empty once its
+// version is dropped. A command outside the sandbox begins with the program it runs.
+export const NOT_A_PROGRAM = /^(?:[A-Za-z_]\w*=|\.+(?: |$))/;
 
 // Every program of NEVER_OUTSIDE_THE_SANDBOX_BY_KIND, in one list: what a command is compared with.
 export const NEVER_OUTSIDE_THE_SANDBOX: readonly string[] = Object.values(
@@ -153,13 +196,40 @@ export const SECRET_VARIABLE = /^[A-Z][A-Z0-9_]{1,63}$/;
 // The variables a command secret never sets: what changes how a shell or a program starts, the proxy
 // of the sandbox, and the names of the Runner's own. The harness's own are its adapter's to name
 // (`HarnessAdapter.reservedEnvPrefixes`), which the Runner checks once it knows the job's harness.
-export const RESERVED_VARIABLE =
-  /^(?:PATH|HOME|SHELL|USER|LOGNAME|TMPDIR|PWD|IFS|ENV|BASH_ENV|PROMPT_COMMAND|NODE_OPTIONS|NODE_PATH|PYTHONPATH|PYTHONSTARTUP|PERL5OPT|RUBYOPT|(?:LD|DYLD|GIT|SSH|TILLERLY|NPM_CONFIG)_[A-Z0-9_]*|(?:HTTP|HTTPS|ALL|NO)_PROXY)$/;
+// Each name whole:
+const RESERVED_NAMES: readonly string[] = [
+  'PATH',
+  'HOME',
+  'SHELL',
+  'USER',
+  'LOGNAME',
+  'TMPDIR',
+  'PWD',
+  'IFS',
+  'ENV',
+  'BASH_ENV',
+  'PROMPT_COMMAND',
+  'NODE_OPTIONS',
+  'NODE_PATH',
+  'PYTHONPATH',
+  'PYTHONSTARTUP',
+  'PERL5OPT',
+  'RUBYOPT',
+];
+// every variable these name before a `_` (the dynamic linker's, git's, SSH's, the Runner's, npm's):
+const RESERVED_PREFIXES: readonly string[] = ['LD', 'DYLD', 'GIT', 'SSH', 'TILLERLY', 'NPM_CONFIG'];
+// and the proxies: `<scheme>_PROXY`.
+const RESERVED_PROXIES: readonly string[] = ['HTTP', 'HTTPS', 'ALL', 'NO'];
+export const RESERVED_VARIABLE = new RegExp(
+  `^(?:${RESERVED_NAMES.join('|')}|(?:${RESERVED_PREFIXES.join('|')})_[A-Z0-9_]*|(?:${RESERVED_PROXIES.join('|')})_PROXY)$`,
+);
 
 // A host of a destination rule: a name in lower case or an IPv4 address, `*.` first for every name
-// below it.
-export const POLICY_HOST =
-  /^(?:(?:\*\.)?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*|\d{1,3}(?:\.\d{1,3}){3})$/;
+// below it. A label of a name: letters and digits at its ends, hyphens between.
+const HOST_LABEL = '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?';
+const HOST_NAME = String.raw`(?:\*\.)?${HOST_LABEL}(?:\.${HOST_LABEL})*`;
+const HOST_IPV4 = String.raw`\d{1,3}(?:\.\d{1,3}){3}`;
+export const POLICY_HOST = new RegExp(`^(?:${HOST_NAME}|${HOST_IPV4})$`);
 
 // The longest host a destination rule names: a DNS name's limit.
 export const POLICY_HOST_MAX = 253;

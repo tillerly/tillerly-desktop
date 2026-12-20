@@ -75,6 +75,13 @@ export const desktopMutesSchema = z.object({
   muted: z.array(z.string()).nullable(),
   problem: z.enum(MUTES_PROBLEMS).nullable(),
 });
+// The logs of what runs the sessions: the command that reads them where they are no file — systemd's
+// journal —, none where the system opens them; and what the system said when it could not open them the
+// last time they were asked, none since they opened.
+export const machineLogsSchema = z.object({
+  command: z.string().nullable(),
+  notOpened: z.string().nullable(),
+});
 export const desktopMachineSettingsSchema = z.object({
   harnessPaths: z.record(z.string(), z.string()),
   caches: z.array(z.string()),
@@ -101,6 +108,10 @@ export const desktopMachineSchema = z.object({
   confirmed: z.array(machineConfirmedSchema),
   // Whether what it had confirmed is asked again: set up again since (D160).
   asksAgain: z.boolean(),
+  // How many jobs wait for this machine's confirmation (D160): the page opens its window again while one
+  // does (D220).
+  confirmationsWaiting: z.number().int().min(0),
+  logs: machineLogsSchema,
   mutes: desktopMutesSchema,
   settings: desktopMachineSettingsSchema.nullable(),
   keeping: z.enum(SIGN_IN_KEEPINGS),
@@ -116,13 +127,15 @@ export const machinePathSchema = z
   .refine((path) => !UNSEEN_CHARACTERS.test(path));
 
 // A variable's name, and one the page may set: none the service records itself, nor one that changes how
-// the commands that receive it run.
-export const variableNameSchema = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/);
-export const settableNameSchema = variableNameSchema.refine(
-  (name) =>
-    !RECORDED_VARIABLES.concat(DATA_DIR_VARIABLE).includes(name) &&
-    !UNSETTABLE_VARIABLES.test(name),
+// the commands that receive it run — two reasons, each its own schema, so that the page says which.
+export const variableNameSchema = z.string().regex(/^[A-Za-z_]\w*$/);
+export const unrecordedNameSchema = variableNameSchema.refine(
+  (name) => !RECORDED_VARIABLES.concat(DATA_DIR_VARIABLE).includes(name),
 );
+export const startNeutralNameSchema = variableNameSchema.refine(
+  (name) => !UNSETTABLE_VARIABLES.test(name),
+);
+export const settableNameSchema = z.intersection(unrecordedNameSchema, startNeutralNameSchema);
 
 // A value typed for a variable: whole, with no line break nor another control character a service's
 // file cannot hold.

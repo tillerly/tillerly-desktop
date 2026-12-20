@@ -15,20 +15,19 @@ interface ChatMessageProps {
   // The plan's owner, and whether the viewer is: a colleague reads the owner's name, not "You".
   owner: OwnerView;
   mine: boolean;
-  // The first message, the brief: its byline says so.
-  brief: boolean;
+  // The first message, the brief: who its byline names (briefByOf); null for any other.
+  briefBy: string | null;
 }
 
 // Who wrote a message and when — the brief named as such —; for an answer or a message of the
 // dashboard, the session that wrote it.
-const Byline = ({ message, owner, mine, brief }: ChatMessageProps) => {
+const Byline = ({ message, owner, mine, briefBy }: ChatMessageProps) => {
   const { t } = useTranslation('plans');
   const session = sessionOf(message);
-  const speaker = speakerOf(message, owner, mine);
-  if (brief) {
-    return <>{t('chat.headerBrief', { speaker })}</>;
+  if (briefBy !== null) {
+    return <>{t('chat.headerBrief', { speaker: briefBy })}</>;
   }
-  const values = { speaker, at: dateTime(message.createdAt) };
+  const values = { speaker: speakerOf(message, owner, mine), at: dateTime(message.createdAt) };
   if (session === null) {
     return <>{t('chat.header', values)}</>;
   }
@@ -50,7 +49,12 @@ const Byline = ({ message, owner, mine, brief }: ChatMessageProps) => {
 export const ChatMessage = (props: ChatMessageProps) => (
   <article className="flex flex-col gap-1.5">
     <p className="text-xs text-text-3">
-      <Byline message={props.message} owner={props.owner} mine={props.mine} brief={props.brief} />
+      <Byline
+        message={props.message}
+        owner={props.owner}
+        mine={props.mine}
+        briefBy={props.briefBy}
+      />
     </p>
     <div className="text-lg leading-relaxed">
       <Markdown text={messageTextOf(props.message, props.owner, props.mine)} />

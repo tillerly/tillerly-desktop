@@ -54,6 +54,33 @@ describe('AlertBanner', () => {
     expect(screen.queryByText('No project enabled')).toBeNull();
   });
 
+  test('Given a connector’s alert, when its own panel is the page shown, then the alert says itself with no Fix it, which would lead nowhere; from another connector’s, it leads there', async () => {
+    server.use(
+      get('/alerts', [
+        {
+          level: 'error',
+          title: 'GitHub credential refused',
+          message: 'GitHub refused the token (401): it is wrong, expired or revoked',
+          link: '/settings/connectors/conn-github',
+          action: null,
+        },
+      ]),
+    );
+
+    const own = renderPage(<AlertBanner />, { route: '/settings/connectors/conn-github' });
+
+    expect(await screen.findByText('GitHub credential refused')).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Fix it' })).toBeNull();
+    own.unmount();
+
+    renderPage(<AlertBanner />, { route: '/settings/connectors/conn-jira' });
+
+    expect(await screen.findByText('GitHub credential refused')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Fix it' }).getAttribute('href')).toBe(
+      pageInTenant('/settings/connectors/conn-github'),
+    );
+  });
+
   test('Given urgent alerts, when the home opens, then the banner is there too: no page lists them instead', async () => {
     server.use(get('/alerts', ALERTS));
 

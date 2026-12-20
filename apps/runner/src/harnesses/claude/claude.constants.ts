@@ -41,10 +41,9 @@ export const CLAUDE_HOME_NO_READ: readonly string[] = ['.claude/.credentials.jso
 export const CLAUDE_RESERVED_ENV_PREFIXES: readonly string[] = ['CLAUDE', 'ANTHROPIC_'];
 // What a command of the account login runs without (its usage, its servers, who is logged in): the API
 // key, so that the account's plan is read, and the variables a Claude Code session sets.
-export const CLAUDE_ACCOUNT_ENV_REMOVED: readonly string[] = [
-  ...CLAUDE_SESSION_ENV,
+export const CLAUDE_ACCOUNT_ENV_REMOVED: readonly string[] = CLAUDE_SESSION_ENV.concat([
   CLAUDE_API_KEY_ENV,
-];
+]);
 
 export const CLAUDE_CHECK_TIMEOUT_MS = 20_000;
 
@@ -122,9 +121,17 @@ export const TODO_MARKS: ReadonlyMap<string, string> = new Map([
   ['in_progress', '▶'],
 ]);
 
-// "Current session: 7% used · resets Oct 1 at 1:20pm (Europe/Rome)"
-export const USAGE_WINDOW_LINE =
-  /^\s*(Current [^:]+):\s*(\d+(?:\.\d+)?)%\s+used(?:\s*·\s*resets\s+(.+?))?\s*$/;
+// A space that ends no line: a `\s` that `.` also reads.
+const USAGE_SPACE_IN_LINE = String.raw`(?:(?=.)\s)`;
+// When a window resets: its words, the first to the last, on one line — the spaces around them are not
+// its —, or, when only spaces follow `resets`, the last of them that ends no line (after the first).
+// Written so, no two repetitions in a row read the same characters, and a line is read in linear time.
+const USAGE_RESETS = String.raw`(\S+(?:${USAGE_SPACE_IN_LINE}+\S+)*|${USAGE_SPACE_IN_LINE})`;
+// "Current session: 7% used · resets Oct 1 at 1:20pm (Europe/Rome)": the window, its percent, its
+// reset (USAGE_RESETS).
+export const USAGE_WINDOW_LINE = new RegExp(
+  String.raw`^\s*(Current [^:]+):\s*(\d+(?:\.\d+)?)%\s+used(?:\s*·\s*resets\s+${USAGE_RESETS})?\s*$`,
+);
 
 // The hosts Claude Code's own sandbox lets a confined session's commands out to: every one, since they
 // all go through the Runner's proxy, which closes the network (D202).
@@ -134,13 +141,25 @@ export const OPEN_NETWORK: readonly string[] = ['*'];
 export const CLAUDE_NEVER: readonly string[] = ['NotebookEdit', 'WebFetch', 'WebSearch'];
 
 // What no agent runs, whatever its policy (D176): macOS's keychain answers from inside the
-// sandbox, and `security` reads it. A denial by a command's name is an obstacle, not a wall: the
-// public README says the sandbox does not isolate the keychain.
+// sandbox — Claude Code's sandbox lets every command reach it —, and `security` reads it, as git's
+// credential helpers and the code hosts' CLIs read the member's login (D87). A denial by a command's
+// name is an obstacle, not a wall: the public README says the sandbox does not isolate the keychain,
+// and the code hosts stay closed to a session by name, address and server name (D133).
 export const CLAUDE_COMMANDS_NEVER: readonly string[] = [
   'Bash(security)',
   'Bash(security *)',
   'Bash(*/security)',
   'Bash(*/security *)',
+  'Bash(git credential *)',
+  'Bash(git credential-*)',
+  'Bash(git-credential-*)',
+  'Bash(*/git-credential-*)',
+  'Bash(git-credential-* *)',
+  'Bash(*/git-credential-* *)',
+  'Bash(gh auth *)',
+  'Bash(*/gh auth *)',
+  'Bash(glab auth *)',
+  'Bash(*/glab auth *)',
 ];
 
 // A rule of a session's files in Claude Code's two forms (D176): its sandbox's path — a path
@@ -209,30 +228,28 @@ const gitCommandOptions = (commands: readonly string[], options: readonly string
 // sandbox that reads no secret and writes nothing (D88), so these rules deter: a quoted word gets
 // past them, and the sandbox holds. `-F` also closes a cluster of short options (`-aF <file>`,
 // `-aF/<path>`); one followed by a name with no path (`-aFname`) is not told apart from a message.
-const GIT_READS_A_FILE: readonly string[] = [
-  ...gitOptions([
-    '--file=',
-    '--file ',
-    '--template',
-    '--pathspec-from-file',
-    '--contents',
-    '--ignore-revs-file',
-    '--stdin',
-    '<',
-  ]),
-  ...gitCommandOptions(['commit', 'tag', 'notes'], ['-F', '-*F ', '-*F/', '-*F.', '-*F~']),
-  ...gitCommandOptions(['commit'], ['-t']),
-  ...gitCommandOptions(['blame'], ['-S']),
-];
+const GIT_READS_A_FILE: readonly string[] = gitOptions([
+  '--file=',
+  '--file ',
+  '--template',
+  '--pathspec-from-file',
+  '--contents',
+  '--ignore-revs-file',
+  '--stdin',
+  '<',
+]).concat(
+  gitCommandOptions(['commit', 'tag', 'notes'], ['-F', '-*F ', '-*F/', '-*F.', '-*F~']),
+  gitCommandOptions(['commit'], ['-t']),
+  gitCommandOptions(['blame'], ['-S']),
+);
 
 // What a session that reads git's history never asks it: a command or an option that runs a program or
 // writes a file wherever it says (config alias.*, rebase --exec, log --output, grep -O, --upload-pack),
 // reads what git ignores (--no-index, --no-exclude-standard: the local secrets) or a file it is named
 // (GIT_READS_A_FILE), points git at another repository (--git-dir) or changes its configuration
 // (--config-env, -c). Rules on words, a deterrent: its sandbox holds (D88).
-const CLAUDE_GIT_NEVER: readonly string[] = [
-  ...GIT_READS_A_FILE,
-  ...gitWords([
+const CLAUDE_GIT_NEVER: readonly string[] = GIT_READS_A_FILE.concat(
+  gitWords([
     'config',
     'rebase',
     'submodule',
@@ -252,7 +269,7 @@ const CLAUDE_GIT_NEVER: readonly string[] = [
     'update-ref',
     'symbolic-ref',
   ]),
-  ...gitOptions([
+  gitOptions([
     '--output',
     '--open-files-in-pager',
     '--upload-pack',
@@ -265,10 +282,8 @@ const CLAUDE_GIT_NEVER: readonly string[] = [
     '--config-env',
     '--no-verify',
   ]),
-  'Bash(git * -O*)',
-  'Bash(git -c *)',
-  'Bash(git * -c *)',
-];
+  ['Bash(git * -O*)', 'Bash(git -c *)', 'Bash(git * -c *)'],
+);
 
 // What git writes in a repository: a session that reads the history never runs it.
 const GIT_WRITES: readonly string[] = [
@@ -305,27 +320,27 @@ const GIT_WRITES: readonly string[] = [
 export const CLAUDE_GIT_RULES: Record<GitAccessKind, ClaudeRules> = {
   none: {},
   history: {
-    deny: [
-      ...CLAUDE_GIT_NEVER,
-      ...gitWords([
-        ...GIT_WRITES,
-        'fetch',
-        'merge',
-        'branch',
-        'tag',
-        'worktree',
-        'remote',
-        'init',
-        'gc',
-        'prune',
-        'repack',
-        'pack-refs',
-        'reflog',
-        'notes',
-        'replace',
-        'archive',
-      ]),
-    ],
+    deny: CLAUDE_GIT_NEVER.concat(
+      gitWords(
+        GIT_WRITES.concat([
+          'fetch',
+          'merge',
+          'branch',
+          'tag',
+          'worktree',
+          'remote',
+          'init',
+          'gc',
+          'prune',
+          'repack',
+          'pack-refs',
+          'reflog',
+          'notes',
+          'replace',
+          'archive',
+        ]),
+      ),
+    ),
   },
   own_branches: {},
 };
@@ -378,6 +393,7 @@ export const CLAUDE_SKILLS_DIR = 'skills';
 export const CLAUDE_SKILL_FILE = 'SKILL.md';
 
 // The tools a permission prompt can be about, by Claude Code's names: its shell, and an MCP server's
-// tool (mcp__<server>__<tool>).
+// tool (mcp__<server>__<tool>): a server's name runs to the first `__` after its first character, so
+// that the name is read once, in linear time.
 export const CLAUDE_BASH_TOOL = 'Bash';
-export const CLAUDE_MCP_TOOL = /^mcp__.+__.+$/;
+export const CLAUDE_MCP_TOOL = /^mcp__.(?:(?!__).)*__.+$/;

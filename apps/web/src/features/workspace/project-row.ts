@@ -1,3 +1,5 @@
+import { i18n } from '@/lib/i18n/i18n';
+import { BRANCH_LINE } from './labels';
 import { savedFilterOf, sharedWithOf } from './shared-filter';
 import type { ProjectView } from '@tillerly/contracts/projects/projects.types';
 
@@ -16,6 +18,21 @@ export interface TicketsCellView {
 
 const NO_TICKETS = { name: '', projectKey: '', label: '' };
 
+type NamedTickets = NonNullable<ProjectView['connectors']['tickets']>;
+
+// The cell of Tickets that name a project: reading the tickets of others — an enabled project without
+// a label on a key other enabled projects read —, else set, with its label or without.
+const namedTicketsCellOf = (
+  project: ProjectView,
+  projects: readonly ProjectView[],
+  { label }: NamedTickets,
+): TicketsCell => {
+  if (project.enabled && sharedWithOf(savedFilterOf(project), projects).length > 0) {
+    return 'readsAll';
+  }
+  return label === null ? 'set' : 'setWithLabel';
+};
+
 // An enabled project with no Tickets connector is read by nobody: its row asks for one; so is one
 // whose Tickets name no project (its tracker reads none for its repository), whose row asks for one.
 // An enabled project without a label, on the project key other enabled projects read too, reads
@@ -31,9 +48,8 @@ export const ticketsCellOf = (
   if (tickets.projectKey === null) {
     return { cell: 'noKey', values: { name: tickets.name, projectKey: '', label: '' } };
   }
-  const readsAll = project.enabled && sharedWithOf(savedFilterOf(project), projects).length > 0;
   return {
-    cell: readsAll ? 'readsAll' : tickets.label === null ? 'set' : 'setWithLabel',
+    cell: namedTicketsCellOf(project, projects, tickets),
     values: { name: tickets.name, projectKey: tickets.projectKey, label: tickets.label ?? '' },
   };
 };
@@ -82,6 +98,21 @@ export const branchLineOf = ({
     return { line: 'detected', name: detectedBaseBranch };
   }
   return { line: 'none', name: '' };
+};
+
+// The line under a project's name: its repository on its code host — owner and name, which tell two
+// repositories of one name apart — before its base branch; the base branch alone for a project on no
+// code host.
+export const rowLineOf = (project: ProjectView): string => {
+  const branch = branchLineOf(project);
+  const branchLine = i18n.t(`workspace:${BRANCH_LINE[branch.line]}`, { name: branch.name });
+  if (project.codeHostRepo === null) {
+    return branchLine;
+  }
+  return i18n.t('workspace:row.located', {
+    repository: project.codeHostRepo,
+    branch: branchLine,
+  });
 };
 
 // What a project's Logs cell says: the connector its errors are read in, or none.

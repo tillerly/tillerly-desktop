@@ -134,7 +134,9 @@ describe('POST /api/registrations/verify', () => {
     const me = await meOf(app, answer.cookie);
     expect(me.user.email).toBe(email);
     expect(me.member).toBeNull();
-    expect(me.tenants).toEqual([{ id: tenantId, kind: 'personal', name: null, role: null }]);
+    expect(me.tenants).toEqual([
+      { id: tenantId, memberId: expect.any(String), kind: 'personal', name: null, role: null },
+    ]);
     // Online, given by the registration (D185).
     expect(me.entitlements).toEqual(['online']);
     expect(await registrationOf(email)).toBeNull();

@@ -15,6 +15,11 @@ export class NetUpstream extends Upstream {
     return { address, family };
   }
 
+  async resolveAll(host: string): Promise<ResolvedAddress[]> {
+    const found = await lookup(host, { all: true, verbatim: true });
+    return found.map(({ address, family }) => ({ address, family }));
+  }
+
   connect(address: string, port: number): Socket {
     return connect({ host: address, port });
   }

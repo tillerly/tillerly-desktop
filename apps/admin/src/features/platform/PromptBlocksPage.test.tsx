@@ -87,7 +87,7 @@ describe('The built-in prompt blocks of the control panel (/admin/prompt-blocks)
     expect(cellsOf(role).slice(0, 4)).toEqual([
       'Role and objective',
       'role-and-objective',
-      'Every actor',
+      'Every agent',
       'What Role and objective asks of the agent.',
     ]);
     expect(cellsOf(await rowOf('Testing')).slice(0, 3)).toEqual(['Testing', 'testing', 'Resolver']);
@@ -199,7 +199,7 @@ describe('The built-in prompt blocks of the control panel (/admin/prompt-blocks)
     ).toBeTruthy();
     expect(within(dialog).getByText('Enter a name of at most 80 characters.')).toBeTruthy();
     expect(within(dialog).getByText('Enter a description of at most 500 characters.')).toBeTruthy();
-    expect(within(dialog).getByText('Choose at least one actor.')).toBeTruthy();
+    expect(within(dialog).getByText('Choose at least one agent.')).toBeTruthy();
     expect(
       within(dialog).getByText('Write the text of the block, at most 100,000 characters.'),
     ).toBeTruthy();
@@ -218,7 +218,7 @@ describe('The built-in prompt blocks of the control panel (/admin/prompt-blocks)
     },
     { code: 'BUILTIN_BLOCK_ID_TAKEN', message: 'A built-in block has the id testing already.' },
   ])(
-    'Given New block refused $code by the API, when it is created, then the refusal’s sentence is said in the dialog, kept open',
+    'Given New block refused $code by the API, when it is created, then the refusal’s sentence is said in the dialog, kept open, until a field is edited',
     async ({ code, message }) => {
       const user = userEvent.setup();
       server.use(
@@ -240,6 +240,8 @@ describe('The built-in prompt blocks of the control panel (/admin/prompt-blocks)
 
       expect(await within(dialog).findByText(message)).toBeTruthy();
       expect(screen.getByRole('dialog', { name: 'New block' })).toBeTruthy();
+      await user.type(within(dialog).getByLabelText('Name'), '!');
+      expect(within(dialog).queryByText(message)).toBeNull();
     },
   );
 

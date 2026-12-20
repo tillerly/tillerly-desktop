@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/answers';
-import { signIn } from './support/stack-api';
+import { signIn, StackApi } from './support/stack-api';
+import { ANTHROPIC_ACCEPTED_KEY } from '../vendors/vendors.constants';
 
 // Settings › Harness in the browser, on a stack with no Runner: Claude Code in use and never
 // checked, another model made the default and back with the default's switch locked, the plan usage
@@ -19,12 +20,56 @@ test.describe('Settings › Harness: the rows, the detail pane, and the limit mo
     await page.goto('/settings/harness');
   });
 
+  test('Given the member choosing the Anthropic API key, when they save a key Anthropic refuses and then one it accepts, then each save tests it and the key says what Anthropic answered, never to set an expiry it has none of; back on the account login (D216)', async ({
+    page,
+  }) => {
+    const account = rowOf(page, 'Account');
+    await account.getByRole('radio', { name: 'Anthropic API key' }).click();
+    await account.getByLabel('API key').fill('sk-ant-e2e-wrong-key');
+    await account.getByRole('button', { name: 'Save and test' }).click();
+    await expect(
+      account.getByText(
+        'Anthropic refused the API key (401): check it, or make another on console.anthropic.com',
+      ),
+    ).toBeVisible();
+
+    await account.getByRole('button', { name: 'Replace' }).click();
+    await account.getByLabel('API key').fill(ANTHROPIC_ACCEPTED_KEY);
+    await account.getByRole('button', { name: 'Save and test' }).click();
+    await expect(account.getByText('Works')).toBeVisible();
+    // The key has no expiry the member knows: nothing asks for one, nor advises setting it.
+    await expect(account.getByText(/set it to be warned/)).toHaveCount(0);
+    await expect(account.getByLabel('Expires on')).toHaveCount(0);
+
+    await account.getByRole('radio', { name: 'Claude account login' }).click();
+    await expect(account.getByRole('radio', { name: 'Claude account login' })).toBeChecked();
+    // Saved: the switch answers again, the account's words under it.
+    await expect(account.getByRole('radio', { name: 'Anthropic API key' })).toBeEnabled();
+    await expect(
+      account.getByText(/The agents use the account you are logged in with/),
+    ).toBeVisible();
+  });
+
   test('Given Claude Code in use and never checked, when the member makes another model the default and back, then the default’s switch is locked at once, each in turn; the detail pane holds the plan usage and the cost by agent', async ({
     page,
   }) => {
     const harness = rowOf(page, 'Harness');
     await expect(harness.getByRole('radio', { name: /^Claude Code/ })).toBeChecked();
     await expect(harness).toContainText('not checked yet');
+    // One state said: never checked, the CLI is not said missing beside it.
+    await expect(page.getByText(/^Not checked yet/).first()).toBeVisible();
+    await expect(page.getByText('CLI not found')).toHaveCount(0);
+    // Where the Runner looks for the CLI, as the catalogue says it: PATH, then where its installer
+    // put it — never an editor's extension (D176).
+    const claude = (
+      await new StackApi(page).get<
+        { key: string; description: string; guidance: { cliLookup: string } }[]
+      >('/harnesses')
+    ).find((each) => each.key === 'claude');
+    expect(claude?.guidance.cliLookup).toBe('path_then_installers');
+    expect(claude?.description).toBe(
+      'Anthropic Claude Code CLI: the claude in PATH, or where its installer put it.',
+    );
     await expect(
       rowOf(page, 'Account').getByRole('radio', { name: 'Claude account login' }),
     ).toHaveAttribute('aria-checked', 'true');
@@ -65,6 +110,12 @@ test.describe('Settings › Harness: the rows, the detail pane, and the limit mo
     // Raising it never asks: one step up on its stepper, a row of Settings › Organization.
     await page.goto('/settings/organization');
     const limitRow = rowOf(page, 'Tickets worked at once');
+    // D58: a member who never chose works the limit, which its hint says.
+    await expect(
+      limitRow.getByText(
+        /One who never chose works the limit itself, so raising it raises theirs\.$/,
+      ),
+    ).toBeVisible();
     // The value in the stepper, not the spinner the row shows while the actors are read.
     const limitValue = limitRow
       .getByRole('group', { name: 'Most tickets a member works at once' })

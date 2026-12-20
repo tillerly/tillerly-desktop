@@ -36,7 +36,7 @@ describe("The organization's limit, a row of Settings › Organization (D72)", (
     expect(within(row).getByText('Up to 3 tickets per member.')).toBeTruthy();
     expect(
       within(row).getByText(
-        'Each member chooses how many tickets they work at once, on Settings › Harness, up to this limit.',
+        'Each member chooses how many tickets they work at once, on Settings › Harness, up to this limit. One who never chose works the limit itself, so raising it raises theirs.',
       ),
     ).toBeTruthy();
     expect(within(row).getByRole('button', LOWER)).toHaveProperty('disabled', false);
@@ -97,5 +97,33 @@ describe("The organization's limit, a row of Settings › Organization (D72)", (
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(screen.queryByRole('region', { name: 'Tickets worked at once' })).toBeNull();
     expect(screen.queryByRole('group', { name: 'Most tickets a member works at once' })).toBeNull();
+  });
+
+  test("Given a person's own tenant, when the row is drawn and the limit lowered, then its words are theirs: no organization, no member (D174)", async () => {
+    const user = userEvent.setup();
+    resolverWrites();
+    const me = meView();
+    server.use(get('/me', me));
+    renderPage(<ResolverLimitRow />, {
+      route: '/t/tenant-ada/settings/organization',
+      path: '/t/:tenantId/settings/organization',
+      me,
+    });
+    const row = await screen.findByRole('region', { name: 'Tickets worked at once' });
+
+    await within(row).findByRole('group', { name: 'Most tickets you work at once' });
+    expect(within(row).getByText('Up to 3 tickets at once.')).toBeTruthy();
+    expect(
+      within(row).getByText(
+        'You choose how many tickets you work at once on Settings › Harness, up to this limit. Until you choose, you work the limit itself, so raising it raises yours.',
+      ),
+    ).toBeTruthy();
+    await user.click(within(row).getByRole('button', LOWER));
+    expect(
+      await screen.findByText(
+        /^If you work more than 2 tickets at once, you are brought down to 2\./,
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText(/[Mm]ember|organization/)).toBeNull();
   });
 });

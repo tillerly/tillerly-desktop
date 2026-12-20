@@ -1,9 +1,17 @@
 import { describe, expect, test } from 'vitest';
 import { adrBody, adrFormOf, parseAdrForm, TAG_COUNT, tagsOf } from './adr-draft';
 import { parseTermForm, termFilled } from './domain-term';
-import { epicChoiceOf, NO_EPIC } from './epic';
+import { epicChoiceOf, NO_EPIC, type EpicChoice } from './epic';
 import { parseMessage } from './message';
-import { NEW_PLAN_ISSUES, parseNewPlan, type NewPlanValues } from './new-plan';
+import {
+  canStartPlan,
+  EMPTY_NEW_PLAN,
+  NEW_PLAN_ISSUES,
+  newPlanLeaveAsks,
+  parseNewPlan,
+  startWordOf,
+  type NewPlanValues,
+} from './new-plan';
 import { addRepositoryBody, planBody, removeRepositoryBody, withPlanEdits } from './plan-settings';
 import {
   parseTicketForm,
@@ -24,13 +32,16 @@ const PAYMENTS_ID = 'project-payments';
 
 const EXISTING_EPIC = { mode: 'existing', key: 'PAYX-1300', summary: 'Refunds' } as const;
 
-const NEW_PLAN: NewPlanValues = {
+// A new plan with a title, a repository and a brief, and the epic given.
+const newPlanWith = (epic: EpicChoice): NewPlanValues => ({
   title: '  Show the refund status at checkout ',
-  epic: NO_EPIC,
+  epic,
   projectIds: [CHECKOUT.id],
   documentationProjectId: '',
   brief: ' The customer cannot see whether a refund was issued. ',
-};
+});
+
+const NEW_PLAN = newPlanWith(NO_EPIC);
 
 describe('a new plan', () => {
   test('Given no epic, when the body is built, then neither a key nor a new epic is sent, and the schema trims the text', () => {
@@ -48,11 +59,11 @@ describe('a new plan', () => {
   });
 
   test('Given a new epic or an open epic chosen, when the body is built, then a new one is asked for, or the key is sent', () => {
-    expect(parseNewPlan({ ...NEW_PLAN, epic: { ...NO_EPIC, mode: 'new' } })).toMatchObject({
+    expect(parseNewPlan(newPlanWith({ mode: 'new', key: '', summary: '' }))).toMatchObject({
       ok: true,
       body: { epicKey: null, createEpic: true },
     });
-    expect(parseNewPlan({ ...NEW_PLAN, epic: EXISTING_EPIC })).toMatchObject({
+    expect(parseNewPlan(newPlanWith(EXISTING_EPIC))).toMatchObject({
       ok: true,
       body: { epicKey: 'PAYX-1300', createEpic: false },
     });
@@ -68,11 +79,32 @@ describe('a new plan', () => {
     });
 
     expect(result.ok).toBe(false);
-    expect(result.ok ? [] : [...result.invalid]).toEqual(['title', 'projectIds', 'brief']);
+    expect(result.ok ? [] : Array.from(result.invalid)).toEqual(['title', 'projectIds', 'brief']);
   });
 
   test("Given the title's issue, when its sentence is written, then it states the contract's bounds", () => {
     expect(NEW_PLAN_ISSUES.title.values).toEqual({ min: 3, max: 150 });
+  });
+
+  test('Given something typed or chosen, when the member would leave, then it asks before the start is sent and after it is refused, never while on its way nor once made; an empty form never asks', () => {
+    expect(newPlanLeaveAsks(NEW_PLAN, 'idle')).toBe(true);
+    expect(newPlanLeaveAsks(NEW_PLAN, 'error')).toBe(true);
+    expect(newPlanLeaveAsks(NEW_PLAN, 'pending')).toBe(false);
+    expect(newPlanLeaveAsks(NEW_PLAN, 'success')).toBe(false);
+    expect(newPlanLeaveAsks(EMPTY_NEW_PLAN, 'idle')).toBe(false);
+    const ticked: NewPlanValues = {
+      title: '',
+      epic: NO_EPIC,
+      projectIds: [CHECKOUT.id],
+      documentationProjectId: '',
+      brief: '',
+    };
+    expect(newPlanLeaveAsks(ticked, 'idle')).toBe(true);
+  });
+
+  test('Given no repository, then one, and a start on its way, when Start planning is drawn, then it waits for a repository, and says Starting… while it goes', () => {
+    expect([canStartPlan(EMPTY_NEW_PLAN), canStartPlan(NEW_PLAN)]).toEqual([false, true]);
+    expect([startWordOf(false), startWordOf(true)]).toEqual(['newPlan.start', 'newPlan.starting']);
   });
 });
 
@@ -182,7 +214,7 @@ describe('a message to the planner', () => {
 
   test('Given a message longer than the contract takes, when it is checked, then the content is refused', () => {
     const result = parseMessage({ draft: 'a'.repeat(20_001), answers: [] });
-    expect(result?.ok === false && [...result.invalid]).toEqual(['content']);
+    expect(result?.ok === false && Array.from(result.invalid)).toEqual(['content']);
   });
 });
 
@@ -236,7 +268,11 @@ describe('a ticket draft', () => {
     const result = parseTicketForm(
       withTicketEdits(plan, undefined, { title: 'ab', position: '0' }),
     );
-    expect(result.ok ? [] : [...result.invalid]).toEqual(['title', 'impactedService', 'position']);
+    expect(result.ok ? [] : Array.from(result.invalid)).toEqual([
+      'title',
+      'impactedService',
+      'position',
+    ]);
   });
 });
 
@@ -258,10 +294,10 @@ describe('an ADR draft', () => {
       tags: 'Refund, data model',
       body: 'x',
     });
-    expect([one.ok ? [] : [...one.invalid], capitals.ok ? [] : [...capitals.invalid]]).toEqual([
-      ['tags'],
-      ['tags'],
-    ]);
+    expect([
+      one.ok ? [] : Array.from(one.invalid),
+      capitals.ok ? [] : Array.from(capitals.invalid),
+    ]).toEqual([['tags'], ['tags']]);
     expect(adrBody({ title: 'a', tags: 'refund,data-model', body: 'b' }).tags).toEqual([
       'refund',
       'data-model',
@@ -279,7 +315,7 @@ describe('a domain term', () => {
 
   test('Given a definition of spaces, when the term is checked, then the definition is refused', () => {
     const result = parseTermForm({ term: 'Refund status', definition: '   ' });
-    expect(result.ok ? [] : [...result.invalid]).toEqual(['definition']);
+    expect(result.ok ? [] : Array.from(result.invalid)).toEqual(['definition']);
   });
 });
 

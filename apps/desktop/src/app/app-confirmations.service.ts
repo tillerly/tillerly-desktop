@@ -12,12 +12,15 @@ import { RunnerWriteRefused } from './runner-app.errors';
 import { AppWordsUtils } from './utils/app-words.utils';
 
 // The Machine confirmations as the Runner app holds them (D160): a job of its Runner
-// waiting for its machine's answer opens a window of its own, in front, closed once none waits; and the
-// member's answer, and a line removed on Settings › This machine, go to the Runner on its control socket,
-// the one writer of what the machine confirmed.
+// waiting for its machine's answer opens a window of its own, in front, closed once none waits — once per
+// job: closed by the person, it opens again only when they ask, from the tray or Settings › This machine
+// (D220); and the member's answer, and a line removed on Settings › This machine, go to the Runner on its
+// control socket, the one writer of what the machine confirmed.
 @Injectable()
 export class AppConfirmationsService implements OnApplicationBootstrap, OnApplicationShutdown {
   private subscription: Subscription | null = null;
+  // The first job waiting, while one does.
+  private asking: string | null = null;
 
   // The window by whether a job waits: opened for each one, closed after the last.
   private readonly windows: Readonly<Record<`${boolean}`, () => void>> = {
@@ -37,7 +40,18 @@ export class AppConfirmationsService implements OnApplicationBootstrap, OnApplic
         map((status) => status?.asking.at(0)?.id ?? null),
         distinctUntilChanged(),
       )
-      .subscribe((id) => this.windows[`${id !== null}`]());
+      .subscribe((id) => {
+        this.asking = id;
+        this.windows[`${id !== null}`]();
+      });
+  }
+
+  // The window opened again, or brought forward, while a job asks: the person closed it (D220).
+  reopen(): void {
+    if (this.asking === null) {
+      return;
+    }
+    this.windows.true();
   }
 
   onApplicationShutdown(): void {
@@ -57,6 +71,9 @@ export class AppConfirmationsService implements OnApplicationBootstrap, OnApplic
   }
 
   private refusalOf(taken: boolean, what: string): RunnerWriteRefused | null {
-    return [taken].filter((took) => !took).map(() => new RunnerWriteRefused(what))[0] ?? null;
+    if (taken) {
+      return null;
+    }
+    return new RunnerWriteRefused(what);
   }
 }

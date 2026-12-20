@@ -296,6 +296,7 @@
         "apps/api/test/connectors/credential-probe.spec.ts",
         "apps/api/test/connectors/agent-mcp-check.spec.ts",
         "apps/api/test/connectors/mcp-verdicts.spec.ts",
+        "apps/api/test/connectors/api-verdicts.spec.ts",
         "apps/api/test/connectors/run-connector-parts.spec.ts",
         "apps/api/test/connectors/tool-listing.spec.ts",
         "apps/api/test/connectors/stored-tracker.spec.ts",
@@ -581,7 +582,7 @@
       "id": "http-edge",
       "title": "HTTP edge",
       "kind": "cross-cutting",
-      "owns": "how a request reaches the API and how it is answered: `main.ts` and `setUpEdge` (`edge.ts`: host, port, the proxy it trusts, the `/api` prefix with `/mcp` outside it, the shutdown hooks; no dashboard, D106), the rate limits — by route, the tokenless routes, the rejected tokens, the wrong passwords and the codes sent to an email (`rate-limit/`, D97) —, `ZodValidationPipe`, the exception filter and the `{ code, message }` bodies on the wire, the cursor pages of `PaginationUtils`, `GET /api/health` (`health/`, D125), and the `426 UPDATE_REQUIRED` of a Tillerly Desktop under the minimum (`desktop-versions/`, D173).",
+      "owns": "how a request reaches the API and how it is answered: `main.ts` and `setUpEdge` (`edge.ts`: host, port, the proxy it trusts, the `/api` prefix with `/mcp` outside it, the shutdown hooks; no dashboard, D106), the rate limits — by route, the tokenless routes, the rejected tokens, the wrong passwords and the codes sent to an email (`rate-limit/`, D97) —, `ZodValidationPipe`, the null character refused at the edge (`nullCharacterMiddleware` in the target, `NullCharacterInterceptor` in the body), the exception filter and the `{ code, message }` bodies on the wire, the cursor pages of `PaginationUtils`, `GET /api/health` (`health/`, D125), and the `426 UPDATE_REQUIRED` of a Tillerly Desktop under the minimum (`desktop-versions/`, D173).",
       "path": "documents/http-edge.md",
       "code": [
         "apps/api/src/main.ts",
@@ -598,7 +599,12 @@
         "apps/api/src/desktop-versions/",
         "apps/api/test/desktop-versions/",
         "apps/api/src/desktop-versions/desktop-versions.validators.ts",
-        "apps/api/src/desktop-versions/desktop-versions.types.ts"
+        "apps/api/src/desktop-versions/desktop-versions.types.ts",
+        "apps/api/src/common/null-character.middleware.ts",
+        "apps/api/src/common/utils/null-character.utils.ts",
+        "apps/api/test/common/null-character.spec.ts",
+        "apps/api/test/integration/null-character.spec.ts",
+        "apps/api/src/common/null-character.interceptor.ts"
       ]
     },
     {
@@ -996,7 +1002,7 @@
       "id": "app-shell",
       "title": "App shell",
       "kind": "cross-cutting",
-      "owns": "the frame every page of the dashboard renders in — the members'; the control panel is an application of its own (D178) —: the HTML entry and the site icons, the providers and their order, the router, the parsing of route parameters and Page not found, the tenant in the URL and a page opened in the person's default tenant (D174), who is asking before any frame is drawn (`WhoIsAsking`), the sidebar — the tenant and the person's menu with Work in and the theme, Search or jump (⌘K), its navigation and its Work badge, the Runner's line and the Permission requests' under it, the sections of Settings —, the alerts banner, where the Permission requests' dialog is mounted, the header of a page, Settings and its first start's checklist, and where a person signed in as nobody is sent (`/sign-in`, D115) and a super admin (the control panel, `/admin/`, D178).",
+      "owns": "the frame every page of the dashboard renders in — the members'; the control panel is an application of its own (D178) —: the HTML entry and the site icons, the providers and their order, the router, the parsing of route parameters and Page not found, the tenant in the URL and a page opened in the person's default tenant (D174), who is asking before any frame is drawn (`WhoIsAsking`), the sidebar — the tenant and the person's menu with Work in and the theme, Go to… (⌘K), its navigation and its Work badge, the page open's list in a menu with the sidebar collapsed (D218), the Runner's line and the Permission requests' under it, the sections of Settings —, the alerts banner, where the Permission requests' dialog is mounted, the header of a page, Settings and its first start's checklist, and where a person signed in as nobody is sent (`/sign-in`, D115) and a super admin (the control panel, `/admin/`, D178).",
       "path": "documents/app-shell.md",
       "code": [
         "apps/web/src/app/main.tsx",
@@ -1011,7 +1017,8 @@
         "apps/web/src/lib/i18n/en/shell.ts",
         "apps/web/index.html",
         "apps/web/public/",
-        "e2e/tests/first-start.spec.ts"
+        "e2e/tests/first-start.spec.ts",
+        "e2e/tests/shell.spec.ts"
       ]
     },
     {
@@ -1232,6 +1239,7 @@
         "apps/api/test/integration/policies.spec.ts",
         "apps/api/test/isolation/policies.isolation.spec.ts",
         "apps/runner/test/sessions/member-policy.spec.ts",
+        "apps/runner/test/protocol/policies-patterns.spec.ts",
         "apps/runner/src/sessions/session-grants.service.ts",
         "apps/runner/test/sessions/session-grants.spec.ts",
         "e2e/tests/policies.spec.ts",
@@ -2664,7 +2672,7 @@
       "from": "builder",
       "to": "reassign",
       "type": "depends-on",
-      "why": "the Builder's row menu and ticket page open Reassign's dialog (ReassignDialog, ReassignButton, POST /api/plans/:id/reassign) to move a ticket with its plan; its views carry reassignable (MembersService.reassignableFor)"
+      "why": "the Builder's row menu and ticket page open Reassign's dialog (ReassignDialog, ReassignButton, POST /api/plans/:id/reassign) to move a ticket with its plan; its views carry reassignable (MembersService.reassignableOwners)"
     },
     {
       "from": "delivery",

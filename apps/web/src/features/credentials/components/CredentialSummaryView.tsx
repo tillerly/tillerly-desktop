@@ -86,7 +86,9 @@ export const CredentialSummaryView = ({
           <HealthBadge status={credential.status} okLabel={t('summary.works')} />
         )}
       </div>
-      <div className="text-xs text-muted-foreground">{credentialDetails(credential)}</div>
+      <div className="text-xs text-muted-foreground">
+        {credentialDetails(credential, onChangeExpiry !== undefined)}
+      </div>
       <CredentialControls
         credential={credential}
         busy={busy}

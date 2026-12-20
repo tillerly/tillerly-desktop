@@ -54,6 +54,7 @@ export const PlanSettings = ({ plan }: { plan: PlanDetailView }) => {
         },
       ),
     PLAN_ISSUES,
+    update,
   );
 
   return (

@@ -76,18 +76,18 @@ describe('the panel’s groups', () => {
   const titlesAndNames = (groups: ReturnType<typeof blockGroupsOf>) =>
     groups.map((group) => [group.title, group.blocks.map((block) => block.name)]);
 
-  test('Given the Resolver’s blocks, when All is chosen, then they are grouped, the Resolver’s own first: for the Resolver, for every actor, Yours', () => {
+  test('Given the Resolver’s blocks, when All is chosen, then they are grouped, the Resolver’s own first: for the Resolver, for every agent, Yours', () => {
     expect(titlesAndNames(blockGroupsOf(blocks, 'resolver', 'all'))).toEqual([
       ['For the Resolver', ['Testing']],
-      ['For every actor', ['Role & objective']],
+      ['For every agent', ['Role & objective']],
       ['Yours', ['My checks']],
     ]);
   });
 
   test('Given Built-in or Yours, then only those groups show; every actor’s blocks name no actor', () => {
     expect(titlesAndNames(blockGroupsOf(blocks, null, 'builtin'))).toEqual([
-      ['For every actor', ['Role & objective']],
-      ['For some actors', ['Testing']],
+      ['For every agent', ['Role & objective']],
+      ['For some agents', ['Testing']],
     ]);
     expect(titlesAndNames(blockGroupsOf(blocks, 'resolver', 'custom'))).toEqual([
       ['Yours', ['My checks']],

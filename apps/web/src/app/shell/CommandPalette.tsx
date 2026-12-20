@@ -17,7 +17,7 @@ import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@tillerly/ui/at
 import { isPaletteShortcut, paletteOf } from './palette';
 import { inShownTenant } from '@/lib/pages/tenant-paths';
 
-// **Search or jump** (D138): a field of the sidebar, or ⌘K anywhere, opens the list of what the
+// **Go to…** (D138): a field of the sidebar, or ⌘K anywhere, opens the list of what the
 // person reaches; choosing one goes there.
 export const CommandPalette = ({ access }: { access: Access }) => {
   const { t } = useTranslation('shell');

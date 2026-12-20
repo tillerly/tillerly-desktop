@@ -25,9 +25,10 @@ type ScopedRun = Pick<
 >;
 
 // The ticket a session is about: the planned ticket it works on, the one it follows up, else the
-// first it claimed.
-const ticketKeyOf = (run: ScopedRun): string | null =>
-  run.targetTicketKey ?? run.followUpTicketKey ?? run.ticketKeys.at(0) ?? null;
+// first it claimed. Its breadcrumb's and the sidebar's too (run-crumbs.ts, run-section.ts).
+export const ticketKeyOf = (
+  run: Pick<RunView, 'targetTicketKey' | 'followUpTicketKey' | 'ticketKeys'>,
+): string | null => run.targetTicketKey ?? run.followUpTicketKey ?? run.ticketKeys.at(0) ?? null;
 
 const ofPlan = (run: ScopedRun): RunScope | null =>
   run.planId === null

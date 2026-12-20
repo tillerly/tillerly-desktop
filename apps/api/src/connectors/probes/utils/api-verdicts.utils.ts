@@ -4,7 +4,9 @@ import type { ApiCheckResult, ApiVerdict, ApiVerdictRule } from '../probes.inter
 // What separates the messages of a connector's checks, in the order they ran.
 const MESSAGES_SEPARATOR = '; ';
 
-// The outcome of an API connector's checks, every message said, the first row that applies: one
+// The outcome of an API connector's checks, every message said once — a connector that fills several
+// roles runs a check per role, and one refusal answers them all in the same words —, the first row
+// that applies: one
 // refused the credential, which is recorded refused until a test passes; one failed otherwise — not
 // reachable, a 5xx, a permission missing on one repository —, which says nothing about the credential,
 // so nothing is recorded. When none applies, every check passed (PASSED).
@@ -29,7 +31,9 @@ const PASSED: Pick<ApiVerdictRule, 'verdict'> = {
 @Injectable()
 export class ApiVerdictsUtils {
   of(results: readonly ApiCheckResult[]): ApiVerdict {
-    const message = results.map((result) => result.message).join(MESSAGES_SEPARATOR);
+    const message = Array.from(new Set(results.map((result) => result.message))).join(
+      MESSAGES_SEPARATOR,
+    );
     return (VERDICTS.find((rule) => rule.applies(results)) ?? PASSED).verdict(message);
   }
 }

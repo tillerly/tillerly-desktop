@@ -3,8 +3,8 @@ import { describe, expect, test } from 'vitest';
 import { MarkdownPreview } from './MarkdownPreview';
 
 // A Markdown text rendered for reading (D168): HTML reads as text and makes no element, an image is
-// its words and its address and is never loaded, GitHub's tables and headings are made, and a
-// javascript: link loses its address.
+// its words and its address and is never loaded, GitHub's tables and headings are made, a
+// javascript: link loses its address, and a link to no whole URL is its words alone.
 
 const imageLabel = (alt: string, url: string) => `image ${alt} at ${url}`;
 
@@ -46,5 +46,22 @@ describe('MarkdownPreview', () => {
     render(<MarkdownPreview text="[click](javascript:alert(1))" imageLabel={imageLabel} />);
 
     expect(screen.getByText('click').getAttribute('href') ?? '').not.toContain('javascript');
+  });
+
+  test('Given a link to a whole URL and one to a placeholder, when they are rendered, then the first is a link, the second its words alone, never a page of the dashboard', () => {
+    render(
+      <MarkdownPreview
+        text={
+          '[the runbook](https://example.test/runbook) and [View Trace](<link to the trace or the error in the logs>)'
+        }
+        imageLabel={imageLabel}
+      />,
+    );
+
+    expect(screen.getByRole('link', { name: 'the runbook' }).getAttribute('href')).toBe(
+      'https://example.test/runbook',
+    );
+    screen.getByText('View Trace');
+    expect(screen.queryByRole('link', { name: 'View Trace' })).toBeNull();
   });
 });

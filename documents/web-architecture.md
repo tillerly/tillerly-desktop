@@ -48,7 +48,7 @@ packages/ui/src/        @tillerly/ui, the interface's package (D178), imported a
   molecules/            small compositions of atoms (+ their modules: status-tones.ts, notice-levels.ts,
                         numeric-column.ts, error-sentence.ts, save-states.ts); SchemaField
   organisms/            page pieces, still domain-free (Async, ColumnHeads + columns.ts, DetailPanes,
-                        LoadMore, PanesAsync, Section; the Prompt Studio's CodeEditor + code-editor-theme.ts,
+                        ListMenu, LoadMore, PanesAsync, Section; the Prompt Studio's CodeEditor + code-editor-theme.ts,
                         MarkdownPreview + markdown-preview.ts, SectionOutline + section-outline.ts)
   templates/            Themed, Page, AuthSplit
   i18n/                 its words, namespace ui (en.ts, resources.ts)
@@ -122,7 +122,7 @@ One way: `app → features → @tillerly/ui (organisms → molecules → atoms �
 | `app/` | features through their barrels, `ui/`, `lib/`, `@tillerly/contracts` (types) | `pages.ts` (every page's descriptor), read by `Router`, `nav.ts` and `settings/sections.ts`, `AppShell`, `access-context.ts`, `ReachableOutlet`, `AlertBanner`, `nav-badges`, `settings/first-start.ts`, the tests |
 | `features/a/` | another feature **only through its barrel** (`@/features/b`), `ui/`, `lib/`, `@tillerly/contracts`, the Runner's protocol | no import reaches into another feature's files |
 | `@tillerly/ui` | itself and packages | it imports no application — no `features/`, `app/`, `lib/`, `@tillerly/contracts` or protocol (`npm run boundaries`, D178): what it needs of an application is given, a prop, a callback or `ErrorSentenceContext` |
-| `lib/` | `lib/`, `@tillerly/ui`, `@tillerly/contracts` (types, a schema and constants) | nothing in `lib/` imports `features/` or the protocol; `http/client.ts` takes `ErrorAnswer` from `@tillerly/contracts/common/common.types`, `http/error-sentence.ts` the package's `ErrorSentence`, `query/use-paged-query.ts` `Page`, `external-links.ts`, `pages/paths/frame.ts` (`ALERT_LINKS`) and `pages/route-params.ts` (`idParamSchema`) from `@tillerly/contracts` |
+| `lib/` | `lib/`, `@tillerly/ui`, `@tillerly/contracts` (types, a schema and constants) | nothing in `lib/` imports `features/` or the protocol; `http/client.ts` takes `ErrorAnswer` from `@tillerly/contracts/common/common.types`, `http/error-sentence.ts` the package's `ErrorSentence`, `query/use-paged-query.ts` `Page`, `external-links.ts`, `pages/paths/frame.ts` (`ALERT_LINKS`) and `pages/route-params.ts` (`idParamSchema`) from `@tillerly/contracts`; `desktop/` reads Tillerly Desktop's bridge (`clientOf`) and renders the one link of it two features need, `BackToTillerly` (a router link home, shown in the application alone) — the one component under `lib/` |
 | the package's `atoms/` | other atoms, `hooks/use-mobile`, packages | 36 of the 38 import `cn` from the `cn` package directly (`collapsible` and `sonner` use none); none imports `@/lib/utils` |
 
 ### Between features (D198)

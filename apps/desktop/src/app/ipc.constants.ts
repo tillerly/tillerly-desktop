@@ -2,10 +2,11 @@
 // constants: the preloads run in a sandbox, where nothing but electron can be required, so their bundles
 // take this file whole — it imports nothing (preload.spec.ts holds it to that).
 // The channels of a Machine confirmation's window (preload.ts, D160): what it shows, pushed and read,
-// and the person's answer.
+// the person's answer, and that the window was brought in front again (its answers off a moment).
 export const APP_CHANNELS = {
   view: 'runner-app:view',
   confirmation: 'runner-app:confirmation',
+  shown: 'runner-app:shown',
 } as const;
 
 // The name the preload gives the window's calls: window.runnerApp.

@@ -198,11 +198,22 @@ export class PrismaHarnessRepository extends HarnessRepository {
     });
   }
 
+  // Its name and description are the code's, written again at every start like a built-in
+  // connector's: nobody edits them, and a database made before a change of them says it after.
   async ensureHarness(defaults: HarnessDefaults): Promise<string> {
     const row = await this.prisma.harness.upsert({
       where: { key: defaults.key },
-      create: defaults,
-      update: { available: defaults.available },
+      create: {
+        key: defaults.key,
+        name: defaults.name,
+        description: defaults.description,
+        available: defaults.available,
+      },
+      update: {
+        name: defaults.name,
+        description: defaults.description,
+        available: defaults.available,
+      },
       select: { id: true },
     });
     return row.id;
@@ -211,7 +222,7 @@ export class PrismaHarnessRepository extends HarnessRepository {
   async ensureModel(harnessId: string, model: ModelDefaults): Promise<void> {
     await this.prisma.model.upsert({
       where: { harnessId_key: { harnessId, key: model.key } },
-      create: { harnessId, ...model },
+      create: { harnessId, key: model.key, name: model.name },
       update: {},
     });
   }

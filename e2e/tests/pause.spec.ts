@@ -75,7 +75,7 @@ test.describe('The member’s sessions paused and resumed (D204)', () => {
     await expect(sessionWaitOf(page, RUNNER_WAIT)).toBeVisible({ timeout: DISPATCH_PASS_MS });
   });
 
-  test('Given a session running, when the member asks Stop now on Settings › This machine, then it is asked first, naming what stops; confirmed, the session ends cancelled and their sessions are paused', async ({
+  test('Given a session running, when the member asks Stop now on Settings › This machine, then it is asked first, naming what stops; confirmed, the session ends cancelled and their sessions are paused; with nothing running, Resume and Pause are plain buttons there', async ({
     page,
   }) => {
     await signIn(page);
@@ -91,7 +91,13 @@ test.describe('The member’s sessions paused and resumed (D204)', () => {
     expect(await sessionStatusOf(RUNNING_SESSION)).toBe('running');
     await asked.getByRole('button', { name: 'Stop now' }).click();
 
-    await expect(main.getByRole('button', { name: 'Paused' })).toBeVisible();
     await expect.poll(() => sessionStatusOf(RUNNING_SESSION)).toBe('cancelled');
+
+    // Nothing runs now: the one choice left is a plain button, never a menu of one item.
+    const resume = main.getByRole('button', { name: 'Resume' });
+    await expect(resume).toBeVisible();
+    await resume.click();
+    await expect(page.getByRole('menuitem')).toHaveCount(0);
+    await expect(main.getByRole('button', { name: 'Pause' })).toBeVisible();
   });
 });

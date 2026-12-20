@@ -1,4 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import { APP_CONFIG } from '../config/app-config';
+import type { AppConfig } from '../config/config.interface';
 import { assertFound, assertNoRefusal } from '../common/assert';
 import type { CredentialInputBody } from '../credentials/credentials.types';
 import { CredentialsService } from '../credentials/credentials.service';
@@ -82,6 +84,7 @@ export class HarnessesService {
     private readonly presence: RunnerPresenceService,
     private readonly owners: RunnerOwnersService,
     private readonly catalogue: HarnessCatalogueUtils,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
   async list(owner: OwnerRef): Promise<HarnessView[]> {
@@ -161,8 +164,10 @@ export class HarnessesService {
 
   // Check: the person's Runner is asked to check its harnesses now, and answers with a report;
   // refused RUNNER_OFFLINE when it is not connected.
+  // Its API key is tested at once by the API (D216), the rest asked of the member's Runner.
   async check(id: string, owner: OwnerRef): Promise<void> {
-    await this.getOrThrow(id, owner);
+    const harness = await this.getOrThrow(id, owner);
+    await this.testApiKey(harness, owner);
     const askedAt = await this.presence.ask(owner, 'check');
     await this.harnesses.recordAsk(id, await this.owners.userOf(owner), askedAt);
   }
@@ -189,6 +194,7 @@ export class HarnessesService {
     const health = this.healthOf(harness);
     return {
       ok: health.status === 'ok',
+      status: health.status,
       message: health.message ?? '',
       harnessId: harness.id,
       harnessKey: harness.key,
@@ -201,11 +207,30 @@ export class HarnessesService {
     };
   }
 
-  // The key is the API's to judge: the readiness follows it at once, the Runner is asked nothing.
+  // The key is the API's to judge: tested at once of its vendor (D216), the readiness following it,
+  // the Runner asked nothing.
   async saveApiKey(id: string, input: CredentialInputBody, owner: OwnerRef): Promise<HarnessView> {
-    await this.getOrThrow(id, owner);
+    const harness = await this.getOrThrow(id, owner);
     await this.credentials.saveForHarness({ harnessId: id, input, owner });
+    await this.testApiKey(harness, owner);
     return this.get(id, owner);
+  }
+
+  // The member's API key of the harness asked of its vendor (HarnessDescriptor.checkApiKey), its
+  // verdict recorded on the key as a connector's test is: nothing without a key, nor for a harness
+  // that knows no such check.
+  private async testApiKey(harness: HarnessRecord, owner: OwnerRef): Promise<void> {
+    const stored = await this.credentials.storedForHarness(harness.id, owner);
+    if (stored === null) return;
+    const verdict = await this.descriptors
+      .get(harness.key)
+      .checkApiKey(this.credentials.secretOf(stored).token ?? '', this.config.harnessApiUrl);
+    if (verdict === null) return;
+    await this.credentials.recordValidation({
+      credential: stored,
+      status: verdict.ok ? 'ok' : 'error',
+      message: verdict.message,
+    });
   }
 
   async deleteApiKey(id: string, owner: OwnerRef): Promise<HarnessView> {

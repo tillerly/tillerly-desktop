@@ -4,7 +4,7 @@ import { CommandGroup, CommandItem } from '@tillerly/ui/atoms/command';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { Async } from '@tillerly/ui/organisms/Async';
 import { nextPageErrorOf } from '@tillerly/ui/organisms/next-page';
-import { LOAD_MORE } from '../branch-choices';
+import { LOAD_MORE, offeredBranchesOf } from '../branch-choices';
 import { useBranches } from '../queries';
 import type { BranchView } from '@tillerly/contracts/projects/projects.types';
 
@@ -43,27 +43,29 @@ const LoadMoreBranches = ({ branches }: { branches: Branches }) => {
 interface BranchOptionsProps {
   projectId: string;
   search: string;
+  // A branch never offered, whatever the search: Start's base branch; null for none.
+  excluded: string | null;
   onPick: (branch: string) => void;
 }
 
 // The branches of the project's repository on its code host that the search finds, the most recently
 // committed first, a page at a time (D120), each with the open pull request it is the source of
-// (D136). No branch is typed by hand: one the code host does not list is not offered. The base branch
-// of a project's form and the branch of Start (builder) choose from it.
-export const BranchOptions = ({ projectId, search, onPick }: BranchOptionsProps) => {
+// (D136). No branch is typed by hand: one the code host does not list is not offered, nor the one
+// left out. The base branch of a project's form and the branch of Start (builder) choose from it.
+export const BranchOptions = ({ projectId, search, excluded, onPick }: BranchOptionsProps) => {
   const { t } = useTranslation('workspace');
   const branches = useBranches(projectId, search);
   return (
     <Async
       query={branches}
       loading={<BranchNote>{t('configure.baseBranch.loading')}</BranchNote>}
-      isEmpty={(found) => found.length === 0}
+      isEmpty={(found) => offeredBranchesOf(found, excluded).length === 0}
       empty={<BranchNote>{t('configure.baseBranch.noMatch')}</BranchNote>}
     >
       {(found) => (
         <>
           <CommandGroup heading={t('configure.baseBranch.branches')}>
-            {found.map(({ name, pullRequestId }: BranchView) => (
+            {offeredBranchesOf(found, excluded).map(({ name, pullRequestId }: BranchView) => (
               <CommandItem key={name} value={name} onSelect={() => onPick(name)}>
                 <span className="truncate font-mono text-xs">{name}</span>
                 {pullRequestId !== null && (

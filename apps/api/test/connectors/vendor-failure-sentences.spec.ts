@@ -16,7 +16,7 @@ import type { GitLabErrorKind } from '../../src/providers/gitlab/gitlab.interfac
 // How a connection fails, said once (D196): the models in each vendor's name and credential's word,
 // the error of the port that reads, and Jira's own sentences, through the real strategies.
 const sentences = new VendorFailureSentencesUtils();
-const EXPIRY = { name: 'Team Bitbucket', on: '2026-10-05' };
+const EXPIRY = { name: 'Team Bitbucket', on: '5 Oct 2026' };
 
 // The error of the port that reads, as GitHub's and GitLab's clients give it.
 const gitHubCodeHost: GitHubErrorKind = {
@@ -43,7 +43,7 @@ describe('VendorFailureSentencesUtils, the models', () => {
     const error = sentences.connectionOf(new BitbucketFailureStrategy(), null).expired(EXPIRY);
 
     expect(error.message).toBe(
-      'The Bitbucket credential expired on 2026-10-05: renew it on the Connectors page',
+      'The Bitbucket credential expired on 5 Oct 2026: renew it on the Connectors page',
     );
   });
 
@@ -63,8 +63,8 @@ describe('VendorFailureSentencesUtils, the models', () => {
     expect(failures.noCredential('GitHub').message).toBe(
       'GitHub has no token: add one on the Connectors page',
     );
-    expect(failures.expired({ name: 'GitHub', on: '2026-11-01' }).message).toBe(
-      'The GitHub token expired on 2026-11-01: renew it on the Connectors page',
+    expect(failures.expired({ name: 'GitHub', on: '1 Nov 2026' }).message).toBe(
+      'The GitHub token expired on 1 Nov 2026: renew it on the Connectors page',
     );
     expect(sentences.unreachableOf(strategy, gitHubCodeHost)('timeout').message).toBe(
       'GitHub API not reachable: timeout',
@@ -103,8 +103,8 @@ describe('VendorFailureSentencesUtils, a vendor’s own sentences', () => {
     expect(failures.noCredential('Jira of Acme').message).toBe(
       'Jira of Acme has no credential: add one on the Connectors page',
     );
-    expect(failures.expired({ name: 'Jira of Acme', on: '2026-10-05' }).message).toBe(
-      'The credential of Jira of Acme expired on 2026-10-05: renew it on the Connectors page',
+    expect(failures.expired({ name: 'Jira of Acme', on: '5 Oct 2026' }).message).toBe(
+      'The credential of Jira of Acme expired on 5 Oct 2026: renew it on the Connectors page',
     );
   });
 

@@ -36,6 +36,7 @@ const RuleForm = ({ kind, also, seed, onSaved }: RuleFormProps) => {
     () => parseRule(kind, values),
     (body) => add.mutate(body, { onSuccess: onSaved }),
     FIELD_ISSUES,
+    add,
   );
   const Fields = RULE_FIELDS[kind];
   return (

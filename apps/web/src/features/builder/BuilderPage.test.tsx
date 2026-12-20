@@ -2,7 +2,7 @@ import type { BuilderTicketView } from '@tillerly/contracts/builder/builder.type
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { afterEach, beforeAll, describe, expect, test, vi, beforeEach } from 'vitest';
+import { afterEach, describe, expect, test, vi, beforeEach } from 'vitest';
 import { toast } from 'sonner';
 import { meView, BEA } from '@/mocks/fixtures/members';
 import { apiUrl, get } from '@/mocks/handlers';
@@ -13,6 +13,7 @@ import { Toaster } from '@tillerly/ui/atoms/sonner';
 import { TooltipProvider } from '@tillerly/ui/atoms/tooltip';
 import { builderTicket, plannedBuilderTicket, steps, withSessions } from '@/mocks/fixtures/builder';
 import { logLine, runDetail } from '@/mocks/fixtures/runs';
+import { projectView } from '@/mocks/fixtures/workspace';
 import { BuilderPage } from './BuilderPage';
 import { BuilderTicketPage } from './BuilderTicketPage';
 import { BuilderSidebar } from './components/BuilderSidebar';
@@ -77,11 +78,6 @@ const openList = (route = builderTicketPath(QA_WAITING.id)) =>
     </SidebarProvider>,
     { route, me: meView() },
   );
-
-beforeAll(() => {
-  // cmdk scrolls the item it selects into view, which jsdom does not do.
-  Element.prototype.scrollIntoView ??= () => {};
-});
 
 // Ada asks: the work of the fixtures is hers.
 beforeEach(() => {
@@ -238,6 +234,40 @@ describe('BuilderPage, /builder', () => {
 });
 
 describe('BuilderTicketPage, the page of a Builder ticket', () => {
+  test('Given its project’s tickets on a tracker, when its page opens, then the header’s key links to the ticket there, in a new tab (D102)', async () => {
+    // given
+    serve();
+    server.use(get('/projects', [projectView()]));
+
+    // when
+    openTicket();
+
+    // then
+    const key = await screen.findByRole('link', { name: 'PAYX-1423' });
+    expect(key.getAttribute('href')).toBe('https://acme.atlassian.net/browse/PAYX-1423');
+    expect(key.getAttribute('target')).toBe('_blank');
+  });
+
+  test('Given its planner session waiting for the machine, when its page opens, then the plan Step reads Queued with the reason, on the rail and in its facts (D219)', async () => {
+    // given
+    const offline = 'Your machine is offline: open Tillerly Desktop on it';
+    const waiting = builderTicket({
+      id: 'bt-1700',
+      key: 'PAYX-1700',
+      steps: steps({ plan: 'queued' }, offline),
+    });
+    serve([waiting]);
+    server.use(get(`/builder-tickets/${waiting.id}`, waiting));
+
+    // when
+    openTicket(waiting.id);
+
+    // then
+    const rail = await screen.findByRole('group', { name: 'The Steps of PAYX-1700' });
+    within(rail).getByRole('button', { name: `Plan & revision: Queued — ${offline}` });
+    await screen.findByText(`Queued — ${offline}`);
+  });
+
   test('Given QA waiting for the member, when its page opens, then its header, its rail of seven Steps, and the ask card with QA done', async () => {
     // given
     serve();
@@ -284,6 +314,29 @@ describe('BuilderTicketPage, the page of a Builder ticket', () => {
 
     // then
     await expect.poll(() => done).toBe(true);
+  });
+
+  test("Given its resolver's session in the person's own tenant, its log deleted by their retention, when the page opens, then the stream says the retention is theirs (D174)", async () => {
+    // given
+    serve();
+    const gone = runDetail('run-1', 'succeeded');
+    gone.logRemovedAt = '2026-11-28T10:00:00.000Z';
+    server.use(get(`/builder-tickets/${WITH_SESSION.id}`, WITH_SESSION), get('/runs/run-1', gone));
+
+    // when
+    renderPage(
+      <TooltipProvider>
+        <BuilderTicketPage id={WITH_SESSION.id} />
+      </TooltipProvider>,
+      {
+        route: `/t/tenant-ada/builder/${WITH_SESSION.id}`,
+        path: '/t/:tenantId/builder/:id',
+        me: meView(),
+      },
+    );
+
+    // then
+    await screen.findByText('Its log was deleted by your log retention.');
   });
 
   test('Given a resolver at work, when the page opens, then the stream shows its session condensed — no line of the harness, a message by its first line, a failure — and links the run', async () => {

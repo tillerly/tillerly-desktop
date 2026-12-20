@@ -8,6 +8,7 @@ export abstract class TeamMemberships {
   // Each member's teams with their role in it, by the team's name; a member of no team has none.
   abstract ofMembers(tenant: TenantRef, memberIds: readonly string[]): Promise<MemberTeamsOf>;
 
-  // Whether the member is in a team (D51).
-  abstract isInATeam(owner: OwnerRef): Promise<boolean>;
+  // Whether the team rule lets the member run sessions (D51): in an organization, once they are in a
+  // team; in their own tenant, where there is no team, always.
+  abstract teamRuleHolds(owner: OwnerRef): Promise<boolean>;
 }

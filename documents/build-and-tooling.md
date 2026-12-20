@@ -87,7 +87,7 @@ is one of each ([harness](harness.md)).
 | Package | Path | Module system | Role |
 | --- | --- | --- | --- |
 | `tillerly` (private) | [`package.json`](../package.json) | — | Declares the workspaces `packages/ui`, `apps/runner`, `apps/desktop`, `apps/api`, `apps/web`, `apps/admin` and `e2e`, `engines.node: ">=22"`, the devDependencies `concurrently` 10.1.0 and `prettier` 3.9.9, and the scripts below |
-| `@tillerly/api` (private) | [`apps/api/package.json`](../apps/api/package.json) | CommonJS (no `"type"`) | `@tillerly/runner` 0.1.0 (the workspace link, for its protocol), NestJS 12, `@nestjs/throttler` 6.7.1 (the rate limits, D97), Prisma 7 + `@prisma/adapter-pg` 7.10.1 (and `pg`, its dependency; D109), `@modelcontextprotocol/sdk`, zod 4; dev: Nest CLI, Prisma CLI, TypeScript 6.0.3, Vitest 5.0.3, `tsx`, `@nestjs/testing` 12.7.2 (D121) |
+| `@tillerly/api` (private) | [`apps/api/package.json`](../apps/api/package.json) | CommonJS (no `"type"`) | `@tillerly/runner` 0.1.0 (the workspace link, for its protocol), NestJS 12, `@nestjs/throttler` 6.7.1 (the rate limits, D97), Prisma 7 + `@prisma/adapter-pg` 7.10.1 (and `pg`, its dependency; D109), `@modelcontextprotocol/sdk`, `@anthropic-ai/sdk` 1.22.0 (an API key of Claude Code's tested, D216), zod 4; dev: Nest CLI, Prisma CLI, TypeScript 6.0.3, Vitest 5.0.3, `tsx`, `@nestjs/testing` 12.7.2 (D121) |
 | `@tillerly/runner` (private, D187: Tillerly Desktop's part, published on its own to no registry; [below](#the-runners-package-d117)) | [`apps/runner/package.json`](../apps/runner/package.json) | CommonJS (no `"type"`) | `@nestjs/common`, `@nestjs/core`, `@nestjs/schedule`, `@modelcontextprotocol/sdk`, `reflect-metadata`, `rxjs`, zod 4 — no package of the repository, no Prisma, no database, no Electron; dev: TypeScript 6.0.3, Vitest 5.0.3, esbuild 0.28.2 (its bundle). Version 0.1.0, its own, which its hello tells. Its `exports` open one door, `./protocol/*`: `@tillerly/runner/protocol/<folder>/<file>` is `dist/protocol/<folder>/<file>.js`, its types `dist/protocol/<folder>/<file>.d.ts`; Node refuses any other path of the package (`ERR_PACKAGE_PATH_NOT_EXPORTED`). Its `bin` is `tillerly-runner` (`bundle/main.js`, the shebang of `src/runner/main.ts` kept), its `files` the `bundle` alone, no `publishConfig`, its `engines.node` `>=22.12` (the CommonJS that can `require()` NestJS 12's ESM) and its `os` `darwin` and `linux` (npm refuses it on Windows); [`package.spec.ts`](../apps/runner/test/runner/package.spec.ts) holds the manifest to it — private, with no `publishConfig` —, its name, its command and Node to the protocol's `RUNNER_PACKAGE`, `RUNNER_BIN` and `RUNNER_NODE_MIN` |
 | `@tillerly/desktop` (private, D200: Tillerly Desktop; [below](#tillerly-desktops-package-d200)) | [`apps/desktop/package.json`](../apps/desktop/package.json) | CommonJS (no `"type"`) | the Runner's runtime dependencies, `@napi-rs/keyring` 2.1.2 (D186), `electron-updater` 6.8.11 and `i18next` 26.4.2, `@embedded-postgres/<platform>` as optional dependencies (the installer's PostgreSQL); dev: `electron` 44.12.2, `electron-builder`, esbuild 0.28.2, TypeScript 6.0.3, Vitest 5.0.3, and the window of a Machine confirmation, bundled by Vite, at the dashboard's versions: Vite 8.4.4, `@vitejs/plugin-react`, React 19.3.0, `react-i18next`, Tailwind 4.3.3 (`@tailwindcss/vite`, `tw-animate-css`), `radix-ui`, `class-variance-authority`, `cn`, `lucide-react`, `shadcn`, `@fontsource-variable/geist`. No `bin`, no `exports`: its `main` is `bundle/desktop/main.js`, and the dashboard reads its bridge by its sources through an alias. Version 0.1.0, the application's (`packageVersionOf`) |
 | `@tillerly/e2e` (private, D131) | [`e2e/package.json`](../e2e/package.json) | CommonJS (no `"type"`) | dev only: `@playwright/test` 1.64.1, `pg` 8.23.1 (its database made again at each run), TypeScript 6.0.3; scripts `e2e` (`playwright test`) and `typecheck`. It imports no package of the repository ([below](#the-package-boundaries-check)) |
@@ -105,8 +105,9 @@ Every version in the `package.json` files is exact (no `^` or `~`). One `package
 `apps/api/bundle/`, `apps/desktop/bundle/`), `apps/desktop/release/`, `apps/desktop/stage/`, `*.local.md` (a
 contributor's own notes, which the repository never names), `apps/api/.published-runners/` and
 `apps/api/.published-desktops/` (the published versions' protocols and contracts out of their tags,
-D137, D177) and `/dashboard-leads/` (a contributor's own tool kept beside the repository: no
-workspace, no gate, never committed). The release's pipelines, `.gitlab-ci.yml`, and
+D137, D177), `/dashboard-leads/` (a contributor's own tool kept beside the repository: no
+workspace, no gate, never committed) and, in its last lines, what the maintainer keeps on their
+machine, never published. The release's pipelines, `.gitlab-ci.yml`, and
 `scripts/missing-migrations.mjs`, `deploy-server`'s check, never go public (D187): they are named here
 as text, and no generated file lists them ([the releases](#the-releases-d126)).
 
@@ -489,8 +490,9 @@ provider, a service importing the list, and the Runner's Claude adapter importin
 
 **The names: no vendor and no harness in the domain's code** (D130). The same
 script reads every line of `apps/api/src` and `apps/runner/src`, but `providers/`, the two
-`harnesses/` folders, `apps/runner/src/protocol/harnesses/` and `apps/runner/src/code-hosts/` — where the adapters, their lists, the
-harnesses' contracts and the Runner's fixed list of code hosts no session reaches (D176) are —, with its block and line comments blanked (a `//` in a string, a URL, is no
+`harnesses/` folders, `apps/runner/src/protocol/harnesses/`, `apps/runner/src/code-hosts/` and the protocol's
+`sandbox/never-reached.constants.ts` — where the adapters, their lists, the harnesses' contracts, the Runner's
+list of the code hosts' downloads (D176) and the protocol's of the code hosts no session reaches (D213) are —, with its block and line comments blanked (a `//` in a string, a URL, is no
 comment), and fails, naming the file, the line and the name, on any identifier or string that holds a
 vendor's or a harness's name, case aside. A comment may name one. The names are read from the tree,
 never listed: the folders of `providers/` (`atlassian`, `buildkite`, `datadog`, `slack`), the first word

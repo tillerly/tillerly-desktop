@@ -7,12 +7,14 @@ import { BUILDER_FLOW } from '../../src/builder/builder.constants';
 import { BuilderService } from '../../src/builder/builder.service';
 import { PlannedTicketsService } from '../../src/builder/planned-tickets.service';
 import { PrismaBuilderTicketRepository } from '../../src/builder/prisma/prisma-builder-ticket.repository';
+import { StepSessionUtils } from '../../src/builder/utils/step-session.utils';
 import { BuilderFlowUtils } from '../../src/builder/utils/builder-flow.utils';
 import { BuilderTimelineUtils } from '../../src/builder/utils/builder-timeline.utils';
 import { PlannedEntryUtils } from '../../src/builder/utils/planned-entry.utils';
 import { ErrorUtils } from '../../src/common/utils/error.utils';
 import { JsonUtils } from '../../src/common/utils/json.utils';
 import { PlanImplementationService } from '../../src/plans/implementation/plan-implementation.service';
+import type { PlanTicketViewsService } from '../../src/plans/implementation/plan-ticket-views.service';
 import { PlanMapper } from '../../src/plans/plan.mapper';
 import { PlansService } from '../../src/plans/plans.service';
 import { PlanQueriesService } from '../../src/plans/plan-queries.service';
@@ -74,13 +76,35 @@ let planId: string;
 let ticketIds: Record<string, string>;
 // The status of the resolvers' ticket of each key; none for a key no resolver claimed. Cancel, as
 // the real one, cancels it.
-let delivered: Record<string, TicketStatus>;
+let delivered: Partial<Record<string, TicketStatus>>;
 const cancelledPlanTickets: string[] = [];
 // The planned tickets the queue was asked a session for.
 const enqueued: string[] = [];
+// Why each of those sessions was queued (CONTEXT.md, Trigger).
+const triggers: string[] = [];
 
 // A collaborator these use cases never reach, typed as whatever the constructor asks.
 const unreached = <T>(): T => ({}) as T;
+
+// The queue as the plans and the Builder ask it: the cancels and the sessions queued, recorded.
+const queueOver = () =>
+  ({
+    cancelPlanRuns: () => Promise.resolve(),
+    cancelTicketRuns: () => Promise.resolve(),
+    cancelPlanTicketRuns: (_tenant: unknown, id: string) =>
+      Promise.resolve(void cancelledPlanTickets.push(id)),
+    enqueueImplementation: ({
+      planTicketId,
+      trigger,
+    }: {
+      planTicketId: string;
+      trigger: string;
+    }) => {
+      enqueued.push(planTicketId);
+      triggers.push(trigger);
+      return Promise.resolve();
+    },
+  }) as unknown as RunQueueService;
 
 beforeAll(async () => {
   db = await migratedDatabase();
@@ -103,17 +127,12 @@ beforeAll(async () => {
     db.writer,
     new PeriodSqlUtils(),
   );
-  const queue = {
-    cancelPlanRuns: () => Promise.resolve(),
-    cancelTicketRuns: () => Promise.resolve(),
-    cancelPlanTicketRuns: (_tenant: unknown, id: string) =>
-      Promise.resolve(void cancelledPlanTickets.push(id)),
-    enqueueImplementation: ({ planTicketId }: { planTicketId: string }) =>
-      Promise.resolve(void enqueued.push(planTicketId)),
-  } as unknown as RunQueueService;
+  const queue = queueOver();
   const deliveryTickets = {
-    findByKey: (_tenant: unknown, { key }: { key: string }) =>
-      Promise.resolve(delivered[key] ? { status: delivered[key], updatedAt: new Date(0) } : null),
+    findByKey: (_tenant: unknown, { key }: { key: string }) => {
+      const status = delivered[key];
+      return Promise.resolve(status ? { status, updatedAt: new Date(0) } : null);
+    },
     cancel: (_tenant: unknown, { key }: { key: string }) =>
       Promise.resolve(void (delivered[key] &&= 'cancelled')),
   } as unknown as TicketsService & TicketQueriesService;
@@ -166,6 +185,8 @@ beforeAll(async () => {
     new OwnershipUtils(),
     new ErrorUtils(),
     unreached(),
+    unreached(),
+    new StepSessionUtils(),
   );
   checkout = (await createProject(db.prisma, 'checkout')).id;
   payments = (await createProject(db.prisma, 'payments')).id;
@@ -180,6 +201,7 @@ beforeEach(async () => {
   delivered = {};
   cancelledPlanTickets.length = 0;
   enqueued.length = 0;
+  triggers.length = 0;
   await db.prisma.builderTicket.deleteMany();
   await db.prisma.run.deleteMany();
   await db.prisma.ticket.deleteMany();
@@ -309,6 +331,38 @@ describe('The tickets of a plan of Plans in the Builder (D80), on a migrated Pos
     expect(await ofThisPlan()).toBe(2);
   });
 
+  test('Given a plan whose published tickets are ready, when Implement requests it, then their sessions are queued by the schedule; when a Start without a plan requests it, by the member', async () => {
+    // The plan's two published tickets read ready, whatever their blockers.
+    const ready = {
+      of: () =>
+        Promise.resolve(
+          [first(), second()].map((key) => ({
+            id: ticketIds[key],
+            projectId: checkout,
+            ticketKey: key,
+            implementation: { state: 'ready' },
+          })),
+        ),
+    } as unknown as PlanTicketViewsService;
+    const requests = new PlanImplementationService(
+      plans,
+      planning.implementation,
+      ready,
+      queueOver(),
+      new ErrorUtils(),
+      holders(),
+    );
+
+    await requests.request(developer, planId);
+
+    expect(triggers).toEqual(['schedule', 'schedule']);
+
+    triggers.length = 0;
+    await requests.requestAtStart(developer, planId);
+
+    expect(triggers).toEqual(['manual', 'manual']);
+  });
+
   test("Given a ticket a resolver pushed with its pull request open, and one already merged, when they enter, then the first's Steps catch up — resolve done, its pull request awaited — and the merged one stays out", async () => {
     delivered = { [first()]: 'pr_open', [second()]: 'merged' };
 
@@ -395,7 +449,8 @@ describe('The tickets of a plan of Plans in the Builder (D80), on a migrated Pos
     await implementation.startTicket(developer, { planId, ticketId: id });
     const run = await db.prisma.run.create({
       data: {
-        ...developer,
+        tenantId: developer.tenantId,
+        memberId: developer.memberId,
         actorId: await resolverActor(),
         slot: 1,
         projectId,

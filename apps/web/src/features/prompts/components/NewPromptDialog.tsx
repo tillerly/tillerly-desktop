@@ -126,6 +126,7 @@ const NewPromptForm = ({ part, source, onCreated }: NewPromptFormProps) => {
     () => parseNewPrompt(part.actorType, name, sourceOf(kind, versionId)),
     (body) => createAndOpen(body, onCreated),
     NEW_PROMPT_ISSUES,
+    create,
   );
   return (
     <form ref={form.fieldsRef} onSubmit={form.onSubmit} className="flex flex-col gap-4">

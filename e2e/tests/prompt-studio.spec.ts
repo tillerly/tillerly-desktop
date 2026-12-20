@@ -514,7 +514,7 @@ test.describe('Prompts: the Prompt Studio', () => {
     // The panel opens on the Resolver's blocks, grouped; a built-in one offers only its copy.
     await openLibrary(page);
     const library = libraryOf(page);
-    await expect(library.getByRole('region', { name: 'For every actor' })).toBeVisible();
+    await expect(library.getByRole('region', { name: 'For every agent' })).toBeVisible();
     await expect(library.getByRole('region', { name: 'For the Resolver' })).toBeVisible();
     await fromBlockMenuOf(page, 'Testing', 'Duplicate as yours');
     await expect(page.getByRole('dialog', { name: `Edit ${TESTING_COPY}` })).toBeVisible();

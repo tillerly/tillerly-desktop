@@ -39,7 +39,7 @@ import { RunnerProtocolUtils } from '../../src/runners/utils/runner-protocol.uti
 import { RunnerExitService } from '@runner/src/common/runner-exit.service';
 import { FileFailureUtils } from '@runner/src/common/utils/file-failure.utils';
 import { ProcessUtils } from '@runner/src/common/utils/process.utils';
-import type { RunnerConfig } from '@runner/src/config/config.interface';
+import type { RunnerConfig, RunnerStartOptions } from '@runner/src/config/config.interface';
 import { HarnessUsageService } from '../../src/harnesses/harness-usage.service';
 import { HarnessesService } from '../../src/harnesses/harnesses.service';
 import type { HarnessReportsInput } from '../../src/harnesses/harnesses.interface';
@@ -66,7 +66,6 @@ import { RunnerPairingService } from '@runner/src/control-plane/pairing/runner-p
 import { RunnerCredentialsUtils } from '@runner/src/control-plane/utils/runner-credentials.utils';
 import { PairingBrowserUtils } from '@runner/src/control-plane/utils/pairing-browser.utils';
 import { PairingStartUtils } from '@runner/src/control-plane/utils/pairing-start.utils';
-import type { RunnerStartOptions } from '@runner/src/config/config.interface';
 import { RunnerPairingController } from '../../src/runners/runner-pairing.controller';
 import type { RunnerPresenceService } from '../../src/runners/runner-presence.service';
 import { RunnerTokenGuard } from '../../src/runners/runner-token.guard';
@@ -88,6 +87,8 @@ import { ReconnectUtils } from '@runner/src/connection/utils/reconnect.utils';
 import { JobReadingUtils } from '@runner/src/connection/utils/job-reading.utils';
 import { FORGOTTEN_BECAUSE } from '@runner/src/connection/connection.constants';
 import { SseParserUtils } from '@runner/src/control-plane/utils/sse-parser.utils';
+import { ControlPlaneBodyUtils } from '@runner/src/control-plane/utils/control-plane-body.utils';
+import { JsonUtils as RunnerJsonUtils } from '@runner/src/common/utils/json.utils';
 import { RemoteRunner } from '../../src/runs/remote-runner/remote-runner.adapter';
 import { RunFollowersService } from '../../src/runs/remote-runner/run-followers.service';
 import { RunnerConfigurationService } from '../../src/runs/remote-runner/runner-configuration.service';
@@ -276,7 +277,7 @@ const recorder = () => {
   const unattended: (string | null)[] = [];
   const report: RunFollowing = {
     logs: (batch) => {
-      lines.push(...batch);
+      batch.forEach((line) => lines.push(line));
       return Promise.resolve();
     },
     init: () => undefined,
@@ -405,7 +406,13 @@ const startApi = async (protocol?: RunnerProtocolUtils): Promise<TestApi> => {
     forceCloseConnections: true,
     logger: false,
   });
-  setUpEdge(app, { ...TEST_EDGE_CONFIG, port });
+  setUpEdge(app, {
+    port,
+    dashboardDevPorts: TEST_EDGE_CONFIG.dashboardDevPorts,
+    dashboardOrigins: TEST_EDGE_CONFIG.dashboardOrigins,
+    trustProxy: TEST_EDGE_CONFIG.trustProxy,
+    signInCookie: TEST_EDGE_CONFIG.signInCookie,
+  });
   await app.listen(port, '127.0.0.1');
   return {
     app,
@@ -464,7 +471,12 @@ const startRunner = (
   exit: RunnerExitService | null = null,
 ): RunnerConnectionService => {
   const credentials = new RunnerCredentialsUtils(runnerConfig, new JsonFileService());
-  const client = new HttpControlPlane(credentials, new RunnerBearerUtils(), new SseParserUtils());
+  const client = new HttpControlPlane(
+    credentials,
+    new RunnerBearerUtils(),
+    new SseParserUtils(),
+    new ControlPlaneBodyUtils(new RunnerJsonUtils()),
+  );
   const adapter = new ScriptHarnessAdapter(script);
   const registry = new HarnessAdapters([adapter]);
   const processes = new ProcessUtils(new PauseUtils());
@@ -840,7 +852,8 @@ describe('The Runner process and the API, over a real HTTP port', () => {
     await eventually(() => (api as TestApi).reports.some(answering(checkAsked)));
     await eventually(() => (api as TestApi).usages.some(answering(usageAsked)));
 
-    const reported = {
+    // What the Runner reported of its harnesses, answering the ask of that time, or none.
+    const reportedAt = (askedAt: Date | null) => ({
       userId: DEVELOPER_USER.userId,
       machine: MACHINE,
       reports: [
@@ -851,10 +864,11 @@ describe('The Runner process and the API, over a real HTTP port', () => {
           servers: [{ name: 'script server', status: 'connected' }],
         }),
       ],
-    };
-    expect(hello).toEqual({ ...reported, askedAt: null });
-    expect(afterHello).toEqual({ ...reported, askedAt: null });
-    expect(api.reports.find(answering(checkAsked))).toEqual({ ...reported, askedAt: checkAsked });
+      askedAt,
+    });
+    expect(hello).toEqual(reportedAt(null));
+    expect(afterHello).toEqual(reportedAt(null));
+    expect(api.reports.find(answering(checkAsked))).toEqual(reportedAt(checkAsked));
     expect(api.usages.find(answering(usageAsked))).toEqual({
       key: 'script',
       askedAt: usageAsked,

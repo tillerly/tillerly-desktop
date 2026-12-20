@@ -8,6 +8,7 @@ export {
   CREDENTIAL_ISSUES,
   credentialBody,
   dayInputOf,
+  earliestExpiryDay,
   SCHEME_INPUT_TYPE,
   SCHEME_INPUTS,
   type CredentialIssueField,

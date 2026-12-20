@@ -15,9 +15,9 @@ The prose is in [the node](../overview.md).
 | File | What it is |
 | --- | --- |
 | [`apps/api/src/overview/alerts.service.ts`](../../apps/api/src/overview/alerts.service.ts) | Everything the human must do for the agents to keep running, most urgent first: renew the expired or expiring credentials, log in the harness, unblock the waiting runs. |
-| [`apps/api/src/overview/overview.constants.ts`](../../apps/api/src/overview/overview.constants.ts) | Constants: `LEVEL_ORDER`, `USAGE_WARNING_PERCENT`, `ALERT_LINKS`. |
+| [`apps/api/src/overview/overview.constants.ts`](../../apps/api/src/overview/overview.constants.ts) | Constants: `LEVEL_ORDER`, `USAGE_WARNING_PERCENT`, `ALERT_LINKS`, `WAIT_LINKS`. |
 | [`apps/api/src/overview/overview.controller.ts`](../../apps/api/src/overview/overview.controller.ts) | `GET /api/alerts`: the alerts of the member who asks, from AlertsService, no logic of its own. |
-| [`apps/api/src/overview/overview.interface.ts`](../../apps/api/src/overview/overview.interface.ts) | Interfaces: `UsageAlert`, `UsageAlertsInput`, `CredentialAlertFacts`, `WorkAlertFacts`. |
+| [`apps/api/src/overview/overview.interface.ts`](../../apps/api/src/overview/overview.interface.ts) | Interfaces: `UsageAlert`, `UsageAlertsInput`, `CredentialAlertFacts`, `WorkAlertFacts`, `WaitingAlertReason`. |
 | [`apps/api/src/overview/overview.module.ts`](../../apps/api/src/overview/overview.module.ts) | The alerts' module: the modules whose services it asks the facts of, its controller, AlertsService and the utils that turn the facts into alerts. |
 | [`apps/api/src/overview/overview.types.ts`](../../apps/api/src/overview/overview.types.ts) | Types: `Alert`, `AlertLevel`, `AlertAction`, `ReasonNow`. |
 | [`apps/api/src/overview/overview.validators.ts`](../../apps/api/src/overview/overview.validators.ts) | Schemas: `alertLevelSchema`, `alertActionSchema`, `alertSchema`, `alertsSchema`. |
@@ -33,15 +33,19 @@ The prose is in [the node](../overview.md).
 
 ## Tests
 
-4 specs, 14 tests.
+5 specs, 20 tests.
 
+- [`apps/api/test/overview/credential-alerts.spec.ts`](../../apps/api/test/overview/credential-alerts.spec.ts) — 5 tests. `AlertRulesUtils`' alerts of a credential and of a connector: a near expiry said in whole days — "today" on its last day —, and each one's Fix it the connector's own panel, which the dashboard hides there, for a credential, for a connector not connected and for one with a problem; a credential owned by no connector, a harness's, the Harness page.
+  - AlertRulesUtils.credentialAlerts — 3
+  - AlertRulesUtils.connectorAlerts — 2
 - [`apps/api/test/overview/harness-alerts.spec.ts`](../../apps/api/test/overview/harness-alerts.spec.ts) — 3 tests. AlertsService's alerts of the harness, as the Harness page shows it: one the readiness refuses for what the API judges though its Runner reported it ready, a usage limit near its end — none with an API key —, and no harness chosen.
   - AlertsService: the harness, as the Harness page shows it — 3
-- [`apps/api/test/overview/waiting-reasons.spec.ts`](../../apps/api/test/overview/waiting-reasons.spec.ts) — 6 tests. The waiting sessions' alert at read time: a wait for the person's Runner is said by the Runner's state now, never by the sentence stored when the session was prepared; any other wait, and one stored before its code was, by its sentence.
+- [`apps/api/test/overview/waiting-reasons.spec.ts`](../../apps/api/test/overview/waiting-reasons.spec.ts) — 6 tests. The waiting sessions' alert at read time: a wait for the person's Runner is said by the Runner's state now, never by the sentence stored when the session was prepared; any other wait, and one stored before its code was, by its sentence; each with the page its Fix it opens — the machine's for a wait its state says, Settings for any other.
   - The waiting sessions' reasons, read at read time — 4
   - The sessions the person's pause holds (D204) — 2
 - [`apps/api/test/overview/work-alerts.spec.ts`](../../apps/api/test/overview/work-alerts.spec.ts) — 3 tests. AlertRulesUtils.workAlerts: what the first start lacks — the repositories folder, asked only of a member whose projects come from one; then a project enabled, wherever they come from — and what waits for the human.
   - AlertRulesUtils.workAlerts — 3
-- [`apps/web/src/features/overview/alert-rules.test.ts`](../../apps/web/src/features/overview/alert-rules.test.ts) — 2 tests. What the alert banner shows: only the errors and the warnings, in their order, and two alerts with one title told apart by their message.
+- [`apps/web/src/features/overview/alert-rules.test.ts`](../../apps/web/src/features/overview/alert-rules.test.ts) — 3 tests. What the alert banner shows: only the errors and the warnings, in their order, and two alerts with one title told apart by their message.
   - urgentAlertsOf — 1
   - alertKeyOf — 1
+  - leadsElsewhere — 1

@@ -2,7 +2,8 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http } from 'msw';
 import { describe, expect, test } from 'vitest';
-import { apiUrl, refusal } from '@/mocks/handlers';
+import { meView } from '@/mocks/fixtures/members';
+import { apiUrl, get, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
 import { renderPage } from '@/test/render';
 import { resolverWrites } from './test-resolvers';
@@ -37,6 +38,25 @@ describe("A member's own resolvers, a row of Settings › Harness (D58)", () => 
     ).toBeTruthy();
     expect(within(row).getByRole('button', FEWER)).toHaveProperty('disabled', false);
     expect(within(row).getByRole('button', MORE)).toHaveProperty('disabled', false);
+  });
+
+  test("Given a person's own tenant, when the row is drawn, then the limit is theirs, set in Personal settings: no organization named (D174)", async () => {
+    resolverWrites();
+    const me = meView();
+    server.use(get('/me', me));
+    renderPage(<TicketsAtOnceRow />, {
+      route: '/t/tenant-ada/settings/harness',
+      path: '/t/:tenantId/settings/harness',
+      me,
+    });
+    const row = await screen.findByRole('region', { name: 'Tickets worked at once' });
+
+    expect(
+      within(row).getByText(
+        'How many resolvers run on your machine, one ticket each. Up to 3: the most you set in Personal settings.',
+      ),
+    ).toBeTruthy();
+    expect(within(row).queryByText(/organization/)).toBeNull();
   });
 
   test('Given one more chosen, when the stepper goes up, then it is sent at once', async () => {

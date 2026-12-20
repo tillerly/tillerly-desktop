@@ -21,7 +21,7 @@ describe('The words of the Harness page, from the names of the harness in use (D
     );
     expect(t('auth.defaultLabel', words)).toBe('Anthropic API key');
     expect(t(CLI_LOOKUP[CLAUDE.cliLookup], words)).toBe(
-      'Empty: the Claude Code of the newest VS Code extension, or the claude in PATH.',
+      'Empty: the claude in PATH, or where the Claude Code installer put it.',
     );
     expect(t('usage.source', words)).toBe('From /usage of Claude Code');
   });

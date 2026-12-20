@@ -24,6 +24,7 @@ export const ResetEmail = ({ email, onChange, onSent }: ResetEmailProps) => {
     () => parseResetEmail(email),
     (body) => ask.mutate(body, { onSuccess: onSent }),
     EMAIL_ISSUES,
+    ask,
   );
   return (
     <AuthSplit title={t('title')} description={t('description')}>

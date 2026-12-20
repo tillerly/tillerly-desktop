@@ -70,6 +70,28 @@ describe('ticketGroupsOf', () => {
     expect(actingStepOf(qaWhileOpen)?.step).toBe('qa');
   });
 
+  test('Given a ticket whose planner session and one whose resolver session wait to start, when grouped, then both wait on others — neither Working nor Needs you —, their row saying Queued (D219)', () => {
+    const planning = builderTicket({
+      id: 'bt-6',
+      key: 'PAYX-6',
+      steps: steps({ plan: 'queued' }, 'Your machine is offline: open Tillerly Desktop on it'),
+    });
+    const resolving = builderTicket({
+      id: 'bt-7',
+      key: 'PAYX-7',
+      currentStep: 'resolve',
+      steps: steps({ plan: 'skipped', publish: 'skipped', resolve: 'queued' }),
+    });
+
+    expect(
+      ticketGroupsOf('active', [planning, resolving]).map((group) => [
+        group.group,
+        group.tickets.map((ticket) => ticket.key),
+      ]),
+    ).toEqual([['waitingOnOthers', ['PAYX-6', 'PAYX-7']]]);
+    expect(progressOf(resolving)).toBe('Resolve · Queued');
+  });
+
   test('Given no active ticket that needs the member, when grouped, then no empty group is shown', () => {
     expect(ticketGroupsOf('active', [RUNNING]).map((group) => group.group)).toEqual(['working']);
   });

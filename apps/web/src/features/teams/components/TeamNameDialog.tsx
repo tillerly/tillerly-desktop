@@ -14,13 +14,15 @@ import { Input } from '@tillerly/ui/atoms/input';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
+import { refusalOf } from '@tillerly/ui/lib/form/form';
 import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import { FIELD_ISSUES, parseTeamName } from '../form';
 
 interface TeamNameDialogProps {
   // The button that opens it, and gets the focus back once it closes.
   trigger: ReactNode;
-  // Called as it opens: the write's last refusal is forgotten.
+  // Called as it opens, and once its name is edited while a refusal stands: the write's last refusal
+  // is forgotten.
   onOpen: () => void;
   title: string;
   submitLabel: string;
@@ -34,7 +36,7 @@ interface TeamNameDialogProps {
 type TeamNameFormProps = Pick<
   TeamNameDialogProps,
   'submitLabel' | 'initialName' | 'onSubmit' | 'busy' | 'error'
-> & { onSaved: () => void };
+> & { onSaved: () => void; forgetError: () => void };
 
 // The name, checked by the contract's schema first, then by the API, whose refusal (a name the
 // organization has) is said here.
@@ -45,6 +47,7 @@ const TeamNameForm = ({
   busy,
   error,
   onSaved,
+  forgetError,
 }: TeamNameFormProps) => {
   const { t } = useTranslation('teams');
   const [name, setName] = useState(initialName);
@@ -52,6 +55,7 @@ const TeamNameForm = ({
     () => parseTeamName(name),
     (body) => onSubmit(body, onSaved),
     FIELD_ISSUES,
+    refusalOf(error, forgetError),
   );
 
   return (
@@ -118,6 +122,7 @@ export const TeamNameDialog = ({
           busy={busy}
           error={error}
           onSaved={() => setOpen(false)}
+          forgetError={onOpen}
         />
       </DialogContent>
     </Dialog>

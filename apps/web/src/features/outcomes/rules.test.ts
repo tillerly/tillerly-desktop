@@ -8,8 +8,16 @@ import { pointsOf } from './chart-data';
 import { tileHintOf } from './figures';
 import { changeLabelOf, periodLabelOf, scopeLabelOf } from './labels';
 import { betterOf, formatFigure } from './metrics';
-import { bucketFor, presetOf, presetRange, rangeOfPicked } from './periods';
-import { scopeOptionsOf } from './scopes';
+import {
+  bucketFor,
+  presetOf,
+  presetRange,
+  quietDescriptionOf,
+  quietPresetsOf,
+  rangeOfPicked,
+} from './periods';
+import { offersScopeChoice, scopeOptionsOf } from './scopes';
+import type { MeView } from '@tillerly/contracts/members/members.types';
 import { paramsWithPeriod, searchOf, type OutcomesSearch } from './search';
 
 // The rules of the page Outcomes: the presets and the granularity of a period, its name, one day
@@ -46,6 +54,26 @@ describe('The periods of Outcomes', () => {
     expect(periodLabelOf({ from: TODAY, to: TODAY }, TODAY, TODAY)).toBe('19 Nov 2026');
     expect(presetOf({ from: '2026-01-05', to: TODAY }, TODAY, null)).toBeNull();
     expect(presetOf({ from: '2026-01-05', to: TODAY }, TODAY, '2026-01-05')).toBe('allTime');
+  });
+
+  test('Given a quiet period, when the longer ones are offered, then those that reach further back, All time once its first day is known; none once it begins on or before the history’s first day, which asks for none', () => {
+    const last30 = presetRange('last30', TODAY, TODAY);
+    expect(quietPresetsOf(last30, TODAY, '2025-01-05')).toEqual([
+      'last90',
+      'last12Months',
+      'allTime',
+    ]);
+    expect(quietPresetsOf(last30, TODAY, null)).toEqual(['last90', 'last12Months']);
+    expect(quietPresetsOf(presetRange('last90', TODAY, TODAY), TODAY, '2026-01-05')).toEqual([
+      'last12Months',
+      'allTime',
+    ]);
+    // A history begun within the period, or All time itself: nothing longer holds more.
+    expect(quietPresetsOf(last30, TODAY, '2026-11-01')).toEqual([]);
+    const allTime = presetRange('allTime', TODAY, '2026-01-05');
+    expect(quietPresetsOf(allTime, TODAY, '2026-01-05')).toEqual([]);
+    expect(quietDescriptionOf(quietPresetsOf(allTime, TODAY, '2026-01-05'))).toBe('quiet.longest');
+    expect(quietDescriptionOf(['last90'])).toBe('quiet.description');
   });
 
   test('Given a day picked on the calendar and no second one, when it is shown, then it is one day', () => {
@@ -143,8 +171,14 @@ describe('The chart and the breakdown', () => {
 });
 
 describe('Whose figures the menu offers', () => {
-  const labelsOf = (me: Parameters<typeof scopeOptionsOf>[0], query = '') =>
-    scopeOptionsOf(me, [developmentTeam, lendingTeam], searchAt(query), null).map(scopeLabelOf);
+  const labelsOf = (me: MeView | undefined, query = '') =>
+    scopeOptionsOf({
+      me,
+      kind: 'organization',
+      teams: [developmentTeam, lendingTeam],
+      search: searchAt(query),
+      subject: null,
+    }).map(scopeLabelOf);
 
   test('Given a member, a team’s admin and an organization admin, when the menu opens, then each is offered what they may read', () => {
     expect(labelsOf(meView({ role: 'member', teams: [] }))).toEqual(['Me']);
@@ -158,12 +192,37 @@ describe('Whose figures the menu offers', () => {
   });
 
   test('Given a member opened from a breakdown, when the menu is drawn, then it names them as the scope shown', () => {
-    const options = scopeOptionsOf(
-      meView({ role: 'admin' }),
-      [developmentTeam],
-      searchAt('scope=member&id=member-bea'),
-      { kind: 'member', id: 'member-bea', name: 'Bea' },
-    );
+    const options = scopeOptionsOf({
+      me: meView({ role: 'admin' }),
+      kind: 'organization',
+      teams: [developmentTeam],
+      search: searchAt('scope=member&id=member-bea'),
+      subject: { kind: 'member', id: 'member-bea', name: 'Bea' },
+    });
     expect(options.map(scopeLabelOf)).toEqual(['Me', 'Acme', 'Development', 'Bea']);
+  });
+
+  test("Given a person's own tenant, when the menu would open, then only their own figures are offered — whatever their organization's teams — and there is no choice to make (D174)", () => {
+    const options = scopeOptionsOf({
+      me: meView({ role: 'admin' }),
+      kind: 'personal',
+      teams: [developmentTeam],
+      search: searchAt(''),
+      subject: null,
+    });
+
+    expect(options.map(scopeLabelOf)).toEqual(['Me']);
+    expect(offersScopeChoice(options)).toBe(false);
+    expect(
+      offersScopeChoice(
+        scopeOptionsOf({
+          me: meView({ role: 'admin' }),
+          kind: 'organization',
+          teams: [],
+          search: searchAt(''),
+          subject: null,
+        }),
+      ),
+    ).toBe(true);
   });
 });

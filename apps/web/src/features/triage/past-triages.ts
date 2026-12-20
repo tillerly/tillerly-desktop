@@ -76,16 +76,33 @@ const trackerOf = (
 ): string | null =>
   projects?.find((project) => project.id === projectId)?.connectors.tickets?.name ?? null;
 
-// "2 bugs filed in Jira", "No bug filed": where they are, when the tracker of its project is known.
+// How the bugs of a triage are counted: so far while it is queued or running, which has filed nothing
+// yet or may file more; once it ended, what it filed.
+type BugsCount = 'soFar' | 'filed';
+
+const BUGS_LINE: Record<
+  BugsCount,
+  { bugs: 'detail.bugs' | 'detail.bugsSoFar'; bugsIn: 'detail.bugsIn' | 'detail.bugsSoFarIn' }
+> = {
+  soFar: { bugs: 'detail.bugsSoFar', bugsIn: 'detail.bugsSoFarIn' },
+  filed: { bugs: 'detail.bugs', bugsIn: 'detail.bugsIn' },
+};
+
+const bugsCountOf = ({ status }: TriageRunView): BugsCount =>
+  ACTIVE_RUN_STATUSES.includes(status) ? 'soFar' : 'filed';
+
+// "2 bugs filed in Jira", "No bug filed", "No bug filed yet" while it is queued or running: where
+// they are, when the tracker of its project is known.
 export const bugsLineOf = (
   triage: TriageRunView,
   projects: readonly ProjectView[] | undefined,
 ): string => {
+  const line = BUGS_LINE[bugsCountOf(triage)];
   const tracker = trackerOf(projects, triage.projectId);
   if (tracker === null) {
-    return i18n.t('triage:detail.bugs', { count: triage.bugs.length });
+    return i18n.t(`triage:${line.bugs}` as const, { count: triage.bugs.length });
   }
-  return i18n.t('triage:detail.bugsIn', { count: triage.bugs.length, tracker });
+  return i18n.t(`triage:${line.bugsIn}` as const, { count: triage.bugs.length, tracker });
 };
 
 // The project a bug of the triage starts in, as Work's Start offers it: the one the triage

@@ -17,6 +17,8 @@ import { Upstream } from '../../src/egress/upstream.port';
 import { DestinationsUtils } from '../../src/egress/utils/destinations.utils';
 import { EgressRulesUtils } from '../../src/egress/utils/egress-rules.utils';
 import { ProxyTargetUtils } from '../../src/egress/utils/proxy-target.utils';
+import { ServerNameUtils } from '../../src/egress/utils/server-name.utils';
+import { clientHelloOf } from './client-hello-fixtures';
 
 // `EgressService` (D133, D154), on real sockets: a loopback destination its member allows within
 // the hold tunnelled, one past the hold refused `403` saying to try again and passing at the next
@@ -27,8 +29,11 @@ import { ProxyTargetUtils } from '../../src/egress/utils/proxy-target.utils';
 // chunked; two requests on one connection, the second refused; a request in origin form, an
 // `https:` URL, a CONNECT with no port, bytes that are no HTTP and a head too long answered `400`;
 // a code host's host, the loopback by name, by a name resolving to it and by its address, the
-// cloud's metadata refused `403` with their rule and told once; a SOCKS greeting closed; a host not
-// resolved answered `502`; no proxy for a sandbox that reaches no host nor for a session with none;
+// cloud's metadata refused `403` with their rule and told once; a code host by its address, by a name
+// of the Policy resolving to it and by what a name never reached resolved to when the proxy opened
+// refused, never asked, a registry sharing its addresses tunnelled; a tunnel whose TLS asks for
+// another host closed before its bytes reach it, one asking for its own host carried; a SOCKS greeting
+// closed; a host not resolved answered `502`; no proxy for a sandbox that reaches no host nor for a session with none;
 // a closed proxy reached by nothing.
 //
 // The network as the proxy sees it: names resolved by a table, and every connection to a public
@@ -38,9 +43,11 @@ class TableUpstream extends Upstream {
   readonly connected: string[] = [];
   // Every name the proxy looked up, in order: a refused one never is (D202).
   readonly looked: string[] = [];
+  // Every name never reached the proxy resolved when it opened.
+  readonly resolvedWhenOpened: string[] = [];
 
   constructor(
-    private readonly table: Readonly<Record<string, ResolvedAddress>>,
+    private readonly table: Readonly<Partial<Record<string, ResolvedAddress>>>,
     private readonly serverPort: () => number,
   ) {
     super();
@@ -51,6 +58,13 @@ class TableUpstream extends Upstream {
     this.looked.push(host);
     const resolved = isIP(host) === 0 ? this.table[host] : { address: host, family: isIP(host) };
     return resolved ? Promise.resolve(resolved) : Promise.reject(new Error('ENOTFOUND'));
+  }
+
+  // A name never reached: its addresses by the table, none for a name it does not hold.
+  resolveAll(host: string): Promise<ResolvedAddress[]> {
+    this.resolvedWhenOpened.push(host);
+    const resolved = this.table[host];
+    return resolved ? Promise.resolve([resolved]) : Promise.reject(new LookupFailure());
   }
 
   connect(address: string, port: number): Socket {
@@ -72,6 +86,15 @@ class TableUpstream extends Upstream {
   }
 }
 
+// What the machine's resolver fails with for a name it does not know.
+class LookupFailure extends Error {
+  readonly syscall = 'getaddrinfo';
+
+  constructor() {
+    super('getaddrinfo ENOTFOUND');
+  }
+}
+
 const TABLE: Record<string, ResolvedAddress> = {
   'registry.test': { address: '203.0.113.10', family: 4 },
   localhost: { address: '127.0.0.1', family: 4 },
@@ -80,14 +103,21 @@ const TABLE: Record<string, ResolvedAddress> = {
   'registry.npmjs.org': { address: '203.0.113.20', family: 4 },
   'objects.githubusercontent.com': { address: '203.0.113.21', family: 4 },
   'elsewhere.test': { address: '203.0.113.30', family: 4 },
+  'fronted.test': { address: '140.82.121.5', family: 4 },
+  'codeload.github.com': { address: '140.82.121.10', family: 4 },
+  'git.acme.test': { address: '203.0.113.40', family: 4 },
+  'alias.test': { address: '203.0.113.40', family: 4 },
 };
-const UNREACHABLE = ['bitbucket.org', '*.bitbucket.org'];
+const UNREACHABLE = ['bitbucket.org', '*.bitbucket.org', 'git.acme.test'];
 // The member's Policy of the sessions below: registry.test, on the ports the tests ask it on (D202).
 const POLICY_DESTINATIONS = [
   { host: 'registry.test', port: 443 },
   { host: 'registry.test', port: 80 },
   { host: 'metadata.test', port: 5432 },
   { host: 'nowhere.test', port: 443 },
+  { host: 'fronted.test', port: 443 },
+  { host: 'alias.test', port: 443 },
+  { host: '140.82.121.5', port: 443 },
 ];
 const NOT_ALLOWED_RULE =
   "this host is not a registry a session reaches, nor a destination of the member's Policy: add it on Policies";
@@ -128,6 +158,7 @@ beforeEach(async () => {
       destinations,
       upstream,
       new ErrorUtils(),
+      new ServerNameUtils(),
     ),
     destinations,
     new ErrorUtils(),
@@ -516,4 +547,88 @@ describe('EgressService: a destination asked of the member while the proxy holds
       await egress.close('run-1');
     },
   );
+
+  test.each([
+    ['a code host by its address, a destination of the Policy though', '140.82.121.5'],
+    ['a name of the Policy resolving to a code host', 'fronted.test'],
+    ['a name of the Policy resolving where a name never reached does', 'alias.test'],
+  ])(
+    'Given a CONNECT to %s, when it is asked, then it is refused 403 as a host never reached, nothing is connected and nobody is asked',
+    async (_case, host) => {
+      const { port } = await open({
+        asks: true,
+        holdMs: 1_000,
+        ask: () => Promise.reject(new Error('a host never reached is asked of nobody')),
+      });
+
+      const answer = await exchange(port ?? 0, `CONNECT ${host}:443 HTTP/1.1\r\n\r\n`);
+
+      expect(answer).toMatch(/^HTTP\/1\.1 403 Forbidden\r\n/);
+      expect(answer.endsWith('Refused by the machine: a session never reaches this host')).toBe(
+        true,
+      );
+      expect(upstream.connected).toEqual([]);
+      expect((await egress.close('run-1')).destinations).toEqual([
+        expect.objectContaining({ host, port: 443, refused: 'unreachable_host' }),
+      ]);
+    },
+  );
+
+  test('Given a proxy opening, when it opens, then it resolves its names never reached, never a pattern', async () => {
+    await open();
+
+    expect(upstream.resolvedWhenOpened).toEqual(['bitbucket.org', 'git.acme.test']);
+    expect(upstream.looked).toEqual([]);
+    await egress.close('run-1');
+  });
+
+  test('Given a registry at an address a code host shares, when a session connects to it on 443, then the tunnel opens', async () => {
+    const { port } = await open();
+
+    const answer = await exchange(port ?? 0, 'CONNECT codeload.github.com:443 HTTP/1.1\r\n\r\nA');
+
+    expect(answer).toBe('HTTP/1.1 200 Connection Established\r\n\r\necho:A');
+    expect(upstream.connected).toEqual(['140.82.121.10:443']);
+    await egress.close('run-1');
+  });
+
+  test('Given a tunnel whose TLS asks for a code host, when its ClientHello arrives, then the tunnel is closed before any byte reaches the host, and the refusal told once', async () => {
+    const { port } = await open();
+    const hello = await clientHelloOf('api.github.com');
+
+    const answer = await exchange(
+      port ?? 0,
+      Buffer.concat([Buffer.from('CONNECT codeload.github.com:443 HTTP/1.1\r\n\r\n'), hello]),
+    );
+
+    expect(answer).toBe('HTTP/1.1 200 Connection Established\r\n\r\n');
+    expect(received).toEqual([]);
+    expect(told).toEqual([
+      'Refused by the machine: codeload.github.com:443 — its TLS asked for another host than the one the tunnel was opened to, or could not be read: a tunnel reaches only its own host',
+    ]);
+    expect((await egress.close('run-1')).destinations).toEqual([
+      expect.objectContaining({ host: 'codeload.github.com', refused: 'unreachable_host' }),
+    ]);
+  });
+
+  test('Given a tunnel whose TLS asks for its own host, when its ClientHello arrives in pieces, then the host receives it whole', async () => {
+    const { port } = await open();
+    const hello = await clientHelloOf('registry.test');
+    const socket = connect({ host: '127.0.0.1', port: port ?? 0 });
+    let answer = '';
+    socket.on('data', (chunk) => {
+      answer = answer.concat(chunk.toString('latin1'));
+    });
+    const closed = new Promise((resolve) => socket.on('close', resolve));
+
+    socket.write('CONNECT registry.test:443 HTTP/1.1\r\n\r\n');
+    await until(() => answer.startsWith('HTTP/1.1 200'));
+    socket.write(hello.subarray(0, 10));
+    socket.write(hello.subarray(10));
+    await closed;
+
+    expect(received).toEqual([hello.toString('latin1')]);
+    expect(told).toEqual([]);
+    await egress.close('run-1');
+  });
 });

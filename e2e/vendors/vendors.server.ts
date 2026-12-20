@@ -6,6 +6,8 @@ import { FakeGitLab } from './fake-gitlab';
 import { FakeJira } from './fake-jira';
 import { OpenReads } from './open-reads';
 import {
+  ANTHROPIC_ACCEPTED_KEY,
+  ANTHROPIC_MODELS_PATH,
   BITBUCKET_PATH,
   BUILDKITE_PATH,
   CONTROL_PATH,
@@ -194,6 +196,24 @@ export const startVendors = (port: number): Promise<VendorsServer> => {
           url.searchParams,
           request.headers.authorization,
         ),
+      );
+      return;
+    }
+    // Anthropic's list of models, read by the API to test an API key (D216): the key arrives as the
+    // official SDK sends it, a bearer token.
+    if (url.pathname === ANTHROPIC_MODELS_PATH) {
+      const accepted = request.headers.authorization === `Bearer ${ANTHROPIC_ACCEPTED_KEY}`;
+      send(
+        response,
+        accepted
+          ? { status: 200, body: { data: [], has_more: false, first_id: null, last_id: null } }
+          : {
+              status: 401,
+              body: {
+                type: 'error',
+                error: { type: 'authentication_error', message: 'invalid x-api-key' },
+              },
+            },
       );
       return;
     }

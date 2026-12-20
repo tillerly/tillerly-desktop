@@ -1,3 +1,6 @@
+// Where a ticket goes into the flow: the page's title, its button and the list's foot.
+const START_WORKFLOW = 'Start Workflow';
+
 // The Builder page: a ticket of the member's projects through the fixed flow of Steps, from plan to merge
 // (CONTEXT.md, Builder). The words of a Step are the flow's, as the glossary names them.
 export const builder = {
@@ -21,6 +24,8 @@ export const builder = {
   },
   stepState: {
     pending: 'Not reached',
+    // Its session waits to start: for a free slot, or for what its blocked reason names (D219).
+    queued: 'Queued',
     running: 'In progress',
     waiting: 'Waiting',
     needs_you: 'Needs you',
@@ -29,6 +34,8 @@ export const builder = {
     failed: 'Failed',
     closed: 'Closed',
   },
+  // A queued Step whose session cannot start yet, with its blocked reason: what to fix (D219).
+  queuedFor: 'Queued — {{reason}}',
   // A Builder ticket's status, the glossary's words (CONTEXT.md, Builder ticket): Active is not a
   // tracker's In progress, which the table of the tickets of the projects shows too.
   status: {
@@ -81,7 +88,7 @@ export const builder = {
   // also the popover of a bug's item on Work.
   start: {
     page: {
-      title: 'Start Workflow',
+      title: START_WORKFLOW,
       // The breadcrumb's first part, a link to the Builder.
       builder: 'Builder',
     },
@@ -131,7 +138,7 @@ export const builder = {
       hint: 'On an existing branch, the resolver continues the work already there, and its open pull request.',
     },
     mode: 'How it starts',
-    submit: 'Start Workflow',
+    submit: START_WORKFLOW,
     // The toast's action: the Builder ticket's page.
     openTicket: 'Open',
     withPlan: {
@@ -153,13 +160,17 @@ export const builder = {
         plan: 'A plan is created with this ticket as T1.',
         planner: "The planner reads the code and asks only what it can't decide.",
       },
+      // Without a plan there is still one, Tillerly's, holding the ticket as its tracker has it.
       withoutPlan: {
-        ticket: 'It enters the Builder as its tracker has it: no plan to review.',
+        ticket: 'Tillerly opens a plan to hold it, with nothing for you to review.',
         branch:
           'A resolver works on it on its ticket branch, then asks you to open its pull request.',
       },
       slot: 'A resolver takes it when a slot is free.',
-      slotNow: 'A resolver takes it when a slot is free. Now: {{free}} of {{count}} free.',
+      // With the figures, D58's rule: who never chose their slots has as many as the limit allows,
+      // so raising the limit raises theirs.
+      slotNow:
+        'A resolver takes it when a slot is free. Now: {{free}} of {{count}} free. Until you choose your number on Settings › Harness, you have as many as the limit allows.',
     },
     // Why a ticket listed cannot start: a few words on its row, a sentence in its detail.
     blocked: {
@@ -214,7 +225,7 @@ export const builder = {
     more_one: '{{count}} more',
     more_other: '{{count}} more',
     // At the foot of the list: the page of the tickets of the projects.
-    startWorkflow: 'Start Workflow',
+    startWorkflow: START_WORKFLOW,
     // Said once, when a poll brings tickets that need the member.
     announce: {
       one: '{{key}} needs you: {{step}}',
@@ -245,7 +256,12 @@ export const builder = {
   stream: {
     label: 'What {{step}} did',
     empty: 'No line yet.',
-    gone: "Its log was deleted by your organization's log retention.",
+    // Its log deleted by the retention (D119): the organization's, or in a person's own tenant theirs
+    // (D174).
+    gone: {
+      organization: "Its log was deleted by your organization's log retention.",
+      personal: 'Its log was deleted by your log retention.',
+    },
     none: 'Nothing has happened in the Builder yet.',
     run: 'Open the run',
   },

@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { Input } from '@tillerly/ui/atoms/input';
 import type { SchemaFields } from '@tillerly/ui/lib/form/schema-field';
 import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
-import { urlFieldOf } from '../connector-card';
+import { urlFieldOf, type UrlField as UrlFieldSpec, type UrlFieldKind } from '../connector-card';
 import { credentialHelpOf, harnessHelpOf } from '../connector-help';
 import { inputHintsOf, type ConnectorFormValues } from '../connector-form';
 import { type IssueField } from '../form';
@@ -16,6 +16,7 @@ import { useHarnessAccount } from '../harness-account';
 import { ConnectorHelp } from './ConnectorHelp';
 import {
   AUTH_SCHEME,
+  earliestExpiryDay,
   SCHEME_INPUT_TYPE,
   SCHEME_INPUTS,
   SchemeInputField,
@@ -58,13 +59,12 @@ const HarnessFields = ({ connector, values, form, onChange }: ConnectorFieldsPro
   );
 };
 
-// Where it answers, for the connectors whose URL is edited here; none for the others.
-const UrlField = ({ connector, values, form, onChange }: ConnectorFieldsProps) => {
+// The URL field of one way, beside the connector's fields.
+type UrlFieldProps<K extends UrlFieldKind> = ConnectorFieldsProps & { field: UrlFieldSpec<K> };
+
+// Where it answers, edited here: its example the placeholder.
+const EditedUrl = ({ values, form, onChange, field }: UrlFieldProps<'edited'>) => {
   const { t } = useTranslation('connectors');
-  const field = urlFieldOf(connector);
-  if (field === null) {
-    return null;
-  }
   return (
     <SchemaField form={form} name="url" label={t(field.label)}>
       {(control) => (
@@ -73,12 +73,67 @@ const UrlField = ({ connector, values, form, onChange }: ConnectorFieldsProps) =
           name={control.name}
           value={values.url}
           onChange={(event) => onChange('url')(event.target.value)}
-          placeholder={field.placeholder && t(field.placeholder)}
+          placeholder={field.words && t(field.words)}
           aria-invalid={control.invalid}
           aria-describedby={control.describedBy}
         />
       )}
     </SchemaField>
+  );
+};
+
+// The hosted service it is, read-only: a server of one's own is not supported yet.
+const HostedUrl = ({ connector, form, field }: UrlFieldProps<'hosted'>) => {
+  const { t } = useTranslation('connectors');
+  const host = t(field.words);
+  return (
+    <SchemaField
+      form={form}
+      name="url"
+      label={t(field.label)}
+      description={t('card.url.hostedOnly', { host, name: connector.name })}
+    >
+      {(control) => (
+        <Input
+          id={control.id}
+          name={control.name}
+          value={host}
+          readOnly
+          aria-describedby={control.describedBy}
+        />
+      )}
+    </SchemaField>
+  );
+};
+
+const URL_FIELDS: { [K in UrlFieldKind]: ComponentType<UrlFieldProps<K>> } = {
+  edited: EditedUrl,
+  hosted: HostedUrl,
+};
+
+// The field of its way, drawn: the table read by the field's own kind.
+const ShownUrl = <K extends UrlFieldKind>({
+  field,
+  connector,
+  values,
+  form,
+  onChange,
+}: UrlFieldProps<K>) => {
+  const Shown: ComponentType<UrlFieldProps<K>> = URL_FIELDS[field.kind];
+  return (
+    <Shown connector={connector} values={values} form={form} onChange={onChange} field={field} />
+  );
+};
+
+// Where it answers, for the connectors that show it: edited here, or the hosted service read-only;
+// none for the others.
+const UrlField = ({ connector, values, form, onChange }: ConnectorFieldsProps) => {
+  const field = urlFieldOf(connector);
+  if (field === null) {
+    return null;
+  }
+  return (
+    <ShownUrl connector={connector} values={values} form={form} onChange={onChange} field={field} />
   );
 };
 
@@ -130,6 +185,7 @@ const CredentialFields = ({ connector, values, form, onChange }: ConnectorFields
             id={control.id}
             name={control.name}
             type="date"
+            min={earliestExpiryDay()}
             value={values.expiresAt}
             onChange={(event) => onChange('expiresAt')(event.target.value)}
             aria-invalid={control.invalid}

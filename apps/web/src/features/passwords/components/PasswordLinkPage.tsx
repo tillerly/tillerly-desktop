@@ -9,6 +9,7 @@ import { PasswordInput } from '@tillerly/ui/molecules/PasswordInput';
 import { Async } from '@tillerly/ui/organisms/Async';
 import { AuthSplit } from '@tillerly/ui/templates/AuthSplit';
 import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
+import { BackToTillerly } from '@/lib/desktop/BackToTillerly';
 import { handsOff } from '@/lib/desktop/desktop';
 import { tokenOfHash } from '@/lib/pages/link-token';
 import { PasswordHandOff } from './PasswordHandOff';
@@ -39,6 +40,7 @@ const NewPasswordForm = ({ token, offer }: LinkProps) => {
     () => parseLinkPassword(token, values),
     (body) => setPassword.mutate(body, { onSuccess: () => navigate(ROOT_PATH, { replace: true }) }),
     LINK_FIELD_ISSUES,
+    setPassword,
   );
 
   return (
@@ -88,7 +90,11 @@ export const PasswordLinkPage = () => {
   const { t } = useTranslation('passwords');
   const token = tokenOfHash(useLocation().hash);
   if (token === null) {
-    return <AuthSplit title={t('link.title')} description={t('link.noToken')} />;
+    return (
+      <AuthSplit title={t('link.title')} description={t('link.noToken')}>
+        <BackToTillerly />
+      </AuthSplit>
+    );
   }
   if (handsOff()) {
     return <PasswordHandOff key={token} token={token} />;
@@ -96,6 +102,7 @@ export const PasswordLinkPage = () => {
   return (
     <AuthSplit title={t('link.title')} description={t('link.description')}>
       <LinkWith key={token} token={token} />
+      <BackToTillerly />
     </AuthSplit>
   );
 };

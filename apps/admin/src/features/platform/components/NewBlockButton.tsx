@@ -41,6 +41,7 @@ const NewBlockForm = ({ onDone }: { onDone: () => void }) => {
         },
       }),
     BLOCK_ISSUES,
+    create,
   );
   return (
     // noValidate: the contract's schema says what a field needs, in the feature's words.

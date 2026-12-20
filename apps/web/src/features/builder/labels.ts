@@ -1,11 +1,12 @@
 import type {
   BuilderStep,
-  BuilderStepState,
+  BuilderStepViewState,
   BuilderTicketOrigin,
   BuilderTicketStatus,
   TimelineEventName,
 } from '@tillerly/contracts/builder/builder.types';
 import type { ParseKeys } from 'i18next';
+import type { TenantKind } from '@tillerly/contracts/tenants/tenants.types';
 import type { GlyphState } from '@tillerly/ui/molecules/StatusGlyph';
 import type { ToneLabel } from '@tillerly/ui/molecules/status-tones';
 import type { TicketGroup } from './ticket-groups';
@@ -19,6 +20,13 @@ export interface BuilderStateLabel extends ToneLabel<'builder'> {
   // An agent or a check works on it now: the badge spins.
   live: boolean;
 }
+
+// What the stream says of a session whose log the retention deleted (D119), by the kind of the tenant
+// shown (D174): the organization's retention, or in a person's own tenant theirs.
+export const STREAM_GONE: Record<TenantKind, BuilderKey> = {
+  organization: 'stream.gone.organization',
+  personal: 'stream.gone.personal',
+};
 
 // What Cancel says it does, by how the ticket came in: a started one's plan goes with it; a planned
 // one stays in its plan, not started again (D80).
@@ -45,9 +53,11 @@ export const STEP_LABEL: Record<BuilderStep, BuilderKey> = {
 };
 
 // One tone per state (CONTEXT.md decisions): in progress is the primary badge, a problem the
-// destructive one, what waits on the member needs-you, on somebody else waiting, what is done ok.
-export const STEP_STATE: Record<BuilderStepState, BuilderStateLabel> = {
+// destructive one, what waits on the member needs-you, on somebody else — a reviewer, a build, a
+// session waiting to start (D219) — waiting, what is done ok.
+export const STEP_STATE: Record<BuilderStepViewState, BuilderStateLabel> = {
   pending: { tone: 'neutral', label: 'stepState.pending', live: false },
+  queued: { tone: 'waiting', label: 'stepState.queued', live: false },
   running: { tone: 'accent', label: 'stepState.running', live: true },
   waiting: { tone: 'waiting', label: 'stepState.waiting', live: false },
   needs_you: { tone: 'needs-you', label: 'stepState.needs_you', live: false },
@@ -87,8 +97,9 @@ export const TICKET_GROUP_LABEL: Record<TicketGroup, BuilderKey | null> = {
 
 // A Step's state as a shape (D139): what waits for the member is the solid dot, a problem the red
 // square, a session at work the turning ring; what is not reached, closed or not needed says nothing.
-export const STEP_GLYPH: Record<BuilderStepState, GlyphState> = {
+export const STEP_GLYPH: Record<BuilderStepViewState, GlyphState> = {
   pending: 'unset',
+  queued: 'waiting',
   running: 'running',
   waiting: 'waiting',
   needs_you: 'needs-you',
@@ -100,10 +111,12 @@ export const STEP_GLYPH: Record<BuilderStepState, GlyphState> = {
 
 // A Step's segment on the rail of a Builder ticket: dark green once it is done, pale green when it was
 // passed by, the bright green line pulsing while a session is at work on it (D148); black when it
-// waits for the member, grey while somebody else has it, light grey until it is reached, hatched
-// in red when it failed (D139, design/dashboard/03-COMPONENTS.md, StepRail).
-export const RAIL_SEGMENT: Record<BuilderStepState, string> = {
+// waits for the member, grey while somebody else has it — its session waiting to start included
+// (D219) —, light grey until it is reached, hatched in red when it failed (D139,
+// design/dashboard/03-COMPONENTS.md, StepRail).
+export const RAIL_SEGMENT: Record<BuilderStepViewState, string> = {
   pending: 'bg-step-pending',
+  queued: 'bg-step-waiting',
   running: 'bg-success-line motion-safe:animate-pulse',
   waiting: 'bg-step-waiting',
   needs_you: 'bg-foreground',

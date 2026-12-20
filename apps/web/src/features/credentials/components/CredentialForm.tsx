@@ -10,10 +10,12 @@ import { Input } from '@tillerly/ui/atoms/input';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
+import { refusalOf } from '@tillerly/ui/lib/form/form';
 import {
   type CredentialFormValues,
   emptyCredentialForm,
   CREDENTIAL_ISSUES,
+  earliestExpiryDay,
   type CredentialIssueField,
   parseCredentialForm,
   SCHEME_INPUT_TYPE,
@@ -37,8 +39,10 @@ interface CredentialFormProps {
   // An expiry the member knows; the harness's API key has none to ask.
   expires?: boolean;
   busy: boolean;
-  // The refusal of the save, shown beside the form.
+  // The refusal of the save, shown beside the form, and how it is forgotten once a field is edited or
+  // the form refuses the next submit while it stands (the save's `reset`).
   error: Error | null;
+  forgetError: () => void;
   onSubmit: (input: CredentialInputBody) => void;
   // Without it, there is no stored credential to go back to.
   onCancel?: () => void;
@@ -64,6 +68,7 @@ const ExpiryField = ({ shown, hint, value, form, onChange }: ExpiryFieldProps) =
           id={control.id}
           name={control.name}
           type="date"
+          min={earliestExpiryDay()}
           value={value}
           onChange={onChange}
           aria-invalid={control.invalid}
@@ -98,6 +103,7 @@ export const CredentialForm = ({
   expires = true,
   busy,
   error,
+  forgetError,
   onSubmit: onSubmitBody,
   onCancel,
 }: CredentialFormProps) => {
@@ -109,6 +115,7 @@ export const CredentialForm = ({
     () => parseCredentialForm(scheme, values),
     onSubmitBody,
     CREDENTIAL_ISSUES,
+    refusalOf(error, forgetError),
   );
   const inputLabels: Record<SchemeInput, string> = {
     username: usernameLabel ?? t('form.accountEmail'),

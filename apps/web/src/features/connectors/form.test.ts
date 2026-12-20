@@ -26,6 +26,21 @@ describe('the other writes of the page', () => {
     expect(result.ok ? [] : Array.from(result.invalid)).toEqual(['key', 'name']);
   });
 
+  test.each([
+    ['the workflow’s name as its key', 'workflow', 'https://mcp.sentry.dev/mcp', ['key']],
+    ['the Runner’s name as its key', 'runner', 'https://mcp.sentry.dev/mcp', ['key']],
+    ['a javascript: address', 'sentry', 'javascript:alert(1)//', ['url']],
+    ['a file: address', 'sentry', 'file:///etc/passwd', ['url']],
+    ['an http address on this machine', 'sentry', 'http://127.0.0.1:9/mcp', []],
+  ])(
+    'Given %s, when a new connector is parsed, then the fields the contract refuses are named',
+    (_what, key, url, refused) => {
+      const result = parseNewConnector({ key, name: 'Sentry', url, authScheme: 'bearer' });
+
+      expect(result.ok ? [] : Array.from(result.invalid)).toEqual(refused);
+    },
+  );
+
   test('Given a valid server, when a new connector is parsed, then it is sent with the empty description the Add form has no field for', () => {
     expect(
       parseNewConnector({

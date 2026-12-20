@@ -8,6 +8,9 @@ import { DESKTOP_RELEASES } from '../desktop-versions/desktop-versions.constants
 import { desktopVersionMiddleware } from '../desktop-versions/desktop-version.middleware';
 import { localAccessPolicy } from './local-access';
 import { localAccessMiddleware } from './local-access.middleware';
+import { NullCharacterInterceptor } from './null-character.interceptor';
+import { nullCharacterMiddleware } from './null-character.middleware';
+import { NullCharacterUtils } from './utils/null-character.utils';
 import type { EdgeSetup } from '../config/config.types';
 
 // The HTTP edge, as main.ts sets it up and the integration tests with it: who sent a request, what
@@ -30,7 +33,13 @@ export const setUpEdge = (app: NestExpressApplication, setup: EdgeSetup): void =
   );
   // Then a Tillerly Desktop under the minimum (D173): 426, on any route.
   app.use(desktopVersionMiddleware(DESKTOP_RELEASES, () => new Date()));
+  // Then a null character in the target, which the database stores in no text, before any guard reads
+  // the path: see null-character.middleware.ts.
+  app.use(nullCharacterMiddleware());
   // No default parsers: Nest's include urlencoded, a body a page on another site can send.
   app.useBodyParser('json', { limit: JSON_BODY_MAX_BYTES });
+  // A null character in the body, once the guards and the rate limits let the request in: see
+  // null-character.interceptor.ts.
+  app.useGlobalInterceptors(new NullCharacterInterceptor(new NullCharacterUtils()));
   app.setGlobalPrefix(API_PREFIX, { exclude: [MCP_PATH] });
 };

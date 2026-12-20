@@ -82,7 +82,7 @@ describe('A password forgotten (/password-reset)', () => {
     ]);
   });
 
-  test('Given a wrong code, when it is used, then the API’s sentence says so and the person stays on the code', async () => {
+  test('Given a wrong code, when it is used, then the API’s sentence says so until the code is typed again, and the person stays on the code', async () => {
     resetApi('482913');
     openReset();
 
@@ -94,6 +94,10 @@ describe('A password forgotten (/password-reset)', () => {
     expect(
       await screen.findByText('This code is not right, or no longer valid: ask for a new one.'),
     ).toBeTruthy();
+    await user.clear(screen.getByLabelText('Code'));
+    expect(
+      screen.queryByText('This code is not right, or no longer valid: ask for a new one.'),
+    ).toBeNull();
   });
 
   test('Given a password too short, when it is set, then the field says what it needs and nothing is sent', async () => {

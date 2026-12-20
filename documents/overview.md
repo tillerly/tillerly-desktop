@@ -6,7 +6,7 @@ The alerts read the [Agent Runtime](../CONTEXT.md#agent-runtime) (plan usage, bl
 
 ## On the dashboard
 
-The shell's [`AlertBanner`](../apps/web/src/app/shell/AlertBanner.tsx) ([app-shell](app-shell.md)) reads `GET /api/alerts` every 15 s (`useAlerts`, `overviewKeys.alerts`, `SLOW_MS`, [`queries.ts`](../apps/web/src/features/overview/queries.ts); `getAlerts` in [`api.ts`](../apps/web/src/features/overview/api.ts)) and, above every page, shows through [`AlertList`](../apps/web/src/features/overview/components/AlertList.tsx) the alerts `urgentAlertsOf` keeps — those whose level is not `info` ([`alert-rules.ts`](../apps/web/src/features/overview/alert-rules.ts)) — each a row across the page (`role="alert"`, D138): the glyph of its level (`ALERT_GLYPH`: an error the red square, a warning the solid dot, D139), its title in bold, its message, and **Fix it →**, a link to the alert's `link`. The sections of Settings in the sidebar read the same alerts to mark the one an alert leads to ([app-shell](app-shell.md#settings)). Two alerts are told apart by their title and message (`alertKeyOf`). With no urgent alert, or before the alerts are read, or when they cannot be, the banner says nothing. The `info` alerts are shown nowhere: the checklist of Settings ([app-shell](app-shell.md)) says what the first start needs instead.
+The shell's [`AlertBanner`](../apps/web/src/app/shell/AlertBanner.tsx) ([app-shell](app-shell.md)) reads `GET /api/alerts` every 15 s (`useAlerts`, `overviewKeys.alerts`, `SLOW_MS`, [`queries.ts`](../apps/web/src/features/overview/queries.ts); `getAlerts` in [`api.ts`](../apps/web/src/features/overview/api.ts)) and, above every page, shows through [`AlertList`](../apps/web/src/features/overview/components/AlertList.tsx) the alerts `urgentAlertsOf` keeps — those whose level is not `info` ([`alert-rules.ts`](../apps/web/src/features/overview/alert-rules.ts)) — each a row across the page (`role="alert"`, D138): the glyph of its level (`ALERT_GLYPH`: an error the red square, a warning the solid dot, D139), its title in bold, its message, and **Fix it →**, a link to the alert's `link` — none while that page is the one shown (`leadsElsewhere`, the tenant left out): on a connector's own panel its alert's Fix it would lead nowhere, from another connector's it leads there. The sections of Settings in the sidebar read the same alerts to mark the one an alert leads to ([app-shell](app-shell.md#settings)). Two alerts are told apart by their title and message (`alertKeyOf`). With no urgent alert, or before the alerts are read, or when they cannot be, the banner says nothing. The `info` alerts are shown nowhere: the checklist of Settings ([app-shell](app-shell.md)) says what the first start needs instead.
 
 Every word is the API's but **Fix it**, in the `overview` namespace of the bundle ([`en/overview.ts`](../apps/web/src/lib/i18n/en/overview.ts)). The feature has no write; every write that changes an alert states an effect that reads `overviewKeys.all` again (`session`, `ticket`, `project`, `connector`, `harness`, `humanAction`, `runner`, `settings` of [`effects.ts`](../apps/web/src/lib/query/effects.ts), D197), the keys being [`lib/query/keys/overview.ts`](../apps/web/src/lib/query/keys/overview.ts)'s. The barrel ([`index.ts`](../apps/web/src/features/overview/index.ts)) exports `ALERT_GLYPH`, `urgentAlertsOf`, `useAlerts` and `AlertList` (`{ alerts: readonly Alert[] }`).
 
@@ -22,7 +22,7 @@ The alerts are of the organization of the member looking: its enabled projects, 
 
 No refusal of its own (no input); the member guard's apply, the route being one of the work ([tenancy](tenancy.md)): `403 NOT_A_MEMBER`, and `403 NOT_IN_A_TEAM` for a member of no team (D51), whom the shell does not ask (`BANNER_OF`, [app-shell](app-shell.md)). No background loop and no event of its own: the plan usage it reads is the one the members' Runners send ([harness](harness.md#plan-usage)). There is no `GET /api/overview`: the cost totals are read from `GET /api/runs/costs` ([costs](costs.md)).
 
-**Read, not owned**: [`harnesses.service.ts`](../apps/api/src/harnesses/harnesses.service.ts) (`selectedView`), [`harness-usage.service.ts`](../apps/api/src/harnesses/harness-usage.service.ts) (`get`), [`credentials.service.ts`](../apps/api/src/credentials/credentials.service.ts) (`withOwners`), [`credential-expiry.utils.ts`](../apps/api/src/credentials/utils/credential-expiry.utils.ts) (`of`, `formatDay`), [`connectors.service.ts`](../apps/api/src/connectors/connectors.service.ts) (`list`), [`runs.service.ts`](../apps/api/src/runs/views/runs.service.ts) (`waitingReasons`), [`settings.service.ts`](../apps/api/src/settings/settings.service.ts) (`getWorkspace`), [`projects.service.ts`](../apps/api/src/projects/projects.service.ts) (`countEnabled`), [`human-actions.service.ts`](../apps/api/src/work/human-actions/human-actions.service.ts) (`countOpen`).
+**Read, not owned**: [`harnesses.service.ts`](../apps/api/src/harnesses/harnesses.service.ts) (`selectedView`), [`harness-usage.service.ts`](../apps/api/src/harnesses/harness-usage.service.ts) (`get`), [`credentials.service.ts`](../apps/api/src/credentials/credentials.service.ts) (`withOwners`), [`credential-expiry.utils.ts`](../apps/api/src/credentials/utils/credential-expiry.utils.ts) (`of`, `formatDay`, `daysLeftWords`), [`connectors.service.ts`](../apps/api/src/connectors/connectors.service.ts) (`list`), [`runs.service.ts`](../apps/api/src/runs/views/runs.service.ts) (`waitingReasons`), [`settings.service.ts`](../apps/api/src/settings/settings.service.ts) (`getWorkspace`), [`projects.service.ts`](../apps/api/src/projects/projects.service.ts) (`countEnabled`), [`human-actions.service.ts`](../apps/api/src/work/human-actions/human-actions.service.ts) (`countOpen`).
 
 ## Every alert
 
@@ -43,13 +43,13 @@ The usage alerts come from `UsageAlertsUtils.alertsOf` ([`usage-alerts.utils.ts`
 
 ### Credentials
 
-For every credential of the member who asks (of their connectors or their key of the harness, used or not, D30), from `CredentialsService.withOwners(member)`, by `AlertRulesUtils.credentialAlerts`. `<owner>` is the connector's or the harness's name, else "A"; the link is `/settings/harness` for the harness credential, `/settings/connectors` otherwise. The expiry is `CredentialExpiryUtils.of` ([connectors](connectors.md)).
+For every credential of the member who asks (of their connectors or their key of the harness, used or not, D30), from `CredentialsService.withOwners(member)`, by `AlertRulesUtils.credentialAlerts`. `<owner>` is the connector's or the harness's name, else "A"; the link is the connector's own panel (`/settings/connectors/<id>`, `OwnedCredential.connectorId`), and `/settings/harness` for a credential owned by no connector — a harness's, since a credential has exactly one owner (`credentials_of_one_owner`, a `CHECK` of PostgreSQL). The expiry is `CredentialExpiryUtils.of` ([connectors](connectors.md)).
 
 | Condition | Level | Title | Message |
 | --- | --- | --- | --- |
-| expired (it has a date, and the date is not after now) — and then nothing else for it | error | `<owner>` credential expired | It expired on `<YYYY-MM-DD>`: create a new token and save it here |
+| expired (it has a date, and the date is not after now) — and then nothing else for it | error | `<owner>` credential expired | It expired on `<1 Jan 2020>`: create a new token and save it here |
 | refused (`status: 'error'`) | error | `<owner>` credential refused | its status message, else "Renew it" |
-| expiring (within `EXPIRING_WITHIN_DAYS`, 14 days) | warning | `<owner>` credential expires in `<N>` days (or "1 day") | It expires on `<YYYY-MM-DD>`: renew it before then, or the agents stop |
+| expiring (within `EXPIRING_WITHIN_DAYS`, 14 days) | warning | `<owner>` credential expires in `<N>` days ("in 1 day", "today" on its last valid day: `CredentialExpiryUtils.daysLeftWords`) | It expires on `<1 Jan 2020>`: renew it before then, or the agents stop |
 
 A refused credential that is also expiring gives both alerts. The expiry states are those of [connectors](connectors.md).
 
@@ -59,8 +59,8 @@ For every connector of `ConnectorsService.list(viewer)` — the order of the Con
 
 | Condition | Level | Title | Message | Link |
 | --- | --- | --- | --- | --- |
-| credential mode and no credential | warning | `<name>` not connected | The agents need it: add its credential | `/settings/connectors` |
-| else, the connector's status is `error` and its credential is not refused | warning | `<name>` has a problem | its status message, else "Check it" | `/settings/connectors` |
+| credential mode and no credential | warning | `<name>` not connected | The agents need it: add its credential | its own panel, `/settings/connectors/<id>` |
+| else, the connector's status is `error` and its credential is not refused | warning | `<name>` has a problem | its status message, else "Check it" | its own panel, `/settings/connectors/<id>` |
 
 A Jira connector a project chose for its Tickets is in its `usedBy`: a missing credential is a connector alert. Atlassian, reached through a project's Tickets on Jira, is in `usedBy` only for a project that chose it for its Documentation ([connectors](connectors.md)).
 
@@ -70,7 +70,7 @@ One alert per distinct blocked reason among the viewer's own queued runs that ha
 
 | Condition | Level | Title | Message | Link |
 | --- | --- | --- | --- | --- |
-| queued runs blocked by the same reason | error | 1 session waiting / `<N>` sessions waiting | the [blocked reason](../CONTEXT.md#agent-runtime), which says where its cause is fixed | `/settings` (`ALERT_LINKS.settings`) |
+| queued runs blocked by the same reason | error | 1 session waiting / `<N>` sessions waiting | the [blocked reason](../CONTEXT.md#agent-runtime), which says where its cause is fixed | by the wait's code (D150, `WAIT_LINKS`): Settings › This machine for a wait the machine's state says — offline, connecting, never paired —; `/settings` for any other (`ALERT_LINKS.settings`) |
 
 **The sessions the viewer's pause holds are one alert of their own** (D204): while they are paused now, the
 runs coded for their Runner or for the pause say no reason (`WaitingReasonsUtils.pausedCountOf`), and
@@ -115,7 +115,7 @@ From the viewer's repositories folder and where their projects come from (D45, `
 - `AlertsService.harnessAlerts` keeps two `if`s (no harness, harness not ready) in the service; `AlertRulesUtils.credentialAlerts` branches on the expiry state, `connectorAlerts` is three `if`s, `workAlerts` a nested ternary, `UsageAlertsUtils.alertsOf` two `if`s on the percent → per group, a table of alert rules (`{ holds(facts), alert(facts) }`), the harness's facts gathered before its rules, each table unit-tested like `alertsOf`.
 
 **Hand-written plurals**
-- "1 day" / "N days", "1 run" / "N runs" in `AlertRulesUtils`, and "`<N>` items need you" has none ("1 items need you") → one plural helper for the words the API composes.
+- "1 session waiting" / "N sessions waiting" (`runAlerts`) and "1 session waits" / "N sessions wait" (`pauseAlerts`) in `AlertRulesUtils`, "in 1 day" / "in N days" of a near expiry in `CredentialExpiryUtils.daysLeftWords` (a table of its own, [connectors](connectors.md)), and "`<N>` items need you" has none ("1 items need you") → one plural helper for the words the API composes.
 
 **Aggregate in the database**
 - `RunViewsRepository.waitingReasons` loads the reason of every blocked run, and `AlertRulesUtils.runAlerts` counts each reason by filtering the whole list again → `groupBy` on `blockedReason` in the run repository, answering each reason with its count.
@@ -125,8 +125,8 @@ From the viewer's repositories folder and where their projects come from (D45, `
 
 ## Tests
 
-`UsageAlertsUtils.alertsOf` is tested in a spec of the harness, [`claude-usage.spec.ts`](../apps/api/test/harnesses/claude-usage.spec.ts), built with `new`: a window at 92 % warns with its reset time, one at 100 % errs with "it resets" and no time, one at 40 % says nothing (the rest of the file is [harness](harness.md)'s). `AlertsService` is tested with `new` over stand-ins of its sources. `AlertRulesUtils.workAlerts` has its own, [`work-alerts.spec.ts`](../apps/api/test/overview/work-alerts.spec.ts): the folder asked only of who lists projects from one. The banner is tested by the shell ([`AlertBanner.test.tsx`](../apps/web/src/app/shell/AlertBanner.test.tsx), [app-shell](app-shell.md)).
+`UsageAlertsUtils.alertsOf` is tested in a spec of the harness, [`claude-usage.spec.ts`](../apps/api/test/harnesses/claude-usage.spec.ts), built with `new`: a window at 92 % warns with its reset time, one at 100 % errs with "it resets" and no time, one at 40 % says nothing (the rest of the file is [harness](harness.md)'s). `AlertsService` is tested with `new` over stand-ins of its sources. `AlertRulesUtils.workAlerts` has its own, [`work-alerts.spec.ts`](../apps/api/test/overview/work-alerts.spec.ts): the folder asked only of who lists projects from one. [`credential-alerts.spec.ts`](../apps/api/test/overview/credential-alerts.spec.ts) proves `credentialAlerts` and `connectorAlerts`: a near expiry said in whole days, "in 7 days" then "today" on its last day, and each alert's Fix it — a connector's credential's, a connector not connected and one with a problem on its own panel, a credential owned by no connector, a harness's, on the Harness page. The banner is tested by the shell ([`AlertBanner.test.tsx`](../apps/web/src/app/shell/AlertBanner.test.tsx), [app-shell](app-shell.md)).
 
-Not tested: the rest of `AlertRulesUtils`, a pure util (each condition, the suppressions between them, the plurals); `AlertsService` beyond the harness's alerts (the group order, the level sort, the other links).
+Not tested: the rest of `AlertRulesUtils`, a pure util — a credential refused, an expired one that says only that, a connector no project uses, `runAlerts` and `pauseAlerts` with their plurals; `AlertsService` beyond the harness's alerts (the group order, the level sort, the other links).
 
 Every spec, what it proves and its describes: [generated/overview.md](generated/overview.md#tests).

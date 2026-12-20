@@ -17,6 +17,8 @@ import type { CredentialSummary } from '../credentials/credentials.types';
 // Whether runs can start on a harness, and with what.
 export interface HarnessReadiness {
   ok: boolean;
+  // ok, error, or unknown while the member's machine has not checked it yet: never an error.
+  status: HealthStatus;
   message: string;
   harnessId: string;
   harnessKey: string;
@@ -211,4 +213,5 @@ export interface HarnessDescriptorShape {
   serverStatusOf(query: ServerStatusQuery): HarnessCheckResult;
   toolPrefixOf(serverName: string): string;
   toolOf(serverName: string, harnessTool: string): string | null;
+  checkApiKey(apiKey: string, apiUrl: string | null): Promise<HarnessCheckResult | null>;
 }

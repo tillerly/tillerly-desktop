@@ -46,7 +46,9 @@ describe('the formats of the dashboard', () => {
 
   test('Given an instant and a calendar day, when they are shown, then the instant in the local zone, the day as the API wrote it', () => {
     expect(dateTime('2026-10-01T17:27:00.000Z')).toBe('01 Oct, 19:27');
-    expect(date('2026-10-31T23:30:00.000Z')).toBe('01 Nov 2026');
+    // Its day unpadded, as a calendar day's full style writes it: one screen writes a day one way.
+    expect(date('2026-10-31T23:30:00.000Z')).toBe('1 Nov 2026');
+    expect(date('2026-10-31T23:30:00.000Z')).toBe(calendarDay('2026-11-01', 'full'));
     expect(date(null)).toBe('—');
     expect(day('2026-10-01T23:30:00.000Z')).toBe('2026-10-01');
     expect(day(null)).toBe('—');

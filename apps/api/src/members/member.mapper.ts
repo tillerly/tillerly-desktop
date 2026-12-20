@@ -151,7 +151,11 @@ export class MemberMapper {
   }
 
   toInvitee(invitee: InviteeRecord, teams: readonly MemberTeamView[]): Invitee {
-    return { ...invitee, teamIds: teams.map((team) => team.id) };
+    return {
+      memberId: invitee.memberId,
+      role: invitee.role,
+      teamIds: teams.map((team) => team.id),
+    };
   }
 
   toMemberUser(row: MemberUserRow): MemberUser {
@@ -164,6 +168,11 @@ export class MemberMapper {
 
   toOwnerViews(rows: OwnerViewRow[]): ReadonlyMap<string, OwnerView> {
     return new Map(rows.map((row) => [row.id, this.toOwnerView(row)]));
+  }
+
+  // The owner of each id, in the order of the ids: one the read did not find is its id with no name.
+  toOwnersOf(ownerIds: readonly string[], owners: ReadonlyMap<string, OwnerView>): OwnerView[] {
+    return ownerIds.map((id) => owners.get(id) ?? { id, name: '' });
   }
 
   toTenant(row: OwnerRow): TenantRef {
@@ -195,7 +204,14 @@ export class MemberMapper {
   }
 
   toView(member: MemberRecord, teams: readonly MemberTeamView[]): MemberView {
-    return { ...member, teams: [...teams] };
+    return {
+      id: member.id,
+      name: member.name,
+      email: member.email,
+      role: member.role,
+      deactivated: member.deactivated,
+      teams: Array.from(teams),
+    };
   }
 
   // A user with no member yet answers member: null; a super admin is the platform role (D116).
@@ -214,6 +230,7 @@ export class MemberMapper {
   private toMeTenant(row: MeRow['memberships'][number]): MeTenantView {
     return {
       id: row.tenantId,
+      memberId: row.id,
       kind: row.tenantKind,
       name: row.tenant.organization?.name ?? null,
       role: row.role,

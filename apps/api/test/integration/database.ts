@@ -132,10 +132,21 @@ export const migratedDatabase = async ({ seeded = true } = {}): Promise<TestData
     credentialsKey: { kind: 'file', path: join(dir, CREDENTIALS_KEY_FILE) },
     databaseUrl,
     databasePoolSize: DATABASE_POOL_SIZE_DEFAULT,
+    harnessApiUrl: null,
     host: '127.0.0.1',
     port: 0,
     localSecret: null,
-    ...TEST_EDGE_CONFIG,
+    dashboardDevPorts: TEST_EDGE_CONFIG.dashboardDevPorts,
+    dashboardUrl: TEST_EDGE_CONFIG.dashboardUrl,
+    dashboardOrigins: TEST_EDGE_CONFIG.dashboardOrigins,
+    controlPlaneUrl: TEST_EDGE_CONFIG.controlPlaneUrl,
+    publicHosts: TEST_EDGE_CONFIG.publicHosts,
+    tokenKey: TEST_EDGE_CONFIG.tokenKey,
+    platformToken: TEST_EDGE_CONFIG.platformToken,
+    mailer: TEST_EDGE_CONFIG.mailer,
+    rateLimits: TEST_EDGE_CONFIG.rateLimits,
+    trustProxy: TEST_EDGE_CONFIG.trustProxy,
+    signInCookie: TEST_EDGE_CONFIG.signInCookie,
   };
   const prisma = new PrismaService(config);
   await prisma.onModuleInit();

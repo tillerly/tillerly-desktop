@@ -25,6 +25,8 @@ const READY: DesktopMachine = {
     },
   ],
   asksAgain: false,
+  confirmationsWaiting: 0,
+  logs: { command: null, notOpened: null },
   mutes: { muted: ['session_failed'], problem: null },
   settings: { harnessPaths: {}, caches: ['/Users/dora/.cargo'], noRead: [], linkAllow: [] },
   keeping: 'keychain',

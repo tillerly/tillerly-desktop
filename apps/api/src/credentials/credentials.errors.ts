@@ -41,3 +41,13 @@ export class BasicNeedsUsername extends RejectedError {
     super('Basic auth needs the account email as username');
   }
 }
+
+// An expiry whose day ended more than a day ago — a year typed as two digits (0026), a date picked by
+// mistake —: a credential is never saved expired. A day's grace, the person's own day being behind UTC's.
+export class ExpiryInThePast extends RejectedError {
+  readonly code = 'EXPIRY_IN_THE_PAST';
+
+  constructor(day: string) {
+    super(`${day} is already past: a credential expires today at the earliest.`);
+  }
+}

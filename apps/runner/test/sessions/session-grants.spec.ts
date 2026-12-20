@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { ConfirmationLine } from '../../src/protocol/control/control.types';
 import type { AgentPolicy } from '../../src/protocol/harnesses/harnesses.types';
 import type { MemberGrants } from '../../src/protocol/policies/policies.types';
@@ -44,19 +44,22 @@ const ASKING_POLICY: AgentPolicy = {
   mcp: [{ server: 'runner', harnessName: null, tools: ['ask_permission'] }],
 };
 
-// The job of these grants and policy, on a machine that confirmed the lines given, its grants handed
-// to `use`: what its log was told, what its harness's output holds, and its Permission requests.
+// The job of these grants and policy, on a machine that confirmed the lines given — a Runner app
+// watching it, when the test says —, its grants handed to `use`: what its log was told, what its
+// harness's output holds, its Permission requests and the machine's confirmations.
 const granting = async (
   memberPolicy: MemberGrants,
   policy: AgentPolicy,
   confirmed: readonly ConfirmationLine[],
   use: (grants: SessionGrants) => Promise<string>,
+  watched = false,
 ) => {
   const dataDir = join(base, 'data');
   const confirmations = machineConfirmationsOver(dataDir);
   for (const line of confirmed) {
     await confirmations.confirm(line);
   }
+  confirmations.watching(watched);
   const permissions = permissionsOver(confirmations).requests;
   const adapter = new ScriptHarnessAdapter('');
   const parts = sessionPartsOver({
@@ -87,7 +90,7 @@ const granting = async (
     },
     use,
   );
-  return { outcome, told, output, permissions };
+  return { outcome, told, output, permissions, confirmations };
 };
 
 describe('SessionGrantsService.within: what a session runs outside its sandbox (D193)', () => {
@@ -132,6 +135,21 @@ describe('SessionGrantsService.within: what a session runs outside its sandbox (
     await outcome;
     expect(granted[0]?.outsideCommands).toStrictEqual(['gcloud auth print-access-token']);
     expect(granted[0]?.asks).toBe(false);
+  });
+
+  test('Given a Runner app watching, when a job’s Policy runs a command its machine has not confirmed, then it is asked of the machine as a Policy’s line (D160)', async () => {
+    const { outcome, confirmations } = await granting(
+      { commands: ['gcloud auth print-access-token'], destinations: [], secrets: [] },
+      READ_ONLY_POLICY,
+      [],
+      () => Promise.resolve('done'),
+      true,
+    );
+    await vi.waitFor(() => expect(confirmations.asking.value).toHaveLength(1));
+
+    expect(confirmations.asking.value[0]?.reason).toBe('policy');
+    confirmations.answer({ id: confirmations.asking.value[0]?.id ?? '', confirmed: true });
+    await expect(outcome).resolves.toBe('done');
   });
 
   test('Given a session whose harness failed, when its grants end, then its Permission requests are forgotten all the same', async () => {

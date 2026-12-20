@@ -14,3 +14,12 @@ export type ProxyReply = (status: number, text: string) => void;
 
 // The address family of a range, as a BlockList names it.
 export type AddressFamily = 'ipv4' | 'ipv6';
+
+// What the first bytes a client sends in a tunnel are, read before any of them reaches the host: not
+// enough yet, not a TLS handshake, a ClientHello and the server name it asks for (null: none), or a
+// handshake that cannot be read — cut over records, past CLIENT_HELLO_MAX_BYTES, malformed.
+export type ClientHelloReading =
+  | { kind: 'more' }
+  | { kind: 'other' }
+  | { kind: 'hello'; serverName: string | null }
+  | { kind: 'broken' };

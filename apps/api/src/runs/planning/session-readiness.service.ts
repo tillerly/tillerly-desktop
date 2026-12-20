@@ -93,7 +93,7 @@ export class SessionReadinessService {
   // The facts of one run's preparation, none read yet.
   factsOf(run: PlannableRun): PreparationFacts {
     const once = this.once;
-    const inATeam = once.of(() => this.members.isInATeam(run.owner));
+    const teamRuleHolds = once.of(() => this.members.teamRuleHolds(run.owner));
     // The run's Effective prompt, read at this preparation (PromptTemplatesService): the one that
     // starts it runs the active version of now, whatever was active when it was queued.
     const template = once.of(() => this.templateOf(run));
@@ -145,11 +145,12 @@ export class SessionReadinessService {
         ),
         // The workflow server is in every session's MCP configuration, under its key, and the
         // Runner's in the configuration of a session granted its tools.
-        harnessNames: {
-          ...(await connectors()).harnessNames,
-          [WORKFLOW_SERVER]: null,
-          [RUNNER_SERVER]: null,
-        },
+        harnessNames: Object.fromEntries(
+          Object.entries((await connectors()).harnessNames).concat([
+            [WORKFLOW_SERVER, null],
+            [RUNNER_SERVER, null],
+          ]),
+        ),
       }),
     );
     const policyRefusal = once.of(async () => {
@@ -163,7 +164,7 @@ export class SessionReadinessService {
     });
     return {
       run,
-      inATeam,
+      teamRuleHolds,
       target,
       readyTarget,
       waiting,

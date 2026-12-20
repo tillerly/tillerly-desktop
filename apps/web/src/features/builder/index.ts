@@ -9,6 +9,8 @@ export { TicketProgress } from './components/TicketProgress';
 // The Builder tickets in the sidebar while a page of the Builder is open, Start Workflow's filters
 // while it is.
 export { BuilderSidebar } from './components/BuilderSidebar';
+// The Builder tickets in a menu, the sidebar collapsed to its icons (D218).
+export { BuilderListMenu } from './components/BuilderListMenu';
 // The descriptors of the feature's pages, which app/pages.ts lists for the router, the sidebar and
 // Settings.
 export {

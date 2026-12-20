@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { BranchPicker } from '@/features/workspace';
-import { startBranchSentenceOf } from '../start-branch';
+import { BranchPicker, useProjects } from '@/features/workspace';
+import { baseBranchOf, startBranchSentenceOf } from '../start-branch';
 
 interface StartBranchPickerProps {
   id: string;
@@ -14,7 +14,8 @@ interface StartBranchPickerProps {
 }
 
 // The ticket branch Start puts the ticket on (D136): a new one, or one of its repository's branches
-// on the code host, found by its name, each with its open pull request.
+// on the code host, found by its name, each with its open pull request — its base branch never
+// offered, which Start would refuse.
 export const StartBranchPicker = ({
   id,
   describedBy,
@@ -24,6 +25,7 @@ export const StartBranchPicker = ({
   onChange,
 }: StartBranchPickerProps) => {
   const { t } = useTranslation('builder');
+  const projects = useProjects();
   const shown = startBranchSentenceOf(value, newBranch);
   const newShown = startBranchSentenceOf(null, newBranch);
   return (
@@ -31,6 +33,7 @@ export const StartBranchPicker = ({
       id={id}
       describedBy={describedBy}
       projectId={projectId}
+      excluded={baseBranchOf(projects.data, projectId)}
       shown={t(shown.key, shown.values)}
       firstChoice={t(newShown.key, newShown.values)}
       onChange={onChange}

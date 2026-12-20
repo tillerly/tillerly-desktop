@@ -40,6 +40,7 @@ export const RegistrationCode = ({ values, onAnotherEmail }: RegistrationCodePro
           void navigate(tenantPathOf(tenantId, ROOT_PATH), { replace: true }),
       }),
     VERIFICATION_ISSUES,
+    verify,
   );
   return (
     <AuthSplit

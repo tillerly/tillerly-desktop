@@ -1,6 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import { homedir } from 'node:os';
 import { resolve } from 'node:path';
 import { assertNoRefusal } from '../common/assert';
+import type { DomainError } from '../common/domain-error';
+import { RUNNER_CONFIG } from '../config/config.constants';
+import type { RunnerConfig } from '../config/config.interface';
 import { HarnessAdapters } from '../harnesses/harness-adapters';
 import {
   CONFIG_SHOW,
@@ -20,12 +24,14 @@ import {
 import type { ConfigArguments, MachineSettingsList } from './machine-settings.types';
 import { configValueSchema } from './machine-settings.validators';
 import { MachineSettingsService } from './machine-settings.service';
+import { CacheFolderUtils } from './utils/cache-folder.utils';
 import { MachineSettingsUtils } from './utils/machine-settings.utils';
 
 // tillerly-runner config (D176): the machine's settings written by its
 // person from a terminal, or by Tillerly Desktop for them, the Runner their one writer — `show`, `<harness>-path <path> | --unset`, and
 // `cache`, `no-read`, `variable`, `link-allow` with `add` or `remove`. A path is made absolute from the terminal's
-// folder. What it did, printed.
+// folder; a folder of code its sessions would never write all the same is refused (CacheFolderUtils).
+// What it did, printed.
 @Injectable()
 export class ConfigCommandsService {
   // Each list by its word, and how a value of it is read.
@@ -50,6 +56,31 @@ export class ConfigCommandsService {
     remove: (settings, list, value) => this.utils.withRemoved(settings, list, value),
   };
 
+  // What refuses a value added to a list, or removed from it: only a folder of code added, inside what
+  // a session never writes.
+  private readonly refusals: Record<
+    ConfigListAction,
+    Record<ConfigListWord, (value: string, settings: MachineSettings) => DomainError | null>
+  > = {
+    add: {
+      cache: (value, settings) =>
+        this.caches.refusalOf(value, {
+          home: homedir(),
+          dataDir: this.config.dataDir,
+          noRead: settings.noRead,
+        }),
+      'no-read': () => null,
+      variable: () => null,
+      'link-allow': () => null,
+    },
+    remove: {
+      cache: () => null,
+      'no-read': () => null,
+      variable: () => null,
+      'link-allow': () => null,
+    },
+  };
+
   // What the command answers: the settings as a terminal says them, or whole on one line for the
   // application that ran it (D206).
   private readonly answers: Readonly<
@@ -60,9 +91,11 @@ export class ConfigCommandsService {
   };
 
   constructor(
+    @Inject(RUNNER_CONFIG) private readonly config: RunnerConfig,
     private readonly settings: MachineSettingsService,
     private readonly utils: MachineSettingsUtils,
     private readonly harnesses: HarnessAdapters,
+    private readonly caches: CacheFolderUtils,
   ) {}
 
   // What a command's word does, the first way that holds: show, a list, else a harness's path.
@@ -107,11 +140,10 @@ export class ConfigCommandsService {
     const word = configListWordSchema.parse(positionals[1]);
     const action = configListActionSchema.parse(positionals[2]);
     const { list, valueOf } = this.lists[word];
-    const changed = this.actions[action](
-      this.settings.read(),
-      list,
-      valueOf(configValueSchema.parse(positionals[3])),
-    );
+    const settings = this.settings.read();
+    const value = valueOf(configValueSchema.parse(positionals[3]));
+    assertNoRefusal(this.refusals[action][word](value, settings));
+    const changed = this.actions[action](settings, list, value);
     await this.settings.write(changed);
     return changed;
   }

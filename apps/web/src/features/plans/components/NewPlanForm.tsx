@@ -6,10 +6,19 @@ import { Input } from '@tillerly/ui/atoms/input';
 import { BoundedTextarea } from '@tillerly/ui/molecules/BoundedTextarea';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
+import { LeaveChangesDialog } from '@tillerly/ui/molecules/LeaveChangesDialog';
 import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
 import { useEdits } from '@/lib/form/use-edits';
+import { useLeaveGuard } from '@/lib/form/use-leave-guard';
 import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
-import { EMPTY_NEW_PLAN, NEW_PLAN_ISSUES, parseNewPlan } from '../form/new-plan';
+import {
+  canStartPlan,
+  EMPTY_NEW_PLAN,
+  NEW_PLAN_ISSUES,
+  newPlanLeaveAsks,
+  parseNewPlan,
+  startWordOf,
+} from '../form/new-plan';
 import { planPath } from '@/lib/pages/paths/plans';
 import { useCreatePlan } from '../queries';
 import { toggled } from '../repositories';
@@ -32,7 +41,8 @@ interface NewPlanFormProps {
 }
 
 // A new plan (/plans/new, D146): its title, its epic, its repositories and its brief, which the
-// planner reads; on success, the plan's page. Its values start empty each time it opens.
+// planner reads; on success, the plan's page. Its values start empty each time it opens; leaving it
+// with something typed or chosen, before the plan starts, asks whether to discard it.
 export const NewPlanForm = ({ cancellable, onCancel }: NewPlanFormProps) => {
   const { t } = useTranslation('plans');
   const create = useCreatePlan();
@@ -43,7 +53,9 @@ export const NewPlanForm = ({ cancellable, onCancel }: NewPlanFormProps) => {
     (body) =>
       create.mutate(body, { onSuccess: (plan) => void navigate(inShownTenant(planPath(plan.id))) }),
     NEW_PLAN_ISSUES,
+    create,
   );
+  const leaving = useLeaveGuard(newPlanLeaveAsks(values, create.status));
 
   const toggleRepository = (projectId: string) =>
     set('projectIds')(toggled(values.projectIds, projectId));
@@ -108,18 +120,25 @@ export const NewPlanForm = ({ cancellable, onCancel }: NewPlanFormProps) => {
             </SchemaField>
             <ErrorNotice error={create.error} />
             <Field orientation="horizontal">
-              <BusyButton
-                type="submit"
-                busy={create.isPending}
-                disabled={values.projectIds.length === 0}
-              >
-                {t(create.isPending ? 'newPlan.starting' : 'newPlan.start')}
+              <BusyButton type="submit" busy={create.isPending} disabled={!canStartPlan(values)}>
+                {t(startWordOf(create.isPending))}
               </BusyButton>
               <CancelIfCancellable shown={cancellable} onClick={onCancel} />
             </Field>
           </FieldGroup>
         </form>
       </CardContent>
+      <LeaveChangesDialog
+        asking={leaving.asking}
+        words={{
+          title: t('newPlan.leave.title'),
+          description: t('newPlan.leave.description'),
+          confirmLabel: t('newPlan.leave.confirm'),
+          keepLabel: t('newPlan.leave.keep'),
+        }}
+        onStay={leaving.stay}
+        onLeave={leaving.leave}
+      />
     </Card>
   );
 };

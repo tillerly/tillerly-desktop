@@ -97,6 +97,57 @@ describe('SchemaField in a schema-checked form', () => {
   });
 });
 
+// A form whose last body sent the API refused, or which is still on its way: its refusal said under
+// the field until it is forgotten; a body on its way has none standing, and its write is never reset.
+const RefusedTermForm = ({ seed, onItsWay = false }: { seed: string; onItsWay?: boolean }) => {
+  const [term, setTerm] = useState(seed);
+  const [refusal, setRefusal] = useState<string | null>(onItsWay ? null : 'The API refused it.');
+  const [resets, setResets] = useState(0);
+  const form = useSchemaForm(() => parseWith(termSchema, { term }), vi.fn(), ISSUES, {
+    isError: refusal !== null,
+    reset: () => {
+      setRefusal(null);
+      setResets((count) => count + 1);
+    },
+  });
+  return (
+    <form ref={form.fieldsRef} onSubmit={form.onSubmit} noValidate>
+      <input aria-label="Term" value={term} onChange={(event) => setTerm(event.target.value)} />
+      <p>{refusal}</p>
+      <output aria-label="Resets">{resets}</output>
+      <button type="submit">Add term</button>
+    </form>
+  );
+};
+
+describe('the API’s refusal of the last body sent', () => {
+  test('Given a refusal on screen, when a field is edited, then it is forgotten', () => {
+    render(<RefusedTermForm seed="env" />);
+
+    fireEvent.input(screen.getByRole('textbox', { name: 'Term' }), { target: { value: 'gcloud' } });
+
+    expect(screen.queryByText('The API refused it.')).toBeNull();
+  });
+
+  test('Given a refusal on screen, when the schema refuses the next submit, then it is forgotten, the schema’s refusal alone said', () => {
+    render(<RefusedTermForm seed="" />);
+    expect(screen.getByText('The API refused it.')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add term' }));
+
+    expect(screen.queryByText('The API refused it.')).toBeNull();
+  });
+
+  test('Given a body on its way, no refusal standing, when a field is edited or the schema refuses a submit, then its write is never reset', () => {
+    render(<RefusedTermForm seed="env" onItsWay />);
+
+    fireEvent.input(screen.getByRole('textbox', { name: 'Term' }), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add term' }));
+
+    expect(screen.getByRole('status', { name: 'Resets' }).textContent).toBe('0');
+  });
+});
+
 interface Actors {
   actors: string[];
 }

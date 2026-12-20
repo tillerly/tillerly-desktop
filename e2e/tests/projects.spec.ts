@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from './support/answers';
+import { connectorDetailOf } from './support/connectors';
 import { chooseProject, projectDetailOf, projectRowOf } from './support/projects';
 import { FakeRunner, forgetDeveloperRunner } from './support/runners';
 import { signIn, StackApi } from './support/stack-api';
@@ -21,11 +22,22 @@ test.describe('Settings › Projects: a repository imported from the code host, 
     await page.getByRole('radio', { name: 'Your code host' }).click();
   });
 
-  test('Given more repositories than a page, when the member loads more and imports one of the second page, then its project is listed, off', async ({
+  test('Given more repositories than a page, when the member loads more and imports one of the second page, then its project is listed, off — the dialog says to turn it on once its row says it is ready', async ({
     page,
   }) => {
+    // The source switched keeps the projects' configuration, and says when they show again (D66).
+    await expect(
+      page.getByText(
+        'One or the other, never a mix. Switching keeps your configuration: your projects show again once the folder lists them.',
+      ),
+    ).toBeVisible();
     await page.getByRole('button', { name: 'Import from the code host' }).click();
     const dialog = page.getByRole('dialog', { name: 'Import from the code host' });
+    await expect(
+      dialog.getByText(
+        'The repositories your code host credential reads. An imported one starts off: turn it on once its row says it is ready.',
+      ),
+    ).toBeVisible();
     await expect(dialog.getByRole('checkbox', { name: 'acme/service-50' })).toBeVisible();
     await expect(dialog.getByRole('checkbox', { name: 'acme/service-51' })).toHaveCount(0);
 
@@ -58,7 +70,10 @@ test.describe('Settings › Projects: a repository imported from the code host, 
     await detail.getByRole('button', { name: 'Save' }).click();
 
     await expect(page.getByText('service-31 saved')).toBeVisible();
-    await expect(projectRowOf(page, 'service-31')).toContainText('release/55 · chosen');
+    // The row names its repository on the code host, owner and name, before its base branch.
+    await expect(projectRowOf(page, 'service-31')).toContainText(
+      'acme/service-31 · release/55 · chosen',
+    );
     await page.reload();
     await expect(projectDetailOf(page).getByRole('combobox', { name: 'Base branch' })).toHaveText(
       /release\/55/,
@@ -114,7 +129,7 @@ test.describe('Settings › Projects: a repository imported from the code host, 
     await expect(discard).toBeDisabled();
   });
 
-  test('Given a change not saved, when the member chooses another project, then it asks first: Keep editing stays with the change, Discard goes to the other, the change gone', async ({
+  test('Given a change not saved, when the member chooses another project, then it asks first: Keep editing stays with the change, Discard goes to the other, the change gone — nothing changed there, Save and Discard wait for a change', async ({
     page,
   }) => {
     await new StackApi(page).importRepositories(['acme/service-33', 'acme/service-34']);
@@ -134,9 +149,15 @@ test.describe('Settings › Projects: a repository imported from the code host, 
     await ask.getByRole('button', { name: 'Discard' }).click();
 
     await expect(detail.getByRole('heading', { name: 'service-34' })).toBeVisible();
-    // The change discarded is nobody's: the other project opens as saved, nothing to discard.
+    // The change discarded is nobody's: the other project opens as saved, nothing to discard nor
+    // to save.
     await expect(detail.getByRole('switch', { name: 'Follow comments' })).toBeChecked();
     await expect(detail.getByRole('button', { name: 'Discard' })).toBeDisabled();
+    await expect(detail.getByRole('button', { name: 'Save' })).toBeDisabled();
+    await detail.getByRole('switch', { name: 'Follow comments' }).click();
+    await expect(detail.getByRole('button', { name: 'Save' })).toBeEnabled();
+    await detail.getByRole('button', { name: 'Discard' }).click();
+    await expect(detail.getByRole('button', { name: 'Save' })).toBeDisabled();
     await projectRowOf(page, 'service-33').getByRole('link').click();
     await expect(detail.getByRole('heading', { name: 'service-33' })).toBeVisible();
     await expect(detail.getByRole('switch', { name: 'Follow comments' })).toBeChecked();
@@ -159,7 +180,7 @@ test.describe('Settings › Projects: a code host with no credential, refused in
     await api.connectGitLab();
   });
 
-  test('Given no code host with a credential, when the member opens the import, then it says Bitbucket has no credential and where to add one', async ({
+  test('Given no code host with a credential, when the member opens the import, then it says no code host has one — naming none — and its link opens a code host’s connector, never a tracker’s', async ({
     page,
   }) => {
     const api = new StackApi(page);
@@ -173,11 +194,18 @@ test.describe('Settings › Projects: a code host with no credential, refused in
     const dialog = page.getByRole('dialog', { name: 'Import from the code host' });
 
     await expect(
-      dialog.getByText('Bitbucket has no credential: add one on the Connectors page', {
-        exact: true,
-      }),
+      dialog.getByText(
+        'No code host has a credential: add one to a code host on the Connectors page',
+        { exact: true },
+      ),
     ).toBeVisible();
-    await expect(dialog.getByRole('link', { name: 'Open Connectors' })).toBeVisible();
+    await expect(dialog.getByText(/Bitbucket/)).toHaveCount(0);
+    await dialog.getByRole('link', { name: 'Open Connectors' }).click();
+    await expect(page).toHaveURL(/\/settings\/connectors\/.+/);
+    // The first code host Connectors lists, where any code host's credential is added.
+    await expect(
+      connectorDetailOf(page).getByRole('heading', { name: 'Bitbucket', exact: true }),
+    ).toBeVisible();
   });
 
   test('Given a project of GitHub whose token was removed, when the member opens its base branch, then it says GitHub has no token and where to add one', async ({

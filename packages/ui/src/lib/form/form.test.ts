@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, test } from 'vitest';
 import {
   focusFirstInvalid,
+  forgetSettled,
   LAST_SEGMENT,
+  NO_REFUSAL,
+  refusalOf,
   oneOf,
   optionOf,
   parseWith,
@@ -87,5 +90,27 @@ describe('focusFirstInvalid', () => {
     focusFirstInvalid(document.body, new Set());
 
     expect(document.activeElement).toBe(document.body);
+  });
+});
+
+// The API's refusal of the last body sent, forgotten only while it stands: a body still on its way is
+// never reset, its write left to finish.
+describe('forgetSettled', () => {
+  test('Given a refusal that stands, when it is forgotten, then its write is reset; a body on its way, or no request, never is', () => {
+    const resets: string[] = [];
+    const reset = (which: string) => () => resets.push(which);
+
+    forgetSettled({ isError: true, reset: reset('refused') });
+    forgetSettled({ isError: false, reset: reset('on its way') });
+    forgetSettled(NO_REFUSAL);
+
+    expect(resets).toEqual(['refused']);
+  });
+
+  test('Given a write handed as its error and its reset, when its refusal is read, then one stands while the error is there', () => {
+    const reset = () => undefined;
+
+    expect(refusalOf(new Error('Refused'), reset)).toEqual({ isError: true, reset });
+    expect(refusalOf(null, reset)).toEqual({ isError: false, reset });
   });
 });

@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { meView, superAdminView } from '@/mocks/fixtures/members';
 import { showTenant } from '@/lib/http/tenant';
 import { isOrganizationAdmin, managesTenant } from './roles';
-import { accessIn, defaultTenantOf, tenantOf } from './tenants';
+import { accessIn, defaultTenantOf, tenantKindOf, tenantOf } from './tenants';
 
 // The tenants of a person (D174): which opens when none is named — their organization, else their
 // own, none for a super admin —, whether an id is theirs, what they reach in each (their own work
@@ -28,6 +28,14 @@ describe('The tenants of a person (D174)', () => {
   test('Given a tenant id, when it is not one of the person’s, then it is not theirs', () => {
     expect(tenantOf(ACME_ADMIN, 'org-other')).toBeNull();
     expect(tenantOf(ACME_ADMIN, 'tenant-ada')?.kind).toBe('personal');
+  });
+
+  test("Given the tenant the URL names, when its kind is read, then it is the tenant's — an organization's outside every tenant, before who is asking is read, or for one not theirs", () => {
+    expect(tenantKindOf(ACME_ADMIN, 'tenant-ada')).toBe('personal');
+    expect(tenantKindOf(ACME_ADMIN, 'org-acme')).toBe('organization');
+    expect(tenantKindOf(ACME_ADMIN, undefined)).toBe('organization');
+    expect(tenantKindOf(undefined, 'tenant-ada')).toBe('organization');
+    expect(tenantKindOf(ACME_ADMIN, 'org-other')).toBe('organization');
   });
 
   test('Given their own tenant, when what they reach is read, then it is their own work, whatever their organization says', () => {

@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import type { Unnamed, WithoutReassignable } from '../tenancy/tenancy.types';
 import type { NewDomainEvent, StoredDomainEvent } from '../domain-events/domain-events.interface';
 import { JsonUtils } from '../common/utils/json.utils';
 import type { Prisma } from '../generated/prisma/client';
@@ -18,13 +17,16 @@ import type {
   BuilderTicketRef,
   BuilderReaction,
   BuilderStepRecord,
+  BuilderTicketFacts,
   BuilderTicketRecord,
   MergedBuilderTicket,
   NewBuilderTicket,
+  ShownStep,
   StepChange,
 } from './builder.interface';
 import type {
-  BuilderStep,
+  BuilderStepDetail,
+  BuilderStepView,
   MergedTicketRecord,
   TimelineEvent,
   BuilderTicketDetailView,
@@ -116,38 +118,52 @@ export class BuilderTicketMapper {
   }
 
   toRecord(row: BuilderTicketRow): BuilderTicketRecord {
-    const { project, steps, ownerId, planTicketId, planTicket, ...ticket } = row;
     return {
-      ...ticket,
-      owner: this.owners.ownerOf({ tenantId: ticket.tenantId, ownerId }),
-      projectName: project.name,
-      origin: BUILDER_ORIGIN[`${planTicketId !== null}`],
-      planTicket: planTicket && {
-        id: planTicket.id,
-        planId: planTicket.plan.id,
-        planTitle: planTicket.plan.title,
-        position: planTicket.position,
+      id: row.id,
+      tenantId: row.tenantId,
+      owner: this.owners.ownerOf(row),
+      key: row.key,
+      summary: row.summary,
+      projectId: row.projectId,
+      projectName: row.project.name,
+      origin: BUILDER_ORIGIN[`${row.planTicketId !== null}`],
+      planId: row.planId,
+      planTicket: row.planTicket && {
+        id: row.planTicket.id,
+        planId: row.planTicket.plan.id,
+        planTitle: row.planTicket.plan.title,
+        position: row.planTicket.position,
       },
-      steps: steps.map((step) => ({
-        ...step,
+      status: row.status,
+      qaDoneCommit: row.qaDoneCommit,
+      qaDoneAt: row.qaDoneAt,
+      closedAt: row.closedAt,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+      steps: row.steps.map((step) => ({
+        step: step.step,
+        state: step.state,
+        attempt: step.attempt,
         detail: this.json.parseValue({
           value: step.detail,
           schema: builderStepDetailSchema,
           fallback: {},
         }),
+        startedAt: step.startedAt,
+        finishedAt: step.finishedAt,
       })),
     };
   }
 
-  // The steps in the order of the flow, with when they started and finished.
+  // The steps in the order of the flow, each in the state it shows — queued with its session's blocked
+  // reason while that session waits to start (D219) —, with when they started and finished; its owner,
+  // and whether the viewer may reassign it.
   toView(
     ticket: BuilderTicketRecord,
-    currentStep: BuilderStep | null,
-    deliveryTicket: BuilderTicketView['deliveryTicket'],
-  ): Unnamed<WithoutReassignable<BuilderTicketView>> {
+    { currentStep, deliveryTicket, owner, reassignable, steps }: BuilderTicketFacts,
+  ): BuilderTicketView {
     return {
       id: ticket.id,
-      ownerId: ticket.owner.memberId,
       key: ticket.key,
       summary: ticket.summary,
       projectId: ticket.projectId,
@@ -162,21 +178,26 @@ export class BuilderTicketMapper {
       status: ticket.status,
       currentStep,
       steps: BUILDER_FLOW.flatMap((name) =>
-        ticket.steps
-          .filter((step) => step.step === name)
-          .map((step) => ({
-            step: step.step,
-            state: step.state,
-            attempt: step.attempt,
-            detail: step.detail,
-            startedAt: step.startedAt?.toISOString() ?? null,
-            finishedAt: step.finishedAt?.toISOString() ?? null,
-          })),
+        steps.filter((shown) => shown.record.step === name).map((shown) => this.toStepView(shown)),
       ),
       qaDoneCommit: ticket.qaDoneCommit,
       deliveryTicket,
       createdAt: ticket.createdAt.toISOString(),
       updatedAt: ticket.updatedAt.toISOString(),
+      owner,
+      reassignable,
+    };
+  }
+
+  private toStepView({ record, state, blockedReason }: ShownStep): BuilderStepView {
+    return {
+      step: record.step,
+      state,
+      blockedReason,
+      attempt: record.attempt,
+      detail: record.detail,
+      startedAt: record.startedAt?.toISOString() ?? null,
+      finishedAt: record.finishedAt?.toISOString() ?? null,
     };
   }
 
@@ -195,13 +216,9 @@ export class BuilderTicketMapper {
     );
   }
 
-  toDetail(
-    view: Unnamed<WithoutReassignable<BuilderTicketView>>,
-    events: StoredDomainEvent[],
-  ): Unnamed<WithoutReassignable<BuilderTicketDetailView>> {
+  toDetail(view: BuilderTicketView, events: StoredDomainEvent[]): BuilderTicketDetailView {
     return {
       id: view.id,
-      ownerId: view.ownerId,
       key: view.key,
       summary: view.summary,
       projectId: view.projectId,
@@ -219,6 +236,8 @@ export class BuilderTicketMapper {
       timeline: events
         .filter((stored) => this.timeline.shown(stored))
         .map((stored) => this.toTimelineEntry(stored)),
+      owner: view.owner,
+      reassignable: view.reassignable,
     };
   }
 
@@ -226,16 +245,17 @@ export class BuilderTicketMapper {
     return { name: event.name, at: createdAt.toISOString(), state: this.timeline.stateOf(event) };
   }
 
-  toCreateData({
-    owner,
-    origin,
-    ...ticket
-  }: NewBuilderTicket): Prisma.BuilderTicketUncheckedCreateInput {
+  toCreateData(ticket: NewBuilderTicket): Prisma.BuilderTicketUncheckedCreateInput {
+    const columns = this.owners.columnsOf(ticket.owner);
     return {
-      ...ticket,
-      ...this.owners.columnsOf(owner),
+      tenantId: columns.tenantId,
+      ownerId: columns.ownerId,
+      key: ticket.key,
+      summary: ticket.summary,
+      projectId: ticket.projectId,
+      planTicketId: ticket.planTicketId,
       steps: {
-        create: BUILDER_FLOW.map((step) => ({ step, state: START_STATES[origin][step] })),
+        create: BUILDER_FLOW.map((step) => ({ step, state: START_STATES[ticket.origin][step] })),
       },
     };
   }
@@ -262,11 +282,36 @@ export class BuilderTicketMapper {
   ): Prisma.BuilderTicketStepUpdateInput {
     return {
       state,
-      detail: { ...current.detail, ...detail },
+      detail: this.detailAfter(current.detail, detail),
       attempt: newAttempt ? current.attempt + 1 : current.attempt,
       startedAt: UNSTARTED_STATES.has(state) ? null : this.startOf(current, newAttempt, at),
       finishedAt: FINISHED_STATES.has(state) ? (current.finishedAt ?? at) : null,
     };
+  }
+
+  // A Step's detail with the change's fields written over it: a field the change names replaces the
+  // one it had, an undefined one included, which clears it.
+  private detailAfter(
+    current: BuilderStepDetail,
+    change: BuilderStepDetail | undefined,
+  ): BuilderStepDetail {
+    const named = change ?? {};
+    return {
+      runId: this.fieldAfter('runId', current, named),
+      error: this.fieldAfter('error', current, named),
+      pullRequestId: this.fieldAfter('pullRequestId', current, named),
+      commit: this.fieldAfter('commit', current, named),
+    };
+  }
+
+  // One field of a Step's detail after a change: the change's when it names the field, else the one
+  // it had.
+  private fieldAfter<K extends keyof BuilderStepDetail>(
+    key: K,
+    current: BuilderStepDetail,
+    change: BuilderStepDetail,
+  ): BuilderStepDetail[K] {
+    return key in change ? change[key] : current[key];
   }
 
   // When a started Step started: now for a new attempt, else when it first did.

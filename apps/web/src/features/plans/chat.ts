@@ -1,4 +1,8 @@
-import type { PlanMessageRole, PlanMessageView } from '@tillerly/contracts/plans/plans.types';
+import type {
+  PlanDetailView,
+  PlanMessageRole,
+  PlanMessageView,
+} from '@tillerly/contracts/plans/plans.types';
 import { i18n } from '@/lib/i18n/i18n';
 import { SPEAKER } from './labels';
 import type { GroupKey } from '@/lib/i18n/keys';
@@ -72,6 +76,23 @@ export const composerHintOf = (openCount: number): 'preselected' | 'shortcut' =>
 // The brief opens the conversation: its byline says so.
 export const isBrief = (index: number, { role }: Pick<PlanMessageView, 'role'>): boolean =>
   index === 0 && role === 'user';
+
+// The byline's speaker of the brief, the conversation's first message; none for any other. The brief
+// of the plan Tillerly opens to hold a Builder ticket's ticket (its T1 imported) is Tillerly's: the
+// service wrote it, never the person.
+export const briefByOf = (
+  index: number,
+  message: Pick<PlanMessageView, 'role'>,
+  plan: Pick<PlanDetailView, 'ticketDrafts' | 'owner'>,
+  mine: boolean,
+): string | null => {
+  if (!isBrief(index, message)) {
+    return null;
+  }
+  return plan.ticketDrafts.some((ticket) => ticket.origin === 'imported')
+    ? i18n.t('plans:chat.speaker.tillerly')
+    : speakerOf(message, plan.owner, mine);
+};
 
 // Send says how many answers it sends with the message, once the member picked some.
 export const sendLabelOf = (answerCount: number): GroupKey<'plans', 'chat.send'> =>

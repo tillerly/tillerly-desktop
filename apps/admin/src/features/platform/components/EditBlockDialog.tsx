@@ -43,6 +43,7 @@ const EditBlockForm = ({ block, onDone }: EditBlockFormProps) => {
         },
       ),
     BLOCK_ISSUES,
+    update,
   );
   return (
     <form ref={form.fieldsRef} onSubmit={form.onSubmit} noValidate className="flex flex-col gap-4">

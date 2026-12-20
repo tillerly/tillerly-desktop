@@ -11,6 +11,7 @@ import { server } from '@/mocks/server';
 import { stubDesktopBridge } from '@/test/desktop-bridge';
 import { renderRoutes } from '@/test/render';
 import { RUNNER_PATH } from '@/lib/pages/paths/runner';
+import { TENANT_ROUTE, tenantPathOf } from '@/lib/pages/tenant-paths';
 import { RunnerPage } from './RunnerPage';
 import type { MeView } from '@tillerly/contracts/members/members.types';
 import type { MyRunnerView } from '@tillerly/contracts/runners/runners.types';
@@ -444,6 +445,10 @@ describe('Settings › This machine in Tillerly Desktop (D206)', () => {
     expect((await row('Variables')).textContent).toContain('NPM_TOKEN••••••••');
     expect((await row('Confirmed commands')).textContent).toContain('docker compose up');
     const notifications = await row('Notifications');
+    // Outside a tenant, as an organization's member: the person's machines.
+    expect(
+      within(notifications).getByText('What your machines tell you. The same on each of them.'),
+    ).toBeTruthy();
     expect(within(notifications).getByRole('checkbox', { name: 'Build failed' }).ariaChecked).toBe(
       'true',
     );
@@ -458,6 +463,19 @@ describe('Settings › This machine in Tillerly Desktop (D206)', () => {
     ).toBeTruthy();
     expect(within(sandbox).queryByText('/Users/dora/.cargo')).toBeNull();
     expect(screen.queryByText(/Open Tillerly Desktop/)).toBeNull();
+  });
+
+  test('Given the person’s own tenant, when the page opens, then the notifications speak of this machine, not of their machines', async () => {
+    stubDesktopBridge(desktopMachine());
+    renderRoutes(
+      [{ path: `${TENANT_ROUTE}${RUNNER_PATH}`, element: <RunnerPage /> }],
+      tenantPathOf('tenant-ada', RUNNER_PATH),
+      localMeView,
+    );
+
+    expect(
+      within(await row('Notifications')).getByText('What this machine tells you.'),
+    ).toBeTruthy();
   });
 
   test('Given a machine that can’t run sessions, then the head says why, with Try again and the logs, each asked of the application', async () => {
@@ -487,7 +505,73 @@ describe('Settings › This machine in Tillerly Desktop (D206)', () => {
     expect(await screen.findByRole('heading', { name: 'Ready' })).toBeTruthy();
   });
 
-  test('Given a variable typed, when it is added, then its name and value are sent once; not confirmed, the dialog stays with what was typed; a name Tillerly sets itself cannot be sent', async () => {
+  test('Given sessions waiting for this machine’s confirmation, when the page opens, then a notice says so, its button opens the window again — once closed — and the head offers no second one (D220)', async () => {
+    const user = userEvent.setup();
+    const bridge = stubDesktopBridge(
+      desktopMachine({ confirmationsWaiting: 2, actions: ['show_logs', 'open_confirmation'] }),
+    );
+    openPage(RUNNER_PATH, localMeView);
+
+    expect(
+      await screen.findByText('2 sessions wait for you to confirm what they run on this machine.'),
+    ).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Confirm on this machine' }));
+    expect(bridge.asked.actions).toEqual(['open_confirmation']);
+
+    act(() => bridge.tell(desktopMachine()));
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Confirm on this machine' })).toBeNull(),
+    );
+  });
+
+  test('Given the logs that did not open, then the page says what the system said; read by a command — systemd’s journal —, the page shows the command in place of the button', async () => {
+    const bridge = stubDesktopBridge(
+      desktopMachine({ logs: { command: null, notOpened: 'Failed to open path' } }),
+    );
+    openPage(RUNNER_PATH, localMeView);
+
+    const logs = await row('Logs');
+    expect(within(logs).getByRole('alert').textContent).toBe(
+      'The logs did not open: Failed to open path',
+    );
+
+    act(() =>
+      bridge.tell(
+        desktopMachine({
+          actions: [],
+          logs: { command: 'journalctl --user -u tillerly-runner.service', notOpened: null },
+        }),
+      ),
+    );
+    expect(
+      await within(logs).findByText('journalctl --user -u tillerly-runner.service'),
+    ).toBeTruthy();
+    expect(within(logs).getByText('Read them in a terminal:')).toBeTruthy();
+    expect(within(logs).queryByRole('button', { name: 'Show the logs' })).toBeNull();
+  });
+
+  test('Given nothing running, when the page opens, then Pause is a plain button — no menu of one item — that pauses at once; paused, Resume does the same', async () => {
+    const user = userEvent.setup();
+    const answer = mineAnswers(myRunnerView(runnerView()));
+    const chosen: unknown[] = [];
+    server.use(
+      http.put(apiUrl('/me/pause'), async ({ request }) => {
+        chosen.push(await request.json());
+        const paused = myRunnerView(runnerView(), true);
+        answer(paused);
+        return HttpResponse.json(paused);
+      }),
+    );
+    stubDesktopBridge(desktopMachine());
+    openPage(RUNNER_PATH, localMeView);
+
+    await user.click(await screen.findByRole('button', { name: 'Pause' }));
+    expect(screen.queryByRole('menuitem')).toBeNull();
+    expect(chosen).toEqual([{ sessions: 'finish' }]);
+    expect(await screen.findByRole('button', { name: 'Resume' })).toBeTruthy();
+  });
+
+  test('Given a variable typed, when it is added, then its name and value are sent once; not confirmed, the dialog stays with what was typed; a name Tillerly sets itself, or one that changes how a command starts, cannot be sent, each saying why', async () => {
     const user = userEvent.setup();
     const bridge = stubDesktopBridge(desktopMachine());
     openPage(RUNNER_PATH, localMeView);
@@ -501,6 +585,18 @@ describe('Settings › This machine in Tillerly Desktop (D206)', () => {
     expect(
       within(dialog).getByText('Tillerly sets this one itself: choose another name.'),
     ).toBeTruthy();
+    expect(add).toHaveProperty('disabled', true);
+    // A name refused for another reason says its own.
+    await user.clear(name);
+    await user.type(name, 'NODE_OPTIONS');
+    expect(
+      within(dialog).getByText(
+        'It changes how each command of your sessions starts: choose another name.',
+      ),
+    ).toBeTruthy();
+    expect(within(dialog).queryByText('Tillerly sets this one itself: choose another name.')).toBe(
+      null,
+    );
     expect(add).toHaveProperty('disabled', true);
     await user.clear(name);
     await user.type(name, 'GCP_PROJECT');

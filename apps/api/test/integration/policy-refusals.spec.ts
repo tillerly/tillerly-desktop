@@ -375,6 +375,7 @@ describe("A connector's tools read live write nothing (D155)", () => {
         crypto,
         new CredentialSecretUtils(),
         new JsonUtils(),
+        new CredentialExpiryUtils(new DateFormatUtils()),
       ),
       new CredentialProblemUtils(new CredentialExpiryUtils(new DateFormatUtils())),
       new AuthHeadersUtils(),

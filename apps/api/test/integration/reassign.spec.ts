@@ -89,7 +89,7 @@ let planRows: PrismaPlanRepository;
 let runRows: RunRepositories;
 let resolverId: string;
 let plannerId: string;
-const members: Record<string, string> = {};
+const members: Partial<Record<string, string>> = {};
 const projects: Record<string, string> = {};
 let nextKey = 1;
 
@@ -241,7 +241,16 @@ const marcosWork = async () => {
   });
   const action = (data: ActionFields) =>
     db.prisma.humanAction.create({
-      data: { tenantId, memberId: marco, message: 'Choose the rounding', ...data },
+      data: {
+        tenantId,
+        memberId: marco,
+        message: 'Choose the rounding',
+        ticketKey: data.ticketKey,
+        projectId: data.projectId,
+        actorType: data.actorType,
+        slot: data.slot,
+        done: data.done,
+      },
       select: { id: true },
     });
   const resolverAction = await action({
@@ -274,7 +283,18 @@ const marcosWork = async () => {
   });
   const run = (data: RunFields) =>
     db.prisma.run.create({
-      data: { tenantId, memberId: marco, trigger: 'manual', status: 'queued', ...data },
+      data: {
+        tenantId,
+        memberId: marco,
+        trigger: 'manual',
+        status: data.status ?? 'queued',
+        actorId: data.actorId,
+        slot: data.slot,
+        projectId: data.projectId,
+        planId: data.planId,
+        planTicketId: data.planTicketId,
+        followUpTicketId: data.followUpTicketId,
+      },
       select: { id: true },
     });
   const review = await run({
@@ -711,9 +731,24 @@ describe('Reassign, on a migrated PostgreSQL database (D59)', () => {
     const payments = projectOf('marco', 'payments');
     // As the plan read before the transaction said it: without acme/payments, nor its second ticket.
     const before = (plan: PlanRecord): PlanRecord => ({
-      ...plan,
+      id: plan.id,
+      owner: plan.owner,
+      title: plan.title,
+      summary: plan.summary,
+      status: plan.status,
+      epicKey: plan.epicKey,
+      createEpic: plan.createEpic,
+      harnessSessionId: plan.harnessSessionId,
+      implementationRequestedAt: plan.implementationRequestedAt,
+      publishedAt: plan.publishedAt,
+      documentationProjectId: plan.documentationProjectId,
+      builderTicket: plan.builderTicket,
+      createdAt: plan.createdAt,
+      updatedAt: plan.updatedAt,
       projects: plan.projects.filter((project) => project.id !== payments),
       tickets: plan.tickets.filter((ticket) => ticket.ticketKey !== work.keys.k2),
+      adrs: plan.adrs,
+      domainTerms: plan.domainTerms,
     });
 
     await reassignOver(queue, before).reassign(await signedIn('bea'), work.planId, {
@@ -1102,15 +1137,15 @@ describe("A plan's writes hold its owner, on a migrated PostgreSQL database", ()
         cancel: run.owner.memberId === members.marco,
       };
     };
-    const queued = Object.assign(Object.create(runRows.queue) as RunQueueRepository, {
-      queued: async () => (await runRows.queue.queued()).filter((run) => run.id === work.runs.turn),
-    });
-    const lifecycle = Object.assign(Object.create(runRows.lifecycle) as RunLifecycleRepository, {
-      cancelOwn: async (...args: Parameters<RunLifecycleRepository['cancelOwn']>) => {
-        await runRows.lifecycle.cancelOwn(...args);
-        dropped.push(args[1]);
-      },
-    });
+    // The real repositories, but for the one method each test reads.
+    const queued = Object.create(runRows.queue) as RunQueueRepository;
+    queued.queued = async () =>
+      (await runRows.queue.queued()).filter((run) => run.id === work.runs.turn);
+    const lifecycle = Object.create(runRows.lifecycle) as RunLifecycleRepository;
+    lifecycle.cancelOwn = async (owner, id, reason, at) => {
+      await runRows.lifecycle.cancelOwn(owner, id, reason, at);
+      dropped.push(id);
+    };
     const { reconciliation } = runQueueOver({
       queue: queued,
       lifecycle,
@@ -1181,7 +1216,7 @@ describe("A plan's writes hold its owner, on a migrated PostgreSQL database", ()
 describe('Whether a member may reassign the work they read, on a migrated PostgreSQL database', () => {
   test("Given Marco's work, when it is read, then Marco, the admin of Payments and an organization admin may reassign it; a colleague of Payments and a member of Checkout may not", async () => {
     const tenancy = tenancyOver(db.prisma, db.transactions);
-    const item = { owner: { id: members.marco ?? '', name: 'marco' } };
+    const marco = members.marco ?? '';
     const viewers = [
       await signedIn('marco'),
       await signedIn('bea'),
@@ -1191,9 +1226,7 @@ describe('Whether a member may reassign the work they read, on a migrated Postgr
     ];
 
     const reassignable = await Promise.all(
-      viewers.map(
-        async (viewer) => (await tenancy.members.reassignableFor(viewer, [item]))[0]?.reassignable,
-      ),
+      viewers.map(async (viewer) => (await tenancy.members.reassignableOwners(viewer, [marco]))[0]),
     );
 
     expect(reassignable).toEqual([true, true, true, false, false]);

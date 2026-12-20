@@ -1,8 +1,15 @@
+// The Default prompt, CONTEXT.md's term: the list's line, Runs now and the pane's title say it.
+const DEFAULT_PROMPT = 'Default prompt';
+
+// A row's menu, named by its row: a Custom prompt's, a block's, a version's.
+const MORE_ACTIONS = 'More actions for {{name}}';
+
 // The words of Prompts — the Prompt Library, as its
-// approved brief writes them (design/dashboard/07-PROMPTS.md): for each actor, which prompt its
+// approved brief writes them (design/dashboard/07-PROMPTS.md): for each agent, which prompt its
 // sessions run, the member's Custom prompts and their versions, and its Default prompt. "Default
 // prompt", "Core instructions", "Default instructions", "Custom prompt", "Draft", "Version" and
-// "Active version" are CONTEXT.md's terms.
+// "Active version" are CONTEXT.md's terms. The four kinds of agent (CONTEXT.md, Actor) are "agents" on
+// screen, as on Policies: "actor" is the code's word.
 export const prompts = {
   page: {
     title: 'Prompts',
@@ -10,17 +17,17 @@ export const prompts = {
     detail: 'Prompt',
     details: 'Details',
   },
-  // All four actors, in the API's order.
+  // All four agents, in the API's order.
   actors: {
     triage: 'Triage',
     resolver: 'Resolver',
     planner: 'Planner',
     publisher: 'Publisher',
   },
-  // The sidebar's list: each actor, and under it what its sessions run.
+  // The sidebar's list: each agent, and under it what its sessions run.
   list: {
-    title: 'Actors',
-    runsDefault: 'Default prompt',
+    title: 'Agents',
+    runsDefault: DEFAULT_PROMPT,
     runsVersion: '{{name}} · v{{number}}',
   },
   header: {
@@ -31,7 +38,7 @@ export const prompts = {
   runsNow: {
     title: 'Runs now',
     version: '{{name}}, version {{number}}',
-    default: 'Default prompt',
+    default: DEFAULT_PROMPT,
     open: 'Open',
   },
   // Back to the default asks first: the prompt and its versions stay.
@@ -50,7 +57,7 @@ export const prompts = {
     // A first version's prompt, migrated: it repeats what the Core instructions now say.
     review: 'Review before activating',
     active: 'Active',
-    actions: 'More actions for {{name}}',
+    actions: MORE_ACTIONS,
   },
   // The menu of a Custom prompt's row.
   menu: {
@@ -96,7 +103,7 @@ export const prompts = {
   },
   // The Default prompt, the last row of the list.
   defaultRow: {
-    title: 'Default prompt',
+    title: DEFAULT_PROMPT,
     meta: 'Tillerly’s · Core instructions and Default instructions',
   },
   // The Default prompt chosen, read-only.
@@ -224,7 +231,7 @@ export const prompts = {
     blockLibrary: {
       search: 'Search blocks',
       actor: 'For',
-      everyActor: 'Every actor',
+      everyActor: 'Every agent',
       origin: 'Which blocks',
       origins: {
         all: 'All',
@@ -232,9 +239,9 @@ export const prompts = {
         custom: 'Yours',
       },
       groups: {
-        everyActor: 'For every actor',
+        everyActor: 'For every agent',
         actor: 'For the {{actor}}',
-        someActors: 'For some actors',
+        someActors: 'For some agents',
         custom: 'Yours',
       },
       // A row: its handle drags it into the text or the outline; Insert is the keyboard's way.
@@ -244,7 +251,7 @@ export const prompts = {
       inserted: '{{name}} inserted; the cursor is on line {{line}}.',
       showAll: 'Show all',
       showLess: 'Show less',
-      actions: 'More actions for {{name}}',
+      actions: MORE_ACTIONS,
       menu: {
         edit: 'Edit',
         duplicate: 'Duplicate',
@@ -276,7 +283,7 @@ export const prompts = {
         save: 'Save block',
         invalidName: 'A name of 1 to {{max}} characters.',
         invalidDescription: 'At most {{max}} characters.',
-        invalidActors: 'Choose at least one actor.',
+        invalidActors: 'Choose at least one agent.',
         invalidText: 'Write the block’s text.',
       },
     },
@@ -387,7 +394,7 @@ export const prompts = {
       defaultChanged: 'Changed since this prompt started',
       // The Default instructions opened read-only (?version=origin, ?version=default).
       readOnly: '{{name}} · read-only',
-      actions: 'More actions for {{name}}',
+      actions: MORE_ACTIONS,
       compareWithDraft: 'Compare with the draft',
       compareWithActive: 'Compare with the active version',
       activate: 'Activate',

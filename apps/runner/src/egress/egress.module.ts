@@ -6,6 +6,7 @@ import { Upstream } from './upstream.port';
 import { DestinationsUtils } from './utils/destinations.utils';
 import { EgressRulesUtils } from './utils/egress-rules.utils';
 import { ProxyTargetUtils } from './utils/proxy-target.utils';
+import { ServerNameUtils } from './utils/server-name.utils';
 
 // The egress of the confined sessions (D133): a proxy of the Runner for each, what it refuses, and the
 // destinations it counts.
@@ -16,6 +17,7 @@ import { ProxyTargetUtils } from './utils/proxy-target.utils';
     DestinationsUtils,
     EgressRulesUtils,
     ProxyTargetUtils,
+    ServerNameUtils,
     { provide: Upstream, useClass: NetUpstream },
   ],
   exports: [EgressService],

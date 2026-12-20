@@ -61,6 +61,9 @@ export interface AppFacts {
   paused: boolean | null;
   mutes: MutesView;
   signIn: SignInFacts;
+  // What the system said when it could not open the logs the last time they were asked; none since
+  // they opened.
+  logsNotOpened: string | null;
 }
 
 // What the app knows of the desktop sign-in and the pairing it approves (D180): whether the
@@ -101,14 +104,16 @@ export interface AppIdentity {
 }
 
 // This machine, as the menu and the dashboard's page read it: whether its service is installed, its data
-// directory, when it was paired, whether a pairing was forgotten there, where its service's logs are,
-// and whether what it had confirmed is asked again: a new pairing keeps none of it (D160, D205).
+// directory, when it was paired, whether a pairing was forgotten there, where its service's logs are —
+// a file, or the command that reads them — and whether they did not open the last time, and whether what
+// it had confirmed is asked again: a new pairing keeps none of it (D160, D205).
 export interface MachineView {
   installed: boolean;
   dataDir: string;
   pairedAt: string | null;
   pairingForgotten: boolean;
   logs: string | null;
+  logsNotOpened: string | null;
   asksAgain: boolean;
 }
 
@@ -158,6 +163,8 @@ export interface AppView {
   // The first job waiting for its machine's confirmation, which the window shows over any screen, and
   // the lines it confirmed (D160).
   asking: ConfirmationAsked | null;
+  // How many jobs wait for it: the tray and the page open its window again while one does (D220).
+  confirmationsWaiting: number;
   confirmed: ConfirmedLine[];
   // The desktop sign-in and the approval of this machine's Runner (D180).
   signIn: SignInView;
@@ -225,6 +232,9 @@ export interface ConfirmationView {
 export interface RunnerAppBridge {
   view(): Promise<ConfirmationView>;
   onView(listener: (view: ConfirmationView) => void): () => void;
+  // The window brought in front again by the main process (the tray, the dashboard's notice, a page
+  // that asked): whatever click lands next was meant for the window the person left.
+  onShown(listener: () => void): () => void;
   // The member's answer to the job waiting for its machine's confirmation, every line at once:
   // whether its Runner took it.
   answerConfirmation(answer: ConfirmationAnswer): Promise<boolean>;
@@ -313,6 +323,30 @@ export interface ServiceFollowRule {
 export interface DesktopEntry {
   args: string[];
   autostart: boolean;
+}
+
+// What the view's state is said from (AppViewUtils): the phase said and the one the Runner is in, the
+// machine's name, its control plane and host, the version, the sessions it runs, whether the person
+// paused them while it is online (D204), and why it can't run sessions (D205).
+export interface StateFacts {
+  phase: AppPhase;
+  runner: AppPhase;
+  name: string;
+  controlPlane: string | null;
+  host: string | null;
+  version: string;
+  sessions: RunnerSessionStatus[];
+  update: DesktopUpdate;
+  paused: boolean;
+  why: MachineFailure | null;
+}
+
+// The Machine confirmations as the Runner tells them (D160): the first job waiting, how many wait, and
+// the lines confirmed.
+export interface ConfirmationsState {
+  asking: ConfirmationAsked | null;
+  waiting: number;
+  confirmed: ConfirmedLine[];
 }
 
 // One rule of the view's phase (AppViewUtils): when it holds, the phase it says.

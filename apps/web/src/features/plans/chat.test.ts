@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
   answeringOf,
+  briefByOf,
   composerHintOf,
   composerPlaceholderOf,
   draftAfterRefusal,
@@ -12,12 +13,12 @@ import {
   sessionOf,
   speakerOf,
 } from './chat';
-import { planMessage } from '@/mocks/fixtures/plans';
+import { planMessage, planTicket } from '@/mocks/fixtures/plans';
 
 // The rules of the conversation without a DOM: the session a message links to, what the answering
 // bubble says, the composer's word, placeholder, shortcut and hint, the scroll anchor and the
-// brief, a refused message given back before what was typed meanwhile, who signs a human message
-// and "You" in a notice of the viewer's own plan.
+// brief and who signs it, a refused message given back before what was typed meanwhile, who signs a
+// human message and "You" in a notice of the viewer's own plan.
 
 describe('sessionOf', () => {
   test("Given a message of each speaker tied to a run, when its session is linked, then the answer's and the dashboard's are, the human's is not", () => {
@@ -110,6 +111,17 @@ describe('draftAfterRefusal', () => {
 
 describe('speakerOf', () => {
   const bea = { id: 'member-bea', name: 'Bea' };
+
+  test('Given the brief of a plan Tillerly opened to hold a Builder ticket’s ticket, when its byline names it, then Tillerly signs it; a person’s brief is theirs, and a later message has none', () => {
+    const user = planMessage({ role: 'user' });
+    const held = { owner: bea, ticketDrafts: [planTicket({ origin: 'imported' })] };
+    const written = { owner: bea, ticketDrafts: [planTicket({ origin: 'planned' })] };
+
+    expect(briefByOf(0, user, held, true)).toBe('Tillerly');
+    expect(briefByOf(0, user, written, true)).toBe('You');
+    expect(briefByOf(0, user, written, false)).toBe('Bea');
+    expect(briefByOf(1, user, held, true)).toBeNull();
+  });
 
   test("Given a human message, when the plan is the viewer's, then it is theirs; on a colleague's, it is its owner's", () => {
     expect(speakerOf({ role: 'user' }, bea, true)).toBe('You');

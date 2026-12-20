@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useMatch } from 'react-router';
 import { useActors } from '@/features/actors';
@@ -29,7 +30,8 @@ const ListSkeleton = () => (
   </>
 );
 
-const RowText = ({ row }: { row: AgentRow }) => (
+// A slot's glyph, its name and what it does: a row of the list, and of its menu (D218).
+export const AgentLines = ({ row }: { row: AgentRow }) => (
   <GlyphLines glyph={AGENT_GLYPH[row.doing]} title={row.name} meta={agentLineOf(row, Date.now())} />
 );
 
@@ -39,7 +41,7 @@ const AgentRowItem = ({ row }: { row: AgentRow }) => {
     return (
       <SidebarMenuItem>
         <div className="flex h-12 items-center gap-2 px-2 text-sm">
-          <RowText row={row} />
+          <AgentLines row={row} />
         </div>
       </SidebarMenuItem>
     );
@@ -48,30 +50,34 @@ const AgentRowItem = ({ row }: { row: AgentRow }) => {
     <SidebarMenuItem>
       <SidebarMenuButton asChild size="lg">
         <Link to={inShownTenant(row.to)}>
-          <RowText row={row} />
+          <AgentLines row={row} />
         </Link>
       </SidebarMenuButton>
     </SidebarMenuItem>
   );
 };
 
-const Agents = () => {
+interface AgentRowsProps {
+  // The list's place while it is first read.
+  loading: ReactNode;
+  children: (rows: AgentRow[]) => ReactNode;
+}
+
+// The slots of the member's Runner, once the agents, their sessions and the open human actions are
+// read: the list's, and its menu's (D218).
+export const AgentRows = ({ loading, children }: AgentRowsProps) => {
   const actors = useActors();
   const runs = useMyActiveRuns();
   const open = useOpenHumanActions();
   return (
-    <Async query={actors} loading={<ListSkeleton />}>
+    <Async query={actors} loading={loading}>
       {(actorList) => (
-        <Async query={runs} loading={<ListSkeleton />}>
+        <Async query={runs} loading={loading}>
           {(runList) => (
-            <Async query={open} loading={<ListSkeleton />}>
-              {(openList) => (
-                <SidebarMenu>
-                  {agentRowsOf({ actors: actorList, runs: runList, open: openList }).map((row) => (
-                    <AgentRowItem key={row.id} row={row} />
-                  ))}
-                </SidebarMenu>
-              )}
+            <Async query={open} loading={loading}>
+              {(openList) =>
+                children(agentRowsOf({ actors: actorList, runs: runList, open: openList }))
+              }
             </Async>
           )}
         </Async>
@@ -80,8 +86,21 @@ const Agents = () => {
   );
 };
 
+const Agents = () => (
+  <AgentRows loading={<ListSkeleton />}>
+    {(rows) => (
+      <SidebarMenu>
+        {rows.map((row) => (
+          <AgentRowItem key={row.id} row={row} />
+        ))}
+      </SidebarMenu>
+    )}
+  </AgentRows>
+);
+
 // The Agents in the sidebar while Work is open (CONTEXT.md): one row per slot of the member's
-// Runner, what it does now, a link to its session.
+// Runner, what it does now, a link to its session. Hidden when the sidebar is collapsed to its icons,
+// where Work's icon opens it in a menu (AgentListMenu, D218).
 export const AgentList = () => {
   const { t } = useTranslation('delivery');
   const onWork = useMatch(patternInShownTenant(`${WORK_PATH}/*`));

@@ -89,6 +89,7 @@ const BlockForm = ({ editing, actor, onSaved }: BlockFormProps) => {
     () => parseBlock({ name, description, actors, text }),
     saving.save,
     BLOCK_ISSUES,
+    saving.refusal,
   );
   return (
     <form ref={form.fieldsRef} onSubmit={form.onSubmit} className="flex flex-col gap-4">

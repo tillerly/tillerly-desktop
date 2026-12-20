@@ -28,7 +28,7 @@ import type { HarnessesService } from '../../src/harnesses/harnesses.service';
 import { ScheduleUtils } from '../../src/triage-schedules/utils/schedule.utils';
 import { TriageScheduleMapper } from '../../src/triage-schedules/triage-schedule.mapper';
 import { ProjectMapper } from '../../src/projects/project.mapper';
-import type { ProjectRecord } from '../../src/projects/projects.interface';
+import type { ProjectConnections, ProjectRecord } from '../../src/projects/projects.interface';
 import { CheckoutPlaceholdersUtils } from '../../src/projects/utils/checkout-placeholders.utils';
 import { DefaultPromptsUtils } from '../../src/custom-prompts/utils/default-prompts.utils';
 import { EffectivePromptUtils } from '../../src/custom-prompts/utils/effective-prompt.utils';
@@ -64,6 +64,7 @@ import type {
   PlannedJob,
   RenderedPrompt,
   RenderInput,
+  RunJob,
 } from '@tillerly/runner/protocol/runs/runs.interface';
 import { NewTicketFieldsUtils } from '../../src/runs/utils/new-ticket-fields.utils';
 import { PlannerPromptUtils } from '../../src/runs/planning/utils/planner-prompt.utils';
@@ -172,15 +173,16 @@ const ADRS = 'https://example.atlassian.net/wiki/spaces/ENG/pages/43/Decisions';
 const DOMAIN = 'https://example.atlassian.net/wiki/spaces/ENG/pages/44/Domain+model';
 
 // A repository with its three roles: its tickets on a Jira site, Confluence with its ADRs' index and
-// its domain model, Datadog.
-const projectOf = (name: string): ProjectRecord =>
-  projectRecord(
+// its domain model, Datadog; a role the change names is its own, null for none.
+const projectOf = (name: string, change: Partial<ProjectConnections> = {}): ProjectRecord => {
+  const {
+    tickets = ticketsOf({ label: name }),
+    documentation = documentationOf({ adrLocation: ADRS, domainLocation: DOMAIN }),
+    logs = connectionOf('logs', 'datadog'),
+  } = change;
+  return projectRecord(
     name,
-    {
-      tickets: ticketsOf({ label: name }),
-      documentation: documentationOf({ adrLocation: ADRS, domainLocation: DOMAIN }),
-      logs: connectionOf('logs', 'datadog'),
-    },
+    { tickets, documentation, logs },
     {
       id: `project-${name}`,
       path: join(reposRoot, name),
@@ -189,6 +191,7 @@ const projectOf = (name: string): ProjectRecord =>
       codeHostRepo: `acme/${name}`,
     },
   );
+};
 
 // What the member sets of an actor: how many of it run. Its prompt, permissions and timeout are
 // the code's.
@@ -247,37 +250,79 @@ const versionPromptOf = (actorType: ActorType, versionId: string): RunPrompt => 
   defaultInstructionsRevision: null,
 });
 
-const runOf = (change: Partial<PlannableRun>): PlannableRun => ({
-  id: 'run-7',
-  owner: OWNER,
-  ownerName: 'Dora',
-  actorId: 'actor-1',
-  slot: 1,
-  projectId: null,
-  planId: null,
-  planTicketId: null,
-  blockedReason: null,
-  blockedCode: null,
-  planOwnerId: null,
-  actor: { id: 'actor-1', type: 'triage', name: 'Triage', configuration: configuration() },
-  project: null,
-  plan: null,
-  planTicket: null,
-  followUpTicket: null,
-  ...change,
-});
-
-// A triage session on a project, with the default prompt.
-const triageRun = () => {
-  const checkout = projectOf('checkout');
-  return runOf({ projectId: checkout.id, project: checkout });
+// The run given, with what a test changes of it: a field the change names is its own, null
+// included; every other field is the run's.
+const changed = (run: PlannableRun, change: Partial<PlannableRun>): PlannableRun => {
+  const {
+    id = run.id,
+    owner = run.owner,
+    ownerName = run.ownerName,
+    actorId = run.actorId,
+    slot = run.slot,
+    projectId = run.projectId,
+    planId = run.planId,
+    planTicketId = run.planTicketId,
+    blockedReason = run.blockedReason,
+    blockedCode = run.blockedCode,
+    planOwnerId = run.planOwnerId,
+    actor = run.actor,
+    project = run.project,
+    plan = run.plan,
+    planTicket = run.planTicket,
+    followUpTicket = run.followUpTicket,
+  } = change;
+  return {
+    id,
+    owner,
+    ownerName,
+    actorId,
+    slot,
+    projectId,
+    planId,
+    planTicketId,
+    blockedReason,
+    blockedCode,
+    planOwnerId,
+    actor,
+    project,
+    plan,
+    planTicket,
+    followUpTicket,
+  };
 };
 
-// A resolver session that implements a planned ticket (a Builder ticket's T1), with the default
-// prompt.
-const resolverRun = () => {
-  const checkout = projectOf('checkout');
-  return runOf({
+// A run of Dora's triage that works on nothing yet, with what a test changes of it.
+const runOf = (change: Partial<PlannableRun>): PlannableRun =>
+  changed(
+    {
+      id: 'run-7',
+      owner: OWNER,
+      ownerName: 'Dora',
+      actorId: 'actor-1',
+      slot: 1,
+      projectId: null,
+      planId: null,
+      planTicketId: null,
+      blockedReason: null,
+      blockedCode: null,
+      planOwnerId: null,
+      actor: { id: 'actor-1', type: 'triage', name: 'Triage', configuration: configuration() },
+      project: null,
+      plan: null,
+      planTicket: null,
+      followUpTicket: null,
+    },
+    change,
+  );
+
+// A triage session on a project (checkout unless said otherwise), with the default prompt.
+const triageRun = (checkout = projectOf('checkout')) =>
+  runOf({ projectId: checkout.id, project: checkout });
+
+// A resolver session that implements a planned ticket (a Builder ticket's T1) on a project
+// (checkout unless said otherwise), with the default prompt.
+const resolverRun = (checkout = projectOf('checkout')) =>
+  runOf({
     projectId: checkout.id,
     project: checkout,
     actor: {
@@ -297,25 +342,24 @@ const resolverRun = () => {
       branch: null,
     },
   });
-};
 
 // A resolver session that answers the review of the pull request of a ticket it holds.
-const followUpRun = () => ({
-  ...resolverRun(),
-  planTicketId: null,
-  planTicket: null,
-  followUpTicket: {
-    id: 'ticket-1',
-    key: 'ACME-12',
-    projectId: 'project-checkout',
-    status: 'pr_open' as const,
-    branch: 'fix/ACME-12',
-    pullRequestId: 41,
-    headBuild: 'passed' as const,
-    failedBuilds: [],
-    trackerSince: new Date('2026-10-14T07:25:36.000Z'),
-  },
-});
+const followUpRun = () =>
+  changed(resolverRun(), {
+    planTicketId: null,
+    planTicket: null,
+    followUpTicket: {
+      id: 'ticket-1',
+      key: 'ACME-12',
+      projectId: 'project-checkout',
+      status: 'pr_open',
+      branch: 'fix/ACME-12',
+      pullRequestId: 41,
+      headBuild: 'passed',
+      failedBuilds: [],
+      trackerSince: new Date('2026-10-14T07:25:36.000Z'),
+    },
+  });
 
 // A first planner turn on a plan of two repositories.
 const plannerRun = () =>
@@ -356,15 +400,14 @@ const publisherRun = () =>
 // A publisher run on a plan of checkout, with no Documentation, and payments, documented.
 const publisherOn = (documentationProjectId: string | null) => {
   const checkout = projectRecord('checkout', { tickets: ticketsOf({ label: 'checkout' }) });
-  return {
-    ...publisherRun(),
+  return changed(publisherRun(), {
     plan: {
       id: 'plan-1',
       title: 'Checkout retries',
       documentationProjectId,
       repositories: [checkout, projectOf('payments')],
     },
-  };
+  });
 };
 
 // A Runner connected and ready, as far as the planner asks.
@@ -395,7 +438,7 @@ const NO_MEMBER_POLICY: SessionPolicyGrants = {
 };
 
 // Whether the run's member is in a team (D51).
-let inATeam = true;
+let teamRuleHolds = true;
 // What the run's member's Policy gives its agent (D153), and for whom it was read.
 let memberPolicy: SessionPolicyGrants = NO_MEMBER_POLICY;
 let policyReadFor: { owner: OwnerRef; agent: ActorType }[] = [];
@@ -490,7 +533,7 @@ beforeEach(() => {
   resolvedWith = [];
   checkedWith = [];
   resolvedFor = [];
-  inATeam = true;
+  teamRuleHolds = true;
   memberPolicy = NO_MEMBER_POLICY;
   policyReadFor = [];
   windowHours = 24;
@@ -521,6 +564,7 @@ const plannerOver = (
       checkedWith.push(owner);
       return Promise.resolve({
         ok: true,
+        status: 'ok',
         message: 'Ready',
         harnessId: 'harness-1',
         harnessKey: 'claude',
@@ -536,7 +580,7 @@ const plannerOver = (
   const connectors = {
     resolveForRun: ({ owner, keys, servers, binaryPath }: RunConnectorsInput) => {
       resolvedFor.push(owner);
-      resolvedKeys.push([...keys]);
+      resolvedKeys.push(Array.from(keys));
       resolvedWith.push({ servers, binaryPath });
       return Promise.resolve({
         mcpServers: { atlassian: ATLASSIAN },
@@ -614,7 +658,7 @@ const plannerOver = (
       blocked,
     ),
     new PublisherSessionTargetService(projects, parts, renderer, blocked),
-    { isInATeam: () => Promise.resolve(inATeam) } as unknown as MembersService,
+    { teamRuleHolds: () => Promise.resolve(teamRuleHolds) } as unknown as MembersService,
     {
       forSession: (owner: OwnerRef, agent: ActorType) => {
         policyReadFor.push({ owner, agent });
@@ -658,20 +702,61 @@ const readyPlan = async (
   return preparation.plan;
 };
 
-// Every string of a job, wherever it is.
-const stringsOf = (value: PlannedJob | object | string | number | boolean | null): string[] =>
-  typeof value === 'string'
-    ? [value]
-    : value !== null && typeof value === 'object'
-      ? Object.values(value).flatMap((entry) => stringsOf(entry))
-      : [];
+// Every string of a job, wherever it is: a string is its own, an object or a list holds those of its
+// values, anything else holds none.
+const stringsOf = (value: PlannedJob | object | string | number | boolean | null): string[] => {
+  if (typeof value === 'string') {
+    return [value];
+  }
+  if (value === null || typeof value !== 'object') {
+    return [];
+  }
+  return Object.values(value).flatMap((entry) => stringsOf(entry));
+};
 
 // The job as the Runner receives it, its harness a script.
-const startedOnThisMachine = (job: PlannedJob) => ({
-  ...job,
+const startedOnThisMachine = (job: PlannedJob): RunJob => ({
+  runId: job.runId,
   harnessKey: 'script',
-  secrets: { ...job.secrets, runToken: 'run-token' },
+  model: job.model,
+  timeoutMs: job.timeoutMs,
+  prompt: job.prompt,
+  policy: job.policy,
+  resumeSessionId: job.resumeSessionId,
+  workspace: job.workspace,
+  unreachableHosts: job.unreachableHosts,
+  memberPolicy: job.memberPolicy,
+  secrets: {
+    harnessApiKey: job.secrets.harnessApiKey,
+    mcpServers: job.secrets.mcpServers,
+    runToken: 'run-token',
+  },
+  tenant: job.tenant,
   logSeq: 1,
+});
+
+// The checkout project as a triage's and a resolver's workspace names it.
+const CHECKOUT_TO_CLONE = {
+  id: 'project-checkout',
+  name: 'checkout',
+  remoteUrl: 'git@bitbucket.org:acme/checkout.git',
+  cloneUrl: 'git@bitbucket.org:acme/checkout.git',
+  baseBranch: 'develop',
+};
+
+// The workspace of a session on checkout's clone of the folder: the clone itself, or worktrees of it
+// for the tickets given.
+const repositoryWorkspace = () => ({
+  kind: 'repository',
+  source: 'folder',
+  project: CHECKOUT_TO_CLONE,
+});
+const worktreesWorkspace = (tickets: { key: string; branch: string }[]) => ({
+  kind: 'worktrees',
+  source: 'folder',
+  project: CHECKOUT_TO_CLONE,
+  slot: 1,
+  tickets,
 });
 
 const SESSIONS: [string, () => PlannableRun][] = [
@@ -766,33 +851,23 @@ describe('RunPlannerService.prepare: the job of a ready run', () => {
   );
 
   test.each([
-    ['a triage session', triageRun, { kind: 'repository' }],
+    ['a triage session', triageRun, repositoryWorkspace()],
     [
       'a resolver session',
       resolverRun,
-      { kind: 'worktrees', slot: 1, tickets: [{ key: 'ACME-12', branch: 'fix/ACME-12' }] },
+      worktreesWorkspace([{ key: 'ACME-12', branch: 'fix/ACME-12' }]),
     ],
     [
       'a follow-up of a resolver',
       followUpRun,
-      { kind: 'worktrees', slot: 1, tickets: [{ key: 'ACME-12', branch: 'fix/ACME-12' }] },
+      worktreesWorkspace([{ key: 'ACME-12', branch: 'fix/ACME-12' }]),
     ],
   ])(
     'Given %s, when its plan is built, then its workspace names its project, the working area it needs and, for a resolver, the ticket it is started for (D86)',
-    async (_, run, area) => {
+    async (_, run, workspace) => {
       const { job } = await readyPlan(run());
 
-      expect(job.workspace).toStrictEqual({
-        ...area,
-        source: 'folder',
-        project: {
-          id: 'project-checkout',
-          name: 'checkout',
-          remoteUrl: 'git@bitbucket.org:acme/checkout.git',
-          cloneUrl: 'git@bitbucket.org:acme/checkout.git',
-          baseBranch: 'develop',
-        },
-      });
+      expect(job.workspace).toStrictEqual(workspace);
     },
   );
 
@@ -948,12 +1023,11 @@ describe('RunPlannerService.prepare: the job of a ready run', () => {
   });
 
   test("Given a plan's turn, and the next turn once a Reassign moved the plan and its runs to Lucia, when each is prepared, then its connectors, and so its credentials, are asked for its run's owner (D32)", async () => {
-    const LUCIA: OwnerRef = { ...OWNER, memberId: 'member-lucia' };
+    const LUCIA: OwnerRef = { tenantId: OWNER.tenantId, memberId: 'member-lucia' };
 
     await readyPlan(plannerRun());
     await readyPlan(
-      runOf({
-        ...plannerRun(),
+      changed(plannerRun(), {
         owner: LUCIA,
         ownerName: 'Lucia',
         planOwnerId: LUCIA.memberId,
@@ -988,7 +1062,7 @@ describe('RunPlannerService.prepare: the job of a ready run', () => {
   });
 
   test('Given a run whose member is in no team, when it is prepared, then it waits, before anything else is checked (D51)', async () => {
-    inATeam = false;
+    teamRuleHolds = false;
 
     const preparation = await plannerOver().prepare(triageRun());
 
@@ -1019,12 +1093,12 @@ describe('RunPlannerService.prepare: the job of a ready run', () => {
     });
     expect(checkedWith).toEqual([]);
     expect(
-      await plannerOver().prepare(runOf({ ...triageRun(), planOwnerId: OWNER.memberId })),
+      await plannerOver().prepare(changed(triageRun(), { planOwnerId: OWNER.memberId })),
     ).toMatchObject({ ok: true });
   });
 
   test('Given a session of a plan its member no longer owns, when its member is also in no team, then it is dropped, not left waiting for a team it has nothing to do in', async () => {
-    inATeam = false;
+    teamRuleHolds = false;
 
     const reassigned = await plannerOver().prepare(
       runOf({
@@ -1064,11 +1138,13 @@ describe('The prompt the harness receives: the paths filled by the Runner, as be
       // then: what one rendering with this machine's paths gave before the port
       const before = new PromptRendererUtils().render({
         template: rendered?.template ?? '',
-        variables: {
-          ...rendered?.variables,
-          repoPath: join(reposRoot, 'checkout'),
-          ...Object.fromEntries(Object.entries(extra).map(([name, value]) => [name, value()])),
-        },
+        // The variables rendered, then the paths of this machine, a later one winning.
+        variables: Object.fromEntries(
+          Object.entries(rendered?.variables ?? {}).concat(
+            [['repoPath', join(reposRoot, 'checkout')]],
+            Object.entries(extra).map(([name, value]) => [name, value()]),
+          ),
+        ),
       });
       expect(before.missing).toEqual([]);
       expect(adapter.specs.map((spec) => spec.prompt)).toEqual([before.text]);
@@ -1171,13 +1247,9 @@ describe("RunPlannerService.prepare: the connectors and tools of a session come 
   });
 
   test('Given a triage on a project with no Logs connector, when it is prepared, then it waits for one instead of starting', async () => {
-    const run = triageRun();
-    const project = run.project && {
-      ...run.project,
-      connectors: { ...run.project.connectors, logs: null },
-    };
+    const run = triageRun(projectOf('checkout', { logs: null }));
 
-    const preparation = await plannerOver().prepare({ ...run, project });
+    const preparation = await plannerOver().prepare(run);
 
     expect(preparation).toStrictEqual({
       ok: false,
@@ -1296,14 +1368,10 @@ describe('RunPlannerService.prepare: the prompts speak of the roles, and the gui
   });
 
   test('Given a resolver on a project with no Documentation connector, when its prompt is built, then it is told it has none', async () => {
-    const run = resolverRun();
-    const project = run.project && {
-      ...run.project,
-      connectors: { ...run.project.connectors, documentation: null },
-    };
+    const run = resolverRun(projectOf('checkout', { documentation: null }));
 
     const { job } = await plannerOver()
-      .prepare({ ...run, project })
+      .prepare(run)
       .then((preparation) => (preparation.ok ? preparation.plan : raise(preparation.reason)));
 
     expect(job.prompt).toContain(NO_GUIDE.documentation);
@@ -1326,14 +1394,10 @@ describe('RunPlannerService.prepare: the prompts speak of the roles, and the gui
 
   test('Given a resolver on a project whose Documentation names both pages, or none, when its prompt is built, then it is told where its ADRs and its domain model are, or that it names none', async () => {
     const { job } = await readyPlan(resolverRun());
-    const run = resolverRun();
-    const project = run.project && {
-      ...run.project,
-      connectors: { ...run.project.connectors, documentation: documentationOf() },
-    };
+    const run = resolverRun(projectOf('checkout', { documentation: documentationOf() }));
 
     const bare = await plannerOver()
-      .prepare({ ...run, project })
+      .prepare(run)
       .then((preparation) => (preparation.ok ? preparation.plan : raise(preparation.reason)));
 
     expect(job.prompt).toContain(

@@ -55,16 +55,24 @@ use it):
   `react-resizable-panels`: a preference of the view, never data; storage that cannot be read gives
   the default sizes (D143).
 - **The sidebar**: the logo; the organization, whose head opens the person's menu (Work in and who
-  they are, Change password, the theme, Sign out); **Search or jump** (⌘K); the pages — Work (its
+  they are, Change password, the theme, Sign out); **Go to…** (⌘K); the pages — Work (its
   black counter of open human actions), Builder, Plans, Triage, then the pages added since (Outcomes,
   Policies, Prompts) —, Settings; the **Runner's line**; then the section's list (D138).
+- **Collapsed to its icons** (D218), the entry of the page open, when that page has a list, opens it
+  in a menu on its right, its icon marked by a chevron: the list's rows, groups and button (Start
+  Workflow, New plan, New triage). Every other entry goes to its page in one click. A session's
+  page lights the entry its work belongs to (Plans, Builder, Triage, else Work), whose menu then
+  lists the sessions beside it.
 - **The Runner's line** opens on Lucide's `Bot`, sized as the navigation's icons; the glyph of its
   state sits on the bot's lower corner only while it is not at work (connecting, offline, none
-  paired, unknown) — online, the bot alone. A dot beside *Runner online*, as the picture draws it,
+  paired, unknown) — online, the bot alone. In a browser it says the connection's words (*Machine
+  online*, *Machine offline*); in Tillerly Desktop, what Settings › This machine's head says. A dot beside *Runner online*, as the picture draws it,
   would read as *Needs you*.
 - In the sidebar's two-line lists the glyph sits on the middle of the title's line (`GlyphLines`).
 - **The alerts** are rows at the top of the main pane, above the page's header; the header (52 px)
   is the page's, in the `Page` template.
+- **Toasts** say themselves at the top, in the middle — the dashboard's and the control panel's
+  (`AppToaster`) —, so that no toast covers a pane's footer and the Save, Test or Discard there.
 - **⌘K navigates only**: what starts something (New plan), the sidebar's pages, and the sections of
   Settings the person reaches. No search.
 - **The composer** exists on Plans only (the planner's messages). The Builder offers **Open the
@@ -73,7 +81,8 @@ use it):
   under its name — Teams, Organization settings —, shown only to whom may use it (D51). A section
   with something to fix is marked by the square glyph. **The first start's checklist** — *Before the
   agents can work*, *N of M done*, a row per thing to do with **Open …** — stays above the sections
-  of Settings until all is done, and only there.
+  of Settings until all is done, and only there; it scrolls away with the section, which is then as
+  tall as the window (D218).
 - **Model names** are the ones the API answers.
 - **Fonts**: Geist and Geist Mono, self-hosted by `@fontsource-variable/geist` and
   `@fontsource-variable/geist-mono`, imported in the interface's stylesheet (D142).

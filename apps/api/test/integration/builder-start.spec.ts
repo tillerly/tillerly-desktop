@@ -12,6 +12,9 @@ import { BuilderService } from '../../src/builder/builder.service';
 import { PrismaBuilderTicketRepository } from '../../src/builder/prisma/prisma-builder-ticket.repository';
 import type { ProjectTicketsService } from '../../src/builder/project-tickets/project-tickets.service';
 import { BuilderFlowUtils } from '../../src/builder/utils/builder-flow.utils';
+import { StepSessionUtils } from '../../src/builder/utils/step-session.utils';
+import { RunQueriesService } from '../../src/runs/views/run-queries.service';
+import type { BuilderStep, BuilderTicketView } from '../../src/builder/builder.types';
 import { BitbucketError } from '../../src/providers/atlassian/code-host/bitbucket.errors';
 import { BuilderTimelineUtils } from '../../src/builder/utils/builder-timeline.utils';
 import type { DomainEventsService } from '../../src/domain-events/domain-events.service';
@@ -78,15 +81,30 @@ let db: TestDatabase;
 let projectId: string;
 const flow = new BuilderFlowUtils(new OptionalUtils());
 
+// The two ways the implementation of a plan is requested (PlanImplementationService).
+type ImplementationWay = 'request' | 'requestAtStart';
+
 // What Planning was asked: the plans imported, whether each queued a planner turn, and the
-// implementations requested. The plans are real rows, so that the Builder ticket binds to them.
+// implementations requested, each by the way it was asked — as Implement does, or as the member's own
+// Start. The plans are real rows, so that the Builder ticket binds to them.
 const planningOf = (refusal: Error | null = null) => {
-  const asked = { turns: [] as string[], implemented: [] as string[], deleted: [] as string[] };
+  const asked = {
+    turns: [] as string[],
+    implemented: [] as string[],
+    implementedAs: [] as ImplementationWay[],
+    deleted: [] as string[],
+  };
+  const implement = (way: ImplementationWay, planId: string) => {
+    asked.implemented.push(planId);
+    asked.implementedAs.push(way);
+    return refusal ? Promise.reject(refusal) : Promise.resolve();
+  };
   const createPlan = async ({ key }: ImportTicketInput) =>
     (
       await db.prisma.plan.create({
         data: {
-          ...developerOwns,
+          tenantId: developerOwns.tenantId,
+          ownerId: developerOwns.ownerId,
           title: key,
           status: 'published',
           projects: { create: { projectId } },
@@ -112,10 +130,8 @@ const planningOf = (refusal: Error | null = null) => {
     },
   } as unknown as PlansService;
   const implementation = {
-    request: (_tenant: TenantRef, planId: string) => {
-      asked.implemented.push(planId);
-      return refusal ? Promise.reject(refusal) : Promise.resolve();
-    },
+    request: (_tenant: TenantRef, planId: string) => implement('request', planId),
+    requestAtStart: (_tenant: TenantRef, planId: string) => implement('requestAtStart', planId),
   } as unknown as PlanImplementationService;
   return { asked, plans, implementation };
 };
@@ -169,10 +185,10 @@ const deliveryOf = () =>
     new ResolverTicketsUtils(),
   );
 
-// The queue's cancellation over the real runs: each active session the repository finds for the
-// ticket ends cancelled, as RunQueueService.cancel ends one that is not running on this process.
-const queueOf = () => {
-  const runs = runRepositoriesOver({
+// The runs' repositories over the migrated database: the sessions the queue cancels, and those a
+// Step's view waits on (D219).
+const runsOf = () =>
+  runRepositoriesOver({
     prisma: db.prisma,
     writer: db.writer,
     projects: new ProjectMapper(new ScheduleUtils(), new TriageScheduleMapper()),
@@ -182,6 +198,11 @@ const queueOf = () => {
       new TransactionPauseUtils(),
     ),
   });
+
+// The queue's cancellation over the real runs: each active session the repository finds for the
+// ticket ends cancelled, as RunQueueService.cancel ends one that is not running on this process.
+const queueOf = () => {
+  const runs = runsOf();
   return {
     cancelTicketRuns: async (owner: OwnerRef, ref: TicketRef) => {
       for (const id of await runs.queue.activeIdsOfTicket(owner, ref)) {
@@ -221,6 +242,7 @@ const builderOver = (
   unreachable = false,
 ) => {
   const { asked, plans, implementation } = planningOf(refusal);
+  const runs = runsOf();
   const repository = new PrismaBuilderTicketRepository(
     db.prisma,
     new BuilderTicketMapper(
@@ -262,6 +284,8 @@ const builderOver = (
     new OwnershipUtils(),
     new ErrorUtils(),
     tenancyOver(db.prisma).members,
+    new RunQueriesService(runs.planWork, runs.views),
+    new StepSessionUtils(),
   );
   return { asked, repository, service };
 };
@@ -297,7 +321,7 @@ describe('Start, with a plan or without, on a migrated PostgreSQL database', () 
     expect(view.currentStep).toBe('plan');
   });
 
-  test('Given withPlan false, when the ticket starts, then no planner turn is queued, plan and publish are skipped, and the implementation of its plan is requested', async () => {
+  test('Given withPlan false, when the ticket starts, then no planner turn is queued, plan and publish are skipped, and the implementation of its plan is requested as the member’s Start', async () => {
     const { asked, service } = builderOver();
 
     const view = await service.start(
@@ -307,6 +331,8 @@ describe('Start, with a plan or without, on a migrated PostgreSQL database', () 
 
     expect(asked.turns).toEqual([]);
     expect(asked.implemented).toEqual([view.planId]);
+    // Asked as the member's own Start, so that its resolver session is queued manual.
+    expect(asked.implementedAs).toEqual(['requestAtStart']);
     expect(stepsOf(view)).toMatchObject({
       plan: 'skipped',
       publish: 'skipped',
@@ -367,7 +393,15 @@ describe('Start, with a plan or without, on a migrated PostgreSQL database', () 
   test('Given a bug the triage filed and asked to groom, when it starts from its row, then that human action is done, and those of the other agents on it stay open', async () => {
     const asked = (actorType: 'triage' | 'resolver', message: string) =>
       db.prisma.humanAction.create({
-        data: { ...developer, projectId, actorType, slot: 1, ticketKey: 'PAY-209', message },
+        data: {
+          tenantId: developer.tenantId,
+          memberId: developer.memberId,
+          projectId,
+          actorType,
+          slot: 1,
+          ticketKey: 'PAY-209',
+          message,
+        },
         select: { id: true },
       });
     const groom = await asked('triage', 'Groom "Fee missing", then start it from the Builder');
@@ -420,7 +454,16 @@ const resolverWorkOn = async (key: string, owner: OwnerRef = developer) => {
   // across the tests too, since the session on another key stays active.
   const run = (data: ActiveRunFields) =>
     db.prisma.run.create({
-      data: { ...owner, actorId, projectId, slot: nextSlot++, trigger: 'manual', ...data },
+      data: {
+        tenantId: owner.tenantId,
+        memberId: owner.memberId,
+        actorId,
+        projectId,
+        slot: nextSlot++,
+        trigger: 'manual',
+        status: data.status,
+        followUpTicketId: data.followUpTicketId,
+      },
       select: { id: true },
     });
   const review = await run({ status: 'running', followUpTicketId: delivery.id });
@@ -428,7 +471,15 @@ const resolverWorkOn = async (key: string, owner: OwnerRef = developer) => {
   await db.prisma.runTicket.create({ data: { runId: resumption.id, ticketId: delivery.id } });
   const other = await run({ status: 'queued' });
   const action = await db.prisma.humanAction.create({
-    data: { ...owner, projectId, actorType: 'resolver', slot: 1, ticketKey: key, message: 'x' },
+    data: {
+      tenantId: owner.tenantId,
+      memberId: owner.memberId,
+      projectId,
+      actorType: 'resolver',
+      slot: 1,
+      ticketKey: key,
+      message: 'x',
+    },
     select: { id: true },
   });
   return { delivery, review, resumption, other, action };
@@ -556,12 +607,20 @@ describe('Cancel, until the merge, on a migrated PostgreSQL database', () => {
     );
     const work = await resolverWorkOn('PAY-306');
     const otherTicket = await db.prisma.ticket.create({
-      data: { ...developerOwns, projectId, key: 'PAY-307', slot: 1, status: 'pr_open' },
+      data: {
+        tenantId: developerOwns.tenantId,
+        ownerId: developerOwns.ownerId,
+        projectId,
+        key: 'PAY-307',
+        slot: 1,
+        status: 'pr_open',
+      },
       select: { id: true },
     });
     const elsewhere = await db.prisma.run.create({
       data: {
-        ...developer,
+        tenantId: developer.tenantId,
+        memberId: developer.memberId,
         actorId: (await db.prisma.actor.findFirstOrThrow({ where: { type: 'resolver' } })).id,
         projectId,
         slot: nextSlot++,
@@ -596,7 +655,11 @@ describe('Cancel, until the merge, on a migrated PostgreSQL database', () => {
       pullRequestId: 42,
       status: 'merged',
     });
-    await followedOf().setHeadCommit(developer, { ...work.delivery, commit: 'abc123' });
+    await followedOf().setHeadCommit(developer, {
+      id: work.delivery.id,
+      claimedAt: work.delivery.claimedAt,
+      commit: 'abc123',
+    });
     await expect(
       deliveryOf().updateOwn({
         projectId,
@@ -693,7 +756,10 @@ describe('Cancel, until the merge, on a migrated PostgreSQL database', () => {
       developerMember,
     );
     const work = await resolverWorkOn('PAY-313');
-    const teammate = { ...developer, memberId: await addMember(db.prisma, 'cancel-teammate') };
+    const teammate = {
+      tenantId: developer.tenantId,
+      memberId: await addMember(db.prisma, 'cancel-teammate'),
+    };
 
     await expect(service.cancel(teammate, view.id)).rejects.toMatchObject({
       code: 'BUILDER_TICKET_NOT_YOURS',
@@ -744,7 +810,8 @@ describe('Cancel, until the merge, on a migrated PostgreSQL database', () => {
     const { asked, service } = builderOver();
     await db.prisma.ticket.create({
       data: {
-        ...developerOwns,
+        tenantId: developerOwns.tenantId,
+        ownerId: developerOwns.ownerId,
         projectId,
         key: 'PAY-311',
         slot: 1,
@@ -919,7 +986,10 @@ describe('Cancel, until the merge, on a migrated PostgreSQL database', () => {
 describe("A colleague's work: only its owner changes it", () => {
   test("Given a member's Delivery ticket, when a colleague changes it, deletes it or resumes it, then each is refused TICKET_NOT_YOURS and it is left as it was; the owner changes it, and only they list it", async () => {
     const work = await resolverWorkOn('PAY-401');
-    const colleague = { ...developer, memberId: await addMember(db.prisma, 'ticket-colleague') };
+    const colleague = {
+      tenantId: developer.tenantId,
+      memberId: await addMember(db.prisma, 'ticket-colleague'),
+    };
     const delivery = deliveryOf();
     const followUps = new FollowUpService(
       new TicketQueriesService(ticketRowsOf(), followedOf()),
@@ -960,7 +1030,10 @@ describe("A colleague's work: only its owner changes it", () => {
 
   test("Given a member's human action, when a colleague ticks it, then it is refused HUMAN_ACTION_NOT_YOURS and stays open, and one that does not exist is not found; the colleague neither lists nor counts it, and its owner ticks it", async () => {
     const work = await resolverWorkOn('PAY-402');
-    const colleague = { ...developer, memberId: await addMember(db.prisma, 'action-colleague') };
+    const colleague = {
+      tenantId: developer.tenantId,
+      memberId: await addMember(db.prisma, 'action-colleague'),
+    };
     const humanActions = new HumanActionsService(humanActionsOf(), new OwnershipUtils());
 
     await expect(humanActions.setDone(colleague, work.action.id, true)).rejects.toMatchObject({
@@ -985,7 +1058,7 @@ describe("A colleague's work: only its owner changes it", () => {
       developerMember,
     );
     const colleague = signedInAs({
-      ...developer,
+      tenantId: developer.tenantId,
       memberId: await addMember(db.prisma, 'qa-colleague'),
     });
 
@@ -1003,7 +1076,10 @@ describe("A colleague's work: only its owner changes it", () => {
 
   test("Given a colleague's resolver holding a Delivery ticket open, when a member starts its key from the Builder, then it is refused TICKET_HELD_BY_ANOTHER and nothing is written; once it is closed, it starts", async () => {
     const { service } = builderOver();
-    const colleague = { ...developer, memberId: await addMember(db.prisma, 'start-colleague') };
+    const colleague = {
+      tenantId: developer.tenantId,
+      memberId: await addMember(db.prisma, 'start-colleague'),
+    };
     const work = await resolverWorkOn('PAY-404', colleague);
 
     await expect(
@@ -1025,7 +1101,10 @@ describe("A colleague's work: only its owner changes it", () => {
       { key: 'PAY-405', projectId, withPlan: false },
       developerMember,
     );
-    const colleague = { ...developer, memberId: await addMember(db.prisma, 'cancel-colleague') };
+    const colleague = {
+      tenantId: developer.tenantId,
+      memberId: await addMember(db.prisma, 'cancel-colleague'),
+    };
     const work = await resolverWorkOn('PAY-405', colleague);
 
     await service.cancel(developer, view.id);
@@ -1074,7 +1153,14 @@ describe('Read the comments: Resume on an open pull request', () => {
       {} as SessionStopsService,
     );
     const ticket = await db.prisma.ticket.create({
-      data: { ...developerOwns, projectId, key: 'PAY-410', slot: 1, status: 'pr_open' },
+      data: {
+        tenantId: developerOwns.tenantId,
+        ownerId: developerOwns.ownerId,
+        projectId,
+        key: 'PAY-410',
+        slot: 1,
+        status: 'pr_open',
+      },
       select: { id: true },
     });
     const viewOf = async () =>
@@ -1097,7 +1183,8 @@ describe('Read the comments: Resume on an open pull request', () => {
       ).id;
       await db.prisma.run.create({
         data: {
-          ...developer,
+          tenantId: developer.tenantId,
+          memberId: developer.memberId,
           actorId,
           projectId,
           slot: 1,
@@ -1113,5 +1200,120 @@ describe('Read the comments: Resume on an open pull request', () => {
     } finally {
       await db.prisma.project.update({ where: { id: projectId }, data: { enabled: false } });
     }
+  });
+});
+
+// A session of an actor, on a slot of its own, on a plan or following a ticket up (D219).
+interface StepSessionFields {
+  actorType: 'planner' | 'resolver';
+  status: 'queued' | 'running';
+  blockedReason: string | null;
+  planId: string | null;
+  followUpTicketId: string | null;
+}
+
+const sessionOf = async (fields: StepSessionFields) => {
+  const actorId =
+    (
+      await db.prisma.actor.findFirst({
+        where: { type: fields.actorType },
+        select: { id: true },
+      })
+    )?.id ??
+    (
+      await db.prisma.actor.create({
+        data: { type: fields.actorType, name: fields.actorType, description: '' },
+        select: { id: true },
+      })
+    ).id;
+  return db.prisma.run.create({
+    data: {
+      tenantId: developer.tenantId,
+      memberId: developer.memberId,
+      actorId,
+      projectId,
+      slot: nextSlot++,
+      trigger: 'manual',
+      status: fields.status,
+      blockedReason: fields.blockedReason,
+      planId: fields.planId,
+      followUpTicketId: fields.followUpTicketId,
+    },
+    select: { id: true },
+  });
+};
+
+// A Step's state and why it waits, as its view says them.
+const shownOf = (view: Pick<BuilderTicketView, 'steps'>, step: BuilderStep) =>
+  view.steps
+    .filter((candidate) => candidate.step === step)
+    .map(({ state, blockedReason }) => ({ state, blockedReason }));
+
+describe('A Step says queued until its session starts (D219), on a migrated PostgreSQL database', () => {
+  test('Given a ticket started with a plan, when its planner turn waits for the machine, then its plan Step says queued with that reason; once the turn runs, it says running again', async () => {
+    const { service } = builderOver();
+    const view = await service.start({ key: 'PAY-501', projectId }, developerMember);
+    const turn = await sessionOf({
+      actorType: 'planner',
+      status: 'queued',
+      blockedReason: 'Your machine is offline: open Tillerly Desktop on it',
+      planId: view.planId,
+      followUpTicketId: null,
+    });
+
+    expect(shownOf(await service.get(developerMember, view.id), 'plan')).toEqual([
+      { state: 'queued', blockedReason: 'Your machine is offline: open Tillerly Desktop on it' },
+    ]);
+    expect(
+      (await service.list(developerMember, { status: 'active' })).find(
+        (ticket) => ticket.id === view.id,
+      )?.steps[0]?.state,
+    ).toBe('queued');
+
+    await db.prisma.run.update({
+      where: { id: turn.id },
+      data: { status: 'running', blockedReason: null },
+    });
+
+    expect(shownOf(await service.get(developerMember, view.id), 'plan')).toEqual([
+      { state: 'running', blockedReason: null },
+    ]);
+  });
+
+  test('Given a ticket started without a plan, when a resolver session on its key is queued for its turn, then its resolve Step says queued with no reason, and a session queued on another key moves nothing', async () => {
+    const { service } = builderOver();
+    const view = await service.start(
+      { key: 'PAY-502', projectId, withPlan: false },
+      developerMember,
+    );
+    const other = await service.start(
+      { key: 'PAY-503', projectId, withPlan: false },
+      developerMember,
+    );
+    const delivery = await db.prisma.ticket.create({
+      data: {
+        tenantId: developerOwns.tenantId,
+        ownerId: developerOwns.ownerId,
+        projectId,
+        key: 'PAY-502',
+        slot: 1,
+        status: 'in_progress',
+      },
+      select: { id: true },
+    });
+    await sessionOf({
+      actorType: 'resolver',
+      status: 'queued',
+      blockedReason: null,
+      planId: null,
+      followUpTicketId: delivery.id,
+    });
+
+    expect(shownOf(await service.get(developerMember, view.id), 'resolve')).toEqual([
+      { state: 'queued', blockedReason: null },
+    ]);
+    expect(shownOf(await service.get(developerMember, other.id), 'resolve')).toEqual([
+      { state: 'pending', blockedReason: null },
+    ]);
   });
 });

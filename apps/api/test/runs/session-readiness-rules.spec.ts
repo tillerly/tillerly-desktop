@@ -28,27 +28,46 @@ const RUN = {
   planTicket: null,
 } as unknown as PlannableRun;
 
-const TARGET = {
-  prompt: { text: 'Triage', missing: [] },
-  connections: [],
-  extraConnectorKeys: [],
-  extraGrants: [],
-} as unknown as Target;
+// The run's target, its prompt with every setting it needs unless said otherwise.
+const targetOf = (prompt: { text: string; missing: string[] } = { text: 'Triage', missing: [] }) =>
+  ({
+    prompt,
+    connections: [],
+    extraConnectorKeys: [],
+    extraGrants: [],
+  }) as unknown as Target;
 
-const READY: HarnessReadiness = {
-  ok: true,
-  message: 'Ready',
+// The owner's harness, ready with a model unless said otherwise.
+const readinessOf = ({
+  ok = true,
+  message = 'Ready',
+  defaultModelKey = 'sonnet',
+}: {
+  ok?: boolean;
+  message?: string;
+  defaultModelKey?: string | null;
+} = {}): HarnessReadiness => ({
+  ok,
+  status: 'ok',
+  message,
   harnessId: 'harness-1',
   harnessKey: 'claude',
   descriptor: {} as HarnessReadiness['descriptor'],
   binaryPath: null,
   servers: [],
   apiKey: null,
-  defaultModelKey: 'sonnet',
+  defaultModelKey,
   version: '2.1.280',
-};
+});
 
-const CONNECTORS: RunConnectors = { mcpServers: {}, harnessNames: {}, blockers: [] };
+// The run's connectors, with what blocks them (nothing unless said otherwise).
+const connectorsOf = (blockers: string[] = []): RunConnectors => ({
+  mcpServers: {},
+  harnessNames: {},
+  blockers,
+});
+
+const TARGET = targetOf();
 
 // The facts of a run nothing blocks, with what a test changes, and the facts each row read, in order.
 const factsOf = (change: Partial<Record<keyof PreparationFacts, unknown>> = {}) => {
@@ -59,17 +78,28 @@ const factsOf = (change: Partial<Record<keyof PreparationFacts, unknown>> = {}) 
       read.push(name);
       return Promise.resolve(value);
     };
+  // A fact the change names is its own, and its read is not recorded; one it leaves out is read here.
+  const {
+    run = RUN,
+    teamRuleHolds = reading('teamRuleHolds', true),
+    target = reading('target', TARGET),
+    readyTarget = reading('readyTarget', TARGET),
+    waiting = reading('waiting', null),
+    harness = reading('harness', readinessOf()),
+    connectors = reading('connectors', connectorsOf()),
+    policy = reading('policy', {}),
+    policyRefusal = reading('policyRefusal', null),
+  } = change;
   const facts = {
-    run: RUN,
-    inATeam: reading('inATeam', true),
-    target: reading('target', TARGET),
-    readyTarget: reading('readyTarget', TARGET),
-    waiting: reading('waiting', null),
-    harness: reading('harness', READY),
-    connectors: reading('connectors', CONNECTORS),
-    policy: reading('policy', {}),
-    policyRefusal: reading('policyRefusal', null),
-    ...change,
+    run,
+    teamRuleHolds,
+    target,
+    readyTarget,
+    waiting,
+    harness,
+    connectors,
+    policy,
+    policyRefusal,
   } as PreparationFacts;
   return { facts, read };
 };
@@ -80,7 +110,7 @@ describe('SessionReadinessRulesUtils: the first row that blocks a run decides', 
 
     expect(await rules.blockerOf(facts)).toBeNull();
     expect(read).toEqual([
-      'inATeam',
+      'teamRuleHolds',
       'target',
       'waiting',
       'harness',
@@ -92,7 +122,7 @@ describe('SessionReadinessRulesUtils: the first row that blocks a run decides', 
   });
 
   test('Given a member in no team, when the rows are read, then the run waits for a team and nothing after the owner is read', async () => {
-    const { facts, read } = factsOf({ inATeam: () => Promise.resolve(false) });
+    const { facts, read } = factsOf({ teamRuleHolds: () => Promise.resolve(false) });
 
     expect(await rules.blockerOf(facts)).toEqual({
       ok: false,
@@ -108,7 +138,7 @@ describe('SessionReadinessRulesUtils: the first row that blocks a run decides', 
     const { facts, read } = factsOf({ target: () => Promise.resolve(dropped) });
 
     expect(await rules.blockerOf(facts)).toEqual(dropped);
-    expect(read).toEqual(['inATeam']);
+    expect(read).toEqual(['teamRuleHolds']);
   });
 
   test("Given an owner's Runner that is away, when the rows are read, then the run waits with its reason, coded by where the Runner is (D150), before the harness is read", async () => {
@@ -123,15 +153,15 @@ describe('SessionReadinessRulesUtils: the first row that blocks a run decides', 
       code: 'runner_not_paired',
       cancel: false,
     });
-    expect(read).toEqual(['inATeam', 'target']);
+    expect(read).toEqual(['teamRuleHolds', 'target']);
   });
 
   test('Given a harness not ready, then one with no model, when the rows are read, then each waits with its own reason, before the connectors are resolved', async () => {
     const notReady = factsOf({
-      harness: () => Promise.resolve({ ...READY, ok: false, message: 'Log in to Claude Code' }),
+      harness: () => Promise.resolve(readinessOf({ ok: false, message: 'Log in to Claude Code' })),
     });
     const noModel = factsOf({
-      harness: () => Promise.resolve({ ...READY, defaultModelKey: null }),
+      harness: () => Promise.resolve(readinessOf({ defaultModelKey: null })),
     });
 
     expect(await rules.blockerOf(notReady.facts)).toEqual({
@@ -152,17 +182,11 @@ describe('SessionReadinessRulesUtils: the first row that blocks a run decides', 
   test('Given connectors that are not ready, a prompt missing settings, and a policy the harness cannot hold, when each is the only one, then each blocks with its words', async () => {
     const connectors = factsOf({
       connectors: () =>
-        Promise.resolve({
-          ...CONNECTORS,
-          blockers: ['Atlassian has no credential', 'Datadog too'],
-        }),
+        Promise.resolve(connectorsOf(['Atlassian has no credential', 'Datadog too'])),
     });
     const prompt = factsOf({
       readyTarget: () =>
-        Promise.resolve({
-          ...TARGET,
-          prompt: { text: '', missing: ['worktreesDir', 'logsGuide'] },
-        }),
+        Promise.resolve(targetOf({ text: '', missing: ['worktreesDir', 'logsGuide'] })),
     });
     const policy = factsOf({
       policyRefusal: () => Promise.resolve('The harness x cannot guarantee that the Resolver …'),

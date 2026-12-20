@@ -8,13 +8,13 @@ import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { StatusGlyph } from '@tillerly/ui/molecules/StatusGlyph';
 import { SELECTED_ROW } from '@tillerly/ui/molecules/selection';
 import { enabledBody } from '../form';
-import { BRANCH_LINE, DOCUMENTATION_CELL, LOGS_CELL, ROLE_LABEL, TICKETS_CELL } from '../labels';
+import { DOCUMENTATION_CELL, LOGS_CELL, ROLE_LABEL, TICKETS_CELL } from '../labels';
 import { projectPath } from '@/lib/pages/paths/workspace';
 import {
-  branchLineOf,
   canSwitch,
   documentationCellOf,
   logsCellOf,
+  rowLineOf,
   ticketsCellOf,
   type CellMark,
 } from '../project-row';
@@ -68,12 +68,11 @@ interface ProjectListRowProps {
 }
 
 // One project: the switch that enables it, saved at once, the row owning the write and saying
-// its refusal; its name and base branch, a link that configures it in the detail pane; its connector
-// of each role. One that left the folder is grey.
+// its refusal; its name, its repository on its code host and its base branch, a link that configures
+// it in the detail pane; its connector of each role. One that left the folder is grey.
 export const ProjectListRow = ({ project, projects, selected, onChoose }: ProjectListRowProps) => {
   const { t } = useTranslation('workspace');
   const enable = useUpdateProject();
-  const branch = branchLineOf(project);
   const tickets = ticketsCellOf(project, projects);
   const ticketsCell = TICKETS_CELL[tickets.cell];
   const documentation = documentationCellOf(project);
@@ -103,9 +102,7 @@ export const ProjectListRow = ({ project, projects, selected, onChoose }: Projec
           className={PROJECT_NAME_CELL}
         >
           <span className="truncate font-medium">{project.name}</span>
-          <span className="truncate font-mono text-2xs text-text-3">
-            {t(BRANCH_LINE[branch.line], { name: branch.name })}
-          </span>
+          <span className="truncate font-mono text-2xs text-text-3">{rowLineOf(project)}</span>
         </Link>
         <span className="relative z-10">
           <ErrorNotice error={enable.error} />

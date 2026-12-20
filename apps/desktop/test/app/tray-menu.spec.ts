@@ -4,7 +4,7 @@ import type { MenuItemSpec } from '../../src/app/runner-app.interface';
 import { AppViewUtils } from '../../src/app/utils/app-view.utils';
 import { AppWordsUtils } from '../../src/app/utils/app-words.utils';
 import { TrayMenuUtils } from '../../src/app/utils/tray-menu.utils';
-import { factsOf, IDENTITY, reportOf, statusOf } from './app-fixtures';
+import { ASKED, factsOf, IDENTITY, reportOf, SECOND_ASKED, statusOf } from './app-fixtures';
 import type { FactsOptions } from './app-fixtures';
 
 // The tray's menu, a pure function of the view.
@@ -37,6 +37,30 @@ describe('the tray’s menu', () => {
       'Quit (your agents keep working)',
     ]);
     expect(items.filter((item) => item.kind === 'text').every((item) => !item.enabled)).toBe(true);
+  });
+
+  test('Given two jobs waiting for this machine’s confirmation, when the menu is drawn, then Confirm on this machine, counted, comes first of what it offers and opens their window again; with none, it is not there (D220)', () => {
+    const items = menuOf({ status: statusOf('online', [], null, [ASKED, SECOND_ASKED]) });
+    const first = items.findIndex((item) => item.kind === 'separator') + 1;
+
+    expect(items[first]).toEqual({
+      kind: 'action',
+      label: 'Confirm on this machine (2)',
+      action: 'open_confirmation',
+      enabled: true,
+      items: [],
+    });
+    expect(labels(menuOf({}))).not.toContain('Confirm on this machine (0)');
+    expect(menuOf({}).map((item) => item.action)).not.toContain('open_confirmation');
+  });
+
+  test('Given the logs that did not open, when the menu is drawn, then it says what the system said', () => {
+    expect(labels(menuOf({ logsNotOpened: 'Failed to open path' }))).toContain(
+      'The logs did not open: Failed to open path',
+    );
+    expect(labels(menuOf({})).some((label) => label.startsWith('The logs did not open'))).toBe(
+      false,
+    );
   });
 
   test('Given a session of a triage, which has no ticket, when the menu is drawn, then it is counted, not named', () => {

@@ -76,7 +76,8 @@ export const GITHUB_CONNECTOR: CatalogueConnector = {
   guidance: {
     credentialHelp: 'github',
     harnessHelp: null,
-    apiUrlExample: null,
+    // Its card shows its URL read-only, as the service it is: github.com.
+    apiUrlExample: 'github',
     ticketsKey: 'repository',
   },
   group: 'code_host',

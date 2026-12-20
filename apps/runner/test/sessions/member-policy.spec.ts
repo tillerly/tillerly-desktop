@@ -311,6 +311,34 @@ describe('MemberPolicyUtils, OutsideCommandsUtils and RedactionUtils', () => {
     });
   });
 
+  test.each([
+    ['busybox sh', 'busybox never runs outside the sandbox, whatever a rule says'],
+    ['nodejs x.js', 'nodejs never runs outside the sandbox, whatever a rule says'],
+    ['caffeinate -i sh', 'caffeinate never runs outside the sandbox, whatever a rule says'],
+    ['gh pr merge 1 --admin', 'gh never runs outside the sandbox, whatever a rule says'],
+    [
+      '/usr/libexec/git-core/git-receive-pack x',
+      'git-receive-pack never runs outside the sandbox, whatever a rule says',
+    ],
+    [
+      './run.sh --prod',
+      "./run.sh, the repository's own code, never runs outside the sandbox, whatever a rule says",
+    ],
+    [
+      'A=1 git push',
+      'A=1 is no program: a command outside the sandbox begins with the program it runs',
+    ],
+    ['. run.sh', '. is no program: a command outside the sandbox begins with the program it runs'],
+    ['source run.sh', 'source never runs outside the sandbox, whatever a rule says'],
+    ['/usr/local/bin/aws s3 ls', null],
+    ['gitleaks detect', null],
+  ])(
+    'Given the command %s, when the Runner checks it, then the refusal is %s (D153)',
+    (command, refusal) => {
+      expect(outside.refusalOf(command)).toBe(refusal);
+    },
+  );
+
   test('Given a result whose summary and denied commands carry a value, when it is redacted, then each says its variable, never the value, and the rest is as printed', () => {
     const values = { GCP_TOKEN: 'ya29.secret-token-value' };
 

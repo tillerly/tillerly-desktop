@@ -4,6 +4,7 @@ import type { MemberTeamsOf, MemberTeamView } from '../../members/members.types'
 import { PrismaService } from '../../prisma/prisma.service';
 import type { OwnerRef, TenantRef } from '../../tenancy/tenancy.interface';
 import { memberTeamSelect, TeamMapper } from '../team.mapper';
+import { TENANT_KIND } from '../../tenants/tenants.constants';
 import { IN_THE_TEAM } from './prisma-team.queries';
 
 // The members' port on the teams' table: Teams reads its own rows for them (TeamMembershipsModule).
@@ -32,10 +33,21 @@ export class PrismaTeamMemberships extends TeamMemberships {
     return teams;
   }
 
-  async isInATeam({ tenantId, memberId }: OwnerRef): Promise<boolean> {
+  // The member's tenant is their own, or the organization holds a team they are in: one statement.
+  async teamRuleHolds({ tenantId, memberId }: OwnerRef): Promise<boolean> {
     return (
-      (await this.prisma.teamMember.count({
-        where: { AND: [{ memberId, team: { organizationId: tenantId } }, IN_THE_TEAM] },
+      (await this.prisma.tenant.count({
+        where: {
+          id: tenantId,
+          OR: [
+            { kind: TENANT_KIND.personal },
+            {
+              organization: {
+                teams: { some: { members: { some: { AND: [{ memberId }, IN_THE_TEAM] } } } },
+              },
+            },
+          ],
+        },
       })) > 0
     );
   }

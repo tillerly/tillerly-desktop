@@ -26,13 +26,17 @@ const SHORT_COMMIT = 7;
 export const shortCommit = (commit: string | undefined): string | null =>
   commit === undefined ? null : commit.slice(0, SHORT_COMMIT);
 
-const stepState = (view: Pick<BuilderStepView, 'state'>): string =>
-  i18n.t(`builder:${STEP_STATE[view.state].label}` as const);
+// A Step's state in words: queued with the reason its session cannot start yet, when it has one
+// (D219); else its state's label.
+export const stepStateOf = (view: Pick<BuilderStepView, 'state' | 'blockedReason'>): string =>
+  view.blockedReason === null
+    ? i18n.t(`builder:${STEP_STATE[view.state].label}` as const)
+    : i18n.t('builder:queuedFor', { reason: view.blockedReason });
 
 // A Step with no session of its own (Pull request, CI, QA, Merge): its state, its attempt, when it
 // ran and the commit it is about.
 export const stepFactsOf = (view: BuilderStepView): Fact[] => [
-  { label: 'facts.state', value: stepState(view), mono: false },
+  { label: 'facts.state', value: stepStateOf(view), mono: false },
   { label: 'facts.attempt', value: count(view.attempt), mono: true },
   { label: 'facts.started', value: dateTime(view.startedAt), mono: false },
   { label: 'facts.finished', value: dateTime(view.finishedAt), mono: false },
@@ -75,11 +79,12 @@ export const checksOf = ({ steps }: Pick<BuilderTicketView, 'steps'>): Check[] =
     steps.filter((view) => view.step === step).map((view) => ({ view, label })),
   );
 
-// The line beside a ticket's summary: its key and its repository, and how its flow ended once it did.
-export const ticketMetaOf = (
-  ticket: Pick<BuilderTicketView, 'key' | 'projectName' | 'status'>,
+// The line beside a ticket's summary, after its key (a link to it on its tracker): its repository,
+// and how its flow ended once it did.
+export const ticketPlaceOf = (
+  ticket: Pick<BuilderTicketView, 'projectName' | 'status'>,
 ): string => {
-  const parts = [ticket.key, ticket.projectName];
+  const parts = [ticket.projectName];
   const separator = i18n.t('builder:separator');
   if (ticket.status === 'active') {
     return parts.join(separator);

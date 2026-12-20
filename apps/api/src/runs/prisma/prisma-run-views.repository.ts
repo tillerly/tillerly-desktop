@@ -19,6 +19,7 @@ import {
   waitingReasonSelect,
   RunViewMapper,
   ticketRunFactSelect,
+  activeTicketRunSelect,
   runHostOrder,
   runHostSelect,
   runViewSelect,
@@ -33,12 +34,13 @@ import type {
   SpendRow,
   RunSpan,
   TicketRunFact,
+  ActiveTicketRun,
   LogsFilter,
   RunFilter,
   WaitingReason,
 } from '../views/views.interface';
 import type { MemberFigure, OwnerRef, TenantRef } from '../../tenancy/tenancy.interface';
-import { SHOWN_TRIAGE } from './prisma-run.queries';
+import { ACTIVE, SHOWN_TRIAGE } from './prisma-run.queries';
 import type { SessionStopView } from '../../work/stops/stops.types';
 import type {
   CostTotals,
@@ -68,11 +70,14 @@ export class PrismaRunViewsRepository extends RunViewsRepository {
   }
 
   async page(viewer: OwnerRef, filter: RunFilter): Promise<PageSlice<Unnamed<RunView>>> {
+    const args = this.pages.args(filter);
     const rows = await this.prisma.run.findMany({
       where: { AND: [{ tenantId: viewer.tenantId }, this.whereOf(viewer, filter)] },
       select: runViewSelect,
       orderBy: [{ queuedAt: 'desc' }, { id: 'desc' }],
-      ...this.pages.args(filter),
+      take: args.take,
+      cursor: args.cursor,
+      skip: args.skip,
     });
     const page = this.pages.pageOf(rows, filter);
     return { rows: page.rows.map((row) => this.mapper.toView(row)), next: page.next };
@@ -82,11 +87,14 @@ export class PrismaRunViewsRepository extends RunViewsRepository {
     { tenantId }: TenantRef,
     query: PageQuery,
   ): Promise<PageSlice<Unnamed<TriageRunView>>> {
+    const args = this.pages.args(query);
     const rows = await this.prisma.run.findMany({
       where: { AND: [{ tenantId }, SHOWN_TRIAGE] },
       select: triageRunSelect,
       orderBy: [{ queuedAt: 'desc' }, { id: 'desc' }],
-      ...this.pages.args(query),
+      take: args.take,
+      cursor: args.cursor,
+      skip: args.skip,
     });
     const page = this.pages.pageOf(rows, query);
     return { rows: page.rows.map((row) => this.mapper.toTriage(row)), next: page.next };
@@ -152,9 +160,11 @@ export class PrismaRunViewsRepository extends RunViewsRepository {
     { tenantId }: TenantRef,
     { startOfToday, weekAgo, monthAgo }: CostWindows,
   ): Promise<CostTotals> {
+    // The sessions that ran and finished in a window: one cancelled before it started never ran, cost
+    // nothing and is no session of the day's count.
     const since = (from: Date) =>
       this.prisma.run.aggregate({
-        where: { tenantId, finishedAt: { gte: from } },
+        where: { tenantId, finishedAt: { gte: from }, startedAt: { not: null } },
         _sum: { costUsd: true },
         _count: true,
       });
@@ -195,9 +205,10 @@ export class PrismaRunViewsRepository extends RunViewsRepository {
     return groups.map((group) => ({ memberId: group.memberId, value: group._sum.costUsd ?? 0 }));
   }
 
-  // Each session counted in every stay of its member that holds its end: a member in two teams is in
-  // both groups, one between two stays in none. The grouping sets answer the buckets and the periods'
-  // totals in one statement; runs (tenant_id, finished_at) reads the window.
+  // Each session that ran counted in every stay of its member that holds its end: a member in two
+  // teams is in both groups, one between two stays in none; one cancelled before it started never ran,
+  // as costTotals counts it. The grouping sets answer the buckets and the periods' totals in one
+  // statement; runs (tenant_id, finished_at) reads the window.
   async spendWithin(
     { tenantId }: TenantRef,
     { window, stays, interruptedEndings }: SpendQuery,
@@ -220,6 +231,7 @@ export class PrismaRunViewsRepository extends RunViewsRepository {
         JOIN ${this.periods.stays(stays)} ON ${this.periods.inStay(Prisma.sql`r.member_id`, finishedAt)}
         WHERE r.tenant_id = ${tenantId}
           AND r.finished_at IS NOT NULL
+          AND r.started_at IS NOT NULL
           AND ${this.periods.within(finishedAt, window)}
       ) AS keyed
       GROUP BY GROUPING SETS (
@@ -248,6 +260,27 @@ export class PrismaRunViewsRepository extends RunViewsRepository {
       select: ticketRunFactSelect,
     });
     return rows.map((row) => this.mapper.toTicketRunFact(row));
+  }
+
+  async activeOfBuilderTickets(
+    { tenantId }: TenantRef,
+    { planIds, planTicketIds, keys }: BuilderTicketRunRefs,
+  ): Promise<ActiveTicketRun[]> {
+    const rows = await this.prisma.run.findMany({
+      where: {
+        tenantId,
+        status: ACTIVE,
+        OR: [
+          { planId: { in: planIds } },
+          { planTicket: { planId: { in: planIds } } },
+          { planTicketId: { in: planTicketIds } },
+          { followUpTicket: { tenantId, key: { in: keys } } },
+        ],
+      },
+      select: activeTicketRunSelect,
+      orderBy: [{ queuedAt: 'asc' }, { id: 'asc' }],
+    });
+    return rows.map((row) => this.mapper.toActiveTicketRun(row));
   }
 
   async spansOf({ tenantId }: TenantRef, runIds: readonly string[]): Promise<RunSpan[]> {

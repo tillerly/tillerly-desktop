@@ -237,7 +237,9 @@ describe('the detail of Start Workflow', () => {
         { actorType: 'resolver', status: 'succeeded', slot: 2 },
       ],
     );
-    expect(slotLineOf(slots)).toBe('A resolver takes it when a slot is free. Now: 1 of 2 free.');
+    expect(slotLineOf(slots)).toBe(
+      'A resolver takes it when a slot is free. Now: 1 of 2 free. Until you choose your number on Settings › Harness, you have as many as the limit allows.',
+    );
     expect(slotLineOf(resolverSlotsOf(undefined, []))).toBe(
       'A resolver takes it when a slot is free.',
     );

@@ -21,6 +21,7 @@ const TermFields = ({ planId }: { planId: string }) => {
     () => parseTermForm(values),
     (body) => save.mutate({ planId, body }, { onSuccess: () => saved(values) }),
     TERM_ISSUES,
+    save,
   );
 
   return (

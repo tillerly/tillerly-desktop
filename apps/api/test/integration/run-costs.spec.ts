@@ -4,7 +4,7 @@ import { PrismaTransactions } from '../../src/prisma/prisma-transactions';
 import { TransactionPauseUtils } from '../../src/prisma/utils/transaction-pause.utils';
 import { PrismaErrorsUtils } from '../../src/prisma/utils/prisma-errors.utils';
 import { OwnershipUtils } from '../../src/tenancy/utils/ownership.utils';
-import { DAY_MS, HOUR_MS } from '../../src/common/common.constants';
+import { DAY_MS, HOUR_MS, MINUTE_MS } from '../../src/common/common.constants';
 import { ScheduleUtils } from '../../src/triage-schedules/utils/schedule.utils';
 import { TriageScheduleMapper } from '../../src/triage-schedules/triage-schedule.mapper';
 import { ProjectMapper } from '../../src/projects/project.mapper';
@@ -14,7 +14,8 @@ import { migratedDatabase, type TestDatabase, developer, tenancyOver } from './d
 
 // The cost totals of `GET /api/runs/costs` (`RunsService.costTotals`) on a migrated PostgreSQL
 // database: today, 7 days, 30 days and ever each sum the runs that finished in them; a run without
-// a cost counts in `runsToday` and adds nothing; a queued run counts nowhere; the last 7 days by
+// a cost counts in `runsToday` and adds nothing; a queued run, and one cancelled before it started,
+// count nowhere; the last 7 days by
 // agent, every agent named, one that ran nothing at 0. Its clock and its runs are local time at
 // noon, so it holds in any time zone.
 let db: TestDatabase;
@@ -24,17 +25,19 @@ let resolverId: string;
 
 beforeAll(async () => {
   db = await migratedDatabase();
+  const runs = runRepositoriesOver({
+    prisma: db.prisma,
+    writer: db.writer,
+    projects: new ProjectMapper(new ScheduleUtils(), new TriageScheduleMapper()),
+    transactions: new PrismaTransactions(
+      db.prisma,
+      new PrismaErrorsUtils(),
+      new TransactionPauseUtils(),
+    ),
+  });
   service = new RunsService(
-    runRepositoriesOver({
-      prisma: db.prisma,
-      writer: db.writer,
-      projects: new ProjectMapper(new ScheduleUtils(), new TriageScheduleMapper()),
-      transactions: new PrismaTransactions(
-        db.prisma,
-        new PrismaErrorsUtils(),
-        new TransactionPauseUtils(),
-      ),
-    }).views,
+    runs.views,
+    runs.viewMapper,
     tenancyOver(db.prisma).members,
     new OwnershipUtils(),
     // Not reached: these tests read no session's page.
@@ -52,8 +55,8 @@ beforeAll(async () => {
 
 afterAll(() => db.close());
 
-// A run of the triage, unless another actor is given, that finished at a moment, having cost what it
-// cost; or one still queued.
+// A run of the triage, unless another actor is given, that started a minute before it finished at a
+// moment, having cost what it cost; or one still queued.
 const finishedRun = (finishedAt: Date | null, costUsd: number | null, actor = actorId) =>
   db.prisma.run.create({
     data: {
@@ -63,13 +66,28 @@ const finishedRun = (finishedAt: Date | null, costUsd: number | null, actor = ac
       slot: 1,
       trigger: 'schedule',
       status: finishedAt ? 'succeeded' : 'queued',
+      startedAt: finishedAt && new Date(finishedAt.getTime() - MINUTE_MS),
       finishedAt,
       costUsd,
     },
   });
 
+// A run cancelled at a moment while it was queued: it never started.
+const cancelledBeforeItStarted = (finishedAt: Date) =>
+  db.prisma.run.create({
+    data: {
+      tenantId: developer.tenantId,
+      memberId: developer.memberId,
+      actorId,
+      slot: 1,
+      trigger: 'manual',
+      status: 'cancelled',
+      finishedAt,
+    },
+  });
+
 describe('RunsService.costTotals: what the agents cost (GET /api/runs/costs), on a migrated PostgreSQL database', () => {
-  test('Given runs finished today, this week, this month, long ago and not yet, when the totals are read, then each window sums the runs that finished in it', async () => {
+  test('Given runs finished today, this week, this month, long ago and not yet, and one cancelled before it started, when the totals are read, then each window sums the runs that finished in it, the one that never ran counted nowhere', async () => {
     // given: noon, local time, so that two hours ago is today and yesterday is not
     const now = new Date(2026, 9, 5, 12, 0, 0);
     await finishedRun(new Date(now.getTime() - 2 * HOUR_MS), 1.5);
@@ -78,11 +96,13 @@ describe('RunsService.costTotals: what the agents cost (GET /api/runs/costs), on
     await finishedRun(new Date(now.getTime() - 20 * DAY_MS), 4);
     await finishedRun(new Date(now.getTime() - 60 * DAY_MS), 8);
     await finishedRun(null, null);
+    await cancelledBeforeItStarted(new Date(now.getTime() - HOUR_MS));
 
     // when
     const totals = await service.costTotals(developer, now);
 
-    // then: a run without a cost counts as a run today and adds nothing
+    // then: a run without a cost counts as a run today and adds nothing; one that never started is
+    // no session of the day
     expect(totals).toEqual({
       todayUsd: 1.5,
       last7DaysUsd: 3.5,

@@ -15,25 +15,27 @@ import { JoinPage } from './JoinPage';
 
 // The hosted build, outside the application (D180), as a test turns it on: every other test
 // runs in development's build, where the page keeps its forms.
-const hosting = vi.hoisted(() => ({ handsOff: false }));
+// Where the page runs, as a test sets it: a browser, unless Tillerly Desktop's window.
+const hosting = vi.hoisted(() => ({ handsOff: false, client: 'browser' as 'browser' | 'desktop' }));
 vi.mock('@/lib/desktop/desktop', async (original) => {
   const actual = await original<typeof import('@/lib/desktop/desktop')>();
   return {
     outsideLinkOf: actual.outsideLinkOf,
     handsOff: () => hosting.handsOff,
+    clientOf: () => hosting.client,
   };
 });
 import type { InvitationOfferView } from '@tillerly/contracts/invitations/invitations.types';
 
-// What Ezra's link offers: into Acme as a member, and its team Payments.
-const offer = (change: Partial<InvitationOfferView> = {}): InvitationOfferView => ({
+// What Ezra's link offers: into Acme as a member, and its team Payments — or into no team; to an email
+// with an account, or with none.
+const offer = (hasAccount = true, team: string | null = 'Payments'): InvitationOfferView => ({
   organizationName: 'Acme',
   organizationRole: 'member',
-  teamName: 'Payments',
-  teamRole: 'member',
+  teamName: team,
+  teamRole: team === null ? null : 'member',
   email: 'ezra@acme.com',
-  hasAccount: true,
-  ...change,
+  hasAccount,
 });
 
 const offering = (body: InvitationOfferView) =>
@@ -179,7 +181,7 @@ describe('The page an invitation opens (/join), before signing in (D115)', () =>
     const user = userEvent.setup();
     let joinedWith: unknown = null;
     server.use(
-      offering(offer({ hasAccount: false, teamName: null, teamRole: null })),
+      offering(offer(false, null)),
       http.get(apiUrl('/me'), () =>
         joinedWith === null
           ? refusal(401, { code: 'NOT_SIGNED_IN', message: 'Sign in to use the service.' })
@@ -212,7 +214,7 @@ describe('The page an invitation opens (/join), before signing in (D115)', () =>
     const user = userEvent.setup();
     let sent = false;
     server.use(
-      offering(offer({ hasAccount: false })),
+      offering(offer(false)),
       signedOut(),
       http.post(apiUrl('/invitations/join'), () => {
         sent = true;
@@ -232,7 +234,7 @@ describe('The page an invitation opens (/join), before signing in (D115)', () =>
   test('Given an email with no account, when the API refuses the join, then its sentence is said beside the form', async () => {
     const user = userEvent.setup();
     server.use(
-      offering(offer({ hasAccount: false })),
+      offering(offer(false)),
       signedOut(),
       http.post(apiUrl('/invitations/join'), () =>
         refusal(409, {
@@ -257,6 +259,20 @@ describe('The page an invitation opens (/join), before signing in (D115)', () =>
 
     expect(screen.getByText('This link is not valid: open the one you were sent.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Join' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Back to Tillerly' })).toBeNull();
+  });
+
+  test('Given Tillerly Desktop’s window, which has no address bar, when a link opens the page, then it leads back to the dashboard’s root, whatever the link — read or not', async () => {
+    hosting.client = 'desktop';
+    server.use(offering(offer()), signedOut());
+    renderPage(<JoinPage />, { route: '/join#tok-ezra' });
+
+    expect(await screen.findByText('Sign in to join')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Back to Tillerly' }).getAttribute('href')).toBe('/');
+
+    renderPage(<JoinPage />, { route: '/join' });
+    expect(screen.getAllByRole('link', { name: 'Back to Tillerly' })).toHaveLength(2);
+    hosting.client = 'browser';
   });
 
   test('Given an email with an account and who is asking unreadable, when the page opens, then it says so with Try again, and never asks a person maybe signed in to sign in', async () => {

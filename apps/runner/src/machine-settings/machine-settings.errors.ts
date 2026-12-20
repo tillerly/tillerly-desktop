@@ -20,3 +20,16 @@ export class ConfigCommandRefused extends RejectedError {
     super(`${reason}. ${CONFIG_USAGE}`);
   }
 }
+
+// A folder of code its sessions would never write all the same (D176): inside what their sandbox
+// denies whatever the machine's settings add — Tillerly's data, the SSH keys, git's configuration, a
+// login's files, a folder no session reads. Added, it would be announced as writable and stay closed.
+export class CacheFolderProtected extends RejectedError {
+  readonly code = 'CACHE_FOLDER_PROTECTED';
+
+  constructor(folder: string) {
+    super(
+      `${folder} is inside what no session ever writes (Tillerly's data, your SSH keys, git's settings, a login's files or a folder sessions never read): refused`,
+    );
+  }
+}

@@ -41,7 +41,7 @@ export class CommandNeverOutsideTheSandbox extends RejectedError {
 
   constructor(program: string) {
     super(
-      `${program} never runs outside the sandbox, whatever a rule says: it runs git, a shell or other code.`,
+      `${program} never runs outside the sandbox, whatever a rule says: see the programs always refused.`,
     );
   }
 }
@@ -51,6 +51,42 @@ export class DestinationNeverReached extends RejectedError {
 
   constructor(port: number) {
     super(`The API's port on this machine (${port}) is never reached by a session.`);
+  }
+}
+
+// A destination of a code host — its name, a name below `*.` that covers one, or an address of its
+// published ranges —: a session never reaches it, whatever a rule says (D87, D153), its branches pushed
+// by the Runner.
+export class DestinationOfCodeHost extends RejectedError {
+  readonly code = 'DESTINATION_CODE_HOST';
+
+  constructor(host: string) {
+    super(
+      `${host} is a code host's: a session never reaches it, whatever a rule says — the machine pushes its branches.`,
+    );
+  }
+}
+
+// A destination where a cloud serves its metadata and its credentials, by name or address — a number
+// written for one read as the address it is.
+export class DestinationOfCloudMetadata extends RejectedError {
+  readonly code = 'DESTINATION_CLOUD_METADATA';
+
+  constructor(host: string) {
+    super(
+      `${host} is where a cloud serves its metadata and its credentials: a session never reaches it.`,
+    );
+  }
+}
+
+// A destination naming every host of a top-level domain (`*.com`): a rule names a domain.
+export class DestinationWholeDomain extends RejectedError {
+  readonly code = 'DESTINATION_WHOLE_DOMAIN';
+
+  constructor(host: string) {
+    super(
+      `${host} names every host of a whole top-level domain: name one domain of it, such as *.example${host.slice(1)}.`,
+    );
   }
 }
 

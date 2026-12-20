@@ -1,7 +1,8 @@
 import type { BuilderStep, BuilderTicketView } from '@tillerly/contracts/builder/builder.types';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@tillerly/ui/lib/utils';
-import { RAIL_SEGMENT, STEP_LABEL, STEP_STATE } from '../labels';
+import { RAIL_SEGMENT, STEP_LABEL } from '../labels';
+import { stepStateOf } from '../ticket-facts';
 import { FlowDialog } from './FlowDialog';
 
 interface StepRailProps {
@@ -30,7 +31,7 @@ export const StepRail = ({ ticket, selected, onSelect }: StepRailProps) => {
             aria-pressed={view.step === selected}
             aria-label={t('rail.step', {
               step: t(STEP_LABEL[view.step]),
-              state: t(STEP_STATE[view.state].label),
+              state: stepStateOf(view),
             })}
             onClick={() => onSelect(view.step)}
             className="group/step flex min-w-0 flex-col gap-1.5 rounded-sm pb-0.5 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"

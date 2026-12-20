@@ -10,18 +10,53 @@ import type {
 // The sessions of the dashboard's tests, typed by the contract: a resolver's session in the status
 // given, a line of its log, and a session as the lists show it.
 //
-// A resolver's session on PAYX-1423, in the status given: its log kept, its sandbox not reported.
-export const runDetail = (id: string, status: RunStatus): RunDetailView => ({
-  id,
-  owner: ADA,
+// What a session works on: its agent, its slot, its project and its ticket.
+export interface RunSubject {
+  actorType: ActorType;
+  slotName: string;
+  projectId: string | null;
+  projectName: string | null;
+  targetTicketKey: string | null;
+  ticketKeys: string[];
+}
+
+// A resolver on PAYX-1423 of the checkout.
+const ON_PAYX_1423: RunSubject = {
   actorType: 'resolver',
-  slot: 1,
   slotName: 'Resolver 1',
   projectId: 'project-checkout',
   projectName: 'acme-loan-checkout-web',
+  targetTicketKey: 'PAYX-1423',
+  ticketKeys: ['PAYX-1423'],
+};
+
+// A triage whose project is gone: no plan, no ticket, no triages beside it.
+export const TRIAGE_OF_NO_PROJECT: RunSubject = {
+  actorType: 'triage',
+  slotName: 'Triage',
+  projectId: null,
+  projectName: null,
+  targetTicketKey: null,
+  ticketKeys: [],
+};
+
+// A session in the status given, a resolver's on PAYX-1423 unless told otherwise: its log kept, its
+// sandbox not reported.
+export const runDetail = (
+  id: string,
+  status: RunStatus,
+  subject: RunSubject = ON_PAYX_1423,
+): RunDetailView => ({
+  id,
+  owner: ADA,
+  actorType: subject.actorType,
+  slot: 1,
+  slotName: subject.slotName,
+  projectId: subject.projectId,
+  projectName: subject.projectName,
   planId: null,
   planTitle: null,
-  targetTicketKey: 'PAYX-1423',
+  targetTicketKey: subject.targetTicketKey,
   followUpTicketKey: null,
   trigger: 'manual',
   status,
@@ -34,7 +69,7 @@ export const runDetail = (id: string, status: RunStatus): RunDetailView => ({
   numTurns: null,
   costUsd: 8.11,
   error: null,
-  ticketKeys: ['PAYX-1423'],
+  ticketKeys: subject.ticketKeys,
   harnessKey: 'claude-code',
   harnessVersion: '2.1.280 (Claude Code)',
   prompt: { kind: 'default', coreRevision: null, instructionsRevision: null },

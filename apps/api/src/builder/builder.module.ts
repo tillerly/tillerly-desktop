@@ -16,6 +16,7 @@ import { PlannedEntryUtils } from './utils/planned-entry.utils';
 import { PrismaBuilderTicketRepository } from './prisma/prisma-builder-ticket.repository';
 import { BuilderFlowUtils } from './utils/builder-flow.utils';
 import { BuilderTimelineUtils } from './utils/builder-timeline.utils';
+import { StepSessionUtils } from './utils/step-session.utils';
 import { TicketSourcesUtils } from './project-tickets/utils/ticket-sources.utils';
 import { StartBranchRulesUtils } from './project-tickets/utils/start-branch-rules.utils';
 
@@ -35,6 +36,7 @@ import { StartBranchRulesUtils } from './project-tickets/utils/start-branch-rule
     BuilderTicketMapper,
     BuilderFlowUtils,
     BuilderTimelineUtils,
+    StepSessionUtils,
     TicketSourcesUtils,
     StartBranchRulesUtils,
     { provide: BuilderTicketRepository, useClass: PrismaBuilderTicketRepository },

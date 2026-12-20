@@ -35,6 +35,9 @@ export const stubDesktopBridge = (machine: DesktopMachine) => {
     },
     muteNotification: (change: MachineMute) => void asked.mutes.push(change),
     forgetConfirmation: (id: string) => void asked.forgotten.push(id),
+    // Nothing of an update nor of the start is told: the frame around a page follows them too.
+    onUpdate: () => () => undefined,
+    onStart: () => () => undefined,
   });
   return bridge;
 };

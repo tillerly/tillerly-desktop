@@ -6,7 +6,7 @@ import type {
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { beforeAll, describe, expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { apiUrl, get, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
 import { PROJECTS_PATH } from '@/lib/pages/paths/workspace';
@@ -35,6 +35,9 @@ import type { Page as ApiPage } from '@tillerly/contracts/common/common.types';
 
 const REFUNDS = planSummary();
 
+// Start planning while the plan is on its way: its spinner, then its words.
+const STARTING = /Starting…$/;
+
 // One page of the plans, the last one.
 const pageOf = (items: PlanSummaryView[]): ApiPage<PlanSummaryView> => ({ items, next: null });
 
@@ -50,12 +53,6 @@ const openPage = () =>
     </>,
     { route: '/plans/new', me: meView() },
   );
-
-beforeAll(() => {
-  // The list of epics scrolls its highlighted item into view: jsdom has no layout, so no
-  // scrollIntoView.
-  Element.prototype.scrollIntoView ??= () => {};
-});
 
 describe('NewPlanPage (D146)', () => {
   test('Given plans, when the form of a new plan opens, then it is the page, its values empty, and Cancel goes back to the plans', async () => {
@@ -313,7 +310,7 @@ describe('NewPlanPage (D146)', () => {
     expect(calls).toBe(0);
   });
 
-  test('Given a repository the API does not know, when the plan is started, then its refusal is said in the form', async () => {
+  test('Given a repository the API does not know, when the plan is started, then its refusal is said in the form until a field is edited', async () => {
     const user = userEvent.setup();
     serve([]);
     server.use(
@@ -330,6 +327,40 @@ describe('NewPlanPage (D146)', () => {
 
     expect(await screen.findByText('Unknown repository')).toBeTruthy();
     expect(screen.getByLabelText('What do you want to build?')).toBeTruthy();
+    await user.type(screen.getByLabelText('Title'), '!');
+    expect(screen.queryByText('Unknown repository')).toBeNull();
+  });
+
+  test('Given a plan on its way, when a field is edited before the API answers, then Start planning stays busy, and the plan opens once it is made', async () => {
+    const user = userEvent.setup();
+    serve([]);
+    // The API answers once the test lets it: the start is on its way until then.
+    let answer: () => void = () => undefined;
+    const answered = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    server.use(
+      http.post(apiUrl('/plans'), async () => {
+        await answered;
+        return HttpResponse.json(planDetail({ id: 'plan-new' }));
+      }),
+    );
+    const { router } = openPage();
+    await user.type(await screen.findByLabelText('Title'), 'Show the refund status at checkout');
+    await user.click(await screen.findByLabelText('acme-loan-checkout-web'));
+    await user.type(screen.getByLabelText('What do you want to build?'), 'Show the refund status.');
+    await user.click(screen.getByRole('button', { name: 'Start planning' }));
+    expect(await screen.findByRole('button', { name: STARTING })).toBeTruthy();
+
+    await user.type(screen.getByLabelText('Title'), '!');
+
+    // Still on its way: never detached from the form, nor offered to be sent again.
+    expect(screen.getByRole('button', { name: STARTING })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Start planning' })).toBeNull();
+    answer();
+    await vi.waitFor(() =>
+      expect(router.state.location.pathname).toBe(pageInTenant('/plans/plan-new')),
+    );
   });
 
   test('Given the repositories, when a new plan lists them, then those in the folder come, the enabled first; one not enabled cannot be checked and says where to enable it; a search keeps the checked one, and none matching says so', async () => {

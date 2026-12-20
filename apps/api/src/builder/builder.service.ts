@@ -1,18 +1,17 @@
 import type { PeriodWindow } from '../common/common.interface';
 import { Injectable } from '@nestjs/common';
 import { MembersService } from '../members/members.service';
-import type { Unnamed, WithoutReassignable } from '../tenancy/tenancy.types';
 import type { CurrentMember } from '../members/members.interface';
 import { assertAffected, assertAffectedOr, assertFound, assertNoRefusal } from '../common/assert';
 import { DomainEventsService } from '../domain-events/domain-events.service';
 import { PlanImplementationService } from '../plans/implementation/plan-implementation.service';
 import { PlansService } from '../plans/plans.service';
 import { RunQueueService } from '../runs/queue/run-queue.service';
+import { RunQueriesService } from '../runs/views/run-queries.service';
 import { HumanActionsService } from '../work/human-actions/human-actions.service';
 import { PullRequestSyncService } from '../work/pull-request-sync/pull-request-sync.service';
 import { TicketQueriesService } from '../work/tickets/ticket-queries.service';
 import { TicketsService } from '../work/tickets/tickets.service';
-import type { TicketSessions } from '../work/work.interface';
 import { BuilderTicketMapper } from './builder-ticket.mapper';
 import { BuilderTicketRepository } from './builder-ticket.repository';
 import { START_MODE, TIMELINE_EVENTS, TIMELINE_LIMIT } from './builder.constants';
@@ -26,7 +25,6 @@ import {
 } from './builder.errors';
 import type {
   BoundStart,
-  BuilderPlanTicket,
   BuilderReassignment,
   CancelRelease,
   BuilderTicketRecord,
@@ -44,6 +42,7 @@ import type {
 } from './builder.types';
 import { ProjectTicketsService } from './project-tickets/project-tickets.service';
 import { BuilderFlowUtils } from './utils/builder-flow.utils';
+import { StepSessionUtils } from './utils/step-session.utils';
 import { ErrorUtils } from '../common/utils/error.utils';
 import type { MemberFigure, OwnerRef, TenantRef } from '../tenancy/tenancy.interface';
 import { OwnershipUtils } from '../tenancy/utils/ownership.utils';
@@ -100,36 +99,23 @@ export class BuilderService {
     private readonly ownership: OwnershipUtils,
     private readonly errors: ErrorUtils,
     private readonly members: MembersService,
+    private readonly runs: RunQueriesService,
+    private readonly stepSessions: StepSessionUtils,
   ) {}
 
   // The organization's Builder tickets (D51), each with its owner and whether the viewer may
   // reassign it.
   async list(viewer: CurrentMember, { status }: BuilderTicketsQuery): Promise<BuilderTicketView[]> {
-    const tickets = await this.tickets.list(viewer, status);
-    const held = await this.deliveredTickets.sessionsByKeys(
-      viewer,
-      tickets.map((ticket) => ticket.key),
-    );
-    return this.members.reassignableFor(
-      viewer,
-      await this.members.named(
-        viewer,
-        tickets.map((ticket) => this.viewOf(ticket, held)),
-      ),
-    );
+    return this.viewsOf(viewer, await this.tickets.list(viewer, status));
   }
 
   async get(viewer: CurrentMember, id: string): Promise<BuilderTicketDetailView> {
     const ticket = await this.getOrThrow(viewer, id);
-    const held = await this.deliveredTickets.sessionsByKeys(viewer, [ticket.key]);
-    const named = await this.members.named(viewer, [
-      this.mapper.toDetail(
-        this.viewOf(ticket, held),
-        await this.events.timelineOf(ticket, ticket.key, TIMELINE_EVENTS, TIMELINE_LIMIT),
-      ),
+    const [[view], events] = await Promise.all([
+      this.viewsOf(viewer, [ticket]),
+      this.events.timelineOf(ticket, ticket.key, TIMELINE_EVENTS, TIMELINE_LIMIT),
     ]);
-    const [view] = await this.members.reassignableFor(viewer, named);
-    return assertFound(view, () => new BuilderTicketNotFound(id));
+    return this.mapper.toDetail(view, events);
   }
 
   // Start Workflow, or Start without a plan (START_MODE). The ticket is not in the Builder yet and
@@ -261,37 +247,50 @@ export class BuilderService {
     await this.tickets.reassign(reassignment);
   }
 
-  private async discardPlan(viewer: OwnerRef, ticket: BuilderTicketRecord): Promise<void> {
-    for (const planId of [ticket.planId].flatMap((planId) => (planId ? [planId] : []))) {
-      await this.plans.discard(viewer, planId);
-    }
+  // Its own plan goes with a started ticket; a ticket with none has nothing to discard.
+  private async discardPlan(viewer: OwnerRef, { planId }: BuilderTicketRecord): Promise<void> {
+    if (planId === null) return;
+    await this.plans.discard(viewer, planId);
   }
 
-  private async withdraw(viewer: OwnerRef, ticket: BuilderTicketRecord, at: Date): Promise<void> {
-    for (const { planId, id } of this.planTicketsOf(ticket)) {
-      await this.implementation.withdraw(viewer, { planId, ticketId: id }, at);
-    }
+  // Its ticket of a plan of Plans (D80) is withdrawn, restored and its sessions stopped; a started
+  // ticket has none.
+  private async withdraw(
+    viewer: OwnerRef,
+    { planTicket }: BuilderTicketRecord,
+    at: Date,
+  ): Promise<void> {
+    if (planTicket === null) return;
+    await this.implementation.withdraw(
+      viewer,
+      { planId: planTicket.planId, ticketId: planTicket.id },
+      at,
+    );
   }
 
-  private async restore(viewer: OwnerRef, ticket: BuilderTicketRecord, at: Date): Promise<void> {
-    for (const { planId, id } of this.planTicketsOf(ticket)) {
-      await this.implementation.restore(viewer, { planId, ticketId: id }, at);
-    }
+  private async restore(
+    viewer: OwnerRef,
+    { planTicket }: BuilderTicketRecord,
+    at: Date,
+  ): Promise<void> {
+    if (planTicket === null) return;
+    await this.implementation.restore(
+      viewer,
+      { planId: planTicket.planId, ticketId: planTicket.id },
+      at,
+    );
   }
 
-  private async stopPlannedRuns(viewer: OwnerRef, ticket: BuilderTicketRecord): Promise<void> {
-    for (const { id } of this.planTicketsOf(ticket)) {
-      await this.queue.cancelPlanTicketRuns(viewer, id);
-    }
-  }
-
-  // Its ticket of a plan of Plans (D80), none for a started ticket.
-  private planTicketsOf(ticket: BuilderTicketRecord): BuilderPlanTicket[] {
-    return [ticket.planTicket].flatMap((one) => (one ? [one] : []));
+  private async stopPlannedRuns(
+    viewer: OwnerRef,
+    { planTicket }: BuilderTicketRecord,
+  ): Promise<void> {
+    if (planTicket === null) return;
+    await this.queue.cancelPlanTicketRuns(viewer, planTicket.id);
   }
 
   // Started without a plan: plan and publish are skipped before the implementation is requested, so
-  // that its facts find them skipped. A refusal (a repository turned off, no resolver) removes the
+  // that its facts find them skipped; its resolver session is the member's Start (manual). A refusal (a repository turned off, no resolver) removes the
   // Builder ticket and its plan again, and answers.
   private async implementAtOnce({ id, planId, owner }: BoundStart): Promise<void> {
     const ticket = await this.getOrThrow(owner, id);
@@ -300,23 +299,40 @@ export class BuilderService {
       reaction: this.flow.onStartedWithoutPlan(ticket),
       at: new Date(),
     });
-    await this.implementation.request(owner, planId).catch(async (error: unknown) => {
+    await this.implementation.requestAtStart(owner, planId).catch(async (error: unknown) => {
       await this.tickets.delete(owner, id);
       await this.plans.delete(owner, planId);
       return Promise.reject(error);
     });
   }
 
-  // The Delivery ticket is the one of its key in the organization (D61), on whichever member's
-  // project it is held.
-  private viewOf(
-    ticket: BuilderTicketRecord,
-    held: TicketSessions[],
-  ): Unnamed<WithoutReassignable<BuilderTicketView>> {
-    return this.mapper.toView(
-      ticket,
-      this.flow.currentStep(ticket),
-      this.mapper.toDeliveryRef(held.find((candidate) => candidate.key === ticket.key)),
+  // Each ticket with its current Step, its Delivery ticket — the one of its key in the organization
+  // (D61), on whichever member's project it is held —, its owner, whether the viewer may reassign
+  // it, and the active sessions its Steps wait on (D219): each read for the whole list at once.
+  private async viewsOf(
+    viewer: CurrentMember,
+    tickets: readonly BuilderTicketRecord[],
+  ): Promise<BuilderTicketView[]> {
+    const ownerIds = tickets.map((ticket) => ticket.owner.memberId);
+    const [held, owners, reassignable, sessions] = await Promise.all([
+      this.deliveredTickets.sessionsByKeys(
+        viewer,
+        tickets.map((ticket) => ticket.key),
+      ),
+      this.members.ownersOf(viewer, ownerIds),
+      this.members.reassignableOwners(viewer, ownerIds),
+      this.runs.activeOfBuilderTickets(viewer, this.stepSessions.refsOf(tickets)),
+    ]);
+    return tickets.map((ticket, index) =>
+      this.mapper.toView(ticket, {
+        currentStep: this.flow.currentStep(ticket),
+        deliveryTicket: this.mapper.toDeliveryRef(
+          held.find((candidate) => candidate.key === ticket.key),
+        ),
+        owner: owners[index],
+        reassignable: reassignable[index],
+        steps: this.stepSessions.shownStepsOf(ticket, sessions),
+      }),
     );
   }
 

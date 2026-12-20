@@ -8,15 +8,17 @@ import { RunNotFound, RunNotYours, TriageNotFound, TriageStillActive } from '../
 import type { RunFilter } from './views.interface';
 import type { OwnerRef, TenantRef } from '../../tenancy/tenancy.interface';
 import { COST_MONTH_MS, COST_WEEK_MS } from './views.constants';
+import { RunViewMapper } from './run-view.mapper';
 import { RunViewsRepository } from './run-views.repository';
 import type { CostTotals, RunDetailView, RunView, TriageRunView } from './views.types';
 
-// What the dashboard reads of the runs, each named by its owner, and the removal of a triage. What
-// other modules read of the runs is RunQueriesService's.
+// What the dashboard reads of the runs, each with its owner, and the removal of a triage. What other
+// modules read of the runs is RunQueriesService's.
 @Injectable()
 export class RunsService {
   constructor(
     private readonly runs: RunViewsRepository,
+    private readonly mapper: RunViewMapper,
     private readonly members: MembersService,
     private readonly ownership: OwnershipUtils,
     private readonly humanActions: HumanActionsService,
@@ -25,13 +27,24 @@ export class RunsService {
   // Newest first, by pages, each with its owner.
   async list(viewer: OwnerRef, filter: RunFilter): Promise<Page<RunView>> {
     const { rows, next } = await this.runs.page(viewer, filter);
-    return { items: await this.members.named(viewer, rows), next };
+    const owners = await this.members.ownersOf(
+      viewer,
+      rows.map((run) => run.ownerId),
+    );
+    return { items: rows.map((run, index) => this.mapper.toNamedView(run, owners[index])), next };
   }
 
   // The triages of the Triage page, newest first, by pages, each with its owner.
   async triages(tenant: TenantRef, query: PageQuery): Promise<Page<TriageRunView>> {
     const { rows, next } = await this.runs.pageTriages(tenant, query);
-    return { items: await this.members.named(tenant, rows), next };
+    const owners = await this.members.ownersOf(
+      tenant,
+      rows.map((triage) => triage.ownerId),
+    );
+    return {
+      items: rows.map((triage, index) => this.mapper.toNamedTriage(triage, owners[index])),
+      next,
+    };
   }
 
   // Delete on the Triage page, by its owner only: a triage that ended leaves the list and loses
@@ -54,8 +67,8 @@ export class RunsService {
       await this.runs.findDetail(tenant, id, await this.humanActions.stopOfRun(tenant, id)),
       () => new RunNotFound(id),
     );
-    const [named] = await this.members.named(tenant, [run]);
-    return assertFound(named, () => new RunNotFound(id));
+    const [owner] = await this.members.ownersOf(tenant, [run.ownerId]);
+    return this.mapper.toNamedDetail(run, owner);
   }
 
   // The cost of the runs that finished today (local time), in the last 7 and 30 days, and ever.

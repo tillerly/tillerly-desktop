@@ -1,3 +1,9 @@
+// Whether a link of a Markdown text rendered for reading stays a link: only to a whole URL. A relative
+// one — a template's placeholder such as `<link to the trace>` — would be followed as a page of the
+// dashboard, which has none of that name; an address emptied (a `javascript:` one) is no URL.
+export const isWholeUrl = (href: string | undefined): href is string =>
+  href !== undefined && URL.canParse(href);
+
 // The typography of a Markdown text rendered for reading (design/dashboard/07-PROMPTS.md, Preview):
 // the reading column, the headings, lists, quotes, code on muted and tables in the tokens. One class
 // on the column, its elements reached by Tailwind's descendant variants, so that react-markdown's

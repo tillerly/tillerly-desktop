@@ -19,13 +19,17 @@ import {
   MALFORMED_REQUEST,
   REFUSAL_RULES,
   REFUSED_PREFIX,
+  SERVER_NAME_REFUSED,
   SOCKS_REFUSED,
   TUNNEL_OPEN,
+  UNREACHABLE_LOOKUP_MS,
 } from './egress.constants';
 import type {
   AddressAdmission,
+  ClientFirstBytes,
   EgressSession,
   HttpTarget,
+  OpenTunnel,
   ProxyTarget,
   ResolvedAddress,
 } from './egress.interface';
@@ -33,14 +37,20 @@ import type { ClientRejection, ClientRejectionHandler, ProxyReply } from './egre
 import { Upstream } from './upstream.port';
 import { DestinationsUtils } from './utils/destinations.utils';
 import { EgressRulesUtils } from './utils/egress-rules.utils';
+import { lookupFailureSchema } from './egress.validators';
 import { ProxyTargetUtils } from './utils/proxy-target.utils';
+import { ServerNameUtils } from './utils/server-name.utils';
 
 // The proxy of one confined session (D133): an HTTP server of node:http on 127.0.0.1 at a port the
 // system picks, which Claude Code's sandbox — or any harness's — lets its commands out to and nowhere
 // else. node:http reads each request's head (never more than HEAD_MAX_BYTES, never longer than
 // HEAD_TIMEOUT_MS); the proxy refuses a host by its name, refuses one that is neither a
-// registry nor a destination of the Policy (D202), resolves it, refuses its address, then connects to that address: a tunnel of bytes for CONNECT, never opened; a plain HTTP request
-// sent on in origin form, each request of a connection checked on its own. Each request is a
+// registry nor a destination of the Policy (D202), resolves it, refuses its address — a code host's
+// among them, by its published ranges and by what the session's names never reached resolved to when
+// the proxy opened —, then connects to that address: a tunnel of bytes for CONNECT, never decrypted,
+// its client's first bytes held until the server name of its TLS is read and refused unless it is the
+// tunnel's host; a plain HTTP request sent on in origin form, each request of a connection checked on
+// its own. Each request is a
 // destination counted; each refusal answered 403 with its rule and told once in the run's log. A
 // refusal its member may lift (the loopback, or a host the network's closure refuses, on a port no rule
 // closes) is asked of them first (D154):
@@ -62,9 +72,14 @@ export class EgressProxyServer {
     private readonly destinations: DestinationsUtils,
     private readonly upstream: Upstream,
     private readonly errors: ErrorUtils,
+    private readonly serverNames: ServerNameUtils,
   ) {}
 
+  // The session's names never reached resolved first, their addresses refused as theirs.
   async listen(session: EgressSession): Promise<Server> {
+    session.unreachableAddresses = this.rules.unreachableListOf(
+      await this.addressesOf(session.unreachableHosts),
+    );
     const server = createServer({
       maxHeaderSize: HEAD_MAX_BYTES,
       headersTimeout: HEAD_TIMEOUT_MS,
@@ -115,8 +130,9 @@ export class EgressProxyServer {
     return typeof address === 'object' && address ? address.port : null;
   }
 
-  // CONNECT host:port: once the address answers, `200` and the bytes carried both ways as they are —
-  // those sent after the head first —, else `502`. The tunnel ends when either side does.
+  // CONNECT host:port: once the address answers, `200`, the host's bytes carried back at once — a host
+  // may speak first —, and the client's once its first ones are read (ServerNameUtils), those sent
+  // after the head first; else `502`. The tunnel ends when either side does.
   private async tunnel(
     session: EgressSession,
     request: IncomingMessage,
@@ -143,9 +159,99 @@ export class EgressProxyServer {
     upstream.once('connect', () => {
       upstream.off('error', unreachable);
       socket.write(TUNNEL_OPEN);
-      upstream.write(head);
-      pipeline(socket, upstream, socket, () => upstream.destroy());
+      pipeline(upstream, socket, () => upstream.destroy());
+      this.firstBytesOf(socket, head)
+        .then((first) => this.carry(session, target, { socket, upstream }, first))
+        .catch(() => socket.destroy());
     });
+  }
+
+  // The first bytes the client sends in its tunnel, held until they say what they are; null when the
+  // client ends or closes first.
+  private firstBytesOf(socket: Duplex, head: Buffer): Promise<ClientFirstBytes | null> {
+    return new Promise((resolve) => {
+      let bytes = head;
+      const settle = (first: ClientFirstBytes | null): void => {
+        socket.off('data', take);
+        socket.off('end', gone);
+        socket.off('close', gone);
+        socket.pause();
+        resolve(first);
+      };
+      const take = (chunk: Buffer): void => {
+        bytes = Buffer.concat([bytes, chunk]);
+        const reading = this.serverNames.readingOf(bytes);
+        if (reading.kind !== 'more') {
+          settle({ bytes, reading });
+        }
+      };
+      const gone = (): void => settle(null);
+      socket.on('data', take);
+      socket.once('end', gone);
+      socket.once('close', gone);
+      take(Buffer.alloc(0));
+    });
+  }
+
+  // The client's first bytes carried to the host, then the rest — unless the server name they ask
+  // for is not the tunnel's host, when the tunnel is closed, refused and told. A client gone first
+  // ends it.
+  private carry(
+    session: EgressSession,
+    target: ProxyTarget,
+    tunnel: OpenTunnel,
+    first: ClientFirstBytes | null,
+  ): void {
+    if (first === null) {
+      tunnel.upstream.destroy();
+      return;
+    }
+    const refusal = this.serverNames.refusalOf(first.reading, target.host);
+    if (refusal !== null) {
+      this.closeRefused(session, target, tunnel, refusal);
+      return;
+    }
+    tunnel.upstream.write(first.bytes);
+    pipeline(tunnel.socket, tunnel.upstream, () => tunnel.upstream.destroy());
+  }
+
+  // A tunnel already open refused: answered nothing — its `200` was sent —, closed both ways.
+  private closeRefused(
+    session: EgressSession,
+    target: ProxyTarget,
+    { socket, upstream }: OpenTunnel,
+    refusal: DestinationRefusal,
+  ): void {
+    this.visit(session, target, refusal);
+    this.tell(session, `${REFUSED_PREFIX}: ${target.host}:${target.port} — ${SERVER_NAME_REFUSED}`);
+    socket.destroy();
+    upstream.destroy();
+  }
+
+  // The addresses the session's names never reached resolve to, each waited for at most
+  // UNREACHABLE_LOOKUP_MS; a pattern (`*.host`) names none.
+  private async addressesOf(hosts: readonly string[]): Promise<ResolvedAddress[]> {
+    const found = await Promise.all(
+      hosts.filter((host) => !host.startsWith('*')).map((host) => this.addressesOfName(host)),
+    );
+    return found.flat();
+  }
+
+  private addressesOfName(host: string): Promise<ResolvedAddress[]> {
+    const late = new Promise<ResolvedAddress[]>((resolve) => {
+      setTimeout(() => resolve([]), UNREACHABLE_LOOKUP_MS).unref();
+    });
+    return Promise.race([
+      this.upstream.resolveAll(host).catch((error: unknown) => this.noAddresses(error)),
+      late,
+    ]);
+  }
+
+  // A name the resolver does not answer has no address to refuse (lookupFailureSchema); any other
+  // failure fails the session's proxy.
+  private noAddresses(error: unknown): ResolvedAddress[] {
+    lookupFailureSchema.parse(error);
+    return [];
   }
 
   // GET http://host/path: sent on in origin form, its `Host` the URL's, the hop-by-hop headers dropped
@@ -266,6 +372,7 @@ export class EgressProxyServer {
       port: target.port,
       allowed: lifting,
       closedPorts: session.closedPorts,
+      unreachable: session.unreachableAddresses,
     });
     if (byAddress && !(await this.askedOrRefused(session, target, byAddress, reply))) {
       return null;

@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './support/answers';
-import { REFUSED_TOKEN } from '../vendors/vendors.constants';
+import { GITHUB_PATH, REFUSED_TOKEN } from '../vendors/vendors.constants';
+import { VENDORS_URL } from '../stack/stack.constants';
 import {
   chooseConnector,
   connectorRowOf,
@@ -12,7 +13,10 @@ import { signIn, StackApi, WORKING_TOKEN } from './support/stack-api';
 // Proves Settings › Connectors in the browser: a code host's token refused, then accepted and
 // shown by its last characters only, a secret typed over it replacing it, and a change asked
 // before it is left; and a connector authorized in Claude Code read against what its sessions
-// load (D182) — a server of `claude mcp add` refused, the claude.ai connector connected.
+// load (D182) — a server of `claude mcp add` refused, the claude.ai connector connected; and what the
+// detail and the banner say of a credential — a refusal once, a code host's API URL, a new token
+// keeping its account, its days left, its Fix it only where it leads, and what goes with a connector
+// deleted.
 test.describe('Settings › Connectors: a credential stored and tested in the detail pane, its changes asked before they are left (D31, D99)', () => {
   test.beforeEach(async ({ page }) => {
     await signIn(page);
@@ -38,7 +42,7 @@ test.describe('Settings › Connectors: a credential stored and tested in the de
     await expect(connectorRowOf(page, 'Bitbucket')).toContainText('Refused on');
   });
 
-  test('Given a token the code host accepts, when the member connects it, then its row is connected, the detail shows it by its last characters only, and a secret typed over it replaces it', async ({
+  test('Given a token the code host accepts, when the member connects it, then the toast says it at the top, its row is connected, the detail shows it by its last characters only, and a secret typed over it replaces it', async ({
     page,
   }) => {
     const detail = await chooseConnector(page, 'Bitbucket');
@@ -46,7 +50,11 @@ test.describe('Settings › Connectors: a credential stored and tested in the de
     await detail.getByLabel('API token').fill(WORKING_TOKEN);
     await detail.getByRole('button', { name: 'Connect' }).click();
 
-    await expect(page.getByText('Bitbucket saved')).toBeVisible();
+    const saved = page.getByText('Bitbucket saved');
+    await expect(saved).toBeVisible();
+    // Said at the top, away from the footer whose buttons are pressed next.
+    const box = await saved.boundingBox();
+    expect(box?.y ?? Infinity).toBeLessThan((page.viewportSize()?.height ?? 0) / 2);
     await expect(connectorRowOf(page, 'Bitbucket')).toContainText('Connected');
     // What the test says depends on the projects other specs imported ("Can read the pull requests of
     // …" with one, "The credential works" with none): the credential's state is what it proves.
@@ -67,6 +75,88 @@ test.describe('Settings › Connectors: a credential stored and tested in the de
     await expect(detail.getByRole('button', { name: 'Connect', exact: true })).toHaveCount(0);
   });
 
+  test('Given an expiry already past — a year typed as two digits —, when the member connects the token, then the detail says the day is past, nothing is saved, and the page reads again whole; the date field offers today at the earliest (D214)', async ({
+    page,
+  }) => {
+    const detail = await chooseConnector(page, 'Bitbucket');
+    await detail.getByLabel('Account email').fill('developer@acme.test');
+    await detail.getByLabel('API token').fill(WORKING_TOKEN);
+    const expires = detail.getByLabel('Expires on');
+    await expect(expires).toHaveAttribute('min', /^\d{4}-\d{2}-\d{2}$/);
+    await expires.fill('0026-10-01');
+    await detail.getByRole('button', { name: 'Connect' }).click();
+
+    const past = detail.getByText(
+      '0026-10-01 is already past: a credential expires today at the earliest.',
+    );
+    await past.scrollIntoViewIfNeeded();
+    await expect(past).toBeVisible();
+    await expect(page.getByText('Bitbucket saved')).toHaveCount(0);
+    await page.reload();
+    await expect(connectorRowOf(page, 'Bitbucket')).toBeVisible();
+    await expect(connectorRowOf(page, 'Bitbucket')).not.toContainText('Connected');
+  });
+
+  test('Given a save the API refused on one connector, when the member chooses another, then the refusal stays with the one refused: the next panel says nothing of it', async ({
+    page,
+  }) => {
+    const detail = await chooseConnector(page, 'Bitbucket');
+    await detail.getByLabel('Account email').fill('developer@acme.test');
+    await detail.getByLabel('API token').fill(WORKING_TOKEN);
+    await detail.getByLabel('Expires on').fill('0026-10-01');
+    await detail.getByRole('button', { name: 'Connect' }).click();
+    const refused = detail.getByText(/is already past: a credential expires today at the earliest/);
+    await refused.scrollIntoViewIfNeeded();
+    await expect(refused).toBeVisible();
+
+    await connectorRowOf(page, 'Jira').click();
+    await page
+      .getByRole('alertdialog', { name: 'Discard your changes to Bitbucket?' })
+      .getByRole('button', { name: 'Discard' })
+      .click();
+
+    await expect(detail.getByRole('heading', { name: 'Jira', exact: true })).toBeVisible();
+    await expect(refused).toHaveCount(0);
+  });
+
+  test('Given Slack, which fills no role, when the member chooses it, then its detail says an agent reaches its tools through a rule of their Policy (D153)', async ({
+    page,
+  }) => {
+    const detail = await chooseConnector(page, 'Slack');
+
+    await expect(
+      detail.getByText(
+        'It fills no role of a project: an agent reaches its tools only when a rule of your Policy allows them.',
+      ),
+    ).toBeVisible();
+  });
+
+  test('Given the member adding their own MCP server, when they name it workflow or give it a javascript: address, then each field is refused with why and nothing is added (D153)', async ({
+    page,
+  }) => {
+    await page.getByRole('button', { name: 'Add a connector' }).click();
+    await page.getByRole('menuitem', { name: 'Your own MCP server' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Add an MCP server' });
+    // It fills no role: a rule of the Policy grants its tools (D153).
+    await expect(
+      dialog.getByText(
+        'Any remote MCP server over HTTP, with a stored credential. It fills no role of a project: an agent reaches its tools only when a rule of your Policy allows them.',
+      ),
+    ).toBeVisible();
+    await dialog.getByLabel('Key').fill('workflow');
+    await dialog.getByLabel('Name').fill('Sentry');
+    await dialog.getByLabel('URL').fill('javascript:alert(1)//');
+    await dialog.getByRole('button', { name: 'Add' }).click();
+
+    await expect(dialog.getByText(/never workflow or runner/)).toBeVisible();
+    await expect(
+      dialog.getByText('Write a full URL, starting with https:// or http://.'),
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(connectorRowOf(page, 'Sentry')).toHaveCount(0);
+  });
+
   test('Given a token typed and not sent, when the member chooses another connector, then it asks first: Keep editing stays with it, Discard goes', async ({
     page,
   }) => {
@@ -84,13 +174,12 @@ test.describe('Settings › Connectors: a credential stored and tested in the de
   });
 });
 
-// What the detail sent saved, then tested: its toast waited out first — it covers the footer, and a
-// pointer resting on it keeps it there.
+// What the detail sent saved, then tested: its toast, at the top and away from the footer, waited out
+// so that the next save's toast is its own, never this one still said.
 const saveThenTest = async (page: Page, detail: Locator, name: string): Promise<void> => {
   await detail.getByRole('button', { name: 'Save', exact: true }).click();
   const saved = page.getByText(`${name} saved`);
   await expect(saved).toBeVisible();
-  await page.mouse.move(0, 0);
   await expect(saved).toBeHidden();
   await detail.getByRole('button', { name: 'Test', exact: true }).click();
 };
@@ -178,5 +267,187 @@ test.describe("Settings › Connectors: a credential removed is said by the bann
     await expect(connectorRowOf(page, 'Jira')).toContainText('Not connected');
     await expect(notConnected).toBeVisible({ timeout: READ_AGAIN_MS });
     await expect(notConnected).toContainText('The agents need it: add its credential');
+  });
+});
+
+// A connector of the member's own, made for one test: its key, its name and its address.
+const OWN_SERVER = {
+  key: 'e2e-sentry',
+  name: 'Sentry of e2e',
+  url: 'https://mcp.sentry.example/mcp',
+};
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// A credential's last valid day, the days given after today (UTC's, as the API counts): a week away,
+// or yesterday — the last day the API still takes, already past.
+const dayAfter = (days: number): Date => new Date(Date.now() + days * DAY_MS);
+const isoDayOf = (date: Date): string => date.toISOString().slice(0, 10);
+
+// A day as the page and the API's sentences write it, in English: "1 Jan 2020".
+const dayInWordsOf = (date: Date): string =>
+  new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date);
+
+// What the detail and the banner say of a credential: each fact once, in the field's own words, and
+// the way to fix it only where it leads somewhere.
+test.describe('Settings › Connectors: what the detail and the banner say of a credential', () => {
+  test.beforeEach(async ({ page }) => {
+    await signIn(page);
+  });
+
+  test.afterEach(async ({ page }) => {
+    const api = new StackApi(page);
+    await api.withoutGitHubCredential();
+    await api.connectJira();
+  });
+
+  test('Given GitHub’s token refused, when the member tests it on its panel, then the refusal is said once, its URL is github.com read-only, and the banner offers no Fix it there; from Jira’s panel, Fix it leads to GitHub’s', async ({
+    page,
+  }) => {
+    const api = new StackApi(page);
+    const github = await api.connector('github');
+    await api.write('PATCH', `/connectors/${github.id}`, { url: `${VENDORS_URL}${GITHUB_PATH}` });
+    await api.write('PUT', `/connectors/${github.id}/credential`, {
+      label: 'GitHub token',
+      token: REFUSED_TOKEN,
+    });
+    await page.goto('/settings/connectors');
+
+    const detail = await chooseConnector(page, 'GitHub');
+    await detail.getByRole('button', { name: 'Test', exact: true }).click();
+    const refusal = 'GitHub refused the token (401): it is wrong, expired or revoked';
+    await expect(detail.getByText(refusal).first()).toBeVisible();
+    // One sentence per refusal, however many of GitHub's roles were checked.
+    await expect(detail.getByText(`${refusal}; ${refusal}`)).toHaveCount(0);
+    // Its address is the hosted service, read-only — never a site of Atlassian's to type.
+    const hosted = detail.getByLabel('Hosted on');
+    await expect(hosted).toHaveValue('github.com');
+    await expect(hosted).not.toBeEditable();
+    await expect(
+      detail.getByText('Only github.com for now: a self-managed GitHub is not supported yet.'),
+    ).toBeVisible();
+    await expect(detail.getByLabel('Site URL')).toHaveCount(0);
+
+    // On GitHub's own panel, the banner's Fix it would lead nowhere.
+    const banner = page.getByRole('alert').filter({ hasText: 'GitHub credential refused' });
+    await expect(banner).toBeVisible();
+    await expect(banner.getByRole('link', { name: 'Fix it' })).toHaveCount(0);
+    await chooseConnector(page, 'Jira');
+    await banner.getByRole('link', { name: 'Fix it' }).click();
+    await expect(detail.getByRole('heading', { name: 'GitHub', exact: true })).toBeVisible();
+  });
+
+  test('Given Jira connected with its account email, when the member types a new API token alone and replaces the credential, then it is saved with the stored account, refused for none', async ({
+    page,
+  }) => {
+    await new StackApi(page).connectJira();
+    await page.goto('/settings/connectors');
+
+    const detail = await chooseConnector(page, 'Jira');
+    await expect(detail.getByLabel('Account email')).toHaveAttribute(
+      'placeholder',
+      'developer@acme.test',
+    );
+    await detail.getByLabel('API token').fill(WORKING_TOKEN);
+    await detail.getByRole('button', { name: 'Replace the credential', exact: true }).click();
+
+    await expect(page.getByText('Jira saved')).toBeVisible();
+    await expect(detail.getByText(/needs the account email/)).toHaveCount(0);
+    await expect(connectorRowOf(page, 'Jira')).toContainText('Connected');
+  });
+
+  test('Given Jira’s credential valid to a day a week away, when the page shows it, then its row and the banner say it expires in 7 days', async ({
+    page,
+  }) => {
+    const api = new StackApi(page);
+    await api.connectJira();
+    const jira = await api.connector('jira');
+    await api.write('PUT', `/connectors/${jira.id}/credential`, {
+      label: 'Jira token',
+      username: 'developer@acme.test',
+      token: WORKING_TOKEN,
+      expiresAt: isoDayOf(dayAfter(7)),
+    });
+    await page.goto('/settings/connectors');
+
+    await expect(connectorRowOf(page, 'Jira')).toContainText('Expires in 7 days');
+    await expect(
+      page.getByRole('alert').filter({ hasText: 'Jira credential expires in 7 days' }),
+    ).toBeVisible();
+  });
+
+  test('Given Jira’s credential whose last valid day was yesterday, when the page shows it, then its row, its black card and the banner write that day one way, in words', async ({
+    page,
+  }) => {
+    const api = new StackApi(page);
+    await api.connectJira();
+    const jira = await api.connector('jira');
+    const yesterday = dayAfter(-1);
+    await api.write('PUT', `/connectors/${jira.id}/credential`, {
+      label: 'Jira token',
+      username: 'developer@acme.test',
+      token: WORKING_TOKEN,
+      expiresAt: isoDayOf(yesterday),
+    });
+    await page.goto('/settings/connectors');
+
+    const words = dayInWordsOf(yesterday);
+    await expect(connectorRowOf(page, 'Jira')).toContainText(`Expired on ${words}`);
+    const detail = await chooseConnector(page, 'Jira');
+    await expect(detail.getByRole('region', { name: 'Blocks your runs' })).toContainText(
+      `This credential of Jira expired on ${words}.`,
+    );
+    await expect(
+      page.getByRole('alert').filter({ hasText: `It expired on ${words}` }),
+    ).toBeVisible();
+    // Never the same day as the API's ISO form.
+    await expect(page.getByText(isoDayOf(yesterday))).toHaveCount(0);
+  });
+
+  test('Given the Buildkite connector, when the member reads its help, then it points at the API URL field below it', async ({
+    page,
+  }) => {
+    await page.goto('/settings/connectors');
+
+    const detail = await chooseConnector(page, 'Buildkite');
+
+    await expect(detail.getByText(/Set the API URL below to/)).toBeVisible();
+    await expect(detail.getByLabel('API URL')).toBeVisible();
+  });
+
+  test('Given an MCP server of the member’s own, when they delete it, then the dialog says its credential and the rules of their Policy for its tools go with it, and it is gone', async ({
+    page,
+  }) => {
+    const api = new StackApi(page);
+    const known = await api.get<{ id: string; key: string }[]>('/connectors');
+    const left = known.find((connector) => connector.key === OWN_SERVER.key);
+    if (left !== undefined) {
+      await api.write('DELETE', `/connectors/${left.id}`);
+    }
+    await api.write('POST', '/connectors', {
+      key: OWN_SERVER.key,
+      name: OWN_SERVER.name,
+      url: OWN_SERVER.url,
+      authScheme: 'bearer',
+    });
+    await page.goto('/settings/connectors');
+
+    const detail = await chooseConnector(page, OWN_SERVER.name);
+    await detail.getByRole('button', { name: 'Delete connector' }).click();
+    const ask = page.getByRole('alertdialog', { name: `Delete ${OWN_SERVER.name}?` });
+    await expect(
+      ask.getByText(
+        'Its credential is deleted too, and so are the rules of your Policy that allow its tools.',
+        { exact: false },
+      ),
+    ).toBeVisible();
+    await ask.getByRole('button', { name: 'Delete', exact: true }).click();
+
+    await expect(connectorRowOf(page, OWN_SERVER.name)).toHaveCount(0);
   });
 });
