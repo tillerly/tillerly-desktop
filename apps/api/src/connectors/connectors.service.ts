@@ -4,6 +4,7 @@ import { ErrorUtils } from '../common/utils/error.utils';
 import { HarnessesService } from '../harnesses/harnesses.service';
 import { CredentialsService } from '../credentials/credentials.service';
 import type { CredentialInputBody, CredentialUpdateBody } from '../credentials/credentials.types';
+import { Transactions } from '../prisma/transactions';
 import type { OwnerRef } from '../tenancy/tenancy.interface';
 import { ConnectorMapper } from './connector.mapper';
 import { ConnectorRepository } from './connector.repository';
@@ -37,6 +38,7 @@ export class ConnectorsService {
     private readonly rules: ConnectorRulesUtils,
     private readonly trackers: TicketTrackersService,
     private readonly errors: ErrorUtils,
+    private readonly transactions: Transactions,
   ) {}
 
   // What the start gives every member (ensureDefaults), given now to members just made — a person who
@@ -85,9 +87,7 @@ export class ConnectorsService {
   }
 
   async update(owner: OwnerRef, id: string, input: UpdateConnectorBody): Promise<ConnectorView> {
-    const connector = await this.getOrThrow(owner, id);
-    assertNoRefusal(this.rules.updateRefusal({ connector, change: input }));
-    await this.connectors.update(owner, id, input);
+    await this.transactions.run(() => this.change(owner, id, input));
     if (!this.rules.retestsUpdate(input)) return this.get(owner, id);
     return this.check(owner, id);
   }
@@ -164,6 +164,17 @@ export class ConnectorsService {
         ),
       );
     }
+  }
+
+  // The change saved and, once the address moves to another origin, the credential given for the one
+  // before deleted with it (D222): one transaction, the connector read inside it, so that the test that
+  // follows never sends a token to an address it was not given for.
+  private async change(owner: OwnerRef, id: string, input: UpdateConnectorBody): Promise<void> {
+    const connector = await this.getOrThrow(owner, id);
+    assertNoRefusal(this.rules.updateRefusal({ connector, change: input }));
+    await this.connectors.update(owner, id, input);
+    if (!this.rules.dropsCredential({ connector, change: input })) return;
+    await this.credentials.deleteForConnector(id);
   }
 
   private async getOrThrow(owner: OwnerRef, id: string): Promise<ConnectorRecord> {

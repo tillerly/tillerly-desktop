@@ -327,6 +327,7 @@ describe("A connector's tools read live write nothing (D155)", () => {
         new IntegrationsUtils(INTEGRATIONS),
       ),
       new PrismaErrorsUtils(),
+      new PrismaTransactions(db.prisma, new PrismaErrorsUtils(), new TransactionPauseUtils()),
     );
     const credentialRepository = new PrismaCredentialRepository(
       db.prisma,

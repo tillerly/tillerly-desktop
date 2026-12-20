@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { PrismaTransactions } from '../../prisma/prisma-transactions';
 import { PrismaErrorsUtils } from '../../prisma/utils/prisma-errors.utils';
 import { ConnectorMapper, connectorForUseSelect, connectorSelect } from '../connector.mapper';
 import { ConnectorRepository } from '../connector.repository';
@@ -28,6 +29,7 @@ export class PrismaConnectorRepository extends ConnectorRepository {
     private readonly prisma: PrismaService,
     private readonly mapper: ConnectorMapper,
     private readonly errors: PrismaErrorsUtils,
+    private readonly transactions: PrismaTransactions,
   ) {
     super();
   }
@@ -41,8 +43,9 @@ export class PrismaConnectorRepository extends ConnectorRepository {
     return rows.map((row) => this.mapper.toRecord(row));
   }
 
+  // Read in the transaction open in this call, if any: an update reads the connector it changes there.
   async findById({ memberId }: OwnerRef, id: string): Promise<ConnectorRecord | null> {
-    const row = await this.prisma.connector.findUnique({
+    const row = await this.transactions.client().connector.findUnique({
       where: { id, memberId },
       select: connectorSelect,
     });
@@ -112,7 +115,7 @@ export class PrismaConnectorRepository extends ConnectorRepository {
   // The connector's fields changed, its last test kept: a change of what is tested is tested again by
   // the service, which records its outcome (ConnectorRulesUtils.retestsUpdate).
   async update({ memberId }: OwnerRef, id: string, change: ConnectorChange): Promise<void> {
-    await this.prisma.connector.update({ where: { id, memberId }, data: change });
+    await this.transactions.client().connector.update({ where: { id, memberId }, data: change });
   }
 
   async resetStatus({ memberId }: OwnerRef, id: string): Promise<void> {

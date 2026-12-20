@@ -38,7 +38,8 @@ const DELETE_RULES: readonly Rule<ConnectorDeleteFacts, DomainError>[] = [
 
 // `ConnectorRulesUtils`: the refusals of a connector's update (an API connector the harness
 // cannot authorize, a built-in's scheme fixed) and of its delete (a built-in one, one a project
-// uses), each the first rule of its table that does not hold; and whether a change is tested again.
+// uses), each the first rule of its table that does not hold; whether a change is tested again; and
+// whether it takes the connector's credential away.
 @Injectable()
 export class ConnectorRulesUtils {
   // Whether a change of the connector is tested again at once: a new address, a new way to send its
@@ -56,11 +57,24 @@ export class ConnectorRulesUtils {
     return change.username !== undefined || change.expiresAt !== undefined;
   }
 
+  // Whether a change sends the connector to another origin — scheme, host or port —: the credential was
+  // given for the address before, and is never sent to the new one (D222). A path changed alone keeps
+  // it, the same server answering; an address given or taken away is another origin.
+  dropsCredential({ connector, change }: ConnectorUpdateFacts): boolean {
+    return change.url !== undefined && this.originOf(change.url) !== this.originOf(connector.url);
+  }
+
   updateRefusal(facts: ConnectorUpdateFacts): DomainError | null {
     return UPDATE_RULES.find((rule) => !rule.holds(facts))?.refusal(facts) ?? null;
   }
 
   deleteRefusal(facts: ConnectorDeleteFacts): DomainError | null {
     return DELETE_RULES.find((rule) => !rule.holds(facts))?.refusal(facts) ?? null;
+  }
+
+  // An address's origin, as `URL` writes it (a default port dropped); none for no address, or one that
+  // does not parse — stored before its rule, and never the same origin as another.
+  private originOf(url: string | null): string | null {
+    return url === null ? null : (URL.parse(url)?.origin ?? null);
   }
 }

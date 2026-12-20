@@ -1,3 +1,5 @@
+import { TransactionPauseUtils } from '../../src/prisma/utils/transaction-pause.utils';
+import { PrismaTransactions } from '../../src/prisma/prisma-transactions';
 import { INTEGRATIONS } from '../connectors/catalogue-fixtures';
 import { HarnessDescriptors } from '../../src/harnesses/descriptors/harness-descriptors';
 import { ClaudeHarnessDescriptor } from '../../src/harnesses/claude/claude-harness.descriptor';
@@ -31,6 +33,7 @@ beforeAll(async () => {
       new IntegrationsUtils(INTEGRATIONS),
     ),
     new PrismaErrorsUtils(),
+    new PrismaTransactions(db.prisma, new PrismaErrorsUtils(), new TransactionPauseUtils()),
   );
 }, 60_000);
 

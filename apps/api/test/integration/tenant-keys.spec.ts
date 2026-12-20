@@ -66,6 +66,7 @@ const connectors = () =>
       new IntegrationsUtils(INTEGRATIONS),
     ),
     new PrismaErrorsUtils(),
+    new PrismaTransactions(db.prisma, new PrismaErrorsUtils(), new TransactionPauseUtils()),
   );
 
 const credentials = () =>

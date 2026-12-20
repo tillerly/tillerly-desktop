@@ -70,8 +70,10 @@ export class PrismaCredentialRepository extends CredentialRepository {
     return count;
   }
 
+  // In the transaction open in this call, if any: a connector moved to another origin loses its
+  // credential with the move.
   async deleteForConnector(connectorId: string): Promise<void> {
-    await this.prisma.credential.deleteMany({ where: { connectorId } });
+    await this.transactions.client().credential.deleteMany({ where: { connectorId } });
   }
 
   async deleteForHarness(harnessId: string, { memberId }: OwnerRef): Promise<void> {

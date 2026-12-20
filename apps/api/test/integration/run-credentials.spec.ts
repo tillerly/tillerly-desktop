@@ -39,6 +39,7 @@ beforeAll(async () => {
       new IntegrationsUtils(INTEGRATIONS),
     ),
     new PrismaErrorsUtils(),
+    new PrismaTransactions(db.prisma, new PrismaErrorsUtils(), new TransactionPauseUtils()),
   );
   credentials = new PrismaCredentialRepository(
     db.prisma,

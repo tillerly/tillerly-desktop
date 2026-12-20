@@ -10,7 +10,7 @@ import type { SchemaFields } from '@tillerly/ui/lib/form/schema-field';
 import { SchemaField } from '@tillerly/ui/molecules/SchemaField';
 import { urlFieldOf, type UrlField as UrlFieldSpec, type UrlFieldKind } from '../connector-card';
 import { credentialHelpOf, harnessHelpOf } from '../connector-help';
-import { inputHintsOf, type ConnectorFormValues } from '../connector-form';
+import { inputHintsOf, type ConnectorFormValues, type SecretNote } from '../connector-form';
 import { type IssueField } from '../form';
 import { useHarnessAccount } from '../harness-account';
 import { ConnectorHelp } from './ConnectorHelp';
@@ -141,7 +141,9 @@ const UrlField = ({ connector, values, form, onChange }: ConnectorFieldsProps) =
 // empty, the stored secret's last characters as the placeholder —, and its expiry.
 const CredentialFields = ({ connector, values, form, onChange }: ConnectorFieldsProps) => {
   const { t } = useTranslation(['connectors', 'credentials']);
-  const hints = inputHintsOf(connector.credential);
+  const hints = inputHintsOf(connector, values);
+  const noteOf = (note: SecretNote): string | undefined =>
+    note === null ? undefined : t(`detail.${note}` as const);
   const inputLabels: Record<SchemeInput, string> = {
     username: t('credentials:form.accountEmail'),
     secret: t(`credentials:${AUTH_SCHEME[connector.authScheme].secret}`),
@@ -156,7 +158,7 @@ const CredentialFields = ({ connector, values, form, onChange }: ConnectorFields
           key={spec.input}
           spec={spec}
           label={inputLabels[spec.input]}
-          description={hints[spec.input].saysStored ? t('detail.secretHint') : undefined}
+          description={noteOf(hints[spec.input].note)}
           form={form}
         >
           {(control) => (

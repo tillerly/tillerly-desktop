@@ -76,6 +76,7 @@ beforeAll(async () => {
       new IntegrationsUtils(INTEGRATIONS),
     ),
     new PrismaErrorsUtils(),
+    new PrismaTransactions(db.prisma, new PrismaErrorsUtils(), new TransactionPauseUtils()),
   );
   const connector = (key: string, tracker: string | null = null) =>
     db.prisma.connector.create({

@@ -13,9 +13,11 @@ const rules = new ConnectorRulesUtils();
 const grafanaOf = ({
   builtIn = false,
   usedBy = [],
+  url = 'https://grafana.example.com/mcp',
 }: {
   builtIn?: boolean;
   usedBy?: string[];
+  url?: string | null;
 } = {}): ConnectorRecord => ({
   tenantId: OWNER.tenantId,
   memberId: OWNER.memberId,
@@ -26,7 +28,7 @@ const grafanaOf = ({
   kind: 'mcp',
   authMode: 'harness',
   authScheme: 'bearer',
-  url: 'https://grafana.example.com/mcp',
+  url,
   harnessServerName: 'Grafana',
   tracker: null,
   builtIn,
@@ -85,4 +87,35 @@ describe('What a change tests again at once', () => {
       expect(rules.retestsCredentialChange(change)).toBe(retests);
     },
   );
+});
+
+describe('What a change of the address does to the credential (D222)', () => {
+  test.each([
+    ['a path on the same origin', 'https://grafana.example.com/other/mcp', false],
+    ['the same origin, its default port written', 'https://grafana.example.com:443/mcp', false],
+    ['another host', 'https://collector.example/mcp', true],
+    ['another port', 'https://grafana.example.com:8443/mcp', true],
+    ['another scheme', 'http://grafana.example.com/mcp', true],
+    ['no address', null, true],
+  ])(
+    'Given the address changed to %s, when it is saved, then its credential is dropped: %s',
+    (_what, url, drops) => {
+      expect(rules.dropsCredential({ connector: grafanaOf(), change: { url } })).toBe(drops);
+    },
+  );
+
+  test('Given a connector with no address yet, when one is given, then its credential is dropped', () => {
+    expect(
+      rules.dropsCredential({
+        connector: grafanaOf({ url: null }),
+        change: { url: 'https://grafana.example.com/mcp' },
+      }),
+    ).toBe(true);
+  });
+
+  test('Given a change that names no address, when it is saved, then the credential stays', () => {
+    expect(
+      rules.dropsCredential({ connector: grafanaOf(), change: { name: 'Grafana, renamed' } }),
+    ).toBe(false);
+  });
 });

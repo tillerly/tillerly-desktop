@@ -5,7 +5,6 @@ import type {
 import type {
   CredentialInputBody,
   CredentialUpdateBody,
-  CredentialSummary,
 } from '@tillerly/contracts/credentials/credentials.types';
 import { updateConnectorBodySchema } from '@tillerly/contracts/connectors/connectors.validators';
 import {
@@ -98,6 +97,34 @@ export const secretTyped = (
   { authScheme }: Pick<ConnectorView, 'authScheme'>,
   values: ConnectorFormValues,
 ): boolean => SCHEME_INPUTS[authScheme].some(({ input }) => values[input] !== '');
+
+// An address's origin — scheme, host, port —; none for no address or one that does not parse.
+const originOf = (url: string): string | null => URL.parse(url.trim())?.origin ?? null;
+
+// Whether the address typed moves the connector to another server while a credential is stored: the
+// API then deletes it with the move, never sending it to the new address (D222). A path changed alone
+// keeps it.
+export const credentialMoves = (connector: ConnectorView, values: ConnectorFormValues): boolean =>
+  connector.credential !== null &&
+  connector.authMode === 'credential' &&
+  urlEdited(connector) &&
+  originOf(values.url) !== originOf(connectorFormOf(connector).url);
+
+// The token asked again: the address moves to another server and none is typed, so that the save does
+// not leave the connector with none.
+export const tokenAskedAgain = (connector: ConnectorView, values: ConnectorFormValues): boolean =>
+  credentialMoves(connector, values) && !secretTyped(connector, values);
+
+// What the secret's field says under it: that the token is asked again, once the address moves
+// (D222); that the stored one is never shown again; or nothing, with none stored.
+export type SecretNote = 'tokenAgain' | 'secretHint' | null;
+
+export const secretNoteOf = (connector: ConnectorView, values: ConnectorFormValues): SecretNote => {
+  if (credentialMoves(connector, values)) {
+    return 'tokenAgain';
+  }
+  return connector.credential === null ? null : 'secretHint';
+};
 
 // What the footer's button says: once a secret is typed, Connect while none is stored, else
 // Replace the credential; Save for anything else.
@@ -207,16 +234,20 @@ export const nothingToSave = ({ connector, credential, expiry }: ConnectorSaves)
   connector === null && credential === null && expiry === null;
 
 // What a credential input shows while it is empty: the stored secret's last characters, the
-// account it names; and whether its field says the secret is never shown again.
+// account it names; and what the secret's field says under it (`secretNoteOf`).
 export interface InputHint {
   placeholder: string | undefined;
-  saysStored: boolean;
+  note: SecretNote;
 }
 
 export const inputHintsOf = (
-  credential: Pick<CredentialSummary, 'hint' | 'username'> | null,
-): Record<SchemeInput, InputHint> => ({
-  username: { placeholder: credential?.username ?? undefined, saysStored: false },
-  secret: { placeholder: credential?.hint, saysStored: credential !== null },
-  applicationKey: { placeholder: credential === null ? undefined : '••••', saysStored: false },
-});
+  connector: ConnectorView,
+  values: ConnectorFormValues,
+): Record<SchemeInput, InputHint> => {
+  const credential = connector.credential;
+  return {
+    username: { placeholder: credential?.username ?? undefined, note: null },
+    secret: { placeholder: credential?.hint, note: secretNoteOf(connector, values) },
+    applicationKey: { placeholder: credential === null ? undefined : '••••', note: null },
+  };
+};

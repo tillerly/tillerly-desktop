@@ -56,6 +56,10 @@ export const connectors = {
     },
     // Under the secret: why its field is empty.
     secretHint: 'Stored encrypted. Never shown again: only its last characters.',
+    // Under the secret once the address typed moves to another server: the stored token is deleted
+    // with the move, never sent to the new address.
+    tokenAgain:
+      'The address moves to another server: the stored token is never sent there. Type it again to save.',
     facts: {
       usedBy: 'Used by',
       usedByNone: 'No project',

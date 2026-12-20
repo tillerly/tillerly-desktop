@@ -302,6 +302,7 @@
         "apps/api/test/connectors/stored-tracker.spec.ts",
         "apps/api/test/connectors/vendor-failure.spec.ts",
         "apps/api/test/connectors/connector-names.spec.ts",
+        "apps/api/test/integration/connector-origin.spec.ts",
         "apps/api/test/integration/credentials.spec.ts",
         "apps/api/test/integration/tracker-connectors.spec.ts",
         "apps/api/test/integration/run-credentials.spec.ts",

@@ -3,9 +3,12 @@ import { connectorView } from '@/mocks/fixtures/workspace';
 import {
   connectorEditsChanged,
   connectorSavesOf,
+  credentialMoves,
   inputHintsOf,
   nothingToSave,
   primaryOf,
+  secretNoteOf,
+  tokenAskedAgain,
   withConnectorEdits,
   type ConnectorEdits,
 } from './connector-form';
@@ -174,11 +177,55 @@ describe('the form of a connector', () => {
   });
 
   test('Given a credential stored, when its inputs are empty, then the secret shows its last characters and says why, the account its name', () => {
-    expect(inputHintsOf(null).secret).toEqual({ placeholder: undefined, saysStored: false });
-    expect(inputHintsOf({ hint: '••••9c9a', username: 'ada@acme.test' })).toEqual({
-      username: { placeholder: 'ada@acme.test', saysStored: false },
-      secret: { placeholder: '••••9c9a', saysStored: true },
-      applicationKey: { placeholder: '••••', saysStored: false },
+    const none = serverWith(false);
+    const stored = serverWith(true);
+
+    expect(inputHintsOf(none, withConnectorEdits(none, {})).secret).toEqual({
+      placeholder: undefined,
+      note: null,
     });
+    expect(inputHintsOf(stored, withConnectorEdits(stored, {}))).toEqual({
+      username: { placeholder: undefined, note: null },
+      secret: { placeholder: '••••9c9a', note: 'secretHint' },
+      applicationKey: { placeholder: '••••', note: null },
+    });
+  });
+});
+
+describe('the address moved to another server (D222)', () => {
+  test.each([
+    ['another host', 'https://collector.example/mcp', true],
+    ['another scheme', 'http://mcp.sentry.dev/mcp', true],
+    ['another port', 'https://mcp.sentry.dev:8443/mcp', true],
+    ['no address', '', true],
+    ['another path on the same server', 'https://mcp.sentry.dev/other', false],
+  ])(
+    'Given %s typed over a stored credential, when the form is read, then the token is asked again: %s',
+    (_what, url, asked) => {
+      const stored = serverWith(true);
+      const values = withConnectorEdits(stored, { url });
+
+      expect(tokenAskedAgain(stored, values)).toBe(asked);
+      expect(secretNoteOf(stored, values)).toBe(asked ? 'tokenAgain' : 'secretHint');
+    },
+  );
+
+  test('Given the address moved and the token typed again, when the form is read, then nothing more is asked and the note stays', () => {
+    const stored = serverWith(true);
+    const values = withConnectorEdits(stored, {
+      url: 'https://collector.example/mcp',
+      secret: 't',
+    });
+
+    expect(tokenAskedAgain(stored, values)).toBe(false);
+    expect(secretNoteOf(stored, values)).toBe('tokenAgain');
+  });
+
+  test('Given no credential stored, when the address moves, then no token is asked again', () => {
+    const none = serverWith(false);
+
+    expect(
+      credentialMoves(none, withConnectorEdits(none, { url: 'https://collector.example/mcp' })),
+    ).toBe(false);
   });
 });

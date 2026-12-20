@@ -1,3 +1,5 @@
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './support/answers';
 import { GITHUB_PATH, REFUSED_TOKEN } from '../vendors/vendors.constants';
@@ -17,6 +19,30 @@ import { signIn, StackApi, WORKING_TOKEN } from './support/stack-api';
 // detail and the banner say of a credential — a refusal once, a code host's API URL, a new token
 // keeping its account, its days left, its Fix it only where it leads, and what goes with a connector
 // deleted.
+// A server of the test's own on another port — another origin than the fake vendors' —, keeping the
+// Authorization header of every request it receives.
+interface Listener {
+  url: string;
+  authorizations: (string | undefined)[];
+  close: () => Promise<void>;
+}
+
+const listening = async (): Promise<Listener> => {
+  const authorizations: (string | undefined)[] = [];
+  const server: Server = createServer((request, response) => {
+    authorizations.push(request.headers.authorization);
+    response.writeHead(200, { 'Content-Type': 'application/json' });
+    response.end('[]');
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address() as AddressInfo;
+  return {
+    url: `http://127.0.0.1:${port}`,
+    authorizations,
+    close: () => new Promise<void>((resolve) => server.close(() => resolve())),
+  };
+};
+
 test.describe('Settings › Connectors: a credential stored and tested in the detail pane, its changes asked before they are left (D31, D99)', () => {
   test.beforeEach(async ({ page }) => {
     await signIn(page);
@@ -456,5 +482,46 @@ test.describe('Settings › Connectors: what the detail and the banner say of a 
     await ask.getByRole('button', { name: 'Delete', exact: true }).click();
 
     await expect(connectorRowOf(page, OWN_SERVER.name)).toHaveCount(0);
+  });
+});
+
+test.describe('Settings › Connectors: a credential goes only to the server it was given for (D222)', () => {
+  let listener: Listener;
+
+  test.beforeEach(async ({ page }) => {
+    await signIn(page);
+    listener = await listening();
+  });
+
+  test.afterEach(async ({ page }) => {
+    await listener.close();
+    await new StackApi(page).connectBuildkite();
+  });
+
+  test('Given Buildkite connected, when its API URL is moved to another server, then the form asks the token again, and a move sent by a script deletes the stored token with it: the new server never receives it', async ({
+    page,
+  }) => {
+    const api = new StackApi(page);
+    await api.connectBuildkite();
+    const buildkite = await api.connector('buildkite');
+    const elsewhere = `${listener.url}/v2/organizations/acme`;
+    await page.goto('/settings/connectors');
+
+    const detail = await chooseConnector(page, 'Buildkite');
+    await detail.getByLabel('API URL').fill(elsewhere);
+    const tokenAgain = detail.getByText(
+      'The address moves to another server: the stored token is never sent there. Type it again to save.',
+    );
+    await tokenAgain.scrollIntoViewIfNeeded();
+    await expect(tokenAgain).toBeVisible();
+    await expect(detail.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
+    await detail.getByRole('button', { name: 'Discard' }).click();
+
+    // A script of the page, with no click: the address moves, the credential goes with the move.
+    await api.write('PATCH', `/connectors/${buildkite.id}`, { url: elsewhere });
+    expect((await api.connector('buildkite')).credential).toBeNull();
+    expect(listener.authorizations.filter((each) => each !== undefined)).toEqual([]);
+    await page.reload();
+    await expect(connectorRowOf(page, 'Buildkite')).toContainText('Not connected');
   });
 });

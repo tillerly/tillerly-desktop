@@ -1,3 +1,5 @@
+import { TransactionPauseUtils } from '../../src/prisma/utils/transaction-pause.utils';
+import { PrismaTransactions } from '../../src/prisma/prisma-transactions';
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest';
 import { INTEGRATIONS } from '../connectors/catalogue-fixtures';
 import { ConnectorMapper } from '../../src/connectors/connector.mapper';
@@ -71,6 +73,7 @@ beforeAll(async () => {
       new IntegrationsUtils(INTEGRATIONS),
     ),
     new PrismaErrorsUtils(),
+    new PrismaTransactions(db.prisma, new PrismaErrorsUtils(), new TransactionPauseUtils()),
   );
   teammate = {
     tenantId: DEVELOPMENT_SEED.organizationId,

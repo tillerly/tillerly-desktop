@@ -48,7 +48,7 @@ The prose is in [the node](../connectors.md).
 | [`apps/api/src/connectors/run-connectors.service.ts`](../../apps/api/src/connectors/run-connectors.service.ts) | What a run's session gets of its owner's connectors: the MCP servers to add to its configuration, the names the harness knows the others by, and what keeps it from starting. |
 | [`apps/api/src/connectors/utils/connector-catalogue.utils.ts`](../../apps/api/src/connectors/utils/connector-catalogue.utils.ts) | The catalogue the plug-ins bring (CONNECTOR_CATALOGUE), read by key: what every member is given, what the dashboard says of a connector, and the fewest tools its MCP server answers with. A connector a human added is in none of it. |
 | [`apps/api/src/connectors/utils/connector-names.utils.ts`](../../apps/api/src/connectors/utils/connector-names.utils.ts) | What a connector's server is called in a session, by the rule of the harness that runs it (HarnessDescriptor.toolPrefixOf), resolved by the harness's key: nothing here knows a harness. |
-| [`apps/api/src/connectors/utils/connector-rules.utils.ts`](../../apps/api/src/connectors/utils/connector-rules.utils.ts) | `ConnectorRulesUtils`: the refusals of a connector's update (an API connector the harness cannot authorize, a built-in's scheme fixed) and of its delete (a built-in one, one a project uses), each the first rule of its table that does not hold; and whether a change is tested again. |
+| [`apps/api/src/connectors/utils/connector-rules.utils.ts`](../../apps/api/src/connectors/utils/connector-rules.utils.ts) | `ConnectorRulesUtils`: the refusals of a connector's update (an API connector the harness cannot authorize, a built-in's scheme fixed) and of its delete (a built-in one, one a project uses), each the first rule of its table that does not hold; whether a change is tested again; and whether it takes the connector's credential away. |
 | [`apps/api/src/connectors/utils/run-connector-parts.utils.ts`](../../apps/api/src/connectors/utils/run-connector-parts.utils.ts) | `RunConnectorPartsUtils`: what each connector brings to a run's connectors — the part of a stored credential, from a table, and of a server the harness authorizes (`harnessPartOf`) —, the headers its server is sent, and what each part adds under its key (`addTo`). |
 | [`apps/api/src/connectors/utils/vendor-failure.utils.ts`](../../apps/api/src/connectors/utils/vendor-failure.utils.ts) | The loops that read a vendor for many repositories, tickets or pull requests — the pull request watch (a code host), the answer listener (a tracker) — fail in two ways. The vendor as a whole: no credential, an expired one, its API not reachable (a VendorError with no status), the credential refused (401); every item read with that credential would meet it too, so that credential's share of the tick ends in silence (endingAlone) and the Connectors page says why. One item: a 403 or a 404 on it, an answer that does not parse, a write that fails; it is logged and the others go on. |
 | [`apps/api/src/credentials/credential.mapper.ts`](../../apps/api/src/credentials/credential.mapper.ts) | The credentials' mapper: what a view reads of a credential, never its secret, and apart from it what the code that uses one reads, the secret still encrypted; a row reshaped into each. |
@@ -110,7 +110,7 @@ The prose is in [the node](../connectors.md).
 
 ## Tests
 
-30 specs, 186 tests.
+31 specs, 195 tests.
 
 - [`apps/api/test/connectors/agent-mcp-check.spec.ts`](../../apps/api/test/connectors/agent-mcp-check.spec.ts) — 3 tests. Proves what the check of an API's agents' MCP server says in a connection test (D166): its tools counted when it answers, a refusal with its status in the server's words, and a failure with no status when it does not answer.
   - AgentMcpCheckUtils.messageOf: the agents’ MCP server in a connection test (D166) — 3
@@ -120,9 +120,10 @@ The prose is in [the node](../connectors.md).
   - ConnectorNamesUtils.toolOf: a tool read back on its connector (D155) — 3
 - [`apps/api/test/connectors/connector-plugins.spec.ts`](../../apps/api/test/connectors/connector-plugins.spec.ts) — 6 tests. The catalogue every member is given at bootstrap (D30), as it was before the vendors became plug-ins: the same keys, with the same rows, in the order of the providers since D130 — Atlassian's three first, one plug-in, then GitHub's. A plug-in that changes a row changes it here too, on purpose.
   - ConnectorsModule.forPlugins: the catalogue and the ports built from the plug-ins — 6
-- [`apps/api/test/connectors/connector-rules.spec.ts`](../../apps/api/test/connectors/connector-rules.spec.ts) — 5 tests. Proves the delete refusals of `ConnectorRulesUtils`: a connector no project uses is deleted, one projects use is refused `CONNECTOR_IN_USE` naming them, and a built-in one is refused for being built in first.
+- [`apps/api/test/connectors/connector-rules.spec.ts`](../../apps/api/test/connectors/connector-rules.spec.ts) — 8 tests. Proves the delete refusals of `ConnectorRulesUtils`: a connector no project uses is deleted, one projects use is refused `CONNECTOR_IN_USE` naming them, and a built-in one is refused for being built in first.
   - ConnectorRulesUtils.deleteRefusal — 3
   - What a change tests again at once — 2
+  - What a change of the address does to the credential (D222) — 3
 - [`apps/api/test/connectors/connector-url.spec.ts`](../../apps/api/test/connectors/connector-url.spec.ts) — 2 tests. A connector's address is where its credential is sent: https, or http on this machine alone, so that a token never crosses a network unencrypted.
   - connectorUrlSchema — 2
 - [`apps/api/test/connectors/credential-probe.spec.ts`](../../apps/api/test/connectors/credential-probe.spec.ts) — 20 tests. Proves what a connection test records on a stored credential, `ConnectorProbesService` built with `new` over stand-ins of its edges: an unreachable service, a 5xx or a Jira 403 record nothing, a 401 records it refused and a success ok, each for the secret tested; GitHub's card checked by its code host, tracker and CI; GitLab's agents' MCP server (D166); an MCP server with fewer tools than the catalogue's minimum; and a server authorized in the harness, read from the Runner's report, no CLI run.
@@ -149,6 +150,8 @@ The prose is in [the node](../connectors.md).
   - CredentialExpiryUtils.of — 5
   - CredentialExpiryUtils.daysLeftWords — 1
   - CredentialExpiryUtils.pastRefusalOf (D214) — 2
+- [`apps/api/test/integration/connector-origin.spec.ts`](../../apps/api/test/integration/connector-origin.spec.ts) — 2 tests. Proves, on a migrated PostgreSQL database, that a connector's new address and the removal of its credential are one unit of work (D222): both repositories write in the transaction open in the call, so that a failure after the address leaves the credential and the address as they were, and a success writes both.
+  - A connector moved to another origin, on a migrated PostgreSQL database — 2
 - [`apps/api/test/integration/credentials.spec.ts`](../../apps/api/test/integration/credentials.spec.ts) — 2 tests. Proves, on a migrated PostgreSQL database, that `PrismaCredentialRepository.recordValidation` stores a test's outcome while the credential holds the secret tested, and leaves a credential saved again meanwhile as it was.
   - Recording a test of a credential, on a migrated PostgreSQL database — 2
 - [`apps/api/test/integration/run-credentials.spec.ts`](../../apps/api/test/integration/run-credentials.spec.ts) — 1 test. A member's credential reaches their own sessions only (D32): the connectors a job is built with are read by the run's owner, so two members holding a connector of the same key each get theirs.
@@ -165,8 +168,9 @@ The prose is in [the node](../connectors.md).
   - needsSite — 1
 - [`apps/web/src/features/connectors/connector-facts.test.ts`](../../apps/web/src/features/connectors/connector-facts.test.ts) — 2 tests. Proves the facts of a connector's detail: two rows when nothing is known, and a row each for the projects that use it, its last test, its account and its tools.
   - connectorFactsOf — 2
-- [`apps/web/src/features/connectors/connector-form.test.ts`](../../apps/web/src/features/connectors/connector-form.test.ts) — 9 tests. The form of a connector in the detail pane: what it opens on, its one button's words, and what it sends — the connector, its credential, else its expiry alone, or nothing when nothing changed; a stored secret never shown, only its last characters.
+- [`apps/web/src/features/connectors/connector-form.test.ts`](../../apps/web/src/features/connectors/connector-form.test.ts) — 12 tests. The form of a connector in the detail pane: what it opens on, its one button's words, and what it sends — the connector, its credential, else its expiry alone, or nothing when nothing changed; a stored secret never shown, only its last characters.
   - the form of a connector — 9
+  - the address moved to another server (D222) — 3
 - [`apps/web/src/features/connectors/connector-groups.test.ts`](../../apps/web/src/features/connectors/connector-groups.test.ts) — 2 tests. Proves the groups of the Connectors page in the contract's order, each in the API's order, an empty one left out, and the first connector: the first that blocks runs, else the first listed, else none.
   - groupsOf — 1
   - firstConnectorOf — 1
@@ -191,8 +195,9 @@ The prose is in [the node](../connectors.md).
   - parseCredentialForm — 3
   - parseExpiryChange — 1
   - earliestExpiryDay: the first day a date input offers for an expiry — 1
-- [`e2e/tests/connectors.spec.ts`](../../e2e/tests/connectors.spec.ts) — 15 tests. Proves Settings › Connectors in the browser: a code host's token refused, then accepted and shown by its last characters only, a secret typed over it replacing it, and a change asked before it is left; and a connector authorized in Claude Code read against what its sessions load (D182) — a server of `claude mcp add` refused, the claude.ai connector connected; and what the detail and the banner say of a credential — a refusal once, a code host's API URL, a new token keeping its account, its days left, its Fix it only where it leads, and what goes with a connector deleted.
+- [`e2e/tests/connectors.spec.ts`](../../e2e/tests/connectors.spec.ts) — 16 tests. Proves Settings › Connectors in the browser: a code host's token refused, then accepted and shown by its last characters only, a secret typed over it replacing it, and a change asked before it is left; and a connector authorized in Claude Code read against what its sessions load (D182) — a server of `claude mcp add` refused, the claude.ai connector connected; and what the detail and the banner say of a credential — a refusal once, a code host's API URL, a new token keeping its account, its days left, its Fix it only where it leads, and what goes with a connector deleted. A server of the test's own on another port — another origin than the fake vendors' —, keeping the Authorization header of every request it receives.
   - Settings › Connectors: a credential stored and tested in the detail pane, its changes asked before they are left (D31, D99) — 7
   - Settings › Connectors: a connector authorized in Claude Code is read against what its sessions load (D182) — 1
   - Settings › Connectors: a credential removed is said by the banner at once, the write's effect reading the alerts again (D197) — 1
   - Settings › Connectors: what the detail and the banner say of a credential — 6
+  - Settings › Connectors: a credential goes only to the server it was given for (D222) — 1

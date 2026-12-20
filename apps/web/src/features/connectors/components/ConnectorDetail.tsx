@@ -19,6 +19,7 @@ import {
   connectorSavesOf,
   nothingToSave,
   primaryOf,
+  tokenAskedAgain,
   withConnectorEdits,
   type ConnectorFormValues,
 } from '../connector-form';
@@ -195,7 +196,11 @@ export const ConnectorDetail = ({ connector, editing }: ConnectorDetailProps) =>
           >
             {t('detail.test')}
           </BusyButton>
-          <BusyButton busy={save.isPending} disabled={!changed} onClick={form.submit}>
+          <BusyButton
+            busy={save.isPending}
+            disabled={!changed || tokenAskedAgain(connector, values)}
+            onClick={form.submit}
+          >
             {t(PRIMARY_LABEL[primaryOf(connector, values)])}
           </BusyButton>
         </span>
