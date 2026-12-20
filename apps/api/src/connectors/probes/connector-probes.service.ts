@@ -20,7 +20,13 @@ import { ConnectorCatalogueUtils } from '../utils/connector-catalogue.utils';
 import { ConnectorNamesUtils } from '../utils/connector-names.utils';
 import { VendorHttpUtils } from '../vendors/vendor-http.utils';
 import { McpProbeClient } from './mcp-probe.client';
-import type { ApiCheck, ApiCheckResult, KeyedApiCheck, ProbeOutcome } from './probes.interface';
+import type {
+  ApiCheck,
+  ApiCheckResult,
+  KeyedApiCheck,
+  ProbeOutcome,
+  ProbeVerdict,
+} from './probes.interface';
 import { ApiVerdictsUtils } from './utils/api-verdicts.utils';
 import { OptionalUtils } from '../../common/utils/optional.utils';
 import { McpVerdictsUtils } from './utils/mcp-verdicts.utils';
@@ -36,7 +42,7 @@ export class ConnectorProbesService {
   // How a connector is checked, by who authorizes it.
   private readonly probes: Record<
     ConnectorAuthMode,
-    (connector: ConnectorForUse) => Promise<ProbeOutcome>
+    (connector: ConnectorForUse) => Promise<ProbeVerdict>
   > = {
     harness: (connector) => this.probeHarnessServer(connector),
     credential: (connector) => this.probeCredential(connector),
@@ -45,7 +51,7 @@ export class ConnectorProbesService {
   // How a stored credential is checked, by what it reaches.
   private readonly credentialProbes: Record<
     ConnectorKind,
-    (connector: ConnectorForUse, credential: StoredCredential) => Promise<ProbeOutcome>
+    (connector: ConnectorForUse, credential: StoredCredential) => Promise<ProbeVerdict>
   > = {
     api: (connector, credential) => this.probeApi(connector, credential),
     mcp: (connector, credential) => this.probeMcp(connector, credential),
@@ -114,17 +120,48 @@ export class ConnectorProbesService {
 
   // Tests the connector the way the agents will use it, and stores the outcome.
   async check(owner: OwnerRef, id: string): Promise<void> {
-    const connector = assertFound(
+    const connector = await this.forUseOrThrow(owner, id);
+    await this.recordOn(connector, await this.verdictOf(connector));
+  }
+
+  // What a test of the connector finds, the way the agents will use it, with the credential it carries:
+  // nothing recorded.
+  verdictOf(connector: ConnectorForUse): Promise<ProbeVerdict> {
+    return this.probes[connector.authMode](connector);
+  }
+
+  // A verdict recorded: its outcome on the connector, its validations on the credential it carries —
+  // each only while the credential still holds the secret the test read (`recordValidation`).
+  async recordOn(connector: ConnectorForUse, verdict: ProbeVerdict): Promise<void> {
+    await this.recordValidations(connector.credential, verdict);
+    await this.connectors.recordStatus(connector, connector.id, verdict.outcome, new Date());
+  }
+
+  // What the test says of the credential it read, on it; nothing without one.
+  private async recordValidations(
+    credential: StoredCredential | null,
+    { outcome, validations }: ProbeVerdict,
+  ): Promise<void> {
+    if (credential === null) return;
+    for (const status of validations) {
+      await this.credentials.recordValidation({ credential, status, message: outcome.message });
+    }
+  }
+
+  private async forUseOrThrow(owner: OwnerRef, id: string): Promise<ConnectorForUse> {
+    return assertFound(
       await this.connectors.findForUseById(owner, id),
       () => new ConnectorNotFound(id),
     );
-    const outcome = await this.probes[connector.authMode](connector);
-    await this.connectors.recordStatus(owner, id, outcome, new Date());
   }
 
   // Test connection of a server the harness authorizes: what the member's Runner last reported of it,
   // never a CLI run here.
-  private async probeHarnessServer(connector: ConnectorForUse): Promise<ProbeOutcome> {
+  private async probeHarnessServer(connector: ConnectorForUse): Promise<ProbeVerdict> {
+    return { outcome: await this.harnessServerOutcome(connector), validations: [] };
+  }
+
+  private async harnessServerOutcome(connector: ConnectorForUse): Promise<ProbeOutcome> {
     const harness = await this.harnesses.readiness(connector);
     if (!harness.ok) {
       return { status: harness.status, message: harness.message };
@@ -138,7 +175,7 @@ export class ConnectorProbesService {
   }
 
   // A refused credential does not block a new check: the check is how it gets cleared.
-  private async probeCredential(connector: ConnectorForUse): Promise<ProbeOutcome> {
+  private async probeCredential(connector: ConnectorForUse): Promise<ProbeVerdict> {
     const problem = this.problems.problemOf({
       connectorName: connector.name,
       credential: connector.credential,
@@ -147,18 +184,18 @@ export class ConnectorProbesService {
     });
     const credential = connector.credential;
     return problem || !credential
-      ? { status: 'error', message: problem ?? 'No credential' }
+      ? { outcome: { status: 'error', message: problem ?? 'No credential' }, validations: [] }
       : this.credentialProbes[connector.kind](connector, credential);
   }
 
-  // The server's tools, listed with the stored credential as headers; what they say of the credential
-  // is the verdicts' table (McpVerdictsUtils).
+  // The server's tools, listed with the credential as headers; what they say of the credential is the
+  // verdicts' table (McpVerdictsUtils).
   private async probeMcp(
     connector: ConnectorForUse,
     credential: StoredCredential,
-  ): Promise<ProbeOutcome> {
+  ): Promise<ProbeVerdict> {
     if (!connector.url) {
-      return { status: 'error', message: 'No MCP server URL' };
+      return { outcome: { status: 'error', message: 'No MCP server URL' }, validations: [] };
     }
     const result = await this.mcpProbe.probe({
       url: connector.url,
@@ -168,14 +205,7 @@ export class ConnectorProbesService {
         secret: this.credentials.secretOf(credential),
       }),
     });
-    const { outcome, validations } = this.verdicts.of({
-      result,
-      minimum: this.catalogue.minimumToolsOf(connector.key),
-    });
-    for (const status of validations) {
-      await this.credentials.recordValidation({ credential, status, message: outcome.message });
-    }
-    return outcome;
+    return this.verdicts.of({ result, minimum: this.catalogue.minimumToolsOf(connector.key) });
   }
 
   // The checks of an API connector, all of them: a site of a tracker's by its tracker's adapter,
@@ -185,12 +215,12 @@ export class ConnectorProbesService {
   private probeApi(
     connector: ConnectorForUse,
     credential: StoredCredential,
-  ): Promise<ProbeOutcome> {
+  ): Promise<ProbeVerdict> {
     const checks = this.optional
       .listOf(this.trackerCheckOf(connector))
       .concat((this.apiChecks.get(connector.key) ?? []).map((check) => check(connector)))
       .concat(this.optional.listOf(this.agentMcpCheckOf(connector, credential)));
-    return checks.length > 0 ? this.probeWith(credential, checks) : this.noProbe(connector);
+    return checks.length > 0 ? this.probeWith(checks) : this.noProbe(connector);
   }
 
   private trackerCheckOf(connector: ConnectorForUse): ApiCheck | null {
@@ -233,22 +263,18 @@ export class ConnectorProbesService {
     );
   }
 
-  private noProbe(connector: ConnectorForUse): Promise<ProbeOutcome> {
-    return Promise.resolve({ status: 'error', message: `${connector.name} cannot be tested` });
+  private noProbe(connector: ConnectorForUse): Promise<ProbeVerdict> {
+    return Promise.resolve({
+      outcome: { status: 'error', message: `${connector.name} cannot be tested` },
+      validations: [],
+    });
   }
 
-  // Every check of the connector, their outcomes joined (ApiVerdictsUtils): what they record on the
+  // Every check of the connector, their outcomes joined (ApiVerdictsUtils): what they say of the
   // credential is the verdicts' table.
-  private async probeWith(
-    credential: StoredCredential,
-    checks: readonly ApiCheck[],
-  ): Promise<ProbeOutcome> {
+  private async probeWith(checks: readonly ApiCheck[]): Promise<ProbeVerdict> {
     const results = await Promise.all(checks.map((check) => this.resultOf(check)));
-    const { outcome, validations } = this.apiVerdicts.of(results);
-    for (const status of validations) {
-      await this.credentials.recordValidation({ credential, status, message: outcome.message });
-    }
-    return outcome;
+    return this.apiVerdicts.of(results);
   }
 
   // An API answers or not: a refusal is a status its adapter says refuses the credential. Any other

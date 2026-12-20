@@ -43,6 +43,14 @@ export interface ProbeOutcome {
   message: string;
 }
 
+// What a connection test found, and what it says of the credential it read: the outcome recorded on
+// the connector, the validations on the credential (none when the test says nothing of it). Found
+// first and recorded after, so that a credential can be tried before it is stored.
+export interface ProbeVerdict {
+  outcome: ProbeOutcome;
+  validations: HealthStatus[];
+}
+
 export interface McpProbeResult {
   ok: boolean;
   // true when the server refused the credential (401 or 403).
