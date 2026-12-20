@@ -31,6 +31,7 @@ describe('the other writes of the page', () => {
     ['the Runner’s name as its key', 'runner', 'https://mcp.sentry.dev/mcp', ['key']],
     ['a javascript: address', 'sentry', 'javascript:alert(1)//', ['url']],
     ['a file: address', 'sentry', 'file:///etc/passwd', ['url']],
+    ['an http address of another machine', 'sentry', 'http://mcp.sentry.dev/mcp', ['url']],
     ['an http address on this machine', 'sentry', 'http://127.0.0.1:9/mcp', []],
   ])(
     'Given %s, when a new connector is parsed, then the fields the contract refuses are named',

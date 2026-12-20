@@ -34,9 +34,21 @@ const connectorKeySchema = z
     "the name of one of Tillerly's own servers",
   );
 
-// The address of a connector — an MCP server's, a tracker's Site URL, an API URL —: an http or https
-// URL, never another scheme a page would make a link of (javascript:, data:, file:).
-export const connectorUrlSchema = z.url({ protocol: /^https?$/ });
+// The hosts an http:// address of a connector may name: this machine's own, where the credential sent
+// with it crosses no network. `URL` writes an IPv6 host in brackets.
+const LOOPBACK_HOST = /^(?:localhost|127(?:\.\d{1,3}){3}|\[::1\])$/;
+
+// The address of a connector — an MCP server's, a tracker's Site URL, an API URL —: an https URL, or
+// an http one on this machine, never another scheme a page would make a link of (javascript:, data:,
+// file:). Its credential is sent to it: never unencrypted over a network.
+export const connectorUrlSchema = z.url({ protocol: /^https?$/ }).refine(
+  // A string that is no URL is refused by the check above: zod runs this one too.
+  (url) => {
+    const parsed = URL.parse(url);
+    return parsed === null || parsed.protocol === 'https:' || LOOPBACK_HOST.test(parsed.hostname);
+  },
+  'https, or http on this machine only',
+);
 
 export const createConnectorBodySchema = z.object({
   key: connectorKeySchema,

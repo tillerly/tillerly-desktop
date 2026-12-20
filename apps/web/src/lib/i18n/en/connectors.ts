@@ -200,7 +200,7 @@ export const connectors = {
   invalid: {
     key: 'Use lowercase letters, digits and dashes, starting with a letter: never workflow or runner, the names of Tillerly’s own servers.',
     name: 'Write a name of up to {{max}} characters.',
-    url: 'Write a full URL, starting with https:// or http://.',
+    url: 'Write a full URL starting with https:// — http:// only for an address on this machine.',
     harnessServerName: 'Write up to {{max}} characters.',
   },
 } as const;

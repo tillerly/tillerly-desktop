@@ -131,7 +131,7 @@ test.describe('Settings › Connectors: a credential stored and tested in the de
     ).toBeVisible();
   });
 
-  test('Given the member adding their own MCP server, when they name it workflow or give it a javascript: address, then each field is refused with why and nothing is added (D153)', async ({
+  test('Given the member adding their own MCP server, when they name it workflow or give it a javascript: address, or an http one of another machine, then each field is refused with why and nothing is added (D153, D221)', async ({
     page,
   }) => {
     await page.getByRole('button', { name: 'Add a connector' }).click();
@@ -149,9 +149,16 @@ test.describe('Settings › Connectors: a credential stored and tested in the de
     await dialog.getByRole('button', { name: 'Add' }).click();
 
     await expect(dialog.getByText(/never workflow or runner/)).toBeVisible();
-    await expect(
-      dialog.getByText('Write a full URL, starting with https:// or http://.'),
-    ).toBeVisible();
+    const urlRefused = dialog.getByText(
+      'Write a full URL starting with https:// — http:// only for an address on this machine.',
+    );
+    await expect(urlRefused).toBeVisible();
+    // Its token would cross the network unencrypted: http is for this machine alone.
+    await dialog.getByLabel('Key').fill('sentry');
+    await dialog.getByLabel('URL').fill('http://mcp.sentry.dev/mcp');
+    await dialog.getByRole('button', { name: 'Add' }).click();
+    await expect(dialog.getByText(/never workflow or runner/)).toHaveCount(0);
+    await expect(urlRefused).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
     await expect(connectorRowOf(page, 'Sentry')).toHaveCount(0);

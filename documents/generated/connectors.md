@@ -110,7 +110,7 @@ The prose is in [the node](../connectors.md).
 
 ## Tests
 
-29 specs, 184 tests.
+30 specs, 186 tests.
 
 - [`apps/api/test/connectors/agent-mcp-check.spec.ts`](../../apps/api/test/connectors/agent-mcp-check.spec.ts) — 3 tests. Proves what the check of an API's agents' MCP server says in a connection test (D166): its tools counted when it answers, a refusal with its status in the server's words, and a failure with no status when it does not answer.
   - AgentMcpCheckUtils.messageOf: the agents’ MCP server in a connection test (D166) — 3
@@ -123,6 +123,8 @@ The prose is in [the node](../connectors.md).
 - [`apps/api/test/connectors/connector-rules.spec.ts`](../../apps/api/test/connectors/connector-rules.spec.ts) — 5 tests. Proves the delete refusals of `ConnectorRulesUtils`: a connector no project uses is deleted, one projects use is refused `CONNECTOR_IN_USE` naming them, and a built-in one is refused for being built in first.
   - ConnectorRulesUtils.deleteRefusal — 3
   - What a change tests again at once — 2
+- [`apps/api/test/connectors/connector-url.spec.ts`](../../apps/api/test/connectors/connector-url.spec.ts) — 2 tests. A connector's address is where its credential is sent: https, or http on this machine alone, so that a token never crosses a network unencrypted.
+  - connectorUrlSchema — 2
 - [`apps/api/test/connectors/credential-probe.spec.ts`](../../apps/api/test/connectors/credential-probe.spec.ts) — 20 tests. Proves what a connection test records on a stored credential, `ConnectorProbesService` built with `new` over stand-ins of its edges: an unreachable service, a 5xx or a Jira 403 record nothing, a 401 records it refused and a success ok, each for the secret tested; GitHub's card checked by its code host, tracker and CI; GitLab's agents' MCP server (D166); an MCP server with fewer tools than the catalogue's minimum; and a server authorized in the harness, read from the Runner's report, no CLI run.
   - ConnectorProbesService.check: what a test records on a stored credential — 18
   - The connectors of a run and their test: a server authorized in the harness, from the Runner's report — 2

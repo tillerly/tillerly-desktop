@@ -25,7 +25,7 @@ describe('issueValuesOf', () => {
       issueSentenceOf(i18n.t, { key: 'plans:invalid.title', values: { min: 3, max: 150 } }),
     ).toBe('Write a title of 3 to 150 characters.');
     expect(issueSentenceOf(i18n.t, { key: 'connectors:invalid.url' })).toBe(
-      'Write a full URL, starting with https:// or http://.',
+      'Write a full URL starting with https:// — http:// only for an address on this machine.',
     );
   });
 });

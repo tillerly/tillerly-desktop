@@ -549,7 +549,9 @@ describe('ConnectorsPage', () => {
     await user.click(within(detail).getByRole('button', { name: 'Save' }));
 
     expect(
-      await within(detail).findByText('Write a full URL, starting with https:// or http://.'),
+      await within(detail).findByText(
+        'Write a full URL starting with https:// — http:// only for an address on this machine.',
+      ),
     ).toBeTruthy();
     expect(calls).toBe(0);
   });
