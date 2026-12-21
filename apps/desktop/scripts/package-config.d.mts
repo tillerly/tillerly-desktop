@@ -20,6 +20,12 @@ export interface BuilderTarget {
   arch: string[];
 }
 
+export interface AfterPackContext {
+  appOutDir: string;
+  electronPlatformName: string;
+  arch: number;
+}
+
 export interface PackageConfig {
   appId: string;
   productName: string;
@@ -28,6 +34,7 @@ export interface PackageConfig {
   asarUnpack: string[];
   extraMetadata: { main: string; desktopName: string };
   electronDist: string | undefined;
+  afterPack: ((context: AfterPackContext) => void) | undefined;
   protocols: { name: string; schemes: string[] }[];
   publish: { provider: string; owner: string; repo: string }[];
   mac: { target: BuilderTarget[]; identity: null | undefined; notarize: boolean };
@@ -39,6 +46,7 @@ export declare function packageConfigOf(
   archs: readonly string[],
   env: Readonly<Record<string, string | undefined>>,
   electronDist: string | undefined,
+  afterPack?: (context: AfterPackContext) => void,
 ): { config: PackageConfig; said: string[] };
 
 export declare function electronDistOf(

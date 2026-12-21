@@ -53,6 +53,12 @@ jobs:
             (umask 077 && printf '%s\n' "$APPLE_API_KEY_TEXT" > "$key")
             echo "APPLE_API_KEY=$key" >> "$GITHUB_ENV"
           fi
+      # npm installed the keychain module (@napi-rs/keyring's binding) of this runner's architecture
+      # alone: the other architecture's is fetched at package-lock.json's version and integrity, so
+      # that its application carries it. Each application packed is checked for its own before it is
+      # signed (D186).
+      - name: The keychain module of each architecture
+        run: node apps/desktop/scripts/fetch-bindings.mjs --arch ${{ matrix.archs }}
       - name: npm run package
         run: npm run package -- --arch ${{ matrix.archs }}
         env:

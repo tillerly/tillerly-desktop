@@ -56,6 +56,14 @@ describe('Tillerly Desktop’s build', () => {
     ]);
   });
 
+  test('Given the check of each application packed, when the build is configured, then electron-builder runs it after packing, before signing', () => {
+    const check = (): void => undefined;
+
+    const { config } = packageConfigOf('darwin', ['x64'], ENVIRONMENTS.none, DIST, check);
+
+    expect(config.afterPack).toBe(check);
+  });
+
   test('Given Linux on x64, when the build is configured, then it makes the AppImage alone, its binary named tillerly', () => {
     const { config } = packageConfigOf('linux', ['x64'], ENVIRONMENTS.none, DIST);
 

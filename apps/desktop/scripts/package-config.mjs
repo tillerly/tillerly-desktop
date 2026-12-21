@@ -97,7 +97,8 @@ export function electronDistOf(archs, machineArch, installed, isThere) {
 }
 
 // The configuration for one platform and its architectures, and what the build says of its signature.
-export function packageConfigOf(platform, archs, env, electronDist) {
+// `afterPack` checks each application packed, before it is signed (native-bindings.mjs).
+export function packageConfigOf(platform, archs, env, electronDist, afterPack) {
   const target = TARGETS[platform];
   if (target === undefined) {
     throw new Error(`Tillerly Desktop is built on macOS and Linux, not on ${platform}`);
@@ -117,6 +118,7 @@ export function packageConfigOf(platform, archs, env, electronDist) {
       extraMetadata: { main: 'bundle/desktop/main.js', desktopName: DESKTOP_NAME },
       electronDist,
       npmRebuild: false,
+      afterPack,
       protocols: [{ name: PRODUCT_NAME, schemes: [LINK_SCHEME] }],
       publish: [UPDATE_FEED],
       mac: {

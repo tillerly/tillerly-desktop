@@ -9,9 +9,10 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { build, Platform } from 'electron-builder';
+import { Arch, build, Platform } from 'electron-builder';
 import { BUILDER_OS, sizeOf, stagePostgres, stageSchemaEngine } from './api-staging.mjs';
-import { electronDistOf, packageConfigOf, STAGE_DIR } from './package-config.mjs';
+import { assertBindingsOf } from './native-bindings.mjs';
+import { electronDistOf, packageConfigOf, PRODUCT_NAME, STAGE_DIR } from './package-config.mjs';
 
 const PACKAGE_DIR = fileURLToPath(new URL('..', import.meta.url));
 const REPOSITORY = join(PACKAGE_DIR, '..', '..');
@@ -46,7 +47,23 @@ for (const arch of archs) {
   console.log(`Prisma's schema engine for ${arch}: ${megabytes(sizeOf(join(stage, 'prisma')))}.`);
 }
 
-const { config, said } = packageConfigOf(process.platform, archs, process.env, electronDist);
+// Each application packed, before it is signed: it carries its architecture's keychain module, or the
+// build stops (native-bindings.mjs). electron-builder names the architecture by its enum.
+const checkBindings = (context) =>
+  assertBindingsOf({
+    platform: context.electronPlatformName,
+    arch: Arch[context.arch],
+    appOutDir: context.appOutDir,
+    productName: PRODUCT_NAME,
+  });
+
+const { config, said } = packageConfigOf(
+  process.platform,
+  archs,
+  process.env,
+  electronDist,
+  checkBindings,
+);
 said.forEach((line) => console.log(line));
 
 const written = await build({
