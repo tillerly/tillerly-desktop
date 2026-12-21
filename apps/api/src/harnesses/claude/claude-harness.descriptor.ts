@@ -8,6 +8,7 @@ import {
   CLAUDE_COMMAND,
   CLAUDE_GUARANTEES,
   CLAUDE_HARNESS_KEY,
+  CLAUDE_RESERVED_ENV_PREFIXES,
   CLAUDE_RULES_FILES,
 } from '@tillerly/runner/protocol/harnesses/claude/claude.constants';
 import { ClaudeServerNameUtils } from './utils/claude-server-name.utils';
@@ -21,6 +22,7 @@ export class ClaudeHarnessDescriptor extends HarnessDescriptor {
   // /usage, read in print mode with no model call (ClaudeHarnessAdapter.readUsage).
   readonly readsUsage = true;
   readonly rulesFiles = CLAUDE_RULES_FILES;
+  readonly reservedEnvPrefixes = CLAUDE_RESERVED_ENV_PREFIXES;
 
   // What a server's status in the report says, by status.
   private readonly serverMessages: Record<

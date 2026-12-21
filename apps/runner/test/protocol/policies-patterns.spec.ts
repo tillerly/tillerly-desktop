@@ -37,6 +37,17 @@ describe('RESERVED_VARIABLE: the variables a command secret never sets', () => {
     'HTTPS_PROXY',
     'ALL_PROXY',
     'NO_PROXY',
+    'PERL5LIB',
+    'RUBYLIB',
+    'ZDOTDIR',
+    'JAVA_TOOL_OPTIONS',
+    '_JAVA_OPTIONS',
+    'JDK_JAVA_OPTIONS',
+    'SSL_CERT_FILE',
+    'SSL_CERT_DIR',
+    'NODE_EXTRA_CA_CERTS',
+    'REQUESTS_CA_BUNDLE',
+    'CURL_CA_BUNDLE',
   ])('Given %s, then it is reserved', (name) => {
     expect(RESERVED_VARIABLE.test(name)).toBe(true);
   });
@@ -53,6 +64,7 @@ describe('RESERVED_VARIABLE: the variables a command secret never sets', () => {
     ['a proxy in lower case', 'http_proxy'],
     ['a proxy with more after it', 'HTTP_PROXY_URL'],
     ['a secret of its own', 'JIRA_TOKEN'],
+    ['a certificate of another name', 'SSL_CERT'],
     ['a name and a line after it', 'PATH\nX'],
   ])('Given %s (%s), then it is not reserved', (_what, name) => {
     expect(RESERVED_VARIABLE.test(name)).toBe(false);

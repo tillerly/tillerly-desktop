@@ -1,3 +1,4 @@
+import { CLAUDE_RESERVED_ENV_PREFIXES } from '@tillerly/runner/protocol/harnesses/claude/claude.constants';
 import { describe, expect, test } from 'vitest';
 import {
   JOB_COMMAND_SECRETS_MAX,
@@ -23,6 +24,9 @@ import { addPolicyRuleBodySchema } from '../../src/policies/policies.validators'
 // Always's transaction counts it; a command written as a line refused by the schema; the note a
 // session's prompt is given; the mapper's rows, views, connector tools and refusals (D155); and
 // the capability a job of the member's Policy needs of its Runner.
+// The prefixes Claude Code reads its own settings from, as the service hands them (D225).
+const CLAUDE_PREFIXES = CLAUDE_RESERVED_ENV_PREFIXES;
+
 const limits = new PolicyLimitsUtils(new OptionalUtils(), new DestinationLimitsUtils());
 const mapper = new PolicyMapper();
 const codeGrants = new CodeGrantsUtils(
@@ -143,6 +147,7 @@ describe("The code's fixed limits on a member's Policy (D153)", () => {
         { variable: 'GCP_TOKEN', command: 'op read token', agents: ['resolver'] },
         API_PORT,
         JOB_COMMAND_SECRETS_MAX,
+        CLAUDE_PREFIXES,
       ),
     );
     expect(secret?.code).toBe('POLICY_FULL');
@@ -179,6 +184,7 @@ describe("The code's fixed limits on a member's Policy (D153)", () => {
           },
           API_PORT,
           0,
+          CLAUDE_PREFIXES,
         ),
       )?.code,
     ).toBe('AGENT_RUNS_NO_COMMAND');
@@ -263,6 +269,14 @@ describe("The code's fixed limits on a member's Policy (D153)", () => {
     ['NODE_OPTIONS', 'VARIABLE_RESERVED'],
     ['DYLD_INSERT_LIBRARIES', 'VARIABLE_RESERVED'],
     ['HTTPS_PROXY', 'VARIABLE_RESERVED'],
+    // What the harness reads its own settings from (D225): such a secret stopped every session.
+    ['ANTHROPIC_BASE_URL', 'VARIABLE_RESERVED'],
+    ['CLAUDE_CONFIG_DIR', 'VARIABLE_RESERVED'],
+    ['JAVA_TOOL_OPTIONS', 'VARIABLE_RESERVED'],
+    ['SSL_CERT_FILE', 'VARIABLE_RESERVED'],
+    ['NODE_EXTRA_CA_CERTS', 'VARIABLE_RESERVED'],
+    ['ZDOTDIR', 'VARIABLE_RESERVED'],
+    ['ANTHROPIC', null],
   ])(
     'Given the variable %s, when a command secret fills it, then the refusal is %s',
     (variable, code) => {
@@ -272,6 +286,7 @@ describe("The code's fixed limits on a member's Policy (D153)", () => {
             { variable, command: 'op read token', agents: ['resolver'] },
             API_PORT,
             0,
+            CLAUDE_PREFIXES,
           ),
         )?.code ?? null,
       ).toBe(code);

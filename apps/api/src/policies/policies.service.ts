@@ -25,6 +25,7 @@ import { PolicyRepository } from './policy.repository';
 import { PolicyRulesService } from './policy-rules.service';
 import { CodeGrantsUtils } from './utils/code-grants.utils';
 import { PolicyLimitsUtils } from './utils/policy-limits.utils';
+import { HarnessDescriptors } from '../harnesses/descriptors/harness-descriptors';
 
 // A member's Policy (D153): what their sessions may do beyond the code's permissions, theirs alone to
 // read and change. A rule or a command secret is refused when a fixed limit of the code names it,
@@ -40,7 +41,14 @@ export class PoliciesService {
     private readonly limits: PolicyLimitsUtils,
     private readonly codeGrants: CodeGrantsUtils,
     private readonly rules: PolicyRulesService,
+    private readonly harnesses: HarnessDescriptors,
   ) {}
+
+  // The prefixes of the variables any harness reads its own settings from: a secret sets none of them,
+  // whichever harness its member runs, now or later (D225).
+  private harnessPrefixes(): string[] {
+    return this.harnesses.all().flatMap((harness) => Array.from(harness.reservedEnvPrefixes));
+  }
 
   // The member's Policy, and what the code gives each agent on the servers of their connectors.
   async view(owner: OwnerRef): Promise<PolicyView> {
@@ -82,7 +90,9 @@ export class PoliciesService {
   async addCommandSecret(owner: OwnerRef, body: AddCommandSecretBody): Promise<CommandSecretView> {
     const held = await this.policies.commandSecretCount(owner);
     assertNoRefusal(
-      this.limits.refusalOf(this.limits.factsOfCommandSecret(body, this.config.port, held)),
+      this.limits.refusalOf(
+        this.limits.factsOfCommandSecret(body, this.config.port, held, this.harnessPrefixes()),
+      ),
     );
     return assertFound(
       await this.policies.addCommandSecret(owner, this.mapper.toNewCommandSecret(body)),

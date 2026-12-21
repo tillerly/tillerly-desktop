@@ -18,6 +18,9 @@ export abstract class HarnessDescriptor implements HarnessDescriptorShape {
   // The files of a repository its agents read as the repository's rules, as a prompt says them
   // ({{harnessRulesFiles}}, markdown): the resolver and the planner follow them.
   abstract readonly rulesFiles: string;
+  // The prefixes of the variables the harness reads its own settings from, which a command secret
+  // never sets (D225): the protocol's, the Runner refusing a job that carries one.
+  abstract readonly reservedEnvPrefixes: readonly string[];
 
   // Whether its vendor accepts an API key, asked of the vendor's API with no model run — at `apiUrl` in
   // place of the vendor's own when the configuration names one (the end-to-end tests' fake); null:

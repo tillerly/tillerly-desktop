@@ -55,7 +55,7 @@ export const policies = {
     secret: {
       title: 'Command secrets',
       description:
-        'A variable your machine fills before each session with what a command of yours prints. The agent uses it by its name.',
+        'A variable your machine fills before each session with what a command of yours prints. The command runs outside the sandbox, with your login, and the agent can read the value it prints.',
       empty: 'None: add one when an agent needs a token a command of yours prints.',
       add: 'Add a secret',
     },

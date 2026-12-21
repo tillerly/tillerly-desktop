@@ -152,7 +152,7 @@ The prose is in [the node](../policies.md).
   - PermissionRequestMapper (D154) — 5
 - [`apps/api/test/policies/code-grants.spec.ts`](../../apps/api/test/policies/code-grants.spec.ts) — 5 tests. What the code gives each agent before any rule (D155), by MCP server: the workflow's, the Runner's, and one per server the integrations of the member's connectors name.
   - CodeGrantsUtils: what the code gives an agent, by MCP server (D155) — 5
-- [`apps/api/test/policies/policies.spec.ts`](../../apps/api/test/policies/policies.spec.ts) — 18 tests. Proves the code's fixed limits on a member's Policy by kind (D153), and its room alone as Always's transaction counts it; a command written as a line refused by the schema; the note a session's prompt is given; the mapper's rows, views, connector tools and refusals (D155); and the capability a job of the member's Policy needs of its Runner.
+- [`apps/api/test/policies/policies.spec.ts`](../../apps/api/test/policies/policies.spec.ts) — 18 tests. Proves the code's fixed limits on a member's Policy by kind (D153), and its room alone as Always's transaction counts it; a command written as a line refused by the schema; the note a session's prompt is given; the mapper's rows, views, connector tools and refusals (D155); and the capability a job of the member's Policy needs of its Runner. The prefixes Claude Code reads its own settings from, as the service hands them (D225).
   - The code's fixed limits on a member's Policy (D153) — 11
   - What a session is told of its member's Policy — 2
   - PolicyMapper: a rule as one row (D153) — 2

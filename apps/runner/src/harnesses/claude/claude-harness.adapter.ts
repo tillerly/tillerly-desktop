@@ -35,7 +35,6 @@ import {
   CLAUDE_PASSED_ENV_PREFIXES,
   CLAUDE_PERMISSION_PROMPT_FLAG,
   CLAUDE_PLUGIN_DIR_FLAG,
-  CLAUDE_RESERVED_ENV_PREFIXES,
   CLAUDE_SERVER_NOT_LOADED,
   CLAUDE_SESSION_ENV,
   CLAUDE_SETTING_SOURCES_ARGS,
@@ -46,6 +45,7 @@ import type { ClaudePermissionAnswer, ClaudeToolInput } from './claude.types';
 import {
   CLAUDE_API_KEY_ENV,
   CLAUDE_HARNESS_KEY,
+  CLAUDE_RESERVED_ENV_PREFIXES,
 } from '../../protocol/harnesses/claude/claude.constants';
 import { ClaudeUsageError } from './claude.errors';
 import type {

@@ -22,6 +22,7 @@ class SlashHarnessDescriptor extends HarnessDescriptor {
   readonly guarantees = CLAUDE_GUARANTEES;
   readonly readsUsage = false;
   readonly rulesFiles = '';
+  readonly reservedEnvPrefixes = [];
 
   serverStatusOf(): HarnessCheckResult {
     return { ok: false, message: 'not asked' };

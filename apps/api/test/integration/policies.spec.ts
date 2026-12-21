@@ -1,3 +1,6 @@
+import { ClaudeServerNameUtils } from '../../src/harnesses/claude/utils/claude-server-name.utils';
+import { ClaudeHarnessDescriptor } from '../../src/harnesses/claude/claude-harness.descriptor';
+import { HarnessDescriptors } from '../../src/harnesses/descriptors/harness-descriptors';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import type { ConnectorsService } from '../../src/connectors/connectors.service';
@@ -64,6 +67,7 @@ const service = (roles: ConnectorView['roles'] = []) =>
       new PolicyLimitsUtils(new OptionalUtils(), new DestinationLimitsUtils()),
       new OptionalUtils(),
     ),
+    new HarnessDescriptors([new ClaudeHarnessDescriptor(new ClaudeServerNameUtils())]),
   );
 
 const customConnector = async (owner: OwnerRef, key: string): Promise<string> =>

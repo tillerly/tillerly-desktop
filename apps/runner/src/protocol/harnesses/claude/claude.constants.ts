@@ -22,3 +22,8 @@ export const CLAUDE_GUARANTEES: HarnessGuarantees = {
   shell: ['none', 'confined'],
   git: ['none', 'history', 'own_branches'],
 };
+
+// What a command secret never sets (D153): Claude Code reads its settings, its sandbox and its model's
+// endpoint from variables of these prefixes (`CLAUDE_CONFIG_DIR`, `ANTHROPIC_BASE_URL`). The API
+// refuses such a secret when it is added, and the Runner refuses a job that carries one (D225).
+export const CLAUDE_RESERVED_ENV_PREFIXES: readonly string[] = ['CLAUDE', 'ANTHROPIC_'];

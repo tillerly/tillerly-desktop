@@ -36,9 +36,6 @@ export const CLAUDE_CONFIG_ABSENT_CODES: readonly string[] = FILE_ABSENT_CODES;
 // Claude Code's own login, in the home, which no session reads (D176).
 export const CLAUDE_HOME_NO_READ: readonly string[] = ['.claude/.credentials.json'];
 
-// What a command secret never sets (D153): Claude Code reads its settings, its sandbox and its model's
-// endpoint from variables of these prefixes (`CLAUDE_CONFIG_DIR`, `ANTHROPIC_BASE_URL`).
-export const CLAUDE_RESERVED_ENV_PREFIXES: readonly string[] = ['CLAUDE', 'ANTHROPIC_'];
 // What a command of the account login runs without (its usage, its servers, who is logged in): the API
 // key, so that the account's plan is read, and the variables a Claude Code session sets.
 export const CLAUDE_ACCOUNT_ENV_REMOVED: readonly string[] = CLAUDE_SESSION_ENV.concat([

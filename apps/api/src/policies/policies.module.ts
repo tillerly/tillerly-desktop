@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { HarnessDescriptorsModule } from '../harnesses/descriptors/harness-descriptors.module';
 import { RunRefusalsModule } from '../runs/refusals/run-refusals.module';
 import { PoliciesController } from './policies.controller';
 import { PoliciesService } from './policies.service';
@@ -21,7 +22,7 @@ import { PolicyRefusalsUtils } from './utils/policy-refusals.utils';
 // through PolicyPromptUtils; a Permission request answered Always writes its rule through
 // PolicyRulesService (D154).
 @Module({
-  imports: [RunRefusalsModule],
+  imports: [RunRefusalsModule, HarnessDescriptorsModule],
   controllers: [PoliciesController],
   providers: [
     PoliciesService,

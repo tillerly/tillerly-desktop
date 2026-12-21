@@ -353,7 +353,19 @@ const RESERVED_NAMES: readonly string[] = [
   'PYTHONPATH',
   'PYTHONSTARTUP',
   'PERL5OPT',
+  'PERL5LIB',
   'RUBYOPT',
+  'RUBYLIB',
+  'ZDOTDIR',
+  'JAVA_TOOL_OPTIONS',
+  '_JAVA_OPTIONS',
+  'JDK_JAVA_OPTIONS',
+  // the certificates a program trusts: one of the person's own would let a session's traffic be read
+  'SSL_CERT_FILE',
+  'SSL_CERT_DIR',
+  'NODE_EXTRA_CA_CERTS',
+  'REQUESTS_CA_BUNDLE',
+  'CURL_CA_BUNDLE',
 ];
 // every variable these name before a `_` (the dynamic linker's, git's, SSH's, the Runner's, npm's):
 const RESERVED_PREFIXES: readonly string[] = ['LD', 'DYLD', 'GIT', 'SSH', 'TILLERLY', 'NPM_CONFIG'];

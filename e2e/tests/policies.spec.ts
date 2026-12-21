@@ -177,6 +177,28 @@ test.describe('Policies: what each agent may do (D153, D155, D156)', () => {
 
     // A command secret: its variable and its command, never a value.
     const secrets = page.getByRole('region', { name: 'Command secrets' });
+    await expect(
+      secrets.getByText(
+        'The command runs outside the sandbox, with your login, and the agent can read the value it prints.',
+      ),
+    ).toBeVisible();
+    // What the harness reads its own settings from is never a secret's (D225): it would stop every session.
+    await secrets.getByRole('button', { name: 'Add a secret' }).click();
+    dialog = page.getByRole('dialog', { name: 'Add a secret' });
+    await dialog.getByLabel('Variable').fill('ANTHROPIC_BASE_URL');
+    await dialog
+      .getByLabel('Command that prints it')
+      .fill('security find-generic-password -w -s ci');
+    await dialog.getByRole('button', { name: 'Add' }).click();
+    await expect(dialog).toContainText(
+      '$ANTHROPIC_BASE_URL changes how a program or the harness starts: a command secret never sets it.',
+    );
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(
+      secrets.getByRole('listitem').filter({ hasText: 'ANTHROPIC_BASE_URL' }),
+    ).toHaveCount(0);
+
     await secrets.getByRole('button', { name: 'Add a secret' }).click();
     dialog = page.getByRole('dialog', { name: 'Add a secret' });
     await dialog.getByLabel('Variable').fill(variable);

@@ -142,10 +142,12 @@ export class PolicyLimitsUtils {
     };
   }
 
+  // `harnessPrefixes`: the variables' prefixes every harness reads its own settings from (D225).
   factsOfCommandSecret(
     body: AddCommandSecretBody,
     apiPort: number,
     held: number,
+    harnessPrefixes: readonly string[],
   ): PolicyLimitFacts {
     return {
       silentAgent: this.silentAgentOf(body.agents),
@@ -153,7 +155,7 @@ export class PolicyLimitsUtils {
       forbiddenProgram: this.forbiddenProgramOf(body.command, NEVER_RUN_BY_A_SECRET),
       destination: null,
       allToolsOfIntegrated: false,
-      reservedVariable: this.reservedVariableOf(body.variable),
+      reservedVariable: this.reservedVariableOf(body.variable, harnessPrefixes),
       full: this.fullOf(POLICY_CAPACITY.secret, held),
       apiPort,
     };
@@ -216,7 +218,12 @@ export class PolicyLimitsUtils {
     return this.optional.listOf(capacity).find(({ most }) => held >= most) ?? null;
   }
 
-  private reservedVariableOf(variable: string): string | null {
-    return [variable].find((name) => RESERVED_VARIABLE.test(name)) ?? null;
+  // A command secret's variable that a shell, a program or a harness reads its own settings from:
+  // RESERVED_VARIABLE, or a prefix of a harness's (D225); null: another.
+  private reservedVariableOf(variable: string, harnessPrefixes: readonly string[]): string | null {
+    const reserved =
+      RESERVED_VARIABLE.test(variable) ||
+      harnessPrefixes.some((prefix) => variable.startsWith(prefix));
+    return reserved ? variable : null;
   }
 }
