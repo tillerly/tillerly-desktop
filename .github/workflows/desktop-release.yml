@@ -21,7 +21,9 @@ jobs:
       fail-fast: true
       matrix:
         include:
-          - os: macos-14
+          # An image named, never macos-latest, so that a release does not change system unseen; a
+          # retired one fails the job at once ("The configuration … is not supported").
+          - os: macos-15
             archs: arm64,x64
     runs-on: ${{ matrix.os }}
     steps:

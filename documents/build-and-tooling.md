@@ -759,7 +759,9 @@ workflow for the public repository, which this repository's GitLab CI never runs
 `apps/desktop/package.json` (the application's) and `apps/runner/package.json` (the Runner's it
 carries, which its hello reports): a tag of another version is refused. It tests both packages
 (`npm test -w @tillerly/runner`, `npm test -w @tillerly/desktop`), then runs the same recipe as a contributor's machine — `npm run package` —
-on macOS for both architectures in one build (a DMG and a zip each: electron-updater installs from the
+on macOS for both architectures in one build, on the `macos-15` image named in its matrix — never
+`macos-latest`, so that a release does not change system unseen; an image GitHub retired fails the job
+at once, "The configuration … is not supported" — (a DMG and a zip each: electron-updater installs from the
 zip, and one `latest-mac.yml` names both), then puts every file of `apps/desktop/release/` in a
 **draft** GitHub Release of the tag: a maintainer publishes it, which makes the version the feed's
 latest. Linux is not released yet: the same recipe builds its AppImage on a Linux machine, and its row
