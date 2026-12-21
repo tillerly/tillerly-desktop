@@ -388,7 +388,7 @@ worktrees, in a temporary folder and in the tools' true caches — npm's, yarn's
 the downloads of cargo and go —, and nowhere else of the home: a folder whose code runs later outside
 the sandbox (Maven's repository, go's modules, what `npx` runs) is written only once the member allows
 it on their machine — a folder inside the home, never the home itself, `/` nor a folder holding the home
-(D227): allowed, every session could change the shell's start files and what starts at the next login.
+(D227): allowed, every session could change what starts at the next login (`~/Library/LaunchAgents`, `~/.config/systemd/user`) and the programs kept in the home, outside the sandbox.
 They read the rest of the disk, but never the data folder, Tillerly's own
 application (D203), the SSH keys, the files a git login keeps its credentials in, nor the known
 folders of credentials: the clouds', the clusters', the registries', the signing keys, a password

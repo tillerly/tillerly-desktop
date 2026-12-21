@@ -210,7 +210,7 @@ describe('tillerly-runner config: the machine’s settings, written by the Runne
     ['the folder holding the home', () => dirname(homedir())],
     ['the root', () => '/'],
   ])(
-    'Given %s, when it is added as a folder of code, then it is refused and nothing is written: every session would change the shell’s start files (D227)',
+    'Given %s, when it is added as a folder of code, then it is refused and nothing is written: every session would change what starts at the next login (D227)',
     async (_what, folder) => {
       await symlink(homedir(), join(dataDir, 'home-link'));
 

@@ -35,7 +35,8 @@ export class CacheFolderProtected extends RejectedError {
 }
 
 // A folder of code that is the home, or holds it (D227): `/`, `~`, `~/.` would let every session change
-// the shell's start files and what starts at the next login, outside the sandbox.
+// what starts at the next login (`~/Library/LaunchAgents`, `~/.config/systemd/user`) and the programs
+// kept in the home, outside the sandbox. The shell's start files Claude Code's sandbox denies itself.
 export class CacheFolderHoldsHome extends RejectedError {
   readonly code = 'CACHE_FOLDER_HOLDS_HOME';
 

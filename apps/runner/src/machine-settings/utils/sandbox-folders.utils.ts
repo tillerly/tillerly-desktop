@@ -30,10 +30,11 @@ export class SandboxFoldersUtils {
     private readonly places: FileSystemPlaceUtils,
   ) {}
 
-  // A folder of code: never the home, `/` nor what holds the home — every session would change the
-  // shell's start files and what starts at the next login —; never inside what no session writes. One
-  // inside the home that holds a denied place may be added: the rest of it is opened, and what it holds
-  // stays closed.
+  // A folder of code: never the home, `/` nor what holds the home — every session would change what
+  // starts at the next login and the programs kept in the home —; never inside what no session writes.
+  // One inside the home that holds a denied place may be added: the rest of it is opened, and what it
+  // holds stays closed. Checked when it is written, never at a session's start (runner, Against the
+  // standards).
   async cacheRefusalOf(folder: string, places: ProtectedPlaces): Promise<DomainError | null> {
     const [holdsHome, closed] = await Promise.all([
       this.holds(folder, [places.home]),
