@@ -1,27 +1,34 @@
-import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { JsonFileService } from '../../src/common/json-file.service';
+import { FileFailureUtils } from '../../src/common/utils/file-failure.utils';
 import { PathContainmentUtils } from '../../src/common/utils/path-containment.utils';
 import type { RunnerConfig } from '../../src/config/config.interface';
 import type { HarnessAdapters } from '../../src/harnesses/harness-adapters';
 import { ConfigCommandsService } from '../../src/machine-settings/config-commands.service';
 import {
+  CacheFolderHoldsHome,
   CacheFolderProtected,
   ConfigCommandRefused,
+  FolderNeverReadAlready,
+  LinkIntoNeverRead,
   MachineSettingsUnreadable,
 } from '../../src/machine-settings/machine-settings.errors';
 import { MachineSettingsService } from '../../src/machine-settings/machine-settings.service';
 import { configArgumentsSchema } from '../../src/machine-settings/machine-settings.validators';
-import { CacheFolderUtils } from '../../src/machine-settings/utils/cache-folder.utils';
+import { FileSystemPlaceUtils } from '../../src/machine-settings/utils/file-system-place.utils';
 import { MachineSettingsUtils } from '../../src/machine-settings/utils/machine-settings.utils';
+import { SandboxFoldersUtils } from '../../src/machine-settings/utils/sandbox-folders.utils';
 
 // `tillerly-runner config` over a real settings file (D176): none written names nothing; a
 // harness's path, caches, folders never read and variables set once each, the user's only, and
 // shown; values removed or unset, the rest kept; a file written before link-allow read with none
 // allowed; a relative path made absolute; a file not of its shape refused, never read as none; a
-// folder of code inside what no session writes refused, removed all the same, one holding it added.
+// folder of code inside what no session writes refused, removed all the same, one holding it added; the
+// home, or what holds it, refused however it is written; a folder never read already, and a link into
+// one, refused (D227).
 
 let dataDir: string;
 let path: string;
@@ -44,7 +51,10 @@ beforeEach(async () => {
     settings,
     new MachineSettingsUtils(),
     harnesses,
-    new CacheFolderUtils(new PathContainmentUtils()),
+    new SandboxFoldersUtils(
+      new PathContainmentUtils(),
+      new FileSystemPlaceUtils(new FileFailureUtils()),
+    ),
   );
 });
 
@@ -184,10 +194,70 @@ describe('tillerly-runner config: the machine’s settings, written by the Runne
     );
   });
 
-  test('Given a folder holding the SSH keys, when it is added, then it is added: what it holds stays closed', async () => {
-    await config(['cache', 'add', homedir()]);
+  test("Given a folder of the home that holds a login's files, when it is added, then it is added: what it holds stays closed", async () => {
+    await config(['cache', 'add', join(homedir(), '.config')]);
 
-    expect(settings.read().caches).toStrictEqual([homedir()]);
+    expect(settings.read().caches).toStrictEqual([join(homedir(), '.config')]);
+  });
+
+  test.each([
+    ['the home', () => homedir()],
+    ['the home written with a dot', () => `${homedir()}/.`],
+    ['the home written through a folder and back', () => join(homedir(), 'x') + '/..'],
+    ['the home in another case', () => homedir().toUpperCase()],
+    ["the home through macOS's data volume", () => `/System/Volumes/Data${homedir()}`],
+    ['a link to the home', () => join(dataDir, 'home-link')],
+    ['the folder holding the home', () => dirname(homedir())],
+    ['the root', () => '/'],
+  ])(
+    'Given %s, when it is added as a folder of code, then it is refused and nothing is written: every session would change the shell’s start files (D227)',
+    async (_what, folder) => {
+      await symlink(homedir(), join(dataDir, 'home-link'));
+
+      await expect(config(['cache', 'add', folder()])).rejects.toThrow(CacheFolderHoldsHome);
+      expect(settings.read().caches).toStrictEqual([]);
+    },
+  );
+
+  test('Given the SSH keys written in another case, when they are added as a folder of code, then they are refused (D227)', async () => {
+    await expect(config(['cache', 'add', join(homedir(), '.SSH', 'cache')])).rejects.toThrow(
+      CacheFolderProtected,
+    );
+  });
+
+  test.each([
+    ['your SSH keys', () => join(homedir(), '.ssh')],
+    ['a folder of a login Tillerly keeps from them', () => join(homedir(), '.aws', 'sso')],
+    ["Tillerly's data", () => dataDir],
+  ])(
+    'Given %s, when it is added as never read, then it is refused as never read already, and nothing is written (D227)',
+    async (_what, folder) => {
+      await expect(config(['no-read', 'add', folder()])).rejects.toThrow(FolderNeverReadAlready);
+      expect(settings.read().noRead).toStrictEqual([]);
+    },
+  );
+
+  test.each([
+    ['your SSH keys', () => join(homedir(), '.ssh')],
+    ['the folder of a login', () => join(homedir(), '.aws')],
+    ["a login's files", () => join(homedir(), '.config', 'gh')],
+    ['a folder the machine keeps from them', () => '/srv/secrets/build'],
+  ])(
+    'Given %s, when links are allowed into it, then it is refused: no session reads it, whatever a link (D227)',
+    async (_what, folder) => {
+      await config(['no-read', 'add', '/srv/secrets']);
+
+      await expect(config(['link-allow', 'add', folder()])).rejects.toThrow(LinkIntoNeverRead);
+      expect(settings.read().linkAllow).toStrictEqual([]);
+    },
+  );
+
+  test('Given a folder outside what is denied, when it is added as never read and as a link’s destination, then both are added', async () => {
+    await config(['no-read', 'add', '/srv/secrets']);
+    await config(['link-allow', 'add', '/srv/build']);
+
+    expect(settings.read().noRead).toStrictEqual(['/srv/secrets']);
+    expect(settings.read().linkAllow).toStrictEqual(['/srv/build']);
   });
 
   test('Given a protected folder written by an older Runner, when it is removed, then it is removed', async () => {

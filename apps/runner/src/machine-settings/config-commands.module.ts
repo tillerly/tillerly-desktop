@@ -4,7 +4,8 @@ import { RunnerConfigModule } from '../config/config.module';
 import { HarnessAdaptersModule } from '../harnesses/harness-adapters.module';
 import { ConfigCommandsService } from './config-commands.service';
 import { MachineSettingsService } from './machine-settings.service';
-import { CacheFolderUtils } from './utils/cache-folder.utils';
+import { SandboxFoldersUtils } from './utils/sandbox-folders.utils';
+import { FileSystemPlaceUtils } from './utils/file-system-place.utils';
 import { MachineSettingsUtils } from './utils/machine-settings.utils';
 
 // tillerly-runner config, in an application of its own (main.ts): no pairing, no connection, no
@@ -14,7 +15,8 @@ import { MachineSettingsUtils } from './utils/machine-settings.utils';
   providers: [
     MachineSettingsService,
     MachineSettingsUtils,
-    CacheFolderUtils,
+    FileSystemPlaceUtils,
+    SandboxFoldersUtils,
     ConfigCommandsService,
   ],
 })

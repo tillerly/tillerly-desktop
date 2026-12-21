@@ -21,25 +21,28 @@ import {
   configListWordSchema,
   variableNameSchema,
 } from '../protocol/machine-settings/machine-settings.validators';
+import { NO_REFUSAL } from './machine-settings.constants';
+import type { ProtectedPlaces } from './machine-settings.interface';
 import type { ConfigArguments, MachineSettingsList } from './machine-settings.types';
 import { configValueSchema } from './machine-settings.validators';
 import { MachineSettingsService } from './machine-settings.service';
-import { CacheFolderUtils } from './utils/cache-folder.utils';
 import { MachineSettingsUtils } from './utils/machine-settings.utils';
+import { SandboxFoldersUtils } from './utils/sandbox-folders.utils';
 
 // tillerly-runner config (D176): the machine's settings written by its
 // person from a terminal, or by Tillerly Desktop for them, the Runner their one writer — `show`, `<harness>-path <path> | --unset`, and
 // `cache`, `no-read`, `variable`, `link-allow` with `add` or `remove`. A path is made absolute from the terminal's
-// folder; a folder of code its sessions would never write all the same is refused (CacheFolderUtils).
+// folder; a folder the sandbox would not honour is refused (SandboxFoldersUtils, D227).
 // What it did, printed.
 @Injectable()
 export class ConfigCommandsService {
-  // Each list by its word, and how a value of it is read.
+  // Each list by its word, and how a value of it is read. A folder of code is made absolute alone: `/`,
+  // which the protocol's path refuses in zod's words, is refused as what holds the home (D227).
   private readonly lists: Record<
     ConfigListWord,
     { list: MachineSettingsList; valueOf: (value: string) => string }
   > = {
-    cache: { list: 'caches', valueOf: (value) => absolutePathSchema.parse(resolve(value)) },
+    cache: { list: 'caches', valueOf: (value) => resolve(value) },
     'no-read': { list: 'noRead', valueOf: (value) => absolutePathSchema.parse(resolve(value)) },
     variable: { list: 'variables', valueOf: (value) => variableNameSchema.parse(value) },
     'link-allow': {
@@ -56,28 +59,26 @@ export class ConfigCommandsService {
     remove: (settings, list, value) => this.utils.withRemoved(settings, list, value),
   };
 
-  // What refuses a value added to a list, or removed from it: only a folder of code added, inside what
-  // a session never writes.
+  // What refuses a value added to a list, or removed from it: a folder added that the sandbox would
+  // not honour (D227) — the home as a folder of code, a folder never read already, a link into one.
   private readonly refusals: Record<
     ConfigListAction,
-    Record<ConfigListWord, (value: string, settings: MachineSettings) => DomainError | null>
+    Record<
+      ConfigListWord,
+      (value: string, settings: MachineSettings) => Promise<DomainError | null>
+    >
   > = {
     add: {
-      cache: (value, settings) =>
-        this.caches.refusalOf(value, {
-          home: homedir(),
-          dataDir: this.config.dataDir,
-          noRead: settings.noRead,
-        }),
-      'no-read': () => null,
-      variable: () => null,
-      'link-allow': () => null,
+      cache: (value, settings) => this.folders.cacheRefusalOf(value, this.placesOf(settings)),
+      'no-read': (value, settings) => this.folders.noReadRefusalOf(value, this.placesOf(settings)),
+      variable: () => NO_REFUSAL,
+      'link-allow': (value, settings) => this.folders.linkRefusalOf(value, this.placesOf(settings)),
     },
     remove: {
-      cache: () => null,
-      'no-read': () => null,
-      variable: () => null,
-      'link-allow': () => null,
+      cache: () => NO_REFUSAL,
+      'no-read': () => NO_REFUSAL,
+      variable: () => NO_REFUSAL,
+      'link-allow': () => NO_REFUSAL,
     },
   };
 
@@ -95,7 +96,7 @@ export class ConfigCommandsService {
     private readonly settings: MachineSettingsService,
     private readonly utils: MachineSettingsUtils,
     private readonly harnesses: HarnessAdapters,
-    private readonly caches: CacheFolderUtils,
+    private readonly folders: SandboxFoldersUtils,
   ) {}
 
   // What a command's word does, the first way that holds: show, a list, else a harness's path.
@@ -142,9 +143,14 @@ export class ConfigCommandsService {
     const { list, valueOf } = this.lists[word];
     const settings = this.settings.read();
     const value = valueOf(configValueSchema.parse(positionals[3]));
-    assertNoRefusal(this.refusals[action][word](value, settings));
+    assertNoRefusal(await this.refusals[action][word](value, settings));
     const changed = this.actions[action](settings, list, value);
     await this.settings.write(changed);
     return changed;
+  }
+
+  // Where no session writes or reads on this machine, by its settings.
+  private placesOf(settings: MachineSettings): ProtectedPlaces {
+    return { home: homedir(), dataDir: this.config.dataDir, noRead: settings.noRead };
   }
 }

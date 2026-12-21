@@ -33,3 +33,37 @@ export class CacheFolderProtected extends RejectedError {
     );
   }
 }
+
+// A folder of code that is the home, or holds it (D227): `/`, `~`, `~/.` would let every session change
+// the shell's start files and what starts at the next login, outside the sandbox.
+export class CacheFolderHoldsHome extends RejectedError {
+  readonly code = 'CACHE_FOLDER_HOLDS_HOME';
+
+  constructor(folder: string) {
+    super(
+      `${folder} is your home, or holds it: add a folder inside your home, never your home itself`,
+    );
+  }
+}
+
+// A folder added as never read that no session reads already (D227): Tillerly's data, the SSH keys, a
+// login's files, the folders of the logins it keeps from them. Added, it would read as one more.
+export class FolderNeverReadAlready extends RejectedError {
+  readonly code = 'FOLDER_NEVER_READ_ALREADY';
+
+  constructor(folder: string) {
+    super(`${folder} is never read by a session already: Tillerly keeps it from them`);
+  }
+}
+
+// A folder links may lead to that no session reads (D227): allowed, a link there would still be denied
+// by the sandbox, and the list would say otherwise.
+export class LinkIntoNeverRead extends RejectedError {
+  readonly code = 'LINK_INTO_NEVER_READ';
+
+  constructor(folder: string) {
+    super(
+      `${folder} is never read by a session (Tillerly's data, your SSH keys, a login's files or a folder kept from them): no link may lead there`,
+    );
+  }
+}
