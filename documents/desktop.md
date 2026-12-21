@@ -537,8 +537,10 @@ sequenceDiagram
   written only. Removed, the other way round. The first step refused ends them, what it said shown as a
   command's failure.
 - **A name the page may not set**: the ones the service records itself (PATH, LANG, NODE_EXTRA_CA_CERTS,
-  the data folder) and those that change how Node, npm, Electron or the loader run the Runner
-  (`NODE_OPTIONS`, `LD_*`, `DYLD_*`…, `UNSETTABLE_VARIABLES`): `settableNameSchema`, the bridge's, refuses
+  the data folder) and those that change how Node, npm, Electron, the loader, a shell, Python, Perl, Ruby
+  or the JVM start what the Runner runs (`NODE_OPTIONS`, `LD_*`, `DYLD_*`, `BASH_ENV`, `ZDOTDIR`,
+  `PYTHONSTARTUP`, `JAVA_TOOL_OPTIONS`…, `UNSETTABLE_VARIABLES`, D225) — a proxy and the certificates a
+  company's network needs stay the person's to set —: `settableNameSchema`, the bridge's, refuses
   them in the main process, and the page says so as the name is typed, by why — each reason its own schema
   of the bridge (`unrecordedNameSchema`, `startNeutralNameSchema`) and its own row of `NAME_RULES`
   (`features/machine/variables.ts`): "Tillerly sets this one itself" for the first, "It changes how each

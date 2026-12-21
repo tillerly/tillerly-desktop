@@ -16,7 +16,7 @@ const caching = (path: string) =>
   machineChangeSchema.safeParse({ kind: 'add_cache', path }).success;
 
 describe('the variables the page may change', () => {
-  test.each(['GCP_PROJECT', 'HTTPS_PROXY', 'NODE_EXTRA_OPTS'])(
+  test.each(['GCP_PROJECT', 'HTTPS_PROXY', 'SSL_CERT_FILE', 'NODE_EXTRA_OPTS'])(
     'Given %s, when it is set, then it is taken',
     (name) => {
       expect(setting(name)).toBe(true);
@@ -32,6 +32,12 @@ describe('the variables the page may change', () => {
     'LD_PRELOAD',
     'ELECTRON_RUN_AS_NODE',
     'npm_config_prefix',
+    'BASH_ENV',
+    'ZDOTDIR',
+    'PYTHONSTARTUP',
+    'PERL5OPT',
+    'RUBYOPT',
+    'JAVA_TOOL_OPTIONS',
     '1NAME',
   ])(
     'Given %s, which the service records itself, changes how a command runs or is no name, when it is set or removed, then it is refused',

@@ -57,7 +57,8 @@ export const machine = {
       invalid: 'Letters, digits and _, not starting with a digit.',
       // The two reasons a name is refused, each said as it is (the bridge's unrecordedNameSchema,
       // startNeutralNameSchema): PATH, LANG, NODE_EXTRA_CA_CERTS and the data folder are the service's
-      // own; NODE_OPTIONS, LD_*, DYLD_*, ELECTRON_*, npm's settings change how what runs the sessions starts.
+      // own; NODE_OPTIONS, LD_*, DYLD_*, ELECTRON_*, npm's settings, a shell's, Python's, Perl's, Ruby's and
+      // the JVM's start options change how what runs the sessions starts (D225).
       recorded: 'Tillerly sets this one itself: choose another name.',
       startChanging: 'It changes how each command of your sessions starts: choose another name.',
       taken: 'Already a variable: change it instead.',

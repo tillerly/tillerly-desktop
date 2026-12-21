@@ -441,6 +441,14 @@ test.describe('Tillerly on this machine (D184, D185)', () => {
       ).toBeVisible();
       await expect(dialog.getByText('Tillerly sets this one itself')).toBeHidden();
       await expect(adding).toBeDisabled();
+      // A shell's start file runs before each command too (D225).
+      await dialog.getByLabel('Name').fill('BASH_ENV');
+      await expect(
+        dialog.getByText(
+          'It changes how each command of your sessions starts: choose another name.',
+        ),
+      ).toBeVisible();
+      await expect(adding).toBeDisabled();
       await dialog.getByLabel('Name').fill('GCP_PROJECT');
       await adding.click();
       await expect(dialog).toBeHidden();

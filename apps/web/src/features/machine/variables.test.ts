@@ -19,6 +19,10 @@ describe('the name of a variable', () => {
     ['NODE_OPTIONS', 'startChanging'],
     ['DYLD_INSERT_LIBRARIES', 'startChanging'],
     ['npm_config_prefix', 'startChanging'],
+    ['JAVA_TOOL_OPTIONS', 'startChanging'],
+    ['BASH_ENV', 'startChanging'],
+    ['HTTPS_PROXY', null],
+    ['SSL_CERT_FILE', null],
     ['NPM_TOKEN', 'taken'],
   ])('Given %s typed for a new variable, then its refusal is %s', (typed, refusal) => {
     expect(nameRefusalOf(ADD, typed, NAMES)).toBe(refusal);
