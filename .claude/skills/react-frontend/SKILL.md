@@ -624,3 +624,6 @@ ones you actually checked:
       videos"), and what it showed wrong fixed. `npm run e2e:changed` (in `verify` and the Stop hook)
       refuses a change of `apps/web/src` with no spec changed
 - [ ] `npm run verify` passes
+- [ ] the change is handed over for the person's review of the code, its
+      commits split and their trees written, and nothing committed before
+      they read it (`retro`, "Close")

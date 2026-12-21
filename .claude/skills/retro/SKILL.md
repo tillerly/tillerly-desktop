@@ -73,6 +73,25 @@ what slips through.
 
 ## 4. Close
 
-The retro ends the work: then the report, and the question the work leaves (a commit, the next
-step). Invoking this skill is what the Stop hook reads; a retro written without it is not seen, and
-the session is asked again.
+The retro ends the agent's work: then the report, and the question the work leaves (a commit, the
+next step). Invoking this skill is what the Stop hook reads; a retro written without it is not seen,
+and the session is asked again.
+
+**The last step of every change is the person's review of the code, by hand.** The agent finishes
+every step before it — the code, its tests and its nodes, `security-review`, `standards-review`,
+`npm run verify`, `npm run e2e` and its videos, this retro — and commits nothing: a change read
+whole by its author's tools is still read by no person, and a commit made before that review is one
+the review has to undo. So the report hands the change over for review:
+
+- **split into small commits, one concern each, in the order they are read**: a rule of a skill, a
+  rule of the code, its words, the review's fixes. Each names its files, its size and what to read
+  first, so that a person can review one commit in one sitting;
+- **each commit's state fixed without committing it**: when its part is done and staged, the tree is
+  written (`git write-tree`) and noted with its message in the session's scratchpad; the commits are
+  made from those trees, in order, once the review is done. Parts that touch the same file stay
+  separable that way, and no commit exists before the review;
+- **what was not checked said beside it** — the browser in light and dark, the sidebar collapsed,
+  the API refusing —, so that the review knows what no tool looked at.
+
+What the review asks for is changed, under the skill of its app, and its gate runs again. A commit
+is made only once the person has read it and said so; a push only on their word.

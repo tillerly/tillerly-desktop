@@ -1085,3 +1085,6 @@ ones you actually checked:
       `apps/api/src`, `apps/api/prisma`, `apps/web/src`, `apps/admin/src` or
       `packages/ui/src` with no spec changed
 - [ ] `npm run verify` passes
+- [ ] the change is handed over for the person's review of the code, its
+      commits split and their trees written, and nothing committed before
+      they read it (`retro`, "Close")
