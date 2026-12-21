@@ -132,6 +132,14 @@ found is fixed **and** becomes a rule of `eslint.config.mjs`, its comment saying
 the defect (D165). A choice that has more than one defensible answer is asked,
 never taken.
 
+**A new rule over a value is read against the rule the code already holds for it, and grepped
+against the values the tests write, before the gate.** An email, a URL, a day: the contract reads each
+somewhere already, and its tests write values the new rule must take. A Basic credential's username
+was refused unless it matched zod's email pattern, while a person's email is read as a browser's field
+reads one (`userEmailSchema`, HTML5), which takes the development person's `developer@localhost`; the
+isolation audit (`apps/api/test/isolation/`) writes that email as a credential's username, and only
+`verify`, minutes later, said so.
+
 **When a default is removed, every use of the value is read again, and what it destroys.** A default
 can be what keeps a value safe, as a fixed name does: the end-to-end stack drops and makes again the
 database `E2E_DATABASE` names (`e2e/stack/database.ts`), on the server of `DATABASE_URL` — were the name
