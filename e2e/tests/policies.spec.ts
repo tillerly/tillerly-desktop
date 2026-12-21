@@ -2,11 +2,12 @@ import { randomInt, randomUUID } from 'node:crypto';
 import { expect, test } from './support/answers';
 import { seedConfinedSession } from './support/runs';
 import { signIn } from './support/stack-api';
+import { PORTS } from '../stack/stack.constants';
 
 // Policies by agent, in the sidebar after Outcomes (D153, D155, D156): a tab per agent — its tools by server, what its sessions
 // were refused with Allow, its commands, network and command secrets —, what the code always refuses.
 test.describe('Policies: what each agent may do (D153, D155, D156)', () => {
-  test('Given the member on Policies, when they allow their code host, its address, the cloud’s metadata written as a number and a whole top-level domain, then each is refused in the dialog with why, and none is listed', async ({
+  test('Given the member on Policies, when they allow their code host, its address, a name below it, the cloud’s metadata written as a number, a whole top-level domain, a registry every session reaches and the API’s port on another machine, then each is refused in the dialog with why, and none is listed (D226)', async ({
     page,
   }) => {
     await signIn(page);
@@ -14,22 +15,35 @@ test.describe('Policies: what each agent may do (D153, D155, D156)', () => {
     await expect(page.getByRole('tab', { name: /Resolver/, selected: true })).toBeVisible();
     const network = page.getByRole('region', { name: 'Network' });
     const refusals = [
-      ['github.com', "github.com is a code host's: a session never reaches it"],
-      ['140.82.121.5', "140.82.121.5 is a code host's: a session never reaches it"],
-      ['2852039166', '2852039166 is where a cloud serves its metadata and its credentials'],
-      ['*.com', '*.com names every host of a whole top-level domain'],
+      ['github.com', 443, "github.com is a code host's: a session never reaches it"],
+      ['140.82.121.5', 443, "140.82.121.5 is a code host's: a session never reaches it"],
+      ['gist.github.com', 443, "gist.github.com is a code host's: a session never reaches it"],
+      ['2852039166', 443, '2852039166 is where a cloud serves its metadata and its credentials'],
+      ['*.com', 443, '*.com names every host of a whole top-level domain'],
+      [
+        'registry.npmjs.org',
+        443,
+        'registry.npmjs.org is already reachable by every session: it needs no rule.',
+      ],
+      [
+        '192.168.0.9',
+        PORTS.api,
+        `The API's port (${PORTS.api}) is never reached by a session, on any host.`,
+      ],
     ] as const;
 
-    for (const [host, why] of refusals) {
+    for (const [host, port, why] of refusals) {
       await network.getByRole('button', { name: 'Allow a host' }).click();
       const dialog = page.getByRole('dialog', { name: 'Allow a host' });
       await dialog.getByLabel('Host').fill(host);
-      await dialog.getByLabel('Port').fill('443');
+      await dialog.getByLabel('Port').fill(String(port));
       await dialog.getByRole('button', { name: 'Allow' }).click();
       await expect(dialog).toContainText(why);
       await page.keyboard.press('Escape');
       await expect(dialog).toBeHidden();
-      await expect(network.getByRole('listitem').filter({ hasText: `${host}:443` })).toHaveCount(0);
+      await expect(
+        network.getByRole('listitem').filter({ hasText: `${host}:${port}` }),
+      ).toHaveCount(0);
     }
   });
 

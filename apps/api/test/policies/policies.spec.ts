@@ -190,7 +190,13 @@ describe("The code's fixed limits on a member's Policy (D153)", () => {
     ).toBe('AGENT_RUNS_NO_COMMAND');
   });
 
-  test("Given the API's port on the loopback, when it is a destination, then it is refused; another port of the loopback is not", () => {
+  test("Given the API's port, when it is a destination on the loopback or any other host, then it is refused — the proxy closes it on every one —; another port of the loopback is not (D226)", () => {
+    expect(
+      refusalOf({ kind: 'destination', host: '192.168.0.9', port: API_PORT, agents: ['resolver'] }),
+    ).toBe('DESTINATION_NEVER_REACHED');
+    expect(
+      refusalOf({ kind: 'destination', host: 'lvh.me', port: API_PORT, agents: ['resolver'] }),
+    ).toBe('DESTINATION_NEVER_REACHED');
     expect(
       refusalOf({ kind: 'destination', host: 'localhost', port: API_PORT, agents: ['resolver'] }),
     ).toBe('DESTINATION_NEVER_REACHED');
@@ -216,7 +222,18 @@ describe("The code's fixed limits on a member's Policy (D153)", () => {
     ['0xa9.0xfe.0xa9.0xfe', 80, 'DESTINATION_CLOUD_METADATA'],
     ['metadata.google.internal', 80, 'DESTINATION_CLOUD_METADATA'],
     ['100.100.100.200', 80, 'DESTINATION_CLOUD_METADATA'],
-    ['*.githubusercontent.com', 443, null],
+    // A registry every session reaches already: no rule is needed (D226).
+    ['*.githubusercontent.com', 443, 'DESTINATION_ALREADY_REACHABLE'],
+    ['codeload.github.com', 443, 'DESTINATION_ALREADY_REACHABLE'],
+    ['registry.npmjs.org', 443, 'DESTINATION_ALREADY_REACHABLE'],
+    ['registry.npmjs.org', 8443, null],
+    ['objects.githubusercontent.com', 443, 'DESTINATION_ALREADY_REACHABLE'],
+    // A name below a code host's is the code host's (D226).
+    ['gist.github.com', 443, 'DESTINATION_CODE_HOST'],
+    ['pages.gitlab.com', 443, 'DESTINATION_CODE_HOST'],
+    // A link-local address is where a cloud serves its metadata.
+    ['169.254.10.1', 80, 'DESTINATION_CLOUD_METADATA'],
+    ['192.168.0.9', 8080, null],
     ['*.example.com', 443, null],
     ['notgithub.com', 443, null],
     ['203.0.113.7', 443, null],

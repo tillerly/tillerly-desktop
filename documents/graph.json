@@ -767,7 +767,6 @@
         "apps/runner/src/common/utils/file-failure.utils.ts",
         "apps/runner/test/common/file-failure.spec.ts",
         "apps/runner/src/machine-settings/",
-        "apps/runner/src/code-hosts/",
         "apps/runner/test/machine-settings/",
         "apps/api/test/runners/runner-ask-events.spec.ts",
         "e2e/tests/runner-link.spec.ts",

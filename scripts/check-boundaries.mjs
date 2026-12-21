@@ -50,8 +50,9 @@
  *                      adapter's folder
  *   a vendor's or a harness's name     in no identifier and no string of the domain's code, in the
  *                      API and the Runner — only in providers/ and harnesses/, which hold the adapters
- *                      (and the Runner's code-hosts/, the downloads of the code hosts, D176, and the
- *                      protocol's never-reached.constants.ts, the code hosts no session reaches, D213)
+ *                      (and the protocol's registries.constants.ts, the registries and the code hosts'
+ *                      downloads every session reaches, D226, and its never-reached.constants.ts, the
+ *                      code hosts no session reaches, D213)
  *                      and their lists; a comment may name one. The names are read from the
  *                      tree: the folders of providers/, the names its adapters' files start with
  *                      (bitbucket.client.ts), and the harnesses
@@ -352,12 +353,12 @@ const VENDOR_NAMES = Array.from(
 );
 const NAMED = new RegExp(VENDOR_NAMES.join('|'), 'i');
 // Where the names belong: the adapters' folders and their lists, the harnesses' contracts in the
-// protocol (D96), and the Runner's fixed lists of the code hosts — their anonymous downloads (D176:
-// the Runner has no providers/) and, read by the API too, those no session reaches (D213).
-const RUNNER_CODE_HOSTS = 'apps/runner/src/code-hosts/';
+// protocol (D96), and the protocol's fixed lists of the code hosts, read by the API and the Runner —
+// the registries and their anonymous downloads every session reaches (D226), and those no session
+// reaches (D213).
 const NAME_HOMES = [PROVIDERS].concat(HARNESS_HOMES, [
   'apps/runner/src/protocol/harnesses/',
-  RUNNER_CODE_HOSTS,
+  'apps/runner/src/protocol/sandbox/registries.constants.ts',
   'apps/runner/src/protocol/sandbox/never-reached.constants.ts',
 ]);
 // A comment may name a vendor: block comments and line comments are blanked, line by line, before

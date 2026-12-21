@@ -6,9 +6,8 @@ import {
   LINK_LOCAL_RANGES,
   LOOPBACK_RANGES,
   NEVER_REACHED_RANGES,
-  REGISTRY_HOSTS,
-  REGISTRY_PORT,
 } from '../egress.constants';
+import { REGISTRY_HOSTS, REGISTRY_PORT } from '../../protocol/sandbox/registries.constants';
 import type {
   AddressRange,
   AddressRule,

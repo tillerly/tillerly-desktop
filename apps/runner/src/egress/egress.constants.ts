@@ -1,4 +1,3 @@
-import { CODE_HOST_DOWNLOADS } from '../code-hosts/code-hosts.constants';
 import {
   CLOUD_METADATA_RANGES,
   CODE_HOST_RANGES,
@@ -72,42 +71,6 @@ export const CLIENT_HELLO_MAX_BYTES = TLS.recordHeader + 16_384;
 // Hello's, and the draft before it (ESNI). Its outer name may be a registry's while the host serves a
 // code host by the inner one: no client a session runs sends them.
 export const HIDDEN_NAME_EXTENSIONS: readonly number[] = [0xfe0d, 0xffce];
-
-// The registries every confined session reaches (D202), on REGISTRY_PORT: the public registries of the
-// usual ecosystems and the containers', then a code host's anonymous downloads (CODE_HOST_DOWNLOADS,
-// where the Runner names its code hosts; their hosts with a login stay unreachable, D87). Every other
-// host is a destination of the member's Policy, or asked of them. A name as a destination rule writes
-// it: the host itself, `*.host` for every name below it.
-export const REGISTRY_HOSTS: readonly string[] = [
-  // npm
-  'registry.npmjs.org',
-  'registry.yarnpkg.com',
-  'nodejs.org',
-  // PyPI
-  'pypi.org',
-  'files.pythonhosted.org',
-  // Maven and Gradle
-  'repo.maven.apache.org',
-  'repo1.maven.org',
-  'plugins.gradle.org',
-  'services.gradle.org',
-  // Go
-  'proxy.golang.org',
-  'sum.golang.org',
-  // Rust
-  'crates.io',
-  'index.crates.io',
-  'static.crates.io',
-  // RubyGems
-  'rubygems.org',
-  'index.rubygems.org',
-  // Containers
-  'registry-1.docker.io',
-  'auth.docker.io',
-  'production.cloudflare.docker.com',
-  'ghcr.io',
-].concat(CODE_HOST_DOWNLOADS);
-export const REGISTRY_PORT = 443;
 
 // The rule a refusal names, to the agent (the answer's body) and in the run's log.
 export const REFUSAL_RULES: Record<DestinationRefusal, string> = {

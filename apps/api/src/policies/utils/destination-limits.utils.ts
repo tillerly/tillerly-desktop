@@ -7,9 +7,14 @@ import {
   CODE_HOST_NAMES,
   CODE_HOST_RANGES,
 } from '@tillerly/runner/protocol/sandbox/never-reached.constants';
-import type { DomainError } from '../../common/domain-error';
-import { LOOPBACK_HOSTS, LOOPBACK_RANGES, WHOLE_DOMAIN } from '../policies.constants';
 import {
+  REGISTRY_HOSTS,
+  REGISTRY_PORT,
+} from '@tillerly/runner/protocol/sandbox/registries.constants';
+import type { DomainError } from '../../common/domain-error';
+import { WHOLE_DOMAIN } from '../policies.constants';
+import {
+  DestinationAlreadyReachable,
   DestinationNeverReached,
   DestinationOfCloudMetadata,
   DestinationOfCodeHost,
@@ -18,20 +23,22 @@ import {
 import type { DestinationLimitRow } from '../policies-internal.interface';
 
 // The code's fixed limits on a destination rule (D153), the protocol's (never-reached.constants), which
-// the Runner's proxy holds again by name and by address: never this machine's API's port on the
-// loopback, never a whole top-level domain, never a code host — by its name, a `*.` covering one, or
-// an address of its published ranges —, never where a cloud serves its metadata. A host is read as the
+// the Runner's proxy holds again by name and by address — a rule it would never honour is refused when
+// it is written (D226): never the API's port, on any host — the proxy closes it on every one —, never a
+// registry every session reaches already (registries.constants), never a whole top-level domain, never
+// a code host — by its name, a name below one, a `*.` covering one, or an address of its published
+// ranges —, never where a cloud serves its metadata — every link-local address among it. A name the person
+// owns that resolves to this machine is no limit: a rule may open the loopback, the API's port aside. A host is read as the
 // address it is before it is compared: `2852039166` and `0xa9.0xfe.0xa9.0xfe` are 169.254.169.254,
 // `0x7f.1` is 127.0.0.1, as every client reads them. The first row that holds is the refusal.
 @Injectable()
 export class DestinationLimitsUtils {
-  private readonly loopback = this.listOf(LOOPBACK_RANGES);
   private readonly codeHosts = this.listOf(CODE_HOST_RANGES);
   private readonly metadata = this.listOf(CLOUD_METADATA_RANGES);
 
   private readonly rows: readonly DestinationLimitRow[] = [
     {
-      holds: (host, port, apiPort) => port === apiPort && this.isLoopback(host),
+      holds: (_host, port, apiPort) => port === apiPort,
       refusalOf: (_written, apiPort) => new DestinationNeverReached(apiPort),
     },
     {
@@ -39,7 +46,14 @@ export class DestinationLimitsUtils {
       refusalOf: (written) => new DestinationWholeDomain(written),
     },
     {
-      holds: (host) => this.names(CODE_HOST_NAMES, host) || this.within(this.codeHosts, host),
+      holds: (host, port) => port === REGISTRY_PORT && this.isRegistry(host),
+      refusalOf: (written) => new DestinationAlreadyReachable(written),
+    },
+    {
+      holds: (host) =>
+        this.names(CODE_HOST_NAMES, host) ||
+        this.below(CODE_HOST_NAMES, host) ||
+        this.within(this.codeHosts, host),
       refusalOf: (written) => new DestinationOfCodeHost(written),
     },
     {
@@ -63,8 +77,20 @@ export class DestinationLimitsUtils {
       : new URL(`http://${host}`).hostname;
   }
 
-  private isLoopback(host: string): boolean {
-    return LOOPBACK_HOSTS.includes(host) || this.within(this.loopback, host);
+  // Whether a host is a registry of the list, as the proxy reads it: a registry's name, a name below a
+  // `*.` of the list, or that `*.` itself — never a pattern that covers more than a registry.
+  private isRegistry(host: string): boolean {
+    return REGISTRY_HOSTS.some(
+      (registry) =>
+        registry === host ||
+        (registry.startsWith('*.') && !host.startsWith('*.') && host.endsWith(registry.slice(1))),
+    );
+  }
+
+  // Whether a host is a name below one of the names (`gist.github.com` below `github.com`): the code
+  // host serves it, from the addresses the proxy refuses.
+  private below(names: readonly string[], host: string): boolean {
+    return names.some((name) => host.endsWith(`.${name}`));
   }
 
   // Whether a host or a pattern names one of the names: the name itself, or a `*.` below which it is.

@@ -31,11 +31,6 @@ export const ALL_TOOLS = '*';
 // A tool's name as an MCP server gives it.
 export const POLICY_TOOL_NAME = /^[A-Za-z0-9_.-]{1,128}$/;
 
-// This machine's loopback, as a destination rule names it — by name, or by an address of its ranges,
-// the unspecified one included —: what the port of the API is never reached on.
-export const LOOPBACK_HOSTS: readonly string[] = ['localhost'];
-export const LOOPBACK_RANGES: readonly string[] = ['127.0.0.0/8', '0.0.0.0/8'];
-
 // A destination naming every host of a top-level domain: `*.` and one label.
 export const WHOLE_DOMAIN = /^\*\.[a-z0-9-]+$/;
 

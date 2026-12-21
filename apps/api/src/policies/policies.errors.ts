@@ -50,7 +50,7 @@ export class DestinationNeverReached extends RejectedError {
   readonly code = 'DESTINATION_NEVER_REACHED';
 
   constructor(port: number) {
-    super(`The API's port on this machine (${port}) is never reached by a session.`);
+    super(`The API's port (${port}) is never reached by a session, on any host.`);
   }
 }
 
@@ -76,6 +76,15 @@ export class DestinationOfCloudMetadata extends RejectedError {
     super(
       `${host} is where a cloud serves its metadata and its credentials: a session never reaches it.`,
     );
+  }
+}
+
+// A registry every confined session reaches already, on its port (D202): no rule is needed (D226).
+export class DestinationAlreadyReachable extends RejectedError {
+  readonly code = 'DESTINATION_ALREADY_REACHABLE';
+
+  constructor(host: string) {
+    super(`${host} is already reachable by every session: it needs no rule.`);
   }
 }
 

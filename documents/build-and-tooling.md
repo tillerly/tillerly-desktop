@@ -490,9 +490,9 @@ provider, a service importing the list, and the Runner's Claude adapter importin
 
 **The names: no vendor and no harness in the domain's code** (D130). The same
 script reads every line of `apps/api/src` and `apps/runner/src`, but `providers/`, the two
-`harnesses/` folders, `apps/runner/src/protocol/harnesses/`, `apps/runner/src/code-hosts/` and the protocol's
-`sandbox/never-reached.constants.ts` — where the adapters, their lists, the harnesses' contracts, the Runner's
-list of the code hosts' downloads (D176) and the protocol's of the code hosts no session reaches (D213) are —, with its block and line comments blanked (a `//` in a string, a URL, is no
+`harnesses/` folders, `apps/runner/src/protocol/harnesses/` and the protocol's
+`sandbox/registries.constants.ts` and `sandbox/never-reached.constants.ts` — where the adapters, their lists, the harnesses' contracts, the protocol's
+list of the registries and the code hosts' downloads every session reaches (D226) and its list of the code hosts no session reaches (D213) are —, with its block and line comments blanked (a `//` in a string, a URL, is no
 comment), and fails, naming the file, the line and the name, on any identifier or string that holds a
 vendor's or a harness's name, case aside. A comment may name one. The names are read from the tree,
 never listed: the folders of `providers/` (`atlassian`, `buildkite`, `datadog`, `slack`), the first word
