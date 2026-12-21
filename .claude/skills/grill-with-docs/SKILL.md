@@ -121,6 +121,14 @@ How the tree is walked:
   the whole unit and leaves out the variables the person had added to it. The
   build had to repair by `env` then `start` instead. The option names each
   thing the command replaces, resets or ends, beside what it does.
+- **An option that tries something before it is stored names how every reader of
+  the stored thing would be given it.** A reader that looks it up by a key, behind
+  a port, never sees what the trial carries: a token offered as tested in memory
+  before it was stored was read, by every vendor's client, as the credential
+  stored for the connector's key — the trial would have tested the old token and
+  stored a refused one. The build stopped on a question the grilling should have
+  answered; read each reader behind the port, not only the service that starts
+  the trial, and offer how the tried value reaches them.
 - **An option that asks a harness's sandbox to deny something names the setting that denies
   it**, read in the harness's own code (its binary, its bundle), never in its documentation; **an
   option that orders the steps of a security check is read against "A security check refuses before
