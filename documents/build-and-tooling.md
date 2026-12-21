@@ -412,7 +412,6 @@ browser ─► http://localhost:5173  (Vite, HMR)       (no dashboard: D106, the
   | `no-restricted-syntax`, more than four parameters | a parameter object not yet named; a constructor is left out (its collaborators are injected), and a test's table of cases |
   | `no-restricted-syntax`, in `apps/api/src/providers/` but its `*.validators.ts` | `?? []` and `?? ''` — a vendor's missing field is settled in its schema —, and an empty text passed in a call's object to fit a signature |
   | `no-restricted-syntax`, the word on screen (`MACHINE_ON_SCREEN`), in the sources of every package | "Runner" in a string, a template's text or JSX's: what a person reads says *machine* (D205), and a refusal, a waiting reason or a session's log line is read on a page as the bundle's words are. Left out: a call of a logger, a constant named `FORMER_…` — the sentences the sessions ended before keep — and `Tillerly Runner`, the name of the files the system holds. The agents' prompts are Markdown, which no rule reads: `prompt-text.spec.ts` holds them |
-  | `no-restricted-syntax`, a pattern without words (`PATTERN_IN_WORDS`), in the API's `*.validators.ts` and the protocol's | a `.regex(` given a pattern alone: zod's refusal read the regular expression to the caller (`must match pattern /^(?:(?:\*\.)?[a-z0-9]…$/` at a destination's host); its second argument says the rule in words ([http-edge](http-edge.md#input-validation)) |
   | `no-restricted-properties`, the scanner alone (`NO_BARE_SCANNER`), in every script the lint reads, its JavaScript included | `ts.createScanner`: run without the grammar it takes JSX text and a template's text after a substitution for code, so the comments it reports are wrong both ways; the syntax tree's `getLeadingCommentRanges` and `getTrailingCommentRanges` give them |
   | `@typescript-eslint/no-unnecessary-condition` | a `??` or a `?.` on what is never missing |
   | `@typescript-eslint/no-explicit-any`, `no-non-null-assertion`, `no-floating-promises` | the typing rules of the standards, and a promise nobody awaits |
@@ -918,6 +917,11 @@ sequenceDiagram
 
 ## Gotchas
 
+- **A root script that runs a workspace's ends with `--` when it takes arguments**: `npm run package --
+  --arch arm64,x64` runs the root's `npm run package -w @tillerly/desktop --`, and the trailing `--`
+  is what hands `--arch arm64,x64` to `package.mjs`. Without it the inner npm reads `--arch` as its
+  own configuration ("Unknown env config") and the script receives `arm64,x64` alone, which
+  `parseArgs` refuses.
 - **The release's signing identity is made without Xcode when Xcode refuses it.** Xcode's Manage
   Certificates can answer "This operation can only be performed by the Account Holder" to the Account
   Holder of an Individual membership; the Apple Developer site makes the same _Developer ID

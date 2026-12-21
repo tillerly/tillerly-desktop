@@ -21,7 +21,7 @@
     "build": "npm run build -w @tillerly/runner && npm run build -w @tillerly/api && npm run build -w @tillerly/web",
     "runner": "npm run start -w @tillerly/runner --",
     "desktop:build": "npm run bundle -w @tillerly/desktop",
-    "package": "npm run package -w @tillerly/desktop",
+    "package": "npm run package -w @tillerly/desktop --",
     "start": "concurrently -n api,runner -c blue,green \"npm run start -w @tillerly/api\" \"npm run start -w @tillerly/runner\"",
     "test": "npm run test -w @tillerly/api && npm run test -w @tillerly/runner && npm run test -w @tillerly/desktop && npm run test -w @tillerly/ui && npm run test -w @tillerly/web && npm run test -w @tillerly/admin",
     "e2e": "npm run db:up && npm run e2e -w @tillerly/e2e --",
