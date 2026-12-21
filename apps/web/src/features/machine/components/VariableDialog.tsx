@@ -1,4 +1,5 @@
-import { useId, useState } from 'react';
+import { type RefObject, useId, useState } from 'react';
+import { focusBackTo } from '@tillerly/ui/molecules/focus-back';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@tillerly/ui/atoms/button';
 import {
@@ -28,15 +29,24 @@ interface VariableDialogProps {
   // None while the dialog is closed.
   target: VariableTarget | null;
   names: readonly string[];
+  // The button that opened it, which the focus comes back to: the dialog is opened by its state, and
+  // has no trigger of its own.
+  returnFocus: RefObject<HTMLElement | null>;
   onClose: () => void;
 }
 
 // A variable added — its name and its value — or given another value, typed again: the one it has is never
 // shown. It stays open, with what was typed, until the application has written it.
-export const VariableDialog = ({ target, names, onClose }: VariableDialogProps) => (
+export const VariableDialog = ({ target, names, returnFocus, onClose }: VariableDialogProps) => (
   <Dialog open={target !== null} onOpenChange={(open) => !open && onClose()}>
     {target !== null && (
-      <VariableForm key={JSON.stringify(target)} target={target} names={names} onClose={onClose} />
+      <VariableForm
+        key={JSON.stringify(target)}
+        target={target}
+        names={names}
+        returnFocus={returnFocus}
+        onClose={onClose}
+      />
     )}
   </Dialog>
 );
@@ -44,10 +54,11 @@ export const VariableDialog = ({ target, names, onClose }: VariableDialogProps) 
 interface VariableFormProps {
   target: VariableTarget;
   names: readonly string[];
+  returnFocus: RefObject<HTMLElement | null>;
   onClose: () => void;
 }
 
-const VariableForm = ({ target, names, onClose }: VariableFormProps) => {
+const VariableForm = ({ target, names, returnFocus, onClose }: VariableFormProps) => {
   const { t } = useTranslation('machine');
   const id = useId();
   const change = useChangeMachine();
@@ -61,7 +72,7 @@ const VariableForm = ({ target, names, onClose }: VariableFormProps) => {
       { onSuccess: (done) => done && onClose() },
     );
   return (
-    <DialogContent>
+    <DialogContent onCloseAutoFocus={focusBackTo(returnFocus)}>
       <form
         id={id}
         className="flex flex-col gap-4"

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSwapFocus } from '@tillerly/ui/lib/focus/use-swap-focus';
 import { useIsMine } from '@/features/members';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@tillerly/ui/atoms/card';
 import { termActionsShown, termBadgeOf } from '../drafts';
@@ -44,12 +45,14 @@ const TermActions = ({ shown, planId, termId, term, onEdit }: TermActionsProps) 
 };
 
 // One domain term: where it is, its definition (edited in place), what the publisher recorded, and
-// its actions while it is a draft.
+// its actions while it is a draft. Edit moves the focus into its definition's form, and back to Edit
+// once it closes (useSwapFocus, D230): edited in place, the card holds both.
 export const TermCard = ({ plan, term }: { plan: PlanDetailView; term: PlanDomainTermView }) => {
   const [editing, setEditing] = useState(false);
   const mine = useIsMine()(plan.owner);
+  const card = useSwapFocus<HTMLDivElement>(editing);
   return (
-    <Card size="sm">
+    <Card ref={card} size="sm">
       <CardHeader>
         <CardTitle>{term.term}</CardTitle>
         <CardAction>

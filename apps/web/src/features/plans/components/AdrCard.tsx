@@ -4,6 +4,7 @@ import { useIsMine } from '@/features/members';
 import { Badge } from '@tillerly/ui/atoms/badge';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@tillerly/ui/atoms/card';
 import { ExternalLink } from '@tillerly/ui/molecules/Link';
+import { SwapFocus } from '@tillerly/ui/molecules/SwapFocus';
 import { Section } from '@tillerly/ui/organisms/Section';
 import { adrEditable } from '../drafts';
 import { DRAFT_BADGE } from '../labels';
@@ -50,17 +51,26 @@ const AdrActions = ({ plan, adr, onEdit }: AdrActionsProps) => {
 };
 
 // One ADR draft: its title and publication, its tags, what the publisher recorded, its actions and
-// its body on demand; or its form, in its place.
+// its body on demand; or its form, in its place, the focus moving into it and back to Edit
+// (SwapFocus, D230).
 export const AdrCard = ({ plan, adr }: { plan: PlanDetailView; adr: PlanAdrView }) => {
-  const { t } = useTranslation('plans');
   const [editing, setEditing] = useState(false);
-  if (editing) {
-    return (
-      <DraftFormCard>
-        <AdrForm planId={plan.id} adr={adr} onDone={() => setEditing(false)} />
-      </DraftFormCard>
-    );
-  }
+  return (
+    <SwapFocus
+      swapped={editing}
+      control={<AdrSummary plan={plan} adr={adr} onEdit={() => setEditing(true)} />}
+      replacement={
+        <DraftFormCard>
+          <AdrForm planId={plan.id} adr={adr} onDone={() => setEditing(false)} />
+        </DraftFormCard>
+      }
+    />
+  );
+};
+
+// The ADR as a card: what it says, and its actions.
+const AdrSummary = ({ plan, adr, onEdit }: AdrActionsProps) => {
+  const { t } = useTranslation('plans');
   return (
     <Card size="sm">
       <CardHeader>
@@ -78,7 +88,7 @@ export const AdrCard = ({ plan, adr }: { plan: PlanDetailView; adr: PlanAdrView 
           ))}
         </div>
         <PublishError error={adr.publishError} />
-        <AdrActions plan={plan} adr={adr} onEdit={() => setEditing(true)} />
+        <AdrActions plan={plan} adr={adr} onEdit={onEdit} />
         <Section title={t('adrs.read')}>
           <MarkdownBox text={adr.body} />
         </Section>

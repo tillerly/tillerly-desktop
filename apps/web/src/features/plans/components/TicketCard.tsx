@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useIsMine } from '@/features/members';
 import { Badge } from '@tillerly/ui/atoms/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@tillerly/ui/atoms/card';
+import { SwapFocus } from '@tillerly/ui/molecules/SwapFocus';
 import { Section } from '@tillerly/ui/organisms/Section';
 import { draftsEditable, positionOf, ticketFactsOf } from '../drafts';
 import { TICKET_TYPE } from '../labels';
@@ -18,18 +19,36 @@ import { TicketPublication } from './TicketPublication';
 import type { PlanDetailView, PlanTicketView } from '@tillerly/contracts/plans/plans.types';
 
 // One ticket draft: its T<N>, type and publication, its facts and tracker summary, what the publisher
-// recorded, its actions, and its description on demand; or its form, in its place.
+// recorded, its actions, and its description on demand; or its form, in its place, the focus moving
+// into it and back to Edit (SwapFocus, D230).
 export const TicketCard = ({ plan, ticket }: { plan: PlanDetailView; ticket: PlanTicketView }) => {
-  const { t } = useTranslation('plans');
   const mine = useIsMine()(plan.owner);
   const [editing, setEditing] = useState(false);
-  if (editing) {
-    return (
-      <DraftFormCard>
-        <TicketForm plan={plan} ticket={ticket} onDone={() => setEditing(false)} />
-      </DraftFormCard>
-    );
-  }
+  return (
+    <SwapFocus
+      swapped={editing}
+      control={
+        <TicketSummary plan={plan} ticket={ticket} mine={mine} onEdit={() => setEditing(true)} />
+      }
+      replacement={
+        <DraftFormCard>
+          <TicketForm plan={plan} ticket={ticket} onDone={() => setEditing(false)} />
+        </DraftFormCard>
+      }
+    />
+  );
+};
+
+interface TicketSummaryProps {
+  plan: PlanDetailView;
+  ticket: PlanTicketView;
+  mine: boolean;
+  onEdit: () => void;
+}
+
+// The draft as a card: what it says, and its actions.
+const TicketSummary = ({ plan, ticket, mine, onEdit }: TicketSummaryProps) => {
+  const { t } = useTranslation('plans');
   return (
     <Card size="sm">
       <CardHeader>
@@ -44,7 +63,7 @@ export const TicketCard = ({ plan, ticket }: { plan: PlanDetailView; ticket: Pla
         <p className="text-sm">{ticket.trackerSummary}</p>
         <PublishError error={ticket.publishError} />
         <div className="flex flex-wrap items-center gap-1">
-          <EditDraftButton shown={draftsEditable(plan, mine)} onClick={() => setEditing(true)} />
+          <EditDraftButton shown={draftsEditable(plan, mine)} onClick={onEdit} />
           <DeleteTicketButton plan={plan} ticket={ticket} />
           <TicketLinks ticket={ticket} />
           <StartTicketButton plan={plan} ticket={ticket} />

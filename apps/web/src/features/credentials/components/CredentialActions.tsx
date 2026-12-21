@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '@tillerly/ui/atoms/button';
+import { SwapButton } from '@tillerly/ui/molecules/SwapButton';
 import { ConfirmButton } from '@tillerly/ui/molecules/ConfirmButton';
 import { replaceActionOf } from '../credential-summary';
 import type { CredentialSummary } from '@tillerly/contracts/credentials/credentials.types';
@@ -38,9 +39,10 @@ export const CredentialActions = ({
   const replace = replaceActionOf(credential);
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Button size="sm" variant={replace.variant} onClick={onReplace}>
+      {/* The control the form replaces: the focus comes back to it (SwapFocus, D230). */}
+      <SwapButton size="sm" variant={replace.variant} onClick={onReplace}>
         {t(replace.label)}
-      </Button>
+      </SwapButton>
       <ChangeExpiryButton onChangeExpiry={onChangeExpiry} />
       <ConfirmButton
         size="sm"
