@@ -25,7 +25,7 @@ bundle. From a checkout, `npm run app -w @tillerly/desktop` bundles it and start
 | `src/bridge/`                                      | the bridge to the dashboard's page (`@tillerly/desktop/bridge/*`, zod only): the one part of the package the dashboard imports                                                                                                                   |
 | `src/common/`, `src/config/`, `src/control-plane/` | its own copies of the Runner's generic code, trimmed to what it calls, tested beside it (`test/common/`, `test/config/`, `test/control-plane/`)                                                                                                  |
 | `window/` | the window of a Machine confirmation (React, Vite), its aliases `@desktop/*` |
-| `scripts/`                                         | its bundles (`bundle-desktop.mjs`, `copy-bundle.mjs`), the release's control plane (`write-release.mjs`), the installer (`package.mjs`, `package-config.mjs`), the API staged (`stage-api.mjs`, `api-staging.mjs`), the icons (`draw-icons.mjs`) |
+| `scripts/`                                         | its bundles (`bundle-desktop.mjs`, `copy-bundle.mjs`), the release's control plane (`write-release.mjs`), the installer (`package.mjs`, `package-config.mjs`), the keychain module of each architecture (`native-bindings.mjs`, `fetch-bindings.mjs`), the API staged (`stage-api.mjs`, `api-staging.mjs`), the icons (`draw-icons.mjs`) |
 | `e2e/support/`                                     | the end-to-end tests' local stack (`local-api-bench.mts`)                                                                                                                                                                                        |
 | `assets/`, `test/`                                 | its icons; its specs (Vitest)                                                                                                                                                                                                                    |
 
@@ -1126,7 +1126,16 @@ this machine's architecture alone is given the Electron npm installed, once it w
 The application is its bundles (`bundle/`, [below](#its-bundles-d200)) and this package's
 `dependencies`, in `Resources/app.asar` — `@napi-rs/keyring` among them (D186), its native
 module unpacked beside the archive (`ASAR_UNPACKED`), with which the main process reads the local
-secret; the Runner is `app.asar/bundle/runner/main.js`, which Electron's own binary runs as Node
+secret. npm installs that module's binding for the machine's architecture alone, so a build of the
+other architecture — the release's x64 on an Apple silicon runner — is given it first by
+[`fetch-bindings.mjs`](../apps/desktop/scripts/fetch-bindings.mjs) (`--arch arm64,x64`): the binding
+of each architecture asked that is not installed (`KEYRING_BINDINGS`), fetched from the tarball
+`package-lock.json` names and refused unless its sha512 is the lockfile's integrity, unpacked into
+`node_modules`, where `bundle:api`'s staging and electron-builder find it. electron-builder's
+`afterPack` then checks each application packed, before it is signed
+([`native-bindings.mjs`](../apps/desktop/scripts/native-bindings.mjs), `assertBindingsOf`): no `.node`
+of its architecture's binding in `app.asar.unpacked/node_modules` or `app.asar.unpacked/bundle/api/node_modules`
+(`BINDING_HOMES`) stops the build, naming what it lacks. The Runner is `app.asar/bundle/runner/main.js`, which Electron's own binary runs as Node
 (`ELECTRON_RUN_AS_NODE=1`: `--version` through it answers the Runner's package's version).
 The feed the application updates from, `tillerly/tillerly-desktop` on GitHub, is written into
 `Resources/app-update.yml`. The build is told `publish: never`: nothing leaves the machine. Its
@@ -1244,6 +1253,15 @@ package keeps its own, which its hello tells.
 - **`@napi-rs/keyring` is loaded with the main process's bundle** (`--packages=external`, a require at the
   top of the bundle): a machine with no keychain module for its platform does not start the application;
   N-API keeps it the same module under Electron and Node.
+- **The package's specs compile as CommonJS**: `import.meta` in one is refused by the typecheck
+  (TS1470) while Vitest runs it green; a spec finds the repository from `__dirname`, as
+  `api-staging.spec.ts` does.
+- **A build of both architectures on one machine has one architecture's keychain module**: npm installs
+  `@napi-rs/keyring`'s binding for the machine's architecture alone, and the build packs the other's
+  application all the same — an x64 DMG built on Apple silicon that never starts on an Intel Mac. The
+  release fetches the other's first (`fetch-bindings.mjs`), and `afterPack` refuses an application
+  without its own ([above](#the-installer-d181)); a contributor's `npm run package -- --arch x64` on
+  Apple silicon runs `fetch-bindings.mjs --arch x64` before it.
 - **The local secret goes to this machine's API alone, checked at the sending** (`LocalApiRulesUtils.secretRefusalOf`):
   between a read of the start and Try again of a refused sign-in, a later start's `--url` may name
   another control plane, so the source and the loopback are checked again where the secret is sent,
@@ -1440,6 +1458,10 @@ confirm` writes the Runner's file from its own process; the Runner tells its soc
   sign-in's route, a decision to ask.
 
 - **The installer's staging is a script, not a module**: `api-staging.mjs` decides by platform with `if`s and tables in plain JavaScript, as `package-config.mjs` does; its Prisma CLI's parts are what `migrate deploy` loads on Prisma 7.10 — a Prisma upgrade may load more, which `api-staging.spec.ts` (the staged CLI run on a real PostgreSQL) shows before a release does. Linux's schema engine is the build machine's OpenSSL's target.
+- **The scripts' declaration files are read by no lint rule**: `package-config.d.mts`, `api-staging.d.mts`
+  and `native-bindings.d.mts`, which type the `.mjs` scripts for their specs, match none of
+  `eslint.config.mjs`'s globs (ESLint: "File ignored because no matching configuration was supplied");
+  only the package's typecheck reads them, through the specs that import the scripts.
 - **The shell's edges branch** (D180): `ElectronDesktop.openDashboard` (a window open or not),
   `handle`'s refusal, `ElectronKeychain.backend` — adapters at the edge, where the rule allows it —;
   `AppNotificationsService.shown` writes a notification's shape in a service, a mapper's job → a

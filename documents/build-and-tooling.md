@@ -768,7 +768,11 @@ the application starts on this machine, D183) and its secrets — `CSC_LINK`, `C
 `APPLE_API_KEY`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER` — are the maintainers' to set there, the App
 Store Connect key's secret holding the `.p8`'s text, which the workflow writes to a file of the runner,
 readable by its user alone, and names by `APPLE_API_KEY` (`notarytool --key` reads a path); without
-them the build is unsigned, and says so. The GitLab CI of the hosted deployment builds no installer.
+them the build is unsigned, and says so. Before `npm run package` it runs
+`apps/desktop/scripts/fetch-bindings.mjs` with the same architectures: npm installed the keychain
+module of the runner's architecture alone, and the other's is fetched at `package-lock.json`'s version
+and integrity; electron-builder's `afterPack` refuses an application without its own before it is
+signed ([desktop](desktop.md#the-installer-d181)). The GitLab CI of the hosted deployment builds no installer.
 
 The recipe carries the local edition's runtime (D184): `npm run package` is `bundle`, then
 `bundle:api` (the API's bundle and its staged modules, `bundle/api`), then `package.mjs`, which stages
@@ -911,6 +915,15 @@ sequenceDiagram
 
 ## Gotchas
 
+- **The release's signing identity is made without Xcode when Xcode refuses it.** Xcode's Manage
+  Certificates can answer "This operation can only be performed by the Account Holder" to the Account
+  Holder of an Individual membership; the Apple Developer site makes the same _Developer ID
+  Application_ certificate from a signing request, which `openssl req` writes with its RSA 2048 key
+  beside it. The key, the certificate and Apple's _Developer ID G2_ intermediate then make the `.p12`
+  of `CSC_LINK` (`openssl pkcs12 -export`, macOS's LibreSSL, whose algorithms `security import`
+  reads). Tried locally, a temporary keychain holding it signs only once it is in the search list,
+  as electron-builder puts its own: outside it codesign finds no chain to Apple's root
+  (`errSecInternalComponent`).
 - **A workspace removed stays in the lockfile**: `npm install` drops its link and its name from the root's
   `workspaces`, but keeps its folder's entry under `packages`, marked `"extraneous": true`, and `npm prune`
   keeps it too. Delete that entry by hand, then run `npm install` again: it does not come back.
