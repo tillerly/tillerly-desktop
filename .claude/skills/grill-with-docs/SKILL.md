@@ -136,6 +136,11 @@ How the tree is walked:
   no option said so — the review found it once built. The option names the rows
   the limit now refuses, and what each reader does with them: refused, left out,
   shown to the member.
+- **An option that takes a role away from a page names every word of the page that speaks of it**,
+  grepped in the page's bundle and its components, not only the control the finding names. The plan of
+  a ticket started without a plan was decided as losing its composer and its Start ready tickets;
+  its header went on saying "The planner reads", offering Add repository and the planner's cost
+  beside "there is no planner to write to", and only a video showed it.
 - **A claim about another process is read in that process's code**, never taken
   from a report, an agent's note or a decision's words. "The proxy closes the API's
   port on every host" was written into a decision from a verifier's note; the

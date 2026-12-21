@@ -318,7 +318,13 @@ ran. **A rule held by a value is inverted by giving it the value of the defect**
 removing its use: the API's sessions in UTC were inverted into the machine's zone
 (`TimeZone=Europe/Rome`), and failed by the hour the defect was; removing the option left its constant
 unread, and comparing it with another literal was refused by the typecheck — each a build of the stack
-for nothing. **An end-to-end action asserts its target before it acts**
+for nothing. **An end-to-end assertion on a sentence that groups rows reads it whatever other rows join it**:
+the stack's database is shared by every spec of a run, so a notice naming "storefront" alone in its
+spec names "bazaar and storefront" in the whole suite, singular turned plural — the test asserts the
+notice that names its row and the words it must hold, never the whole sentence of one spec's data.
+**A parameterised test's title is read in the run's verbose output** (`--reporter=verbose`): a `%s`
+that prints the wrong column says the opposite of what the case proves, and nothing fails.
+**An end-to-end action asserts its target before it acts**
 (`await expect(button).toBeVisible()`, then `click`): a `click` waits for its
 target up to the test's whole timeout, so an inversion that takes the target
 away holds the run four minutes before it fails, where the assertion fails in
