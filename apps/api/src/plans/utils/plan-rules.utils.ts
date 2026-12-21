@@ -20,10 +20,12 @@ import type {
   DocumentationChoice,
   NamedRepositories,
   PlanChangeFacts,
+  PlanBuilderStep,
   PlanDeleteFacts,
   PlanRecord,
 } from '../plans.interface';
 import type { CreatePlanBody } from '../plans.types';
+import { BUILDER_SKIPPED } from '../plans.constants';
 import type { HeldPlanFacts } from '../plans-internal.interface';
 
 // The repository a plan publishes on is none, or one of its repositories.
@@ -180,6 +182,11 @@ export class PlanRulesUtils {
       HELD_RULES.find((rule) => !rule.holds(facts))?.refusal(facts) ??
       new PlanChangedMeanwhile(facts.plan?.title ?? '')
     );
+  }
+
+  // Whether a plan's Builder ticket was started without a plan (D228): its plan Step skipped.
+  startedWithoutPlan(planSteps: readonly PlanBuilderStep[]): boolean {
+    return planSteps.some(({ state }) => state === BUILDER_SKIPPED);
   }
 
   messageRefusal(plan: PlanRecord): DomainError | null {

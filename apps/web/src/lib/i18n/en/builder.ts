@@ -1,3 +1,5 @@
+import type { TicketsKey } from '@/lib/tickets-key';
+
 // Where a ticket goes into the flow: the page's title, its button and the list's foot.
 const START_WORKFLOW = 'Start Workflow';
 
@@ -57,7 +59,7 @@ export const builder = {
       projectKey: 'project key',
       repository: 'Issues repository',
       projectPath: 'Issues project',
-    },
+    } satisfies Record<TicketsKey, string>,
     // Some enabled projects list no ticket: no Tickets connector, a connector with no site URL,
     // Tickets that name no project of their tracker (and none read for its repository) or one of
     // another shape (a project key where a repository is read), a project its tracker could not read

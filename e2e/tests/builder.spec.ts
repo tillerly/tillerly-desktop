@@ -1,3 +1,4 @@
+import { errorAnswerSchema } from '@tillerly/contracts/common/common.validators';
 import { expect, test } from './support/answers';
 import { onE2eDatabase } from '../stack/database';
 import { START_WORKFLOW, startDetailOf, startRowOf, TICKET_PAGE } from './support/builder';
@@ -8,7 +9,8 @@ import { fakeVendors, signIn, StackApi } from './support/stack-api';
 // key linked to its tracker, its rail — the plan Step queued while its planner's session waits
 // (D219) —, its checks and its row in the sidebar; a ticket started without a plan on an existing
 // branch, its open pull request then the ticket's, a branch another pull request goes to refused, its
-// plan's brief signed by Tillerly and its resolver session started by the member.
+// plan holding it only — no brief, no planner, a message refused (D228) — and its resolver session
+// started by the member.
 
 // Two projects of the tracker project ACME on the fake Jira: service-41's filter carries the team's
 // label, team-acme, which the fake's ACME-101 has; service-42's carries it mistyped, tam-acme, so
@@ -273,7 +275,9 @@ test.describe('Builder: Start on an existing branch, its open pull request then 
     ).toBeVisible();
     await expect(main.getByText(/· brief/)).toHaveCount(0);
     await expect(main.getByRole('textbox', { name: 'Your message to the planner' })).toHaveCount(0);
-    await page.getByRole('button', { name: 'Details' }).click();
+    const openDetails = page.getByRole('button', { name: 'Details' });
+    await expect(openDetails).toBeVisible();
+    await openDetails.click();
     const details = page.getByRole('dialog', { name: 'Details' });
     await expect(details.getByText(BRANCH_KEY).first()).toBeVisible();
     await expect(
@@ -286,6 +290,6 @@ test.describe('Builder: Start on an existing branch, its open pull request then 
       { content: 'Grill me', answers: [] },
     );
     expect(message.status()).toBe(400);
-    expect(((await message.json()) as { code: string }).code).toBe('PLAN_WITHOUT_PLANNER');
+    expect(errorAnswerSchema.parse(await message.json()).code).toBe('PLAN_WITHOUT_PLANNER');
   });
 });

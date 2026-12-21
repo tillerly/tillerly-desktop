@@ -37,7 +37,7 @@ import type {
   PlanTicketRow,
   PlanBuilderTicketRow,
 } from './prisma/prisma-plan.types';
-import { BUILDER_ACTIVE } from './plans.constants';
+import { BUILDER_ACTIVE, BUILDER_PLAN_STEP } from './plans.constants';
 import type {
   PlanEventName,
   PlanAdrView,
@@ -51,6 +51,7 @@ import type {
   PlanBuilderTicket,
 } from './plans.types';
 import { DocumentationUtils } from './publishing/utils/documentation.utils';
+import { PlanRulesUtils } from './utils/plan-rules.utils';
 import type { OwnedRow, OwnerRef, TenantRef } from '../tenancy/tenancy.interface';
 import type { ProjectRecord } from '../projects/projects.interface';
 
@@ -110,7 +111,7 @@ export const planDomainTermSelect = {
 export const planBuilderTicketSelect = {
   id: true,
   key: true,
-  steps: { where: { step: 'plan' }, select: { state: true } },
+  steps: { where: { step: BUILDER_PLAN_STEP }, select: { state: true } },
 } satisfies Prisma.BuilderTicketSelect;
 
 // A plan and every draft of it: its tickets in the order of work, the rest as they were written.
@@ -209,6 +210,7 @@ export class PlanMapper {
     private readonly documentation: DocumentationUtils,
     private readonly owners: OwnerUtils,
     private readonly optional: OptionalUtils,
+    private readonly rules: PlanRulesUtils,
   ) {}
 
   // A plan's events have no Jira key of their own: their subject is the plan.
@@ -228,7 +230,7 @@ export class PlanMapper {
     return {
       id: row.id,
       key: row.key,
-      startedWithoutPlan: row.steps.some((step) => step.state === 'skipped'),
+      startedWithoutPlan: this.rules.startedWithoutPlan(row.steps),
     };
   }
 

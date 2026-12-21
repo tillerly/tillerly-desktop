@@ -19,7 +19,8 @@ const FixLink = ({ group }: { group: UnconfiguredGroup }) => {
 };
 
 // What Start Workflow could not read, above its list: the sites that did not answer, each with why —
-// their tickets are missing —, then the enabled projects not read, one notice per reason.
+// their tickets are missing —, then the enabled projects not read, one notice per reason, and per field
+// of their tracker when its sentence names it.
 export const StartNotices = ({ view }: { view: ProjectTicketsView }) => {
   const { t } = useTranslation('builder');
   return (
@@ -35,11 +36,11 @@ export const StartNotices = ({ view }: { view: ProjectTicketsView }) => {
       ))}
       {unconfiguredOf(view).map((group) => (
         <Notice
-          key={`${group.reason} ${group.word}`}
+          key={`${group.reason} ${group.word ?? ''}`}
           title={t(UNCONFIGURED_NOTICE[group.reason].title, {
             names: group.names,
             count: group.count,
-            field: t(`panel.ticketsKey.${group.word}`),
+            field: group.word === null ? '' : t(`panel.ticketsKey.${group.word}`),
           })}
           action={<FixLink group={group} />}
         />

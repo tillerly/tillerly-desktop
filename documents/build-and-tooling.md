@@ -1042,7 +1042,8 @@ sequenceDiagram
 - **Violations of the lint's rules that predate them** (D165) — listed in `eslint-suppressions.json`,
   which counts them by file and rule: spreads and destructuring rests ("The no-spread rule") the most —
   fewer as files are touched: the connectors' mapper and module and the credentials' repository write
-  every field now, and their entries were pruned —,
+  every field now, and so does the Builder's Start list's test (`project-tickets.test.ts`): their
+  entries were pruned —,
   then conditions on what is never missing, an `if` written as a list in some forty places of the
   API, the Runner and Tillerly Desktop (`NO_LIST_AS_IF`, D208: each becomes a guard as its file is
   touched), functions over the cyclomatic or the cognitive limit,

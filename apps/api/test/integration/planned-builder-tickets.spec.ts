@@ -114,6 +114,7 @@ beforeAll(async () => {
     new DocumentationUtils(),
     new OwnerUtils(),
     new OptionalUtils(),
+    new PlanRulesUtils(),
   );
   planning = planningOver(db, planMapper);
   rows = planning.plans;

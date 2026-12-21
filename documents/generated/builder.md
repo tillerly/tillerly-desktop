@@ -61,7 +61,7 @@ The prose is in [the node](../builder.md).
 | [`apps/web/src/features/builder/components/StartBranchPicker.tsx`](../../apps/web/src/features/builder/components/StartBranchPicker.tsx) | The ticket branch Start puts the ticket on (D136): a new one, or one of its repository's branches on the code host, found by its name, each with its open pull request — its base branch never offered, which Start would refuse. |
 | [`apps/web/src/features/builder/components/StartFields.tsx`](../../apps/web/src/features/builder/components/StartFields.tsx) | What Start asks wherever it is asked: the project it starts in, and its branch (D136). |
 | [`apps/web/src/features/builder/components/StartFilters.tsx`](../../apps/web/src/features/builder/components/StartFilters.tsx) | The filters of Start Workflow, in the sidebar under the navigation while it is open: the code host, the repositories and the sprint, from the tickets listed. They live in the URL, which the list in the main pane reads. One group holds them, so that a failed read is said in its padding, as the Agents of Work say theirs. |
-| [`apps/web/src/features/builder/components/StartNotices.tsx`](../../apps/web/src/features/builder/components/StartNotices.tsx) | What Start Workflow could not read, above its list: the sites that did not answer, each with why — their tickets are missing —, then the enabled projects not read, one notice per reason. |
+| [`apps/web/src/features/builder/components/StartNotices.tsx`](../../apps/web/src/features/builder/components/StartNotices.tsx) | What Start Workflow could not read, above its list: the sites that did not answer, each with why — their tickets are missing —, then the enabled projects not read, one notice per reason, and per field of their tracker when its sentence names it. |
 | [`apps/web/src/features/builder/components/StartTicketDetail.tsx`](../../apps/web/src/features/builder/components/StartTicketDetail.tsx) | The detail pane of Start Workflow: the ticket chosen, else what to do, or that the ticket of the URL is not listed. |
 | [`apps/web/src/features/builder/components/StartTicketForm.tsx`](../../apps/web/src/features/builder/components/StartTicketForm.tsx) | The Start of the ticket chosen on Start Workflow: where it starts, its branch, with a plan or without, what happens next, and Start Workflow at the foot of the pane. |
 | [`apps/web/src/features/builder/components/StartTicketList.tsx`](../../apps/web/src/features/builder/components/StartTicketList.tsx) | The main pane of Start Workflow: the search, what could not be read, the rows, and where they come from. Nothing is listed when no project says where its tickets are. |
@@ -106,7 +106,7 @@ The prose is in [the node](../builder.md).
 
 ## Tests
 
-25 specs, 264 tests.
+25 specs, 266 tests.
 
 - [`apps/api/test/builder/builder-events-listener.spec.ts`](../../apps/api/test/builder/builder-events-listener.spec.ts) — 3 tests. What the Builder does with the facts that put a plan's tickets in it (D80): the listener over the handlers it registers, no Builder ticket found by the facts of its own flow, and the entries recorded. And a head commit delivered late: the listener reads the head the ticket is at now.
   - BuilderEventsListener: the facts that put a plan’s tickets in the Builder (D80) — 2
@@ -164,9 +164,11 @@ The prose is in [the node](../builder.md).
 - [`apps/web/src/features/builder/flow-layout.test.ts`](../../apps/web/src/features/builder/flow-layout.test.ts) — 3 tests. Proves the layout of a Builder ticket's flow: the seven Steps as boxes in a row, the current one marked, each arrow to the next, and the pull request's loop back to the resolver, which moves when the resolver works again.
   - stepNodesOf — 1
   - stepEdgesOf — 2
-- [`apps/web/src/features/builder/project-tickets.test.ts`](../../apps/web/src/features/builder/project-tickets.test.ts) — 6 tests. Proves what Start Workflow says of the projects' sources: no source at all (`hasNoSource`), never when every site failed, and the projects not read named by reason, in a sentence each (`unconfiguredOf`, D134).
+- [`apps/web/src/features/builder/project-tickets.test.ts`](../../apps/web/src/features/builder/project-tickets.test.ts) — 8 tests. Proves what Start Workflow says of the projects' sources: no source at all (`hasNoSource`), never when every site failed; the projects not read named by reason, in a sentence each, apart by their tracker's field where the sentence names it (`unconfiguredOf`, D134); an empty list said only once every source was read (`isReadWhole`), and what the list shows (`matchesOf`).
   - hasNoSource — 2
   - unconfiguredOf — 3
+  - unconfiguredOf, for a reason whose sentence names no field — 1
+  - matchesOf — 1
   - isReadWhole — 1
 - [`apps/web/src/features/builder/queries.test.ts`](../../apps/web/src/features/builder/queries.test.ts) — 2 tests. What each write of the Builder makes the dashboard read again, through `invalidatedBy`: Start and Cancel a session and a ticket (D197) — the slots, the Builder, Work, the plans and the alerts —; QA done the ticket alone. Cancel leaves the cancelled ticket's own read, which its page stops.
   - the writes of the Builder — 2

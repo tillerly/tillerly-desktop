@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { connectorViewSchema } from '@tillerly/contracts/connectors/connectors.validators';
 import { expect, test } from './support/answers';
 import { connectorDetailOf } from './support/connectors';
 import { chooseProject, projectDetailOf, projectRowOf } from './support/projects';
@@ -225,11 +226,15 @@ test.describe('Settings › Projects: a code host with no credential, refused in
     await fakeVendors.revoke(revoked);
     const checked = await api.attempt('POST', `/connectors/${bitbucket.id}/check`, {});
     expect(checked.ok(), await checked.text()).toBe(true);
-    expect(((await checked.json()) as { status: string }).status).toBe('error');
+    expect(connectorViewSchema.parse(await checked.json()).status).toBe('error');
     await page.goto('/settings/projects');
-    await page.getByRole('radio', { name: 'Your code host' }).click();
+    const fromCodeHost = page.getByRole('radio', { name: 'Your code host' });
+    await expect(fromCodeHost).toBeVisible();
+    await fromCodeHost.click();
 
-    await page.getByRole('button', { name: 'Import from the code host' }).click();
+    const openImport = page.getByRole('button', { name: 'Import from the code host' });
+    await expect(openImport).toBeVisible();
+    await openImport.click();
     const dialog = page.getByRole('dialog', { name: 'Import from the code host' });
 
     // Bitbucket comes first among the plug-ins: the import opens past it, on GitHub.

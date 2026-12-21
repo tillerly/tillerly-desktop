@@ -410,10 +410,11 @@ describe('The code hosts an import may read', () => {
     const connector = (key: string, status: string, credential: object | null) =>
       ({ key, status, credential }) as unknown as ConnectorView;
 
-    const offered = new ProjectRulesUtils(new ScheduleUtils()).credentialedCodeHosts([
+    const offered = new ProjectRulesUtils(new ScheduleUtils()).credentialedConnectors([
       connector('expired', 'ok', { expiry: { state: 'expired' }, status: 'ok' }),
       connector('refused', 'error', { expiry: { state: 'none' }, status: 'error' }),
       connector('unreadable', 'error', { expiry: { state: 'none' }, status: 'unknown' }),
+      connector('refusedOnly', 'unknown', { expiry: { state: 'none' }, status: 'error' }),
       connector('working', 'ok', { expiry: { state: 'ok' }, status: 'ok' }),
       connector('untested', 'unknown', { expiry: { state: 'none' }, status: 'unknown' }),
       connector('none', 'unknown', null),
@@ -423,6 +424,7 @@ describe('The code hosts an import may read', () => {
       { key: 'expired', state: 'failing' },
       { key: 'refused', state: 'failing' },
       { key: 'unreadable', state: 'failing' },
+      { key: 'refusedOnly', state: 'failing' },
       { key: 'working', state: 'working' },
       { key: 'untested', state: 'untested' },
     ]);

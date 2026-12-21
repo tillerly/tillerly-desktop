@@ -7,7 +7,7 @@ import { CODE_HOSTS, NO_CODE_HOST, OPENS_AN_IMPORT } from './code-hosts.constant
 import { CodeHostAdapterMissing, NoCodeHostCredential } from './code-hosts.errors';
 import type {
   CodeHostLocation,
-  CredentialedCodeHost,
+  CredentialedConnector,
   PullRequestLinkFacts,
 } from './code-hosts.interface';
 import type { CodeHostChoice, CodeHostRef } from './code-hosts.types';
@@ -45,7 +45,7 @@ export class CodeHostsService {
 
   // The code hosts an import can read for a member: those whose connector holds a credential of
   // theirs, in the order of the plug-ins, each with how its last test went.
-  importChoices(credentialed: readonly CredentialedCodeHost[]): CodeHostChoice[] {
+  importChoices(credentialed: readonly CredentialedConnector[]): CodeHostChoice[] {
     return this.hosts
       .all()
       .flatMap((host) =>

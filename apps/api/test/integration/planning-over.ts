@@ -1,3 +1,4 @@
+import { PlanRulesUtils } from '../../src/plans/utils/plan-rules.utils';
 import { PaginationUtils } from '../../src/common/utils/pagination.utils';
 import { PrismaPlanDraftRepository } from '../../src/plans/drafts/prisma/prisma-plan-draft.repository';
 import { PrismaPlanImplementationRepository } from '../../src/plans/implementation/prisma/prisma-plan-implementation.repository';
@@ -32,6 +33,7 @@ export const planMapper = (): PlanMapper =>
     new DocumentationUtils(),
     new OwnerUtils(),
     new OptionalUtils(),
+    new PlanRulesUtils(),
   );
 
 export const planningOver = (db: TestDatabase, mapper: PlanMapper = planMapper()): TestPlanning => {

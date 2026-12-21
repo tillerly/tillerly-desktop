@@ -337,6 +337,11 @@ export interface NewImportedPlan {
   at: Date;
 }
 
+// A Step of a plan's Builder ticket, as Planning reads it: its state, in the Builder's words.
+export interface PlanBuilderStep {
+  state: string;
+}
+
 // The brief of an imported plan, its conversation's first message.
 export interface PlanBriefMessage {
   role: 'user';

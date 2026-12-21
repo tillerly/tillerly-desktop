@@ -405,7 +405,7 @@ deletes the files of any session it no longer holds.
 ## Where the code comes from
 
 Each member chooses where all of their projects come from, never a mix (D66): **their folder**, or
-**their code host** (Bitbucket, GitHub or GitLab, chosen at each import when they have a token on more than one). The choice decides the **checkout** of every session: where
+**their code host** (Bitbucket, GitHub or GitLab, chosen at each import when they have a token on more than one: the import opens on one whose last test passed or never ran, and names each with how its test went, D229). The choice decides the **checkout** of every session: where
 on the machine it works.
 
 **From the folder.** When a job starts, the Runner lists the repositories folder and takes the clone

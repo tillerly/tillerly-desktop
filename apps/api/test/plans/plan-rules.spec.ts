@@ -183,22 +183,6 @@ describe('Deleting a plan from Plans (D50)', () => {
     expect(rules.deleteRefusal({ plan: planOf() })).toBeNull();
   });
 
-  test.each([
-    ['a plan of Plans', null, null],
-    ['the plan of a ticket started with a plan', false, null],
-    ['the plan of a ticket started without a plan', true, 'PLAN_WITHOUT_PLANNER'],
-  ])(
-    'Given %s, when a message to its planner is checked, then it is refused: %s',
-    (_what, startedWithoutPlan, code) => {
-      const plan = planOf({
-        builderTicket:
-          startedWithoutPlan === null ? null : { id: 'bt-7', key: 'ACME-7', startedWithoutPlan },
-      });
-
-      expect(rules.messageRefusal(plan)?.code ?? null).toBe(code);
-    },
-  );
-
   test('Given the plan of a Builder ticket, when its deletion is checked, then it is refused: it goes with its cancel', () => {
     const ofBuilder = planOf({
       builderTicket: { id: 'bt-7', key: 'ACME-7', startedWithoutPlan: false },
@@ -243,4 +227,33 @@ describe('Why a write that holds the plan matched nothing', () => {
       code: 'PLAN_CHANGED_MEANWHILE',
     });
   });
+});
+
+describe('The plan of a ticket started without a plan (D228)', () => {
+  test.each([
+    ['a plan of Plans', null, null],
+    ['the plan of a ticket started with a plan', null, false],
+    ['the plan of a ticket started without a plan', 'PLAN_WITHOUT_PLANNER', true],
+  ] as const)(
+    'Given %s, when a message to its planner is checked, then it is refused: %s',
+    (_what, code, startedWithoutPlan) => {
+      const plan = planOf({
+        builderTicket:
+          startedWithoutPlan === null ? null : { id: 'bt-7', key: 'ACME-7', startedWithoutPlan },
+      });
+
+      expect(rules.messageRefusal(plan)?.code ?? null).toBe(code);
+    },
+  );
+
+  test.each([
+    ['its plan Step skipped', true, ['skipped']],
+    ['its plan Step pending, running or done', false, ['pending']],
+    ['no plan Step read', false, []],
+  ] as const)(
+    'Given a Builder ticket with %s, when its plan is read, then it was started without a plan: %s',
+    (_what, started, states) => {
+      expect(rules.startedWithoutPlan(states.map((state) => ({ state })))).toBe(started);
+    },
+  );
 });

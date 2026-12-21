@@ -1,3 +1,4 @@
+import { PlanRulesUtils } from '../../src/plans/utils/plan-rules.utils';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { describe, expect, test } from 'vitest';
 import { PlanMapper } from '../../src/plans/plan.mapper';
@@ -123,6 +124,7 @@ describe('PlanMapper.toQuestion', () => {
     new DocumentationUtils(),
     new OwnerUtils(),
     new OptionalUtils(),
+    new PlanRulesUtils(),
   );
   const row = {
     id: 'q1',

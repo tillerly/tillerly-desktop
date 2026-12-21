@@ -55,3 +55,8 @@ export const REPOSITORIES_NOTICE = {
 // The status of a Builder ticket still in the flow, as Planning reads it to refuse deleting a plan
 // one of whose tickets is in the Builder (D80): the Builder's own word, stated where Planning reads it.
 export const BUILDER_ACTIVE = 'active';
+
+// The Builder's plan Step, and its state once a ticket was started without a plan (D228): Planning
+// reads them in the plan's Builder ticket (Against the standards).
+export const BUILDER_PLAN_STEP = 'plan';
+export const BUILDER_SKIPPED = 'skipped';

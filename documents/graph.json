@@ -349,6 +349,7 @@
         "apps/api/test/projects/",
         "apps/runner/test/projects/",
         "apps/web/src/features/workspace/",
+        "apps/web/src/lib/tickets-key.ts",
         "apps/web/src/lib/i18n/en/workspace.ts",
         "apps/api/test/integration/project-connectors.spec.ts",
         "apps/api/test/integration/retired-connectors.spec.ts",

@@ -1,3 +1,4 @@
+import { PlanRulesUtils } from '../../src/plans/utils/plan-rules.utils';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { describe, expect, test } from 'vitest';
 import { TicketTrackersService } from '../../src/connectors/trackers/ticket-trackers.service';
@@ -368,6 +369,7 @@ describe('PlanMapper.toSummary: where a plan publishes', () => {
     new DocumentationUtils(),
     new OwnerUtils(),
     new OptionalUtils(),
+    new PlanRulesUtils(),
   );
   const RUNS = {
     runs: { activeRun: null, planningCostUsd: 0, implementationCostUsd: 0 },
@@ -429,6 +431,7 @@ describe('PlanMapper.toSummary: what Publish leaves out', () => {
     new DocumentationUtils(),
     new OwnerUtils(),
     new OptionalUtils(),
+    new PlanRulesUtils(),
   );
   const RUNS = {
     runs: { activeRun: null, planningCostUsd: 0, implementationCostUsd: 0 },
@@ -458,6 +461,7 @@ describe('PlanMapper.toSummary: what the list counts (D122)', () => {
     new DocumentationUtils(),
     new OwnerUtils(),
     new OptionalUtils(),
+    new PlanRulesUtils(),
   );
   const RUNS = {
     runs: { activeRun: null, planningCostUsd: 0, implementationCostUsd: 0 },
@@ -524,6 +528,7 @@ describe('PlanMapper.toDetailView and toPlannerPlan: a plan written whole', () =
     new DocumentationUtils(),
     new OwnerUtils(),
     new OptionalUtils(),
+    new PlanRulesUtils(),
   );
   const plan = planOf({
     projects: [LENDING],

@@ -1,3 +1,4 @@
+import type { ConnectorView } from '../connectors.types';
 import type { CodeHostChoiceState, PullRequestState } from './code-hosts.types';
 
 // A pull request, as every code host tells it.
@@ -147,8 +148,15 @@ export interface CommentsQuery extends PullRequestRef {
   after: string | null;
 }
 
-// A code host the member has a credential on, by its connector's key, and how its last test went.
-export interface CredentialedCodeHost {
+// A connector the member has a credential on, by its key, and how its last test went: the code hosts
+// an import offers are those of them that are code hosts (CodeHostsService.importChoices).
+export interface CredentialedConnector {
   key: string;
+  state: CodeHostChoiceState;
+}
+
+// A row of how a connector's last test went (ProjectRulesUtils' CHOICE_STATES): the first that holds.
+export interface ChoiceStateRow {
+  holds: (connector: ConnectorView) => boolean;
   state: CodeHostChoiceState;
 }

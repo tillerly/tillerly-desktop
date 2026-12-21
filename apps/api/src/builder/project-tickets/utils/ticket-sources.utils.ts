@@ -68,15 +68,16 @@ export class TicketSourcesUtils {
   // one repository — shop's Issues repository is storefront's own — search it twice, and its ticket is
   // one, which every project whose filter reads it can start in.
   onceEach(read: readonly SitedTicket[]): SitedTicket[] {
-    const keys = read.map(({ site, ticket }) => `${site.tracker} ${site.siteUrl} ${ticket.key}`);
-    return read.filter((_each, index) => keys.indexOf(keys[index]) === index);
+    const keys = read.map(({ site, ticket }) => `${this.siteKeyOf(site)} ${ticket.key}`);
+    const isFirstOfItsKey = (index: number): boolean => keys.indexOf(keys[index]) === index;
+    return read.filter((_sited, index) => isFirstOfItsKey(index));
   }
 
   // The sources read in one search: the same tracker on the same site, in their order.
   bySite(sources: readonly TicketSource[]): TicketSourceGroup[] {
     const groups = new Map<string, TicketSourceGroup>();
     for (const source of sources) {
-      const site = `${source.tracker} ${source.siteUrl}`;
+      const site = this.siteKeyOf(source);
       const group = groups.get(site) ?? {
         tracker: source.tracker,
         siteUrl: source.siteUrl,
@@ -170,7 +171,12 @@ export class TicketSourcesUtils {
   }
 
   private sameSite(a: TicketSite, b: TicketSite): boolean {
-    return a.tracker === b.tracker && a.siteUrl === b.siteUrl;
+    return this.siteKeyOf(a) === this.siteKeyOf(b);
+  }
+
+  // A site as one key: its tracker and its URL.
+  private siteKeyOf({ tracker, siteUrl }: TicketSite): string {
+    return `${tracker} ${siteUrl}`;
   }
 
   // Its site answered, and named it among the projects it could not read.

@@ -83,13 +83,13 @@ describe('CodeHostsService', () => {
   });
 
   test.each([
-    ['the first failing, the second never tested', 'failing', 'untested', 'second'],
-    ['the first failing, the second working', 'failing', 'working', 'second'],
-    ['the first never tested, the second working', 'untested', 'working', 'first'],
-    ['both failing', 'failing', 'failing', 'first'],
+    ['the first failing, the second never tested', 'second', 'failing', 'untested'],
+    ['the first failing, the second working', 'second', 'failing', 'working'],
+    ['the first never tested, the second working', 'first', 'untested', 'working'],
+    ['both failing', 'first', 'failing', 'failing'],
   ] as const)(
-    'Given %s, when an import names no code host, then it opens on the %s… one: the first whose last test passed or never ran, else the first (D229)',
-    (_case, firstState, secondState, opened) => {
+    'Given %s, when an import names no code host, then it opens on the %s: the first whose last test passed or never ran, else the first (D229)',
+    (_case, opened, firstState, secondState) => {
       const choices = codeHosts.importChoices([
         { key: 'first', state: firstState },
         { key: 'second', state: secondState },

@@ -1916,11 +1916,6 @@
       "count": 1
     }
   },
-  "apps/web/src/features/builder/project-tickets.test.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "apps/web/src/features/builder/step-actions.test.ts": {
     "no-restricted-syntax": {
       "count": 3

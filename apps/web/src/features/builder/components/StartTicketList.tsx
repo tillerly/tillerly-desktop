@@ -1,5 +1,5 @@
 import { SearchIcon } from 'lucide-react';
-import { useState } from 'react';
+import { type ComponentType, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { UI_NAMESPACE } from '@tillerly/ui/i18n/resources';
 import { Link } from 'react-router';
@@ -7,7 +7,7 @@ import { PROJECTS_PATH } from '@/lib/pages/paths/workspace';
 import { Button } from '@tillerly/ui/atoms/button';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@tillerly/ui/atoms/input-group';
 import { EmptyState } from '@tillerly/ui/molecules/EmptyState';
-import { hasNoSource, isReadWhole } from '../project-tickets';
+import { hasNoSource, matchesOf, type StartMatches } from '../project-tickets';
 import { clearedFilters, withSearch } from '../start-filter-params';
 import { hasSprints } from '../start-filter-options';
 import { START_PAGE_SIZE } from '../start-list';
@@ -104,21 +104,18 @@ interface MatchesProps extends RowsProps {
   listed: ProjectTicketView[];
 }
 
-// What the filters let through: none read is said apart from none passing the filters, which offers
-// to clear them. None read is said only once every source was read: with a failure or a project not
-// read, their notices above say why alone.
-const Matches = ({ listed, visible, view, selectedKey, onChoose }: MatchesProps) => {
+const NoneCanStart = () => {
   const { t } = useTranslation('builder');
+  return <EmptyState>{t('panel.empty')}</EmptyState>;
+};
+
+const NoMatch = () => {
+  const { t } = useTranslation('builder');
+  return <EmptyState action={<ClearFilters />}>{t('panel.noMatch')}</EmptyState>;
+};
+
+const MatchedRows = ({ visible, view, selectedKey, onChoose }: MatchesProps) => {
   const { params } = useStartFilters();
-  if (listed.length === 0 && !isReadWhole(view)) {
-    return null;
-  }
-  if (listed.length === 0) {
-    return <EmptyState>{t('panel.empty')}</EmptyState>;
-  }
-  if (visible.length === 0) {
-    return <EmptyState action={<ClearFilters />}>{t('panel.noMatch')}</EmptyState>;
-  }
   return (
     <Rows
       key={params.toString()}
@@ -126,6 +123,31 @@ const Matches = ({ listed, visible, view, selectedKey, onChoose }: MatchesProps)
       visible={visible}
       selectedKey={selectedKey}
       onChoose={onChoose}
+    />
+  );
+};
+
+const MATCHES: Record<StartMatches, ComponentType<MatchesProps>> = {
+  unread: () => null,
+  none: NoneCanStart,
+  noMatch: NoMatch,
+  rows: MatchedRows,
+};
+
+// What the filters let through (matchesOf): none read is said apart from none passing the filters,
+// which offers to clear them, and only once every source was read.
+const Matches = (props: MatchesProps) => {
+  const Shown =
+    MATCHES[
+      matchesOf({ listed: props.listed.length, visible: props.visible.length, view: props.view })
+    ];
+  return (
+    <Shown
+      listed={props.listed}
+      visible={props.visible}
+      view={props.view}
+      selectedKey={props.selectedKey}
+      onChoose={props.onChoose}
     />
   );
 };

@@ -1,3 +1,5 @@
+import type { TicketsKey } from '@/lib/tickets-key';
+
 // The words of the workspace feature, in the first language. They are the terms of CONTEXT.md:
 // the repositories folder, a project (a repository of the member's folder or code host), the source
 // of the projects, the import, its connectors by role, its ticket filter. The page: the projects
@@ -223,14 +225,14 @@ export const workspace = {
       projectKey: 'Project key',
       repository: 'Issues repository',
       projectPath: 'Issues project',
-    },
+    } satisfies Record<TicketsKey, string>,
     // What an empty one reads: a tracker whose projects are repositories reads the project's own
     // (owner/name); one whose projects are not reads nothing, and the Builder names the project.
     ticketsKeyHint: {
       projectKey: 'Such as PAYX. Empty: its tickets are not read.',
       repository: 'owner/name. Empty: the issues of this repository.',
       projectPath: 'group/project, its subgroups included. Empty: the issues of this project.',
-    },
+    } satisfies Record<TicketsKey, string>,
     label: 'Label',
     filter: {
       withLabel: 'The Builder lists the open tickets of {{projectKey}} labelled {{label}}.',

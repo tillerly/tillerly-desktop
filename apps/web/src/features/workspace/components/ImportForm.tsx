@@ -45,7 +45,8 @@ export const ImportForm = ({ onDone }: { onDone: () => void }) => {
   const query = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const choices = useImportChoices();
-  const shown = shownCodeHostOf(codeHost, choices.data ?? null);
+  const listed = choices.data ?? null;
+  const shown = shownCodeHostOf(codeHost, listed);
   const importable = useImportable(codeHost, query);
   const save = useImportProjects();
   const body = importBodyOf(selected, shown);
@@ -70,7 +71,7 @@ export const ImportForm = ({ onDone }: { onDone: () => void }) => {
 
   return (
     <>
-      <CodeHostPicker choices={choices.data ?? null} value={shown} onChange={chooseCodeHost} />
+      <CodeHostPicker choices={listed} value={shown} onChange={chooseCodeHost} />
       <FormField label={t('import.search')}>
         {(id) => (
           <Input
@@ -83,7 +84,7 @@ export const ImportForm = ({ onDone }: { onDone: () => void }) => {
           />
         )}
       </FormField>
-      <ListedOn name={listedNameOf(choices.data ?? null, shown)} />
+      <ListedOn name={listedNameOf(listed, shown)} />
       <Async
         query={importable}
         isEmpty={(list) => list.length === 0}
