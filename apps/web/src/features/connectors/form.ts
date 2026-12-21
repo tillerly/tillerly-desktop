@@ -137,6 +137,9 @@ export type IssueField = CredentialIssueField | 'key' | 'name' | 'url' | 'harnes
 export const FIELD_ISSUES: Record<IssueField, FieldIssue> = {
   label: CREDENTIAL_ISSUES.label,
   username: CREDENTIAL_ISSUES.username,
+  token: CREDENTIAL_ISSUES.token,
+  apiKey: CREDENTIAL_ISSUES.apiKey,
+  applicationKey: CREDENTIAL_ISSUES.applicationKey,
   expiresAt: CREDENTIAL_ISSUES.expiresAt,
   key: { key: 'connectors:invalid.key' },
   name: {

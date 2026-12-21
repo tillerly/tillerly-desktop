@@ -51,7 +51,10 @@ export const credentials = {
   // What a field the contract's schema refused needs, said beside it. The bounds are the schema's.
   invalid: {
     label: 'Write a label of up to {{max}} characters.',
-    username: 'Write up to {{max}} characters.',
+    // A Basic credential's username: the account's email, the API refusing any other text.
+    username: 'Write the account’s email, such as ada@acme.example, of up to {{max}} characters.',
+    // A token or a key pasted: refused only by its length, far above any service's.
+    secret: 'Paste a value of up to {{max}} characters.',
     expiresAt: 'Pick a day, or leave it empty.',
   },
   // A stored credential: never its secret, only what identifies it and when it expires.

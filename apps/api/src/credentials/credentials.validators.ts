@@ -1,5 +1,9 @@
 import { z } from 'zod';
 import { healthStatusSchema } from '../common/common.validators';
+import {
+  CREDENTIAL_SECRET_MAX_CHARS,
+  CREDENTIAL_USERNAME_MAX_CHARS,
+} from './credentials.constants';
 
 // The decrypted value of a credential: a token, or Datadog's pair of keys.
 export const credentialSecretSchema = z.object({
@@ -8,18 +12,29 @@ export const credentialSecretSchema = z.object({
   applicationKey: z.string().optional(),
 });
 
+// The username of a Basic credential, the only scheme that keeps one: the account's email, read as a
+// person's is (userEmailSchema) and as a browser's email field reads one (HTML5), kept as typed.
+const credentialUsernameSchema = z
+  .string()
+  .trim()
+  .max(CREDENTIAL_USERNAME_MAX_CHARS)
+  .regex(z.regexes.html5Email, "the account's email, such as ada@acme.example");
+
+// A secret as it is typed: a token, an API key or an application key.
+const credentialSecretInputSchema = z.string().trim().max(CREDENTIAL_SECRET_MAX_CHARS);
+
 export const credentialInputBodySchema = z.object({
   label: z.string().trim().min(1).max(100),
-  username: z.string().trim().max(200).optional(),
-  token: z.string().trim().optional(),
-  apiKey: z.string().trim().optional(),
-  applicationKey: z.string().trim().optional(),
+  username: credentialUsernameSchema.optional(),
+  token: credentialSecretInputSchema.optional(),
+  apiKey: credentialSecretInputSchema.optional(),
+  applicationKey: credentialSecretInputSchema.optional(),
   expiresAt: z.iso.date().nullable().optional(),
 });
 
 export const credentialUpdateBodySchema = z.object({
   label: z.string().trim().min(1).max(100).optional(),
-  username: z.string().trim().max(200).optional(),
+  username: credentialUsernameSchema.optional(),
   expiresAt: z.iso.date().nullable().optional(),
 });
 

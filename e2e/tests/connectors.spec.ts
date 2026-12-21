@@ -1,6 +1,7 @@
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { Locator, Page } from '@playwright/test';
+import { CREDENTIAL_SECRET_MAX_CHARS } from '@tillerly/contracts/credentials/credentials.constants';
 import { expect, test } from './support/answers';
 import { GITHUB_PATH, REFUSED_TOKEN } from '../vendors/vendors.constants';
 import { VENDORS_URL } from '../stack/stack.constants';
@@ -12,7 +13,8 @@ import {
 } from './support/connectors';
 import { fakeVendors, signIn, StackApi, WORKING_TOKEN } from './support/stack-api';
 
-// Proves Settings › Connectors in the browser: a token tried before it is stored — one the code host
+// Proves Settings › Connectors in the browser: an account that is no email and a token far too long
+// refused beside their fields, nothing sent; a token tried before it is stored — one the code host
 // refuses never saved, nor over a working one (D223) —, then accepted and shown by its last characters
 // only, a secret typed over it replacing it, and a change asked before it is left; an address http only
 // on this machine (D221), and a credential never following its connector to another server (D222); a
@@ -46,6 +48,33 @@ test.describe('Settings › Connectors: a credential stored and tested in the de
     ).toBeVisible();
     await expect(detail.getByRole('region', { name: 'Blocks your runs' })).toHaveCount(0);
     await expect(connectorRowOf(page, 'Bitbucket')).toContainText('Not connected');
+    expect((await new StackApi(page).connector('bitbucket')).credential).toBeNull();
+  });
+
+  test('Given an account that is no email and a token far too long, when the member connects them, then each field says what it takes, and nothing is sent', async ({
+    page,
+  }) => {
+    const detail = await chooseConnector(page, 'Bitbucket');
+    const sent: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().endsWith('/credential')) sent.push(request.method());
+    });
+    const email = detail.getByLabel('Account email');
+    const token = detail.getByLabel('API token');
+    await expect(email).toBeVisible();
+
+    await email.fill('<svg onload=alert(1)>@x');
+    await token.fill('x'.repeat(CREDENTIAL_SECRET_MAX_CHARS + 1));
+    await detail.getByRole('button', { name: 'Test and connect' }).click();
+
+    await expect(
+      detail.getByText(
+        'Write the account’s email, such as ada@acme.example, of up to 200 characters.',
+      ),
+    ).toBeVisible();
+    await expect(detail.getByText('Paste a value of up to 4,096 characters.')).toBeVisible();
+    await expect(email).toBeFocused();
+    expect(sent).toEqual([]);
     expect((await new StackApi(page).connector('bitbucket')).credential).toBeNull();
   });
 

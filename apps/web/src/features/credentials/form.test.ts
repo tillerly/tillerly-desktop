@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { CREDENTIAL_SECRET_MAX_CHARS } from '@tillerly/contracts/credentials/credentials.constants';
 import {
   credentialBody,
   parseCredentialForm,
@@ -10,17 +11,23 @@ import {
 // The bodies a credential's forms send, accepted by the contract first: a credential by its scheme,
 // and its expiry changed alone — a value the contract refuses is never sent, nor a throw.
 
-// A credential form filled in: its label and its expiry as given.
+// A credential form filled in, each field as given.
 const filledWith = ({
   label = 'Bitbucket token',
+  username = 'you@acme.com',
+  secret = 'ATATT3xFfGF0kq9',
+  applicationKey = 'dd-app-7c1e',
   expiresAt = '2027-03-31',
-}: Partial<Pick<CredentialFormValues, 'label' | 'expiresAt'>> = {}): CredentialFormValues => ({
+}: Partial<CredentialFormValues> = {}): CredentialFormValues => ({
   label,
-  username: 'you@acme.com',
-  secret: 'ATATT3xFfGF0kq9',
-  applicationKey: 'dd-app-7c1e',
+  username,
+  secret,
+  applicationKey,
   expiresAt,
 });
+
+// A secret one character longer than the contract holds.
+const TOO_LONG = 'x'.repeat(CREDENTIAL_SECRET_MAX_CHARS + 1);
 
 const filled = filledWith();
 
@@ -68,6 +75,47 @@ describe('parseCredentialForm', () => {
     expect(parseCredentialForm('bearer', filledWith({ label: 'x'.repeat(101) }))).toEqual({
       ok: false,
       invalid: new Set(['label']),
+    });
+  });
+
+  test.each([
+    {
+      what: 'a username that is no email',
+      scheme: 'basic' as const,
+      values: filledWith({ username: '<svg onload=alert(1)>@x' }),
+      field: 'username',
+    },
+    {
+      what: 'a token too long',
+      scheme: 'bearer' as const,
+      values: filledWith({ secret: TOO_LONG }),
+      field: 'token',
+    },
+    {
+      what: 'an API key too long',
+      scheme: 'key_pair' as const,
+      values: filledWith({ secret: TOO_LONG }),
+      field: 'apiKey',
+    },
+    {
+      what: 'an application key too long',
+      scheme: 'key_pair' as const,
+      values: filledWith({ applicationKey: TOO_LONG }),
+      field: 'applicationKey',
+    },
+  ])(
+    'Given $what, when the form is parsed, then the contract refuses $field and nothing is sent',
+    ({ scheme, values, field }) => {
+      expect(parseCredentialForm(scheme, values)).toEqual({ ok: false, invalid: new Set([field]) });
+    },
+  );
+
+  test('Given a token as long as the contract holds, when parsed, then it is sent', () => {
+    const longest = 'x'.repeat(CREDENTIAL_SECRET_MAX_CHARS);
+
+    expect(parseCredentialForm('bearer', filledWith({ secret: longest }))).toMatchObject({
+      ok: true,
+      body: { token: longest },
     });
   });
 

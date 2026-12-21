@@ -120,10 +120,16 @@ export const parseExpiryChange = (expiresAt: string): FormResult<{ expiresAt: st
 
 // --- What a refused field of a credential needs, said beside it, with the schema's own bounds ----
 
-// The fields of a credential the schemas can refuse. The secrets are not here: the schema reads
-// them as any string, and what each scheme requires of them is the API's rule (TOKEN_REQUIRED,
-// KEY_PAIR_NEEDS_BOTH_KEYS), answered as a refusal of the save.
-export type CredentialIssueField = 'label' | 'username' | 'expiresAt';
+// The fields of a credential the schemas can refuse: a secret by its length alone — what each scheme
+// requires of it is the API's rule (TOKEN_REQUIRED, KEY_PAIR_NEEDS_BOTH_KEYS), answered as a refusal
+// of the save.
+export type CredentialIssueField = 'label' | SecretField | 'expiresAt';
+
+// What a secret too long needs, whichever field of the scheme it fills.
+const SECRET_ISSUE: FieldIssue = {
+  key: 'credentials:invalid.secret',
+  values: maxLengthOf(credentialInputBodySchema.shape.token.unwrap()),
+};
 
 export const CREDENTIAL_ISSUES: Record<CredentialIssueField, FieldIssue> = {
   label: {
@@ -134,5 +140,8 @@ export const CREDENTIAL_ISSUES: Record<CredentialIssueField, FieldIssue> = {
     key: 'credentials:invalid.username',
     values: maxLengthOf(credentialInputBodySchema.shape.username.unwrap()),
   },
+  token: SECRET_ISSUE,
+  apiKey: SECRET_ISSUE,
+  applicationKey: SECRET_ISSUE,
   expiresAt: { key: 'credentials:invalid.expiresAt' },
 };
