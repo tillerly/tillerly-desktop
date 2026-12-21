@@ -1,3 +1,4 @@
+import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { describe, expect, test } from 'vitest';
 import { PlanMapper } from '../../src/plans/plan.mapper';
 import { QuestionNotOpen } from '../../src/plans/plans.errors';
@@ -121,6 +122,7 @@ describe('PlanMapper.toQuestion', () => {
     new ProjectMapper(new ScheduleUtils(), new TriageScheduleMapper()),
     new DocumentationUtils(),
     new OwnerUtils(),
+    new OptionalUtils(),
   );
   const row = {
     id: 'q1',

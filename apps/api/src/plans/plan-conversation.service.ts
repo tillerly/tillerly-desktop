@@ -8,6 +8,7 @@ import type { NewPlanQuestions } from './plans.interface';
 import { PlansService } from './plans.service';
 import type { MessageBody, PlanDetailView } from './plans.types';
 import { PlanQuestionsUtils } from './utils/plan-questions.utils';
+import { PlanRulesUtils } from './utils/plan-rules.utils';
 
 // The conversation of a plan with its planner: what the human writes and answers, and the questions a
 // planner turn asks. Each message of the human queues the planner's next turn.
@@ -18,18 +19,21 @@ export class PlanConversationService {
     private readonly conversation: PlanConversationRepository,
     private readonly queue: RunQueueService,
     private readonly questionRules: PlanQuestionsUtils,
+    private readonly rules: PlanRulesUtils,
   ) {}
 
   // What the human writes and their answers to the planner's open questions, as one message the
   // planner reads under each question. A question answered meanwhile, or withdrawn because the
   // planner asked again, refuses the whole message: the repository's write holds it under a race.
-  // By the plan's owner only: the turn runs as them.
+  // By the plan's owner only: the turn runs as them. Never to the plan of a ticket started without a
+  // plan, which has no planner (PlanRulesUtils.messageRefusal).
   async sendMessage(
     viewer: CurrentMember,
     id: string,
     { content, answers }: MessageBody,
   ): Promise<PlanDetailView> {
     const plan = await this.plans.getOwnedOrThrow(viewer, id);
+    assertNoRefusal(this.rules.messageRefusal(plan));
     const facts = { open: await this.conversation.openQuestions(id), answers, content };
     assertNoRefusal(this.questionRules.refusalOf(this.questionRules.notOpen(facts)));
     const added = await this.conversation.addHumanMessage(viewer, {

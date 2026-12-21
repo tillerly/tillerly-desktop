@@ -109,7 +109,12 @@ const queueOver = () =>
 beforeAll(async () => {
   db = await migratedDatabase();
   const projects = new ProjectMapper(new ScheduleUtils(), new TriageScheduleMapper());
-  const planMapper = new PlanMapper(projects, new DocumentationUtils(), new OwnerUtils());
+  const planMapper = new PlanMapper(
+    projects,
+    new DocumentationUtils(),
+    new OwnerUtils(),
+    new OptionalUtils(),
+  );
   planning = planningOver(db, planMapper);
   rows = planning.plans;
   const flow = new BuilderFlowUtils(new OptionalUtils());

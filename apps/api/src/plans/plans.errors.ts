@@ -126,6 +126,16 @@ export class PlanTicketInBuilder extends RejectedError {
   }
 }
 
+// A message to the plan of a ticket started without a plan in the Builder: it only holds the ticket,
+// and no planner turns there.
+export class PlanWithoutPlanner extends RejectedError {
+  readonly code = 'PLAN_WITHOUT_PLANNER';
+
+  constructor(key: string) {
+    super(`This plan only holds ${key}, started without a plan: there is no planner to write to`);
+  }
+}
+
 // The plan of a Builder ticket goes only with it: deleting it alone would leave its Delivery ticket
 // and its sessions behind.
 export class PlanOfABuilderTicket extends RejectedError {

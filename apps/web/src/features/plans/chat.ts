@@ -4,6 +4,7 @@ import type {
   PlanMessageView,
 } from '@tillerly/contracts/plans/plans.types';
 import { i18n } from '@/lib/i18n/i18n';
+import { isHolderPlan } from './holder';
 import { SPEAKER } from './labels';
 import type { GroupKey } from '@/lib/i18n/keys';
 import type { PlanActiveRun } from '@tillerly/contracts/runs/runs.types';
@@ -122,4 +123,18 @@ export const messageTextOf = (
     return content;
   }
   return `${i18n.t('plans:chat.speaker.user')} ${content.slice(ownerFirst.length)}`;
+};
+
+// Which conversation a plan's page shows: its owner's, a colleague's, or none on the plan of a ticket
+// started without a plan, which no planner answers.
+export type PlanConversation = 'owner' | 'colleague' | 'holder';
+
+export const conversationOf = (
+  plan: Pick<PlanDetailView, 'builderTicket'>,
+  mine: boolean,
+): PlanConversation => {
+  if (isHolderPlan(plan)) {
+    return 'holder';
+  }
+  return mine ? 'owner' : 'colleague';
 };

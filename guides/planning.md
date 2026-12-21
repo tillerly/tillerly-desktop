@@ -204,8 +204,8 @@ A Start with a plan creates a plan around one existing ticket:
   title.
 - The revision ends with **Implement** when T1 did not change, and the publisher does not run; or
   with **Publish** when it did, after which the Builder requests the implementation itself.
-- **Start without a plan** creates the same plan, but no turn: the resolver starts at once. Writing
-  to the planner later still starts a turn.
+- **Start without a plan** creates the same plan, holding the ticket only: no brief, no planner
+  to write to, nothing to publish or start from it (D228). The resolver starts at once.
 - The plan cannot be deleted from the Plans page: it goes only when its Builder ticket is cancelled
   (D64).
 

@@ -14,6 +14,9 @@ export const chatWords = {
     header: '{{speaker}} · {{at}}',
     // The first message of the conversation, the brief.
     headerBrief: '{{speaker}} · brief',
+    // In place of the composer, on the plan of a ticket started without a plan in the Builder.
+    holder:
+      'This plan only holds a ticket started without a plan: there is no planner to write to.',
     // The composer's text area: what it is for, read by a screen reader.
     label: 'Your message to the planner',
     // Beside Send while questions are open.

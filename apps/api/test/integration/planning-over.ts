@@ -31,6 +31,7 @@ export const planMapper = (): PlanMapper =>
     new ProjectMapper(new ScheduleUtils(), new TriageScheduleMapper()),
     new DocumentationUtils(),
     new OwnerUtils(),
+    new OptionalUtils(),
   );
 
 export const planningOver = (db: TestDatabase, mapper: PlanMapper = planMapper()): TestPlanning => {

@@ -159,10 +159,12 @@ export const planRepositoryViewSchema = z.object({
   present: z.boolean(),
 });
 
-// The Builder ticket a plan is of.
+// The Builder ticket a plan is of. Started without a plan, the plan only holds it: there is no
+// planner to write to, nor anything to publish or implement from it (its plan Step skipped).
 export const planBuilderTicketSchema = z.object({
   id: z.string(),
   key: z.string(),
+  startedWithoutPlan: z.boolean(),
 });
 
 // The repository a plan publishes its ADRs and domain terms on.

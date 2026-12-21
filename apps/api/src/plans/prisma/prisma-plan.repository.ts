@@ -123,7 +123,7 @@ export class PrismaPlanRepository extends PlanRepository {
         status: 'published',
         publishedAt: at,
         projects: { create: { projectId } },
-        messages: { create: { role: 'user', content: brief } },
+        messages: { create: this.mapper.briefMessagesOf(brief) },
         tickets: {
           create: {
             ticketKey: ticket.ticketKey,

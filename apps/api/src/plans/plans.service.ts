@@ -108,20 +108,21 @@ export class PlansService {
   // the planner revises it from a fixed brief, and the publisher runs only when the revision
   // changed it. The id of the plan.
   async importTicket(input: ImportTicketInput): Promise<string> {
-    const id = await this.importTicketWithoutRevision(input);
+    const id = await this.imported(input, this.imports.briefOf(input.key));
     await this.queue.enqueuePlanTurn(id, input.owner);
     return id;
   }
 
-  // The same plan, with no planner turn (the Builder's Start without a plan): T1 is implemented as
-  // the tracker has it. Its brief waits in the conversation, for a turn the member may still ask.
-  async importTicketWithoutRevision({
-    owner,
-    key,
-    projectId,
-    epicKey,
-    branch,
-  }: ImportTicketInput): Promise<string> {
+  // The same plan, holding T1 only (the Builder's Start without a plan): implemented as the tracker
+  // has it, with no brief and no planner to write to.
+  importTicketWithoutRevision(input: ImportTicketInput): Promise<string> {
+    return this.imported(input, null);
+  }
+
+  private async imported(
+    { owner, key, projectId, epicKey, branch }: ImportTicketInput,
+    brief: string | null,
+  ): Promise<string> {
     const project = await this.projects.getRecord(owner, projectId);
     const { tracker, siteUrl } = this.trackers.siteOf({
       tickets: project.connectors.tickets,
@@ -133,7 +134,7 @@ export class PlansService {
       title: `${key} ${detail.ticket.summary}`,
       epicKey,
       projectId,
-      brief: this.imports.briefOf(key),
+      brief,
       ticket: this.imports.toTicket(detail, project.name, branch),
       at: new Date(),
     });

@@ -10,6 +10,7 @@ import {
   PlanNotYours,
   PlanOfABuilderTicket,
   PlanTicketInBuilder,
+  PlanWithoutPlanner,
   PlanWithoutRepository,
   RepositoryNotEnabled,
   TicketOfRemovedRepository,
@@ -117,6 +118,16 @@ const DELETE_RULES: readonly Rule<PlanDeleteFacts, DomainError>[] = [
   },
 ];
 
+// What a message to a plan's planner must respect: the plan has one — not the plan of a ticket started
+// without a plan in the Builder, which only holds it. Never moved afterwards: no reaction moves its plan
+// Step from skipped, and its plan goes with its cancel.
+const MESSAGE_RULES: readonly Rule<PlanRecord, DomainError>[] = [
+  {
+    holds: (plan) => plan.builderTicket?.startedWithoutPlan !== true,
+    refusal: (plan) => new PlanWithoutPlanner(plan.builderTicket?.key ?? ''),
+  },
+];
+
 // The repositories the planner adds are named after the member's projects, each name one of them.
 const NAMES_RULES: readonly Rule<NamedRepositories, DomainError>[] = [
   {
@@ -169,6 +180,10 @@ export class PlanRulesUtils {
       HELD_RULES.find((rule) => !rule.holds(facts))?.refusal(facts) ??
       new PlanChangedMeanwhile(facts.plan?.title ?? '')
     );
+  }
+
+  messageRefusal(plan: PlanRecord): DomainError | null {
+    return MESSAGE_RULES.find((rule) => !rule.holds(plan))?.refusal(plan) ?? null;
   }
 
   deleteRefusal(facts: PlanDeleteFacts): DomainError | null {

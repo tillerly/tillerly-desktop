@@ -325,15 +325,22 @@ export interface ImportTicketInput {
   branch: string | null;
 }
 
-// A new plan holding one imported ticket, already published, and the brief that starts its revision.
+// A new plan holding one imported ticket, already published, and the brief that starts its revision:
+// none for a plan that only holds it, started without a plan.
 export interface NewImportedPlan {
   owner: OwnerRef;
   title: string;
   epicKey: string | null;
   projectId: string;
-  brief: string;
+  brief: string | null;
   ticket: ImportedTicketData;
   at: Date;
+}
+
+// The brief of an imported plan, its conversation's first message.
+export interface PlanBriefMessage {
+  role: 'user';
+  content: string;
 }
 
 // T1 of an imported plan, as Jira has it, and the existing branch chosen for it at Start (D136).

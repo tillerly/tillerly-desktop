@@ -1,3 +1,4 @@
+import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import { describe, expect, test } from 'vitest';
 import { TicketTrackersService } from '../../src/connectors/trackers/ticket-trackers.service';
 import { TrackerSitesUtils } from '../../src/connectors/trackers/utils/tracker-sites.utils';
@@ -366,6 +367,7 @@ describe('PlanMapper.toSummary: where a plan publishes', () => {
     new ProjectMapper(new ScheduleUtils(), new TriageScheduleMapper()),
     new DocumentationUtils(),
     new OwnerUtils(),
+    new OptionalUtils(),
   );
   const RUNS = {
     runs: { activeRun: null, planningCostUsd: 0, implementationCostUsd: 0 },
@@ -426,6 +428,7 @@ describe('PlanMapper.toSummary: what Publish leaves out', () => {
     new ProjectMapper(new ScheduleUtils(), new TriageScheduleMapper()),
     new DocumentationUtils(),
     new OwnerUtils(),
+    new OptionalUtils(),
   );
   const RUNS = {
     runs: { activeRun: null, planningCostUsd: 0, implementationCostUsd: 0 },
@@ -454,6 +457,7 @@ describe('PlanMapper.toSummary: what the list counts (D122)', () => {
     new ProjectMapper(new ScheduleUtils(), new TriageScheduleMapper()),
     new DocumentationUtils(),
     new OwnerUtils(),
+    new OptionalUtils(),
   );
   const RUNS = {
     runs: { activeRun: null, planningCostUsd: 0, implementationCostUsd: 0 },
@@ -519,6 +523,7 @@ describe('PlanMapper.toDetailView and toPlannerPlan: a plan written whole', () =
     new ProjectMapper(new ScheduleUtils(), new TriageScheduleMapper()),
     new DocumentationUtils(),
     new OwnerUtils(),
+    new OptionalUtils(),
   );
   const plan = planOf({
     projects: [LENDING],

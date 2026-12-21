@@ -183,8 +183,26 @@ describe('Deleting a plan from Plans (D50)', () => {
     expect(rules.deleteRefusal({ plan: planOf() })).toBeNull();
   });
 
+  test.each([
+    ['a plan of Plans', null, null],
+    ['the plan of a ticket started with a plan', false, null],
+    ['the plan of a ticket started without a plan', true, 'PLAN_WITHOUT_PLANNER'],
+  ])(
+    'Given %s, when a message to its planner is checked, then it is refused: %s',
+    (_what, startedWithoutPlan, code) => {
+      const plan = planOf({
+        builderTicket:
+          startedWithoutPlan === null ? null : { id: 'bt-7', key: 'ACME-7', startedWithoutPlan },
+      });
+
+      expect(rules.messageRefusal(plan)?.code ?? null).toBe(code);
+    },
+  );
+
   test('Given the plan of a Builder ticket, when its deletion is checked, then it is refused: it goes with its cancel', () => {
-    const ofBuilder = planOf({ builderTicket: { id: 'bt-7', key: 'ACME-7' } });
+    const ofBuilder = planOf({
+      builderTicket: { id: 'bt-7', key: 'ACME-7', startedWithoutPlan: false },
+    });
 
     expect(rules.deleteRefusal({ plan: ofBuilder })).toMatchObject({
       code: 'PLAN_OF_A_BUILDER_TICKET',

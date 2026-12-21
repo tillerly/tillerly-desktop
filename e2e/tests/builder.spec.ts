@@ -256,8 +256,8 @@ test.describe('Builder: Start on an existing branch, its open pull request then 
     ).toBeVisible();
     expect(await chosenBranchOf(BRANCH_KEY)).toBe('release/07');
 
-    // Its resolver session is the member's own Start, and the plan holding the ticket opens with
-    // Tillerly's brief, never one in the member's name.
+    // Its resolver session is the member's own Start, and the plan holding the ticket has no planner
+    // (D228): no brief, no composer, nothing to start from it, and a message to it refused.
     const started = await startedOf(BRANCH_KEY);
     await page.goto(`/runs/${started?.runId ?? ''}`);
     await page.getByRole('button', { name: 'Details' }).click();
@@ -265,7 +265,27 @@ test.describe('Builder: Start on an existing branch, its open pull request then 
     await expect(session.getByText('Trigger')).toBeVisible();
     await expect(session.getByText('Started by you')).toBeVisible();
     await page.goto(`/plans/${started?.planId ?? ''}`);
-    await expect(page.getByRole('main').getByText('Tillerly · brief')).toBeVisible();
-    await expect(page.getByRole('main').getByText('You · brief')).toHaveCount(0);
+    const main = page.getByRole('main');
+    await expect(
+      main.getByText(
+        'This plan only holds a ticket started without a plan: there is no planner to write to.',
+      ),
+    ).toBeVisible();
+    await expect(main.getByText(/· brief/)).toHaveCount(0);
+    await expect(main.getByRole('textbox', { name: 'Your message to the planner' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Details' }).click();
+    const details = page.getByRole('dialog', { name: 'Details' });
+    await expect(details.getByText(BRANCH_KEY).first()).toBeVisible();
+    await expect(
+      details.getByRole('button', { name: /^(Start ready tickets|Implement|Publish)/ }),
+    ).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    const message = await new StackApi(page).attempt(
+      'POST',
+      `/plans/${started?.planId ?? ''}/messages`,
+      { content: 'Grill me', answers: [] },
+    );
+    expect(message.status()).toBe(400);
+    expect(((await message.json()) as { code: string }).code).toBe('PLAN_WITHOUT_PLANNER');
   });
 });

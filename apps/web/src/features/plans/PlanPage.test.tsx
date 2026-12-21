@@ -642,7 +642,7 @@ describe('PlanPage', () => {
     // given
     serve(
       planDetail({
-        builderTicket: { id: 'bt-1501', key: 'PAYX-1501' },
+        builderTicket: { id: 'bt-1501', key: 'PAYX-1501', startedWithoutPlan: false },
         ticketDrafts: [planTicket({ origin: 'imported', ticketKey: 'PAYX-1501' })],
       }),
     );
@@ -658,6 +658,39 @@ describe('PlanPage', () => {
         .getByRole('menuitem', { name: 'Cancel PAYX-1501 in the Builder' })
         .getAttribute('href'),
     ).toBe(pageInTenant('/builder/bt-1501'));
+  });
+
+  test('Given the plan of a ticket started without a plan, when its page opens, then it says there is no planner to write to, in place of the composer, and its foot offers nothing (D228)', async () => {
+    // given
+    serve(
+      planDetail({
+        status: 'published',
+        implementationRequestedAt: '2026-10-02T09:00:00.000Z',
+        messages: [],
+        builderTicket: { id: 'bt-1601', key: 'PAYX-1601', startedWithoutPlan: true },
+        ticketDrafts: [
+          planTicket({
+            origin: 'imported',
+            ticketKey: 'PAYX-1601',
+            publishedAt: '2026-10-02T09:00:00.000Z',
+          }),
+        ],
+      }),
+    );
+
+    // when
+    openPage();
+
+    // then
+    expect(
+      await screen.findByText(
+        'This plan only holds a ticket started without a plan: there is no planner to write to.',
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByRole('textbox', { name: 'Your message to the planner' })).toBeNull();
+    const details = await openDetails();
+    expect(within(details).queryByRole('button', { name: 'Start ready tickets' })).toBeNull();
+    expect(within(details).queryByRole('button', { name: /^Publish/ })).toBeNull();
   });
 
   test('Given a plan deleted, when the delete succeeds, then its page does not read it again, so no refusal flashes on the way out', async () => {

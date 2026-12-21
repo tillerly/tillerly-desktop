@@ -3,6 +3,7 @@ import type { NewDomainEvent } from '../domain-events/domain-events.interface';
 import { storedPrioritySchema } from './plans.validators';
 import type { Prisma } from '../generated/prisma/client';
 import { projectSelect, ProjectMapper } from '../projects/project.mapper';
+import { OptionalUtils } from '../common/utils/optional.utils';
 import { OwnerUtils } from '../tenancy/utils/owner.utils';
 import type { PlanTicketsRef, RunPrompt } from '../runs/runs.interface';
 import type {
@@ -20,6 +21,7 @@ import type {
   PlannedTicketRef,
   PlannerPlan,
   PlannerPlanFacts,
+  PlanBriefMessage,
 } from './plans.interface';
 import type {
   OpenQuestionCountRow,
@@ -33,6 +35,7 @@ import type {
   PlanRow,
   PlanSummaryRow,
   PlanTicketRow,
+  PlanBuilderTicketRow,
 } from './prisma/prisma-plan.types';
 import { BUILDER_ACTIVE } from './plans.constants';
 import type {
@@ -45,6 +48,7 @@ import type {
   PlanRepositoryView,
   PlanSummaryView,
   PlanTicketView,
+  PlanBuilderTicket,
 } from './plans.types';
 import { DocumentationUtils } from './publishing/utils/documentation.utils';
 import type { OwnedRow, OwnerRef, TenantRef } from '../tenancy/tenancy.interface';
@@ -101,6 +105,14 @@ export const planDomainTermSelect = {
   publishedAt: true,
 } satisfies Prisma.PlanDomainTermSelect;
 
+// The Builder ticket a plan is of, and its plan Step: skipped, it was started without a plan. A read of
+// the Builder's table (Against the standards).
+export const planBuilderTicketSelect = {
+  id: true,
+  key: true,
+  steps: { where: { step: 'plan' }, select: { state: true } },
+} satisfies Prisma.BuilderTicketSelect;
+
 // A plan and every draft of it: its tickets in the order of work, the rest as they were written.
 export const planSelect = {
   id: true,
@@ -121,7 +133,7 @@ export const planSelect = {
   tickets: { select: planTicketSelect, orderBy: { position: 'asc' } },
   adrs: { select: planAdrSelect, orderBy: { createdAt: 'asc' } },
   domainTerms: { select: planDomainTermSelect, orderBy: { createdAt: 'asc' } },
-  builderTicket: { select: { id: true, key: true } },
+  builderTicket: { select: planBuilderTicketSelect },
 } satisfies Prisma.PlanSelect;
 
 // What the list of plans reads of each (D122): the columns its summary shows, its
@@ -142,7 +154,7 @@ export const planSummarySelect = {
   tickets: { select: { id: true, ticketKey: true, changedAt: true } },
   adrs: { select: { pageUrl: true } },
   domainTerms: { select: { publishedAt: true } },
-  builderTicket: { select: { id: true, key: true } },
+  builderTicket: { select: planBuilderTicketSelect },
 } satisfies Prisma.PlanSelect;
 
 // What a plan's event says of it.
@@ -196,6 +208,7 @@ export class PlanMapper {
     private readonly projects: ProjectMapper,
     private readonly documentation: DocumentationUtils,
     private readonly owners: OwnerUtils,
+    private readonly optional: OptionalUtils,
   ) {}
 
   // A plan's events have no Jira key of their own: their subject is the plan.
@@ -206,6 +219,23 @@ export class PlanMapper {
   // A new plan's row, of its owner (D34).
   ownerColumnsOf(owner: OwnerRef): OwnedRow {
     return this.owners.columnsOf(owner);
+  }
+
+  // The plan's Builder ticket, none for a plan of Plans: started without a plan when its plan Step
+  // was skipped.
+  toBuilderTicket(row: PlanBuilderTicketRow | null): PlanBuilderTicket | null {
+    if (row === null) return null;
+    return {
+      id: row.id,
+      key: row.key,
+      startedWithoutPlan: row.steps.some((step) => step.state === 'skipped'),
+    };
+  }
+
+  // The brief an imported plan opens with, as its conversation's first message: none for a plan that
+  // only holds its ticket.
+  briefMessagesOf(brief: string | null): PlanBriefMessage[] {
+    return this.optional.listOf(brief).map((content) => ({ role: 'user', content }));
   }
 
   toRecord(row: PlanRow): PlanRecord {
@@ -221,7 +251,7 @@ export class PlanMapper {
       implementationRequestedAt: row.implementationRequestedAt,
       publishedAt: row.publishedAt,
       documentationProjectId: row.documentationProjectId,
-      builderTicket: row.builderTicket,
+      builderTicket: this.toBuilderTicket(row.builderTicket),
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
       projects: row.projects.map((link) => this.projects.toRecord(link.project)),
@@ -241,7 +271,7 @@ export class PlanMapper {
       createEpic: row.createEpic,
       implementationRequestedAt: row.implementationRequestedAt,
       documentationProjectId: row.documentationProjectId,
-      builderTicket: row.builderTicket,
+      builderTicket: this.toBuilderTicket(row.builderTicket),
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
       projects: row.projects.map((link) => this.projects.toRecord(link.project)),

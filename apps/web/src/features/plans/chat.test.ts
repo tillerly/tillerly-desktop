@@ -4,6 +4,7 @@ import {
   briefByOf,
   composerHintOf,
   composerPlaceholderOf,
+  conversationOf,
   draftAfterRefusal,
   isBrief,
   messageTextOf,
@@ -151,5 +152,21 @@ describe('messageTextOf', () => {
       'The planner added api to the plan.',
       'Ada Lovelace agrees.',
     ]);
+  });
+});
+
+describe('conversationOf', () => {
+  const ofBuilder = (startedWithoutPlan: boolean) => ({
+    builderTicket: { id: 'bt-1', key: 'PAYX-1', startedWithoutPlan },
+  });
+
+  test.each([
+    ['its owner, on a plan of Plans', { builderTicket: null }, true, 'owner'],
+    ['a colleague, on a plan of Plans', { builderTicket: null }, false, 'colleague'],
+    ['its owner, on the plan of a ticket started with a plan', ofBuilder(false), true, 'owner'],
+    ['its owner, on the plan of a ticket started without one', ofBuilder(true), true, 'holder'],
+    ['a colleague, on the plan of a ticket started without one', ofBuilder(true), false, 'holder'],
+  ])('Given %s, then the page shows the conversation: %s', (_who, plan, mine, shown) => {
+    expect(conversationOf(plan, mine)).toBe(shown);
   });
 });

@@ -104,7 +104,7 @@ The prose is in [the node](../testing.md).
 
 ## Tests
 
-124 specs, 902 tests.
+125 specs, 904 tests.
 
 - [`apps/api/test/budget/statement-budget.spec.ts`](../../apps/api/test/budget/statement-budget.spec.ts) — 8 tests. The statement budget (D122): what the hottest requests send PostgreSQL, counted on the service as main.ts starts it, so that a statement per row of a list — an N+1 — fails here before a load test measures it. A request is called once to warm what it reads once per process, then counted.
   - The statement budget of the hottest requests (D122), on the service started whole — 8
@@ -167,6 +167,8 @@ The prose is in [the node](../testing.md).
   - The catalogue of harnesses and models the bootstrap ensures, on a migrated PostgreSQL database — 2
 - [`apps/api/test/integration/health.spec.ts`](../../apps/api/test/integration/health.spec.ts) — 3 tests. GET /api/health over HTTP (D125): what a check from outside reads — the status and its body — with the database answering, refusing, and silent.
   - GET /api/health over HTTP (D125) — 3
+- [`apps/api/test/integration/holder-plan.spec.ts`](../../apps/api/test/integration/holder-plan.spec.ts) — 2 tests. The plan of a ticket started in the Builder, through the real repository and services over a migrated PostgreSQL database: started without a plan, it only holds its ticket — no brief, and a message to its planner refused PLAN_WITHOUT_PLANNER with no turn queued —, told by its Builder ticket's plan Step skipped; started with a plan, it opens with its brief and its messages go to the planner.
+  - The plan of a ticket started in the Builder (D228) — 2
 - [`apps/api/test/integration/invitations.spec.ts`](../../apps/api/test/integration/invitations.spec.ts) — 26 tests. The invitations on a migrated PostgreSQL database: who invites whom (D37, D42) and the refusals — `INVITEE_ROLE_KEPT`, `ALREADY_A_MEMBER`, `ALREADY_INVITED` —; who sees an invitation, copies its link and revokes it (D43); accepting one, into a team or an organization, the refusals, one accepted twice at once, a team that cannot be joined writing nothing, and a joiner given at once the connectors every member has; a link's offer read before signing in, joining with a name and a password, `ACCOUNT_EXISTS`, `PASSWORD_IS_EMAIL`, and two joins of one link at once (D115).
   - Who invites whom (D37, D42), on a migrated PostgreSQL database — 8
   - Who sees an invitation, copies its link and revokes it (D43) — 3

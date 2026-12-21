@@ -1,6 +1,7 @@
 import type { Prisma } from '../../generated/prisma/client';
 import type {
   planAdrSelect,
+  planBuilderTicketSelect,
   planDomainTermSelect,
   plannedTicketSelect,
   planOfTenantSelect,
@@ -38,3 +39,7 @@ export type OpenQuestionCountRow = Pick<Prisma.PlanQuestionGroupByOutputType, 'p
 
 // An organization the implementation loop's GROUP BY found a requested plan in.
 export type PlanTenantRow = Pick<Prisma.PlanGroupByOutputType, 'tenantId'>;
+
+export type PlanBuilderTicketRow = Prisma.BuilderTicketGetPayload<{
+  select: typeof planBuilderTicketSelect;
+}>;

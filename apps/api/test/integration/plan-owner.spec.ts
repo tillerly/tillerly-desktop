@@ -123,6 +123,7 @@ describe('A plan is changed by its owner only (D68)', () => {
           planning.conversation,
           unreached(),
           new PlanQuestionsUtils(),
+          new PlanRulesUtils(),
         ).sendMessage(colleague, planId, { content: 'Go on', answers: [] }),
       () => plans.delete(colleague, planId),
     ];

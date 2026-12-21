@@ -1,4 +1,5 @@
 import { useState, type ComponentType, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useIsMine } from '@/features/members';
 import {
   MessageScroller,
@@ -8,7 +9,7 @@ import {
   MessageScrollerProvider,
   MessageScrollerViewport,
 } from '@tillerly/ui/atoms/message-scroller';
-import { briefByOf, SCROLL_ANCHOR } from '../chat';
+import { briefByOf, conversationOf, type PlanConversation, SCROLL_ANCHOR } from '../chat';
 import { plannerRunOf } from '../plan-status';
 import {
   answersOf,
@@ -120,15 +121,29 @@ const ColleagueConversation = ({ plan }: { plan: PlanDetailView }) => (
   />
 );
 
-const CONVERSATION_OF: Record<`${boolean}`, ComponentType<{ plan: PlanDetailView }>> = {
-  true: OwnerConversation,
-  false: ColleagueConversation,
+// The plan of a ticket started without a plan: what it holds, and no composer — there is no planner.
+const HolderConversation = ({ plan }: { plan: PlanDetailView }) => {
+  const { t } = useTranslation('plans');
+  return (
+    <>
+      <Stream plan={plan} mine={useIsMine()(plan.owner)} questions={null} />
+      <p className="shrink-0 border-t px-6 py-4 text-center text-sm text-text-2">
+        {t('chat.holder')}
+      </p>
+    </>
+  );
 };
 
-// The conversation with the planner, in the main pane: the owner's, which they answer, or a
-// colleague's, which they read.
+const CONVERSATION_OF: Record<PlanConversation, ComponentType<{ plan: PlanDetailView }>> = {
+  owner: OwnerConversation,
+  colleague: ColleagueConversation,
+  holder: HolderConversation,
+};
+
+// The conversation with the planner, in the main pane: the owner's, which they answer, a
+// colleague's, which they read, or none — a plan that only holds a Builder ticket's.
 export const PlanChat = ({ plan }: { plan: PlanDetailView }) => {
-  const Conversation = CONVERSATION_OF[`${useIsMine()(plan.owner)}`];
+  const Conversation = CONVERSATION_OF[conversationOf(plan, useIsMine()(plan.owner))];
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <Conversation plan={plan} />
