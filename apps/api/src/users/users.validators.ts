@@ -29,7 +29,7 @@ export const userNameSchema = z.string().trim().min(1).max(USER_NAME_MAX_LENGTH)
 
 const hashParameterSchema = z
   .string()
-  .regex(/^[1-9][0-9]{0,9}$/)
+  .regex(/^[1-9][0-9]{0,9}$/, 'a whole number above 0')
   .transform(Number);
 
 // A password's hash as users.password_hash keeps it (PasswordUtils): the algorithm, its cost, block

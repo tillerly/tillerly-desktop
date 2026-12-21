@@ -110,8 +110,20 @@ class PlatformProbeController {
 
 interface Answer {
   status: number;
-  body: { code?: string; error?: { message: string } };
+  body: { code?: string; message?: string; error?: { message: string } };
+  // The answer as it was sent: what a page of Express's own would show, were it not JSON.
+  text: string;
   headers: IncomingHttpHeaders;
+}
+
+// What one request sends: from whom (`client`, forwarded by the proxy), or from the server itself
+// (`local`); its headers, and a body as JSON (`body`) or as bytes the client wrote (`raw`).
+interface Sending {
+  client?: string;
+  headers?: Record<string, string>;
+  body?: object;
+  raw?: string;
+  local?: boolean;
 }
 
 let app: INestApplication | null;
@@ -216,44 +228,48 @@ const forwardedFrom = (client: string): Record<string, string> => ({
   'x-forwarded-proto': 'https',
 });
 
+// The bytes a request carries: the raw text given, the JSON body, or none.
+const payloadOf = ({ body, raw }: Sending): string | undefined =>
+  raw ?? (body ? JSON.stringify(body) : undefined);
+
+// The headers of a request, a dictionary joined in order, the later winning: who it comes from, its
+// content type when it carries a body, then the headers given.
+const headersOf = (
+  { client = '203.0.113.7', headers = {}, local = false }: Sending,
+  payload?: string,
+) =>
+  Object.fromEntries(
+    Object.entries(local ? { host: `127.0.0.1:${port}` } : forwardedFrom(client)).concat(
+      Object.entries(payload === undefined ? {} : { 'content-type': 'application/json' }),
+      Object.entries(headers),
+    ),
+  );
+
+// An answer's body as the tests read it: its JSON, or nothing when it is not JSON (`text` keeps it).
+const bodyOf = (text: string, contentType = ''): Answer['body'] =>
+  contentType.startsWith('application/json') ? JSON.parse(text) : {};
+
 // A request as the proxy forwards it, from 127.0.0.1, or as curl sends it on the server (`local`).
-const send = (
-  method: string,
-  path: string,
-  {
-    client = '203.0.113.7',
-    headers = {},
-    body,
-    local = false,
-  }: { client?: string; headers?: Record<string, string>; body?: object; local?: boolean } = {},
-): Promise<Answer> =>
+const send = (method: string, path: string, sending: Sending = {}): Promise<Answer> =>
   new Promise((resolve, reject) => {
+    const payload = payloadOf(sending);
     const sent = httpRequest(
-      {
-        host: '127.0.0.1',
-        port,
-        method,
-        path,
-        headers: {
-          ...(local ? { host: `127.0.0.1:${port}` } : forwardedFrom(client)),
-          ...(body ? { 'content-type': 'application/json' } : {}),
-          ...headers,
-        },
-      },
+      { host: '127.0.0.1', port, method, path, headers: headersOf(sending, payload) },
       (res) => {
         let text = '';
         res.on('data', (chunk: Buffer) => (text += chunk.toString()));
         res.on('end', () =>
           resolve({
             status: res.statusCode ?? 0,
-            body: JSON.parse(text || '{}'),
+            body: bodyOf(text, res.headers['content-type']),
+            text,
             headers: res.headers,
           }),
         );
       },
     );
     sent.on('error', reject);
-    sent.end(body ? JSON.stringify(body) : undefined);
+    sent.end(payload);
   });
 
 const times = async (count: number, ask: () => Promise<Answer>): Promise<Answer[]> => {
@@ -470,6 +486,47 @@ describe('The workflow MCP server, reached through the Runner of the run (D94)',
 
     expect(answer.status).toBe(401);
     expect(answer.body.error?.message).toBe('Unknown or expired run token');
+  });
+});
+
+describe('What the edge says of itself', () => {
+  test.each([
+    { method: 'GET', path: '/' },
+    { method: 'GET', path: '/favicon.ico' },
+    { method: 'GET', path: '/settings/connectors' },
+  ])(
+    'Given a path outside /api and /mcp, when $method $path is asked, then it answers JSON 404 ROUTE_NOT_FOUND, never a page of Express',
+    async ({ method, path }) => {
+      await startApi({});
+
+      const answer = await send(method, path, { local: true });
+
+      expect(answer.status).toBe(404);
+      expect(answer.headers['content-type']).toMatch(/^application\/json/);
+      expect(answer.body.code).toBe('ROUTE_NOT_FOUND');
+    },
+  );
+
+  test('Given any answer, when it is sent, then it names no framework: no X-Powered-By', async () => {
+    await startApi({});
+
+    const answers = [await send('GET', '/api/probe'), await send('GET', '/', { local: true })];
+
+    expect(answers.map(({ headers }) => headers['x-powered-by'])).toEqual([undefined, undefined]);
+  });
+
+  test('Given a body that is not JSON, when it arrives, then it is refused 400 REQUEST_REJECTED in words, never quoting what it held', async () => {
+    await startApi({});
+
+    const answer = await send('POST', '/api/runner/pairings', {
+      raw: '{"name": secret-looking-text',
+    });
+
+    expect(answer.status).toBe(400);
+    expect(answer.body).toEqual({
+      code: 'REQUEST_REJECTED',
+      message: 'The body is not JSON.',
+    });
   });
 });
 

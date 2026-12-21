@@ -17,7 +17,9 @@ export const promptActorParamSchema = actorTypeSchema;
 export const versionNumberParamSchema = z.coerce.number().int().min(1);
 
 // The :hash of /api/prompt-revisions/:hash: a sha256 in hexadecimal (DefaultPromptsUtils.revisionOf).
-export const revisionHashParamSchema = z.string().regex(/^[0-9a-f]{64}$/);
+export const revisionHashParamSchema = z
+  .string()
+  .regex(/^[0-9a-f]{64}$/, 'a revision: 64 hexadecimal digits');
 
 // A Custom prompt's name: never empty once trimmed.
 export const promptNameSchema = z.string().trim().min(1).max(CUSTOM_PROMPT_NAME_MAX_LENGTH);

@@ -25,6 +25,7 @@ import {
   RUNNER_EVENTS,
   RUNNER_VERSION_MAX,
   SANDBOX_HOST,
+  SANDBOX_HOST_RULE,
 } from './remote-runner.constants';
 
 // The job, as the Runner reads it from the stream: everything a run needs, plain data.
@@ -37,7 +38,7 @@ export const runJobSchema = z.object({
   policy: agentPolicySchema,
   resumeSessionId: z.string().nullable(),
   workspace: checkoutRequestSchema,
-  unreachableHosts: z.array(z.string().regex(SANDBOX_HOST)),
+  unreachableHosts: z.array(z.string().regex(SANDBOX_HOST, SANDBOX_HOST_RULE)),
   // What its member's Policy grants its agent beyond the code's permissions (D153); none from an API
   // before it.
   memberPolicy: memberGrantsSchema.default({ commands: [], destinations: [], secrets: [] }),

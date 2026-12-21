@@ -6,13 +6,16 @@ import {
   JOB_DESTINATIONS_MAX,
   POLICY_COMMAND,
   POLICY_COMMAND_MAX_CHARS,
+  POLICY_COMMAND_RULE,
   POLICY_HOST,
   POLICY_HOST_MAX,
+  POLICY_HOST_RULE,
   PERMISSION_DETAIL_MAX,
   PERMISSION_TARGET_MAX,
   PORT_MAX,
   PORT_MIN,
   SECRET_VARIABLE,
+  SECRET_VARIABLE_RULE,
 } from './policies.constants';
 
 // The kinds of the programs that never run outside the sandbox, in the order a page names them (D155).
@@ -28,18 +31,21 @@ export const programKindSchema = z.enum([
 
 // A command a member allows outside the sandbox, or the one a command secret runs: words, run exactly
 // as written, never a line a shell would read more of.
-export const policyCommandSchema = z.string().max(POLICY_COMMAND_MAX_CHARS).regex(POLICY_COMMAND);
+export const policyCommandSchema = z
+  .string()
+  .max(POLICY_COMMAND_MAX_CHARS)
+  .regex(POLICY_COMMAND, POLICY_COMMAND_RULE);
 
 // A destination a member lets a confined session reach: a host as the session asks for it, and
 // a port.
 export const policyDestinationSchema = z.object({
-  host: z.string().max(POLICY_HOST_MAX).regex(POLICY_HOST),
+  host: z.string().max(POLICY_HOST_MAX).regex(POLICY_HOST, POLICY_HOST_RULE),
   port: z.number().int().min(PORT_MIN).max(PORT_MAX),
 });
 
 // A command secret: the variable of the session's environment its command's output fills.
 export const commandSecretSchema = z.object({
-  variable: z.string().regex(SECRET_VARIABLE),
+  variable: z.string().regex(SECRET_VARIABLE, SECRET_VARIABLE_RULE),
   command: policyCommandSchema,
 });
 

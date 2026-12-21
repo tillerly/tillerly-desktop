@@ -1,13 +1,17 @@
 import { z } from 'zod';
 
 // An absolute path of the machine (POSIX: the Runner runs on macOS and Linux).
-export const absolutePathSchema = z.string().regex(/^\/./);
+export const absolutePathSchema = z.string().regex(/^\/./, 'an absolute path, starting with /');
 
 // A variable's name, as a shell writes it.
-export const variableNameSchema = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/);
+export const variableNameSchema = z
+  .string()
+  .regex(/^[A-Za-z_][A-Za-z0-9_]*$/, 'letters, digits and _, not starting with a digit');
 
 // A harness, by the key its adapter has.
-export const harnessKeySchema = z.string().regex(/^[a-z0-9-]+$/);
+export const harnessKeySchema = z
+  .string()
+  .regex(/^[a-z0-9-]+$/, 'lowercase letters, digits and dashes');
 
 // What a person's machine says of itself to its Runner (D176): the path of each harness's CLI by the
 // harness's key, the caches a session may write, the folders it never reads and the variables it is

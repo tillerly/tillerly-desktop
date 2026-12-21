@@ -57,6 +57,18 @@ export const NULL_CHARACTER_IN_TARGET = /%00/i;
 export const NULL_CHARACTER_REFUSED =
   'A null character (U+0000) is refused: the service stores no text that holds one.';
 
+// What a body the parser refused is answered, by body-parser's type of failure: words of ours, never
+// its message, which quotes the body (`Unexpected token 's', "{"name": secret…" is not valid JSON`).
+export const BODY_REFUSALS: Readonly<Record<string, string>> = {
+  'entity.parse.failed': 'The body is not JSON.',
+  'entity.too.large': 'The body is too large.',
+};
+export const BODY_UNREADABLE = 'The body could not be read.';
+
+// What a path where the API has no route answers, under the prefix (Nest) and outside it
+// (outsideRoutesMiddleware) alike.
+export const ROUTE_NOT_FOUND = 'ROUTE_NOT_FOUND';
+
 // What the local access policy reads of a request (local-access.ts) — beside the names of the loopback
 // a Host may give (LOOPBACK_NAMES, config/local.constants.ts) —: the methods that write, those that
 // carry a body, and the fetch metadata of a browser's own request. A request without Sec-Fetch-Site

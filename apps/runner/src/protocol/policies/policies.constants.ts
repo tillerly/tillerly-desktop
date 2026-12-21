@@ -16,6 +16,9 @@ export const POLICY_COMMAND = new RegExp(
   `^${COMMAND_WORD}(?: ${COMMAND_WORD}){0,${POLICY_COMMAND_WORDS_MAX - 1}}$`,
 );
 
+// The rule of POLICY_COMMAND in words, as a refusal says it.
+export const POLICY_COMMAND_RULE = `up to ${POLICY_COMMAND_WORDS_MAX} words one space apart, each of letters, digits and ._/@:+=,%- (no quote, variable, glob, redirection nor ~)`;
+
 // The longest command a rule or a command secret holds.
 export const POLICY_COMMAND_MAX_CHARS = 200;
 
@@ -333,6 +336,8 @@ export const PROGRAM_VERSION = /(?<![\d.])[\d.]+$/;
 
 // A variable of a command secret: upper-case letters, digits and `_`.
 export const SECRET_VARIABLE = /^[A-Z][A-Z0-9_]{1,63}$/;
+export const SECRET_VARIABLE_RULE =
+  'upper-case letters, digits and _, starting with a letter: 2 to 64 characters';
 
 // The variables a command secret never sets: what changes how a shell or a program starts, the
 // certificates a program trusts, the proxy of the sandbox, and the names of the Runner's own. A
@@ -383,6 +388,8 @@ const HOST_LABEL = '[a-z0-9](?:[a-z0-9-]*[a-z0-9])?';
 const HOST_NAME = String.raw`(?:\*\.)?${HOST_LABEL}(?:\.${HOST_LABEL})*`;
 const HOST_IPV4 = String.raw`\d{1,3}(?:\.\d{1,3}){3}`;
 export const POLICY_HOST = new RegExp(`^(?:${HOST_NAME}|${HOST_IPV4})$`);
+export const POLICY_HOST_RULE =
+  'a host name in lower case, *. first for every name below it, or an IPv4 address';
 
 // The longest host a destination rule names: a DNS name's limit.
 export const POLICY_HOST_MAX = 253;

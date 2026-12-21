@@ -4,7 +4,9 @@ import { DESKTOP_CLIENT, DESKTOP_HEADERS, DEVICE_NAME_MAX } from './sign-ins.con
 
 // `Tillerly-Client: desktop/<version>` (D175): the request comes from Tillerly Desktop's main
 // process.
-export const desktopClientSchema = z.string().regex(DESKTOP_CLIENT);
+export const desktopClientSchema = z
+  .string()
+  .regex(DESKTOP_CLIENT, 'desktop/ and its version, such as desktop/1.2.3');
 
 // `Tillerly-Device-Name`: the machine a desktop sign-in begins on, shown with it.
 export const deviceNameSchema = z.string().trim().min(1).max(DEVICE_NAME_MAX);

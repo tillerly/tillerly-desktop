@@ -3,7 +3,9 @@ import { slotSchema } from '../actors/actors.validators';
 import { idSchema } from '../common/common.validators';
 import {
   BASE_BRANCH_NAME,
+  BASE_BRANCH_RULE,
   CLONE_URL,
+  CLONE_URL_RULE,
   LISTED_NAME_MAX_CHARS,
   LISTED_PATH_MAX_CHARS,
   MAX_LISTED_REPOSITORIES,
@@ -35,7 +37,7 @@ export const listedRepositorySchema = z.object({
   name: z.string().min(1).max(LISTED_NAME_MAX_CHARS),
   path: listedPathSchema,
   remoteUrl: listedRemoteUrlSchema,
-  baseBranch: z.string().regex(BASE_BRANCH_NAME).nullable().catch(null),
+  baseBranch: z.string().regex(BASE_BRANCH_NAME, BASE_BRANCH_RULE).nullable().catch(null),
 });
 
 // What the member's Runner answers when it lists their folder (D85): the folder it read,
@@ -62,8 +64,8 @@ const checkoutProjectSchema = z.object({
   id: idSchema,
   name: z.string(),
   remoteUrl: z.string().nullable(),
-  cloneUrl: z.string().regex(CLONE_URL).nullable().catch(null),
-  baseBranch: z.string().regex(BASE_BRANCH_NAME).nullable().catch(null),
+  cloneUrl: z.string().regex(CLONE_URL, CLONE_URL_RULE).nullable().catch(null),
+  baseBranch: z.string().regex(BASE_BRANCH_NAME, BASE_BRANCH_RULE).nullable().catch(null),
 });
 
 // A ticket of a resolver's session as its job carries it (D86): its key names the folder of its

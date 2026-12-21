@@ -41,6 +41,8 @@ export const CLONE_URL = new RegExp(
   `^(?:git@${CLONE_HOST}:|ssh://git@${CLONE_HOST}(?::\\d+)?/|https://${CLONE_HOST}/)${CLONE_SEGMENT}(?:/${CLONE_SEGMENT})+\\.git$`,
   'i',
 );
+export const CLONE_URL_RULE =
+  'a clone URL ending in .git, starting with https://, ssh://git@ or git@';
 
 // A base branch a job names, the one a clone's working tree follows: any name git takes for a branch
 // (git check-ref-format) — no leading `-` or `/`, no `..`, `@{`, `//`, control character, space or
@@ -48,3 +50,4 @@ export const CLONE_URL = new RegExp(
 // it by its full ref, so it is never read as an option.
 export const BASE_BRANCH_NAME =
   /^(?!-)(?!\/)(?!.*\.\.)(?!.*@\{)(?!.*\/\/)(?!.*(?:^|\/)\.)(?!.*\.lock(?:\/|$))(?!.*[/.]$)[^\x00-\x20\x7f~^:?*[\\]+$/u;
+export const BASE_BRANCH_RULE = 'a name git takes for a branch, such as main';

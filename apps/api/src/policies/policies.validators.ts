@@ -26,7 +26,10 @@ export const policyAgentsSchema = z
   .refine((agents) => new Set(agents).size === agents.length, 'Each agent once');
 
 // A tool of a connector's MCP server, by its name; `*` for every tool of a custom server.
-export const policyToolSchema = z.union([z.literal(ALL_TOOLS), z.string().regex(POLICY_TOOL_NAME)]);
+export const policyToolSchema = z.union([
+  z.literal(ALL_TOOLS),
+  z.string().regex(POLICY_TOOL_NAME, "a tool's name: up to 128 letters, digits, _, . and -"),
+]);
 
 // POST /api/policies/rules (D153): a command run outside the sandbox, a tool of one of the member's
 // connectors, or a destination, for the agents it names.

@@ -7,7 +7,14 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Response } from 'express';
-import { DOMAIN_ERROR_STATUS, INTERNAL_ERROR, RETRY_AFTER_HEADER } from '../common.constants';
+import {
+  BODY_REFUSALS,
+  BODY_UNREADABLE,
+  DOMAIN_ERROR_STATUS,
+  INTERNAL_ERROR,
+  RETRY_AFTER_HEADER,
+  ROUTE_NOT_FOUND,
+} from '../common.constants';
 import { parserErrorSchema } from '../common.validators';
 import type { StatusAnswer } from '../common.interface';
 import { BusyError, DomainError, TooManyUntilError } from '../domain-error';
@@ -16,7 +23,7 @@ import { ErrorUtils } from '../utils/error.utils';
 // The codes of what Nest, body-parser and the rate limit (ThrottlerGuard) refuse themselves, before
 // any route runs.
 const HTTP_CODES: Partial<Record<number, string>> = {
-  [HttpStatus.NOT_FOUND]: 'ROUTE_NOT_FOUND',
+  [HttpStatus.NOT_FOUND]: ROUTE_NOT_FOUND,
   [HttpStatus.BAD_REQUEST]: 'REQUEST_REJECTED',
   [HttpStatus.PAYLOAD_TOO_LARGE]: 'PAYLOAD_TOO_LARGE',
   [HttpStatus.TOO_MANY_REQUESTS]: 'TOO_MANY_REQUESTS',
@@ -52,18 +59,23 @@ export class DomainExceptionFilter implements ExceptionFilter {
       const status = exception.getStatus();
       return {
         status,
-        answer: { code: HTTP_CODES[status] ?? 'HTTP_ERROR', message: exception.message },
+        answer: { code: HTTP_CODES[status] ?? 'HTTP_ERROR', message: this.messageOf(exception) },
       };
-    }
-    const parserError = parserErrorSchema.safeParse(exception);
-    if (parserError.success) {
-      const { status, message } = parserError.data;
-      return { status, answer: { code: HTTP_CODES[status] ?? 'HTTP_ERROR', message } };
     }
     this.logger.error(
       `Unexpected failure: ${this.errors.messageOf(exception)}`,
       exception instanceof Error ? exception.stack : undefined,
     );
     return { status: HttpStatus.INTERNAL_SERVER_ERROR, answer: INTERNAL_ERROR };
+  }
+
+  // What a refusal of Nest's says: its own message; for a body body-parser could not read, which Nest
+  // hands on as an HttpException with body-parser's error as its cause, words of ours, that error's
+  // message quoting the body.
+  private messageOf(exception: HttpException): string {
+    const parserError = parserErrorSchema.safeParse(exception.cause);
+    return parserError.success
+      ? (BODY_REFUSALS[parserError.data.type] ?? BODY_UNREADABLE)
+      : exception.message;
   }
 }

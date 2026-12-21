@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SECRET_VARIABLE } from '../policies/policies.constants';
+import { SECRET_VARIABLE, SECRET_VARIABLE_RULE } from '../policies/policies.constants';
 import { policyCommandSchema } from '../policies/policies.validators';
 import { CONFIRMATION_ID_MAX, CONFIRMATION_REASONS } from './control.constants';
 
@@ -23,7 +23,7 @@ export const runnerCredentialsSchema = z.object({
 // A line of a job's Policy the machine confirms: a command run outside the sandbox (no variable), or
 // a command secret's command and the variable it fills. Compared by its exact words.
 export const confirmationLineSchema = z.object({
-  variable: z.string().regex(SECRET_VARIABLE).nullable(),
+  variable: z.string().regex(SECRET_VARIABLE, SECRET_VARIABLE_RULE).nullable(),
   command: policyCommandSchema,
 });
 

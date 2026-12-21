@@ -9,6 +9,7 @@ import { desktopVersionMiddleware } from '../desktop-versions/desktop-version.mi
 import { localAccessPolicy } from './local-access';
 import { localAccessMiddleware } from './local-access.middleware';
 import { NullCharacterInterceptor } from './null-character.interceptor';
+import { outsideRoutesMiddleware } from './outside-routes.middleware';
 import { nullCharacterMiddleware } from './null-character.middleware';
 import { NullCharacterUtils } from './utils/null-character.utils';
 import type { EdgeSetup } from '../config/config.types';
@@ -31,6 +32,10 @@ export const setUpEdge = (app: NestExpressApplication, setup: EdgeSetup): void =
       }),
     ),
   );
+  // No header naming the framework the API is built on.
+  app.disable('x-powered-by');
+  // Then a path where the API has no route: see outside-routes.middleware.ts.
+  app.use(outsideRoutesMiddleware());
   // Then a Tillerly Desktop under the minimum (D173): 426, on any route.
   app.use(desktopVersionMiddleware(DESKTOP_RELEASES, () => new Date()));
   // Then a null character in the target, which the database stores in no text, before any guard reads

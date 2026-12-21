@@ -897,7 +897,7 @@
   },
   "apps/api/test/common/domain-exception.filter.spec.ts": {
     "no-restricted-syntax": {
-      "count": 3
+      "count": 2
     }
   },
   "apps/api/test/common/local-access.middleware.spec.ts": {
@@ -1005,7 +1005,7 @@
   },
   "apps/api/test/integration/edge.spec.ts": {
     "no-restricted-syntax": {
-      "count": 8
+      "count": 5
     }
   },
   "apps/api/test/integration/error-signature-claims.spec.ts": {

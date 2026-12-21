@@ -13,6 +13,7 @@ export const MAX_SLOT_FOLDER = 99;
 // worktree it listed, by this id: never a path the API names.
 export const WORKTREE_ID_LENGTH = 16;
 export const WORKTREE_ID = new RegExp(`^[0-9a-f]{${WORKTREE_ID_LENGTH}}$`);
+export const WORKTREE_ID_RULE = `a worktree's id: ${WORKTREE_ID_LENGTH} hexadecimal digits`;
 
 // What a listing of the Runner's worktrees holds at most: the ones past it are not sent.
 export const MAX_LISTED_WORKTREES = 500;

@@ -304,6 +304,13 @@ const PROVIDERS_SYNTAX = SOURCE_SYNTAX.concat(
   VIEWS_ARE_SCHEMAS,
 );
 const NO_DUPLICATE_IMPORTS = ['error', { allowSeparateTypeImports: true }];
+// A rule of a request written as a pattern alone: zod's refusal reads the regular expression to the
+// caller ("must match pattern /^(?:(?:\\*\\.)?[a-z0-9]…$/ at host"), never what the field takes.
+const PATTERN_IN_WORDS = {
+  selector: "CallExpression[callee.property.name='regex'][arguments.length=1]",
+  message:
+    'Give .regex the rule in words, as its second argument: alone, a 400 reads the pattern to the caller.',
+};
 // An infinite query whose pages go on after the list was left: two pages read again while another tenant
 // was shown put its rows among the first one's. A function written as its queryFn, or one that reads the
 // page asked and not the signal that stops the list.
@@ -527,6 +534,18 @@ export default tseslint.config(
         VIEWS_ARE_SCHEMAS,
         NO_SCHEMA_IN_CONSTANTS,
       ),
+    },
+  },
+  {
+    files: ['apps/api/src/**/*.validators.ts'],
+    rules: {
+      'no-restricted-syntax': ['error'].concat(SOURCE_SYNTAX, VIEWS_ARE_SCHEMAS, PATTERN_IN_WORDS),
+    },
+  },
+  {
+    files: ['apps/runner/src/protocol/**/*.validators.ts'],
+    rules: {
+      'no-restricted-syntax': ['error'].concat(SOURCE_SYNTAX, PATTERN_IN_WORDS),
     },
   },
   {

@@ -21,4 +21,5 @@ export const USAGE_WINDOWS_MAX = 20;
 // the API's choice; whatever it names, the session's sandbox writes nothing and reaches no host (D88),
 // the Runner's fixed limit, and its deny rules refuse the known writes and dangerous options.
 export const GIT_COMMAND = /^[a-z][a-z-]*$/;
+export const GIT_COMMAND_RULE = 'a git command in lowercase letters and dashes, such as log';
 export const GIT_COMMANDS_MAX = 20;

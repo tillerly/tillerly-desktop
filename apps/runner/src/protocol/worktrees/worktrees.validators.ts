@@ -9,11 +9,12 @@ import {
   WORKTREE_BRANCH_MAX_CHARS,
   WORKTREE_FAILURE_MAX_CHARS,
   WORKTREE_ID,
+  WORKTREE_ID_RULE,
   WORKTREE_LAYOUTS,
   WORKTREE_UNREAD,
 } from './worktrees.constants';
 
-export const worktreeIdSchema = z.string().regex(WORKTREE_ID);
+export const worktreeIdSchema = z.string().regex(WORKTREE_ID, WORKTREE_ID_RULE);
 
 export const worktreeLayoutSchema = z.enum(WORKTREE_LAYOUTS);
 

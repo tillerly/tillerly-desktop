@@ -18,7 +18,7 @@ import {
 export const builtinBlockIdSchema = z
   .string()
   .max(BUILTIN_BLOCK_ID_MAX_LENGTH)
-  .regex(BUILTIN_BLOCK_ID_PATTERN);
+  .regex(BUILTIN_BLOCK_ID_PATTERN, 'lowercase letters and digits, words joined by dashes');
 
 // A built-in block's place in the library: 0, 1, 2…
 export const blockPositionSchema = z.number().int().min(0);

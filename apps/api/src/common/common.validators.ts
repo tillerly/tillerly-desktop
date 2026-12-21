@@ -57,22 +57,27 @@ export const jsonLevelSchema = z.union([
   z.undefined(),
 ]);
 
-// What body-parser throws before any route runs: an http-errors error with its 4xx status (a
-// body over the size limit is 413), which is neither an HttpException nor a DomainError.
+// What body-parser throws before any route runs, which Nest's Express adapter hands on as the cause
+// of an HttpException of its status (a body over the size limit is 413): an http-errors error with its
+// type of failure. Its message is never read: it quotes the body (BODY_REFUSALS).
 export const parserErrorSchema = z.object({
-  status: z.number().int().min(400).max(499),
-  message: z.string(),
+  type: z.string(),
 });
 
 // How a span of days is grouped on a chart (Outcomes): by day, by week from its Monday, by
 // month — the names PostgreSQL's date_trunc takes.
 export const periodBucketSchema = z.enum(['day', 'week', 'month']);
 
-// A day as a calendar names it, in no time zone: `2026-11-19`.
+// A day as a calendar names it, in no time zone: `2026-11-19`, one the calendar has (not `2026-02-30`).
+// A text of another form stops at its pattern (`abort`); a day no calendar has is an invalid Date,
+// whose toISOString would throw, read as a refusal.
 export const calendarDaySchema = z
   .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
-  .refine((day) => new Date(`${day}T00:00:00Z`).toISOString().startsWith(day), 'not a day');
+  .regex(/^\d{4}-\d{2}-\d{2}$/, { error: 'a day written as 2026-11-19', abort: true })
+  .refine((day) => {
+    const date = new Date(`${day}T00:00:00Z`);
+    return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(day);
+  }, 'a day the calendar has');
 
 // A time zone of the IANA database (Europe/Rome), as a browser names its own.
 export const timeZoneSchema = z

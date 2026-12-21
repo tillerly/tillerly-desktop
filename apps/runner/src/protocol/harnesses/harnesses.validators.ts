@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   GIT_COMMAND,
+  GIT_COMMAND_RULE,
   GIT_COMMANDS_MAX,
   REPORT_NAME_MAX_CHARS,
   REPORT_SERVERS_MAX,
@@ -84,7 +85,7 @@ export const gitAccessSchema = z.discriminatedUnion('access', [
   z.object({ access: z.literal('none') }),
   z.object({
     access: z.literal('history'),
-    commands: z.array(z.string().regex(GIT_COMMAND)).max(GIT_COMMANDS_MAX),
+    commands: z.array(z.string().regex(GIT_COMMAND, GIT_COMMAND_RULE)).max(GIT_COMMANDS_MAX),
   }),
   z.object({ access: z.literal('own_branches') }),
 ]);

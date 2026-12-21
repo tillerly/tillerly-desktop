@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/answers';
-import { DEVELOPER } from '../stack/stack.constants';
+import { API_URL, DASHBOARD_URL, DEVELOPER } from '../stack/stack.constants';
 import { signIn } from './support/stack-api';
 import type { ManifestIcon, PageType } from './support/support.interface';
 import { inATenant } from './support/tenant-pages';
@@ -219,5 +219,24 @@ test.describe('Signing in, and the pages of the frame (D115)', () => {
       '/icon-512-maskable.png',
     ]);
     expect(icons.filter((icon) => icon.purpose === 'maskable')).toHaveLength(1);
+  });
+
+  test('Given the API asked by hand, when a path it has no route for is asked or a body that is not JSON is sent, then each refusal is JSON in words of its own: no page of the framework, no header naming it, nothing of the body quoted', async ({
+    request,
+  }) => {
+    const outside = await request.get(`${API_URL}/`);
+    expect(outside.status()).toBe(404);
+    expect(outside.headers()['x-powered-by']).toBeUndefined();
+    expect(await outside.json()).toMatchObject({ code: 'ROUTE_NOT_FOUND' });
+
+    const notJson = await request.post('/api/sign-in', {
+      headers: { origin: DASHBOARD_URL, 'content-type': 'application/json' },
+      data: '{"email": a-secret-looking-text',
+    });
+    expect(notJson.status()).toBe(400);
+    expect(await notJson.json()).toEqual({
+      code: 'REQUEST_REJECTED',
+      message: 'The body is not JSON.',
+    });
   });
 });

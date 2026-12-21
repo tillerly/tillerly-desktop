@@ -105,3 +105,4 @@ export const RUNNER_LINE_MAX_CHARS = 8_000;
 // dots, the first one `*` for every subdomain — nothing a sandbox would read otherwise.
 export const SANDBOX_HOST =
   /^(?:\*\.)?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*$/i;
+export const SANDBOX_HOST_RULE = 'a host name, *. first for every name below it';

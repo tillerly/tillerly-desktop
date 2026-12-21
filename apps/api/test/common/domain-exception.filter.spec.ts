@@ -1,4 +1,4 @@
-import { Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, HttpException, Logger, NotFoundException } from '@nestjs/common';
 import type { ArgumentsHost } from '@nestjs/common';
 import { describe, expect, test, vi } from 'vitest';
 import { RequestRejected } from '../../src/common/common.errors';
@@ -18,6 +18,17 @@ import { runnerOnAnotherMachineAnswerSchema } from '../../src/runners/runners.va
 // any other failure 500 INTERNAL without its cause, which is logged; a pairing refused for another
 // machine saying that machine (D175).
 const filter = new DomainExceptionFilter(new ErrorUtils());
+
+// What body-parser throws: an http-errors error with its status and its type of failure.
+class BodyParserError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly type: string,
+  ) {
+    super(message);
+  }
+}
 
 // What the filter sends for one exception: the status, the headers it sets and the JSON body.
 interface Sent {
@@ -110,20 +121,48 @@ describe('DomainExceptionFilter', () => {
     });
   });
 
-  test('Given a body over the size limit, when body-parser refuses it, then the answer keeps its 413', () => {
-    // given: what body-parser throws, an http-errors error
-    const tooLarge = Object.assign(new Error('request entity too large'), {
+  test.each([
+    {
+      failure: 'over the size limit',
       status: 413,
       type: 'entity.too.large',
+      said: 'request entity too large',
+      answer: { code: 'PAYLOAD_TOO_LARGE', message: 'The body is too large.' },
+    },
+    {
+      failure: 'not JSON',
+      status: 400,
+      type: 'entity.parse.failed',
+      said: 'Unexpected token \'s\', "{"token": secret…" is not valid JSON',
+      answer: { code: 'REQUEST_REJECTED', message: 'The body is not JSON.' },
+    },
+    {
+      failure: 'in a charset it does not read',
+      status: 415,
+      type: 'charset.unsupported',
+      said: 'unsupported charset "X-SECRET"',
+      answer: { code: 'HTTP_ERROR', message: 'The body could not be read.' },
+    },
+  ])(
+    'Given a body $failure, when Nest hands on what body-parser refused, then its $status is kept and the words are ours, never its message, which may quote the body',
+    ({ status, type, said, answer }) => {
+      // given: body-parser's error, as Nest's Express adapter hands it on, the cause of an HttpException
+      const refused = new HttpException(said, status, {
+        cause: new BodyParserError(said, status, type),
+      });
+
+      expect(answerTo(refused)).toEqual({ status, body: answer });
+    },
+  );
+
+  test('Given a path parameter Express could not decode, when Nest hands it on, then it is 400 REQUEST_REJECTED with its own message: no body is quoted', () => {
+    const refused = new BadRequestException("Failed to decode param '%FF'", {
+      cause: new URIError('URI malformed'),
     });
 
-    // when
-    const answer = answerTo(tooLarge);
-
-    // then
-    expect(answer).toEqual({
-      status: 413,
-      body: { code: 'PAYLOAD_TOO_LARGE', message: 'request entity too large' },
+    expect(answerTo(refused)).toEqual({
+      status: 400,
+      body: { code: 'REQUEST_REJECTED', message: "Failed to decode param '%FF'" },
     });
   });
 
