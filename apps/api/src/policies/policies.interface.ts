@@ -65,6 +65,13 @@ export interface PolicyToolGrant {
 
 // What an agent's session gets of its member's Policy (D153): the tools, which join its policy's
 // grants and its connectors, and the rest, which the job carries to the Runner.
+// What the fixed limits read of where the Policy is checked: the API's port, and the prefixes of the
+// variables every harness reads its own settings from (D225).
+export interface StandingLimits {
+  apiPort: number;
+  harnessPrefixes: readonly string[];
+}
+
 export interface SessionPolicyGrants {
   tools: PolicyToolGrant[];
   grants: MemberGrants;

@@ -1353,6 +1353,12 @@
   ],
   "edges": [
     {
+      "from": "policies",
+      "to": "harness",
+      "type": "depends-on",
+      "why": "a command secret never sets what a harness reads its own settings from: PoliciesService reads every descriptor's reservedEnvPrefixes (D225)"
+    },
+    {
       "from": "overview",
       "to": "runs",
       "type": "depends-on",

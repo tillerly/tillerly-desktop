@@ -2,7 +2,8 @@ import { randomInt, randomUUID } from 'node:crypto';
 import { expect, test } from './support/answers';
 import { seedConfinedSession } from './support/runs';
 import { signIn } from './support/stack-api';
-import { PORTS } from '../stack/stack.constants';
+import { DEVELOPER, PORTS } from '../stack/stack.constants';
+import { onE2eDatabase } from '../stack/database';
 
 // Policies by agent, in the sidebar after Outcomes (D153, D155, D156): a tab per agent — its tools by server, what its sessions
 // were refused with Allow, its commands, network and command secrets —, what the code always refuses.
@@ -259,5 +260,50 @@ test.describe('Policies: what each agent may do (D153, D155, D156)', () => {
     ask = page.getByRole('alertdialog', { name: 'Remove this command secret?' });
     await ask.getByRole('button', { name: 'Remove' }).click();
     await expect(secrets.getByRole('listitem').filter({ hasText: variable })).toHaveCount(0);
+  });
+});
+
+// A command rule stored before a fixed limit came to refuse it: written in the database, as an older
+// version of the API took it.
+const STALE_RULE_ID = 'e2e-stale-rule-pytest';
+
+const seedStaleRule = (): Promise<void> =>
+  onE2eDatabase(async (client) => {
+    await client.query(`DELETE FROM policy_rules WHERE id = $1`, [STALE_RULE_ID]);
+    await client.query(
+      `INSERT INTO policy_rules (id, tenant_id, member_id, kind, target, agents)
+       SELECT $1, m.tenant_id, m.id, 'command', 'pytest', '{resolver}'
+       FROM members m JOIN users u ON u.id = m.user_id AND m.tenant_kind = 'organization'
+       WHERE u.email = $2`,
+      [STALE_RULE_ID, DEVELOPER.email],
+    );
+  });
+
+test.describe('Policies: a rule stored before a fixed limit refused it (D224)', () => {
+  test.afterEach(() =>
+    onE2eDatabase(async (client) => {
+      await client.query(`DELETE FROM policy_rules WHERE id = $1`, [STALE_RULE_ID]);
+    }),
+  );
+
+  test('Given a command rule the limits now refuse, stored before they did, when the member opens Policies, then its line says it is no longer allowed and why — never sent to a session —, and Remove takes it away', async ({
+    page,
+  }) => {
+    await seedStaleRule();
+    await signIn(page);
+    await page.goto('/policies');
+    await expect(page.getByRole('tab', { name: /Resolver/, selected: true })).toBeVisible();
+
+    const commands = page.getByRole('region', { name: 'Commands outside the sandbox' });
+    const line = commands.getByRole('listitem').filter({ hasText: 'pytest' });
+    await expect(line).toContainText(
+      'No longer allowed, never sent to a session: pytest never runs outside the sandbox, whatever a rule says',
+    );
+    await line.getByRole('button', { name: 'Remove pytest' }).click();
+    await page
+      .getByRole('alertdialog', { name: 'Remove this rule?' })
+      .getByRole('button', { name: 'Remove' })
+      .click();
+    await expect(line).toHaveCount(0);
   });
 });

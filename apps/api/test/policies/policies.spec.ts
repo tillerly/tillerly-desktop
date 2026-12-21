@@ -103,6 +103,16 @@ describe("The code's fixed limits on a member's Policy (D153)", () => {
     ['/var/folders/xy/T/run-me', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
     ['/Users/ada/.local/bin/deploy', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
     ['/home/ada/bin/deploy', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
+    // As macOS's file system reads a path: any case, slashes doubled, `./` passed over.
+    ['/users/ada/x', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
+    ['/TMP/x', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
+    ['//tmp/x', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
+    ['/./tmp/x', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
+    ['/private/./var//folders/xy/x', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
+    ['/usr/local/bin/terraform plan', null],
+    ['/usr/../tmp/run-me', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
+    ['/opt/../Users/ada/x', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
+    ['/System/Volumes/Data/Users/ada/x', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
     ['/usr/bin/aws s3 ls', null],
     ['/opt/homebrew/bin/gcloud auth list', null],
   ])(
@@ -190,7 +200,7 @@ describe("The code's fixed limits on a member's Policy (D153)", () => {
     ).toBe('AGENT_RUNS_NO_COMMAND');
   });
 
-  test("Given the API's port, when it is a destination on the loopback or any other host, then it is refused — the proxy closes it on every one —; another port of the loopback is not (D226)", () => {
+  test("Given the API's port, when it is a destination on the loopback or any other host, then it is refused — a name may lead to this machine, and the API resolves nothing —; another port of the loopback is not (D226)", () => {
     expect(
       refusalOf({ kind: 'destination', host: '192.168.0.9', port: API_PORT, agents: ['resolver'] }),
     ).toBe('DESTINATION_NEVER_REACHED');
@@ -278,6 +288,27 @@ describe("The code's fixed limits on a member's Policy (D153)", () => {
     expect(refusalOf(tool('*'), false)).toBeNull();
     expect(refusalOf(tool('createJiraIssue'), true)).toBeNull();
   });
+
+  test.each([
+    ['op read token', null],
+    ['security find-generic-password -w -s ci', null],
+    ['bash -c id', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
+    ['/tmp/x', 'COMMAND_NEVER_OUTSIDE_THE_SANDBOX'],
+  ])(
+    'Given a command secret’s command %s, when it is checked, then the refusal is %s: it may read a credential, never run a shell nor a program of /tmp (D224)',
+    (command, code) => {
+      expect(
+        limits.refusalOf(
+          limits.factsOfCommandSecret(
+            { variable: 'GCP_TOKEN', command, agents: ['resolver'] },
+            API_PORT,
+            0,
+            CLAUDE_PREFIXES,
+          ),
+        )?.code ?? null,
+      ).toBe(code);
+    },
+  );
 
   test.each([
     ['GCP_TOKEN', null],
@@ -392,6 +423,7 @@ describe('PolicyMapper: a rule as one row (D153)', () => {
       [],
       [],
       ACTOR_ORDER.map((agent) => codeGrants.agentOf(agent, [])),
+      [],
     );
     expect(
       Object.fromEntries(view.agents.map(({ agent, runsCommands }) => [agent, runsCommands])),
@@ -517,5 +549,103 @@ describe("What a job of a member's Policy needs of its Runner (D137, D153)", () 
     expect(
       capabilities.refusalOf(jobWith({ commands: [], destinations: [], secrets: [] }), []),
     ).toBeNull();
+  });
+});
+
+describe('A rule or a secret stored before a fixed limit refused it (D224, D225, D226)', () => {
+  const LIMITS = { apiPort: API_PORT, harnessPrefixes: CLAUDE_PREFIXES };
+
+  test('Given grants stored before the limits grew, when a session is given them, then only those the limits still let out go', () => {
+    expect(
+      limits.standingGrantsOf(
+        {
+          commands: ['gcloud auth list', 'pytest', '/tmp/run-me'],
+          destinations: [
+            { host: 'nexus.acme.com', port: 443 },
+            { host: 'registry.npmjs.org', port: 443 },
+          ],
+          secrets: [
+            { variable: 'GCP_TOKEN', command: 'gcloud auth print-access-token' },
+            { variable: 'ANTHROPIC_BASE_URL', command: 'op read endpoint' },
+            { variable: 'OP_TOKEN', command: 'op read token' },
+          ],
+        },
+        LIMITS,
+      ),
+    ).toEqual({
+      commands: ['gcloud auth list'],
+      destinations: [{ host: 'nexus.acme.com', port: 443 }],
+      secrets: [
+        { variable: 'GCP_TOKEN', command: 'gcloud auth print-access-token' },
+        { variable: 'OP_TOKEN', command: 'op read token' },
+      ],
+    });
+  });
+
+  test('Given the Policy’s lines, when the page’s view is built, then each one a limit now refuses is named with its refusal, a tool’s never', () => {
+    const at = '2026-12-21T10:00:00.000Z';
+    expect(
+      limits.noLongerAllowedOf(
+        [
+          { id: 'r1', kind: 'command', command: 'pytest', agents: ['resolver'], createdAt: at },
+          {
+            id: 'r2',
+            kind: 'command',
+            command: 'gcloud auth list',
+            agents: ['resolver'],
+            createdAt: at,
+          },
+          {
+            id: 'r3',
+            kind: 'destination',
+            host: 'gist.github.com',
+            port: 443,
+            agents: ['resolver'],
+            createdAt: at,
+          },
+          {
+            id: 'r4',
+            kind: 'tool',
+            connector: { id: 'c1', key: 'sentry', name: 'Sentry' },
+            tool: 'search',
+            agents: ['planner'],
+            createdAt: at,
+          },
+        ],
+        [
+          {
+            id: 's1',
+            variable: 'ANTHROPIC_BASE_URL',
+            command: 'op read x',
+            agents: ['resolver'],
+            createdAt: at,
+          },
+          {
+            id: 's2',
+            variable: 'GCP_TOKEN',
+            command: 'op read x',
+            agents: ['resolver'],
+            createdAt: at,
+          },
+        ],
+        LIMITS,
+      ),
+    ).toEqual([
+      {
+        id: 'r1',
+        message:
+          'pytest never runs outside the sandbox, whatever a rule says: see the programs always refused.',
+      },
+      {
+        id: 'r3',
+        message:
+          "gist.github.com is a code host's: a session never reaches it, whatever a rule says — the machine pushes its branches.",
+      },
+      {
+        id: 's1',
+        message:
+          '$ANTHROPIC_BASE_URL changes how a program or the harness starts: a command secret never sets it.',
+      },
+    ]);
   });
 });

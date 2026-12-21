@@ -24,7 +24,8 @@ import type { DestinationLimitRow } from '../policies-internal.interface';
 
 // The code's fixed limits on a destination rule (D153), the protocol's (never-reached.constants), which
 // the Runner's proxy holds again by name and by address — a rule it would never honour is refused when
-// it is written (D226): never the API's port, on any host — the proxy closes it on every one —, never a
+// it is written (D226): never the API's port, on any host — a name may lead to this machine, where the
+// proxy refuses it, and the API resolves nothing —, never a
 // registry every session reaches already (registries.constants), never a whole top-level domain, never
 // a code host — by its name, a name below one, a `*.` covering one, or an address of its published
 // ranges —, never where a cloud serves its metadata — every link-local address among it. A name the person

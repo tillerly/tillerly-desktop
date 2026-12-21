@@ -88,8 +88,34 @@ export const DATA_DIR_VARIABLE = 'TILLERLY_DATA_DIR';
 // The variables the page never sets besides: those that change how Node, npm, Electron, the system's
 // loader, a shell, Python, Perl, Ruby or the JVM start the commands the values are given to (D225). A
 // proxy and the certificates a company's network needs stay its to set.
-export const UNSETTABLE_VARIABLES =
-  /^(NODE_OPTIONS|NODE_PATH|NPM_CONFIG_\w*|npm_config_\w*|ELECTRON_\w*|LD_\w*|DYLD_\w*|BASH_ENV|ENV|ZDOTDIR|PYTHONSTARTUP|PYTHONPATH|PERL5OPT|PERL5LIB|RUBYOPT|RUBYLIB|JAVA_TOOL_OPTIONS|_JAVA_OPTIONS|JDK_JAVA_OPTIONS)$/;
+// Each name whole:
+const UNSETTABLE_NAMES: readonly string[] = [
+  'NODE_OPTIONS',
+  'NODE_PATH',
+  'BASH_ENV',
+  'ENV',
+  'ZDOTDIR',
+  'PYTHONSTARTUP',
+  'PYTHONPATH',
+  'PERL5OPT',
+  'PERL5LIB',
+  'RUBYOPT',
+  'RUBYLIB',
+  'JAVA_TOOL_OPTIONS',
+  '_JAVA_OPTIONS',
+  'JDK_JAVA_OPTIONS',
+];
+// and every variable these begin (npm's settings in either case, Electron's, the loader's):
+const UNSETTABLE_PREFIXES: readonly string[] = [
+  'NPM_CONFIG_',
+  'npm_config_',
+  'ELECTRON_',
+  'LD_',
+  'DYLD_',
+];
+export const UNSETTABLE_VARIABLES = new RegExp(
+  `^(?:${UNSETTABLE_NAMES.join('|')}|(?:${UNSETTABLE_PREFIXES.join('|')})\\w*)$`,
+);
 
 // The longest value of a variable and the longest path the page may send.
 export const VARIABLE_VALUE_MAX = 4096;

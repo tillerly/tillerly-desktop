@@ -4,7 +4,7 @@
 
 > **Owns** the agent CLI the sessions run on: each harness told twice — what the API knows of it without running it, its `HarnessDescriptor` (the API's `harnesses/descriptors/`), and how the Runner runs it, its `HarnessAdapter` (`apps/runner`), Claude Code today, what the two agree on in the Runner's protocol —, the catalogue of harnesses and models read from their plug-ins (D105), whether sessions can start on it from what the member's Runner reports of the CLI, its login and its servers, the harness API key, the models and the default model, turning the CLI's `stream-json` output into log events, the plan usage of its account as the Runner reads it, the Runner's `ProcessUtils`, and the Harness page.
 > **Depends on** [connectors](../connectors.md), [configuration-and-bootstrap](../configuration-and-bootstrap.md), [security](../security.md), [server-state](../server-state.md), [design-system](../design-system.md), [tenancy](../tenancy.md), [runner](../runner.md).
-> **Depended on by** [overview](../overview.md), [actors](../actors.md), [runs](../runs.md), [prompts-and-permissions](../prompts-and-permissions.md), [connectors](../connectors.md), [background-work](../background-work.md), [costs](../costs.md), [runner](../runner.md), [app-shell](../app-shell.md).
+> **Depended on by** [policies](../policies.md), [overview](../overview.md), [actors](../actors.md), [runs](../runs.md), [prompts-and-permissions](../prompts-and-permissions.md), [connectors](../connectors.md), [background-work](../background-work.md), [costs](../costs.md), [runner](../runner.md), [app-shell](../app-shell.md).
 
 The prose is in [the node](../harness.md).
 

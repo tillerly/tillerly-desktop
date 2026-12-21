@@ -1,3 +1,4 @@
+import { posix } from 'node:path';
 import { Injectable } from '@nestjs/common';
 import {
   NEVER_OUTSIDE_THE_SANDBOX,
@@ -21,8 +22,20 @@ import {
   PolicyFull,
   VariableReserved,
 } from '../policies.errors';
-import type { PolicyCapacity, PolicyLimitFacts } from '../policies.interface';
-import type { AddCommandSecretBody, AddPolicyRuleBody, PolicyRuleKind } from '../policies.types';
+import type { PolicyCapacity, PolicyLimitFacts, StandingLimits } from '../policies.interface';
+import type {
+  AddCommandSecretBody,
+  AddPolicyRuleBody,
+  CommandSecretView,
+  NoLongerAllowedView,
+  PolicyRuleKind,
+  PolicyRuleView,
+} from '../policies.types';
+import type {
+  CommandSecret,
+  MemberGrants,
+  PolicyDestination,
+} from '@tillerly/runner/protocol/policies/policies.types';
 import type { PolicyLimitRow } from '../policies-internal.interface';
 import type { ConnectorView } from '../../connectors/connectors.types';
 import { DestinationLimitsUtils } from './destination-limits.utils';
@@ -161,10 +174,85 @@ export class PolicyLimitsUtils {
     };
   }
 
+  // The refusal a command, a destination or a command secret stored before a fixed limit meets now
+  // (D224, D225, D226), each checked as it would be written today; null: it still holds. Never the
+  // agents nor the room left: those held when it was written.
+  commandRefusalOf(command: string, { apiPort }: StandingLimits): DomainError | null {
+    return this.refusalOf(
+      this.factsOfRule({ kind: 'command', command, agents: [] }, false, apiPort, 0),
+    );
+  }
+
+  destinationRefusalOf(
+    { host, port }: PolicyDestination,
+    { apiPort }: StandingLimits,
+  ): DomainError | null {
+    return this.refusalOf(
+      this.factsOfRule({ kind: 'destination', host, port, agents: [] }, false, apiPort, 0),
+    );
+  }
+
+  secretRefusalOf(
+    { variable, command }: CommandSecret,
+    { apiPort, harnessPrefixes }: StandingLimits,
+  ): DomainError | null {
+    return this.refusalOf(
+      this.factsOfCommandSecret({ variable, command, agents: [] }, apiPort, 0, harnessPrefixes),
+    );
+  }
+
+  // What a session is given of the grants stored: those the fixed limits still let out, so that one
+  // stored before a limit refused it never stops every session of its agent at the Runner (D224).
+  standingGrantsOf(grants: MemberGrants, limits: StandingLimits): MemberGrants {
+    return {
+      commands: grants.commands.filter((command) => !this.commandRefusalOf(command, limits)),
+      destinations: grants.destinations.filter(
+        (destination) => !this.destinationRefusalOf(destination, limits),
+      ),
+      secrets: grants.secrets.filter((secret) => !this.secretRefusalOf(secret, limits)),
+    };
+  }
+
+  // The rules and command secrets stored before a fixed limit refused them, each with its refusal, as
+  // the page says them; a tool's rule is its connector's, checked when it was written.
+  noLongerAllowedOf(
+    rules: readonly PolicyRuleView[],
+    secrets: readonly CommandSecretView[],
+    limits: StandingLimits,
+  ): NoLongerAllowedView[] {
+    const ruleRefusals = rules.map((rule) => ({
+      id: rule.id,
+      refusal: this.standingRuleRefusalOf(rule, limits),
+    }));
+    const secretRefusals = secrets.map((secret) => ({
+      id: secret.id,
+      refusal: this.secretRefusalOf(secret, limits),
+    }));
+    return ruleRefusals
+      .concat(secretRefusals)
+      .flatMap(({ id, refusal }) => (refusal === null ? [] : [{ id, message: refusal.message }]));
+  }
+
+  // A stored rule's refusal now, by its kind.
+  private standingRuleRefusalOf(rule: PolicyRuleView, limits: StandingLimits): DomainError | null {
+    switch (rule.kind) {
+      case 'command':
+        return this.commandRefusalOf(rule.command, limits);
+      case 'destination':
+        return this.destinationRefusalOf({ host: rule.host, port: rule.port }, limits);
+      case 'tool':
+        return null;
+      default: {
+        const unknownKind: never = rule;
+        return unknownKind;
+      }
+    }
+  }
+
   // The program a command runs, as NEVER_OUTSIDE_THE_SANDBOX names it: its first word, a path's last
   // part, in lower case (macOS finds `Python3` as `python3`), its version dropped (PROGRAM_VERSION).
   programOf(command: string): string {
-    return (command.split(' ')[0].split('/').pop() ?? '')
+    return (this.firstWordOf(command).split('/').pop() ?? '')
       .toLowerCase()
       .replace(PROGRAM_VERSION, '');
   }
@@ -194,10 +282,11 @@ export class PolicyLimitsUtils {
     const program = this.programOf(command);
     const ways = [
       {
-        holds: [NOT_A_PROGRAM, REPOSITORY_PROGRAM, WRITABLE_PROGRAM].some((pattern) =>
-          pattern.test(command),
-        ),
-        named: command.split(' ')[0],
+        holds:
+          NOT_A_PROGRAM.test(command) ||
+          REPOSITORY_PROGRAM.test(command) ||
+          WRITABLE_PROGRAM.test(posix.normalize(this.firstWordOf(command))),
+        named: this.firstWordOf(command),
       },
       {
         holds: never.some((name) => this.names(name, program)),
@@ -205,6 +294,11 @@ export class PolicyLimitsUtils {
       },
     ];
     return ways.find((way) => way.holds)?.named ?? null;
+  }
+
+  // The first word of a command: the program it runs, by its name or its path.
+  private firstWordOf(command: string): string {
+    return command.split(' ')[0];
   }
 
   private names(name: string, program: string): boolean {

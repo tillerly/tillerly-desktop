@@ -86,6 +86,10 @@ export const policies = {
     planner: 'Planner',
     publisher: 'Publisher',
   },
+  // A line stored before a fixed limit refused it: the limit's words, from the API (D224).
+  lines: {
+    noLongerAllowed: 'No longer allowed, never sent to a session: {{reason}}',
+  },
   remove: {
     label: 'Remove {{target}}',
     titles: { rule: 'Remove this rule?', secret: 'Remove this command secret?' },

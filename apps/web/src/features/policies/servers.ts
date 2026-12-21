@@ -48,6 +48,8 @@ const mineOf = (rule: ToolRuleView): ToolLine => ({
     }),
     agents: rule.agents,
     source: 'rule',
+    // A tool's rule is its connector's, checked when it was written: no fixed limit comes after it.
+    noLongerAllowed: null,
   },
 });
 

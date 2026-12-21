@@ -371,12 +371,43 @@ describe('MemberPolicyUtils, OutsideCommandsUtils and RedactionUtils', () => {
       '/Users/ada/.local/bin/deploy, in a folder a session or another program writes, never runs outside the sandbox, whatever a rule says',
     ],
     ['/opt/homebrew/bin/gcloud auth list', null],
+    [
+      '/usr/../tmp/run-me',
+      '/usr/../tmp/run-me, in a folder a session or another program writes, never runs outside the sandbox, whatever a rule says',
+    ],
+    [
+      '/System/Volumes/Data/Users/ada/x',
+      '/System/Volumes/Data/Users/ada/x, in a folder a session or another program writes, never runs outside the sandbox, whatever a rule says',
+    ],
+    [
+      '/./TMP//run-me',
+      '/./TMP//run-me, in a folder a session or another program writes, never runs outside the sandbox, whatever a rule says',
+    ],
   ])(
     'Given the command %s, when the Runner checks it, then the refusal is %s (D153)',
     (command, refusal) => {
       expect(outside.refusalOf(command)).toBe(refusal);
     },
   );
+
+  test('Given a job whose command secret reads a keychain and whose agent’s command does too, when the Runner checks it, then only the agent’s command refuses it (D224)', () => {
+    expect(
+      policies.refusalOf(
+        {
+          commands: [],
+          destinations: [],
+          secrets: [{ variable: 'TOKEN', command: 'op read token' }],
+        },
+        ['CLAUDE', 'ANTHROPIC_'],
+      ),
+    ).toBeNull();
+    expect(
+      policies.refusalOf({ commands: ['op read token'], destinations: [], secrets: [] }, [
+        'CLAUDE',
+        'ANTHROPIC_',
+      ])?.message,
+    ).toContain('op never runs outside the sandbox');
+  });
 
   test.each(['op read op://vault/token', 'security find-generic-password -w -s ci'])(
     'Given %s, which reads a credential, when it is an agent’s command it is refused, and as a command secret’s it runs: reading a credential is what a secret is for',

@@ -1,3 +1,10 @@
+import type { AppConfig } from '../../src/config/config.interface';
+import { ClaudeServerNameUtils } from '../../src/harnesses/claude/utils/claude-server-name.utils';
+import { ClaudeHarnessDescriptor } from '../../src/harnesses/claude/claude-harness.descriptor';
+import { HarnessDescriptors } from '../../src/harnesses/descriptors/harness-descriptors';
+import { OptionalUtils } from '../../src/common/utils/optional.utils';
+import { DestinationLimitsUtils } from '../../src/policies/utils/destination-limits.utils';
+import { PolicyLimitsUtils } from '../../src/policies/utils/policy-limits.utils';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import type { ActorType } from '../../src/actors/actors.types';
@@ -84,7 +91,12 @@ const service = () =>
     defaults,
     new CustomPromptRulesUtils(new PromptRendererUtils()),
     db.transactions,
-    new PolicyQueriesService(policies()),
+    new PolicyQueriesService(
+      { port: 4100 } as AppConfig,
+      policies(),
+      new PolicyLimitsUtils(new OptionalUtils(), new DestinationLimitsUtils()),
+      new HarnessDescriptors([new ClaudeHarnessDescriptor(new ClaudeServerNameUtils())]),
+    ),
     new PolicyPromptUtils(),
   );
 

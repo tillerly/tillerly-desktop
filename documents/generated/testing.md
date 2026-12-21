@@ -104,7 +104,7 @@ The prose is in [the node](../testing.md).
 
 ## Tests
 
-124 specs, 901 tests.
+124 specs, 902 tests.
 
 - [`apps/api/test/budget/statement-budget.spec.ts`](../../apps/api/test/budget/statement-budget.spec.ts) — 8 tests. The statement budget (D122): what the hottest requests send PostgreSQL, counted on the service as main.ts starts it, so that a statement per row of a list — an N+1 — fails here before a load test measures it. A request is called once to warm what it reads once per process, then counted.
   - The statement budget of the hottest requests (D122), on the service started whole — 8
@@ -411,8 +411,9 @@ The prose is in [the node](../testing.md).
   - /admin/prompt-blocks: the built-in blocks in the control panel (D178) — 2
 - [`e2e/tests/platform.spec.ts`](../../e2e/tests/platform.spec.ts) — 2 tests. The control panel under /admin (D116, D178): a super admin made from the server sets their password by its link, lands on the organizations, makes one and invites its first admin, an address of nothing said not found; nobody signed in gets the panel's own sign-in, and a super admin changes their password from its header.
   - /admin: the control panel, an application of its own (D116, D178) — 2
-- [`e2e/tests/policies.spec.ts`](../../e2e/tests/policies.spec.ts) — 3 tests. Policies by agent, in the sidebar after Outcomes (D153, D155, D156): a tab per agent — its tools by server, what its sessions were refused with Allow, its commands, network and command secrets —, what the code always refuses.
+- [`e2e/tests/policies.spec.ts`](../../e2e/tests/policies.spec.ts) — 4 tests. Policies by agent, in the sidebar after Outcomes (D153, D155, D156): a tab per agent — its tools by server, what its sessions were refused with Allow, its commands, network and command secrets —, what the code always refuses.
   - Policies: what each agent may do (D153, D155, D156) — 3
+  - Policies: a rule stored before a fixed limit refused it (D224) — 1
 - [`e2e/tests/projects.spec.ts`](../../e2e/tests/projects.spec.ts) — 8 tests. Settings › Projects, driven in the browser on the stack with the vendors faked: repositories imported from the code host past its first page, a base branch chosen past the picker's first page or by its name, a change not saved asked about before another project (D120), one made while the save before it is on its way kept in the form, and the clones of a folder read as their code host's repositories from their remote (D164).
   - Settings › Projects: a repository imported from the code host, its base branch chosen, its changes asked before they are left (D120) — 5
   - Settings › Projects: a code host with no credential, refused in its words (D196) — 2

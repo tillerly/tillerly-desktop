@@ -24,13 +24,19 @@ export const lineSectionsOf = (runsCommands: boolean): readonly LineSectionKind[
 // What removes a line: a rule, or a command secret.
 export type PolicyLineSource = 'rule' | 'secret';
 
-// A line of a section: its target as the page writes it, its agents, and what it is.
+// A line of a section: its target as the page writes it, its agents, what it is, and the refusal it
+// meets now when a fixed limit came after it — never sent to a session then (D224, D225, D226).
 export interface PolicyLine {
   id: string;
   target: string;
   agents: readonly ActorType[];
   source: PolicyLineSource;
+  noLongerAllowed: string | null;
 }
+
+// The refusal a stored line meets now, by its id; null: it still holds.
+const noLongerAllowedOf = (view: PolicyView, id: string): string | null =>
+  view.noLongerAllowed.find((line) => line.id === id)?.message ?? null;
 
 // Whether a kind is for every agent: a tool is; a command, a destination or a command secret is for
 // an agent that runs commands (the API refuses it otherwise, AGENT_RUNS_NO_COMMAND).
@@ -63,7 +69,13 @@ export const targetOf = (rule: PolicyRuleView): string => {
 const ruleLinesOf = (view: PolicyView, kind: PolicyRuleKind): PolicyLine[] =>
   view.rules
     .filter((rule) => rule.kind === kind)
-    .map((rule) => ({ id: rule.id, target: targetOf(rule), agents: rule.agents, source: 'rule' }));
+    .map((rule) => ({
+      id: rule.id,
+      target: targetOf(rule),
+      agents: rule.agents,
+      source: 'rule',
+      noLongerAllowed: noLongerAllowedOf(view, rule.id),
+    }));
 
 const LINES: Record<PolicySectionKind, (view: PolicyView) => PolicyLine[]> = {
   command: (view) => ruleLinesOf(view, 'command'),
@@ -78,6 +90,7 @@ const LINES: Record<PolicySectionKind, (view: PolicyView) => PolicyLine[]> = {
       }),
       agents: secret.agents,
       source: 'secret',
+      noLongerAllowed: noLongerAllowedOf(view, secret.id),
     })),
 };
 

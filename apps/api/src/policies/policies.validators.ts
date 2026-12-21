@@ -160,6 +160,13 @@ export const agentGrantsViewSchema = z.object({
   roles: z.array(agentRoleViewSchema),
 });
 
+// A rule or a command secret stored before a fixed limit refused it, and the refusal it meets now: it
+// is never sent to a session, and the page says so beside it (D224, D225, D226).
+export const noLongerAllowedViewSchema = z.object({
+  id: z.string(),
+  message: z.string(),
+});
+
 // GET /api/policies (D153): the member's Policy — their rules and command secrets —, what the
 // code never lets out of the sandbox, and what the code gives each agent before any rule.
 export const policyViewSchema = z.object({
@@ -168,6 +175,7 @@ export const policyViewSchema = z.object({
   // The programs no rule runs outside the sandbox, by kind (NEVER_OUTSIDE_THE_SANDBOX_BY_KIND, D155).
   neverOutsideTheSandbox: z.array(refusedProgramsViewSchema),
   agents: z.array(agentGrantsViewSchema),
+  noLongerAllowed: z.array(noLongerAllowedViewSchema),
 });
 
 // GET /api/policies/connectors/:id/tools (D155): a connector's tools, read now from its server,

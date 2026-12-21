@@ -38,6 +38,12 @@ describe('the variables the page may change', () => {
     'PERL5OPT',
     'RUBYOPT',
     'JAVA_TOOL_OPTIONS',
+    'ENV',
+    'PYTHONPATH',
+    'PERL5LIB',
+    'RUBYLIB',
+    '_JAVA_OPTIONS',
+    'JDK_JAVA_OPTIONS',
     '1NAME',
   ])(
     'Given %s, which the service records itself, changes how a command runs or is no name, when it is set or removed, then it is refused',

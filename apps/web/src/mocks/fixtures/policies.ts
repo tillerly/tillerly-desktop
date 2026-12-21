@@ -10,6 +10,7 @@ import type {
   PolicyConnectorView,
   PolicyRefusalsView,
   PolicyView,
+  NoLongerAllowedView,
 } from '@tillerly/contracts/policies/policies.types';
 
 // The workflow server and the Runner's, as the API names them.
@@ -84,6 +85,7 @@ export const CODE_AGENTS: AgentGrantsView[] = [
 export const policyView = (
   rules: PolicyRuleView[] = [],
   commandSecrets: CommandSecretView[] = [],
+  noLongerAllowed: NoLongerAllowedView[] = [],
 ): PolicyView => ({
   rules,
   commandSecrets,
@@ -92,6 +94,7 @@ export const policyView = (
     { kind: 'packages', programs: ['npm'] },
   ],
   agents: CODE_AGENTS,
+  noLongerAllowed,
 });
 
 export const commandRule = (id: string, command: string): PolicyRuleView => ({

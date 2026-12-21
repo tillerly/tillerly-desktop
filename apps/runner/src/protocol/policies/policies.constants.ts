@@ -297,9 +297,11 @@ export const REPOSITORY_PROGRAM = /^[^/][^ ]*\//;
 // The first word of a command that names a program by an absolute path into a folder a session or any
 // program of the machine writes — the temporary folders, the homes —: what is there may be what a
 // session wrote, never run outside the sandbox. A program the person installed is named by its name, as
-// PATH finds it.
+// PATH finds it. Compared with the path as the file system reads it: normalized first (`//`, `./` and
+// `..` resolved, each package with its own `path.posix.normalize`), in any case (macOS's ignores it),
+// macOS's firmlink of the data volume (`/System/Volumes/Data/Users/…`) the same folder.
 export const WRITABLE_PROGRAM =
-  /^\/(?:private\/)?(?:tmp|var\/tmp|var\/folders|dev\/shm|Users|home|root)(?:\/|[ ]|$)/;
+  /^\/(?:system\/volumes\/data\/)?(?:private\/)?(?:tmp|var\/tmp|var\/folders|dev\/shm|users|home|root)(?:\/|$)/i;
 
 // A first word that is no program: a variable set before it (`A=1 git push`, which a shell reads as
 // the program after it), or `.` (`. run.sh`, a shell's `source`), whose name reads empty once its
@@ -332,10 +334,10 @@ export const PROGRAM_VERSION = /(?<![\d.])[\d.]+$/;
 // A variable of a command secret: upper-case letters, digits and `_`.
 export const SECRET_VARIABLE = /^[A-Z][A-Z0-9_]{1,63}$/;
 
-// The variables a command secret never sets: what changes how a shell or a program starts, the proxy
-// of the sandbox, and the names of the Runner's own. The harness's own are its adapter's to name
-// (`HarnessAdapter.reservedEnvPrefixes`), which the Runner checks once it knows the job's harness.
-// Each name whole:
+// The variables a command secret never sets: what changes how a shell or a program starts, the
+// certificates a program trusts, the proxy of the sandbox, and the names of the Runner's own. A
+// harness's own prefixes are the protocol's beside it (`CLAUDE_RESERVED_ENV_PREFIXES`), the API refusing
+// every harness's and the Runner the job's (D225). Each name whole:
 const RESERVED_NAMES: readonly string[] = [
   'PATH',
   'HOME',

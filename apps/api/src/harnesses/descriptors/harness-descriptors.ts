@@ -9,4 +9,10 @@ export class HarnessDescriptors extends HarnessRegistry<HarnessDescriptor> {
   constructor(@Inject(HARNESS_DESCRIPTORS) descriptors: readonly HarnessDescriptor[]) {
     super(descriptors);
   }
+
+  // The prefixes of the variables any harness reads its own settings from: a command secret sets none
+  // of them, whichever harness its member runs, now or later (D225).
+  reservedEnvPrefixes(): string[] {
+    return this.all().flatMap((harness) => Array.from(harness.reservedEnvPrefixes));
+  }
 }

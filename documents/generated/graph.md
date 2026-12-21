@@ -2,7 +2,7 @@
 
 # The graph, as graph.json declares it
 
-39 nodes, 297 edges.
+39 nodes, 298 edges.
 
 ```mermaid
 flowchart TD
@@ -53,6 +53,7 @@ flowchart TD
     buildAndTooling["Build and tooling"]
     testing["Testing"]
   end
+  policies --> harness
   overview --> runs
   overview --> harness
   overview --> connectors

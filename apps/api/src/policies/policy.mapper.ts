@@ -28,6 +28,7 @@ import type {
   ConnectorToolsView,
   HostRefusalView,
   PolicyConnectorView,
+  NoLongerAllowedView,
   PolicyRefusalsView,
   PolicyView,
   ToolRefusalView,
@@ -140,6 +141,7 @@ export class PolicyMapper {
     rules: PolicyRuleView[],
     commandSecrets: CommandSecretView[],
     agents: AgentGrantsView[],
+    noLongerAllowed: NoLongerAllowedView[],
   ): PolicyView {
     return {
       rules,
@@ -149,6 +151,7 @@ export class PolicyMapper {
         programs: Array.from(NEVER_OUTSIDE_THE_SANDBOX_BY_KIND[kind]),
       })),
       agents,
+      noLongerAllowed,
     };
   }
 

@@ -44,12 +44,6 @@ export class PoliciesService {
     private readonly harnesses: HarnessDescriptors,
   ) {}
 
-  // The prefixes of the variables any harness reads its own settings from: a secret sets none of them,
-  // whichever harness its member runs, now or later (D225).
-  private harnessPrefixes(): string[] {
-    return this.harnesses.all().flatMap((harness) => Array.from(harness.reservedEnvPrefixes));
-  }
-
   // The member's Policy, and what the code gives each agent on the servers of their connectors.
   async view(owner: OwnerRef): Promise<PolicyView> {
     const [rules, commandSecrets, connectors] = await Promise.all([
@@ -61,6 +55,10 @@ export class PoliciesService {
       rules,
       commandSecrets,
       ACTOR_ORDER.map((agent) => this.codeGrants.agentOf(agent, connectors)),
+      this.limits.noLongerAllowedOf(rules, commandSecrets, {
+        apiPort: this.config.port,
+        harnessPrefixes: this.harnesses.reservedEnvPrefixes(),
+      }),
     );
   }
 
@@ -91,7 +89,12 @@ export class PoliciesService {
     const held = await this.policies.commandSecretCount(owner);
     assertNoRefusal(
       this.limits.refusalOf(
-        this.limits.factsOfCommandSecret(body, this.config.port, held, this.harnessPrefixes()),
+        this.limits.factsOfCommandSecret(
+          body,
+          this.config.port,
+          held,
+          this.harnesses.reservedEnvPrefixes(),
+        ),
       ),
     );
     return assertFound(

@@ -54,8 +54,8 @@ export class DestinationNeverReached extends RejectedError {
   }
 }
 
-// A destination of a code host — its name, a name below `*.` that covers one, or an address of its
-// published ranges —: a session never reaches it, whatever a rule says (D87, D153), its branches pushed
+// A destination of a code host — its name, a name below one (`gist.github.com`), a `*.` that covers
+// one, or an address of its published ranges —: a session never reaches it, whatever a rule says (D87, D153), its branches pushed
 // by the Runner.
 export class DestinationOfCodeHost extends RejectedError {
   readonly code = 'DESTINATION_CODE_HOST';

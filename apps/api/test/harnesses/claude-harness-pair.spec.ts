@@ -48,6 +48,8 @@ describe('ClaudeHarnessAdapter and ClaudeHarnessDescriptor: one harness, told tw
     const descriptor = new ClaudeHarnessDescriptor(new ClaudeServerNameUtils());
 
     expect(descriptor.key).toBe(adapter.key);
+    // The variables a secret never sets, refused by the API and by the Runner alike (D225).
+    expect(descriptor.reservedEnvPrefixes).toEqual(adapter.reservedEnvPrefixes);
     expect(descriptor.readsUsage).toBe(typeof adapter.readUsage === 'function');
   });
 

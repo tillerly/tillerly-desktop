@@ -5,6 +5,7 @@ import type {
   policyRefusalKindSchema,
   policyRefusalsQuerySchema,
   policyRuleKindSchema,
+  noLongerAllowedViewSchema,
   policyViewSchema,
   policyRuleViewSchema,
   commandSecretViewSchema,
@@ -32,6 +33,8 @@ export type PolicyRefusalsQuery = z.infer<typeof policyRefusalsQuerySchema>;
 export type PolicyRefusalKind = z.infer<typeof policyRefusalKindSchema>;
 
 export type PolicyView = z.infer<typeof policyViewSchema>;
+
+export type NoLongerAllowedView = z.infer<typeof noLongerAllowedViewSchema>;
 
 export type PolicyRuleView = z.infer<typeof policyRuleViewSchema>;
 

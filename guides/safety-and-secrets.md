@@ -305,13 +305,18 @@ rules ([policies](../documents/policies.md)):
 - **a destination**, a host and a port the proxy refuses otherwise, such as a test database on
   `localhost`;
 - **a command secret**: a variable the Runner fills before each session, outside the sandbox, with the
-  output of a command of the member's, such as a short-lived token. The agent uses it by its name; the
-  Runner keeps its value out of the run's log and its summary, and the service never holds it.
+  output of a command of the member's, such as a short-lived token — the command may read a keychain or
+  a password store, which an agent's command never does (D224). The command runs with the member's
+  login, and the agent can read the value it prints; the Runner keeps the value out of the run's log
+  and its summary, and the service never holds it. A secret never sets what a program or the harness
+  reads its own settings from (D225).
 
 The fixed limits are checked twice, by the service when a rule is added and by the Runner on every
-job: outside the sandbox never git, a shell, an interpreter, a package's installer or what runs another
-program, by the program's name; never the code hosts, the service's port, the cloud's metadata or the
-hidden files. Outside the sandbox nothing of the sandbox holds — the proxy, the hidden files, the
+job: outside the sandbox never git, a shell, an interpreter, a package's installer, a test runner, what
+runs another program or what reads the member's credentials, by the program's name, nor a program in a
+folder anyone writes (D224); never the code hosts — a name below one included —, the service's port on
+any host, the cloud's metadata or the hidden files, and a registry every session reaches already needs
+no rule (D226). Outside the sandbox nothing of the sandbox holds — the proxy, the hidden files, the
 tickets' git —: a member allows only what they would run themselves.
 
 **The job carries commands** (D6 amended by D153): those its member allowed, which the Runner runs
