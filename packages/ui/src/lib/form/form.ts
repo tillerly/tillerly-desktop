@@ -61,6 +61,9 @@ const SHOWN = ':not([aria-hidden="true"]):not(:disabled)';
 
 const CONTROLS = 'input, select, textarea, button, [role="checkbox"], [role="radio"]';
 
+// The first control a person can be moved to, in an element: what the focus lands on in a form shown.
+export const SHOWN_CONTROL = `:is(${CONTROLS})${SHOWN}`;
+
 // Where the focus goes for a refused field: its control, found by its name; else the first control
 // shown in the field's group (`data-field`, a SchemaField's legend frame), whose controls may carry no
 // name a person can be moved to.
@@ -104,3 +107,33 @@ export const focusFirstInvalid = (scope: ParentNode | null, invalid: ReadonlySet
   }
   focusTargetOf(scope, first)?.focus();
 };
+
+// The field an edit was made in: its control's name, else the name its group gives it (`data-field`,
+// a SchemaField's legend frame); null for an element of neither.
+export const editedFieldOf = (target: EventTarget | null): string | null => {
+  if (!(target instanceof Element)) return null;
+  return (
+    target.getAttribute('name') ??
+    target.closest('[data-field]')?.getAttribute('data-field') ??
+    null
+  );
+};
+
+// The fields still refused once one was edited: its refusal is forgotten — the schema judges it again
+// at the next submit —, the others keep theirs (D191, D230).
+export const withoutField = (
+  invalid: ReadonlySet<string>,
+  field: string | null,
+): ReadonlySet<string> => {
+  // Nothing refused of it: the same set, so that an edit of a field never refused draws nothing again.
+  if (field === null || !invalid.has(field)) return invalid;
+  return new Set(Array.from(invalid).filter((name) => name !== field));
+};
+
+// The fields refused once an edit's forgetting comes, after its event: the edited one taken out of the
+// refusal the edit saw; a refusal made since — a submit that judged the field as it is now — kept whole.
+export const forgottenOf = (
+  current: ReadonlySet<string>,
+  refusedThen: ReadonlySet<string>,
+  field: string | null,
+): ReadonlySet<string> => (current === refusedThen ? withoutField(current, field) : current);

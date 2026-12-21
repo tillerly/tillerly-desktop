@@ -109,8 +109,13 @@ test.describe('Signing in, and the pages of the frame (D115)', () => {
     await expect(email).toBeFocused();
     await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 
-    // Fixed, the refusal goes at the next submit: the wrong password is the API's to refuse.
+    // Fixed, the email's refusal goes as it is typed, the password keeping its own (D230); then
+    // the wrong password is the API's to refuse.
     await email.fill(DEVELOPER.email);
+    // Typed whole: the refusal forgotten after the edit, never a render in its middle (D230).
+    await expect(email).toHaveValue(DEVELOPER.email);
+    await expect(email).toHaveAttribute('aria-invalid', 'false');
+    await expect(page.getByRole('alert')).toHaveText(['Enter your password.']);
     await page.getByRole('textbox', { name: 'Password' }).fill('not-the-password-at-all');
     await page.getByRole('button', { name: 'Sign in' }).click();
     await expect(page.getByText('Email or password is wrong.')).toBeVisible();

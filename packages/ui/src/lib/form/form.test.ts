@@ -1,8 +1,11 @@
 import { afterEach, describe, expect, test } from 'vitest';
 import {
+  editedFieldOf,
   focusFirstInvalid,
+  forgottenOf,
   forgetSettled,
   LAST_SEGMENT,
+  withoutField,
   NO_REFUSAL,
   refusalOf,
   oneOf,
@@ -112,5 +115,57 @@ describe('forgetSettled', () => {
 
     expect(refusalOf(new Error('Refused'), reset)).toEqual({ isError: true, reset });
     expect(refusalOf(null, reset)).toEqual({ isError: false, reset });
+  });
+});
+
+// A field edited loses its refusal, the others keep theirs, and a refusal made since the edit stays
+// whole (D230).
+describe('the refusal of a field edited', () => {
+  const elementOf = (html: string, selector: string): Element | null => {
+    const box = document.createElement('div');
+    box.innerHTML = html;
+    return box.querySelector(selector);
+  };
+
+  test.each([
+    { place: 'a control named', html: '<input name="email">', selector: 'input', field: 'email' },
+    {
+      place: "a control in a group's legend frame",
+      html: '<div data-field="role"><button>Admin</button></div>',
+      selector: 'button',
+      field: 'role',
+    },
+    { place: 'an element of neither', html: '<p>Help</p>', selector: 'p', field: null },
+  ])('Given an edit in $place, then the field is $field', ({ html, selector, field }) => {
+    expect(editedFieldOf(elementOf(html, selector))).toBe(field);
+  });
+
+  test('Given no element, then no field', () => {
+    expect(editedFieldOf(null)).toBeNull();
+  });
+
+  test('Given two fields refused, when one is edited, then the other alone stays refused', () => {
+    expect(Array.from(withoutField(new Set(['email', 'password']), 'email'))).toEqual(['password']);
+  });
+
+  test.each([
+    ['a field never refused', 'name'],
+    ['no field', null],
+  ])('Given %s edited, then the same set, so that nothing is drawn again', (_case, field) => {
+    const invalid = new Set(['email']);
+
+    expect(withoutField(invalid, field)).toBe(invalid);
+  });
+
+  test('Given the refusal the edit saw still current, when its forgetting comes, then the edited field goes', () => {
+    const refused = new Set(['email', 'password']);
+
+    expect(Array.from(forgottenOf(refused, refused, 'email'))).toEqual(['password']);
+  });
+
+  test('Given a submit refused the field since the edit, when its forgetting comes, then that refusal stays whole', () => {
+    const since = new Set(['email', 'password']);
+
+    expect(forgottenOf(since, new Set(['email', 'password']), 'email')).toBe(since);
   });
 });

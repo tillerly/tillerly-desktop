@@ -1,14 +1,21 @@
 import { useCallback, useLayoutEffect, useRef, useState, type SubmitEvent } from 'react';
 import type { FieldIssues } from './field-issues';
 import {
+  editedFieldOf,
   focusFirstInvalid,
   forgetSettled,
   NO_REFUSAL,
   NOTHING_INVALID,
   type FormResult,
+  forgottenOf,
   type LastRefusal,
 } from './form';
 import { useOneAtATime } from '../once/use-one-at-a-time';
+
+// What runs once the event being dispatched is over, every listener of it done.
+const afterTheEvent = (then: () => void): void => {
+  setTimeout(then, 0);
+};
 
 // The events by which a field of the form says it was edited: typed in (`input`), or chosen (`change`).
 const EDITED_EVENTS = ['input', 'change'] as const;
@@ -21,7 +28,9 @@ const EDITED_EVENTS = ['input', 'change'] as const;
 //
 // `refusal` is the API's refusal of the last body sent — its mutation, given whole: once the schema
 // refuses a submit, or a field under `fieldsRef` is edited, a refusal that stands no longer speaks of
-// what the form says, and is forgotten (`forgetSettled`); a body still on its way is never reset.
+// what the form says, and is forgotten (`forgetSettled`); a body still on its way is never reset. An
+// edited field forgets the schema's refusal of it too, the others keeping theirs: it is judged again
+// at the next submit (D191).
 export const useSchemaForm = <T, F extends string>(
   parse: () => FormResult<T>,
   onValid: (body: T) => void,
@@ -30,18 +39,30 @@ export const useSchemaForm = <T, F extends string>(
 ) => {
   const scope = useRef<HTMLElement | null>(null);
   const [invalid, setInvalid] = useState(NOTHING_INVALID);
-  // The refusal of the last render, read by the listener the fields' element was given once.
+  // The refusal and the fields refused of the last render, read by the listener the fields' element was
+  // given once.
   const lastRefusal = useRef(refusal);
+  const lastInvalid = useRef(invalid);
   useLayoutEffect(() => {
     lastRefusal.current = refusal;
+    lastInvalid.current = invalid;
   });
 
   // A callback ref: any element holds the fields, a <form> or a <div>. An edit of any field under it
-  // forgets the refusal that stands; the listeners go with the element.
+  // forgets the refusal that stands, and the schema's of that field; the listeners go with the element.
   const fieldsRef = useCallback((node: HTMLElement | null) => {
     scope.current = node;
     if (node === null) return undefined;
-    const edited = () => forgetSettled(lastRefusal.current);
+    const edited = (event: Event) => {
+      forgetSettled(lastRefusal.current);
+      const field = editedFieldOf(event.target);
+      const refusedThen = lastInvalid.current;
+      // After the event, never in the middle of it: this listener runs before React's own handler of
+      // the change, and a render here would put a controlled control back to its value before the
+      // edit. TanStack's notices to the form come after the event the same way. Only the refusal the
+      // edit saw is forgotten: one a submit made since judged the field as it is now.
+      afterTheEvent(() => setInvalid((current) => forgottenOf(current, refusedThen, field)));
+    };
     EDITED_EVENTS.forEach((event) => node.addEventListener(event, edited));
     return () => {
       EDITED_EVENTS.forEach((event) => node.removeEventListener(event, edited));
