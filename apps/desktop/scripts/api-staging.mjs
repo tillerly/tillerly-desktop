@@ -323,6 +323,35 @@ export function stagePostgres({ repository, platform, arch, out }) {
   return { from: sizeOf(native), to: sizeOf(out) };
 }
 
+// Prisma's schema engine of another system or architecture, downloaded by Prisma's own fetcher into
+// target. The fetcher writes into a folder that is there: one missing, it returns having downloaded
+// nothing, and says nothing.
+async function fetchSchemaEngine({ engines, platform, arch, out, target }) {
+  const require = createRequire(join(engines, 'package.json'));
+  const { download } = require('@prisma/fetch-engine');
+  const { enginesVersion } = require('@prisma/engines-version');
+  const binaryTarget = SCHEMA_ENGINE_TARGETS[`${platform}-${arch}`];
+  if (binaryTarget === undefined) {
+    throw new Error(`Prisma's schema engine for ${platform}-${arch} is staged on that system only`);
+  }
+  const fetched = join(out, 'fetched');
+  mkdirSync(fetched, { recursive: true });
+  await download({
+    binaries: { 'schema-engine': fetched },
+    binaryTargets: [binaryTarget],
+    version: enginesVersion,
+    showProgress: false,
+  });
+  const engine = readdirSync(fetched).find((name) => name.startsWith('schema-engine-'));
+  if (engine === undefined) {
+    throw new Error(
+      `Prisma's fetcher wrote no schema engine for ${binaryTarget} ${enginesVersion}`,
+    );
+  }
+  cpSync(join(fetched, engine), target);
+  rmSync(fetched, { recursive: true, force: true });
+}
+
 // Prisma's schema engine for a target: the one npm installed when it is this machine's, else
 // downloaded by Prisma's own fetcher (a macOS build of both architectures on one of them).
 export async function stageSchemaEngine({ repository, platform, arch, out }) {
@@ -333,30 +362,7 @@ export async function stageSchemaEngine({ repository, platform, arch, out }) {
   if (platform === process.platform && arch === process.arch && installed !== undefined) {
     cpSync(join(engines, installed), target);
   } else {
-    const require = createRequire(join(engines, 'package.json'));
-    const { download } = require('@prisma/fetch-engine');
-    const { enginesVersion } = require('@prisma/engines-version');
-    const binaryTarget = SCHEMA_ENGINE_TARGETS[`${platform}-${arch}`];
-    if (binaryTarget === undefined) {
-      throw new Error(
-        `Prisma's schema engine for ${platform}-${arch} is staged on that system only`,
-      );
-    }
-    const fetched = join(out, 'fetched');
-    await download({
-      binaries: { 'schema-engine': fetched },
-      binaryTargets: [binaryTarget],
-      version: enginesVersion,
-      showProgress: false,
-    });
-    cpSync(
-      join(
-        fetched,
-        readdirSync(fetched).find((name) => name.startsWith('schema-engine-')),
-      ),
-      target,
-    );
-    rmSync(fetched, { recursive: true, force: true });
+    await fetchSchemaEngine({ engines, platform, arch, out, target });
   }
   chmodSync(target, 0o755);
 }

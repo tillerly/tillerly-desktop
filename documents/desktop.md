@@ -1262,6 +1262,10 @@ package keeps its own, which its hello tells.
   release fetches the other's first (`fetch-bindings.mjs`), and `afterPack` refuses an application
   without its own ([above](#the-installer-d181)); a contributor's `npm run package -- --arch x64` on
   Apple silicon runs `fetch-bindings.mjs --arch x64` before it.
+- **Prisma's fetcher downloads into a folder that is there, or into nothing**: `download` of
+  `@prisma/fetch-engine` checks that its target folder is writable and, the folder missing, returns
+  without downloading and without an error. `stageSchemaEngine` makes the folder first, and stops the
+  build when no engine was written (`fetchSchemaEngine`).
 - **The local secret goes to this machine's API alone, checked at the sending** (`LocalApiRulesUtils.secretRefusalOf`):
   between a read of the start and Try again of a refused sign-in, a later start's `--url` may name
   another control plane, so the source and the loopback are checked again where the secret is sent,
