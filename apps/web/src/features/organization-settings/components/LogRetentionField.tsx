@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NativeSelect, NativeSelectOption } from '@tillerly/ui/atoms/native-select';
+import { NativeSelectOption } from '@tillerly/ui/atoms/native-select';
+import { BusySelect } from '@tillerly/ui/molecules/BusySelect';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { FormField } from '@tillerly/ui/molecules/FormField';
 import {
@@ -37,12 +38,12 @@ export const LogRetentionField = ({ days }: { days: number }) => {
         {(id) => (
           // The field stretches its children to the row: the box keeps the select its own width.
           <div>
-            <NativeSelect
+            <BusySelect
               id={id}
               name="logRetentionDays"
               className="w-36"
               value={String(days)}
-              disabled={update.isPending}
+              busy={update.isPending}
               onChange={(event) => choose(Number(event.target.value))}
             >
               {retentionChoicesOf(days).map((choice) => (
@@ -50,7 +51,7 @@ export const LogRetentionField = ({ days }: { days: number }) => {
                   {t('retention.days', { count: choice })}
                 </NativeSelectOption>
               ))}
-            </NativeSelect>
+            </BusySelect>
           </div>
         )}
       </FormField>

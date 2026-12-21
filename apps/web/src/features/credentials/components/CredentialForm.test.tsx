@@ -40,23 +40,31 @@ describe('CredentialForm', () => {
     expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
   });
 
-  test('Given a save in flight, when the form shows, then its button says it is testing and cannot be pressed again', () => {
+  test('Given a save in flight, when the form shows, then its button says it is testing, keeps the focus, and a press of it sends nothing again (D230)', async () => {
+    const user = userEvent.setup();
+    const sent: CredentialInputBody[] = [];
     render(
       <CredentialForm
-        scheme="basic"
-        defaultLabel="Jira token"
+        scheme="bearer"
+        secretLabel="API key"
+        defaultLabel="Anthropic API key"
         busy
         error={null}
         forgetError={() => undefined}
-        onSubmit={() => undefined}
-        onCancel={() => undefined}
+        onSubmit={(body) => sent.push(body)}
       />,
     );
+    // A body the form would send, were it not busy.
+    await user.type(screen.getByLabelText('API key'), 'sk-ant-api03-7Hq2');
 
     const button = screen.getByRole('button', { name: /Saving and testing…/ }) as HTMLButtonElement;
+    await user.click(button);
 
-    expect(button.disabled).toBe(true);
-    expect(screen.getByLabelText('Account email')).toBeTruthy();
+    expect(button.disabled).toBe(false);
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(document.activeElement).toBe(button);
+    expect(sent).toEqual([]);
   });
 
   test('Given the save refused, when a field is edited, then the refusal is forgotten', async () => {

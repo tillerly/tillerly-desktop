@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@tillerly/ui/atoms/badge';
-import { Switch } from '@tillerly/ui/atoms/switch';
+import { BusySwitch } from '@tillerly/ui/molecules/BusySwitch';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { MODEL_SWITCH_LOCKED, modelRowOf, type ModelRowKind } from '../configuration';
@@ -70,9 +70,10 @@ export const ModelRow = ({ model, harness }: ModelRowProps) => {
   return (
     <li className="flex flex-col gap-1 border-b border-row-border px-3 py-2 last:border-b-0">
       <div className="flex items-center gap-3">
-        <Switch
+        <BusySwitch
           checked={model.enabled}
-          disabled={MODEL_SWITCH_LOCKED[kind] || update.isPending}
+          disabled={MODEL_SWITCH_LOCKED[kind]}
+          busy={update.isPending}
           aria-label={t('models.enable', { name: model.name })}
           onCheckedChange={(checked) => {
             const result = parseEnabledChange(checked);

@@ -2,7 +2,7 @@ import type { BuiltinPromptBlockView } from '@tillerly/contracts/custom-prompts/
 import { ArrowDownIcon, ArrowUpIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@tillerly/ui/atoms/button';
+import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { moveOf, type BlockMove } from '../prompt-blocks';
 import { useMoveBuiltinBlock } from '../queries';
@@ -20,17 +20,19 @@ interface MoveButtonProps {
   children: ReactNode;
 }
 
-// One move, a button reached by Tab; disabled at the edge of the list, and while a move is written.
+// One move, a button reached by Tab; disabled at the edge of the list; while a move is written, busy,
+// keeping the focus (D230).
 const MoveButton = ({ move, label, busy, onMove, children }: MoveButtonProps) => (
-  <Button
+  <BusyButton
     variant="ghost"
     size="icon-sm"
     aria-label={label}
-    disabled={move === null || busy}
+    busy={busy}
+    disabled={move === null}
     onClick={() => move && onMove(move)}
   >
     {children}
-  </Button>
+  </BusyButton>
 );
 
 // Move up and Move down (07-PROMPTS.md §3): the block swapped with its neighbour. The row owns its move,

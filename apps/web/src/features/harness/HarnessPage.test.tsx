@@ -275,6 +275,9 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+// Whether a button is waiting for its request: it says it is busy, and keeps the focus (D230).
+const busyOf = (button: HTMLElement): boolean => button.getAttribute('aria-busy') === 'true';
+
 describe('HarnessPage: the rows', () => {
   test('Given Claude Code in use, when the page opens, then the harnesses with its readiness, its login, its models and the tickets worked at once are rows', async () => {
     openPage();
@@ -393,7 +396,7 @@ describe('HarnessPage: the rows', () => {
     expect(
       await within(harness).findByText('Your machine is not connected: it can be asked once it is'),
     ).toBeTruthy();
-    expect(check.hasAttribute('disabled')).toBe(false);
+    expect(busyOf(check)).toBe(false);
   });
 
   test("Given the member's Runner online, when Check now is clicked, then it spins while the API awaits the Runner's answer, the page reading the harness every 2 s, and stops once the report arrives, which then shows its machine", async () => {
@@ -423,13 +426,13 @@ describe('HarnessPage: the rows', () => {
     const check = within(harness).getByRole('button', { name: 'Check now' });
     await user.click(check);
     await vi.advanceTimersByTimeAsync(FAST_MS);
-    const spinning = check.hasAttribute('disabled');
+    const spinning = busyOf(check);
     await vi.advanceTimersByTimeAsync(FAST_MS);
 
     expect(spinning).toBe(true);
     expect(await within(harness).findByText(/^checked .* on Mac-Studio$/)).toBeTruthy();
     expect(within(harness).getByText('found on Mac-Studio')).toBeTruthy();
-    expect(check.hasAttribute('disabled')).toBe(false);
+    expect(busyOf(check)).toBe(false);
     const settled = reads;
     await vi.advanceTimersByTimeAsync(3 * FAST_MS);
     expect(reads).toBe(settled);
@@ -451,11 +454,11 @@ describe('HarnessPage: the rows', () => {
     const harness = await rowOf('Harness');
     const check = within(harness).getByRole('button', { name: /Check now/ });
 
-    const spinning = check.hasAttribute('disabled');
+    const spinning = busyOf(check);
     await vi.advanceTimersByTimeAsync(FAST_MS);
 
     expect(spinning).toBe(true);
-    await waitFor(() => expect(check.hasAttribute('disabled')).toBe(false));
+    await waitFor(() => expect(busyOf(check)).toBe(false));
   });
 
   test('Given a Runner that never answers, when the API stops waiting for it, then the page says it did not answer and stops reading every 2 s', async () => {
@@ -485,7 +488,7 @@ describe('HarnessPage: the rows', () => {
     expect(
       await within(harness).findByText('Your machine did not answer: try again.'),
     ).toBeTruthy();
-    expect(check.hasAttribute('disabled')).toBe(false);
+    expect(busyOf(check)).toBe(false);
     const settled = reads;
     await vi.advanceTimersByTimeAsync(3 * FAST_MS);
     expect(reads).toBe(settled);
@@ -953,12 +956,12 @@ describe('HarnessPage: the plan usage and the cost, in the detail pane', () => {
 
     await user.click(refresh);
     await vi.advanceTimersByTimeAsync(FAST_MS);
-    const spinning = refresh.hasAttribute('disabled');
+    const spinning = busyOf(refresh);
     await vi.advanceTimersByTimeAsync(FAST_MS);
 
     expect(spinning).toBe(true);
     expect(await within(usage).findByText('64% used')).toBeTruthy();
-    expect(refresh.hasAttribute('disabled')).toBe(false);
+    expect(busyOf(refresh)).toBe(false);
     const settled = reads;
     await vi.advanceTimersByTimeAsync(3 * FAST_MS);
     expect(reads).toBe(settled);

@@ -31,7 +31,7 @@ const RoleChoice = ({ me, member }: OrganizationRoleFieldProps) => {
             id={id}
             roles={ORGANIZATION_ROLES}
             value={member.role}
-            disabled={setRole.isPending}
+            busy={setRole.isPending}
             onChoose={choice.choose}
           />
           <ErrorNotice error={setRole.error} />

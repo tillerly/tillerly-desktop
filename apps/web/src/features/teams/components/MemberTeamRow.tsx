@@ -43,7 +43,7 @@ const ManagedTeamRow = ({ me, member, team }: MemberTeamRowProps) => {
             label={t('member.teamRole', { team: team.name })}
             roles={TEAM_ROLES}
             value={team.role}
-            disabled={setRole.isPending}
+            busy={setRole.isPending}
             onChoose={choice.choose}
           />
         </div>

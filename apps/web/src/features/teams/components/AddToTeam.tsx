@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { NativeSelect, NativeSelectOption } from '@tillerly/ui/atoms/native-select';
+import { NativeSelectOption } from '@tillerly/ui/atoms/native-select';
+import { BusySelect } from '@tillerly/ui/molecules/BusySelect';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { FormField } from '@tillerly/ui/molecules/FormField';
 import { teamsToJoinOf } from '../member-detail';
@@ -38,11 +39,11 @@ export const AddToTeam = ({ me, member, teams }: AddToTeamProps) => {
     <FormField label={t('member.addToTeam')}>
       {(id) => (
         <>
-          <NativeSelect
+          <BusySelect
             id={id}
             className="w-full"
             value={NONE}
-            disabled={add.isPending}
+            busy={add.isPending}
             onChange={(event) => join(event.target.value)}
           >
             <NativeSelectOption value={NONE} disabled>
@@ -53,7 +54,7 @@ export const AddToTeam = ({ me, member, teams }: AddToTeamProps) => {
                 {team.name}
               </NativeSelectOption>
             ))}
-          </NativeSelect>
+          </BusySelect>
           <ErrorNotice error={add.error} />
         </>
       )}

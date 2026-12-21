@@ -1,7 +1,11 @@
-import type { ComponentProps, MouseEvent, ReactNode } from 'react';
+import type { ComponentProps, MouseEvent, ReactNode, Ref } from 'react';
+import { pressUnlessBusy } from '@tillerly/ui/lib/once/press-unless-busy';
 import { useOneAtATime } from '@tillerly/ui/lib/once/use-one-at-a-time';
 import { Button } from '@tillerly/ui/atoms/button';
 import { Spinner } from '@tillerly/ui/atoms/spinner';
+import { cn } from '@tillerly/ui/lib/utils';
+import { BUSY_LOOK } from './busy-look';
+import { showsContent } from './busy-content';
 
 type ButtonProps = ComponentProps<typeof Button>;
 
@@ -16,15 +20,25 @@ interface BusyButtonProps {
   className?: string;
   title?: string;
   'aria-label'?: string;
+  // A button that opens a list to choose from (a popover's trigger) says so.
+  role?: 'combobox';
+  // What a trigger that wraps it gives it (AlertDialogTrigger asChild): its ref — the element the focus
+  // comes back to once the dialog closes — and the state it announces.
+  ref?: Ref<HTMLButtonElement>;
+  'aria-haspopup'?: ButtonProps['aria-haspopup'];
+  'aria-expanded'?: ButtonProps['aria-expanded'];
+  'aria-controls'?: string;
+  'data-state'?: string;
   children?: ReactNode;
 }
 
 // What a press does when the button is given nothing to do: nothing.
 const NOTHING = (): void => undefined;
 
-// A button that shows a spinner and stays disabled while its request runs: it cannot fire twice —
-// nor in the frames before its request shows, a second press of a double click refused at once
-// (useOneAtATime).
+// A button that shows a spinner while its request runs — in its icon's place on an icon's size —, and cannot fire twice — a press while busy
+// does nothing (pressUnlessBusy), nor in the frames before its request shows, a second press of a
+// double click refused at once (useOneAtATime). Busy, it is aria-disabled and aria-busy, never
+// disabled: the focus stays on it, and an Enter once the request is over presses it again.
 export const BusyButton = ({
   busy = false,
   disabled,
@@ -35,22 +49,36 @@ export const BusyButton = ({
   className,
   title,
   'aria-label': ariaLabel,
+  role,
+  ref,
+  'aria-haspopup': ariaHaspopup,
+  'aria-expanded': ariaExpanded,
+  'aria-controls': ariaControls,
+  'data-state': dataState,
   children,
 }: BusyButtonProps) => {
   const once = useOneAtATime<MouseEvent<HTMLButtonElement>>(onClick ?? NOTHING);
   return (
     <Button
-      disabled={disabled || busy}
-      onClick={onClick && once}
+      ref={ref}
+      disabled={disabled}
+      aria-disabled={busy || undefined}
+      aria-busy={busy || undefined}
+      onClick={pressUnlessBusy(busy, once)}
       type={type}
       variant={variant}
       size={size}
-      className={className}
+      className={cn(BUSY_LOOK, className)}
       title={title}
       aria-label={ariaLabel}
+      role={role}
+      aria-haspopup={ariaHaspopup}
+      aria-expanded={ariaExpanded}
+      aria-controls={ariaControls}
+      data-state={dataState}
     >
       {busy && <Spinner data-icon="inline-start" />}
-      {children}
+      {showsContent(busy, size) && children}
     </Button>
   );
 };

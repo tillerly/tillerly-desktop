@@ -37,7 +37,7 @@ const OwnResolvers = ({ resolver, words }: { resolver: ActorView; words: Resolve
         label={t('slots.label')}
         decreaseLabel={t('slots.decrease')}
         increaseLabel={t('slots.increase')}
-        disabled={update.isPending}
+        busy={update.isPending}
       />
       <p className="text-sm text-text-2">{t('slots.range', { count: resolver.slots })}</p>
       <ErrorNotice error={update.error} />

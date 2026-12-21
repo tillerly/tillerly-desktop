@@ -1,6 +1,5 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@tillerly/ui/atoms/button';
 import { FieldError } from '@tillerly/ui/atoms/field';
 import { Input } from '@tillerly/ui/atoms/input';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
@@ -11,7 +10,9 @@ import {
   folderRefusalOf,
   isMachinePath,
 } from '../folders';
+import { changeTargetOf, rowWriteOf } from '../actions';
 import { useChangeMachine } from '../use-machine';
+import { RowRemove } from './RowRemove';
 import { MachineRows } from './MachineRows';
 
 interface MachineFoldersProps {
@@ -33,6 +34,7 @@ export const MachineFolders = ({ list, folders, busy }: MachineFoldersProps) => 
   const refusal = folderRefusalOf(path);
   const refusalId = `${id}-refusal`;
   const locked = busy || change.isPending;
+  const pendingTarget = changeTargetOf(change.isPending ? change.variables : undefined);
   const add = () =>
     change.mutate({ kind: words.add, path }, { onSuccess: (done) => done && setPath('') });
   return (
@@ -45,15 +47,11 @@ export const MachineFolders = ({ list, folders, busy }: MachineFoldersProps) => 
         none={t('sandbox.none')}
         rows={folders.map((folder) => ({ key: folder, text: folder, aside: null }))}
         actions={({ text: folder }) => (
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={locked}
-            aria-label={t('remove.named', { name: folder })}
-            onClick={() => change.mutate({ kind: words.remove, path: folder })}
-          >
-            {t('remove.label')}
-          </Button>
+          <RowRemove
+            name={folder}
+            write={rowWriteOf(locked, pendingTarget, folder)}
+            onRemove={() => change.mutate({ kind: words.remove, path: folder })}
+          />
         )}
       />
       <form
@@ -74,12 +72,7 @@ export const MachineFolders = ({ list, folders, busy }: MachineFoldersProps) => 
           autoComplete="off"
           onChange={(event) => setPath(event.target.value)}
         />
-        <BusyButton
-          type="submit"
-          variant="outline"
-          busy={change.isPending}
-          disabled={locked || !isMachinePath(path)}
-        >
+        <BusyButton type="submit" variant="outline" busy={locked} disabled={!isMachinePath(path)}>
           {t('sandbox.add')}
         </BusyButton>
       </form>

@@ -35,7 +35,7 @@ export const AuthModeToggle = ({ connector }: { connector: ConnectorView }) => {
         }))}
         value={connector.authMode}
         onChange={change}
-        disabled={update.isPending}
+        busy={update.isPending}
       />
       <ErrorNotice error={update.error} />
     </>

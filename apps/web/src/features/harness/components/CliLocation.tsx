@@ -52,8 +52,8 @@ const CliPathForm = ({ harness, machine }: CliPathProps) => {
         </FormField>
         <BusyButton
           variant="outline"
-          busy={change.isPending}
-          disabled={machine.busy || (path !== '' && !isMachinePath(path))}
+          busy={change.isPending || machine.busy}
+          disabled={path !== '' && !isMachinePath(path)}
           onClick={save}
         >
           {t('configuration.save')}

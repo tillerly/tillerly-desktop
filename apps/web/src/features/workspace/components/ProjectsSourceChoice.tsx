@@ -45,7 +45,7 @@ export const ProjectsSourceChoice = ({ settings, listing }: ProjectsSourceChoice
           }))}
           value={settings.projectsSource}
           onChange={change}
-          disabled={choose.isPending}
+          busy={choose.isPending}
         />
       </div>
       <FieldDescription>{t('source.hint')}</FieldDescription>

@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { useCopyText } from '@/lib/clipboard/use-copy-text';
 import { tryAgainStart } from '@/lib/desktop/desktop';
 import { Button } from '@tillerly/ui/atoms/button';
+import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 
 // The actions of a start that did not end ready (a failed start, a refused sign-in): Try again, the primary one —
@@ -15,15 +16,15 @@ export const StartActions = ({ details }: { details: string }) => {
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <Button onClick={tryAgainStart}>{t('failed.tryAgain')}</Button>
-        <Button
+        <BusyButton
           variant="ghost"
-          disabled={copy.isPending}
+          busy={copy.isPending}
           onClick={() =>
             copy.mutate(details, { onSuccess: () => toast.success(t('failed.copied')) })
           }
         >
           {t('failed.copyDetails')}
-        </Button>
+        </BusyButton>
       </div>
       <ErrorNotice error={copy.error} />
     </div>

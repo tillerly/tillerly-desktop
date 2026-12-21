@@ -8,7 +8,7 @@ import type {
   PromptSummary,
   PromptView,
 } from '@tillerly/contracts/custom-prompts/custom-prompts.types';
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, test } from 'vitest';
@@ -24,6 +24,7 @@ import {
   promptView,
 } from '@/mocks/fixtures/prompts';
 import { date } from '@tillerly/ui/lib/format/format';
+import { HELD_FRAMES } from '@tillerly/ui/lib/once/use-one-at-a-time';
 import { apiUrl, refusal } from '@/mocks/handlers';
 import { server } from '@/mocks/server';
 import { renderRoutes, pageInTenant } from '@/test/render';
@@ -208,6 +209,12 @@ const openDetails = async (user: ReturnType<typeof userEvent.setup>): Promise<HT
 
 const runsNow = (pane: HTMLElement): HTMLElement =>
   within(pane).getByRole('region', { name: 'Runs now' });
+
+// Waits for as many animation frames as given to be drawn.
+const framesDrawn = (frames: number): Promise<void> =>
+  frames === 0
+    ? Promise.resolve()
+    : new Promise((drawn) => requestAnimationFrame(() => drawn(framesDrawn(frames - 1))));
 
 describe('the Prompt Library: what runs, the member’s Custom prompts, the Default prompt', () => {
   test('Given the Resolver with no Custom prompt, when its Library opens, then the Default prompt runs, the empty state offers both starts, and the detail shows the Default prompt — Core instructions behind their row, the Default instructions as a document or as their Source, and their revision', async () => {
@@ -437,6 +444,42 @@ describe('the Prompt Library: what runs, the member’s Custom prompts, the Defa
     await user.type(name, 'Quick fixes{Enter}');
     expect(await within(pane).findByRole('listitem', { name: 'Quick fixes' })).toBeTruthy();
     expect(sent.renamed).toEqual([{ name: 'Quick fixes' }]);
+  });
+
+  test('Given a rename on its way, when its form is submitted again, then nothing more is sent and the field keeps the focus (D230)', async () => {
+    answering(libraryView(actorPrompts('resolver', [FAST])), [promptView('resolver', FAST)]);
+    const held = Promise.withResolvers<void>();
+    const renamed: RenamePromptBody[] = [];
+    server.use(
+      http.patch(apiUrl('/prompts/:id'), async ({ request }) => {
+        renamed.push((await request.json()) as RenamePromptBody);
+        await held.promise;
+        return HttpResponse.json(promptView('resolver', FAST));
+      }),
+    );
+    openLibrary('/prompts/resolver');
+    const user = userEvent.setup();
+
+    const pane = await mainPane('Resolver');
+    const row = within(pane).getByRole('listitem', { name: 'Fast fixes' });
+    await user.click(within(row).getByRole('button', { name: 'More actions for Fast fixes' }));
+    await user.click(
+      within(await screen.findByRole('menu')).getByRole('menuitem', { name: 'Rename' }),
+    );
+    const name = await within(row).findByRole('textbox', { name: 'Name of Fast fixes' });
+    await user.clear(name);
+    await user.type(name, 'Quick fixes{Enter}');
+    await waitFor(() => expect(name.getAttribute('aria-busy')).toBe('true'));
+    // The frames a second send is held for are drawn: past them, only the field's busy refuses it.
+    await framesDrawn(HELD_FRAMES);
+    // The browser submits on Enter from a read-only field; jsdom's keyboard does not, so the submit is
+    // fired as the browser would.
+    fireEvent.submit(name);
+
+    expect(document.activeElement).toBe(name);
+    held.resolve();
+    await waitFor(() => expect(name.isConnected).toBe(false));
+    expect(renamed).toEqual([{ name: 'Quick fixes' }]);
   });
 
   test('Given a prompt with versions, when New prompt › Start from one of your versions… is chosen, then the dialog opens on A version, refuses none chosen, sends the version chosen and opens the new prompt in the Studio', async () => {

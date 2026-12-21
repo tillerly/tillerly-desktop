@@ -1,4 +1,8 @@
-import type { DesktopMachine, MachineAction } from '@tillerly/desktop/bridge/bridge.types';
+import type {
+  DesktopMachine,
+  MachineAction,
+  MachineChange,
+} from '@tillerly/desktop/bridge/bridge.types';
 import type { ComponentProps } from 'react';
 import type { Button } from '@tillerly/ui/atoms/button';
 
@@ -36,3 +40,27 @@ const IN_HEAD: Record<MachineAction, (machine: DesktopMachine) => boolean> = {
 
 export const headActionsOf = (machine: DesktopMachine): MachineAction[] =>
   machine.actions.filter((action) => IN_HEAD[action](machine));
+
+// What a change of the machine under way names: a folder by its path, a variable by its name; none for
+// the others, or while none runs.
+export const changeTargetOf = (pending: MachineChange | undefined): string | null => {
+  if (pending === undefined) return null;
+  if ('path' in pending) return pending.path;
+  return 'name' in pending ? pending.name : null;
+};
+
+// A row's write while one change of the machine is made at a time (D230): busy — keeping the focus —
+// when the change under way is its own, disabled while another runs or the machine cannot be changed.
+export interface RowWrite {
+  busy: boolean;
+  disabled: boolean;
+}
+
+export const rowWriteOf = (
+  locked: boolean,
+  pendingTarget: string | null,
+  target: string,
+): RowWrite => ({
+  busy: locked && pendingTarget === target,
+  disabled: locked && pendingTarget !== target,
+});

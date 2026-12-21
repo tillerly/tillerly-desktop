@@ -772,7 +772,7 @@ describe('ProjectsPage', () => {
 
     // The button spins: the listing is read, and awaited.
     const button = await screen.findByRole('button', { name: 'Save and list repositories' });
-    await waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(true));
+    await waitFor(() => expect(button.getAttribute('aria-busy')).toBe('true'));
     expect(screen.queryByText('/Users/you/projets is not a folder')).toBeNull();
   });
 

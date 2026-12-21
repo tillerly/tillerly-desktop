@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { cn } from '@tillerly/ui/lib/utils';
-import { Switch } from '@tillerly/ui/atoms/switch';
+import { BusySwitch } from '@tillerly/ui/molecules/BusySwitch';
 import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { StatusGlyph } from '@tillerly/ui/molecules/StatusGlyph';
 import { SELECTED_ROW } from '@tillerly/ui/molecules/selection';
@@ -85,9 +85,10 @@ export const ProjectListRow = ({ project, projects, selected, onChoose }: Projec
       className={cn(PROJECT_ROW_GRID, selected && SELECTED_ROW, !project.present && 'text-text-3')}
     >
       <span className={PROJECT_SWITCH_CELL}>
-        <Switch
+        <BusySwitch
           checked={project.enabled}
-          disabled={!canSwitch(project) || enable.isPending}
+          disabled={!canSwitch(project)}
+          busy={enable.isPending}
           aria-label={t('project.enable', { name: project.name })}
           onCheckedChange={(enabled) =>
             enable.mutate({ id: project.id, body: enabledBody(enabled) })

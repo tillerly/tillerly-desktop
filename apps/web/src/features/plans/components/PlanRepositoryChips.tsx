@@ -9,7 +9,10 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useIsMine } from '@/features/members';
 import { useProjects } from '@/features/workspace';
-import { Button } from '@tillerly/ui/atoms/button';
+import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
+import { pressUnlessBusy } from '@tillerly/ui/lib/once/press-unless-busy';
+import { cn } from '@tillerly/ui/lib/utils';
+import { BUSY_LOOK } from '@tillerly/ui/molecules/busy-look';
 import {
   Command,
   CommandEmpty,
@@ -44,9 +47,13 @@ const RemoveButton = ({ repository, removable, busy, onRemove }: ChipProps) => {
     <button
       type="button"
       aria-label={t('repositories.remove', { name: repository.name })}
-      disabled={busy}
-      onClick={onRemove}
-      className="rounded-sm text-text-3 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+      aria-disabled={busy || undefined}
+      aria-busy={busy || undefined}
+      onClick={pressUnlessBusy(busy, onRemove)}
+      className={cn(
+        BUSY_LOOK,
+        'rounded-sm text-text-3 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+      )}
     >
       <XIcon className="size-3" />
     </button>
@@ -111,18 +118,18 @@ const AddRepository = ({ own, busy, onAdd }: AddProps) => {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button
+        <BusyButton
           variant="ghost"
           size="xs"
           role="combobox"
           aria-expanded={open}
           aria-label={t('repositories.add')}
-          disabled={busy}
+          busy={busy}
           className="text-text-3"
         >
           <PlusIcon />
           {t('repositories.add')}
-        </Button>
+        </BusyButton>
       </PopoverTrigger>
       <PopoverContent className="w-64 p-0" align="start">
         <Command>

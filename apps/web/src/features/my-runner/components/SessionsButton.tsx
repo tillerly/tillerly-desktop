@@ -1,6 +1,6 @@
 import type { MyRunnerView } from '@tillerly/contracts/runners/runners.types';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@tillerly/ui/atoms/button';
+import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { CHOICE_LABEL, choicesOf } from '../pause';
 import { useSessionsChoice } from '../use-sessions-choice';
 
@@ -14,8 +14,8 @@ export const SessionsButton = ({ mine }: { mine: MyRunnerView }) => {
     return null;
   }
   return (
-    <Button variant="outline" disabled={pending} onClick={() => choose(choice)}>
+    <BusyButton variant="outline" busy={pending} onClick={() => choose(choice)}>
       {t(CHOICE_LABEL[choice])}
-    </Button>
+    </BusyButton>
   );
 };

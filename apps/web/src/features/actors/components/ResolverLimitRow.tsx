@@ -37,7 +37,7 @@ const Limit = ({ resolver, words }: { resolver: ActorView; words: ResolverWords 
         label={t(words.limitLabel)}
         decreaseLabel={t('maximum.decrease')}
         increaseLabel={t('maximum.increase')}
-        disabled={update.isPending}
+        busy={update.isPending}
       />
       <p className="text-sm text-text-2">{t(words.limitRange, { count: resolver.instances })}</p>
       <ErrorNotice error={update.error} />

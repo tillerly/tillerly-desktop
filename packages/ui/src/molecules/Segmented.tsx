@@ -1,4 +1,7 @@
 import { ToggleGroup, ToggleGroupItem } from '@tillerly/ui/atoms/toggle-group';
+import { whileIdle } from '@tillerly/ui/lib/once/while-idle';
+import { cn } from '@tillerly/ui/lib/utils';
+import { BUSY_LOOK } from './busy-look';
 
 // One choice among a few side by side, the one chosen black (the design's Segmented): a toggle
 // group of options, named by a label or the element that labels it.
@@ -18,6 +21,8 @@ interface SegmentedProps {
   label?: string;
   labelledBy?: string;
   disabled?: boolean;
+  // Its choice is being written: the group keeps the focus, and another choice waits for it (D230).
+  busy?: boolean;
   size?: 'sm' | 'default';
   className?: string;
 }
@@ -31,11 +36,13 @@ export const Segmented = ({
   label,
   labelledBy,
   disabled,
+  busy = false,
   size = 'default',
   className,
 }: SegmentedProps) => (
   <ToggleGroup
-    className={className}
+    className={cn(BUSY_LOOK, className)}
+    aria-busy={busy || undefined}
     type="single"
     variant="outline"
     size={size}
@@ -43,7 +50,7 @@ export const Segmented = ({
     aria-label={label}
     aria-labelledby={labelledBy}
     value={value}
-    onValueChange={onChange}
+    onValueChange={whileIdle(busy, onChange)}
     disabled={disabled}
   >
     {options.map((option) => (
