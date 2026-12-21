@@ -3,9 +3,13 @@ import { assertFound } from '../../common/assert';
 import { Registry } from '../../common/registry';
 import { RepositoryUrlUtils } from '../../common/utils/repository-url.utils';
 import { CodeHost } from './code-host.port';
-import { CODE_HOSTS, NO_CODE_HOST } from './code-hosts.constants';
+import { CODE_HOSTS, NO_CODE_HOST, OPENS_AN_IMPORT } from './code-hosts.constants';
 import { CodeHostAdapterMissing, NoCodeHostCredential } from './code-hosts.errors';
-import type { CodeHostLocation, PullRequestLinkFacts } from './code-hosts.interface';
+import type {
+  CodeHostLocation,
+  CredentialedCodeHost,
+  PullRequestLinkFacts,
+} from './code-hosts.interface';
 import type { CodeHostChoice, CodeHostRef } from './code-hosts.types';
 
 // The code hosts the service reads, each a CodeHost adapter, by the key of its connector: the one a
@@ -31,22 +35,31 @@ export class CodeHostsService {
     return this.hosts.get(codeHost ?? '');
   }
 
-  // The code host an import reads: the one it names, else the first the member has a credential on.
+  // The code host an import reads: the one it names, else the first whose last test passed or never
+  // ran, else the first the member has a credential on — whose refusal the import then says (D229).
   // Refused for a key of no code host, and, naming none, for a member with a credential on none — a
   // refusal that names no vendor, none being chosen.
   forImport(codeHost: string | undefined, choices: readonly CodeHostChoice[]): CodeHost {
-    return this.hosts.get(
-      codeHost ?? assertFound(choices.at(0), () => new NoCodeHostCredential()).key,
-    );
+    return this.hosts.get(codeHost ?? this.openedOf(choices).key);
   }
 
   // The code hosts an import can read for a member: those whose connector holds a credential of
-  // theirs, in the order of the plug-ins.
-  importChoices(credentialed: readonly string[]): CodeHostChoice[] {
+  // theirs, in the order of the plug-ins, each with how its last test went.
+  importChoices(credentialed: readonly CredentialedCodeHost[]): CodeHostChoice[] {
     return this.hosts
       .all()
-      .filter((host) => credentialed.includes(host.connectorKey))
-      .map((host) => ({ key: host.connectorKey, name: host.name }));
+      .flatMap((host) =>
+        credentialed
+          .filter(({ key }) => key === host.connectorKey)
+          .map(({ key, state }) => ({ key, name: host.name, state })),
+      );
+  }
+
+  private openedOf(choices: readonly CodeHostChoice[]): CodeHostChoice {
+    return assertFound(
+      choices.find(({ state }) => OPENS_AN_IMPORT.includes(state)) ?? choices.at(0),
+      () => new NoCodeHostCredential(),
+    );
   }
 
   // The page of a pull request on its code host, which the dashboard links to; null without a code

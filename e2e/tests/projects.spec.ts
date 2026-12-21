@@ -3,7 +3,7 @@ import { expect, test } from './support/answers';
 import { connectorDetailOf } from './support/connectors';
 import { chooseProject, projectDetailOf, projectRowOf } from './support/projects';
 import { FakeRunner, forgetDeveloperRunner } from './support/runners';
-import { signIn, StackApi } from './support/stack-api';
+import { fakeVendors, signIn, StackApi } from './support/stack-api';
 
 // Settings › Projects, driven in the browser on the stack with the vendors faked: repositories
 // imported from the code host past its first page, a base branch chosen past the picker's first
@@ -206,6 +206,45 @@ test.describe('Settings › Projects: a code host with no credential, refused in
     await expect(
       connectorDetailOf(page).getByRole('heading', { name: 'Bitbucket', exact: true }),
     ).toBeVisible();
+  });
+
+  test('Given Bitbucket’s token refused at its last test and GitHub connected, when the member opens the import, then it lists GitHub’s repositories under its name, offers Bitbucket saying its test failed, and Bitbucket chosen says where to fix it (D229)', async ({
+    page,
+  }) => {
+    // A token of this attempt's own: a revocation lasts as long as the stack.
+    const revoked = `a-token-revoked-for-the-import-${Date.now()}`;
+    const api = new StackApi(page);
+    await api.withoutGitLabCredential();
+    await api.connectGitHub();
+    const bitbucket = await api.pointBitbucketAtFake();
+    await api.write('PUT', `/connectors/${bitbucket.id}/credential`, {
+      label: 'Bitbucket token',
+      username: 'developer@acme.test',
+      token: revoked,
+    });
+    await fakeVendors.revoke(revoked);
+    const checked = await api.attempt('POST', `/connectors/${bitbucket.id}/check`, {});
+    expect(checked.ok(), await checked.text()).toBe(true);
+    expect(((await checked.json()) as { status: string }).status).toBe('error');
+    await page.goto('/settings/projects');
+    await page.getByRole('radio', { name: 'Your code host' }).click();
+
+    await page.getByRole('button', { name: 'Import from the code host' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Import from the code host' });
+
+    // Bitbucket comes first among the plug-ins: the import opens past it, on GitHub.
+    await expect(dialog.getByRole('heading', { name: 'Repositories on GitHub' })).toBeVisible();
+    await expect(dialog.getByRole('checkbox').first()).toBeVisible();
+    const codeHost = dialog.getByRole('combobox', { name: 'Code host' });
+    await expect(codeHost).toHaveValue('github');
+    await expect(codeHost.getByRole('option')).toHaveText([
+      'Bitbucket · its last test failed',
+      'GitHub · working',
+    ]);
+
+    await codeHost.selectOption('bitbucket');
+    await expect(dialog.getByRole('heading', { name: 'Repositories on Bitbucket' })).toBeVisible();
+    await expect(dialog.getByRole('link', { name: 'Open Connectors' })).toBeVisible();
   });
 
   test('Given a project of GitHub whose token was removed, when the member opens its base branch, then it says GitHub has no token and where to add one', async ({

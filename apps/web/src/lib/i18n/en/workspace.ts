@@ -39,6 +39,15 @@ export const workspace = {
       'The repositories your code host credential reads. An imported one starts off: turn it on once its row says it is ready.',
     // Shown only with a credential on more than one code host.
     codeHost: 'Code host',
+    // Each code host of the choice, with how its last connection test went (CHOICE_STATE).
+    choice: '{{name}} · {{state}}',
+    state: {
+      working: 'working',
+      untested: 'not tested yet',
+      failing: 'its last test failed',
+    },
+    // Above the list: the code host it was read on.
+    listedOn: 'Repositories on {{name}}',
     search: 'Search by name',
     searchPlaceholder: 'Search by name…',
     // The branch a repository's work starts from, then when it last changed.

@@ -254,7 +254,7 @@ describe("Where a member's projects come from, and the import", () => {
     expect(page.nextCursor).toBe('after-gamma');
     // The code host it was read on, the one the member has a credential on.
     expect(page.codeHost).toBe('bitbucket');
-    expect(page.codeHosts).toEqual([{ key: 'bitbucket', name: 'Bitbucket' }]);
+    expect(page.codeHosts).toEqual([{ key: 'bitbucket', name: 'Bitbucket', state: 'untested' }]);
     expect(page.repositories.map(({ slug, projectId }) => [slug, projectId])).toEqual([
       ['acme/alpha', alpha.id],
       ['acme/beta', null],
@@ -406,18 +406,26 @@ describe('The body of an import', () => {
 });
 
 describe('The code hosts an import may read', () => {
-  test('Given credentials stored, expired, refused by their test and none, when the import’s code hosts are asked, then only the usable ones are offered', () => {
-    const connector = (key: string, credential: object | null) =>
-      ({ key, credential }) as unknown as ConnectorView;
+  test('Given credentials expired, refused, failing a test that could not read with them, working, never tested, and none, when the import’s code hosts are asked, then every one with a credential is offered, each with how its last test went (D229)', () => {
+    const connector = (key: string, status: string, credential: object | null) =>
+      ({ key, status, credential }) as unknown as ConnectorView;
 
-    const usable = new ProjectRulesUtils(new ScheduleUtils()).usableConnectorKeys([
-      connector('bitbucket', { expiry: { state: 'expired' }, status: 'ok' }),
-      connector('github', { expiry: { state: 'ok' }, status: 'unknown' }),
-      connector('other', { expiry: { state: 'none' }, status: 'error' }),
-      connector('jira', null),
+    const offered = new ProjectRulesUtils(new ScheduleUtils()).credentialedCodeHosts([
+      connector('expired', 'ok', { expiry: { state: 'expired' }, status: 'ok' }),
+      connector('refused', 'error', { expiry: { state: 'none' }, status: 'error' }),
+      connector('unreadable', 'error', { expiry: { state: 'none' }, status: 'unknown' }),
+      connector('working', 'ok', { expiry: { state: 'ok' }, status: 'ok' }),
+      connector('untested', 'unknown', { expiry: { state: 'none' }, status: 'unknown' }),
+      connector('none', 'unknown', null),
     ]);
 
-    expect(usable).toEqual(['github']);
+    expect(offered).toEqual([
+      { key: 'expired', state: 'failing' },
+      { key: 'refused', state: 'failing' },
+      { key: 'unreadable', state: 'failing' },
+      { key: 'working', state: 'working' },
+      { key: 'untested', state: 'untested' },
+    ]);
   });
 });
 

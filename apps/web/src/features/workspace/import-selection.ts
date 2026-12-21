@@ -7,6 +7,7 @@ import type {
   ImportableRepositoryView,
 } from '@tillerly/contracts/projects/projects.types';
 import { importBodySchema } from '@tillerly/contracts/projects/projects.validators';
+import type { CodeHostChoiceState } from '@tillerly/contracts/connectors/code-hosts/code-hosts.types';
 import type { GroupKey } from '@/lib/i18n/keys';
 
 // What the import dialog lets the member check, and what it sends.
@@ -32,7 +33,8 @@ export const toggled = (selected: ReadonlySet<string>, slug: string): Set<string
   return next;
 };
 
-// No code host chosen: the API reads the first the member has a credential on.
+// No code host chosen: the API reads the first the member has a credential on whose last test
+// passed or never ran, else the first (D229).
 export const DEFAULT_CODE_HOST = '';
 
 // The code hosts an import may read, and the one the API read when none was chosen.
@@ -57,6 +59,17 @@ export const codeHostConnectorPathOf = (
 // answered.
 export const shownCodeHostOf = (chosen: string, choices: ImportChoices | null): string =>
   chosen || (choices?.codeHost ?? DEFAULT_CODE_HOST);
+
+// How each code host's last test went, as its choice says it beside its name (D229).
+export const CHOICE_STATE: Record<CodeHostChoiceState, GroupKey<'workspace', 'import.state'>> = {
+  working: 'import.state.working',
+  untested: 'import.state.untested',
+  failing: 'import.state.failing',
+};
+
+// The name of the code host the list shows, for its title; null until the choices are read.
+export const listedNameOf = (choices: ImportChoices | null, shown: string): string | null =>
+  choices?.codeHosts.find(({ key }) => key === shown)?.name ?? null;
 
 // Whether the member chooses the code host: only when they have a credential on more than one.
 export const hasCodeHostChoice = (choices: ImportChoices | null): choices is ImportChoices =>

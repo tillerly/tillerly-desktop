@@ -18,6 +18,8 @@ import type { ProjectsSource } from '@tillerly/runner/protocol/settings/settings
 import { ScheduleUtils } from '../../triage-schedules/utils/schedule.utils';
 import type { SourceRefusals } from '../projects-internal.interface';
 import type { SourceAct } from '../projects-internal.types';
+import type { CredentialedCodeHost } from '../../connectors/code-hosts/code-hosts.interface';
+import type { CodeHostChoiceState } from '../../connectors/code-hosts/code-hosts.types';
 import type { ConnectorView } from '../../connectors/connectors.types';
 
 // The rules of a change of a project, in the order they are told: the first that does not hold is
@@ -52,27 +54,40 @@ const SOURCE_REFUSALS: Record<ProjectsSource, SourceRefusals> = {
   code_host: { scan: () => new ProjectsFromCodeHost(), import: () => null },
 };
 
+// How a code host's last connection test went, for an import (D229), the first row that holds: a
+// credential expired, or a test that refused it or could not read with it, failed; a test that passed
+// worked; else none ran yet, untested.
+const CHOICE_STATES: readonly {
+  holds: (connector: ConnectorView) => boolean;
+  state: CodeHostChoiceState;
+}[] = [
+  { holds: ({ credential }) => credential?.expiry.state === 'expired', state: 'failing' },
+  {
+    holds: ({ status, credential }) => status === 'error' || credential?.status === 'error',
+    state: 'failing',
+  },
+  { holds: ({ status }) => status === 'ok', state: 'working' },
+];
+
 const fillsItsRole = ({ connector, role }: ChosenConnection): boolean =>
   Boolean(connector?.roles.includes(role));
 
 // The rules of a project's change and of its source: the facts of a change once made (`factsOf`),
 // its first refusal (`changeRefusal`, the table `CHANGE_RULES`), what each source of the member's
 // projects refuses (`sourceRefusal`, the table `SOURCE_REFUSALS`), and the connectors an import can
-// read with (`usableConnectorKeys`).
+// read with (`credentialedCodeHosts`).
 @Injectable()
 export class ProjectRulesUtils {
-  // The keys of the member's connectors whose credential an import can read with: stored,
-  // not expired, and not refused by its last test. The import opens on the first of them, so that a
-  // dead credential on one code host does not hide another's repositories.
-  usableConnectorKeys(connectors: readonly ConnectorView[]): string[] {
+  // The member's connectors an import can read with — every one holding a credential of theirs —, each
+  // with how its last test went (CHOICE_STATES): the import opens on one that works or was never
+  // tested, and offers the others, so that a failing code host hides none and can still be read (D229).
+  credentialedCodeHosts(connectors: readonly ConnectorView[]): CredentialedCodeHost[] {
     return connectors
-      .filter(
-        ({ credential }) =>
-          credential !== null &&
-          credential.expiry.state !== 'expired' &&
-          credential.status !== 'error',
-      )
-      .map(({ key }) => key);
+      .filter(({ credential }) => credential !== null)
+      .map((connector) => ({
+        key: connector.key,
+        state: CHOICE_STATES.find(({ holds }) => holds(connector))?.state ?? 'untested',
+      }));
   }
 
   constructor(private readonly schedule: ScheduleUtils) {}

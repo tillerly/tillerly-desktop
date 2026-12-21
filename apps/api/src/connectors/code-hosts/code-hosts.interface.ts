@@ -1,4 +1,4 @@
-import type { PullRequestState } from './code-hosts.types';
+import type { CodeHostChoiceState, PullRequestState } from './code-hosts.types';
 
 // A pull request, as every code host tells it.
 export interface PullRequest {
@@ -145,4 +145,10 @@ export interface CommitRef {
 // The comments after a cursor of the code host's, null for all of them.
 export interface CommentsQuery extends PullRequestRef {
   after: string | null;
+}
+
+// A code host the member has a credential on, by its connector's key, and how its last test went.
+export interface CredentialedCodeHost {
+  key: string;
+  state: CodeHostChoiceState;
 }

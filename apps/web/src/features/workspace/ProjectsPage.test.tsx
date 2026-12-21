@@ -830,8 +830,8 @@ const importable = (name: string, projectId: string | null = null): ImportableRe
 });
 
 // The code hosts a member may import from.
-const BITBUCKET = { key: 'bitbucket', name: 'Bitbucket' };
-const GITHUB = { key: 'github', name: 'GitHub' };
+const BITBUCKET = { key: 'bitbucket', name: 'Bitbucket', state: 'working' } as const;
+const FAILING_GITHUB = { key: 'github', name: 'GitHub', state: 'failing' } as const;
 
 // A page of a member with a credential on Bitbucket only, the one read.
 const onBitbucket = (
@@ -979,7 +979,7 @@ describe("ProjectsPage: where the member's projects come from", () => {
         asked.push(codeHost);
         return HttpResponse.json({
           codeHost: codeHost ?? 'bitbucket',
-          codeHosts: [BITBUCKET, GITHUB],
+          codeHosts: [BITBUCKET, FAILING_GITHUB],
           repositories: [importable(codeHost === 'github' ? 'shop' : 'payments-api')],
           nextCursor: null,
         } satisfies ImportablePage);
@@ -994,11 +994,20 @@ describe("ProjectsPage: where the member's projects come from", () => {
     await within(dialog).findByRole('checkbox', { name: 'acme/payments-api' });
     const codeHost = within(dialog).getByRole('combobox', { name: 'Code host' });
     expect((codeHost as HTMLSelectElement).value).toBe('bitbucket');
+    // Each code host says how its last test went, and the list says which one it shows (D229).
+    expect(
+      within(codeHost)
+        .getAllByRole('option')
+        .map((option) => option.textContent),
+    ).toEqual(['Bitbucket · working', 'GitHub · its last test failed']);
+    expect(within(dialog).getByRole('heading', { name: 'Repositories on Bitbucket' })).toBeTruthy();
 
     // when
     await user.click(within(dialog).getByRole('checkbox', { name: 'acme/payments-api' }));
     await user.selectOptions(codeHost, 'github');
     await user.click(await within(dialog).findByRole('checkbox', { name: 'acme/shop' }));
+    // A failing code host still lists what it can read, under its own name (D229).
+    expect(within(dialog).getByRole('heading', { name: 'Repositories on GitHub' })).toBeTruthy();
     await user.click(within(dialog).getByRole('button', { name: 'Import 1' }));
 
     // then

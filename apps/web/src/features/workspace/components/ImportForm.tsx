@@ -17,6 +17,7 @@ import {
   DEFAULT_CODE_HOST,
   importBodyOf,
   importSubmitOf,
+  listedNameOf,
   noRepositoryOf,
   shownCodeHostOf,
   toggled,
@@ -25,6 +26,15 @@ import { useImportable, useImportChoices, useImportProjects } from '../queries';
 import { CodeHostPicker } from './CodeHostPicker';
 import { CodeHostRefusal } from './CodeHostRefusal';
 import { ImportableList } from './ImportableList';
+
+// Which code host the list was read on, named once the choices are read (D229).
+const ListedOn = ({ name }: { name: string | null }) => {
+  const { t } = useTranslation('workspace');
+  if (name === null) {
+    return null;
+  }
+  return <h3 className="text-sm font-medium">{t('import.listedOn', { name })}</h3>;
+};
 
 // The code host, the search, the repositories of the code host by pages, and the import of the ones
 // checked. Another code host starts the checks over: they are its repositories.
@@ -73,6 +83,7 @@ export const ImportForm = ({ onDone }: { onDone: () => void }) => {
           />
         )}
       </FormField>
+      <ListedOn name={listedNameOf(choices.data ?? null, shown)} />
       <Async
         query={importable}
         isEmpty={(list) => list.length === 0}

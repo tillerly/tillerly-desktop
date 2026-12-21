@@ -53,8 +53,11 @@ describe('CodeHostsService', () => {
   });
 
   test('Given two code hosts, when the one an import reads is asked, then it is the one named, else the first the member has a credential on; a key of none is refused, and naming none with a credential on none, by a refusal that names no code host', () => {
-    const onSecond = codeHosts.importChoices(['second', 'elsewhere']);
-    expect(onSecond).toEqual([{ key: 'second', name: 'The second host' }]);
+    const onSecond = codeHosts.importChoices([
+      { key: 'second', state: 'working' },
+      { key: 'elsewhere', state: 'working' },
+    ]);
+    expect(onSecond).toEqual([{ key: 'second', name: 'The second host', state: 'working' }]);
     expect(codeHosts.forImport('first', onSecond)).toBe(first);
     expect(codeHosts.forImport(undefined, onSecond)).toBe(second);
     expect(() => codeHosts.forImport('elsewhere', onSecond)).toThrow(CodeHostAdapterMissing);
@@ -67,12 +70,34 @@ describe('CodeHostsService', () => {
     ).toThrow(NoCodeHostCredential);
   });
 
-  test('Given two code hosts and credentials on both, when the choices of an import are asked, then they are both, in the order of the plug-ins', () => {
-    expect(codeHosts.importChoices(['second', 'first']).map(({ key }) => key)).toEqual([
-      'first',
-      'second',
+  test('Given two code hosts and credentials on both, when the choices of an import are asked, then they are both, in the order of the plug-ins, each with its state', () => {
+    expect(
+      codeHosts.importChoices([
+        { key: 'second', state: 'untested' },
+        { key: 'first', state: 'failing' },
+      ]),
+    ).toEqual([
+      { key: 'first', name: 'The first host', state: 'failing' },
+      { key: 'second', name: 'The second host', state: 'untested' },
     ]);
   });
+
+  test.each([
+    ['the first failing, the second never tested', 'failing', 'untested', 'second'],
+    ['the first failing, the second working', 'failing', 'working', 'second'],
+    ['the first never tested, the second working', 'untested', 'working', 'first'],
+    ['both failing', 'failing', 'failing', 'first'],
+  ] as const)(
+    'Given %s, when an import names no code host, then it opens on the %s… one: the first whose last test passed or never ran, else the first (D229)',
+    (_case, firstState, secondState, opened) => {
+      const choices = codeHosts.importChoices([
+        { key: 'first', state: firstState },
+        { key: 'second', state: secondState },
+      ]);
+
+      expect(codeHosts.forImport(undefined, choices).connectorKey).toBe(opened);
+    },
+  );
 
   test("Given two code hosts, when the hosts a confined session never reaches are asked, then they are every code host's (D87)", () => {
     expect(codeHosts.unreachableHosts()).toEqual(['first', '*.first', 'second', '*.second']);

@@ -1,3 +1,4 @@
+import type { CodeHostChoiceState } from './code-hosts.types';
 import type { CodeHostLocation } from './code-hosts.interface';
 
 // Every code host the service reads, each one a `CodeHost` adapter.
@@ -15,3 +16,7 @@ export const CODE_HOST_BRANCH_PAGE = 50;
 
 // Where a remote no code host declares is: on none.
 export const NO_CODE_HOST: CodeHostLocation = { codeHost: null, codeHostRepo: null };
+
+// The states an import opens on by itself (D229): a code host whose last test passed or never ran,
+// before one whose test failed — which stays offered, its refusal read once chosen.
+export const OPENS_AN_IMPORT: readonly CodeHostChoiceState[] = ['working', 'untested'];

@@ -104,7 +104,7 @@ The prose is in [the node](../testing.md).
 
 ## Tests
 
-125 specs, 904 tests.
+125 specs, 905 tests.
 
 - [`apps/api/test/budget/statement-budget.spec.ts`](../../apps/api/test/budget/statement-budget.spec.ts) — 8 tests. The statement budget (D122): what the hottest requests send PostgreSQL, counted on the service as main.ts starts it, so that a statement per row of a list — an N+1 — fails here before a load test measures it. A request is called once to warm what it reads once per process, then counted.
   - The statement budget of the hottest requests (D122), on the service started whole — 8
@@ -416,9 +416,9 @@ The prose is in [the node](../testing.md).
 - [`e2e/tests/policies.spec.ts`](../../e2e/tests/policies.spec.ts) — 4 tests. Policies by agent, in the sidebar after Outcomes (D153, D155, D156): a tab per agent — its tools by server, what its sessions were refused with Allow, its commands, network and command secrets —, what the code always refuses.
   - Policies: what each agent may do (D153, D155, D156) — 3
   - Policies: a rule stored before a fixed limit refused it (D224) — 1
-- [`e2e/tests/projects.spec.ts`](../../e2e/tests/projects.spec.ts) — 8 tests. Settings › Projects, driven in the browser on the stack with the vendors faked: repositories imported from the code host past its first page, a base branch chosen past the picker's first page or by its name, a change not saved asked about before another project (D120), one made while the save before it is on its way kept in the form, and the clones of a folder read as their code host's repositories from their remote (D164).
+- [`e2e/tests/projects.spec.ts`](../../e2e/tests/projects.spec.ts) — 9 tests. Settings › Projects, driven in the browser on the stack with the vendors faked: repositories imported from the code host past its first page, a base branch chosen past the picker's first page or by its name, a change not saved asked about before another project (D120), one made while the save before it is on its way kept in the form, and the clones of a folder read as their code host's repositories from their remote (D164).
   - Settings › Projects: a repository imported from the code host, its base branch chosen, its changes asked before they are left (D120) — 5
-  - Settings › Projects: a code host with no credential, refused in its words (D196) — 2
+  - Settings › Projects: a code host with no credential, refused in its words (D196) — 3
   - Settings › Projects: the clones of a folder on their code host, read from their remote (D164) — 1
 - [`e2e/tests/prompt-studio.spec.ts`](../../e2e/tests/prompt-studio.spec.ts) — 9 tests. The Prompt Studio in the browser on the real API: a Resolver prompt made from the default and opened, a section typed and saved two seconds later byte for byte, Outline listing it, Split and Markdown changing nothing, the Effective prompt's three layers, Save version 1 and Activate v1, the trail back to the Library marking it; the draft saved from another tab first, the next change Changed elsewhere with nothing overwritten; the Version History — rows, a version read, compared with the draft side by side and unified, restored and asked first, activated —; the Block Library — the built-in Testing duplicated, searched and inserted, a block made, inserted, changed and deleted, the draft keeping the text it took —; each panel opened by its button, the header's action on a version, a quote written from the slash menu; and a section opened and moved in the Outline of a draft with Windows line breaks, each kept, the section open still the one open.
   - Prompts: the Prompt Studio — 9

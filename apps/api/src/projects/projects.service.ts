@@ -177,7 +177,7 @@ export class ProjectsService {
     { codeHost, query, cursor }: ImportableQuery,
   ): Promise<ImportablePage> {
     const choices = this.codeHosts.importChoices(
-      this.rules.usableConnectorKeys(await this.connectors.list(owner)),
+      this.rules.credentialedCodeHosts(await this.connectors.list(owner)),
     );
     const host = this.codeHosts.forImport(codeHost, choices);
     const found = await host.listRepositories(owner, { query, cursor: cursor ?? null });

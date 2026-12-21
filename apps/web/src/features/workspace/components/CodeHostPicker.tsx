@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { NativeSelect, NativeSelectOption } from '@tillerly/ui/atoms/native-select';
 import { FormField } from '@tillerly/ui/molecules/FormField';
-import { hasCodeHostChoice, type ImportChoices } from '../import-selection';
+import { CHOICE_STATE, hasCodeHostChoice, type ImportChoices } from '../import-selection';
 
 interface CodeHostPickerProps {
   choices: ImportChoices | null;
@@ -9,7 +9,8 @@ interface CodeHostPickerProps {
   onChange: (codeHost: string) => void;
 }
 
-// The code host an import reads, chosen only when the member has a credential on more than one.
+// The code host an import reads, chosen only when the member has a credential on more than one: each
+// named with how its last test went, a failing one still offered, its refusal read once chosen (D229).
 export const CodeHostPicker = ({ choices, value, onChange }: CodeHostPickerProps) => {
   const { t } = useTranslation('workspace');
   if (!hasCodeHostChoice(choices)) {
@@ -26,7 +27,7 @@ export const CodeHostPicker = ({ choices, value, onChange }: CodeHostPickerProps
         >
           {choices.codeHosts.map((codeHost) => (
             <NativeSelectOption key={codeHost.key} value={codeHost.key}>
-              {codeHost.name}
+              {t('import.choice', { name: codeHost.name, state: t(CHOICE_STATE[codeHost.state]) })}
             </NativeSelectOption>
           ))}
         </NativeSelect>

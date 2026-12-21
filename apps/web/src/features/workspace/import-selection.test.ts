@@ -8,6 +8,7 @@ import {
   hasCodeHostChoice,
   importBodyOf,
   importSubmitOf,
+  listedNameOf,
   isChecked,
   isPickable,
   noRepositoryOf,
@@ -54,11 +55,11 @@ describe('What the import dialog lets the member check', () => {
   });
 
   test('Given the choices the API answered, then the code host shown is the one chosen, else the one it read; a choice is offered with more than one', () => {
-    const bitbucket = { key: 'bitbucket', name: 'Bitbucket' };
+    const bitbucket = { key: 'bitbucket', name: 'Bitbucket', state: 'working' } as const;
     const one = { codeHost: 'bitbucket', codeHosts: [bitbucket] };
     const two = {
       codeHost: 'bitbucket',
-      codeHosts: [bitbucket, { key: 'github', name: 'GitHub' }],
+      codeHosts: [bitbucket, { key: 'github', name: 'GitHub', state: 'failing' } as const],
     };
     expect(shownCodeHostOf(DEFAULT_CODE_HOST, two)).toBe('bitbucket');
     expect(shownCodeHostOf('github', two)).toBe('github');
@@ -66,6 +67,10 @@ describe('What the import dialog lets the member check', () => {
     expect(hasCodeHostChoice(one)).toBe(false);
     expect(hasCodeHostChoice(two)).toBe(true);
     expect(hasCodeHostChoice(null)).toBe(false);
+    // The list's title names the code host shown, once the choices are read (D229).
+    expect(listedNameOf(two, 'github')).toBe('GitHub');
+    expect(listedNameOf(two, 'bitbucket')).toBe('Bitbucket');
+    expect(listedNameOf(null, 'bitbucket')).toBeNull();
   });
 
   test('Given a search or none, then the empty list says which', () => {
