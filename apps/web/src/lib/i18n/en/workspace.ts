@@ -215,7 +215,8 @@ export const workspace = {
       loadingMore: 'Reading more branches…',
     },
     none: 'None',
-    optional: 'Optional',
+    // What a label narrows the tickets read to: empty, every ticket of the tracker's project.
+    labelHint: 'Optional: only the tickets with this label.',
     // A connector that works with a credential stored on the Connectors page, and has none yet.
     noCredential: '{{label}} (no credential)',
     noTicketConnector: 'Add a tracker site on the Connectors page first.',
@@ -270,8 +271,13 @@ export const workspace = {
   // What a refused field of the project's form needs.
   invalid: {
     baseBranch: 'Choose a branch of the list.',
-    projectKey:
-      'Write it as one word: the key of the tracker’s project, e.g. PAYX, or a repository, e.g. acme/shop.',
+    // What the Tickets connector chosen reads its tickets in (ticketsKey), written as one word: its own
+    // form, refused by the API, is said in the tracker's words.
+    projectKey: {
+      projectKey: 'Write the project’s key as one word, such as PAYX.',
+      repository: 'Write the repository as owner/name, such as acme/shop.',
+      projectPath: 'Write the project’s path as group/project, such as acme/shop.',
+    } satisfies Record<TicketsKey, string>,
     label: 'Write a shorter label.',
     page: 'Write the full https URL of a page, e.g. https://your-company.atlassian.net/wiki/spaces/ENG/pages/42, or leave it empty.',
   },

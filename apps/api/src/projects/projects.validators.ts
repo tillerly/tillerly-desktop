@@ -21,13 +21,14 @@ import {
 } from '../connectors/trackers/trackers.validators';
 import { runTriggerSchema } from '../runs/runs.validators';
 
-// The project of a tracker a project's tickets are in, such as PAYX on Jira: one word.
+// The project of a tracker a project's tickets are in, such as PAYX on Jira, or a repository, owner/name:
+// one word. Each tracker's own form of it is its refusal (TicketTracker.projectKeyRefusalOf).
 const ticketProjectKeySchema = z
   .string()
   .trim()
   .min(1)
   .max(100)
-  .regex(/^\S+$/, 'a project key such as PAYX');
+  .regex(/^\S+$/, 'one word, with no space');
 
 // The connector a project uses in a role: one the code integrates for it (connectors/integrations).
 const projectConnectionBodySchema = z.object({ connectorId: z.string().trim().min(1) });
@@ -35,7 +36,7 @@ const projectConnectionBodySchema = z.object({ connectorId: z.string().trim().mi
 // Where a project's tickets are: the tracker's site (its connector), the tracker's project, and the
 // label that narrows them, optional (empty: none). No project is the one its tracker reads for its
 // repository — a repository's own issues — or none, and the project is then not read.
-const ticketsConnectionBodySchema = projectConnectionBodySchema.extend({
+export const ticketsConnectionBodySchema = projectConnectionBodySchema.extend({
   projectKey: ticketProjectKeySchema.nullable(),
   label: z.string().trim().max(255).nullable(),
 });

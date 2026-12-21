@@ -3,7 +3,10 @@ import type { ConnectorView } from '@tillerly/contracts/connectors/connectors.ty
 
 // What a Tickets connector reads its tickets in (TicketsKey), by the connector chosen: nothing here
 // knows a vendor.
-const keyOfConnector = (connectors: readonly ConnectorView[], connectorId: string): TicketsKey =>
+export const ticketsKeyOfConnector = (
+  connectors: readonly ConnectorView[],
+  connectorId: string,
+): TicketsKey =>
   ticketsKeyOf(
     connectors.find((connector) => connector.id === connectorId)?.guidance.ticketsKey ?? null,
   );
@@ -16,11 +19,11 @@ export const ticketsKeyLabelOf = (
   connectors: readonly ConnectorView[],
   connectorId: string,
 ): `configure.ticketsKey.${TicketsKey}` =>
-  `configure.ticketsKey.${keyOfConnector(connectors, connectorId)}`;
+  `configure.ticketsKey.${ticketsKeyOfConnector(connectors, connectorId)}`;
 
 // What the project's form says under it: what an empty one reads — the repository's own issues, or nothing.
 export const ticketsKeyHintOf = (
   connectors: readonly ConnectorView[],
   connectorId: string,
 ): `configure.ticketsKeyHint.${TicketsKey}` =>
-  `configure.ticketsKeyHint.${keyOfConnector(connectors, connectorId)}`;
+  `configure.ticketsKeyHint.${ticketsKeyOfConnector(connectors, connectorId)}`;

@@ -11,10 +11,10 @@ import { FormField } from '@tillerly/ui/molecules/FormField';
 import { SwitchField } from '@tillerly/ui/molecules/SwitchField';
 import { useSchemaForm } from '@tillerly/ui/lib/form/use-schema-form';
 import { emptyHintOf, optionsFor } from '../connection-options';
-import { PROJECT_FIELD_ISSUES, projectBody, projectFormChanged, withProjectEdits } from '../form';
+import { projectBody, projectFieldIssuesOf, projectFormChanged, withProjectEdits } from '../form';
 import { CONNECTOR_FIELD_LABEL } from '../labels';
 import { filterRefOf } from '../shared-filter';
-import { ticketsKeyHintOf, ticketsKeyLabelOf } from '../tickets-key';
+import { ticketsKeyHintOf, ticketsKeyLabelOf, ticketsKeyOfConnector } from '../tickets-key';
 import { useUpdateProject } from '../queries';
 import type { KeyedEditing } from '@/lib/form/use-edits';
 import type { ProjectFormValues } from '../form';
@@ -73,7 +73,7 @@ export const ProjectForm = ({ project, projects, connectors, editing }: ProjectF
           },
         },
       ),
-    PROJECT_FIELD_ISSUES,
+    projectFieldIssuesOf(ticketsKeyOfConnector(connectors, values.ticketsConnectorId)),
     update,
   );
 

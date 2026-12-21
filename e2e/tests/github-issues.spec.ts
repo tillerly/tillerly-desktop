@@ -8,7 +8,8 @@ import {
 } from './support/builder';
 import { chooseProject } from './support/projects';
 import { signIn, StackApi } from './support/stack-api';
-// GitHub Issues as a project's Tickets: Configure names the field Issues repository; Start Workflow
+// GitHub Issues as a project's Tickets: Configure names the field Issues repository, refuses two words
+// in GitHub's words without repeating them; Start Workflow
 // lists the fake's issue, not the epic with sub-issues, its key linked to its page on GitHub, and
 // Start puts it in the Builder, the toast's Open going to its page; a Jira key refused as the
 // Issues repository, an empty one read as the project's own repository, and a repository GitHub
@@ -42,7 +43,25 @@ test.describe('GitHub Issues: a project’s tickets on GitHub, listed and starte
     // The project's form names what GitHub's tickets are read in.
     await page.goto('/settings/projects');
     const project = await chooseProject(page, shop.name);
-    await expect(project.getByRole('textbox', { name: 'Issues repository' })).toHaveValue(SHOP);
+    const issuesRepository = project.getByRole('textbox', { name: 'Issues repository' });
+    await expect(issuesRepository).toHaveValue(SHOP);
+    await expect(project.getByText('Optional: only the tickets with this label.')).toBeVisible();
+
+    // Two words are refused in GitHub's words, and the filter's sentence never repeats them.
+    await issuesRepository.fill('acme storefront');
+    await expect(project.getByText(/^The Builder lists the open tickets of/)).toHaveCount(0);
+    const save = project.getByRole('button', { name: 'Save' });
+    await expect(save).toBeEnabled();
+    await save.click();
+    await expect(
+      project.getByText('Write the repository as owner/name, such as acme/shop.'),
+    ).toBeVisible();
+    await expect(issuesRepository).toBeFocused();
+    await expect(project.getByText(/acme storefront/)).toHaveCount(0);
+    await issuesRepository.fill(SHOP);
+    await expect(
+      project.getByText(`The Builder lists the open tickets of ${SHOP} labelled tillerly.`),
+    ).toBeVisible();
 
     await page.goto(START_WORKFLOW);
 

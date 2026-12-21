@@ -560,7 +560,7 @@ describe('ProjectsPage', () => {
     expect(sent[1]).toMatchObject({ chosenBaseBranch: null });
   });
 
-  test('Given a tickets connector with a project key of two words, when it is saved, then nothing is sent and the field says what it needs, focused', async () => {
+  test('Given a tickets connector with a project key of two words, when it is saved, then nothing is sent, the field says what the tracker needs, focused, and no sentence repeats the key', async () => {
     const user = userEvent.setup();
     const patch = vi.fn();
     answer();
@@ -581,10 +581,9 @@ describe('ProjectsPage', () => {
     await user.click(within(detail).getByRole('button', { name: 'Save' }));
 
     expect(
-      within(detail).getByText(
-        'Write it as one word: the key of the tracker’s project, e.g. PAYX, or a repository, e.g. acme/shop.',
-      ),
+      within(detail).getByText('Write the project’s key as one word, such as PAYX.'),
     ).toBeTruthy();
+    expect(within(detail).queryByText(/PA YX/)).toBeNull();
     expect(document.activeElement).toBe(within(detail).getByLabelText('Project key'));
     expect(patch).not.toHaveBeenCalled();
   });

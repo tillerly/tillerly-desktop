@@ -53,7 +53,7 @@ export const TicketFilterFields = ({
           form={form}
           name="label"
           label={t('configure.label')}
-          description={t('configure.optional')}
+          description={t('configure.labelHint')}
         >
           {(control) => (
             <Input

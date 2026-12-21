@@ -7,6 +7,7 @@ import {
   projectFormChanged,
   projectFormOf,
   ticketFilterOf,
+  projectFieldIssuesOf,
   withProjectEdits,
   type ProjectEdits,
 } from './form';
@@ -145,6 +146,29 @@ describe('ticketFilterOf', () => {
     expect(ticketFilterOf(withProjectEdits(view, { projectKey: '' }))).toBeNull();
     expect(ticketFilterOf(withProjectEdits(view, { ticketsConnectorId: '' }))).toBeNull();
   });
+
+  test.each([
+    { field: 'a key of two words', edits: { projectKey: 'acme; drop' } },
+    { field: 'a label longer than the contract takes', edits: { label: 'x'.repeat(256) } },
+  ])(
+    'Given $field, when the filter is said, then nothing: it never repeats what is refused',
+    ({ edits }) => {
+      expect(ticketFilterOf(withProjectEdits(projectView(), edits))).toBeNull();
+    },
+  );
+});
+
+describe('projectFieldIssuesOf', () => {
+  test.each([
+    { ticketsKey: 'projectKey' as const, key: 'workspace:invalid.projectKey.projectKey' },
+    { ticketsKey: 'repository' as const, key: 'workspace:invalid.projectKey.repository' },
+    { ticketsKey: 'projectPath' as const, key: 'workspace:invalid.projectKey.projectPath' },
+  ])(
+    "Given a Tickets connector reading its tickets by $ticketsKey, when the tracker's project is refused, then it is said in that tracker's words",
+    ({ ticketsKey, key }) => {
+      expect(projectFieldIssuesOf(ticketsKey).projectKey.key).toBe(key);
+    },
+  );
 });
 
 // A form nobody touched yet.

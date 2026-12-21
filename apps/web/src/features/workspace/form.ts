@@ -1,11 +1,15 @@
 import type { UpdateProjectBody, ProjectView } from '@tillerly/contracts/projects/projects.types';
-import { updateProjectBodySchema } from '@tillerly/contracts/projects/projects.validators';
+import {
+  ticketsConnectionBodySchema,
+  updateProjectBodySchema,
+} from '@tillerly/contracts/projects/projects.validators';
 import type { UpdateWorkspaceBody } from '@tillerly/contracts/settings/settings.types';
 import { updateWorkspaceBodySchema } from '@tillerly/contracts/settings/settings.validators';
 import { LAST_SEGMENT, parseWith, type FormResult } from '@tillerly/ui/lib/form/form';
 import { inputValueOf, orNull } from '@/lib/form/form';
 import type { FieldIssues } from '@tillerly/ui/lib/form/field-issues';
 import type { GroupKey } from '@/lib/i18n/keys';
+import type { TicketsKey } from '@/lib/tickets-key';
 
 // What the forms of the Projects page send, built from what the member typed and parsed by the
 // contract's own request schema before it is sent: the form refuses what the API would refuse, and
@@ -136,17 +140,19 @@ export const projectBody = (values: ProjectFormValues): FormResult<UpdateProject
     LAST_SEGMENT,
   );
 
-// What a refused field needs, beside it; the bounds are the API's.
-export const PROJECT_FIELD_ISSUES = {
-  chosenBaseBranch: { key: 'workspace:invalid.baseBranch' },
-  projectKey: { key: 'workspace:invalid.projectKey' },
-  label: { key: 'workspace:invalid.label' },
-  adrLocation: { key: 'workspace:invalid.page' },
-  domainLocation: { key: 'workspace:invalid.page' },
-} satisfies FieldIssues;
+// What a refused field needs, beside it; the bounds are the API's. The tracker's project in the words of
+// the Tickets connector chosen (TicketsKey): a project key, a repository, a project's path.
+export const projectFieldIssuesOf = (ticketsKey: TicketsKey) =>
+  ({
+    chosenBaseBranch: { key: 'workspace:invalid.baseBranch' },
+    projectKey: { key: `workspace:invalid.projectKey.${ticketsKey}` },
+    label: { key: 'workspace:invalid.label' },
+    adrLocation: { key: 'workspace:invalid.page' },
+    domainLocation: { key: 'workspace:invalid.page' },
+  }) satisfies FieldIssues;
 
 // The fields of the project's form that the contract can refuse, each with its sentence.
-export type ProjectIssueField = keyof typeof PROJECT_FIELD_ISSUES;
+export type ProjectIssueField = keyof ReturnType<typeof projectFieldIssuesOf>;
 
 // The two pages of a project's documentation, each an input of the project's form.
 export type DocumentationPage = 'adrLocation' | 'domainLocation';
@@ -158,18 +164,23 @@ export interface TicketFilterSentence {
   values: { projectKey: string; label: string };
 }
 
+// The key and the label the contract would take: a sentence never repeats what it refuses.
+const takenFilter = ticketsConnectionBodySchema.pick({ projectKey: true, label: true });
+
 // The filter in words, so the member sees what the Builder lists before saving: none until a
-// connector and a project key are there.
+// connector and a project key are there, nor while the contract refuses them — the refusal is said
+// beside the field.
 export const ticketFilterOf = ({
   ticketsConnectorId,
   projectKey,
   label,
 }: ProjectFormValues): TicketFilterSentence | null => {
   const key = projectKey.trim();
-  if (ticketsConnectorId === '' || key === '') {
+  const trimmedLabel = label.trim();
+  const taken = takenFilter.safeParse({ projectKey: key, label: orNull(trimmedLabel) }).success;
+  if (ticketsConnectorId === '' || key === '' || !taken) {
     return null;
   }
-  const trimmedLabel = label.trim();
   return {
     key: trimmedLabel === '' ? 'configure.filter.withoutLabel' : 'configure.filter.withLabel',
     values: { projectKey: key, label: trimmedLabel },
