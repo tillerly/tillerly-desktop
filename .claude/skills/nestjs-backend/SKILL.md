@@ -63,6 +63,12 @@ for it — a row in the **Decisions** table of `CONTEXT.md` when it constrains
 the future, the node under `documents/` when it changes what the code does. A
 decision nobody recorded is one that gets re-argued in six months.
 
+**The why of a decision written while building is read in the code of what it describes** — the
+harness, the Runner, a vendor —, never in the report that asked for it. "Every session could change the
+shell's start files" was written into a decision from a bug hunt's report, while Claude Code's sandbox
+denies writing them whatever it is told; its bundle showed it, and the decision had to be rewritten
+with what the sandbox really leaves open.
+
 ## Start at the graph, every time
 
 **This skill is standards — _how_ to write code here. It does not describe

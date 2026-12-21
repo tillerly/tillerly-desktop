@@ -299,7 +299,10 @@ the util's spec, built with `new`, and each inverted fails there.
 
 **An inversion proves only what it runs, and a removal only what was made.** An
 inversion that does not compile runs no test: its silence says nothing, so read
-that the spec ran and failed on the rule's own assertion. **A test that asserts
+that the spec ran and failed on the rule's own assertion. **An inversion is checked
+applied before its spec runs** (`git diff` of the file): a `sed` that matched no line — Prettier had
+joined the two the pattern named — left the code as it was, and the end-to-end test, green on it, made
+the rule look untested by its spec. **A test that asserts
 something is gone first makes it exist**: the session's preparation spec
 asserted a run's files removed after a refusal, and stayed green with the
 removal inverted, because no start had written a file. The start now writes
