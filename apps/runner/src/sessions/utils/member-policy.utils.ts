@@ -23,8 +23,9 @@ export class MemberPolicyUtils {
     {
       refusalsOf: ({ commands, secrets }) =>
         commands
-          .concat(secrets.map((secret) => secret.command))
-          .flatMap((command) => this.optional.listOf(this.outside.refusalOf(command)))
+          .map((command) => this.outside.refusalOf(command))
+          .concat(secrets.map((secret) => this.outside.secretRefusalOf(secret.command)))
+          .flatMap((reason) => this.optional.listOf(reason))
           .map((reason) => new MemberPolicyRefused(reason)),
     },
     {

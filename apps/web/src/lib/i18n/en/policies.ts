@@ -143,7 +143,7 @@ export const policies = {
   always: {
     title: 'Always refused',
     sentence:
-      "Outside the sandbox: never these programs, a program of the repository (./…), nor a chain of commands. Never your code host, Tillerly's port, the cloud's metadata or the hidden files.",
+      "Outside the sandbox: never these programs, a program of the repository (./…) or of a folder anyone writes (/tmp, a home), nor a chain of commands. Never your code host, Tillerly's port, the cloud's metadata or the hidden files. A list of names, not a fence: what a rule lets out is still confirmed on your machine.",
     show: 'See the programs',
     kinds: {
       git_and_shells: "git, the code hosts' CLIs and the shells",
@@ -152,6 +152,7 @@ export const policies = {
       packages: 'Package managers and builds',
       editors: 'Editors and pagers',
       network: 'What reaches another machine',
+      credentials: 'What reads your credentials',
     },
   },
 } as const;

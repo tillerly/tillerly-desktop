@@ -33,7 +33,7 @@ test.describe('Policies: what each agent may do (D153, D155, D156)', () => {
     }
   });
 
-  test('Given the member on Policies, when they read what is always refused and allow a code host’s CLI and a script of the repository, then the page says never these programs with their list, and each command is refused with why, the refusal gone once another command is typed', async ({
+  test('Given the member on Policies, when they read what is always refused and allow a code host’s CLI, a script of the repository, a REPL, a program in /tmp and a keychain reader, then the page says never these programs with their list and that a rule is still confirmed on the machine, and each command is refused with why, the refusal gone once another command is typed', async ({
     page,
   }) => {
     await signIn(page);
@@ -41,18 +41,30 @@ test.describe('Policies: what each agent may do (D153, D155, D156)', () => {
     await expect(page.getByRole('tab', { name: /Resolver/, selected: true })).toBeVisible();
     await expect(
       page.getByText(
-        'Outside the sandbox: never these programs, a program of the repository (./…), nor a chain of commands.',
+        'Outside the sandbox: never these programs, a program of the repository (./…) or of a folder anyone writes (/tmp, a home), nor a chain of commands.',
         { exact: false },
       ),
     ).toBeVisible();
     await page.getByRole('button', { name: 'See the programs' }).click();
     await expect(page.getByText("git, the code hosts' CLIs and the shells")).toBeVisible();
     await expect(page.getByText(/busybox/).first()).toBeVisible();
+    await expect(page.getByText('What reads your credentials')).toBeVisible();
+    await expect(
+      page.getByText(
+        'A list of names, not a fence: what a rule lets out is still confirmed on your machine.',
+      ),
+    ).toBeVisible();
 
     const commands = page.getByRole('region', { name: 'Commands outside the sandbox' });
     const refusals = [
       ['gh pr merge 1 --admin', 'gh never runs outside the sandbox, whatever a rule says'],
       ['./run.sh', './run.sh never runs outside the sandbox, whatever a rule says'],
+      ['irb', 'irb never runs outside the sandbox, whatever a rule says'],
+      ['/tmp/run-me', '/tmp/run-me never runs outside the sandbox, whatever a rule says'],
+      [
+        'security find-generic-password -w -s github.com',
+        'security never runs outside the sandbox, whatever a rule says',
+      ],
     ] as const;
     for (const [command, why] of refusals) {
       await commands.getByRole('button', { name: 'Allow a command' }).click();
@@ -168,10 +180,13 @@ test.describe('Policies: what each agent may do (D153, D155, D156)', () => {
     await secrets.getByRole('button', { name: 'Add a secret' }).click();
     dialog = page.getByRole('dialog', { name: 'Add a secret' });
     await dialog.getByLabel('Variable').fill(variable);
-    await dialog.getByLabel('Command that prints it').fill('gcloud auth print-access-token');
+    // A keychain's reader, refused as an agent's command, is what a secret is for: the Runner runs it.
+    await dialog
+      .getByLabel('Command that prints it')
+      .fill('security find-generic-password -w -s ci');
     await dialog.getByRole('button', { name: 'Add' }).click();
     await expect(dialog).toBeHidden();
-    const secretLine = `$${variable} ← gcloud auth print-access-token`;
+    const secretLine = `$${variable} ← security find-generic-password -w -s ci`;
     await expect(secrets.getByRole('listitem').filter({ hasText: secretLine })).toBeVisible();
 
     // Read again from the API: what was saved, all three, in the Resolver's tab of the URL.

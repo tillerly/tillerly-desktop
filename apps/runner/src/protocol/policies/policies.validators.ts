@@ -23,6 +23,7 @@ export const programKindSchema = z.enum([
   'packages',
   'editors',
   'network',
+  'credentials',
 ]);
 
 // A command a member allows outside the sandbox, or the one a command secret runs: words, run exactly

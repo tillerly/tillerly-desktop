@@ -263,7 +263,7 @@ The prose is in [the node](../runner.md).
 
 ## Tests
 
-79 specs, 511 tests.
+79 specs, 513 tests.
 
 - [`apps/api/test/common/kept-alive-stream.spec.ts`](../../apps/api/test/common/kept-alive-stream.spec.ts) — 3 tests. `KeptAliveStreamUtils` (D194), the skeleton of the Runner's stream and of its app's: its first events, then what is pushed, the comment between them every keepaliveMs; closed once, by this side's end or by its subscriber leaving.
   - KeptAliveStreamUtils: a stream kept alive until either side closes it — 3
@@ -404,9 +404,9 @@ The prose is in [the node](../runner.md).
   - LocalRunner.beforeApplicationShutdown: Ctrl+C on the Runner — 1
   - LocalRunner.removeFilesNotHeld: the files a killed Runner left behind — 5
   - LocalRunner: its session’s Permission requests (D154) — 2
-- [`apps/runner/test/sessions/member-policy.spec.ts`](../../apps/runner/test/sessions/member-policy.spec.ts) — 13 tests. A member's Policy on the Runner (D153): the code's fixed limits checked again whatever the job says, each command secret run before the harness into its environment, and its value never in the log; only what the machine confirmed runs outside the sandbox (D160).
+- [`apps/runner/test/sessions/member-policy.spec.ts`](../../apps/runner/test/sessions/member-policy.spec.ts) — 15 tests. A member's Policy on the Runner (D153): the code's fixed limits checked again whatever the job says, each command secret run before the harness into its environment, and its value never in the log; only what the machine confirmed runs outside the sandbox (D160).
   - LocalRunner: a member's Policy (D153) — 9
-  - MemberPolicyUtils, OutsideCommandsUtils and RedactionUtils — 4
+  - MemberPolicyUtils, OutsideCommandsUtils and RedactionUtils — 6
 - [`apps/runner/test/sessions/named-files.spec.ts`](../../apps/runner/test/sessions/named-files.spec.ts) — 4 tests. `NamedFilesUtils` (D113), on real folders: on Linux, the service's `.env` and a project's variants below the home found, each once, never `.env.example`, nor in `node_modules`, the data directory or a `.git`, nor through a link to a folder — a link named `.env` is named —, and every `.git` for the confined commands' writes; on macOS nothing looked for; a root that does not exist finding nothing and failing nothing.
   - NamedFilesUtils (D113): the .env files and the .git a sandbox that does not read their names gets by path — 4
 - [`apps/runner/test/sessions/prompt-renderer.spec.ts`](../../apps/runner/test/sessions/prompt-renderer.spec.ts) — 3 tests. PromptRendererUtils.render, the Runner's own copy (D96): every placeholder this machine has a value for replaced; a name it has none for — what a member or a ticket wrote — and shell-like ${placeholders} left as written.

@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import {
   NEVER_OUTSIDE_THE_SANDBOX,
+  NEVER_RUN_BY_A_SECRET,
   PROGRAM_PREFIX_MARK,
   NOT_A_PROGRAM,
   PROGRAM_VERSION,
   REPOSITORY_PROGRAM,
+  WRITABLE_PROGRAM,
   RESERVED_VARIABLE,
 } from '@tillerly/runner/protocol/policies/policies.constants';
 import { ACTOR_NAMES, ACTOR_PROFILES } from '../../actors/actor-definitions.constants';
@@ -92,7 +94,7 @@ export class PolicyLimitsUtils {
       case 'command':
         return {
           silentAgent: this.silentAgentOf(body.agents),
-          forbiddenProgram: this.forbiddenProgramOf(body.command),
+          forbiddenProgram: this.forbiddenProgramOf(body.command, NEVER_OUTSIDE_THE_SANDBOX),
           destination: null,
           allToolsOfIntegrated: false,
           reservedVariable: null,
@@ -147,7 +149,8 @@ export class PolicyLimitsUtils {
   ): PolicyLimitFacts {
     return {
       silentAgent: this.silentAgentOf(body.agents),
-      forbiddenProgram: this.forbiddenProgramOf(body.command),
+      // A secret's command may read a credential (SECRET_COMMAND_KINDS): the Runner runs it, not an agent.
+      forbiddenProgram: this.forbiddenProgramOf(body.command, NEVER_RUN_BY_A_SECRET),
       destination: null,
       allToolsOfIntegrated: false,
       reservedVariable: this.reservedVariableOf(body.variable),
@@ -182,18 +185,20 @@ export class PolicyLimitsUtils {
   }
 
   // The program of a command that never runs outside the sandbox, as its refusal names it: a first
-  // word that is no program (NOT_A_PROGRAM) or the repository's own code by the path written
-  // (REPOSITORY_PROGRAM), else a program of
+  // word that is no program (NOT_A_PROGRAM), the repository's own code or a program of a folder anyone
+  // writes by the path written (REPOSITORY_PROGRAM, WRITABLE_PROGRAM), else a program of
   // NEVER_OUTSIDE_THE_SANDBOX by its name, or a prefix's (`git-*`); null: none.
-  private forbiddenProgramOf(command: string): string | null {
+  private forbiddenProgramOf(command: string, never: readonly string[]): string | null {
     const program = this.programOf(command);
     const ways = [
       {
-        holds: NOT_A_PROGRAM.test(command) || REPOSITORY_PROGRAM.test(command),
+        holds: [NOT_A_PROGRAM, REPOSITORY_PROGRAM, WRITABLE_PROGRAM].some((pattern) =>
+          pattern.test(command),
+        ),
         named: command.split(' ')[0],
       },
       {
-        holds: NEVER_OUTSIDE_THE_SANDBOX.some((name) => this.names(name, program)),
+        holds: never.some((name) => this.names(name, program)),
         named: program,
       },
     ];

@@ -332,12 +332,67 @@ describe('MemberPolicyUtils, OutsideCommandsUtils and RedactionUtils', () => {
     ['source run.sh', 'source never runs outside the sandbox, whatever a rule says'],
     ['/usr/local/bin/aws s3 ls', null],
     ['gitleaks detect', null],
+    ['irb', 'irb never runs outside the sandbox, whatever a rule says'],
+    ['ipython', 'ipython never runs outside the sandbox, whatever a rule says'],
+    ['nu -c ls', 'nu never runs outside the sandbox, whatever a rule says'],
+    ['xonsh', 'xonsh never runs outside the sandbox, whatever a rule says'],
+    ['tsx a.ts', 'tsx never runs outside the sandbox, whatever a rule says'],
+    ['ts-node a.ts', 'ts-node never runs outside the sandbox, whatever a rule says'],
+    ['pytest', 'pytest never runs outside the sandbox, whatever a rule says'],
+    ['jest', 'jest never runs outside the sandbox, whatever a rule says'],
+    ['vitest', 'vitest never runs outside the sandbox, whatever a rule says'],
+    ['corepack enable', 'corepack never runs outside the sandbox, whatever a rule says'],
+    ['ex', 'ex never runs outside the sandbox, whatever a rule says'],
+    ['view a', 'view never runs outside the sandbox, whatever a rule says'],
+    ['nano a', 'nano never runs outside the sandbox, whatever a rule says'],
+    ['ftp host', 'ftp never runs outside the sandbox, whatever a rule says'],
+    ['lftp host', 'lftp never runs outside the sandbox, whatever a rule says'],
+    ['strace ls', 'strace never runs outside the sandbox, whatever a rule says'],
+    ['dtrace -n x', 'dtrace never runs outside the sandbox, whatever a rule says'],
+    ['unshare -r sh', 'unshare never runs outside the sandbox, whatever a rule says'],
+    [
+      'sandbox-exec -n no-network ls',
+      'sandbox-exec never runs outside the sandbox, whatever a rule says',
+    ],
+    ['shortcuts run x', 'shortcuts never runs outside the sandbox, whatever a rule says'],
+    [
+      'security find-generic-password -w -s github.com',
+      'security never runs outside the sandbox, whatever a rule says',
+    ],
+    ['ssh-keygen -y -f /tmp/k', 'ssh-keygen never runs outside the sandbox, whatever a rule says'],
+    ['ssh-add -L', 'ssh-add never runs outside the sandbox, whatever a rule says'],
+    ['gpg --export-secret-keys', 'gpg never runs outside the sandbox, whatever a rule says'],
+    [
+      '/tmp/run-me',
+      '/tmp/run-me, in a folder a session or another program writes, never runs outside the sandbox, whatever a rule says',
+    ],
+    [
+      '/Users/ada/.local/bin/deploy --prod',
+      '/Users/ada/.local/bin/deploy, in a folder a session or another program writes, never runs outside the sandbox, whatever a rule says',
+    ],
+    ['/opt/homebrew/bin/gcloud auth list', null],
   ])(
     'Given the command %s, when the Runner checks it, then the refusal is %s (D153)',
     (command, refusal) => {
       expect(outside.refusalOf(command)).toBe(refusal);
     },
   );
+
+  test.each(['op read op://vault/token', 'security find-generic-password -w -s ci'])(
+    'Given %s, which reads a credential, when it is an agent’s command it is refused, and as a command secret’s it runs: reading a credential is what a secret is for',
+    (command) => {
+      expect(outside.refusalOf(command)).toBe(
+        `${command.split(' ')[0]} never runs outside the sandbox, whatever a rule says`,
+      );
+      expect(outside.secretRefusalOf(command)).toBeNull();
+    },
+  );
+
+  test('Given a shell, when it is a command secret’s command, then it is refused as an agent’s is', () => {
+    expect(outside.secretRefusalOf('bash -c id')).toBe(
+      'bash never runs outside the sandbox, whatever a rule says',
+    );
+  });
 
   test('Given a result whose summary and denied commands carry a value, when it is redacted, then each says its variable, never the value, and the rest is as printed', () => {
     const values = { GCP_TOKEN: 'ya29.secret-token-value' };

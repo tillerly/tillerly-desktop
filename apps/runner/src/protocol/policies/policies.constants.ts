@@ -23,9 +23,11 @@ export const POLICY_COMMAND_MAX_CHARS = 200;
 // `git-<command>` too, `*` ending a name that is a prefix — and the code hosts' CLIs, whose push and
 // merge are the Runner's alone (D86); a shell or an interpreter, which would run anything; what
 // installs or runs a package or another program — a wrapper that starts the program after it
-// included —; an editor or a pager, which opens a shell; what relays or opens a connection. And never
-// the repository's own code, which the session writes: a program named by a relative path
-// (REPOSITORY_PROGRAM). Compared by the program's name, each side's
+// included —, a test runner or a build, which runs the repository's code; an editor or a pager, which
+// opens a shell; what relays or opens a connection; what reads the person's credentials — a keychain,
+// a key, a password store —, which would hand a secret to whatever asked. And never the repository's
+// own code, which the session writes: a program named by a relative path (REPOSITORY_PROGRAM), nor one
+// in a folder a session or another program writes (WRITABLE_PROGRAM). Compared by the program's name, each side's
 // `programOf`: a path's last part, in lower case, its version dropped (`/usr/bin/Python3.12` is
 // `python`). A
 // deterrent of the code, not a guarantee: a program not named here runs as the member allowed it, and a
@@ -50,6 +52,14 @@ export const NEVER_OUTSIDE_THE_SANDBOX_BY_KIND: Readonly<Record<ProgramKind, rea
     'tcsh',
     'pwsh',
     'powershell',
+    'nu',
+    'xonsh',
+    'elvish',
+    'mksh',
+    'yash',
+    'oksh',
+    'osh',
+    'ysh',
   ],
   interpreters: [
     'python',
@@ -80,6 +90,27 @@ export const NEVER_OUTSIDE_THE_SANDBOX_BY_KIND: Readonly<Record<ProgramKind, rea
     'escript',
     'osascript',
     'expect',
+    'irb',
+    'pry',
+    'jruby',
+    'ipython',
+    'bpython',
+    'ptpython',
+    'jupyter',
+    'tsx',
+    'ts-node',
+    'ts-node-esm',
+    'esno',
+    'racket',
+    'guile',
+    'sbcl',
+    'clojure',
+    'clj',
+    'ghci',
+    'runghc',
+    'ocaml',
+    'utop',
+    'raku',
   ],
   program_runners: [
     'eval',
@@ -119,8 +150,43 @@ export const NEVER_OUTSIDE_THE_SANDBOX_BY_KIND: Readonly<Record<ProgramKind, rea
     'setsid',
     'flock',
     'parallel',
+    'strace',
+    'ltrace',
+    'dtrace',
+    'dtruss',
+    'unshare',
+    'nsenter',
+    'sandbox-exec',
+    'shortcuts',
+    'firejail',
+    'bwrap',
+    'systemd-run',
+    'runuser',
+    'entr',
+    'nodemon',
+    'watchexec',
   ],
-  editors: ['vi', 'vim', 'nvim', 'emacs', 'ed', 'less', 'more', 'man'],
+  editors: [
+    'vi',
+    'vim',
+    'nvim',
+    'view',
+    'vimdiff',
+    'ex',
+    'emacs',
+    'ed',
+    'nano',
+    'pico',
+    'micro',
+    'joe',
+    'mg',
+    'kak',
+    'hx',
+    'less',
+    'more',
+    'most',
+    'man',
+  ],
   packages: [
     'make',
     'npm',
@@ -151,6 +217,37 @@ export const NEVER_OUTSIDE_THE_SANDBOX_BY_KIND: Readonly<Record<ProgramKind, rea
     'nix',
     'docker',
     'podman',
+    'corepack',
+    'pytest',
+    'py.test',
+    'tox',
+    'nox',
+    'jest',
+    'vitest',
+    'mocha',
+    'ava',
+    'playwright',
+    'cypress',
+    'karma',
+    'rspec',
+    'phpunit',
+    'turbo',
+    'nx',
+    'lerna',
+    'bazel',
+    'bazelisk',
+    'just',
+    'task',
+    'ninja',
+    'cmake',
+    'meson',
+    'scons',
+    'sbt',
+    'lein',
+    'dune',
+    'opam',
+    'cabal',
+    'stack',
   ],
   network: [
     'ssh',
@@ -164,6 +261,28 @@ export const NEVER_OUTSIDE_THE_SANDBOX_BY_KIND: Readonly<Record<ProgramKind, rea
     'socat',
     'telnet',
     'openssl',
+    'ftp',
+    'lftp',
+    'tftp',
+    'rsh',
+    'rlogin',
+    'mosh',
+    'nmap',
+    'aria2c',
+  ],
+  credentials: [
+    'security',
+    'ssh-keygen',
+    'ssh-add',
+    'ssh-agent',
+    'gpg',
+    'gpg-agent',
+    'pass',
+    'op',
+    'bw',
+    'secret-tool',
+    'kwallet-query',
+    'keyring',
   ],
 };
 
@@ -175,15 +294,35 @@ export const PROGRAM_PREFIX_MARK = '*';
 // absolute path is compared by its last part: one into the session's worktree is not told apart here.
 export const REPOSITORY_PROGRAM = /^[^/][^ ]*\//;
 
+// The first word of a command that names a program by an absolute path into a folder a session or any
+// program of the machine writes — the temporary folders, the homes —: what is there may be what a
+// session wrote, never run outside the sandbox. A program the person installed is named by its name, as
+// PATH finds it.
+export const WRITABLE_PROGRAM =
+  /^\/(?:private\/)?(?:tmp|var\/tmp|var\/folders|dev\/shm|Users|home|root)(?:\/|[ ]|$)/;
+
 // A first word that is no program: a variable set before it (`A=1 git push`, which a shell reads as
 // the program after it), or `.` (`. run.sh`, a shell's `source`), whose name reads empty once its
 // version is dropped. A command outside the sandbox begins with the program it runs.
 export const NOT_A_PROGRAM = /^(?:[A-Za-z_]\w*=|\.+(?: |$))/;
 
-// Every program of NEVER_OUTSIDE_THE_SANDBOX_BY_KIND, in one list: what a command is compared with.
+// Every program of NEVER_OUTSIDE_THE_SANDBOX_BY_KIND, in one list: what a rule's command, and a command a
+// session asks to run outside the sandbox, are compared with.
 export const NEVER_OUTSIDE_THE_SANDBOX: readonly string[] = Object.values(
   NEVER_OUTSIDE_THE_SANDBOX_BY_KIND,
 ).flat();
+
+// The kinds a command secret's command may be of all the same: the Runner runs it before the session,
+// as its member wrote it, its value redacted from the log — reading a credential is what it is for
+// (`op read`, `security find-generic-password -w`). An agent's command never reads one.
+export const SECRET_COMMAND_KINDS: readonly ProgramKind[] = ['credentials'];
+
+// The programs a command secret's command never runs: every kind's but SECRET_COMMAND_KINDS.
+export const NEVER_RUN_BY_A_SECRET: readonly string[] = Object.entries(
+  NEVER_OUTSIDE_THE_SANDBOX_BY_KIND,
+)
+  .filter(([kind]) => !SECRET_COMMAND_KINDS.some((allowed) => allowed === kind))
+  .flatMap(([, programs]) => programs);
 
 // What a program's name drops before it is compared (NEVER_OUTSIDE_THE_SANDBOX): its version, the
 // digits and dots it ends with (`python3.12`, `perl5.34`, `pip3`), read from the first of them: the
