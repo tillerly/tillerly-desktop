@@ -228,6 +228,16 @@ key, the most entries the size limit lets through — and write that shape as a 
 (`DENSE_BODY_BOUND_MS` of `null-character.spec.ts`), measured on the check before its fix, so that
 the bound fails where the defect was. A **Blocker** when the input reaches it before a sign-in.
 
+**A check on a path compares what the file system resolves, never the text written.** A path an
+agent or a member writes is passed by every spelling the file system reads as the same place: `..`,
+`//` and `./` normalized away, a case the file system ignores (macOS's is case-insensitive by
+default), an alias of a folder (macOS's `/System/Volumes/Data` firmlink). The rule of the folders
+anyone writes (`WRITABLE_PROGRAM`) was passed as `/TMP/x` once, then as `/tmp/../tmp/x` and through
+the firmlink, each found by a later review. So, for every check the change adds over a path, ask what
+place the file system opens for it, compare that — the path normalized (`posix.normalize`), in the
+case the file system reads, its aliases named —, and write each spelling as a test that fails with
+the normalization removed.
+
 **A large change is reviewed in parallel.** When it touches more than one
 package, or more than about fifteen files, give each area to its own agent
 (`Agent`, `general-purpose`), in one message: the backend files with

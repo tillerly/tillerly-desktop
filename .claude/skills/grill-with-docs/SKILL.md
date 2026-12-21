@@ -129,6 +129,19 @@ How the tree is walked:
   stored a refused one. The build stopped on a question the grilling should have
   answered; read each reader behind the port, not only the service that starts
   the trial, and offer how the tried value reaches them.
+- **An option that narrows a limit says what happens to what is already stored**,
+  when another process applies the limit to it. A rule or a secret written while it
+  was allowed is still a row once the limit refuses it: the Runner, which checks
+  every job's Policy, would have stopped every session of a member who had one, and
+  no option said so — the review found it once built. The option names the rows
+  the limit now refuses, and what each reader does with them: refused, left out,
+  shown to the member.
+- **A claim about another process is read in that process's code**, never taken
+  from a report, an agent's note or a decision's words. "The proxy closes the API's
+  port on every host" was written into a decision from a verifier's note; the
+  proxy's code refused it only on the loopback, and the decision had to be
+  rewritten. An option that rests on what the Runner, a harness or a vendor does
+  cites the line that does it.
 - **An option that asks a harness's sandbox to deny something names the setting that denies
   it**, read in the harness's own code (its binary, its bundle), never in its documentation; **an
   option that orders the steps of a security check is read against "A security check refuses before
