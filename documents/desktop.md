@@ -525,6 +525,7 @@ sequenceDiagram
   kept from them — is asked of nobody. The dialog names the folder whole, `~` and `..` resolved first
   (`MachineChangeUtils.wholePathOf`), and a path with a character it would not show is refused
   (`UNSEEN_CHARACTERS`).
+- **Add a variable gives the focus back to what opened it** (D230): its dialog is opened by its state, from **Add variable** or a row's **Change**, and has no trigger of its own; the button pressed is kept (`MachineVariables`' `opener`), and the dialog's close focuses it (`focusBackTo`).
 - **A folder the page does not take says why, under its field** (D227): `~`, `~/` and `/` "Add a folder
   inside your home, never your home itself." (`notWholeHomePathSchema` of the bridge), a path neither
   absolute nor under the home "Write the whole path…" (`machinePathSchema`), each its own rule of

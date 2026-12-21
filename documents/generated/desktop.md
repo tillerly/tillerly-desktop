@@ -10,7 +10,7 @@ The prose is in [the node](../desktop.md).
 
 ## Where it lives
 
-321 files, each told by its own comment, kind or name.
+322 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -319,6 +319,7 @@ The prose is in [the node](../desktop.md).
 | [`apps/web/src/features/machine/components/MachineSandbox.tsx`](../../apps/web/src/features/machine/components/MachineSandbox.tsx) | The sandbox of the sessions on this machine (D176, D206), closed: the folders they may write, those they never read, where their links may lead — each beside what the code allows already. Nothing until its settings are read. |
 | [`apps/web/src/features/machine/components/MachineSections.tsx`](../../apps/web/src/features/machine/components/MachineSections.tsx) | The settings of the person's machine (D206), each a row: the ones needed first, the sandbox's closed; their words by the kind of the tenant shown. |
 | [`apps/web/src/features/machine/components/MachineVariables.tsx`](../../apps/web/src/features/machine/components/MachineVariables.tsx) | The variables the sessions of this machine get beyond PATH (D157, D206), by name: a value never leaves the application. One given a value is confirmed in the application's dialog; saved, what runs the sessions starts again. |
+| [`apps/web/src/features/machine/components/RowRemove.tsx`](../../apps/web/src/features/machine/components/RowRemove.tsx) | Remove, on a row of This machine: busy while its own removal runs, the focus kept on it; disabled while another change of the machine runs (rowWriteOf, D230). |
 | [`apps/web/src/features/machine/components/VariableDialog.tsx`](../../apps/web/src/features/machine/components/VariableDialog.tsx) | A variable added — its name and its value — or given another value, typed again: the one it has is never shown. It stays open, with what was typed, until the application has written it. |
 | [`apps/web/src/features/machine/folders.ts`](../../apps/web/src/features/machine/folders.ts) | The three lists of folders of the sandbox (D176, D206): what a session may write beyond its own folder, what it never reads, and where its links may lead. |
 | [`apps/web/src/features/machine/index.ts`](../../apps/web/src/features/machine/index.ts) | Re-exports: `MachineActions`, `MachineNotices`, `MachineSections`, `isMachinePath`, `MachineRead`, `useChangeMachine`, `useMachine`. |
@@ -338,7 +339,7 @@ The prose is in [the node](../desktop.md).
 
 ## Tests
 
-76 specs, 522 tests.
+77 specs, 524 tests.
 
 - [`apps/api/test/integration/notifications.spec.ts`](../../apps/api/test/integration/notifications.spec.ts) — 15 tests. What waits for a member, told to their Runner app (D158), on the service started whole over a migrated PostgreSQL database: GET /api/runner/notifications opened with the Runner's token, a notification for a human action opened (a stopped session's first question its title), a build failed and a pull request opened on a ticket of theirs, another actor's session that failed — and none for a passed build, a resolver's failed session (its human action says it), another member's, a kind the member muted (D161), or a stream with no Runner's token; a stream that opens begins with the count of what waits (waiting, D161), and the member's mutes are read and written with the Runner's token. A Runner revoked has its stream closed.
   - The Runner app’s notifications (D158), on the service started whole — 15
@@ -522,6 +523,9 @@ The prose is in [the node](../desktop.md).
   - The banner of a newer version — 3
 - [`apps/web/src/features/desktop-update/update.test.ts`](../../apps/web/src/features/desktop-update/update.test.ts) — 4 tests. What the dashboard says of Tillerly Desktop's update (D173), from its rules alone: the 426 found among the reads' and writes' failures, the banner by phase and hidden by Later until a newer version, and the screen of the 426 — Update now, Try again, the restart once it is ready.
   - The update of Tillerly Desktop, on the dashboard — 4
+- [`apps/web/src/features/machine/actions.test.ts`](../../apps/web/src/features/machine/actions.test.ts) — 2 tests. One change of the machine at a time (D230): what the change under way names, and what each row's write is while it runs — its own busy, keeping the focus; the others disabled.
+  - the change under way — 1
+  - a row's write — 1
 - [`apps/web/src/features/machine/folders.test.ts`](../../apps/web/src/features/machine/folders.test.ts) — 3 tests. The sandbox's folders on Settings › This machine (D206): the paths the application takes, why it takes none of the others (D227), and the counts of the closed section's line.
   - a folder of the sandbox — 3
 - [`apps/web/src/features/machine/notifications.test.ts`](../../apps/web/src/features/machine/notifications.test.ts) — 3 tests. What a notification's box says on Settings › This machine (D161, D206): shown unless muted, and nothing while the control plane answered no read.

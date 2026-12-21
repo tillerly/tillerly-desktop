@@ -104,7 +104,7 @@ The prose is in [the node](../testing.md).
 
 ## Tests
 
-125 specs, 906 tests.
+125 specs, 907 tests.
 
 - [`apps/api/test/budget/statement-budget.spec.ts`](../../apps/api/test/budget/statement-budget.spec.ts) — 8 tests. The statement budget (D122): what the hottest requests send PostgreSQL, counted on the service as main.ts starts it, so that a statement per row of a list — an N+1 — fails here before a load test measures it. A request is called once to warm what it reads once per process, then counted.
   - The statement budget of the hottest requests (D122), on the service started whole — 8
@@ -385,8 +385,8 @@ The prose is in [the node](../testing.md).
   - GitLab CI: a red pipeline on a merge request, and its Fix the build — 2
 - [`e2e/tests/gitlab.spec.ts`](../../e2e/tests/gitlab.spec.ts) — 5 tests. GitLab as a code host on the fake GitLab (D162, D166): a fine-grained token connected, its secret never shown, its help saying where it is made, whatever slashes the card's URL ends with; a legacy token its MCP server refuses said refused in GitLab's words; and an import from GitLab beside Bitbucket's and GitHub's, its branches in the order of their commits.
   - GitLab as a code host: its token tested, its projects imported — 5
-- [`e2e/tests/harness.spec.ts`](../../e2e/tests/harness.spec.ts) — 3 tests. Settings › Harness in the browser, on a stack with no Runner: Claude Code in use and never checked, another model made the default and back with the default's switch locked, the plan usage and the cost by agent in the detail pane; and the organization's limit of tickets at once, moved to Settings › Organization, which the member's resolvers follow — lowering asks first.
-  - Settings › Harness: the rows, the detail pane, and the limit moved to Organization — 3
+- [`e2e/tests/harness.spec.ts`](../../e2e/tests/harness.spec.ts) — 4 tests. Settings › Harness in the browser, on a stack with no Runner: Claude Code in use and never checked, another model made the default and back with the default's switch locked, the plan usage and the cost by agent in the detail pane; and the organization's limit of tickets at once, moved to Settings › Organization, which the member's resolvers follow — lowering asks first; Replace and the limit's stepper by the keyboard, the focus kept (D230).
+  - Settings › Harness: the rows, the detail pane, and the limit moved to Organization — 4
 - [`e2e/tests/local-edition.spec.ts`](../../e2e/tests/local-edition.spec.ts) — 12 tests. Tillerly whole on this machine (D183–D185): the local stack — the API's real service on a PostgreSQL of its own, the API in production with its secrets in the end-to-end tests' keychain — and Tillerly Desktop started on it, as a person's installation runs: the API answering as its own role, the phase 2's refusals, the person signed in with no password and their machine paired by itself, the phase 2's entries hidden; the failed start's screen; and the real Runner the application carries, started where the application's folder is all it has. Never this machine's own keychain, launchd, ~/.tillerly nor the application's folder.
   - Tillerly on this machine (D184, D185) — 9
   - The start waiting for the system’s keychain — 1

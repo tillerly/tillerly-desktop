@@ -93,7 +93,7 @@ The prose is in [the node](../harness.md).
 | [`apps/web/src/features/harness/components/ApiKeySection.tsx`](../../apps/web/src/features/harness/components/ApiKeySection.tsx) | With an API key: how the sessions receive it, and the key stored here. |
 | [`apps/web/src/features/harness/components/CliLocation.tsx`](../../apps/web/src/features/harness/components/CliLocation.tsx) | Where the CLI is, when it is not where the machine looks for it: shown on demand. |
 | [`apps/web/src/features/harness/components/FailedReadingNotice.tsx`](../../apps/web/src/features/harness/components/FailedReadingNotice.tsx) | The last reading failed: why, as the harness or the API said it. |
-| [`apps/web/src/features/harness/components/HarnessApiKey.tsx`](../../apps/web/src/features/harness/components/HarnessApiKey.tsx) | The API key the harness stores here: its summary, or the form that adds or replaces it, labelled with its vendor's name. A harness's key has no expiry the member knows, so none is asked or changed. Each write says its own refusal. |
+| [`apps/web/src/features/harness/components/HarnessApiKey.tsx`](../../apps/web/src/features/harness/components/HarnessApiKey.tsx) | The API key the harness stores here: its summary, or the form that adds or replaces it. A harness's key has no expiry the member knows, so none is asked or changed. Each write says its own refusal. Replace swaps the summary for the form, the focus going to its first field and back to Replace (SwapFocus, D230). |
 | [`apps/web/src/features/harness/components/HarnessFacts.tsx`](../../apps/web/src/features/harness/components/HarnessFacts.tsx) | What the last check found, one fact after the other: "Version 2.1.4 · /path/to/claude · checked 3 minutes ago on MacBook". The dot is layout, not words. |
 | [`apps/web/src/features/harness/components/HarnessReadiness.tsx`](../../apps/web/src/features/harness/components/HarnessReadiness.tsx) | Whether sessions can start on the harness in use, as the member's Runner last checked it on its machine: its glyph and message, the facts of the check, Check now — which asks the Runner and spins while the API awaits its report —, and where its CLI is. |
 | [`apps/web/src/features/harness/components/HarnessRow.tsx`](../../apps/web/src/features/harness/components/HarnessRow.tsx) | The Harness row: every harness the service knows, the one in use chosen — choosing another selects it at once, its refusal said under them —, and under them the readiness of the one in use. |
@@ -125,7 +125,7 @@ The prose is in [the node](../harness.md).
 
 ## Tests
 
-35 specs, 198 tests.
+35 specs, 199 tests.
 
 - [`apps/api/test/harnesses/claude-api-key.spec.ts`](../../apps/api/test/harnesses/claude-api-key.spec.ts) — 5 tests. `ClaudeHarnessDescriptor.checkApiKey` (D216), through the official SDK against a server standing for Anthropic's API: a key it lists the models for is accepted; one it answers 401 or 403 is refused; another answer is said, and a server out of reach too — the key sent as the SDK sends it, a bearer token, and no other.
   - The API key of Claude Code, asked of Anthropic (D216) — 5
@@ -214,5 +214,5 @@ The prose is in [the node](../harness.md).
 - [`apps/web/src/features/harness/runner-answer.test.ts`](../../apps/web/src/features/harness/runner-answer.test.ts) — 3 tests. The Runner's answer on the Harness page: the list awaits one while any harness does (`listAnswerOf`), and the note under Check and Refresh says why a Runner cannot be asked before whether it answered (`askNoteIn`), in the words of where the dashboard runs.
   - listAnswerOf: the harnesses' answer — 1
   - the Runner asked from the Harness page — 2
-- [`e2e/tests/harness.spec.ts`](../../e2e/tests/harness.spec.ts) — 3 tests. Settings › Harness in the browser, on a stack with no Runner: Claude Code in use and never checked, another model made the default and back with the default's switch locked, the plan usage and the cost by agent in the detail pane; and the organization's limit of tickets at once, moved to Settings › Organization, which the member's resolvers follow — lowering asks first.
-  - Settings › Harness: the rows, the detail pane, and the limit moved to Organization — 3
+- [`e2e/tests/harness.spec.ts`](../../e2e/tests/harness.spec.ts) — 4 tests. Settings › Harness in the browser, on a stack with no Runner: Claude Code in use and never checked, another model made the default and back with the default's switch locked, the plan usage and the cost by agent in the detail pane; and the organization's limit of tickets at once, moved to Settings › Organization, which the member's resolvers follow — lowering asks first; Replace and the limit's stepper by the keyboard, the focus kept (D230).
+  - Settings › Harness: the rows, the detail pane, and the limit moved to Organization — 4

@@ -266,7 +266,7 @@ with the count of the member's lines for it. A tab says whether its agent runs c
 - `GET /api/policies` names, in `noLongerAllowed`, each rule and command secret stored before a fixed
   limit refused it, with the refusal it meets now (`PolicyLimitsUtils.noLongerAllowedOf`, a tool's rule
   never: its limits are checked when it is written); the page says "No longer allowed, never sent to a
-  session: <the refusal>" under its line, beside Remove (`PolicyLine.noLongerAllowed`, D224).
+  session: <the refusal>" under its line, beside Remove (`PolicyLine.noLongerAllowed`, D224). Remove is busy while its removal is sent, its spinner in the icon's place, keeping the focus (D230).
 - `GET /api/policies` gives each agent the servers the code gives it tools on (`CodeGrantsUtils`): the
   workflow's, the Runner's, and for each role its access reaches, the member's connectors that can fill it
   grouped by the server their tools are on (`IntegrationsUtils.toolsOf`), with the role's fillers — a

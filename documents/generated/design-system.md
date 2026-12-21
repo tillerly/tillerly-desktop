@@ -10,7 +10,7 @@ The prose is in [the node](../design-system.md).
 
 ## Where it lives
 
-146 files, each told by its own comment, kind or name.
+156 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -76,6 +76,8 @@ The prose is in [the node](../design-system.md).
 | [`packages/ui/src/i18n/i18next.d.ts`](../../packages/ui/src/i18n/i18next.d.ts) | The package's i18next typed by its own bundle, for the package's own typecheck only. |
 | [`packages/ui/src/i18n/resources.ts`](../../packages/ui/src/i18n/resources.ts) | The namespace the package's words live under, in every application's i18next: a component of the package names it (useTranslation(UI_NAMESPACE)), never the application's default namespace, which is the application's own. |
 | [`packages/ui/src/lib/clipboard/clipboard.ts`](../../packages/ui/src/lib/clipboard/clipboard.ts) | The one way text reaches the clipboard, in both applications (D191). Outside a secure context (a plain-http address that is not this machine) the browser has none: the failure is said in the package's words. A text still to be read from the API is handed over as a promise within the click, which is how Safari keeps the gesture; a browser that refuses that form gets the text once it is read. |
+| [`packages/ui/src/lib/focus/swap-focus.ts`](../../packages/ui/src/lib/focus/swap-focus.ts) | The attribute that marks the control swapping itself for what replaces it (Replace, Edit), written by SwapButton alone. |
+| [`packages/ui/src/lib/focus/use-swap-focus.ts`](../../packages/ui/src/lib/focus/use-swap-focus.ts) | The keyboard's place across a swap (D230): once `swapped` changes, the focus moves into the element the ref is on — to the first control of what replaced the control, or back to the control (SwapButton). The first render moves it nowhere. SwapFocus swaps two trees with it; a card edited in place puts the ref on itself. |
 | [`packages/ui/src/lib/form/bounds.ts`](../../packages/ui/src/lib/form/bounds.ts) | The bounds a sentence beside a refused field states, read from the contract's schema rather than restated: "of {{min}} to {{max}} characters". None is no bound. Each reads the few fields a zod schema exposes, so the package needs no library of validation (D191). |
 | [`packages/ui/src/lib/form/field-issues.ts`](../../packages/ui/src/lib/form/field-issues.ts) | What a refused field says: its sentence in the feature's bundle, a form's table of them by field, and the contract's bounds the sentence states, in the current locale. |
 | [`packages/ui/src/lib/form/form.ts`](../../packages/ui/src/lib/form/form.ts) | A form checked by the contract's own request schema before it is sent (D191): the form refuses what the API would refuse with 400 REQUEST_REJECTED, and says so beside the field. The package takes the schema by the little it calls, so a contract's zod schema fits and no library of validation is a dependency of the interface. |
@@ -84,14 +86,18 @@ The prose is in [the node](../design-system.md).
 | [`packages/ui/src/lib/format/format.ts`](../../packages/ui/src/lib/format/format.ts) | How a value reads on screen, in the language of the page: a cost, a duration, a moment from now, an instant, a calendar day, a share, a count, a list of names, a step's number and initials. |
 | [`packages/ui/src/lib/format/units.ts`](../../packages/ui/src/lib/format/units.ts) | The units of time, in milliseconds, that the formatters read. The package's own copy of the API's (apps/api/src/common/common.constants.ts): a package imports no application (D178), and generic code is each package's own (CLAUDE.md). |
 | [`packages/ui/src/lib/layout/layout-storage.ts`](../../packages/ui/src/lib/layout/layout-storage.ts) | Where the sizes of resizable panes are kept (D143): the browser's localStorage, a preference of the view and never data. A browser that refuses it (a private window, blocked site data) keeps nothing, and the panes open at their default sizes. |
+| [`packages/ui/src/lib/once/press-unless-busy.ts`](../../packages/ui/src/lib/once/press-unless-busy.ts) | A press while its request runs does nothing — not even a form's submit, which an Enter in one of its fields asks of its default button by a click: the button stays focusable (aria-disabled, never disabled), so the keyboard keeps its place, and the press is refused here instead. |
 | [`packages/ui/src/lib/once/use-one-at-a-time.ts`](../../packages/ui/src/lib/once/use-one-at-a-time.ts) | How many frames a press holds the next one off: two drawn frames, by which the request it started shows on the screen — a button disabled, a spinner — through its query's own state, which TanStack renders a task after the press. |
+| [`packages/ui/src/lib/once/while-idle.ts`](../../packages/ui/src/lib/once/while-idle.ts) | A change asked of a control while its write runs is ignored: the control stays focusable (aria-busy, never disabled), and what it would change waits for the write to end (D230). For a choice — a switch's state, a segment's value, a select's option —, as pressUnlessBusy is for a press. |
 | [`packages/ui/src/lib/utils.ts`](../../packages/ui/src/lib/utils.ts) | `cn`, re-exported from the `cn` package (a compiled clsx and tailwind-merge: later classes win), for the code of the package and of the applications; the atoms import the package directly. |
 | [`packages/ui/src/molecules/AppToaster.tsx`](../../packages/ui/src/molecules/AppToaster.tsx) | Where an application says what the person's own action did: at the top, in the middle, away from every footer — a toast at the bottom lay over a detail's Discard, Test and Save, and stayed there while the pointer rested where Save was pressed. The one Toaster of the dashboard and of the control panel. |
 | [`packages/ui/src/molecules/AskCard.tsx`](../../packages/ui/src/molecules/AskCard.tsx) | What waits for the person, in the black card (design/dashboard/03-COMPONENTS.md, AskCard) — white in the dark theme, through `inverse`: a Builder ticket's Step, Work's human action. |
 | [`packages/ui/src/molecules/BoundedTextarea.tsx`](../../packages/ui/src/molecules/BoundedTextarea.tsx) | A textarea that grows with its text up to max-h-96, then scrolls inside: the vendored one sizes itself to its text (field-sizing-content) with no maximum, so a long text pushed everything under it off the screen and could not be scrolled. A tighter place passes its own max-h. |
-| [`packages/ui/src/molecules/BusyButton.tsx`](../../packages/ui/src/molecules/BusyButton.tsx) | A button that shows a spinner and stays disabled while its request runs: it cannot fire twice — nor in the frames before its request shows, a second press of a double click refused at once (useOneAtATime). |
+| [`packages/ui/src/molecules/BusyButton.tsx`](../../packages/ui/src/molecules/BusyButton.tsx) | A button that shows a spinner while its request runs — in its icon's place on an icon's size —, and cannot fire twice — a press while busy does nothing (pressUnlessBusy), nor in the frames before its request shows, a second press of a double click refused at once (useOneAtATime). Busy, it is aria-disabled and aria-busy, never disabled: the focus stays on it, and an Enter once the request is over presses it again. |
+| [`packages/ui/src/molecules/BusySelect.tsx`](../../packages/ui/src/molecules/BusySelect.tsx) | A select whose choice is written to the API: while it is, aria-disabled and aria-busy, never disabled, so that the focus stays on it; a choice made meanwhile is ignored, the select controlled by its value (D230). |
+| [`packages/ui/src/molecules/BusySwitch.tsx`](../../packages/ui/src/molecules/BusySwitch.tsx) | A switch whose change is written to the API: while it is, aria-disabled and aria-busy, never disabled, so that the focus stays on it (D230). |
 | [`packages/ui/src/molecules/ChoiceCard.tsx`](../../packages/ui/src/molecules/ChoiceCard.tsx) | One answer of a question, as a card the whole of which picks it. |
-| [`packages/ui/src/molecules/ConfirmButton.tsx`](../../packages/ui/src/molecules/ConfirmButton.tsx) | A button that asks before doing something hard to undo. |
+| [`packages/ui/src/molecules/ConfirmButton.tsx`](../../packages/ui/src/molecules/ConfirmButton.tsx) | A button that asks before doing something hard to undo. Its trigger hands the BusyButton its ref, so that the focus comes back to it once the question is answered or dismissed. |
 | [`packages/ui/src/molecules/ConfirmDialog.tsx`](../../packages/ui/src/molecules/ConfirmDialog.tsx) | A question before an action that loses something: ConfirmContent, its title, what will be lost and its two answers, which ConfirmButton opens; and ConfirmDialog, the same question opened by something that is not a button of its own (an item of a menu), the focus given back on close. |
 | [`packages/ui/src/molecules/EmptyState.tsx`](../../packages/ui/src/molecules/EmptyState.tsx) | An empty list said: what it will hold, why it is empty and the one action that fills it. |
 | [`packages/ui/src/molecules/ErrorNotice.tsx`](../../packages/ui/src/molecules/ErrorNotice.tsx) | The one place that decides what a failure looks like, beside the control whose action failed, in the application's words for it (ErrorSentenceContext). Nothing when there is no error. |
@@ -118,9 +124,13 @@ The prose is in [the node](../design-system.md).
 | [`packages/ui/src/molecules/StaleNotice.tsx`](../../packages/ui/src/molecules/StaleNotice.tsx) | A refresh failed while the page still shows what it read before: keep the data, say it once. |
 | [`packages/ui/src/molecules/StatusBadge.tsx`](../../packages/ui/src/molecules/StatusBadge.tsx) | The badge of a state. Its words come from the feature's label table; the glyph is never the only signal. |
 | [`packages/ui/src/molecules/StatusGlyph.tsx`](../../packages/ui/src/molecules/StatusGlyph.tsx) | The six states a glyph tells apart (D139, design/dashboard/01-PRINCIPLES.md §3): a feature maps its own states onto these, in a table of its own. |
-| [`packages/ui/src/molecules/Stepper.tsx`](../../packages/ui/src/molecules/Stepper.tsx) | A small whole number, one step at a time (design/dashboard/03-COMPONENTS.md, stepper): − the value + and a pip per step up to the most it may be, the ones taken black. The value is announced as it changes. |
+| [`packages/ui/src/molecules/Stepper.tsx`](../../packages/ui/src/molecules/Stepper.tsx) | A small whole number, one step at a time (design/dashboard/03-COMPONENTS.md, stepper): − the value + and a pip per step up to the most it may be, the ones taken black. The value is announced as it changes. While its change is written its buttons are aria-disabled, never disabled: the focus stays on the one pressed, and an Enter once it is written steps again. |
+| [`packages/ui/src/molecules/SwapButton.tsx`](../../packages/ui/src/molecules/SwapButton.tsx) | The button that swaps a control for what replaces it — Replace, Edit —, marked so that the focus comes back to it once the swap returns (useSwapFocus, D230): the one writer of the attribute SWAP_CONTROL_ATTRIBUTE names. |
+| [`packages/ui/src/molecules/SwapFocus.tsx`](../../packages/ui/src/molecules/SwapFocus.tsx) | A control that replaces itself — Replace for a credential's form, Edit for a draft's — keeping the keyboard's place (D230, useSwapFocus): the focus moves to the first field of what replaced it, and back to its button when it returns. |
 | [`packages/ui/src/molecules/SwitchField.tsx`](../../packages/ui/src/molecules/SwitchField.tsx) | A labelled on/off filter or option: "Show done", "Follow the end"... |
 | [`packages/ui/src/molecules/Trail.tsx`](../../packages/ui/src/molecules/Trail.tsx) | A page's title as the way to it (06-run): the crumbs of the pages above it, then the page's own name. |
+| [`packages/ui/src/molecules/busy-content.ts`](../../packages/ui/src/molecules/busy-content.ts) | Whether a busy button's own content stays beside its spinner: always idle; busy, a label does and an icon alone gives way to it (D230). |
+| [`packages/ui/src/molecules/busy-look.ts`](../../packages/ui/src/molecules/busy-look.ts) | How a control whose request runs looks: as a disabled one, though it keeps the focus (aria-busy, never disabled). BusyButton's and the Stepper's. |
 | [`packages/ui/src/molecules/error-sentence.ts`](../../packages/ui/src/molecules/error-sentence.ts) | What a person reads about a failure, given by the application: the package knows no HTTP client and no refusal's code (D178), so the application that renders it says how one of its errors reads — the dashboard's and the control panel's say it by their bundle's sentence for the API's code. |
 | [`packages/ui/src/molecules/focus-back.ts`](../../packages/ui/src/molecules/focus-back.ts) | A dialog or a menu that closes gives the focus back to the control named — the button that opened it, the menu it came from —, not to wherever Radix would put it: written once, for every dialog of both applications (the review of D178 found it written eight times). |
 | [`packages/ui/src/molecules/notice-levels.ts`](../../packages/ui/src/molecules/notice-levels.ts) | The levels of a Notice — error, warning, information — with the icon and the variant of each. |
@@ -163,7 +173,7 @@ The prose is in [the node](../design-system.md).
 
 ## Tests
 
-28 specs, 104 tests.
+35 specs, 131 tests.
 
 - [`apps/web/src/app/badge-tones.test.ts`](../../apps/web/src/app/badge-tones.test.ts) — 3 tests. One tone per state, on every page (CONTEXT.md, Dashboard): the tables of several features that say the same word.
   - one tone per state — 3
@@ -179,13 +189,16 @@ The prose is in [the node](../design-system.md).
   - optional: what only some cases have, named — 3
 - [`packages/ui/src/lib/clipboard/clipboard.test.ts`](../../packages/ui/src/lib/clipboard/clipboard.test.ts) — 2 tests. `copyText`, the one way text reaches the clipboard: a browser that gives the page no clipboard (plain http) refused in the package's words, never the browser's; a text still to be read, which the browser will not take as a promise, written once it is read.
   - copyText — 2
+- [`packages/ui/src/lib/focus/swap-focus.test.ts`](../../packages/ui/src/lib/focus/swap-focus.test.ts) — 4 tests. Where the focus goes once a control swapped itself: the first shown control of what replaced it; back, the control marked to swap, else the first shown control (D230).
+  - swapFocusTargetOf — 4
 - [`packages/ui/src/lib/form/bounds.test.ts`](../../packages/ui/src/lib/form/bounds.test.ts) — 2 tests. A schema's bounds as a refused field's sentence states them: a string's and a number's, read off the fields a zod schema exposes; a bound it lacks is none.
   - the bounds of a schema, as a sentence states them — 2
-- [`packages/ui/src/lib/form/form.test.ts`](../../packages/ui/src/lib/form/form.test.ts) — 9 tests. The schema-checked form's reading of a schema: `parseWith` answers the body a schema accepts, or the refused fields named by the first or the last segment of their path; `oneOf` and `optionOf` read a value of a closed list, else none or the current one, never a throw; `focusFirstInvalid` focuses the first refused input by its name. The schemas are stand-ins with zod's `safeParse` shape: the package depends on no library of validation.
+- [`packages/ui/src/lib/form/form.test.ts`](../../packages/ui/src/lib/form/form.test.ts) — 15 tests. The schema-checked form's reading of a schema: `parseWith` answers the body a schema accepts, or the refused fields named by the first or the last segment of their path; `oneOf` and `optionOf` read a value of a closed list, else none or the current one, never a throw; `focusFirstInvalid` focuses the first refused input by its name. The schemas are stand-ins with zod's `safeParse` shape: the package depends on no library of validation.
   - parseWith — 3
   - oneOf and optionOf — 2
   - focusFirstInvalid — 2
   - forgetSettled — 2
+  - the refusal of a field edited — 6
 - [`packages/ui/src/lib/form/schema-field.test.ts`](../../packages/ui/src/lib/form/schema-field.test.ts) — 5 tests. What a field of a schema-checked form decides: what describes its control — its description and, while refused, its sentence —, and the frame it is drawn in.
   - what describes a control — 4
   - the frame of a field — 1
@@ -197,18 +210,31 @@ The prose is in [the node](../design-system.md).
   - initials — 1
 - [`packages/ui/src/lib/layout/layout-storage.test.ts`](../../packages/ui/src/lib/layout/layout-storage.test.ts) — 2 tests. Where the sizes of resizable panes are kept (D143): a layout saved is read back, and a browser that refuses its storage throws nothing and reads nothing.
   - layoutStorage — 2
+- [`packages/ui/src/lib/once/press-unless-busy.test.ts`](../../packages/ui/src/lib/once/press-unless-busy.test.ts) — 2 tests. A press while busy does nothing, not even its default (a form's submit); idle, the press runs.
+  - pressUnlessBusy (D230) — 2
 - [`packages/ui/src/lib/once/use-one-at-a-time.test.tsx`](../../packages/ui/src/lib/once/use-one-at-a-time.test.tsx) — 3 tests. One press at a time: a handler run once for a double press, and again once its frames are drawn; BusyButton's press the same, before its request shows.
   - useOneAtATime — 2
   - BusyButton — 1
+- [`packages/ui/src/lib/once/while-idle.test.ts`](../../packages/ui/src/lib/once/while-idle.test.ts) — 1 test. A change asked of a control while its write runs is ignored; idle, it is made (D230).
+  - whileIdle — 1
 - [`packages/ui/src/molecules/AppToaster.test.tsx`](../../packages/ui/src/molecules/AppToaster.test.tsx) — 1 test. Proves where an application's toasts say themselves: at the top, in the middle — never over the footers at the bottom, where the buttons a person presses next are.
   - AppToaster — 1
+- [`packages/ui/src/molecules/ConfirmButton.test.tsx`](../../packages/ui/src/molecules/ConfirmButton.test.tsx) — 1 test. A question asked before something hard to undo: dismissed or answered, the focus comes back to the button that asked it — BusyButton takes the trigger's ref (D230).
+  - ConfirmButton — 1
 - [`packages/ui/src/molecules/Link.test.tsx`](../../packages/ui/src/molecules/Link.test.tsx) — 2 tests. `ExternalLink`: a web page or a mail opened in a new tab; an address no browser should open from here — `javascript:`, `data:`, an older row's —, and none at all, only the text.
   - ExternalLink — 2
-- [`packages/ui/src/molecules/SchemaField.test.tsx`](../../packages/ui/src/molecules/SchemaField.test.tsx) — 8 tests. A schema-checked form through the DOM (D191): a field the schema refuses is said refused, its sentence announced and read as its description, the focus on it, nothing sent; fixed, the body sent and the refusal forgotten. A field with a legend describes its group; one with neither label nor legend is drawn in no frame. The sentence is one of the package's own (the package's tests know only its bundle). What a screen reader reads after a control's name: the texts its aria-describedby names, in order.
+- [`packages/ui/src/molecules/SchemaField.test.tsx`](../../packages/ui/src/molecules/SchemaField.test.tsx) — 11 tests. A schema-checked form through the DOM (D191): a field the schema refuses is said refused, its sentence announced and read as its description, the focus on it, nothing sent; fixed, the body sent and the refusal forgotten. A field with a legend describes its group; one with neither label nor legend is drawn in no frame. The sentence is one of the package's own (the package's tests know only its bundle). What a screen reader reads after a control's name: the texts its aria-describedby names, in order.
   - SchemaField in a schema-checked form — 2
   - the API’s refusal of the last body sent — 3
   - the focus on a refused group — 1
   - SchemaField’s frames — 2
+  - a field’s refusal once it changes (D191, D230) — 3
+- [`packages/ui/src/molecules/Stepper.test.tsx`](../../packages/ui/src/molecules/Stepper.test.tsx) — 3 tests. A stepper whose change is written: its buttons say they are busy and keep the focus, a press then does nothing, and once written an Enter steps again (D230).
+  - Stepper while its change is written — 3
+- [`packages/ui/src/molecules/SwapFocus.test.tsx`](../../packages/ui/src/molecules/SwapFocus.test.tsx) — 3 tests. A control that swaps itself for a form (D230): Edit moves the focus to the form's first field, and Cancel back to Edit; the first render moves it nowhere.
+  - SwapFocus — 3
+- [`packages/ui/src/molecules/busy-controls.test.tsx`](../../packages/ui/src/molecules/busy-controls.test.tsx) — 4 tests. A switch, a select and a Segmented whose change is written: each says it is busy, stays focusable (never disabled), and a change asked meanwhile is ignored; idle, it is made (D230).
+  - controls whose change is written — 4
 - [`packages/ui/src/organisms/ListMenu.test.tsx`](../../packages/ui/src/organisms/ListMenu.test.tsx) — 3 tests. A list of the sidebar in a menu (D218): headed by the list's title, a group named by its title with how many it holds, Load more as a menu item that keeps the menu open on the rows the next page adds, and the list's sentence when it holds nothing, an item the arrows reach and a screen reader reads, disabled.
   - ListMenu — 3
 - [`packages/ui/src/organisms/MarkdownPreview.test.tsx`](../../packages/ui/src/organisms/MarkdownPreview.test.tsx) — 5 tests. A Markdown text rendered for reading (D168): HTML reads as text and makes no element, an image is its words and its address and is never loaded, GitHub's tables and headings are made, a javascript: link loses its address, and a link to no whole URL is its words alone.

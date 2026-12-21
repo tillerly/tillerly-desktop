@@ -2278,11 +2278,6 @@
       "count": 2
     }
   },
-  "packages/ui/src/molecules/ConfirmButton.tsx": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "packages/ui/src/molecules/LabelledBadge.tsx": {
     "sonarjs/prefer-read-only-props": {
       "count": 1
