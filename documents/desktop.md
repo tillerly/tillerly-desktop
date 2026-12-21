@@ -525,6 +525,12 @@ sequenceDiagram
   kept from them — is asked of nobody. The dialog names the folder whole, `~` and `..` resolved first
   (`MachineChangeUtils.wholePathOf`), and a path with a character it would not show is refused
   (`UNSEEN_CHARACTERS`).
+- **A folder the page does not take says why, under its field** (D227): `~`, `~/` and `/` "Add a folder
+  inside your home, never your home itself." (`notWholeHomePathSchema` of the bridge), a path neither
+  absolute nor under the home "Write the whole path…" (`machinePathSchema`), each its own rule of
+  `folderRefusalOf` (`features/machine/folders.ts`), never an Add greyed alone. The home written another way
+  (`~/.`, `~/x/..`) is a path: its dialog names the home whole, and the Runner refuses it in its own words
+  (`CACHE_FOLDER_HOLDS_HOME`, [runner](runner.md)), which the page shows as the change's failure.
 - **A refused link is allowed by its folder, read here** (`LinkFolderUtils`,
   [`link-folder.utils.ts`](../apps/desktop/src/app/machine/utils/link-folder.utils.ts)): a session's page
   has the link alone ([runs](runs.md#the-folders-a-session-was-refused-d206)). An agent may have pointed it

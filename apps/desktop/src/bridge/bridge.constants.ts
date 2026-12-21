@@ -125,6 +125,9 @@ export const MACHINE_PATH_MAX = 4096;
 // ends a line of systemd's unit, and XML takes neither it nor the others).
 export const CONTROL_CHARACTERS = /[\u0000-\u0008\u000a-\u001f\u007f]/;
 
+// The home or the root written whole, as the person may type it: `~`, `~/`, `/` (D227).
+export const WHOLE_HOME_PATH = /^(?:~\/?|\/+)$/;
+
 // A character a path the person confirms may not hold: a control one, or one that changes how the rest
 // of the text reads — the dialog would show another path than the one it allows.
 export const UNSEEN_CHARACTERS = /\p{C}/u;

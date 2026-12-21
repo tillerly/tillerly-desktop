@@ -388,7 +388,7 @@ test.describe('Tillerly on this machine (D184, D185)', () => {
     }
   });
 
-  test('Given this machine’s settings, when its person changes them on its page, then each goes through the Runner’s own command; what opens the sandbox wider, and a variable, only once confirmed in the application’s dialog, naming it — never a variable’s value (D206)', async () => {
+  test('Given this machine’s settings, when its person changes them on its page, then each goes through the Runner’s own command; what opens the sandbox wider, and a variable, only once confirmed in the application’s dialog, naming it — never a variable’s value (D206); a folder it does not take says why, the home never one (D227)', async () => {
     test.setTimeout(PAIRED_MS * 2);
     resetMachine(stack.home);
     const app = await launchOnThisMachine(stack.home, stack.keychain);
@@ -406,17 +406,34 @@ test.describe('Tillerly on this machine (D184, D185)', () => {
       await sandbox.getByRole('button', { name: /^0 writable folders/ }).click();
       const written = sandbox.getByRole('region', { name: 'Folders they may write' });
       const path = written.getByRole('textbox');
+      const addFolder = written.getByRole('button', { name: 'Add', exact: true });
+
+      // The home or the root whole, or a path from nowhere, says why under its field (D227).
+      for (const whole of ['~', '~/', '/']) {
+        await path.fill(whole);
+        await expect(
+          written.getByText('Add a folder inside your home, never your home itself.'),
+        ).toBeVisible();
+        await expect(addFolder).toBeDisabled();
+      }
+      await path.fill('cache/acme');
+      await expect(
+        written.getByText('Write the whole path: from /, or from your home as ~/folder.'),
+      ).toBeVisible();
+      await expect(written.getByText('never your home itself')).toBeHidden();
+      await expect(addFolder).toBeDisabled();
 
       // Not confirmed: nothing is changed, and what was typed stays.
       await answerQuestions(app, false);
       await path.fill(CACHE);
-      await written.getByRole('button', { name: 'Add', exact: true }).click();
+      await expect(written.getByText('Write the whole path')).toBeHidden();
+      await addFolder.click();
       await expect(written.getByText('Nothing was changed.')).toBeVisible();
       await expect(path).toHaveValue(CACHE);
       expect(commandsOf(stack.home).map(({ args }) => args)).toEqual([['service', 'install']]);
 
       await answerQuestions(app, true);
-      await written.getByRole('button', { name: 'Add', exact: true }).click();
+      await addFolder.click();
       await expect(written.getByText(CACHE, { exact: true })).toBeVisible();
       await written.getByRole('button', { name: `Remove ${CACHE}` }).click();
       await expect(written.getByText('None added.')).toBeVisible();

@@ -134,6 +134,11 @@ export const machine = {
     path: 'A path for: {{list}}',
     placeholder: '~/folder',
     add: 'Add',
+    // Why a folder typed is not taken (FOLDER_REFUSAL): said under its field, never Add greyed alone.
+    refused: {
+      wholeHome: 'Add a folder inside your home, never your home itself.',
+      notAPath: 'Write the whole path: from /, or from your home as ~/folder.',
+    },
   },
   logs: {
     title: 'Logs',

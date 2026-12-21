@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
   machineChangeSchema,
+  notWholeHomePathSchema,
   startNeutralNameSchema,
   unrecordedNameSchema,
 } from '../../src/bridge/bridge.validators';
@@ -81,11 +82,26 @@ describe('the paths the page may send', () => {
   test.each([
     ['a relative one', 'acme'],
     ['the home itself, with no folder', '~/'],
+    ['the home, as ~', '~'],
+    ['the root', '/'],
     ['a line break, which would write another line in the dialog', '/opt/acme\n/etc'],
     ['a character that turns the text around it', '/opt/\u202eacme'],
   ])('Given %s, then it is refused', (_case, path) => {
     expect(caching(path)).toBe(false);
   });
+});
+
+describe('the home or the root typed whole, which no list of the sandbox takes (D227)', () => {
+  test.each(['~', '~/', '/', '//', ' ~/ '])('Given %s, then it is the home or the root', (path) => {
+    expect(notWholeHomePathSchema.safeParse(path).success).toBe(false);
+  });
+
+  test.each(['~/.cargo', '/opt', '~x', 'acme'])(
+    'Given %s, then it is not: another rule says whether it is a path',
+    (path) => {
+      expect(notWholeHomePathSchema.safeParse(path).success).toBe(true);
+    },
+  );
 });
 
 describe('what a later start of the app tells the one that runs', () => {

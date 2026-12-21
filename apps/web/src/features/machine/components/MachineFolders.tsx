@@ -4,7 +4,13 @@ import { Button } from '@tillerly/ui/atoms/button';
 import { FieldError } from '@tillerly/ui/atoms/field';
 import { Input } from '@tillerly/ui/atoms/input';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
-import { FOLDERS, type FolderList, isMachinePath } from '../folders';
+import {
+  FOLDER_REFUSAL,
+  FOLDERS,
+  type FolderList,
+  folderRefusalOf,
+  isMachinePath,
+} from '../folders';
 import { useChangeMachine } from '../use-machine';
 import { MachineRows } from './MachineRows';
 
@@ -17,12 +23,15 @@ interface MachineFoldersProps {
 
 // One list of the sandbox's folders (D206): what it is for, each folder whole, and one added by its path.
 // What opens the sandbox wider is confirmed in the application's dialog; not confirmed, the path stays.
+// A path it does not take says why under its field (FOLDER_REFUSAL).
 export const MachineFolders = ({ list, folders, busy }: MachineFoldersProps) => {
   const { t } = useTranslation('machine');
   const id = useId();
   const words = FOLDERS[list];
   const change = useChangeMachine();
   const [path, setPath] = useState('');
+  const refusal = folderRefusalOf(path);
+  const refusalId = `${id}-refusal`;
   const locked = busy || change.isPending;
   const add = () =>
     change.mutate({ kind: words.add, path }, { onSuccess: (done) => done && setPath('') });
@@ -58,6 +67,8 @@ export const MachineFolders = ({ list, folders, busy }: MachineFoldersProps) => 
           aria-label={t('sandbox.path', { list: t(words.title) })}
           className="font-mono"
           placeholder={t('sandbox.placeholder')}
+          aria-invalid={refusal !== null}
+          aria-describedby={refusalId}
           value={path}
           spellCheck={false}
           autoComplete="off"
@@ -72,6 +83,7 @@ export const MachineFolders = ({ list, folders, busy }: MachineFoldersProps) => 
           {t('sandbox.add')}
         </BusyButton>
       </form>
+      <FieldError id={refusalId}>{refusal && t(FOLDER_REFUSAL[refusal])}</FieldError>
       <FieldError>{change.data === false && t('notDone')}</FieldError>
     </section>
   );

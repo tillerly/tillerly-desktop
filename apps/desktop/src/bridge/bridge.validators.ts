@@ -14,6 +14,7 @@ import {
   SIGN_IN_KEEPINGS,
   START_FAILURE_KINDS,
   UNSEEN_CHARACTERS,
+  WHOLE_HOME_PATH,
   UNSETTABLE_VARIABLES,
   VARIABLE_VALUE_MAX,
 } from './bridge.constants';
@@ -116,6 +117,13 @@ export const desktopMachineSchema = z.object({
   settings: desktopMachineSettingsSchema.nullable(),
   keeping: z.enum(SIGN_IN_KEEPINGS),
 });
+
+// A path as typed that is not the home nor the root whole (`~`, `~/`, `/`), which no list of the sandbox
+// takes (D227): its own schema, so that the page says why.
+export const notWholeHomePathSchema = z
+  .string()
+  .trim()
+  .refine((path) => !WHOLE_HOME_PATH.test(path));
 
 // A path of the machine as the person types it: absolute, or under their home (`~/…`), each character
 // one the dialog that confirms it shows.
