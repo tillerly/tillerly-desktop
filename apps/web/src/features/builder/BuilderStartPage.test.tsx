@@ -220,7 +220,14 @@ describe('BuilderStartPage, the list', () => {
   test('Given a project not read and a site that did not answer, when the page opens, then each is named with where to fix it, and the other tickets are listed', async () => {
     serve({
       tickets: [STARTABLE],
-      unconfigured: [{ id: MERCHANTS.id, name: MERCHANTS.name, reason: 'readsNoTicket' }],
+      unconfigured: [
+        {
+          id: MERCHANTS.id,
+          name: MERCHANTS.name,
+          reason: 'readsNoTicket',
+          ticketsKey: 'repository',
+        },
+      ],
       failures: [
         {
           tracker: 'jira',
@@ -235,12 +242,30 @@ describe('BuilderStartPage, the list', () => {
     await screen.findByText('The tickets on https://other.atlassian.net could not be read');
     screen.getByText('Jira refused the credential (401): the email or the token is wrong');
     screen.getByText(
-      'No ticket read for acme-merchant-services-api: its Tickets filter matches none. Check its project key and label.',
+      'No ticket read for acme-merchant-services-api: its Tickets filter matches none. Check its Issues repository and its label.',
     );
     expect(
       screen.getByRole('link', { name: 'Open Settings › Projects' }).getAttribute('href'),
     ).toBe(pageInTenant('/settings/projects'));
     rowOf('PAYX-1501');
+  });
+
+  test('Given a site that did not answer and nothing listed, when the page opens, then its failure is said alone: never that every ticket is done, planned or in the Builder', async () => {
+    serve({
+      tickets: [],
+      failures: [
+        {
+          tracker: 'jira',
+          siteUrl: 'https://other.atlassian.net',
+          message: 'Jira refused the credential (401): the email or the token is wrong',
+        },
+      ],
+    });
+
+    openStart();
+
+    await screen.findByText('The tickets on https://other.atlassian.net could not be read');
+    expect(screen.queryByText(/every one is done, planned or in the Builder/)).toBeNull();
   });
 
   test('Given no enabled project with its ticket source, when the page opens, then it says where to set one, and nothing is listed', async () => {
@@ -249,7 +274,7 @@ describe('BuilderStartPage, the list', () => {
     openStart();
 
     await screen.findByText(
-      'No enabled project says where its tickets are. Configure one on Settings › Projects: its Tickets connector and its project key.',
+      'No enabled project says where its tickets are. Configure one on Settings › Projects: its Tickets connector, and the project or repository its tickets are in.',
     );
     expect(screen.queryByRole('list', { name: 'Tickets of your projects' })).toBeNull();
   });

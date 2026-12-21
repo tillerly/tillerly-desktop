@@ -12,8 +12,9 @@ import { signIn, StackApi } from './support/stack-api';
 // lists the fake's issue, not the epic with sub-issues, its key linked to its page on GitHub, and
 // Start puts it in the Builder, the toast's Open going to its page; a Jira key refused as the
 // Issues repository, an empty one read as the project's own repository, and a repository GitHub
-// does not show named not read, failing no other (D134); a GitHub project and a Bitbucket one on
-// Jira both listed, the Code host chosen in the sidebar listing only its tickets, in the URL.
+// does not show named not read, failing no other (D134); one ticket read by two projects listed once, and
+// a filter that reads none named with GitHub's word; a GitHub project and a Bitbucket one on Jira both
+// listed, the Code host chosen in the sidebar listing only its tickets, in the URL.
 
 const SHOP = 'acme/storefront';
 const EPIC = 'acme/storefront#10';
@@ -104,6 +105,35 @@ test.describe('GitHub Issues: a project’s tickets on GitHub, listed and starte
       }),
     ).toBeVisible();
     await expect(page.getByText('The tickets on', { exact: false })).toHaveCount(0);
+  });
+
+  test('Given two GitHub projects whose Tickets read one repository, and one whose label reads none of its own, when Start Workflow opens, then the ticket is listed once, and the last is named with what GitHub reads tickets in', async ({
+    page,
+  }) => {
+    await signIn(page);
+    const api = new StackApi(page);
+    await api.connectGitHub();
+    const [catalog, payments, shop] = await api.importRepositories(
+      [CATALOG, PAYMENTS, SHOP],
+      'github',
+    );
+    for (const project of [catalog, payments, shop]) {
+      await api.write('PATCH', `/projects/${project.id}`, { enabled: true });
+    }
+    await api.ticketsOnGitHub(catalog.id, CATALOG);
+    // The payments' Tickets read the catalog's issues: one search each, one ticket.
+    await api.ticketsOnGitHub(payments.id, CATALOG);
+    await api.ticketsOnGitHub(shop.id, SHOP, 'no-issue-has-it');
+
+    await page.goto(START_WORKFLOW);
+
+    await expect(startRowOf(page, CATALOG_KEY)).toHaveCount(1);
+    await expect(
+      page.getByText(
+        `No ticket read for ${shop.name}: its Tickets filter matches none. Check its Issues repository and its label.`,
+      ),
+    ).toBeVisible();
+    await expect(page.getByText(/Check its project key/)).toHaveCount(0);
   });
 
   test('Given a project on GitHub with its issues and one on Bitbucket with its tickets on Jira, when Start Workflow opens, then both are listed; and a code host chosen in the sidebar lists only the tickets of its repositories, the choice in the URL', async ({

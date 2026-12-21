@@ -35,10 +35,11 @@ export const StartNotices = ({ view }: { view: ProjectTicketsView }) => {
       ))}
       {unconfiguredOf(view).map((group) => (
         <Notice
-          key={group.reason}
+          key={`${group.reason} ${group.word}`}
           title={t(UNCONFIGURED_NOTICE[group.reason].title, {
             names: group.names,
             count: group.count,
+            field: t(`panel.ticketsKey.${group.word}`),
           })}
           action={<FixLink group={group} />}
         />

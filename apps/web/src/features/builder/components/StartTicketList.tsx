@@ -7,7 +7,7 @@ import { PROJECTS_PATH } from '@/lib/pages/paths/workspace';
 import { Button } from '@tillerly/ui/atoms/button';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@tillerly/ui/atoms/input-group';
 import { EmptyState } from '@tillerly/ui/molecules/EmptyState';
-import { hasNoSource } from '../project-tickets';
+import { hasNoSource, isReadWhole } from '../project-tickets';
 import { clearedFilters, withSearch } from '../start-filter-params';
 import { hasSprints } from '../start-filter-options';
 import { START_PAGE_SIZE } from '../start-list';
@@ -105,10 +105,14 @@ interface MatchesProps extends RowsProps {
 }
 
 // What the filters let through: none read is said apart from none passing the filters, which offers
-// to clear them.
+// to clear them. None read is said only once every source was read: with a failure or a project not
+// read, their notices above say why alone.
 const Matches = ({ listed, visible, view, selectedKey, onChoose }: MatchesProps) => {
   const { t } = useTranslation('builder');
   const { params } = useStartFilters();
+  if (listed.length === 0 && !isReadWhole(view)) {
+    return null;
+  }
   if (listed.length === 0) {
     return <EmptyState>{t('panel.empty')}</EmptyState>;
   }

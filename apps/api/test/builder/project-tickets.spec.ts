@@ -1,3 +1,5 @@
+import { GITHUB_CONNECTOR } from '../../src/providers/github/github.constants';
+import { ConnectorCatalogueUtils } from '../../src/connectors/utils/connector-catalogue.utils';
 import { describe, expect, test } from 'vitest';
 import { ProjectTicketsService } from '../../src/builder/project-tickets/project-tickets.service';
 import type { BuilderTicketRepository } from '../../src/builder/builder-ticket.repository';
@@ -175,6 +177,8 @@ const serviceOver = ({
     new TicketBranchUtils(),
     new ImportedTicketUtils(),
     new OptionalUtils(),
+    // GitHub's row of the catalogue: what its Tickets read its tickets in (D229's word, ticketsKey).
+    new ConnectorCatalogueUtils([GITHUB_CONNECTOR]),
   );
 };
 
@@ -458,7 +462,9 @@ describe('ProjectTicketsService.list: the tickets of the enabled projects', () =
       siteUrl: 'https://acme.atlassian.net',
       ticketUrlTemplate: { template: 'https://acme.atlassian.net/browse/{key}', keyPattern: null },
     });
-    expect(view.unconfigured).toEqual([{ id: 'p-bare', name: 'bare', reason: 'noTickets' }]);
+    expect(view.unconfigured).toEqual([
+      { id: 'p-bare', name: 'bare', reason: 'noTickets', ticketsKey: null },
+    ]);
     expect(view.accounts).toEqual([
       {
         tracker: 'jira',
@@ -517,7 +523,7 @@ describe('ProjectTicketsService.list: the tickets of the enabled projects', () =
       ],
     ]);
     expect(view.unconfigured).toEqual([
-      { id: 'p-merchants', name: 'merchants', reason: 'readsNoTicket' },
+      { id: 'p-merchants', name: 'merchants', reason: 'readsNoTicket', ticketsKey: null },
     ]);
   });
 
@@ -542,7 +548,24 @@ describe('ProjectTicketsService.list: the tickets of the enabled projects', () =
       viewer: OWNER,
     });
 
-    expect(view.unconfigured).toEqual([{ id: 'p-no-site', name: 'no-site', reason: 'noSite' }]);
+    expect(view.unconfigured).toEqual([
+      { id: 'p-no-site', name: 'no-site', reason: 'noSite', ticketsKey: null },
+    ]);
     expect(view.tickets.map((row) => row.site.siteUrl)).toEqual(['https://acme.atlassian.net']);
+  });
+
+  test('Given an enabled project on GitHub’s Tickets, not read, when the list is read, then it is named with what GitHub reads its tickets in, the word its notice says', async () => {
+    const onGitHub = projectRecord('shop', {
+      tickets: ticketsOf({ connectorKey: 'github', tracker: 'github', url: null }),
+    });
+
+    const view = await serviceOver({ projects: [CHECKOUT, onGitHub] }).list({
+      includeDone: false,
+      viewer: OWNER,
+    });
+
+    expect(view.unconfigured).toEqual([
+      { id: 'p-shop', name: 'shop', reason: 'noSite', ticketsKey: 'repository' },
+    ]);
   });
 });

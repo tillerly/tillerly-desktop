@@ -132,6 +132,7 @@ export class ConnectorsModule {
       ),
       exports: [
         ConnectorsService,
+        ConnectorCatalogueUtils,
         RunConnectorsService,
         ConnectorHealthService,
         CodeHostsService,

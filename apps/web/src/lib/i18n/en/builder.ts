@@ -45,10 +45,19 @@ export const builder = {
   },
   // What Start Workflow says of the tickets it could not read, or read none of.
   panel: {
+    // Said only once every source was read and listed none: with a failure, the failure alone.
     empty: 'No ticket of your projects can start: every one is done, planned or in the Builder.',
-    // No enabled project says where its tickets are: nothing is read.
+    // No enabled project says where its tickets are: nothing is read, and no tracker is known.
     noSource:
-      'No enabled project says where its tickets are. Configure one on Settings › Projects: its Tickets connector and its project key.',
+      'No enabled project says where its tickets are. Configure one on Settings › Projects: its Tickets connector, and the project or repository its tickets are in.',
+    // What a project's Tickets read their tickets in, as its connector's plug-in names it
+    // (ConnectorGuidance.ticketsKey), the words of Settings › Projects in a sentence; a connector a
+    // human added says a project key.
+    ticketsKey: {
+      projectKey: 'project key',
+      repository: 'Issues repository',
+      projectPath: 'Issues project',
+    },
     // Some enabled projects list no ticket: no Tickets connector, a connector with no site URL,
     // Tickets that name no project of their tracker (and none read for its repository) or one of
     // another shape (a project key where a repository is read), a project its tracker could not read
@@ -71,9 +80,9 @@ export const builder = {
       notRead_other:
         'Not read: {{names}}. Their tracker could not read their projects: check they exist and the credential can read them.',
       readsNoTicket_one:
-        'No ticket read for {{names}}: its Tickets filter matches none. Check its project key and label.',
+        'No ticket read for {{names}}: its Tickets filter matches none. Check its {{field}} and its label.',
       readsNoTicket_other:
-        'No ticket read for {{names}}: their Tickets filters match none. Check their project keys and labels.',
+        'No ticket read for {{names}}: their Tickets filters match none. Check the {{field}} and the label of each.',
     },
     toProjects: 'Open Settings › Projects',
     toConnectors: 'Open Settings › Connectors',

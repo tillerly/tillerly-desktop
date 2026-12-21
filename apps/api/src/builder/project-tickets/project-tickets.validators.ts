@@ -115,6 +115,9 @@ export const unconfiguredProjectSchema = z.object({
   id: z.string(),
   name: z.string(),
   reason: unconfiguredReasonSchema,
+  // What its Tickets connector reads its tickets in, as its plug-in names it (ConnectorGuidance
+  // .ticketsKey): a project key, an Issues repository; null for a connector a human added, or none.
+  ticketsKey: z.string().nullable(),
 });
 
 // A site of a tracker that could not be read, and why.

@@ -104,7 +104,7 @@ The prose is in [the node](../testing.md).
 
 ## Tests
 
-125 specs, 905 tests.
+125 specs, 906 tests.
 
 - [`apps/api/test/budget/statement-budget.spec.ts`](../../apps/api/test/budget/statement-budget.spec.ts) — 8 tests. The statement budget (D122): what the hottest requests send PostgreSQL, counted on the service as main.ts starts it, so that a statement per row of a list — an N+1 — fails here before a load test measures it. A request is called once to warm what it reads once per process, then counted.
   - The statement budget of the hottest requests (D122), on the service started whole — 8
@@ -375,8 +375,8 @@ The prose is in [the node](../testing.md).
   - Work: the pull requests followed (D108) and their review comments, on Bitbucket, GitHub and GitLab — 2
 - [`e2e/tests/github-actions.spec.ts`](../../e2e/tests/github-actions.spec.ts) — 1 test. GitHub Actions as a CI provider (D129): a failed workflow run on a pull request's head commit, read with the GitHub card's token, is the ticket's red build; the member is offered Fix the build, and the session it queues is prepared with GitHub's MCP server until it waits for a Runner.
   - GitHub Actions: a red workflow run on a pull request, and its Fix the build — 1
-- [`e2e/tests/github-issues.spec.ts`](../../e2e/tests/github-issues.spec.ts) — 3 tests. GitHub Issues as a project's Tickets: Configure names the field Issues repository; Start Workflow lists the fake's issue, not the epic with sub-issues, its key linked to its page on GitHub, and Start puts it in the Builder, the toast's Open going to its page; a Jira key refused as the Issues repository, an empty one read as the project's own repository, and a repository GitHub does not show named not read, failing no other (D134); a GitHub project and a Bitbucket one on Jira both listed, the Code host chosen in the sidebar listing only its tickets, in the URL.
-  - GitHub Issues: a project’s tickets on GitHub, listed and started in the Builder — 3
+- [`e2e/tests/github-issues.spec.ts`](../../e2e/tests/github-issues.spec.ts) — 4 tests. GitHub Issues as a project's Tickets: Configure names the field Issues repository; Start Workflow lists the fake's issue, not the epic with sub-issues, its key linked to its page on GitHub, and Start puts it in the Builder, the toast's Open going to its page; a Jira key refused as the Issues repository, an empty one read as the project's own repository, and a repository GitHub does not show named not read, failing no other (D134); one ticket read by two projects listed once, and a filter that reads none named with GitHub's word; a GitHub project and a Bitbucket one on Jira both listed, the Code host chosen in the sidebar listing only its tickets, in the URL.
+  - GitHub Issues: a project’s tickets on GitHub, listed and started in the Builder — 4
 - [`e2e/tests/github.spec.ts`](../../e2e/tests/github.spec.ts) — 2 tests. GitHub's code host (D129) over the fake GitHub's GraphQL API: its card, and an import from it beside Bitbucket's.
   - GitHub as a code host: its token tested, its repositories imported — 2
 - [`e2e/tests/gitlab-issues.spec.ts`](../../e2e/tests/gitlab-issues.spec.ts) — 3 tests. GitLab's issues as a project's Tickets (D162), on the fake GitLab: the open labelled issue listed on Start Workflow in the current sprint, linked to GitLab and started, the closed and the unlabelled ones left out, the list kept to a narrow window, and the epics of its group and of the group above offered to a plan.

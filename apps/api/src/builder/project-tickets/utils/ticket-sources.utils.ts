@@ -8,6 +8,7 @@ import type {
   ReadingNoneFacts,
   SitedProject,
   SitedSearchAnswer,
+  SitedTicket,
   TicketSource,
   TicketSourceGroup,
   TicketSourceOutcomes,
@@ -49,9 +50,26 @@ export class TicketSourcesUtils {
       ),
       unconfigured: projects.flatMap((sited) => {
         const reason = this.reasonOf(sited);
-        return reason === null ? [] : [{ id: sited.project.id, name: sited.project.name, reason }];
+        return reason === null
+          ? []
+          : [
+              {
+                id: sited.project.id,
+                name: sited.project.name,
+                reason,
+                ticketsKey: sited.ticketsKey,
+              },
+            ];
       }),
     };
+  }
+
+  // Each ticket once, by its site and its key, at its first place: two projects whose filters read
+  // one repository — shop's Issues repository is storefront's own — search it twice, and its ticket is
+  // one, which every project whose filter reads it can start in.
+  onceEach(read: readonly SitedTicket[]): SitedTicket[] {
+    const keys = read.map(({ site, ticket }) => `${site.tracker} ${site.siteUrl} ${ticket.key}`);
+    return read.filter((_each, index) => keys.indexOf(keys[index]) === index);
   }
 
   // The sources read in one search: the same tracker on the same site, in their order.
@@ -163,7 +181,12 @@ export class TicketSourcesUtils {
   }
 
   private unconfiguredOf(source: TicketSource, reason: UnconfiguredReason): UnconfiguredProject {
-    return { id: source.projectId, name: source.projectName, reason };
+    return {
+      id: source.projectId,
+      name: source.projectName,
+      reason,
+      ticketsKey: source.ticketsKey,
+    };
   }
 
   // Why a project cannot be read; null when it can.
@@ -172,7 +195,7 @@ export class TicketSourcesUtils {
   }
 
   // The source of a project that can be read (reasonOf is null): its tracker, its site, its filter.
-  private sourceOf({ project, siteUrl, codeHost }: SitedProject): TicketSource[] {
+  private sourceOf({ project, siteUrl, codeHost, ticketsKey }: SitedProject): TicketSource[] {
     const tickets = project.connectors.tickets;
     return tickets?.tracker && siteUrl && tickets.projectKey
       ? [
@@ -184,6 +207,7 @@ export class TicketSourcesUtils {
             siteUrl: siteUrl.replace(TRAILING_SLASHES, ''),
             projectKey: tickets.projectKey,
             label: tickets.label,
+            ticketsKey,
           },
         ]
       : [];

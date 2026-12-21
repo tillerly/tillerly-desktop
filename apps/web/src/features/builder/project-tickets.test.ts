@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { projectTicket } from '@/mocks/fixtures/builder';
-import { hasNoSource, unconfiguredOf } from './project-tickets';
+import { hasNoSource, isReadWhole, unconfiguredOf } from './project-tickets';
 import type { ProjectTicketsView } from '@tillerly/contracts/builder/project-tickets/project-tickets.types';
 
 // Proves what Start Workflow says of the projects' sources: no source at all (`hasNoSource`),
@@ -53,15 +53,15 @@ describe('unconfiguredOf', () => {
       unconfiguredOf(
         view({
           unconfigured: [
-            { id: 'a', name: 'acme-worker', reason: 'noSite' },
-            { id: 'b', name: 'acme-web', reason: 'noTickets' },
-            { id: 'c', name: 'acme-api', reason: 'noTickets' },
+            { id: 'a', name: 'acme-worker', reason: 'noSite', ticketsKey: null },
+            { id: 'b', name: 'acme-web', reason: 'noTickets', ticketsKey: null },
+            { id: 'c', name: 'acme-api', reason: 'noTickets', ticketsKey: null },
           ],
         }),
       ),
     ).toEqual([
-      { reason: 'noTickets', names: 'acme-web and acme-api', count: 2 },
-      { reason: 'noSite', names: 'acme-worker', count: 1 },
+      { reason: 'noTickets', word: 'projectKey', names: 'acme-web and acme-api', count: 2 },
+      { reason: 'noSite', word: 'projectKey', names: 'acme-worker', count: 1 },
     ]);
     expect(unconfiguredOf(view({ unconfigured: [] }))).toEqual([]);
   });
@@ -71,13 +71,53 @@ describe('unconfiguredOf', () => {
       unconfiguredOf(
         view({
           unconfigured: [
-            { id: 'a', name: 'acme-ledger', reason: 'readsNoTicket' },
-            { id: 'b', name: 'acme-shop', reason: 'notRead' },
-            { id: 'c', name: 'acme-api', reason: 'badTicketsKey' },
-            { id: 'd', name: 'acme-web', reason: 'noTicketsKey' },
+            { id: 'a', name: 'acme-ledger', reason: 'readsNoTicket', ticketsKey: null },
+            { id: 'b', name: 'acme-shop', reason: 'notRead', ticketsKey: null },
+            { id: 'c', name: 'acme-api', reason: 'badTicketsKey', ticketsKey: null },
+            { id: 'd', name: 'acme-web', reason: 'noTicketsKey', ticketsKey: null },
           ],
         }),
       ).map((group) => group.reason),
     ).toEqual(['noTicketsKey', 'badTicketsKey', 'notRead', 'readsNoTicket']);
   });
+
+  test('Given projects of one reason on Jira and on GitHub, when the panel names them, then each tracker’s are their own sentence, naming what it reads its tickets in; a word the bundle lacks says a project key', () => {
+    expect(
+      unconfiguredOf(
+        view({
+          unconfigured: [
+            { id: 'a', name: 'acme-ledger', reason: 'readsNoTicket', ticketsKey: null },
+            { id: 'b', name: 'acme-shop', reason: 'readsNoTicket', ticketsKey: 'repository' },
+            { id: 'c', name: 'acme-api', reason: 'readsNoTicket', ticketsKey: 'unknown-word' },
+          ],
+        }),
+      ),
+    ).toEqual([
+      { reason: 'readsNoTicket', word: 'projectKey', names: 'acme-ledger and acme-api', count: 2 },
+      { reason: 'readsNoTicket', word: 'repository', names: 'acme-shop', count: 1 },
+    ]);
+  });
+});
+
+describe('isReadWhole', () => {
+  test.each([
+    ['nothing failed nor left unread', [], [], true],
+    [
+      'a site that did not answer',
+      [{ tracker: 'jira' as const, siteUrl: 'https://acme.atlassian.net', message: 'down' }],
+      [],
+      false,
+    ],
+    [
+      'a project not read',
+      [],
+      [{ id: 'a', name: 'acme-web', reason: 'noSite' as const, ticketsKey: null }],
+      false,
+    ],
+  ])(
+    'Given %s, then an empty list says nothing can start: %s',
+    (_case, failures, unconfigured, whole) => {
+      expect(isReadWhole(view({ failures, unconfigured }))).toBe(whole);
+    },
+  );
 });

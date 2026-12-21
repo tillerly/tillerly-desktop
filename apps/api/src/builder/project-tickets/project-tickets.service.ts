@@ -1,3 +1,4 @@
+import { ConnectorCatalogueUtils } from '../../connectors/utils/connector-catalogue.utils';
 import { Injectable } from '@nestjs/common';
 import { assertFound, assertNoRefusal } from '../../common/assert';
 import type { TtlEntry } from '../../common/common.interface';
@@ -70,6 +71,7 @@ export class ProjectTicketsService {
     private readonly branches: TicketBranchUtils,
     private readonly imports: ImportedTicketUtils,
     private readonly optional: OptionalUtils,
+    private readonly catalogue: ConnectorCatalogueUtils,
   ) {}
 
   // The tickets of the enabled projects, each read with its own filter on the site of its Tickets
@@ -87,6 +89,8 @@ export class ProjectTicketsService {
           projectKey: project.connectors.tickets?.projectKey ?? null,
         }),
         codeHost: this.codeHosts.refOf(project.codeHost),
+        ticketsKey: this.catalogue.guidanceOf(project.connectors.tickets?.connectorKey ?? '')
+          .ticketsKey,
       })),
     );
     const groups = this.ticketSources.bySite(sources);
@@ -96,16 +100,18 @@ export class ProjectTicketsService {
       ),
     );
     const read = this.ticketSources.outcomesOf(groups, settled);
-    const tickets = read.answers
-      .flatMap(({ tracker, siteUrl, tickets }) =>
-        tickets.map((ticket) => ({
-          ticket,
-          site: {
-            tracker,
-            siteUrl,
-            ticketUrlTemplate: this.trackers.ticketUrlTemplateOf({ tracker, siteUrl }),
-          },
-        })),
+    const tickets = this.ticketSources
+      .onceEach(
+        read.answers.flatMap(({ tracker, siteUrl, tickets }) =>
+          tickets.map((ticket) => ({
+            ticket,
+            site: {
+              tracker,
+              siteUrl,
+              ticketUrlTemplate: this.trackers.ticketUrlTemplateOf({ tracker, siteUrl }),
+            },
+          })),
+        ),
       )
       .sort((a, b) => (b.ticket.updated ?? '').localeCompare(a.ticket.updated ?? ''));
     const [views, accounts] = await Promise.all([

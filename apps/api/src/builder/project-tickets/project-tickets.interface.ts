@@ -36,6 +36,7 @@ export interface TicketSource {
   siteUrl: string;
   projectKey: string;
   label: string | null;
+  ticketsKey: string | null;
 }
 
 // A project, and the site its Tickets connector is on.
@@ -46,6 +47,8 @@ export interface SitedProject {
   keyAccepted: boolean;
   // The code host of its repository (CodeHostsService.refOf).
   codeHost: CodeHostRef | null;
+  // What its Tickets connector reads its tickets in, as its plug-in names it; null for none.
+  ticketsKey: string | null;
 }
 
 // A project's repository rule on a site, with the code host of its repository: what a ticket read

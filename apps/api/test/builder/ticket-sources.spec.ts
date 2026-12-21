@@ -4,6 +4,7 @@ import type { TicketsConnection } from '../../src/projects/projects.interface';
 import type {
   SitedProject,
   SitedSearchAnswer,
+  SitedTicket,
 } from '../../src/builder/project-tickets/project-tickets.interface';
 import { TicketSourcesUtils } from '../../src/builder/project-tickets/utils/ticket-sources.utils';
 import { projectRecord, ticketsOf } from '../projects/project-fixtures';
@@ -24,6 +25,7 @@ const project = (
   tickets: Partial<TicketsConnection> | null = {},
   siteUrl: string | null = SITE,
   keyAccepted = true,
+  ticketsKey: string | null = null,
 ): SitedProject => ({
   project: projectRecord(name, {
     tickets:
@@ -37,6 +39,7 @@ const project = (
   siteUrl,
   keyAccepted,
   codeHost: null,
+  ticketsKey,
 });
 
 describe('TicketSourcesUtils.sourcesOf', () => {
@@ -51,6 +54,7 @@ describe('TicketSourcesUtils.sourcesOf', () => {
           siteUrl: 'https://acme.atlassian.net',
           projectKey: 'ACME',
           label: 'loan-application',
+          ticketsKey: null,
         },
       ],
       unconfigured: [],
@@ -65,15 +69,15 @@ describe('TicketSourcesUtils.sourcesOf', () => {
     expect(sources.sourcesOf([project('web', null), project('api', {}, null)])).toEqual({
       sources: [],
       unconfigured: [
-        { id: 'p-web', name: 'web', reason: 'noTickets' },
-        { id: 'p-api', name: 'api', reason: 'noSite' },
+        { id: 'p-web', name: 'web', reason: 'noTickets', ticketsKey: null },
+        { id: 'p-api', name: 'api', reason: 'noSite', ticketsKey: null },
       ],
     });
   });
 
   test('Given a project whose Tickets connector is no tracker, when read, then it is named as having no Tickets', () => {
     expect(sources.sourcesOf([project('web', { tracker: null })]).unconfigured).toEqual([
-      { id: 'p-web', name: 'web', reason: 'noTickets' },
+      { id: 'p-web', name: 'web', reason: 'noTickets', ticketsKey: null },
     ]);
   });
 
@@ -94,13 +98,45 @@ describe('TicketSourcesUtils.sourcesOf', () => {
           siteUrl: 'https://acme.atlassian.net',
           projectKey: 'ACME',
           label: 'loan-application',
+          ticketsKey: null,
         },
       ],
       unconfigured: [
-        { id: 'p-shop', name: 'shop', reason: 'noTicketsKey' },
-        { id: 'p-ledger', name: 'ledger', reason: 'badTicketsKey' },
+        { id: 'p-shop', name: 'shop', reason: 'noTicketsKey', ticketsKey: null },
+        { id: 'p-ledger', name: 'ledger', reason: 'badTicketsKey', ticketsKey: null },
       ],
     });
+  });
+});
+
+describe('TicketSourcesUtils.onceEach', () => {
+  // A ticket read on a site, as one search of it answered: only its key and its site matter here.
+  const readOn = (siteUrl: string, key: string, summary = key): SitedTicket =>
+    ({
+      ticket: { key, summary },
+      site: { tracker: 'github', siteUrl, ticketUrlTemplate: null },
+    }) as unknown as SitedTicket;
+
+  test('Given one ticket read by two searches of a site — two projects whose filters read one repository —, when the list is made, then it is listed once, at its first place, and the others stay in their order', () => {
+    const listed = sources.onceEach([
+      readOn('https://github.com', 'acme/storefront#12', 'first read'),
+      readOn('https://github.com', 'acme/storefront#13'),
+      readOn('https://github.com', 'acme/storefront#12', 'second read'),
+    ]);
+
+    expect(listed.map(({ ticket }) => ticket.summary)).toEqual([
+      'first read',
+      'acme/storefront#13',
+    ]);
+  });
+
+  test('Given one key read on two sites, when the list is made, then each site keeps its own', () => {
+    expect(
+      sources.onceEach([
+        readOn('https://github.com', 'acme/shop#1'),
+        readOn('https://github.acme.example', 'acme/shop#1'),
+      ]),
+    ).toHaveLength(2);
   });
 });
 
@@ -169,6 +205,7 @@ describe('TicketSourcesUtils.rulesAt', () => {
       siteUrl: SITE,
       keyAccepted: true,
       codeHost: { key: 'github', name: 'GitHub' },
+      ticketsKey: null,
     };
     const { sources: read } = sources.sourcesOf([
       project('loan'),
@@ -229,8 +266,8 @@ describe('TicketSourcesUtils.readingNoneOf', () => {
         tickets,
       }),
     ).toEqual([
-      { id: 'p-merchants', name: 'merchants', reason: 'readsNoTicket' },
-      { id: 'p-elsewhere', name: 'elsewhere', reason: 'readsNoTicket' },
+      { id: 'p-merchants', name: 'merchants', reason: 'readsNoTicket', ticketsKey: null },
+      { id: 'p-elsewhere', name: 'elsewhere', reason: 'readsNoTicket', ticketsKey: null },
     ]);
   });
 
@@ -240,10 +277,10 @@ describe('TicketSourcesUtils.readingNoneOf', () => {
     ).toEqual([]);
   });
 
-  test('Given a site that answered but could not read one of its projects, when the list is made, then that project is named notRead, never readsNoTicket, and the others of the site are still told', () => {
+  test('Given a site that answered but could not read one of its projects, when the list is made, then that project is named notRead, never readsNoTicket, and the others of the site are still told, each with what its tracker reads its tickets in', () => {
     const { sources: onGitHub } = sources.sourcesOf([
-      project('shop', { tracker: 'github', projectKey: 'acme/shop' }),
-      project('gone', { tracker: 'github', projectKey: 'acme/gone' }),
+      project('shop', { tracker: 'github', projectKey: 'acme/shop' }, SITE, true, 'repository'),
+      project('gone', { tracker: 'github', projectKey: 'acme/gone' }, SITE, true, 'repository'),
     ]);
     const answers = [
       {
@@ -257,10 +294,10 @@ describe('TicketSourcesUtils.readingNoneOf', () => {
     ];
 
     expect(sources.unreadOf({ sources: onGitHub, answers })).toEqual([
-      { id: 'p-gone', name: 'gone', reason: 'notRead' },
+      { id: 'p-gone', name: 'gone', reason: 'notRead', ticketsKey: 'repository' },
     ]);
     expect(sources.readingNoneOf({ sources: onGitHub, answers, tickets: [] })).toEqual([
-      { id: 'p-shop', name: 'shop', reason: 'readsNoTicket' },
+      { id: 'p-shop', name: 'shop', reason: 'readsNoTicket', ticketsKey: 'repository' },
     ]);
   });
 });

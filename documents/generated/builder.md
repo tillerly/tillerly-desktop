@@ -106,7 +106,7 @@ The prose is in [the node](../builder.md).
 
 ## Tests
 
-25 specs, 258 tests.
+25 specs, 264 tests.
 
 - [`apps/api/test/builder/builder-events-listener.spec.ts`](../../apps/api/test/builder/builder-events-listener.spec.ts) — 3 tests. What the Builder does with the facts that put a plan's tickets in it (D80): the listener over the handlers it registers, no Builder ticket found by the facts of its own flow, and the entries recorded. And a head commit delivered late: the listener reads the head the ticket is at now.
   - BuilderEventsListener: the facts that put a plan’s tickets in the Builder (D80) — 2
@@ -123,17 +123,18 @@ The prose is in [the node](../builder.md).
   - BuilderTimelineUtils.stateOf — 4
 - [`apps/api/test/builder/planned-tickets.spec.ts`](../../apps/api/test/builder/planned-tickets.spec.ts) — 1 test. The plans already implementing put their tickets in the Builder when the service starts (D80), not awaited: a read that fails then is logged, and never left a rejection nobody handles, which Node answers by stopping the process.
   - PlannedTicketsService.onApplicationBootstrap — 1
-- [`apps/api/test/builder/project-tickets.spec.ts`](../../apps/api/test/builder/project-tickets.spec.ts) — 17 tests. Proves `ProjectTicketsService` over stand-ins of the projects, Planning and Delivery, with the real code hosts' and trackers' services and utils: the checks of Start (`admit`) — a ticket read by its project's filter or of its project key (D132), a ticket of a plan, an epic, another project key, a project without Tickets, without a site or disabled, each refused with its code, and an existing branch chosen (D136) —, and the list of the enabled projects' tickets, each with the projects that read it, its site and why a project is not read.
+- [`apps/api/test/builder/project-tickets.spec.ts`](../../apps/api/test/builder/project-tickets.spec.ts) — 18 tests. Proves `ProjectTicketsService` over stand-ins of the projects, Planning and Delivery, with the real code hosts' and trackers' services and utils: the checks of Start (`admit`) — a ticket read by its project's filter or of its project key (D132), a ticket of a plan, an epic, another project key, a project without Tickets, without a site or disabled, each refused with its code, and an existing branch chosen (D136) —, and the list of the enabled projects' tickets, each with the projects that read it, its site and why a project is not read.
   - ProjectTicketsService.admit: an existing branch chosen at Start (D136) — 3
   - ProjectTicketsService.admit: the checks of Start — 8
-  - ProjectTicketsService.list: the tickets of the enabled projects — 6
+  - ProjectTicketsService.list: the tickets of the enabled projects — 7
 - [`apps/api/test/builder/start-builder-ticket.spec.ts`](../../apps/api/test/builder/start-builder-ticket.spec.ts) — 3 tests. Proves the body of Start: `withPlan` absent or `true` starts with a plan, `false` without, and a string is refused.
   - The body of Start: with a plan, or without — 3
 - [`apps/api/test/builder/step-session.spec.ts`](../../apps/api/test/builder/step-session.spec.ts) — 9 tests. Proves `StepSessionUtils` (D219): a Step says queued, with its session's blocked reason, while a session of it waits to start and none of them runs — the planner's and the publisher's on the ticket's own plan, the resolver's on its T1, its planned ticket or its key —, only from a state the session's start moves it out of, with the reason of the first queued; a session of another ticket — a follow-up of another key included, whose unknown links are no link —, of the plan of Plans a planned ticket is of, or of the triage moves nothing; and what links the sessions to a list of tickets.
   - StepSessionUtils.shownStepsOf — 8
   - StepSessionUtils.refsOf — 1
-- [`apps/api/test/builder/ticket-sources.spec.ts`](../../apps/api/test/builder/ticket-sources.spec.ts) — 11 tests. Proves `TicketSourcesUtils` alone: a project on a known site is a source, and one without Tickets, without a site, naming no project (`noTicketsKey`) or one of another shape (`badTicketsKey`, D134) is not, named with why; the sites grouped, the outcomes kept with each answer's `unread`, the rules of a site (`rulesAt`); a project its site left unread is `notRead`, and those whose filter read nothing on a site read whole are `readsNoTicket`.
+- [`apps/api/test/builder/ticket-sources.spec.ts`](../../apps/api/test/builder/ticket-sources.spec.ts) — 13 tests. Proves `TicketSourcesUtils` alone: a project on a known site is a source, and one without Tickets, without a site, naming no project (`noTicketsKey`) or one of another shape (`badTicketsKey`, D134) is not, named with why; the sites grouped, the outcomes kept with each answer's `unread`, the rules of a site (`rulesAt`); a project its site left unread is `notRead`, and those whose filter read nothing on a site read whole are `readsNoTicket`.
   - TicketSourcesUtils.sourcesOf — 5
+  - TicketSourcesUtils.onceEach — 2
   - TicketSourcesUtils.bySite — 1
   - TicketSourcesUtils.outcomesOf — 1
   - TicketSourcesUtils.rulesAt — 1
@@ -150,8 +151,8 @@ The prose is in [the node](../builder.md).
   - BuilderTicketPage, the page of a Builder ticket — 16
   - BuilderTicketPage, a colleague's Builder ticket — 2
   - BuilderTicketPage, Reassign (D59) — 2
-- [`apps/web/src/features/builder/BuilderStartPage.test.tsx`](../../apps/web/src/features/builder/BuilderStartPage.test.tsx) — 16 tests. Proves Start Workflow against MSW, with its sidebar and toasts, the detail a sheet in jsdom's narrow window: the tickets listed and Load more, a search and Clear filters, the projects not read named, the sidebar's filters in the URL, and a ticket chosen and started with or without a plan, on a new or an existing branch (D136), the API's refusal under the button.
-  - BuilderStartPage, the list — 5
+- [`apps/web/src/features/builder/BuilderStartPage.test.tsx`](../../apps/web/src/features/builder/BuilderStartPage.test.tsx) — 17 tests. Proves Start Workflow against MSW, with its sidebar and toasts, the detail a sheet in jsdom's narrow window: the tickets listed and Load more, a search and Clear filters, the projects not read named, the sidebar's filters in the URL, and a ticket chosen and started with or without a plan, on a new or an existing branch (D136), the API's refusal under the button.
+  - BuilderStartPage, the list — 6
   - BuilderStartPage, the filters in the sidebar — 5
   - BuilderStartPage, the ticket chosen and its Start — 6
 - [`apps/web/src/features/builder/builder-start.test.ts`](../../apps/web/src/features/builder/builder-start.test.ts) — 9 tests. Proves whether a row of Start Workflow can start and how (`builderStartOf`): where one repository rule names it, in the Builder, or blocked with its reason — a ticket in progress starting only when assigned to the credential's account or cancelled in the Builder —; the startable rows first; and the body of Start, with or without a plan, on a branch chosen.
@@ -163,9 +164,10 @@ The prose is in [the node](../builder.md).
 - [`apps/web/src/features/builder/flow-layout.test.ts`](../../apps/web/src/features/builder/flow-layout.test.ts) — 3 tests. Proves the layout of a Builder ticket's flow: the seven Steps as boxes in a row, the current one marked, each arrow to the next, and the pull request's loop back to the resolver, which moves when the resolver works again.
   - stepNodesOf — 1
   - stepEdgesOf — 2
-- [`apps/web/src/features/builder/project-tickets.test.ts`](../../apps/web/src/features/builder/project-tickets.test.ts) — 4 tests. Proves what Start Workflow says of the projects' sources: no source at all (`hasNoSource`), never when every site failed, and the projects not read named by reason, in a sentence each (`unconfiguredOf`, D134).
+- [`apps/web/src/features/builder/project-tickets.test.ts`](../../apps/web/src/features/builder/project-tickets.test.ts) — 6 tests. Proves what Start Workflow says of the projects' sources: no source at all (`hasNoSource`), never when every site failed, and the projects not read named by reason, in a sentence each (`unconfiguredOf`, D134).
   - hasNoSource — 2
-  - unconfiguredOf — 2
+  - unconfiguredOf — 3
+  - isReadWhole — 1
 - [`apps/web/src/features/builder/queries.test.ts`](../../apps/web/src/features/builder/queries.test.ts) — 2 tests. What each write of the Builder makes the dashboard read again, through `invalidatedBy`: Start and Cancel a session and a ticket (D197) — the slots, the Builder, Work, the plans and the alerts —; QA done the ticket alone. Cancel leaves the cancelled ticket's own read, which its page stops.
   - the writes of the Builder — 2
 - [`apps/web/src/features/builder/sprints.test.ts`](../../apps/web/src/features/builder/sprints.test.ts) — 2 tests. Proves the order of the sprints — the active first, then the future ones from the next, then the closed ones from the latest — and the backlog: a ticket in no sprint or only in closed ones.
