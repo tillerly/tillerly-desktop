@@ -51,19 +51,25 @@ export const connectorFormOf = ({
 
 const editOr = <T>(edit: T | undefined, saved: T): T => (edit === undefined ? saved : edit);
 
-// The connector as its form shows it, each field the member's edit when there is one.
+// Whether the edits type a new secret — a token, an API key —: the account alone is none.
+const newSecretIn = (edits: ConnectorEdits): boolean =>
+  [edits.secret, edits.applicationKey].some((value) => value !== undefined && value !== '');
+
+// The connector as its form shows it, each field the member's edit when there is one. A new secret
+// empties the expiry, the stored day being the old token's: the new one's is asked again (D223).
 export const withConnectorEdits = (
   connector: ConnectorView,
   edits: ConnectorEdits,
 ): ConnectorFormValues => {
   const saved = connectorFormOf(connector);
+  const expiry = newSecretIn(edits) ? '' : saved.expiresAt;
   return {
     url: editOr(edits.url, saved.url),
     harnessServerName: editOr(edits.harnessServerName, saved.harnessServerName),
     username: editOr(edits.username, saved.username),
     secret: editOr(edits.secret, saved.secret),
     applicationKey: editOr(edits.applicationKey, saved.applicationKey),
-    expiresAt: editOr(edits.expiresAt, saved.expiresAt),
+    expiresAt: editOr(edits.expiresAt, expiry),
   };
 };
 
@@ -126,8 +132,13 @@ export const secretNoteOf = (connector: ConnectorView, values: ConnectorFormValu
   return connector.credential === null ? null : 'secretHint';
 };
 
-// What the footer's button says: once a secret is typed, Connect while none is stored, else
-// Replace the credential; Save for anything else.
+// Whether Test is offered: it tests the stored credential, so not while a new one is typed — the
+// footer's button tests that one before it is stored (D223).
+export const testOffered = (connector: ConnectorView, values: ConnectorFormValues): boolean =>
+  !secretTyped(connector, values);
+
+// What the footer's button says: once a secret is typed, Test and connect while none is stored, else
+// Test and replace; Save for anything else.
 export type PrimaryAction = 'connect' | 'replace' | 'save';
 
 export const primaryOf = (connector: ConnectorView, values: ConnectorFormValues): PrimaryAction => {

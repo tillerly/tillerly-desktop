@@ -35,7 +35,7 @@ export interface ApiVerdict {
 // A row of the table of an API connector's outcomes: the first that applies decides.
 export interface ApiVerdictRule {
   applies: (results: readonly ApiCheckResult[]) => boolean;
-  verdict: (message: string) => ApiVerdict;
+  verdict: (results: readonly ApiCheckResult[]) => ApiVerdict;
 }
 
 export interface ProbeOutcome {

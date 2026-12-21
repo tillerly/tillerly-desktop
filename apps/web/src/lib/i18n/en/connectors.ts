@@ -72,8 +72,9 @@ export const connectors = {
     },
     // The footer's one button, by what it sends.
     primary: {
-      connect: 'Connect',
-      replace: 'Replace the credential',
+      // The typed credential is tested before it is stored (D223): the button says so.
+      connect: 'Test and connect',
+      replace: 'Test and replace',
       save: 'Save',
     },
     test: 'Test',

@@ -59,7 +59,7 @@ test.describe('Settings › Connectors: a credential stored and tested in the de
     const detail = await chooseConnector(page, 'Bitbucket');
     await detail.getByLabel('Account email').fill('developer@acme.test');
     await detail.getByLabel('API token').fill(REFUSED_TOKEN);
-    await detail.getByRole('button', { name: 'Connect' }).click();
+    await detail.getByRole('button', { name: 'Test and connect' }).click();
 
     await expect(
       detail.getByText(
@@ -104,7 +104,7 @@ test.describe('Settings › Connectors: a credential stored and tested in the de
 
     const detail = await chooseConnector(page, 'Bitbucket');
     await detail.getByLabel('API token').fill(REFUSED_TOKEN);
-    await detail.getByRole('button', { name: 'Replace the credential' }).click();
+    await detail.getByRole('button', { name: 'Test and replace' }).click();
 
     await expect(
       detail.getByText(/^Bitbucket refused this token, so it was not saved and nothing changed/),
@@ -122,7 +122,7 @@ test.describe('Settings › Connectors: a credential stored and tested in the de
     const detail = await chooseConnector(page, 'Bitbucket');
     await detail.getByLabel('Account email').fill('developer@acme.test');
     await detail.getByLabel('API token').fill(WORKING_TOKEN);
-    await detail.getByRole('button', { name: 'Connect' }).click();
+    await detail.getByRole('button', { name: 'Test and connect' }).click();
 
     const saved = page.getByText('Bitbucket saved');
     await expect(saved).toBeVisible();
@@ -144,9 +144,11 @@ test.describe('Settings › Connectors: a credential stored and tested in the de
     await expect(detail.getByRole('button', { name: 'Remove', exact: true })).toBeVisible();
     await detail.getByLabel('API token').fill('another-token');
     await expect(
-      detail.getByRole('button', { name: 'Replace the credential', exact: true }),
+      detail.getByRole('button', { name: 'Test and replace', exact: true }),
     ).toBeEnabled();
-    await expect(detail.getByRole('button', { name: 'Connect', exact: true })).toHaveCount(0);
+    await expect(detail.getByRole('button', { name: 'Test and connect', exact: true })).toHaveCount(
+      0,
+    );
   });
 
   test('Given an expiry already past — a year typed as two digits —, when the member connects the token, then the detail says the day is past, nothing is saved, and the page reads again whole; the date field offers today at the earliest (D214)', async ({
@@ -158,7 +160,7 @@ test.describe('Settings › Connectors: a credential stored and tested in the de
     const expires = detail.getByLabel('Expires on');
     await expect(expires).toHaveAttribute('min', /^\d{4}-\d{2}-\d{2}$/);
     await expires.fill('0026-10-01');
-    await detail.getByRole('button', { name: 'Connect' }).click();
+    await detail.getByRole('button', { name: 'Test and connect' }).click();
 
     const past = detail.getByText(
       '0026-10-01 is already past: a credential expires today at the earliest.',
@@ -178,7 +180,7 @@ test.describe('Settings › Connectors: a credential stored and tested in the de
     await detail.getByLabel('Account email').fill('developer@acme.test');
     await detail.getByLabel('API token').fill(WORKING_TOKEN);
     await detail.getByLabel('Expires on').fill('0026-10-01');
-    await detail.getByRole('button', { name: 'Connect' }).click();
+    await detail.getByRole('button', { name: 'Test and connect' }).click();
     const refused = detail.getByText(/is already past: a credential expires today at the earliest/);
     await refused.scrollIntoViewIfNeeded();
     await expect(refused).toBeVisible();
@@ -208,6 +210,9 @@ test.describe('Settings › Connectors: a credential stored and tested in the de
   test('Given the member adding their own MCP server, when they name it workflow or give it a javascript: address, or an http one of another machine, then each field is refused with why and nothing is added (D153, D221)', async ({
     page,
   }) => {
+    // The page read first, as a person sees it: a menu opened while it still loads can close as the
+    // page settles.
+    await expect(connectorRowOf(page, 'GitHub')).toBeVisible();
     await page.getByRole('button', { name: 'Add a connector' }).click();
     await page.getByRole('menuitem', { name: 'Your own MCP server' }).click();
     const dialog = page.getByRole('dialog', { name: 'Add an MCP server' });
@@ -438,7 +443,7 @@ test.describe('Settings › Connectors: what the detail and the banner say of a 
       'developer@acme.test',
     );
     await detail.getByLabel('API token').fill(WORKING_TOKEN);
-    await detail.getByRole('button', { name: 'Replace the credential', exact: true }).click();
+    await detail.getByRole('button', { name: 'Test and replace', exact: true }).click();
 
     await expect(page.getByText('Jira saved')).toBeVisible();
     await expect(detail.getByText(/needs the account email/)).toHaveCount(0);
@@ -463,6 +468,38 @@ test.describe('Settings › Connectors: what the detail and the banner say of a 
     await expect(
       page.getByRole('alert').filter({ hasText: 'Jira credential expires in 7 days' }),
     ).toBeVisible();
+  });
+
+  test('Given Jira’s credential expiring in 7 days, when the member types a new token, then Test is not offered and the expiry starts empty; tested and replaced, the alert the renewal answers is gone (D223)', async ({
+    page,
+  }) => {
+    const api = new StackApi(page);
+    await api.connectJira();
+    const jira = await api.connector('jira');
+    await api.write('PUT', `/connectors/${jira.id}/credential`, {
+      label: 'Jira token',
+      username: 'developer@acme.test',
+      token: WORKING_TOKEN,
+      expiresAt: isoDayOf(dayAfter(7)),
+    });
+    await page.goto('/settings/connectors');
+    const expiring = page
+      .getByRole('alert')
+      .filter({ hasText: 'Jira credential expires in 7 days' });
+    await expect(expiring).toBeVisible();
+
+    const detail = await chooseConnector(page, 'Jira');
+    await detail.getByLabel('API token').fill('a-renewed-jira-token');
+    await expect(detail.getByRole('button', { name: 'Test', exact: true })).toHaveCount(0);
+    const expiry = detail.getByLabel('Expires on');
+    await expiry.scrollIntoViewIfNeeded();
+    await expect(expiry).toHaveValue('');
+    await detail.getByRole('button', { name: 'Test and replace', exact: true }).click();
+
+    await expect(page.getByText('Jira saved')).toBeVisible();
+    await expect(connectorRowOf(page, 'Jira')).toContainText('Connected');
+    await expect(connectorRowOf(page, 'Jira')).not.toContainText('Expires in');
+    await expect(expiring).toHaveCount(0);
   });
 
   test('Given Jira’s credential whose last valid day was yesterday, when the page shows it, then its row, its black card and the banner write that day one way, in words', async ({

@@ -19,6 +19,7 @@ import {
   connectorSavesOf,
   nothingToSave,
   primaryOf,
+  testOffered,
   tokenAskedAgain,
   withConnectorEdits,
   type ConnectorFormValues,
@@ -189,13 +190,15 @@ export const ConnectorDetail = ({ connector, editing }: ConnectorDetailProps) =>
           <Button variant="outline" disabled={!changed} onClick={() => reset()}>
             {t('detail.discard')}
           </Button>
-          <BusyButton
-            variant="outline"
-            busy={check.isPending}
-            onClick={() => check.mutate(connector.id)}
-          >
-            {t('detail.test')}
-          </BusyButton>
+          {testOffered(connector, values) && (
+            <BusyButton
+              variant="outline"
+              busy={check.isPending}
+              onClick={() => check.mutate(connector.id)}
+            >
+              {t('detail.test')}
+            </BusyButton>
+          )}
           <BusyButton
             busy={save.isPending}
             disabled={!changed || tokenAskedAgain(connector, values)}

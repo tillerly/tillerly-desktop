@@ -45,7 +45,7 @@ test.describe('GitLab as a code host: its token tested, its projects imported', 
     await expect(steps.nth(3)).toContainText('Execute on MCP tool');
     await expect(detail).toContainText('MCP client access → Allow connection to GitLab');
     await detail.getByLabel(/token/i).fill(WORKING_TOKEN);
-    await detail.getByRole('button', { name: 'Connect' }).click();
+    await detail.getByRole('button', { name: 'Test and connect' }).click();
 
     await expect(connectorRowOf(page, 'GitLab')).toContainText('Connected');
     // The test asked GitLab's MCP server too, under the card's URL, as the agents reach it (D166).
@@ -58,7 +58,7 @@ test.describe('GitLab as a code host: its token tested, its projects imported', 
   }) => {
     const detail = await openEmptyGitLabCard(page, `${VENDORS_URL}${GITLAB_PATH}///`);
     await detail.getByLabel(/token/i).fill(WORKING_TOKEN);
-    await detail.getByRole('button', { name: 'Connect' }).click();
+    await detail.getByRole('button', { name: 'Test and connect' }).click();
 
     await expect(connectorRowOf(page, 'GitLab')).toContainText('Connected');
     await expect(detail).toContainText("The agents can use GitLab's MCP server: 5 tools");
@@ -68,19 +68,19 @@ test.describe('GitLab as a code host: its token tested, its projects imported', 
     expect(listed.repositories.map(({ slug }) => slug)).toEqual(FAKE_GITLAB_PROJECTS);
   });
 
-  test('Given a legacy token, which GitLab’s REST API takes and its MCP server refuses, when the member connects it, then its row says it is refused, and its detail says the agents’ MCP server refused it, in GitLab’s words (D166)', async ({
+  test('Given a legacy token, which GitLab’s REST API takes and its MCP server refuses, when the member connects it, then its detail says the agents’ MCP server refused it, in GitLab’s words, and that it was not saved: the row stays not connected (D166, D223)', async ({
     page,
   }) => {
     const detail = await openEmptyGitLabCard(page);
     await detail.getByLabel(/token/i).fill(LEGACY_GITLAB_TOKEN);
-    await detail.getByRole('button', { name: 'Connect' }).click();
+    await detail.getByRole('button', { name: 'Test and connect' }).click();
 
-    await expect(connectorRowOf(page, 'GitLab')).toContainText('Refused on');
     await expect(detail).toContainText(
-      "GitLab's MCP server, which the agents use, refused the token (403)",
+      "GitLab refused this token, so it was not saved and nothing changed: GitLab's MCP server, which the agents use, refused the token (403)",
     );
     await expect(detail).toContainText('insufficient_scope');
-    await expect(detail.getByRole('region', { name: 'Blocks your runs' })).toBeVisible();
+    await expect(connectorRowOf(page, 'GitLab')).toContainText('Not connected');
+    await expect(detail.getByRole('region', { name: 'Blocks your runs' })).toHaveCount(0);
     await expect(detail).not.toContainText(LEGACY_GITLAB_TOKEN);
   });
 

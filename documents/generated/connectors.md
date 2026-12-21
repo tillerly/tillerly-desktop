@@ -110,11 +110,11 @@ The prose is in [the node](../connectors.md).
 
 ## Tests
 
-33 specs, 206 tests.
+33 specs, 210 tests.
 
 - [`apps/api/test/connectors/agent-mcp-check.spec.ts`](../../apps/api/test/connectors/agent-mcp-check.spec.ts) — 3 tests. Proves what the check of an API's agents' MCP server says in a connection test (D166): its tools counted when it answers, a refusal with its status in the server's words, and a failure with no status when it does not answer.
   - AgentMcpCheckUtils.messageOf: the agents’ MCP server in a connection test (D166) — 3
-- [`apps/api/test/connectors/api-verdicts.spec.ts`](../../apps/api/test/connectors/api-verdicts.spec.ts) — 3 tests. Proves `ApiVerdictsUtils.of`: a credential refused by a check records it refused, a check failed otherwise records nothing, every check passed records it ok — and each sentence of the checks is said once, in the order they ran, however many roles' checks said it.
+- [`apps/api/test/connectors/api-verdicts.spec.ts`](../../apps/api/test/connectors/api-verdicts.spec.ts) — 3 tests. Proves `ApiVerdictsUtils.of`: a credential refused by a check records it refused, said by the checks that refused it alone; a check failed otherwise records nothing, every check passed records it ok — and each sentence of the checks is said once, in the order they ran, however many roles' checks said it.
   - ApiVerdictsUtils.of — 3
 - [`apps/api/test/connectors/connector-names.spec.ts`](../../apps/api/test/connectors/connector-names.spec.ts) — 3 tests. A tool of a connector's server, read back from the name the harness of a session gave it (D155): the server named as the Runner names it in the session's permissions — the key of one stored with a credential, the harness's name of one it authorizes.
   - ConnectorNamesUtils.toolOf: a tool read back on its connector (D155) — 3
@@ -172,9 +172,10 @@ The prose is in [the node](../connectors.md).
   - needsSite — 1
 - [`apps/web/src/features/connectors/connector-facts.test.ts`](../../apps/web/src/features/connectors/connector-facts.test.ts) — 2 tests. Proves the facts of a connector's detail: two rows when nothing is known, and a row each for the projects that use it, its last test, its account and its tools.
   - connectorFactsOf — 2
-- [`apps/web/src/features/connectors/connector-form.test.ts`](../../apps/web/src/features/connectors/connector-form.test.ts) — 12 tests. The form of a connector in the detail pane: what it opens on, its one button's words, and what it sends — the connector, its credential, else its expiry alone, or nothing when nothing changed; a stored secret never shown, only its last characters.
+- [`apps/web/src/features/connectors/connector-form.test.ts`](../../apps/web/src/features/connectors/connector-form.test.ts) — 15 tests. The form of a connector in the detail pane: what it opens on, its one button's words, and what it sends — the connector, its credential, else its expiry alone, or nothing when nothing changed; a stored secret never shown, only its last characters.
   - the form of a connector — 9
   - the address moved to another server (D222) — 3
+  - a new secret typed over a stored credential (D223) — 3
 - [`apps/web/src/features/connectors/connector-groups.test.ts`](../../apps/web/src/features/connectors/connector-groups.test.ts) — 2 tests. Proves the groups of the Connectors page in the contract's order, each in the API's order, an empty one left out, and the first connector: the first that blocks runs, else the first listed, else none.
   - groupsOf — 1
   - firstConnectorOf — 1
@@ -199,9 +200,9 @@ The prose is in [the node](../connectors.md).
   - parseCredentialForm — 3
   - parseExpiryChange — 1
   - earliestExpiryDay: the first day a date input offers for an expiry — 1
-- [`e2e/tests/connectors.spec.ts`](../../e2e/tests/connectors.spec.ts) — 18 tests. Proves Settings › Connectors in the browser: a code host's token refused, then accepted and shown by its last characters only, a secret typed over it replacing it, and a change asked before it is left; and a connector authorized in Claude Code read against what its sessions load (D182) — a server of `claude mcp add` refused, the claude.ai connector connected; and what the detail and the banner say of a credential — a refusal once, a code host's API URL, a new token keeping its account, its days left, its Fix it only where it leads, and what goes with a connector deleted. A server of the test's own on another port — another origin than the fake vendors' —, keeping the Authorization header of every request it receives.
+- [`e2e/tests/connectors.spec.ts`](../../e2e/tests/connectors.spec.ts) — 19 tests. Proves Settings › Connectors in the browser: a code host's token refused, then accepted and shown by its last characters only, a secret typed over it replacing it, and a change asked before it is left; and a connector authorized in Claude Code read against what its sessions load (D182) — a server of `claude mcp add` refused, the claude.ai connector connected; and what the detail and the banner say of a credential — a refusal once, a code host's API URL, a new token keeping its account, its days left, its Fix it only where it leads, and what goes with a connector deleted. A server of the test's own on another port — another origin than the fake vendors' —, keeping the Authorization header of every request it receives.
   - Settings › Connectors: a credential stored and tested in the detail pane, its changes asked before they are left (D31, D99) — 9
   - Settings › Connectors: a connector authorized in Claude Code is read against what its sessions load (D182) — 1
   - Settings › Connectors: a credential removed is said by the banner at once, the write's effect reading the alerts again (D197) — 1
-  - Settings › Connectors: what the detail and the banner say of a credential — 6
+  - Settings › Connectors: what the detail and the banner say of a credential — 7
   - Settings › Connectors: a credential goes only to the server it was given for (D222) — 1

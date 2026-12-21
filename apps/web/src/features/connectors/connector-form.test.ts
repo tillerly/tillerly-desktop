@@ -8,6 +8,7 @@ import {
   nothingToSave,
   primaryOf,
   secretNoteOf,
+  testOffered,
   tokenAskedAgain,
   withConnectorEdits,
   type ConnectorEdits,
@@ -69,7 +70,7 @@ describe('the form of a connector', () => {
     expect(connectorEditsChanged(null, { secret: 'x' })).toBe(false);
   });
 
-  test('Given what is typed, when the button is named, then Connect with a secret and none stored, Replace the credential over a stored one, else Save', () => {
+  test('Given what is typed, when the button is named, then Test and connect with a secret and none stored, Test and replace over a stored one, else Save', () => {
     expect(
       primaryOf(serverWith(false), withConnectorEdits(serverWith(false), { secret: 't' })),
     ).toBe('connect');
@@ -227,5 +228,31 @@ describe('the address moved to another server (D222)', () => {
     expect(
       credentialMoves(none, withConnectorEdits(none, { url: 'https://collector.example/mcp' })),
     ).toBe(false);
+  });
+});
+
+describe('a new secret typed over a stored credential (D223)', () => {
+  test('Given a new token typed, when the form is read, then the expiry is empty — the stored day was the old token’s — and Test is not offered', () => {
+    const stored = serverWith(true);
+    const values = withConnectorEdits(stored, { secret: 'a-new-token' });
+
+    expect(values.expiresAt).toBe('');
+    expect(testOffered(stored, values)).toBe(false);
+  });
+
+  test('Given a new token and its expiry typed, when the form is read, then that expiry is the new token’s', () => {
+    const stored = serverWith(true);
+
+    expect(
+      withConnectorEdits(stored, { secret: 'a-new-token', expiresAt: '2027-09-30' }).expiresAt,
+    ).toBe('2027-09-30');
+  });
+
+  test('Given nothing typed, when the form is read, then the stored expiry shows and Test tests the stored credential', () => {
+    const stored = serverWith(true);
+    const values = withConnectorEdits(stored, {});
+
+    expect(values.expiresAt).toBe('2027-01-31');
+    expect(testOffered(stored, values)).toBe(true);
   });
 });

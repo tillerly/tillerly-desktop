@@ -21,7 +21,7 @@ test.describe('GitHub as a code host: its token tested, its repositories importe
 
     const detail = await chooseConnector(page, 'GitHub');
     await detail.getByLabel(/token/i).fill(WORKING_TOKEN);
-    await detail.getByRole('button', { name: 'Connect' }).click();
+    await detail.getByRole('button', { name: 'Test and connect' }).click();
 
     await expect(connectorRowOf(page, 'GitHub')).toContainText('Connected');
     await expect(detail).not.toContainText(WORKING_TOKEN);

@@ -302,7 +302,7 @@ describe('ConnectorProbesService.check: what a test records on a stored credenti
     expect(recorded).toEqual([]);
   });
 
-  test('Given GitHub’s card whose token one check refuses (401), when it is tested, then the credential is recorded refused', async () => {
+  test('Given GitHub’s card whose token one check refuses (401), when it is tested, then the credential is recorded refused, in the words of the check that refused it alone', async () => {
     const { recorded } = await testedOf(
       'github',
       () => Promise.reject(new Error('not called')),
@@ -318,8 +318,7 @@ describe('ConnectorProbesService.check: what a test records on a stored credenti
       {
         credential,
         status: 'error',
-        message:
-          'GitHub refused the token (401); Can read the pull requests of acme/shop; Can read the workflow runs of acme/shop',
+        message: 'GitHub refused the token (401)',
       },
     ]);
   });

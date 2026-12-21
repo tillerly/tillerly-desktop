@@ -399,7 +399,7 @@ describe('ConnectorsPage', () => {
 
     // when
     await user.type(within(detail).getByLabelText('Token'), 'sntryu_4f1c9c9a');
-    await user.click(within(detail).getByRole('button', { name: 'Connect' }));
+    await user.click(within(detail).getByRole('button', { name: 'Test and connect' }));
 
     // then
     expect(await screen.findByText('Sentry saved')).toBeTruthy();
@@ -427,7 +427,7 @@ describe('ConnectorsPage', () => {
     );
 
     await user.type(within(detail).getByLabelText('Token'), '   ');
-    await user.click(within(detail).getByRole('button', { name: 'Connect' }));
+    await user.click(within(detail).getByRole('button', { name: 'Test and connect' }));
 
     expect(await within(detail).findByText('The token is required')).toBeTruthy();
     expect((within(detail).getByLabelText('Token') as HTMLInputElement).value).toBe('   ');
@@ -440,7 +440,7 @@ describe('ConnectorsPage', () => {
 
     await user.type(within(detail).getByLabelText('API token'), 'ATATT3x');
 
-    expect(within(detail).getByRole('button', { name: 'Replace the credential' })).toBeTruthy();
+    expect(within(detail).getByRole('button', { name: 'Test and replace' })).toBeTruthy();
     await user.click(within(detail).getByRole('button', { name: 'Discard' }));
     expect((within(detail).getByLabelText('API token') as HTMLInputElement).value).toBe('');
     expect(within(detail).getByRole('button', { name: 'Save' }).hasAttribute('disabled')).toBe(
@@ -576,7 +576,7 @@ describe('ConnectorsPage', () => {
     await user.clear(url);
     await user.type(url, 'https://sentry.example.com/mcp');
     await user.type(within(detail).getByLabelText('Token'), 'sntryu_4f1c9c9a');
-    await user.click(within(detail).getByRole('button', { name: 'Connect' }));
+    await user.click(within(detail).getByRole('button', { name: 'Test and connect' }));
 
     await expect
       .poll(() => calls)
