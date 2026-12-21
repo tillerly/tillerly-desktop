@@ -128,12 +128,11 @@ test.describe('GitHub Issues: a project’s tickets on GitHub, listed and starte
     await page.goto(START_WORKFLOW);
 
     await expect(startRowOf(page, CATALOG_KEY)).toHaveCount(1);
-    await expect(
-      page.getByText(
-        `No ticket read for ${shop.name}: its Tickets filter matches none. Check its Issues repository and its label.`,
-      ),
-    ).toBeVisible();
-    await expect(page.getByText(/Check its project key/)).toHaveCount(0);
+    // Other specs' projects whose filters read none may share its notice: one sentence per field.
+    const readsNone = page.getByText(new RegExp(`^No ticket read for .*\\b${shop.name}\\b`));
+    await expect(readsNone).toBeVisible();
+    await expect(readsNone).toContainText(/Check (its|the) Issues repository/);
+    await expect(readsNone).not.toContainText('project key');
   });
 
   test('Given a project on GitHub with its issues and one on Bitbucket with its tickets on Jira, when Start Workflow opens, then both are listed; and a code host chosen in the sidebar lists only the tickets of its repositories, the choice in the URL', async ({

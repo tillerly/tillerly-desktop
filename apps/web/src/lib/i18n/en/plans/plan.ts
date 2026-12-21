@@ -96,6 +96,8 @@ export const planWords = {
   // taken out at once.
   repositories: {
     title: 'The planner reads',
+    // On the plan of a ticket started without a plan: no planner reads it.
+    holder: 'Its repository',
     add: 'Add repository',
     search: 'Search your repositories',
     noMatch: 'No other enabled repository matches.',

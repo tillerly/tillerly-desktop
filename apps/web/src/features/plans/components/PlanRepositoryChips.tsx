@@ -22,6 +22,7 @@ import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { Async } from '@tillerly/ui/organisms/Async';
 import { addRepositoryBody, removeRepositoryBody } from '../form/plan-settings';
 import { useUpdatePlan } from '../queries';
+import { addsRepositories, repositoriesTitleOf } from '../holder';
 import { addableOf, isRemovable } from '../repositories';
 import type { ProjectView } from '@tillerly/contracts/projects/projects.types';
 
@@ -158,7 +159,7 @@ const AddIfMine = ({ mine, own, busy, onAdd }: AddProps & { mine: boolean }) => 
 };
 
 // Under the plan's title: the repositories the planner reads, a chip each, and + Add
-// repository. Its owner adds one or takes one out at once — the planner reads an added one from its
+// repository — on a plan that only holds its ticket, its repository alone (D228). Its owner adds one or takes one out at once — the planner reads an added one from its
 // next turn, and the conversation says who changed what; a colleague reads them. A refusal is said
 // under the chips.
 export const PlanRepositoryChips = ({ plan }: { plan: PlanDetailView }) => {
@@ -177,7 +178,7 @@ export const PlanRepositoryChips = ({ plan }: { plan: PlanDetailView }) => {
     <div className="flex shrink-0 flex-col gap-1 border-b px-6 py-2">
       <div className="flex flex-wrap items-center gap-1.5">
         <span id="plan-repositories" className="mr-1 text-xs text-text-3">
-          {t('repositories.title')}
+          {t(repositoriesTitleOf(plan))}
         </span>
         <ul aria-labelledby="plan-repositories" className="flex flex-wrap items-center gap-1.5">
           {plan.repositories.map((repository) => (
@@ -196,7 +197,7 @@ export const PlanRepositoryChips = ({ plan }: { plan: PlanDetailView }) => {
           ))}
         </ul>
         <AddIfMine
-          mine={mine}
+          mine={addsRepositories(plan, mine)}
           own={own}
           busy={update.isPending}
           onAdd={(project) =>

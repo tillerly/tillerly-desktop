@@ -274,6 +274,10 @@ test.describe('Builder: Start on an existing branch, its open pull request then 
       ),
     ).toBeVisible();
     await expect(main.getByText(/· brief/)).toHaveCount(0);
+    // Its header names its repository alone: no planner reads it, nor costs anything.
+    await expect(main.getByText('Its repository')).toBeVisible();
+    await expect(main.getByText('The planner reads')).toHaveCount(0);
+    await expect(main.getByRole('combobox', { name: 'Add repository' })).toHaveCount(0);
     await expect(main.getByRole('textbox', { name: 'Your message to the planner' })).toHaveCount(0);
     const openDetails = page.getByRole('button', { name: 'Details' });
     await expect(openDetails).toBeVisible();

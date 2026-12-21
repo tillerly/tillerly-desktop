@@ -688,6 +688,11 @@ describe('PlanPage', () => {
       ),
     ).toBeTruthy();
     expect(screen.queryByRole('textbox', { name: 'Your message to the planner' })).toBeNull();
+    // Its header names its repository, offers none to add, and no planner's cost.
+    expect(screen.getByText('Its repository')).toBeTruthy();
+    expect(screen.queryByText('The planner reads')).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Add repository' })).toBeNull();
+    expect(screen.queryByText(/^planner \$/)).toBeNull();
     const details = await openDetails();
     expect(within(details).queryByRole('button', { name: 'Start ready tickets' })).toBeNull();
     expect(within(details).queryByRole('button', { name: /^Publish/ })).toBeNull();
