@@ -73,12 +73,26 @@ export class ConnectorMapper {
     private readonly integrations: IntegrationsUtils,
   ) {}
 
-  toRecord({ projects, ...row }: ConnectorRow): ConnectorRecord {
+  toRecord(row: ConnectorRow): ConnectorRecord {
     return {
-      ...row,
+      tenantId: row.tenantId,
+      memberId: row.memberId,
+      id: row.id,
+      key: row.key,
+      name: row.name,
+      description: row.description,
+      kind: row.kind,
+      authMode: row.authMode,
+      authScheme: row.authScheme,
+      url: row.url,
+      harnessServerName: row.harnessServerName,
       tracker: storedTrackerSchema.parse(row.tracker),
+      builtIn: row.builtIn,
+      status: row.status,
+      statusMessage: row.statusMessage,
+      checkedAt: row.checkedAt,
       credential: row.credential && this.credentials.toRecord(row.credential),
-      usedBy: [...new Set(projects.map(({ project }) => project.name))].sort(),
+      usedBy: Array.from(new Set(row.projects.map(({ project }) => project.name))).sort(),
     };
   }
 
@@ -104,8 +118,18 @@ export class ConnectorMapper {
 
   toForUse(row: ConnectorForUseRow): ConnectorForUse {
     return {
-      ...row,
+      tenantId: row.tenantId,
+      memberId: row.memberId,
+      id: row.id,
+      key: row.key,
+      name: row.name,
+      kind: row.kind,
+      authMode: row.authMode,
+      authScheme: row.authScheme,
+      url: row.url,
+      harnessServerName: row.harnessServerName,
       tracker: storedTrackerSchema.parse(row.tracker),
+      builtIn: row.builtIn,
       credential: row.credential && this.credentials.toStored(row.credential),
     };
   }

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { ApiCheckResult, ApiVerdict, ApiVerdictRule } from '../probes.interface';
+import type { ApiCheckResult, ProbeVerdict, ApiVerdictRule } from '../probes.interface';
 
 // What separates the messages of a connector's checks, in the order they ran.
 const MESSAGES_SEPARATOR = '; ';
@@ -19,14 +19,14 @@ const VERDICTS: readonly ApiVerdictRule[] = [
     applies: (results) => results.some((result) => result.refused),
     verdict: (results) => ({
       outcome: { status: 'error', message: sentenceOf(results.filter((result) => result.refused)) },
-      validations: ['error'],
+      validation: 'error',
     }),
   },
   {
     applies: (results) => results.some((result) => !result.ok),
     verdict: (results) => ({
       outcome: { status: 'error', message: sentenceOf(results) },
-      validations: [],
+      validation: null,
     }),
   },
 ];
@@ -34,7 +34,7 @@ const VERDICTS: readonly ApiVerdictRule[] = [
 const PASSED: Pick<ApiVerdictRule, 'verdict'> = {
   verdict: (results) => ({
     outcome: { status: 'ok', message: sentenceOf(results) },
-    validations: ['ok'],
+    validation: 'ok',
   }),
 };
 
@@ -43,7 +43,7 @@ const PASSED: Pick<ApiVerdictRule, 'verdict'> = {
 // credential.
 @Injectable()
 export class ApiVerdictsUtils {
-  of(results: readonly ApiCheckResult[]): ApiVerdict {
+  of(results: readonly ApiCheckResult[]): ProbeVerdict {
     return (VERDICTS.find((rule) => rule.applies(results)) ?? PASSED).verdict(results);
   }
 }

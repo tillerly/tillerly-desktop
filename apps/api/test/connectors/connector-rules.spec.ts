@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import type { ConnectorRecord } from '../../src/connectors/connectors.interface';
 import { ConnectorRulesUtils } from '../../src/connectors/utils/connector-rules.utils';
 import { OWNER } from '../tenancy/owner-fixtures';
+import { ORIGIN_MOVE_FROM, ORIGIN_MOVES } from '../../src/connectors/connector-origins.constants';
 
 // Proves the delete refusals of `ConnectorRulesUtils`: a connector no project uses is deleted,
 // one projects use is refused `CONNECTOR_IN_USE` naming them, and a built-in one is refused for
@@ -118,4 +119,18 @@ describe('What a change of the address does to the credential (D222)', () => {
       rules.dropsCredential({ connector: grafanaOf(), change: { name: 'Grafana, renamed' } }),
     ).toBe(false);
   });
+});
+
+describe('The cases the Connectors page is held to as well (ORIGIN_MOVES, D222)', () => {
+  test.each(ORIGIN_MOVES)(
+    'Given the address moved to $to, when it is saved, then its credential is dropped: $moves',
+    ({ to, moves }) => {
+      expect(
+        rules.dropsCredential({
+          connector: grafanaOf({ url: ORIGIN_MOVE_FROM }),
+          change: { url: to },
+        }),
+      ).toBe(moves);
+    },
+  );
 });

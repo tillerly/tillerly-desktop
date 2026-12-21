@@ -271,6 +271,7 @@
         "apps/api/src/connectors/connectors.controller.ts",
         "apps/api/src/connectors/connectors.module.ts",
         "apps/api/src/connectors/connectors.service.ts",
+        "apps/api/src/connectors/connector-origins.constants.ts",
         "apps/api/src/connectors/run-connectors.service.ts",
         "apps/api/src/connectors/connector-health.service.ts",
         "apps/api/src/connectors/probes/",

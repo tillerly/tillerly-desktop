@@ -15,6 +15,7 @@ import type { z } from 'zod';
 import { parseWith, type FormResult } from '@tillerly/ui/lib/form/form';
 import { inputValueOf, orNull } from '@/lib/form/form';
 import { urlEdited } from './connector-card';
+import { SECRET_NOTE_LABEL, type ConnectorsKey } from './labels';
 import {
   credentialBody,
   dayInputOf,
@@ -51,9 +52,12 @@ export const connectorFormOf = ({
 
 const editOr = <T>(edit: T | undefined, saved: T): T => (edit === undefined ? saved : edit);
 
-// Whether the edits type a new secret — a token, an API key —: the account alone is none.
-const newSecretIn = (edits: ConnectorEdits): boolean =>
-  [edits.secret, edits.applicationKey].some((value) => value !== undefined && value !== '');
+// The inputs that hold a secret — a token, an API key —: the account alone (Basic's username) is none.
+const SECRET_INPUTS = ['secret', 'applicationKey'] as const;
+
+// Whether a new secret is typed, in the form or in its edits: the account alone is none.
+const newSecretIn = (typed: Partial<Record<(typeof SECRET_INPUTS)[number], string>>): boolean =>
+  SECRET_INPUTS.some((input) => (typed[input] ?? '') !== '');
 
 // The connector as its form shows it, each field the member's edit when there is one. A new secret
 // empties the expiry, the stored day being the old token's: the new one's is asked again (D223).
@@ -119,13 +123,16 @@ export const credentialMoves = (connector: ConnectorView, values: ConnectorFormV
 // The token asked again: the address moves to another server and none is typed, so that the save does
 // not leave the connector with none.
 export const tokenAskedAgain = (connector: ConnectorView, values: ConnectorFormValues): boolean =>
-  credentialMoves(connector, values) && !secretTyped(connector, values);
+  credentialMoves(connector, values) && !newSecretIn(values);
 
 // What the secret's field says under it: that the token is asked again, once the address moves
 // (D222); that the stored one is never shown again; or nothing, with none stored.
-export type SecretNote = 'tokenAgain' | 'secretHint' | null;
+export type SecretNote = 'tokenAgain' | 'secretHint';
 
-export const secretNoteOf = (connector: ConnectorView, values: ConnectorFormValues): SecretNote => {
+export const secretNoteOf = (
+  connector: ConnectorView,
+  values: ConnectorFormValues,
+): SecretNote | null => {
   if (credentialMoves(connector, values)) {
     return 'tokenAgain';
   }
@@ -134,8 +141,7 @@ export const secretNoteOf = (connector: ConnectorView, values: ConnectorFormValu
 
 // Whether Test is offered: it tests the stored credential, so not while a new one is typed — the
 // footer's button tests that one before it is stored (D223).
-export const testOffered = (connector: ConnectorView, values: ConnectorFormValues): boolean =>
-  !secretTyped(connector, values);
+export const testOffered = (values: ConnectorFormValues): boolean => !newSecretIn(values);
 
 // What the footer's button says: once a secret is typed, Test and connect while none is stored, else
 // Test and replace; Save for anything else.
@@ -244,11 +250,21 @@ export const connectorSavesOf = (
 export const nothingToSave = ({ connector, credential, expiry }: ConnectorSaves): boolean =>
   connector === null && credential === null && expiry === null;
 
+// What the secret's field says under it, as a key of the bundle (SECRET_NOTE_LABEL).
+const secretNoteKeyOf = (
+  connector: ConnectorView,
+  values: ConnectorFormValues,
+): ConnectorsKey | null => {
+  const note = secretNoteOf(connector, values);
+  return note === null ? null : SECRET_NOTE_LABEL[note];
+};
+
 // What a credential input shows while it is empty: the stored secret's last characters, the
 // account it names; and what the secret's field says under it (`secretNoteOf`).
 export interface InputHint {
   placeholder: string | undefined;
-  note: SecretNote;
+  // The key of what its field says under it; none for nothing.
+  note: ConnectorsKey | null;
 }
 
 export const inputHintsOf = (
@@ -258,7 +274,7 @@ export const inputHintsOf = (
   const credential = connector.credential;
   return {
     username: { placeholder: credential?.username ?? undefined, note: null },
-    secret: { placeholder: credential?.hint, note: secretNoteOf(connector, values) },
+    secret: { placeholder: credential?.hint, note: secretNoteKeyOf(connector, values) },
     applicationKey: { placeholder: credential === null ? undefined : '••••', note: null },
   };
 };

@@ -190,7 +190,7 @@ export const ConnectorDetail = ({ connector, editing }: ConnectorDetailProps) =>
           <Button variant="outline" disabled={!changed} onClick={() => reset()}>
             {t('detail.discard')}
           </Button>
-          {testOffered(connector, values) && (
+          {testOffered(values) && (
             <BusyButton
               variant="outline"
               busy={check.isPending}

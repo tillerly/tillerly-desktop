@@ -15,6 +15,14 @@ import { PrismaErrorsUtils } from '../../src/prisma/utils/prisma-errors.utils';
 import { TransactionPauseUtils } from '../../src/prisma/utils/transaction-pause.utils';
 import { INTEGRATIONS } from '../connectors/catalogue-fixtures';
 import { migratedDatabase, type TestDatabase, developer } from './database';
+import { ConnectorsService } from '../../src/connectors/connectors.service';
+import { ConnectorRulesUtils } from '../../src/connectors/utils/connector-rules.utils';
+import { ErrorUtils } from '../../src/common/utils/error.utils';
+import type { CredentialsService } from '../../src/credentials/credentials.service';
+import type { HarnessesService } from '../../src/harnesses/harnesses.service';
+import type { ConnectorCatalogueUtils } from '../../src/connectors/utils/connector-catalogue.utils';
+import type { ConnectorProbesService } from '../../src/connectors/probes/connector-probes.service';
+import type { TicketTrackersService } from '../../src/connectors/trackers/ticket-trackers.service';
 
 // Proves, on a migrated PostgreSQL database, that a connector's new address and the removal of its
 // credential are one unit of work (D222): both repositories write in the transaction open in the call,
@@ -113,6 +121,41 @@ describe('A connector moved to another origin, on a migrated PostgreSQL database
 
     // then
     await expect(failed).rejects.toThrow('a failure after the writes');
+    expect(await stateOf(id)).toEqual({ url: BEFORE, hasCredential: true });
+  });
+});
+
+describe('ConnectorsService.update moving a connector, on a migrated PostgreSQL database (D222)', () => {
+  // The service over the real repositories and transactions, its credentials deleting the stored one
+  // then failing: what reaches no further than the change is never asked.
+  const serviceFailingAfterDelete = () =>
+    new ConnectorsService(
+      connectors,
+      {} as ConnectorMapper,
+      {
+        deleteForConnector: async (connectorId: string) => {
+          await credentials.deleteForConnector(connectorId);
+          throw new Error('a failure after the credential was deleted');
+        },
+      } as unknown as CredentialsService,
+      {} as HarnessesService,
+      {} as ConnectorCatalogueUtils,
+      {} as ConnectorProbesService,
+      new ConnectorRulesUtils(),
+      {} as TicketTrackersService,
+      new ErrorUtils(),
+      transactions,
+    );
+
+  test('Given the move failing after its credential was deleted, when the service rolls it back, then the connector keeps its address and its credential', async () => {
+    // given
+    const id = await buildkiteWithCredential('buildkite-service');
+
+    // when
+    const moved = serviceFailingAfterDelete().update(developer, id, { url: ELSEWHERE });
+
+    // then
+    await expect(moved).rejects.toThrow('a failure after the credential was deleted');
     expect(await stateOf(id)).toEqual({ url: BEFORE, hasCredential: true });
   });
 });

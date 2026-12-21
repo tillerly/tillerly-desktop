@@ -86,7 +86,7 @@ const CORE_PROVIDERS: Provider[] = [
 const portOf = <T>(token: symbol, adapters: readonly Type<T>[]): Provider => ({
   provide: token,
   useFactory: (...instances: T[]): T[] => instances,
-  inject: [...adapters],
+  inject: Array.from(adapters),
 });
 
 // The Integrations context (CONTEXT.md): the connectors, their credentials and tests, and the ports
@@ -101,34 +101,35 @@ export class ConnectorsModule {
       global: true,
       imports: [CredentialsModule, HarnessesModule],
       controllers: [ConnectorsController],
-      providers: [
-        ...CORE_PROVIDERS,
-        ...plugins.flatMap((plugin) => plugin.providers),
-        portOf<CodeHost>(
-          CODE_HOSTS,
-          plugins.flatMap((plugin) => plugin.codeHosts),
-        ),
-        portOf<TicketTracker>(
-          TICKET_TRACKERS,
-          plugins.flatMap((plugin) => plugin.ticketTrackers),
-        ),
-        portOf<CiProvider>(
-          CI_PROVIDERS,
-          plugins.flatMap((plugin) => plugin.ciProviders),
-        ),
-        portOf<CiLogReader>(
-          CI_LOG_READERS,
-          plugins.flatMap((plugin) => plugin.ciLogReaders),
-        ),
-        {
-          provide: CONNECTOR_CATALOGUE,
-          useValue: plugins.flatMap((plugin) => plugin.connectors),
-        },
-        {
-          provide: CONNECTOR_INTEGRATIONS,
-          useValue: plugins.flatMap((plugin) => plugin.integrations),
-        },
-      ],
+      providers: CORE_PROVIDERS.concat(
+        plugins.flatMap((plugin) => plugin.providers),
+        [
+          portOf<CodeHost>(
+            CODE_HOSTS,
+            plugins.flatMap((plugin) => plugin.codeHosts),
+          ),
+          portOf<TicketTracker>(
+            TICKET_TRACKERS,
+            plugins.flatMap((plugin) => plugin.ticketTrackers),
+          ),
+          portOf<CiProvider>(
+            CI_PROVIDERS,
+            plugins.flatMap((plugin) => plugin.ciProviders),
+          ),
+          portOf<CiLogReader>(
+            CI_LOG_READERS,
+            plugins.flatMap((plugin) => plugin.ciLogReaders),
+          ),
+          {
+            provide: CONNECTOR_CATALOGUE,
+            useValue: plugins.flatMap((plugin) => plugin.connectors),
+          },
+          {
+            provide: CONNECTOR_INTEGRATIONS,
+            useValue: plugins.flatMap((plugin) => plugin.integrations),
+          },
+        ],
+      ),
       exports: [
         ConnectorsService,
         RunConnectorsService,

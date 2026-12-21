@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client';
+import type { OwnerRef } from '../tenancy/tenancy.interface';
 import type {
   CredentialChange,
   CredentialData,
+  CredentialOwnerColumns,
   CredentialRecord,
   OwnedCredential,
   StoredCredential,
@@ -13,6 +15,7 @@ import type {
   OwnedCredentialRow,
   StoredCredentialRow,
 } from './prisma/prisma-credential.types';
+import { UNTESTED } from './credentials.constants';
 import { CredentialExpiryUtils } from './utils/credential-expiry.utils';
 
 // The credentials' mapper: what a view reads of a credential, never its secret, and apart from it
@@ -87,6 +90,43 @@ export class CredentialMapper {
     };
   }
 
+  // What saving a credential writes over the one before: its fields, never tested yet.
+  toSaved(data: CredentialData): Prisma.CredentialUncheckedUpdateInput {
+    return {
+      label: data.label,
+      username: data.username,
+      secret: data.secret,
+      hint: data.hint,
+      expiresAt: data.expiresAt,
+      status: UNTESTED.status,
+      statusMessage: UNTESTED.statusMessage,
+      validatedAt: UNTESTED.validatedAt,
+    };
+  }
+
+  // A credential saved for the first time, its owner's two columns and the connector or the harness it
+  // is of (`of`): never the owner whole, a member signed in carrying more than its ids.
+  toCreated(
+    of: CredentialOwnerColumns,
+    { tenantId, memberId }: OwnerRef,
+    data: CredentialData,
+  ): Prisma.CredentialUncheckedCreateInput {
+    return {
+      connectorId: of.connectorId,
+      harnessId: of.harnessId,
+      tenantId,
+      memberId,
+      label: data.label,
+      username: data.username,
+      secret: data.secret,
+      hint: data.hint,
+      expiresAt: data.expiresAt,
+      status: UNTESTED.status,
+      statusMessage: UNTESTED.statusMessage,
+      validatedAt: UNTESTED.validatedAt,
+    };
+  }
+
   // A credential sealed and not stored, as a test reads it (D223): no id — nothing records on it —, never
   // tested, its secret the ciphertext that will be stored if the test lets it.
   toCandidate(data: CredentialData, now: Date): StoredCredential {
@@ -96,9 +136,9 @@ export class CredentialMapper {
       username: data.username,
       hint: data.hint,
       expiresAt: data.expiresAt,
-      status: 'unknown',
-      statusMessage: null,
-      validatedAt: null,
+      status: UNTESTED.status,
+      statusMessage: UNTESTED.statusMessage,
+      validatedAt: UNTESTED.validatedAt,
       updatedAt: now,
       encryptedSecret: data.secret,
     };

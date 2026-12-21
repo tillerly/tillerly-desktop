@@ -4,7 +4,7 @@ import type {
 } from '@tillerly/contracts/connectors/connectors.types';
 import type { ParseKeys } from 'i18next';
 import type { GroupKey } from '@/lib/i18n/keys';
-import type { PrimaryAction } from './connector-form';
+import type { PrimaryAction, SecretNote } from './connector-form';
 import type { ConnectorBlock, ConnectorStateKind } from './connector-state';
 
 // The Connectors feature's label tables, keys of its bundle: the auth modes, and the page's
@@ -54,4 +54,11 @@ export const BLOCK_LABEL: Record<
 > = {
   refused: 'detail.blocks.refused',
   expired: 'detail.blocks.expired',
+};
+
+// What the secret's field says under it: the token asked again once the address moves to another
+// server (D222), or that the stored one is never shown again.
+export const SECRET_NOTE_LABEL: Record<SecretNote, ConnectorsKey> = {
+  tokenAgain: 'detail.tokenAgain',
+  secretHint: 'detail.secretHint',
 };

@@ -33,27 +33,22 @@ export class PrismaCredentialRepository extends CredentialRepository {
   async saveForConnector(
     connectorId: string,
     data: CredentialData,
-    { tenantId, memberId }: OwnerRef,
+    owner: OwnerRef,
   ): Promise<void> {
-    const row = { ...data, status: 'unknown' as const, statusMessage: null, validatedAt: null };
-    await this.prisma.credential.upsert({
+    // In the transaction open in this call, if any: a credential tested is stored where its connector
+    // was read again.
+    await this.transactions.client().credential.upsert({
       where: { connectorId },
-      create: { connectorId, tenantId, memberId, ...row },
-      update: row,
+      create: this.mapper.toCreated({ connectorId, harnessId: null }, owner, data),
+      update: this.mapper.toSaved(data),
     });
   }
 
-  // The owner's two columns, never the owner spread: a member signed in carries more than its ids.
-  async saveForHarness(
-    harnessId: string,
-    data: CredentialData,
-    { tenantId, memberId }: OwnerRef,
-  ): Promise<void> {
-    const row = { ...data, status: 'unknown' as const, statusMessage: null, validatedAt: null };
+  async saveForHarness(harnessId: string, data: CredentialData, owner: OwnerRef): Promise<void> {
     await this.prisma.credential.upsert({
-      where: { harnessId_memberId: { harnessId, memberId } },
-      create: { harnessId, tenantId, memberId, ...row },
-      update: row,
+      where: { harnessId_memberId: { harnessId, memberId: owner.memberId } },
+      create: this.mapper.toCreated({ connectorId: null, harnessId }, owner, data),
+      update: this.mapper.toSaved(data),
     });
   }
 

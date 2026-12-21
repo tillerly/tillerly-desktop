@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { connectorView } from '@/mocks/fixtures/workspace';
 import {
+  ORIGIN_MOVE_FROM,
+  ORIGIN_MOVES,
+} from '@tillerly/contracts/connectors/connector-origins.constants';
+import {
   connectorEditsChanged,
   connectorSavesOf,
   credentialMoves,
@@ -177,7 +181,7 @@ describe('the form of a connector', () => {
     expect(result.ok && nothingToSave(result.body)).toBe(true);
   });
 
-  test('Given a credential stored, when its inputs are empty, then the secret shows its last characters and says why, the account its name', () => {
+  test('Given a credential stored, when its inputs are empty, then the secret shows its last characters and says why', () => {
     const none = serverWith(false);
     const stored = serverWith(true);
 
@@ -187,27 +191,23 @@ describe('the form of a connector', () => {
     });
     expect(inputHintsOf(stored, withConnectorEdits(stored, {}))).toEqual({
       username: { placeholder: undefined, note: null },
-      secret: { placeholder: '••••9c9a', note: 'secretHint' },
+      secret: { placeholder: '••••9c9a', note: 'detail.secretHint' },
       applicationKey: { placeholder: '••••', note: null },
     });
   });
 });
 
 describe('the address moved to another server (D222)', () => {
-  test.each([
-    ['another host', 'https://collector.example/mcp', true],
-    ['another scheme', 'http://mcp.sentry.dev/mcp', true],
-    ['another port', 'https://mcp.sentry.dev:8443/mcp', true],
-    ['no address', '', true],
-    ['another path on the same server', 'https://mcp.sentry.dev/other', false],
-  ])(
-    'Given %s typed over a stored credential, when the form is read, then the token is asked again: %s',
-    (_what, url, asked) => {
+  // The API's own cases: the page and the API never disagree on what moves a connector.
+  test.each(ORIGIN_MOVES)(
+    'Given the address $to typed over a stored credential, when the form is read, then the token is asked again: $moves',
+    ({ to, moves }) => {
       const stored = serverWith(true);
-      const values = withConnectorEdits(stored, { url });
+      const values = withConnectorEdits(stored, { url: to ?? '' });
 
-      expect(tokenAskedAgain(stored, values)).toBe(asked);
-      expect(secretNoteOf(stored, values)).toBe(asked ? 'tokenAgain' : 'secretHint');
+      expect(stored.url).toBe(ORIGIN_MOVE_FROM);
+      expect(tokenAskedAgain(stored, values)).toBe(moves);
+      expect(secretNoteOf(stored, values)).toBe(moves ? 'tokenAgain' : 'secretHint');
     },
   );
 
@@ -237,7 +237,7 @@ describe('a new secret typed over a stored credential (D223)', () => {
     const values = withConnectorEdits(stored, { secret: 'a-new-token' });
 
     expect(values.expiresAt).toBe('');
-    expect(testOffered(stored, values)).toBe(false);
+    expect(testOffered(values)).toBe(false);
   });
 
   test('Given a new token and its expiry typed, when the form is read, then that expiry is the new token’s', () => {
@@ -253,6 +253,51 @@ describe('a new secret typed over a stored credential (D223)', () => {
     const values = withConnectorEdits(stored, {});
 
     expect(values.expiresAt).toBe('2027-01-31');
-    expect(testOffered(stored, values)).toBe(true);
+    expect(testOffered(values)).toBe(true);
+  });
+});
+
+// A site of Jira, its credential Basic: an account and a token.
+const JIRA_SITE = connectorView({
+  id: 'jira',
+  name: 'Jira',
+  kind: 'api',
+  authMode: 'credential',
+  authScheme: 'basic',
+  tracker: 'jira',
+  url: 'https://acme.atlassian.net',
+  credential: {
+    id: 'cred-jira',
+    label: 'Jira token',
+    username: 'ada@acme.test',
+    hint: '••••oken',
+    expiresAt: null,
+    expiry: { state: 'none', daysLeft: null },
+    status: 'ok',
+    statusMessage: null,
+    validatedAt: null,
+    updatedAt: '2026-11-01T00:00:00Z',
+  },
+});
+
+describe('a Basic credential: an account and a token', () => {
+  test('Given an account stored, when its inputs are empty, then the account’s field shows it', () => {
+    expect(inputHintsOf(JIRA_SITE, withConnectorEdits(JIRA_SITE, {})).username).toEqual({
+      placeholder: 'ada@acme.test',
+      note: null,
+    });
+  });
+
+  test('Given the site moved to another server and only the account typed, when the form is read, then the token is still asked: an account is no secret (D222)', () => {
+    const values = withConnectorEdits(JIRA_SITE, {
+      url: 'https://other.atlassian.net',
+      username: 'bob@acme.test',
+    });
+
+    expect(tokenAskedAgain(JIRA_SITE, values)).toBe(true);
+  });
+
+  test('Given only the account typed, when the form is read, then Test still tests the stored credential', () => {
+    expect(testOffered(withConnectorEdits(JIRA_SITE, { username: 'bob@acme.test' }))).toBe(true);
   });
 });

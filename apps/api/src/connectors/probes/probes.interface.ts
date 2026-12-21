@@ -26,16 +26,10 @@ export interface ApiCheckResult {
   message: string;
 }
 
-// The outcome of an API connector's checks, and what it records on the credential.
-export interface ApiVerdict {
-  outcome: ProbeOutcome;
-  validations: HealthStatus[];
-}
-
 // A row of the table of an API connector's outcomes: the first that applies decides.
 export interface ApiVerdictRule {
   applies: (results: readonly ApiCheckResult[]) => boolean;
-  verdict: (results: readonly ApiCheckResult[]) => ApiVerdict;
+  verdict: (results: readonly ApiCheckResult[]) => ProbeVerdict;
 }
 
 export interface ProbeOutcome {
@@ -44,11 +38,13 @@ export interface ProbeOutcome {
 }
 
 // What a connection test found, and what it says of the credential it read: the outcome recorded on
-// the connector, the validations on the credential (none when the test says nothing of it). Found
-// first and recorded after, so that a credential can be tried before it is stored.
+// the connector, the validation recorded on the credential — `error` refused, `ok` accepted, `null`
+// when the test says nothing of it (not reachable, a 5xx). Found first and recorded after, so that a
+// credential can be tried before it is stored. Every test answers one: an API's checks
+// (ApiVerdictsUtils), an MCP server's (McpVerdictsUtils), a harness's report.
 export interface ProbeVerdict {
   outcome: ProbeOutcome;
-  validations: HealthStatus[];
+  validation: HealthStatus | null;
 }
 
 export interface McpProbeResult {
@@ -82,17 +78,10 @@ export interface McpVerdictFacts {
   minimum: ConnectorMinimumTools;
 }
 
-// The outcome of an MCP server's test, and what it records on the credential: nothing when the
-// server could not be reached, which says nothing about the credential.
-export interface McpVerdict {
-  outcome: ProbeOutcome;
-  validations: HealthStatus[];
-}
-
 // A row of the table of an MCP server's outcomes: the first that applies decides.
 export interface McpVerdictRule {
   applies: (facts: McpVerdictFacts) => boolean;
-  verdict: (facts: McpVerdictFacts) => McpVerdict;
+  verdict: (facts: McpVerdictFacts) => ProbeVerdict;
 }
 
 // A connector's tools, read now from its server (D155) — nothing stored, nothing recorded on it

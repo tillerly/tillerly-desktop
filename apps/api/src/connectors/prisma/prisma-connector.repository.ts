@@ -68,8 +68,10 @@ export class PrismaConnectorRepository extends ConnectorRepository {
     return row && this.mapper.toForUse(row);
   }
 
+  // Read in the transaction open in this call, if any: a credential tested is stored after its
+  // connector is read there again.
   async findForUseById({ memberId }: OwnerRef, id: string): Promise<ConnectorForUse | null> {
-    const row = await this.prisma.connector.findUnique({
+    const row = await this.transactions.client().connector.findUnique({
       where: { id, memberId },
       select: connectorForUseSelect,
     });

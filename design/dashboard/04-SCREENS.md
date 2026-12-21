@@ -120,7 +120,7 @@ Ref: `09-settings-connectors`
 | Pane | Content |
 |---|---|
 | Main | Header: "Connectors" · **Add a connector**. Rows grouped by role: Tickets, Code host, CI, Logs, Documentation, Other. Row: name, what it is for, glyph + status ("Connected", "Expires in 12 days", "Refused on 12 Nov", "Authorized in the harness", "Not connected") |
-| Detail | The selected connector. A refused or expired credential shows an `AskCard` "Blocks your runs" with what waits. Stored credential: URL field when it has one, secret (`type="password"`, placeholder = its hint), label, expiry. Authorized in the harness: one sentence, no fields. `FactList`: used by, last test, account. `FormFooter`: **Remove** (quiet, confirms) · **Test** · primary (**Save**, **Replace the credential** or **Connect**) |
+| Detail | The selected connector. A refused or expired credential shows an `AskCard` "Blocks your runs" with what waits. Stored credential: URL field when it has one, secret (`type="password"`, placeholder = its hint), label, expiry. Authorized in the harness: one sentence, no fields. `FactList`: used by, last test, account. `FormFooter`: **Remove** (quiet, confirms) · **Test** (while no new secret is typed) · primary (**Save**, **Test and replace** or **Test and connect**: the typed credential tested before it is stored) |
 
 - A secret is never returned once stored: the field is always empty with the hint as placeholder.
 - Expiring = within 14 days of its expiry date.

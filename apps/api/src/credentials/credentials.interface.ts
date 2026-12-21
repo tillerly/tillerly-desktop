@@ -84,6 +84,12 @@ export interface OwnedCredential {
   harnessName: string | null;
 }
 
+// What a credential is of: a connector's or a harness's, exactly one (credentials_of_one_owner).
+export interface CredentialOwnerColumns {
+  connectorId: string | null;
+  harnessId: string | null;
+}
+
 // A connector's credential, sealed (`CredentialsService.sealFor`) — the secret encrypted — and tried
 // before it is stored (D223): what is stored is the ciphertext the test read.
 export interface ConnectorCredentialSave {

@@ -139,22 +139,24 @@ export class ConnectorProbesService {
     return this.tried.during(connector, () => this.verdictOf(connector));
   }
 
-  // A verdict recorded: its outcome on the connector, its validations on the credential it carries —
+  // A verdict recorded: its outcome on the connector, its validation on the credential it carries —
   // each only while the credential still holds the secret the test read (`recordValidation`).
   async recordOn(connector: ConnectorForUse, verdict: ProbeVerdict): Promise<void> {
-    await this.recordValidations(connector.credential, verdict);
+    await this.recordValidation(connector.credential, verdict);
     await this.connectors.recordStatus(connector, connector.id, verdict.outcome, new Date());
   }
 
-  // What the test says of the credential it read, on it; nothing without one.
-  private async recordValidations(
+  // What the test says of the credential it read, on it; nothing when it says nothing, or with none.
+  private async recordValidation(
     credential: StoredCredential | null,
-    { outcome, validations }: ProbeVerdict,
+    { outcome, validation }: ProbeVerdict,
   ): Promise<void> {
-    if (credential === null) return;
-    for (const status of validations) {
-      await this.credentials.recordValidation({ credential, status, message: outcome.message });
-    }
+    if (credential === null || validation === null) return;
+    await this.credentials.recordValidation({
+      credential,
+      status: validation,
+      message: outcome.message,
+    });
   }
 
   private async forUseOrThrow(owner: OwnerRef, id: string): Promise<ConnectorForUse> {
@@ -167,7 +169,7 @@ export class ConnectorProbesService {
   // Test connection of a server the harness authorizes: what the member's Runner last reported of it,
   // never a CLI run here.
   private async probeHarnessServer(connector: ConnectorForUse): Promise<ProbeVerdict> {
-    return { outcome: await this.harnessServerOutcome(connector), validations: [] };
+    return { outcome: await this.harnessServerOutcome(connector), validation: null };
   }
 
   private async harnessServerOutcome(connector: ConnectorForUse): Promise<ProbeOutcome> {
@@ -193,7 +195,7 @@ export class ConnectorProbesService {
     });
     const credential = connector.credential;
     return problem || !credential
-      ? { outcome: { status: 'error', message: problem ?? 'No credential' }, validations: [] }
+      ? { outcome: { status: 'error', message: problem ?? 'No credential' }, validation: null }
       : this.credentialProbes[connector.kind](connector, credential);
   }
 
@@ -204,7 +206,7 @@ export class ConnectorProbesService {
     credential: StoredCredential,
   ): Promise<ProbeVerdict> {
     if (!connector.url) {
-      return { outcome: { status: 'error', message: 'No MCP server URL' }, validations: [] };
+      return { outcome: { status: 'error', message: 'No MCP server URL' }, validation: null };
     }
     const result = await this.mcpProbe.probe({
       url: connector.url,
@@ -275,7 +277,7 @@ export class ConnectorProbesService {
   private noProbe(connector: ConnectorForUse): Promise<ProbeVerdict> {
     return Promise.resolve({
       outcome: { status: 'error', message: `${connector.name} cannot be tested` },
-      validations: [],
+      validation: null,
     });
   }
 

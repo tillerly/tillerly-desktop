@@ -14,7 +14,13 @@ import {
   ConnectorKeyTaken,
   ConnectorNotFound,
 } from './connectors.errors';
-import type { ConnectorForUse, ConnectorRecord, IntegratedConnector } from './connectors.interface';
+import type {
+  ConnectorForUse,
+  ConnectorRecord,
+  ConnectorUpdateFacts,
+  IntegratedConnector,
+} from './connectors.interface';
+import type { CredentialData } from '../credentials/credentials.interface';
 import type { CreateConnectorBody, UpdateConnectorBody, ConnectorView } from './connectors.types';
 import { ConnectorProbesService } from './probes/connector-probes.service';
 import { TicketTrackersService } from './trackers/ticket-trackers.service';
@@ -115,8 +121,8 @@ export class ConnectorsService {
       this.mapper.withCredential(connector, this.credentials.candidateOf(data)),
     );
     assertNoRefusal(this.rules.candidateRefusal({ connector, verdict }));
-    await this.credentials.saveForConnector({ connectorId: id, data, owner: connector });
-    await this.probes.recordOn(await this.forUseOrThrow(owner, id), verdict);
+    const stored = await this.transactions.run(() => this.store(connector, data));
+    await this.probes.recordOn(stored, verdict);
     return this.get(owner, id);
   }
 
@@ -177,8 +183,24 @@ export class ConnectorsService {
     const connector = await this.getOrThrow(owner, id);
     assertNoRefusal(this.rules.updateRefusal({ connector, change: input }));
     await this.connectors.update(owner, id, input);
-    if (!this.rules.dropsCredential({ connector, change: input })) return;
-    await this.credentials.deleteForConnector(id);
+    await this.dropMovedCredential({ connector, change: input });
+  }
+
+  // The credential given for the address before, deleted once the change moves the connector to
+  // another origin (D222).
+  private async dropMovedCredential(facts: ConnectorUpdateFacts): Promise<void> {
+    if (!this.rules.dropsCredential(facts)) return;
+    await this.credentials.deleteForConnector(facts.connector.id);
+  }
+
+  // A credential tested, stored in a transaction that reads its connector again: moved to another
+  // origin while the token was tested, it is refused, the token never stored for an address it was not
+  // tested on (D222, D223). The connector as stored, to record the test on.
+  private async store(tested: ConnectorForUse, data: CredentialData): Promise<ConnectorForUse> {
+    const now = await this.forUseOrThrow(tested, tested.id);
+    assertNoRefusal(this.rules.movedRefusal({ tested, now }));
+    await this.credentials.saveForConnector({ connectorId: tested.id, data, owner: tested });
+    return this.forUseOrThrow(tested, tested.id);
   }
 
   private async forUseOrThrow(owner: OwnerRef, id: string): Promise<ConnectorForUse> {

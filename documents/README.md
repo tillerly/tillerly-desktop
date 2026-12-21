@@ -136,8 +136,6 @@ Each is the user's to make; the node that found it explains the options.
   ([api-architecture](api-architecture.md), [runs](runs.md)).
 - Whether the planner's and publisher's working directories stay inside the
   data directory, beside `secret.key` ([security](security.md)).
-- Whether changing a connector's URL clears its credential, and which hosts a
-  credential may be sent to ([security](security.md)).
 
 ## Keeping it honest
 

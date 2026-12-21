@@ -104,7 +104,7 @@ The prose is in [the node](../testing.md).
 
 ## Tests
 
-124 specs, 900 tests.
+124 specs, 901 tests.
 
 - [`apps/api/test/budget/statement-budget.spec.ts`](../../apps/api/test/budget/statement-budget.spec.ts) — 8 tests. The statement budget (D122): what the hottest requests send PostgreSQL, counted on the service as main.ts starts it, so that a statement per row of a list — an N+1 — fails here before a load test measures it. A request is called once to warm what it reads once per process, then counted.
   - The statement budget of the hottest requests (D122), on the service started whole — 8
@@ -126,8 +126,9 @@ The prose is in [the node](../testing.md).
   - The Builder tickets, on a migrated PostgreSQL database — 4
 - [`apps/api/test/integration/connection.spec.ts`](../../apps/api/test/integration/connection.spec.ts) — 4 tests. The pool of connections on a migrated PostgreSQL database (D109, D111): a write by another caller during an interactive transaction survives its rollback and does not see its rows; a read meanwhile does not wait, and sees nothing until the commit; two units of work that each read what the other writes both commit, PostgreSQL refusing one and `PrismaTransactions` running it again, in three attempts; what a unit of work runs after its commit, failing as a conflict would, goes to the caller and is not run again.
   - A pool of connections, on a migrated PostgreSQL database (D109, D111) — 4
-- [`apps/api/test/integration/connector-origin.spec.ts`](../../apps/api/test/integration/connector-origin.spec.ts) — 2 tests. Proves, on a migrated PostgreSQL database, that a connector's new address and the removal of its credential are one unit of work (D222): both repositories write in the transaction open in the call, so that a failure after the address leaves the credential and the address as they were, and a success writes both.
+- [`apps/api/test/integration/connector-origin.spec.ts`](../../apps/api/test/integration/connector-origin.spec.ts) — 3 tests. Proves, on a migrated PostgreSQL database, that a connector's new address and the removal of its credential are one unit of work (D222): both repositories write in the transaction open in the call, so that a failure after the address leaves the credential and the address as they were, and a success writes both.
   - A connector moved to another origin, on a migrated PostgreSQL database — 2
+  - ConnectorsService.update moving a connector, on a migrated PostgreSQL database (D222) — 1
 - [`apps/api/test/integration/constraints.spec.ts`](../../apps/api/test/integration/constraints.spec.ts) — 26 tests. Each rule the migrations write by hand (D111), seen to refuse by its name, beside a write it lets through: what Prisma does not express is held by PostgreSQL alone, so nothing else tries it.
   - The CHECKs of the baseline migration — 2
   - The triggers of the baseline migration — 2
@@ -353,7 +354,7 @@ The prose is in [the node](../testing.md).
 - [`e2e/tests/buildkite.spec.ts`](../../e2e/tests/buildkite.spec.ts) — 2 tests. Buildkite as a CI provider (D163): a red build of a pipeline that names its repository by its host's SSH endpoint is the ticket's — its CI failed, Fix the build offered, the session it queues prepared with no Buildkite MCP server —; and one connector reads the builds and the logs, its help asking for both scopes.
   - Buildkite: a red build of a pipeline that names its repository by its host’s SSH endpoint — 1
   - Buildkite: one connector for its builds and its logs (D163) — 1
-- [`e2e/tests/connectors.spec.ts`](../../e2e/tests/connectors.spec.ts) — 19 tests. Proves Settings › Connectors in the browser: a code host's token refused, then accepted and shown by its last characters only, a secret typed over it replacing it, and a change asked before it is left; and a connector authorized in Claude Code read against what its sessions load (D182) — a server of `claude mcp add` refused, the claude.ai connector connected; and what the detail and the banner say of a credential — a refusal once, a code host's API URL, a new token keeping its account, its days left, its Fix it only where it leads, and what goes with a connector deleted. A server of the test's own on another port — another origin than the fake vendors' —, keeping the Authorization header of every request it receives.
+- [`e2e/tests/connectors.spec.ts`](../../e2e/tests/connectors.spec.ts) — 19 tests. Proves Settings › Connectors in the browser: a token tried before it is stored — one the code host refuses never saved, nor over a working one (D223) —, then accepted and shown by its last characters only, a secret typed over it replacing it, and a change asked before it is left; an address http only on this machine (D221), and a credential never following its connector to another server (D222); a connector authorized in Claude Code read against what its sessions load (D182) — a server of `claude mcp add` refused, the claude.ai connector connected; and what the detail and the banner say of a credential — a refusal once, a code host's API URL, a new token keeping its account, a renewal asking its expiry again, its days left, its Fix it only where it leads, and what goes with a connector deleted.
   - Settings › Connectors: a credential stored and tested in the detail pane, its changes asked before they are left (D31, D99) — 9
   - Settings › Connectors: a connector authorized in Claude Code is read against what its sessions load (D182) — 1
   - Settings › Connectors: a credential removed is said by the banner at once, the write's effect reading the alerts again (D197) — 1

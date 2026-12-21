@@ -27,21 +27,21 @@ describe('ApiVerdictsUtils.of', () => {
       ]),
     ).toEqual({
       outcome: { status: 'error', message: REFUSED },
-      validations: ['error'],
+      validation: 'error',
     });
   });
 
   test('Given a check failed for another reason than the credential, when judged, then it is a problem and nothing is recorded on the credential', () => {
     expect(
       verdicts.of([result(true, false, 'Can read'), result(false, false, 'Not reached')]),
-    ).toEqual({ outcome: { status: 'error', message: 'Can read; Not reached' }, validations: [] });
+    ).toEqual({ outcome: { status: 'error', message: 'Can read; Not reached' }, validation: null });
   });
 
   test('Given every check passed, when judged, then it is ok and recorded so', () => {
     expect(verdicts.of([result(true, false, 'Can read'), result(true, false, 'Can list')])).toEqual(
       {
         outcome: { status: 'ok', message: 'Can read; Can list' },
-        validations: ['ok'],
+        validation: 'ok',
       },
     );
   });

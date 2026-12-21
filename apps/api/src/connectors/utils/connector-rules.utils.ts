@@ -6,12 +6,14 @@ import {
   BuiltInAuthenticationFixed,
   BuiltInNotDeletable,
   ConnectorInUse,
+  ConnectorMovedWhileTested,
   CredentialRefusedNotSaved,
 } from '../connectors.errors';
 import type {
   CandidateFacts,
   ConnectorDeleteFacts,
   ConnectorUpdateFacts,
+  TestedConnectorFacts,
 } from '../connectors.interface';
 import type { UpdateConnectorBody } from '../connectors.types';
 import type { CredentialUpdateBody } from '../../credentials/credentials.types';
@@ -73,9 +75,17 @@ export class ConnectorRulesUtils {
   // — a 401 or a 403 of its port, an MCP server's, too few tools. A test that failed otherwise — not
   // reachable, a 5xx — says nothing of the credential, which is stored.
   candidateRefusal({ connector, verdict }: CandidateFacts): DomainError | null {
-    return verdict.validations.includes('error')
+    return verdict.validation === 'error'
       ? new CredentialRefusedNotSaved(connector.name, verdict.outcome.message)
       : null;
+  }
+
+  // The refusal of a credential tested on one address while its connector moved to another origin
+  // (D222): the token is never stored for an address it was not tested on.
+  movedRefusal({ tested, now }: TestedConnectorFacts): DomainError | null {
+    return this.originOf(tested.url) === this.originOf(now.url)
+      ? null
+      : new ConnectorMovedWhileTested(tested.name);
   }
 
   updateRefusal(facts: ConnectorUpdateFacts): DomainError | null {
@@ -87,7 +97,7 @@ export class ConnectorRulesUtils {
   }
 
   // An address's origin, as `URL` writes it (a default port dropped); none for no address, or one that
-  // does not parse — stored before its rule, and never the same origin as another.
+  // does not parse — stored before its rule —, which names no server a credential could be sent to.
   private originOf(url: string | null): string | null {
     return url === null ? null : (URL.parse(url)?.origin ?? null);
   }

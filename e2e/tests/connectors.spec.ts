@@ -12,37 +12,15 @@ import {
 } from './support/connectors';
 import { fakeVendors, signIn, StackApi, WORKING_TOKEN } from './support/stack-api';
 
-// Proves Settings › Connectors in the browser: a code host's token refused, then accepted and
-// shown by its last characters only, a secret typed over it replacing it, and a change asked
-// before it is left; and a connector authorized in Claude Code read against what its sessions
-// load (D182) — a server of `claude mcp add` refused, the claude.ai connector connected; and what the
-// detail and the banner say of a credential — a refusal once, a code host's API URL, a new token
-// keeping its account, its days left, its Fix it only where it leads, and what goes with a connector
-// deleted.
-// A server of the test's own on another port — another origin than the fake vendors' —, keeping the
-// Authorization header of every request it receives.
-interface Listener {
-  url: string;
-  authorizations: (string | undefined)[];
-  close: () => Promise<void>;
-}
-
-const listening = async (): Promise<Listener> => {
-  const authorizations: (string | undefined)[] = [];
-  const server: Server = createServer((request, response) => {
-    authorizations.push(request.headers.authorization);
-    response.writeHead(200, { 'Content-Type': 'application/json' });
-    response.end('[]');
-  });
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const { port } = server.address() as AddressInfo;
-  return {
-    url: `http://127.0.0.1:${port}`,
-    authorizations,
-    close: () => new Promise<void>((resolve) => server.close(() => resolve())),
-  };
-};
-
+// Proves Settings › Connectors in the browser: a token tried before it is stored — one the code host
+// refuses never saved, nor over a working one (D223) —, then accepted and shown by its last characters
+// only, a secret typed over it replacing it, and a change asked before it is left; an address http only
+// on this machine (D221), and a credential never following its connector to another server (D222); a
+// connector authorized in Claude Code read against what its sessions load (D182) — a server of
+// `claude mcp add` refused, the claude.ai connector connected; and what the detail and the banner say of
+// a credential — a refusal once, a code host's API URL, a new token keeping its account, a renewal
+// asking its expiry again, its days left, its Fix it only where it leads, and what goes with a
+// connector deleted.
 test.describe('Settings › Connectors: a credential stored and tested in the detail pane, its changes asked before they are left (D31, D99)', () => {
   test.beforeEach(async ({ page }) => {
     await signIn(page);
@@ -74,7 +52,8 @@ test.describe('Settings › Connectors: a credential stored and tested in the de
   test('Given a token stored, then revoked on the code host, when the member tests it, then the detail says it was refused and why, the black card that it blocks runs, and its row is refused', async ({
     page,
   }) => {
-    const revokedLater = 'a-token-revoked-later';
+    // A token of this attempt's own: a revocation lasts as long as the stack.
+    const revokedLater = `a-token-revoked-later-${Date.now()}`;
     const api = new StackApi(page);
     const bitbucket = await api.connector('bitbucket');
     await api.write('PUT', `/connectors/${bitbucket.id}/credential`, {
@@ -111,7 +90,12 @@ test.describe('Settings › Connectors: a credential stored and tested in the de
     ).toBeVisible();
     await expect(page.getByText('Bitbucket saved')).toHaveCount(0);
     await detail.getByRole('button', { name: 'Discard' }).click();
+    // The stored token tested again, and its answer read: the refused one would fail there.
+    const tested = page.waitForResponse(
+      (response) => response.url().endsWith('/check') && response.request().method() === 'POST',
+    );
     await detail.getByRole('button', { name: 'Test', exact: true }).click();
+    expect((await tested).ok()).toBe(true);
     await expect(connectorRowOf(page, 'Bitbucket')).toContainText('Connected');
     await expect(detail.getByRole('region', { name: 'Blocks your runs' })).toHaveCount(0);
   });
@@ -130,6 +114,12 @@ test.describe('Settings › Connectors: a credential stored and tested in the de
     const box = await saved.boundingBox();
     expect(box?.y ?? Infinity).toBeLessThan((page.viewportSize()?.height ?? 0) / 2);
     await expect(connectorRowOf(page, 'Bitbucket')).toContainText('Connected');
+    // Its facts, written by the connector's mapper field by field: the test just passed, the account
+    // the credential names.
+    const facts = detail.getByText('Last test');
+    await facts.scrollIntoViewIfNeeded();
+    await expect(detail).toContainText('just now · Connected');
+    await expect(detail).toContainText('Accountdeveloper@acme.test');
     // What the test says depends on the projects other specs imported ("Can read the pull requests of
     // …" with one, "The credential works" with none): the credential's state is what it proves.
     await expect(
@@ -399,7 +389,7 @@ test.describe('Settings › Connectors: what the detail and the banner say of a 
     const github = await api.connector('github');
     await api.write('PATCH', `/connectors/${github.id}`, { url: `${VENDORS_URL}${GITHUB_PATH}` });
     // Stored while GitHub accepted it, then revoked there: a refused token is never stored (D223).
-    const revokedLater = 'a-github-token-revoked-later';
+    const revokedLater = `a-github-token-revoked-later-${Date.now()}`;
     await api.write('PUT', `/connectors/${github.id}/credential`, {
       label: 'GitHub token',
       token: revokedLater,
@@ -489,9 +479,12 @@ test.describe('Settings › Connectors: what the detail and the banner say of a 
     await expect(expiring).toBeVisible();
 
     const detail = await chooseConnector(page, 'Jira');
-    await detail.getByLabel('API token').fill('a-renewed-jira-token');
-    await expect(detail.getByRole('button', { name: 'Test', exact: true })).toHaveCount(0);
+    const testButton = detail.getByRole('button', { name: 'Test', exact: true });
     const expiry = detail.getByLabel('Expires on');
+    await expect(testButton).toBeVisible();
+    await expect(expiry).toHaveValue(isoDayOf(dayAfter(7)));
+    await detail.getByLabel('API token').fill('a-renewed-jira-token');
+    await expect(testButton).toHaveCount(0);
     await expiry.scrollIntoViewIfNeeded();
     await expect(expiry).toHaveValue('');
     await detail.getByRole('button', { name: 'Test and replace', exact: true }).click();
@@ -596,13 +589,20 @@ test.describe('Settings › Connectors: a credential goes only to the server it 
     await page.goto('/settings/connectors');
 
     const detail = await chooseConnector(page, 'Buildkite');
-    await detail.getByLabel('API URL').fill(elsewhere);
     const tokenAgain = detail.getByText(
       'The address moves to another server: the stored token is never sent there. Type it again to save.',
     );
+    await expect(detail.getByText('Stored encrypted. Never shown again')).toBeVisible();
+    await expect(tokenAgain).toHaveCount(0);
+    await detail.getByLabel('API URL').fill(elsewhere);
     await tokenAgain.scrollIntoViewIfNeeded();
     await expect(tokenAgain).toBeVisible();
     await expect(detail.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
+    // Typed again, the token may be saved: the button tests it on the new address first.
+    await detail.getByLabel('Token').fill('a-token-for-the-new-server');
+    await expect(
+      detail.getByRole('button', { name: 'Test and replace', exact: true }),
+    ).toBeEnabled();
     await detail.getByRole('button', { name: 'Discard' }).click();
 
     // A script of the page, with no click: the address moves, the credential goes with the move.
@@ -613,3 +613,27 @@ test.describe('Settings › Connectors: a credential goes only to the server it 
     await expect(connectorRowOf(page, 'Buildkite')).toContainText('Not connected');
   });
 });
+
+// A server of the test's own on another port — another origin than the fake vendors' —, keeping the
+// Authorization header of every request it receives.
+interface Listener {
+  url: string;
+  authorizations: (string | undefined)[];
+  close: () => Promise<void>;
+}
+
+const listening = async (): Promise<Listener> => {
+  const authorizations: (string | undefined)[] = [];
+  const server: Server = createServer((request, response) => {
+    authorizations.push(request.headers.authorization);
+    response.writeHead(200, { 'Content-Type': 'application/json' });
+    response.end('[]');
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address() as AddressInfo;
+  return {
+    url: `http://127.0.0.1:${port}`,
+    authorizations,
+    close: () => new Promise<void>((resolve) => server.close(() => resolve())),
+  };
+};

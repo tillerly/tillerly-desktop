@@ -55,12 +55,12 @@ const GITHUB: ConnectorForUse = {
   credential: null,
 };
 
-const verdictOf = (validations: ProbeVerdict['validations']): ProbeVerdict => ({
+const verdictOf = (validation: ProbeVerdict['validation']): ProbeVerdict => ({
   outcome: {
     status: 'error',
     message: 'GitHub refused the token (401): it is wrong, expired or revoked',
   },
-  validations,
+  validation,
 });
 
 describe('A credential tried before it is stored (D223)', () => {
@@ -91,7 +91,7 @@ describe('A credential tried before it is stored (D223)', () => {
   });
 
   test('Given the test refused the credential, when it is judged, then it is refused, naming the connector and the vendor’s reason', () => {
-    const refusal = rules.candidateRefusal({ connector: GITHUB, verdict: verdictOf(['error']) });
+    const refusal = rules.candidateRefusal({ connector: GITHUB, verdict: verdictOf('error') });
 
     expect(refusal?.code).toBe('CREDENTIAL_REFUSED_NOT_SAVED');
     expect(refusal?.message).toBe(
@@ -100,11 +100,85 @@ describe('A credential tried before it is stored (D223)', () => {
   });
 
   test.each([
-    ['the test passed', ['ok' as const]],
-    ['the test failed saying nothing of the credential (not reachable, a 5xx)', []],
-  ])('Given %s, when it is judged, then it may be stored', (_what, validations) => {
+    ['the test passed', 'ok' as const],
+    ['the test failed saying nothing of the credential (not reachable, a 5xx)', null],
+  ])('Given %s, when it is judged, then it may be stored', (_what, validation) => {
     expect(
-      rules.candidateRefusal({ connector: GITHUB, verdict: verdictOf(validations) }),
+      rules.candidateRefusal({ connector: GITHUB, verdict: verdictOf(validation) }),
     ).toBeNull();
   });
+});
+
+describe('A credential stored, written field by field', () => {
+  test('Given a sealed credential, when it is saved over the one before, then every field is written and it is untested', () => {
+    expect(credentials.toSaved(SEALED)).toEqual({
+      label: 'GitHub token',
+      username: null,
+      secret: 'v1:sealed-new',
+      hint: '…oken',
+      expiresAt: EXPIRES,
+      status: 'unknown',
+      statusMessage: null,
+      validatedAt: null,
+    });
+  });
+
+  test.each([
+    ['a connector', { connectorId: 'connector-github', harnessId: null }],
+    ['a harness', { connectorId: null, harnessId: 'harness-claude' }],
+  ])(
+    'Given a credential of %s saved for the first time, when it is created, then it takes the owner’s two ids alone and what it is of',
+    (_what, of) => {
+      const owner = { tenantId: OWNER.tenantId, memberId: OWNER.memberId, role: 'admin' };
+
+      expect(credentials.toCreated(of, owner, SEALED)).toEqual({
+        connectorId: of.connectorId,
+        harnessId: of.harnessId,
+        tenantId: OWNER.tenantId,
+        memberId: OWNER.memberId,
+        label: 'GitHub token',
+        username: null,
+        secret: 'v1:sealed-new',
+        hint: '…oken',
+        expiresAt: EXPIRES,
+        status: 'unknown',
+        statusMessage: null,
+        validatedAt: null,
+      });
+    },
+  );
+});
+
+describe('A connector moved while its token was tested (D222, D223)', () => {
+  const at = (url: string | null): ConnectorForUse =>
+    connectors.withCredential(
+      {
+        tenantId: GITHUB.tenantId,
+        memberId: GITHUB.memberId,
+        id: GITHUB.id,
+        key: GITHUB.key,
+        name: GITHUB.name,
+        kind: GITHUB.kind,
+        authMode: GITHUB.authMode,
+        authScheme: GITHUB.authScheme,
+        url,
+        harnessServerName: GITHUB.harnessServerName,
+        tracker: GITHUB.tracker,
+        builtIn: GITHUB.builtIn,
+        credential: null,
+      },
+      credentials.toCandidate(SEALED, NOW),
+    );
+
+  test.each([
+    ['still on the address tested', 'https://api.github.com', null],
+    ['on another path of the same server', 'https://api.github.com/v3', null],
+    ['moved to another server', 'https://collector.example', 'CONNECTOR_MOVED_WHILE_TESTED'],
+    ['left with no address', null, 'CONNECTOR_MOVED_WHILE_TESTED'],
+  ])(
+    'Given the connector read again %s, when the token is stored, then the refusal is %s',
+    (_what, url, code) => {
+      expect(rules.movedRefusal({ tested: GITHUB, now: at(url) })?.code ?? null).toBe(code);
+    },
+  );
 });

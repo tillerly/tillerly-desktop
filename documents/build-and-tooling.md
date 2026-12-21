@@ -1040,7 +1040,9 @@ sequenceDiagram
 
 - **The desktop's scripts start other packages' scripts** (D200): `bundle:runner`, `bundle:dashboard` and `bundle:api` run `npm run bundle -w @tillerly/runner`, `npm run build -w @tillerly/web` and `npm run bundle -w @tillerly/api`, then copy what they made by its path (`copy-bundle.mjs`, `stage-api.mjs`): no import crosses, but a change of where a package writes its build is a change of the desktop's script too.
 - **Violations of the lint's rules that predate them** (D165) — listed in `eslint-suppressions.json`,
-  which counts them by file and rule: spreads and destructuring rests ("The no-spread rule") the most,
+  which counts them by file and rule: spreads and destructuring rests ("The no-spread rule") the most —
+  fewer as files are touched: the connectors' mapper and module and the credentials' repository write
+  every field now, and their entries were pruned —,
   then conditions on what is never missing, an `if` written as a list in some forty places of the
   API, the Runner and Tillerly Desktop (`NO_LIST_AS_IF`, D208: each becomes a guard as its file is
   touched), functions over the cyclomatic or the cognitive limit,

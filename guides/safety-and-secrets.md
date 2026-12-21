@@ -211,8 +211,12 @@ A **credential**, a secret the service stores for a connector or a harness, is:
   never fills in an old secret: replacing one always means typing a new one.
 - **Never written where it does not belong**: not in a log, a prompt, a run log, an error message, a
   ticket comment or a documentation page; an unexpected failure is answered "Internal error".
-- **Sent to its connector's address.** A tracker token goes only to its own site's address;
-  the others go wherever their connector's address points, even after it changes (Known gaps).
+- **Sent only to the server it was given for.** A connector's address is `https`, or `http` on this
+  machine alone, so a token never crosses a network unencrypted (D221). A tracker token goes only to its
+  own site's address; moving any connector to another server — another scheme, host or port — deletes
+  its credential with the move, before anything is tested, and the page asks the token again (D222).
+- **Tried before it is stored.** A token typed is tested with its connector first; one its service
+  refuses is never stored, and the one stored before stays (D223).
 - **Dated.** The dashboard warns 14 days before it expires; expired, or refused by its service, it
   holds every session that needs it, saying what to renew.
 
@@ -511,8 +515,6 @@ closed (D176, D202, D203). These are the gaps left, each known and accepted or s
 - **One temporary folder is shared** by every session of the person (Claude Code's `/tmp/claude-<uid>`).
 - **On Linux the fence is not tried yet**: Claude Code's sandbox there reads fewer of the rules, and the
   keychain answers any program of the person. No Linux version is released before that trial.
-- **Changing a connector's address keeps its credential**, with no confirmation: the next call sends it
-  to the new address.
 - **After a hard crash**, a session's files, with its credentials, stay in their private folder until the
   Runner sweeps them, within 5 minutes of its return.
 

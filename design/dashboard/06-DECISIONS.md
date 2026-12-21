@@ -198,8 +198,9 @@ use it):
   projects that use it; the choice **Authorized in `<account>`** / **Credential stored here**; its
   fields — the URL when it has one, the secret always empty with its last characters as its
   placeholder, the expiry; no label —; its facts (Used by, Last test, Account, Tools); one footer:
-  Remove (or Delete connector, for one added by hand), Discard, Test, and the one button —
-  **Connect**, **Replace the credential** or **Save**. Leaving with changes asks.
+  Remove (or Delete connector, for one added by hand), Discard, Test (while no new secret is typed),
+  and the one button — **Test and connect**, **Test and replace** or **Save**: a typed credential is
+  tested before it is stored. Leaving with changes asks.
 
 ### Settings › This machine
 

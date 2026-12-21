@@ -38,7 +38,7 @@ describe('McpVerdictsUtils.of: what the test of an MCP server says, and records 
 
     expect(verdict).toEqual({
       outcome: { status: 'error', message: 'The server refused the credential (401)' },
-      validations: ['error'],
+      validation: 'error',
     });
   });
 
@@ -50,7 +50,7 @@ describe('McpVerdictsUtils.of: what the test of an MCP server says, and records 
 
     expect(verdict).toEqual({
       outcome: { status: 'error', message: 'Not reachable: fetch failed' },
-      validations: [],
+      validation: null,
     });
   });
 
@@ -62,14 +62,14 @@ describe('McpVerdictsUtils.of: what the test of an MCP server says, and records 
         status: 'error',
         message: 'Connected, but with only 2 tools: the API token misses scopes',
       },
-      validations: ['error'],
+      validation: 'error',
     });
   });
 
   test('Given a server connected with the tools expected, or with no minimum, then the credential is recorded ok', () => {
     expect(verdicts.of({ result: answered(), minimum: NO_MINIMUM_TOOLS })).toEqual({
       outcome: { status: 'ok', message: 'Connected: 2 tools' },
-      validations: ['ok'],
+      validation: 'ok',
     });
   });
 });

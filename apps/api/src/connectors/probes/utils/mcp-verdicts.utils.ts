@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { McpVerdict, McpVerdictFacts, McpVerdictRule } from '../probes.interface';
+import type { McpVerdictFacts, McpVerdictRule, ProbeVerdict } from '../probes.interface';
 
 // The outcome of an MCP server's test, the first row that applies: the server refused the credential
 // (401 or 403), it could not be reached — which says nothing about the credential, so nothing is
@@ -10,14 +10,14 @@ const VERDICTS: readonly McpVerdictRule[] = [
     applies: ({ result }) => result.rejected,
     verdict: ({ result }) => ({
       outcome: { status: 'error', message: result.message },
-      validations: ['error'],
+      validation: 'error',
     }),
   },
   {
     applies: ({ result }) => !result.ok,
     verdict: ({ result }) => ({
       outcome: { status: 'error', message: result.message },
-      validations: [],
+      validation: null,
     }),
   },
   {
@@ -27,7 +27,7 @@ const VERDICTS: readonly McpVerdictRule[] = [
         status: 'error',
         message: `Connected, but with only ${result.toolNames.length} tools: ${minimum.missing}`,
       },
-      validations: ['error'],
+      validation: 'error',
     }),
   },
 ];
@@ -35,7 +35,7 @@ const VERDICTS: readonly McpVerdictRule[] = [
 const CONNECTED: Pick<McpVerdictRule, 'verdict'> = {
   verdict: ({ result }) => ({
     outcome: { status: 'ok', message: result.message },
-    validations: ['ok'],
+    validation: 'ok',
   }),
 };
 
@@ -44,7 +44,7 @@ const CONNECTED: Pick<McpVerdictRule, 'verdict'> = {
 // records on the credential.
 @Injectable()
 export class McpVerdictsUtils {
-  of(facts: McpVerdictFacts): McpVerdict {
+  of(facts: McpVerdictFacts): ProbeVerdict {
     return (VERDICTS.find((rule) => rule.applies(facts)) ?? CONNECTED).verdict(facts);
   }
 }

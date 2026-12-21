@@ -223,6 +223,20 @@ export interface CandidateFacts {
   verdict: ProbeVerdict;
 }
 
+// A case of a connector's address moving (ORIGIN_MOVES): the address it moves to, none for none, and
+// whether that is another origin.
+export interface OriginMove {
+  to: string | null;
+  moves: boolean;
+}
+
+// The connector a credential was tested with, and the same connector read again before the credential
+// is stored (D222, D223).
+export interface TestedConnectorFacts {
+  tested: ConnectorForUse;
+  now: ConnectorForUse;
+}
+
 // What the update rules read: the connector as it is, and the change asked.
 export interface ConnectorUpdateFacts {
   connector: ConnectorRecord;

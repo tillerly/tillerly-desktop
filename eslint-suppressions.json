@@ -94,19 +94,9 @@
       "count": 5
     }
   },
-  "apps/api/src/connectors/connector.mapper.ts": {
-    "no-restricted-syntax": {
-      "count": 4
-    }
-  },
   "apps/api/src/connectors/connectors.controller.ts": {
     "sonarjs/no-duplicate-string": {
       "count": 1
-    }
-  },
-  "apps/api/src/connectors/connectors.module.ts": {
-    "no-restricted-syntax": {
-      "count": 3
     }
   },
   "apps/api/src/connectors/probes/connector-tools.service.ts": {
@@ -152,11 +142,6 @@
   "apps/api/src/connectors/vendors/vendors.interface.ts": {
     "no-restricted-imports": {
       "count": 1
-    }
-  },
-  "apps/api/src/credentials/prisma/prisma-credential.repository.ts": {
-    "no-restricted-syntax": {
-      "count": 4
     }
   },
   "apps/api/src/credentials/utils/credential-problem.utils.ts": {

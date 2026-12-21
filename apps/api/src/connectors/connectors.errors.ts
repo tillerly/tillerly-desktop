@@ -59,6 +59,17 @@ export class CredentialRefusedNotSaved extends RejectedError {
   }
 }
 
+// A connector moved to another address while a token was tested on the one before (D222, D223).
+export class ConnectorMovedWhileTested extends ConflictError {
+  readonly code = 'CONNECTOR_MOVED_WHILE_TESTED';
+
+  constructor(name: string) {
+    super(
+      `${name} moved to another address while its token was tested: nothing was saved, test it again`,
+    );
+  }
+}
+
 export class ConnectorHasNoCredential extends NotFoundError {
   readonly code = 'CONNECTOR_HAS_NO_CREDENTIAL';
 
