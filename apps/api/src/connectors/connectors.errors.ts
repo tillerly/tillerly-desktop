@@ -50,6 +50,15 @@ export class ConnectorInUse extends RejectedError {
   }
 }
 
+// A token the vendor refused, tried before it was stored (D223): the one stored before, if any, stays.
+export class CredentialRefusedNotSaved extends RejectedError {
+  readonly code = 'CREDENTIAL_REFUSED_NOT_SAVED';
+
+  constructor(name: string, reason: string) {
+    super(`${name} refused this token, so it was not saved and nothing changed: ${reason}`);
+  }
+}
+
 export class ConnectorHasNoCredential extends NotFoundError {
   readonly code = 'CONNECTOR_HAS_NO_CREDENTIAL';
 

@@ -14,7 +14,7 @@ import {
   ConnectorKeyTaken,
   ConnectorNotFound,
 } from './connectors.errors';
-import type { ConnectorRecord, IntegratedConnector } from './connectors.interface';
+import type { ConnectorForUse, ConnectorRecord, IntegratedConnector } from './connectors.interface';
 import type { CreateConnectorBody, UpdateConnectorBody, ConnectorView } from './connectors.types';
 import { ConnectorProbesService } from './probes/connector-probes.service';
 import { TicketTrackersService } from './trackers/ticket-trackers.service';
@@ -101,19 +101,23 @@ export class ConnectorsService {
     );
   }
 
+  // A credential is tried before it is stored (D223): sealed, tested with the connector the way the
+  // agents will use it, refused with nothing written when the vendor refuses it — the one stored before
+  // stays —, else stored as the ciphertext the test read, and the test's verdict recorded on it.
   async saveCredential(
     owner: OwnerRef,
     id: string,
     input: CredentialInputBody,
   ): Promise<ConnectorView> {
-    const connector = await this.getOrThrow(owner, id);
-    await this.credentials.saveForConnector({
-      connectorId: id,
-      scheme: connector.authScheme,
-      input,
-      owner: connector,
-    });
-    return this.check(owner, id);
+    const connector = await this.forUseOrThrow(owner, id);
+    const data = this.credentials.sealFor(connector.authScheme, input);
+    const verdict = await this.probes.verdictWith(
+      this.mapper.withCredential(connector, this.credentials.candidateOf(data)),
+    );
+    assertNoRefusal(this.rules.candidateRefusal({ connector, verdict }));
+    await this.credentials.saveForConnector({ connectorId: id, data, owner: connector });
+    await this.probes.recordOn(await this.forUseOrThrow(owner, id), verdict);
+    return this.get(owner, id);
   }
 
   async updateCredential(
@@ -175,6 +179,13 @@ export class ConnectorsService {
     await this.connectors.update(owner, id, input);
     if (!this.rules.dropsCredential({ connector, change: input })) return;
     await this.credentials.deleteForConnector(id);
+  }
+
+  private async forUseOrThrow(owner: OwnerRef, id: string): Promise<ConnectorForUse> {
+    return assertFound(
+      await this.connectors.findForUseById(owner, id),
+      () => new ConnectorNotFound(id),
+    );
   }
 
   private async getOrThrow(owner: OwnerRef, id: string): Promise<ConnectorRecord> {

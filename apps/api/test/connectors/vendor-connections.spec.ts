@@ -1,3 +1,4 @@
+import { TriedCredentials } from '../../src/connectors/vendors/tried-credentials.service';
 import { describe, expect, test } from 'vitest';
 import { DateFormatUtils } from '../../src/common/utils/date-format.utils';
 import { SiteUrlUtils } from '../../src/common/utils/site-url.utils';
@@ -77,6 +78,7 @@ const connectionsOver = (connectors: ConnectorForUse[]) =>
     new CredentialExpiryUtils(new DateFormatUtils()),
     new AuthHeadersUtils(),
     new TrackerSitesUtils(new SiteUrlUtils()),
+    new TriedCredentials(),
   );
 
 describe('VendorConnections: the connection the domain gives a provider (D130)', () => {

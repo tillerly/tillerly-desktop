@@ -9,6 +9,7 @@ import type { ConnectorForUse } from '../connectors.interface';
 import { ConnectorRepository } from '../connector.repository';
 import { TrackerSitesUtils } from '../trackers/utils/tracker-sites.utils';
 import { AuthHeadersUtils } from '../utils/auth-headers.utils';
+import { TriedCredentials } from './tried-credentials.service';
 import { VendorConnections } from './vendor-connections.port';
 import type {
   VendorConnection,
@@ -18,7 +19,8 @@ import type {
 } from './vendors.interface';
 
 // The connections of the stored connectors: the connector of the member, its credential checked —
-// there, and not expired —, decrypted and made into the headers of its scheme.
+// there, and not expired —, decrypted and made into the headers of its scheme. Within the test of a
+// credential not stored yet, that credential for its connector (TriedCredentials, D223).
 @Injectable()
 export class StoredVendorConnections extends VendorConnections {
   constructor(
@@ -27,6 +29,7 @@ export class StoredVendorConnections extends VendorConnections {
     private readonly expiry: CredentialExpiryUtils,
     private readonly headers: AuthHeadersUtils,
     private readonly sites: TrackerSitesUtils,
+    private readonly tried: TriedCredentials,
   ) {
     super();
   }
@@ -42,7 +45,12 @@ export class StoredVendorConnections extends VendorConnections {
 
   async presenceOf(owner: OwnerRef, connectorKey: string): Promise<VendorConnectorPresence | null> {
     const connector = await this.connectors.findForUse(owner, connectorKey);
-    return connector && { hasCredential: connector.credential !== null, url: connector.url };
+    return (
+      connector && {
+        hasCredential: this.tried.credentialOf(connector) !== null,
+        url: connector.url,
+      }
+    );
   }
 
   async forSite(
@@ -61,7 +69,7 @@ export class StoredVendorConnections extends VendorConnections {
     connector: ConnectorForUse,
     failures: VendorConnectionFailures,
   ): VendorConnection {
-    const credential = assertFound(connector.credential, () =>
+    const credential = assertFound(this.tried.credentialOf(connector), () =>
       failures.noCredential(connector.name),
     );
     assertNoRefusal(this.expiredRefusalOf(connector, credential, failures));

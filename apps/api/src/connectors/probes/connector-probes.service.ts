@@ -18,6 +18,7 @@ import { TicketTrackersService } from '../trackers/ticket-trackers.service';
 import { AuthHeadersUtils } from '../utils/auth-headers.utils';
 import { ConnectorCatalogueUtils } from '../utils/connector-catalogue.utils';
 import { ConnectorNamesUtils } from '../utils/connector-names.utils';
+import { TriedCredentials } from '../vendors/tried-credentials.service';
 import { VendorHttpUtils } from '../vendors/vendor-http.utils';
 import { McpProbeClient } from './mcp-probe.client';
 import type {
@@ -84,6 +85,7 @@ export class ConnectorProbesService {
     private readonly optional: OptionalUtils,
     private readonly parts: RunConnectorPartsUtils,
     private readonly agentMcpChecks: AgentMcpCheckUtils,
+    private readonly tried: TriedCredentials,
   ) {
     const checks: KeyedApiCheck[] = codeHosts
       .map((host): KeyedApiCheck => ({
@@ -128,6 +130,13 @@ export class ConnectorProbesService {
   // nothing recorded.
   verdictOf(connector: ConnectorForUse): Promise<ProbeVerdict> {
     return this.probes[connector.authMode](connector);
+  }
+
+  // What a test finds with the credential the connector carries, not stored yet (D223): the vendors'
+  // clients, which read their connection by the connector's key, are given that credential for this
+  // call alone.
+  verdictWith(connector: ConnectorForUse): Promise<ProbeVerdict> {
+    return this.tried.during(connector, () => this.verdictOf(connector));
   }
 
   // A verdict recorded: its outcome on the connector, its validations on the credential it carries —

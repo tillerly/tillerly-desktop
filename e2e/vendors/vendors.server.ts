@@ -5,6 +5,7 @@ import { FakeGitHub } from './fake-github';
 import { FakeGitLab } from './fake-gitlab';
 import { FakeJira } from './fake-jira';
 import { OpenReads } from './open-reads';
+import { Revocations } from './revocations';
 import {
   ANTHROPIC_ACCEPTED_KEY,
   ANTHROPIC_MODELS_PATH,
@@ -124,6 +125,7 @@ export const startVendors = (port: number): Promise<VendorsServer> => {
   const github = new FakeGitHub(openReads);
   const gitlab = new FakeGitLab(openReads);
   const buildkite = new FakeBuildkite();
+  const revocations = new Revocations();
   const controls: Record<string, (request: IncomingMessage) => Promise<void>> = {
     [`${CONTROL_PATH}/reset`]: async () => {
       bitbucket.reset();
@@ -131,7 +133,11 @@ export const startVendors = (port: number): Promise<VendorsServer> => {
       gitlab.reset();
       buildkite.reset();
       openReads.reset();
+      revocations.reset();
     },
+    // A token every fake refuses from now on (Revocations).
+    [`${CONTROL_PATH}/revoked`]: async (request) =>
+      revocations.revoke((await bodyOf<{ token: string }>(request)).token),
     [`${CONTROL_PATH}/buildkite/builds`]: async (request) =>
       buildkite.putBuild(await bodyOf<FakeBuild>(request)),
     [`${CONTROL_PATH}/github/pull-requests`]: async (request) =>
@@ -164,6 +170,10 @@ export const startVendors = (port: number): Promise<VendorsServer> => {
         () => send(response, { status: 204, body: {} }),
         (error: unknown) => send(response, { status: 400, body: { error: String(error) } }),
       );
+      return;
+    }
+    if (revocations.refuses(request.headers.authorization)) {
+      send(response, { status: 401, body: { message: 'Bad credentials' } });
       return;
     }
     if (url.pathname.startsWith(BITBUCKET_PATH)) {

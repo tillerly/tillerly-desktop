@@ -17,6 +17,7 @@ import { ConnectorNamesUtils } from './utils/connector-names.utils';
 import { IntegrationsUtils } from './integrations/utils/integrations.utils';
 import { storedTrackerSchema } from './trackers/trackers.validators';
 import type { ConnectorKind, ConnectorView } from './connectors.types';
+import type { StoredCredential } from '../credentials/credentials.interface';
 
 // The connector's mapper: the selects a connector is read with — `connectorSelect` for its views,
 // its credential without the secret, and `connectorForUseSelect` for the code that calls it — and
@@ -78,6 +79,26 @@ export class ConnectorMapper {
       tracker: storedTrackerSchema.parse(row.tracker),
       credential: row.credential && this.credentials.toRecord(row.credential),
       usedBy: [...new Set(projects.map(({ project }) => project.name))].sort(),
+    };
+  }
+
+  // The connector for use carrying another credential than its stored one: a credential tried before it
+  // is stored (D223).
+  withCredential(connector: ConnectorForUse, credential: StoredCredential): ConnectorForUse {
+    return {
+      tenantId: connector.tenantId,
+      memberId: connector.memberId,
+      id: connector.id,
+      key: connector.key,
+      name: connector.name,
+      kind: connector.kind,
+      authMode: connector.authMode,
+      authScheme: connector.authScheme,
+      url: connector.url,
+      harnessServerName: connector.harnessServerName,
+      tracker: connector.tracker,
+      builtIn: connector.builtIn,
+      credential,
     };
   }
 

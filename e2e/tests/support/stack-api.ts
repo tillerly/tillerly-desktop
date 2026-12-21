@@ -322,6 +322,10 @@ export const fakeVendors = {
   putPipeline: (pipeline: FakePipeline): Promise<void> => control('gitlab/pipelines', pipeline),
   // A build of Buildkite, on a pipeline of the fake organization.
   putBuild: (build: FakeBuild): Promise<void> => control('buildkite/builds', build),
+  // A token every fake vendor refuses from now on, as one revoked on the vendor's side: a stored
+  // credential refused, since a refused token is never stored (D223). It lasts as long as the stack:
+  // a test revokes a token of its own, never WORKING_TOKEN, which every other test stores.
+  revoke: (token: string): Promise<void> => control('revoked', { token }),
   // The reads of the open pull requests the fake code hosts answered, in their order (D192).
   openReads: async (): Promise<FakeOpenRead[]> => {
     const response = await fetch(`${VENDORS_URL}${CONTROL_PATH}/open-reads`);

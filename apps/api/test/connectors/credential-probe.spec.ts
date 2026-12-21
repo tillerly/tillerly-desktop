@@ -1,3 +1,4 @@
+import { TriedCredentials } from '../../src/connectors/vendors/tried-credentials.service';
 import { CATALOGUE } from './catalogue-fixtures';
 import { HarnessDescriptors } from '../../src/harnesses/descriptors/harness-descriptors';
 import { describe, expect, test } from 'vitest';
@@ -190,6 +191,7 @@ const testedOf = async (
     new OptionalUtils(),
     new RunConnectorPartsUtils(new OptionalUtils()),
     new AgentMcpCheckUtils(),
+    new TriedCredentials(),
   );
   await service.check(OWNER, 'conn-1');
   return { recorded, outcome: outcomes[0] ?? null };
@@ -521,6 +523,7 @@ const harnessConnectors = (readiness: ReadinessGiven = {}) => {
     new OptionalUtils(),
     new RunConnectorPartsUtils(new OptionalUtils()),
     new AgentMcpCheckUtils(),
+    new TriedCredentials(),
   );
   const run = new RunConnectorsService(
     repository,

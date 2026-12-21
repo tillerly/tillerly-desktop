@@ -51,13 +51,19 @@ export class CredentialsService {
     return assertFound(secret, () => new CredentialUnreadable(credential.label));
   }
 
-  async saveForConnector({
-    connectorId,
-    scheme,
-    input,
-    owner,
-  }: ConnectorCredentialSave): Promise<void> {
-    await this.credentials.saveForConnector(connectorId, this.dataOf(scheme, input), owner);
+  async saveForConnector({ connectorId, data, owner }: ConnectorCredentialSave): Promise<void> {
+    await this.credentials.saveForConnector(connectorId, data, owner);
+  }
+
+  // What saving a credential of this scheme writes, the secret encrypted: refused when a field its
+  // scheme needs is missing or its expiry is past.
+  sealFor(scheme: AuthScheme, input: CredentialInputBody): CredentialData {
+    return this.dataOf(scheme, input);
+  }
+
+  // A sealed credential as a test reads it, never stored (D223).
+  candidateOf(data: CredentialData): StoredCredential {
+    return this.mapper.toCandidate(data, new Date());
   }
 
   // The API key of a harness: a bearer token.

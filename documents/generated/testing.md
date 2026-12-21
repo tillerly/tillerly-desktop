@@ -10,7 +10,7 @@ The prose is in [the node](../testing.md).
 
 ## Where it lives
 
-86 files, each told by its own comment, kind or name.
+87 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -90,6 +90,7 @@ The prose is in [the node](../testing.md).
 | [`e2e/vendors/fake-jira.ts`](../../e2e/vendors/fake-jira.ts) | Jira Cloud's REST API as the JiraClient reads it, with the fake's issues: enough for the connection test, the Builder's list (one page, filtered by the projects' keys and labels as Jira would) and the reads of Start. |
 | [`e2e/vendors/fake-runner.mts`](../../e2e/vendors/fake-runner.mts) | The Runner the specs through Electron drive (runner-app.spec.ts, D157): Tillerly Desktop, not installed, runs it by its path (TILLERLY_TEST_RUNNER_SCRIPT, D200) for its pairing and its services' commands, so the spec touches neither launchd nor systemd nor the machine's own Runner. It keeps what a service would be in <data dir>/fake-runner.json, and every command the app ran in fake-runner-commands.jsonl — the names of the variables it was given a value for, never the value. |
 | [`e2e/vendors/open-reads.ts`](../../e2e/vendors/open-reads.ts) | The reads of the open pull requests the fake code hosts answered, in their order: what a spec reads to prove that the pull request watch reads each owner's once a tick (D192). A read of a branch's pull requests, or of one by its number, is none of them. A read keeps a print of its credential, never the credential: no secret leaves its use, a fake's included. |
+| [`e2e/vendors/revocations.ts`](../../e2e/vendors/revocations.ts) | The tokens a test revoked at the fake vendors: a credential stored while the vendor accepted it, then refused by every fake (401), as a vendor refuses a token revoked on its side. A token typed and refused is never stored (D223), so a refused credential stored is reached this way. |
 | [`e2e/vendors/vendors.constants.ts`](../../e2e/vendors/vendors.constants.ts) | Constants: `BITBUCKET_PATH`, `JIRA_PATH`, `GITHUB_PATH`, `GITLAB_PATH`, `GITLAB_GRAPHQL_PATH`, `GITLAB_MCP_PATH`, `LEGACY_GITLAB_TOKEN`, `FAKE_GITLAB_MCP_TOOLS`, `BUILDKITE_PATH`, `REFUSED_TOKEN`, `FAKE_ISSUES`, `FAKE_GITHUB_REPOSITORIES`, `FAKE_PUBLIC_REPOSITORIES`, `FAKE_GITHUB_WRITERS`, `FAKE_GITHUB_ISSUES`, `FAKE_GITLAB_PROJECTS`, `FAKE_GITLAB_ISSUES`, `FAKE_GITLAB_EPICS`, `FAKE_GITLAB_ACCOUNT`, `FAKE_GITHUB_ACCOUNT`, `FAKE_ACCOUNT`, `FAKE_REPOSITORIES`, `FAKE_BRANCHES`, `CONTROL_PATH`, `UPDATES_PATH`, `FAKE_DESKTOP_LATEST`, `OUTDATED_CONTROL_PLANE_PATH`, `DESKTOP_CLIENT_HEADER`, `DESKTOP_CLIENT_PREFIX`, `UPDATE_REQUIRED`, `ANTHROPIC_PATH`, `ANTHROPIC_MODELS_PATH`, `ANTHROPIC_ACCEPTED_KEY`. |
 | [`e2e/vendors/vendors.interface.ts`](../../e2e/vendors/vendors.interface.ts) | Interfaces: `FakePullRequest`, `FakeComment`, `FakeIssue`, `FakeGitHubIssue`, `FakeGitLabAuthor`, `FakeGitLabIssue`, `FakeGitLabEpic`, `FakeJiraSearch`, `FakeGitLabQuery`, `FakeWorkflowRun`, `FakePipeline`, `FakeBuild`, `FakeAnswer`, `FakeMcpMessage`, `FakeOpenRead`. |
 | [`e2e/vendors/vendors.server.ts`](../../e2e/vendors/vendors.server.ts) | The fake vendors' server, on 127.0.0.1 only: the vendors' APIs the stack's connectors point at, and the control the tests set them through (the tests run in other processes than this one). |
@@ -103,7 +104,7 @@ The prose is in [the node](../testing.md).
 
 ## Tests
 
-124 specs, 897 tests.
+124 specs, 899 tests.
 
 - [`apps/api/test/budget/statement-budget.spec.ts`](../../apps/api/test/budget/statement-budget.spec.ts) — 8 tests. The statement budget (D122): what the hottest requests send PostgreSQL, counted on the service as main.ts starts it, so that a statement per row of a list — an N+1 — fails here before a load test measures it. A request is called once to warm what it reads once per process, then counted.
   - The statement budget of the hottest requests (D122), on the service started whole — 8
@@ -352,8 +353,8 @@ The prose is in [the node](../testing.md).
 - [`e2e/tests/buildkite.spec.ts`](../../e2e/tests/buildkite.spec.ts) — 2 tests. Buildkite as a CI provider (D163): a red build of a pipeline that names its repository by its host's SSH endpoint is the ticket's — its CI failed, Fix the build offered, the session it queues prepared with no Buildkite MCP server —; and one connector reads the builds and the logs, its help asking for both scopes.
   - Buildkite: a red build of a pipeline that names its repository by its host’s SSH endpoint — 1
   - Buildkite: one connector for its builds and its logs (D163) — 1
-- [`e2e/tests/connectors.spec.ts`](../../e2e/tests/connectors.spec.ts) — 16 tests. Proves Settings › Connectors in the browser: a code host's token refused, then accepted and shown by its last characters only, a secret typed over it replacing it, and a change asked before it is left; and a connector authorized in Claude Code read against what its sessions load (D182) — a server of `claude mcp add` refused, the claude.ai connector connected; and what the detail and the banner say of a credential — a refusal once, a code host's API URL, a new token keeping its account, its days left, its Fix it only where it leads, and what goes with a connector deleted. A server of the test's own on another port — another origin than the fake vendors' —, keeping the Authorization header of every request it receives.
-  - Settings › Connectors: a credential stored and tested in the detail pane, its changes asked before they are left (D31, D99) — 7
+- [`e2e/tests/connectors.spec.ts`](../../e2e/tests/connectors.spec.ts) — 18 tests. Proves Settings › Connectors in the browser: a code host's token refused, then accepted and shown by its last characters only, a secret typed over it replacing it, and a change asked before it is left; and a connector authorized in Claude Code read against what its sessions load (D182) — a server of `claude mcp add` refused, the claude.ai connector connected; and what the detail and the banner say of a credential — a refusal once, a code host's API URL, a new token keeping its account, its days left, its Fix it only where it leads, and what goes with a connector deleted. A server of the test's own on another port — another origin than the fake vendors' —, keeping the Authorization header of every request it receives.
+  - Settings › Connectors: a credential stored and tested in the detail pane, its changes asked before they are left (D31, D99) — 9
   - Settings › Connectors: a connector authorized in Claude Code is read against what its sessions load (D182) — 1
   - Settings › Connectors: a credential removed is said by the banner at once, the write's effect reading the alerts again (D197) — 1
   - Settings › Connectors: what the detail and the banner say of a credential — 6

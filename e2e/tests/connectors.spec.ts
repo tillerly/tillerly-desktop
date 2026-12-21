@@ -10,7 +10,7 @@ import {
   forgetHarnessReport,
   seedHarnessReport,
 } from './support/connectors';
-import { signIn, StackApi, WORKING_TOKEN } from './support/stack-api';
+import { fakeVendors, signIn, StackApi, WORKING_TOKEN } from './support/stack-api';
 
 // Proves Settings › Connectors in the browser: a code host's token refused, then accepted and
 // shown by its last characters only, a secret typed over it replacing it, and a change asked
@@ -50,7 +50,7 @@ test.describe('Settings › Connectors: a credential stored and tested in the de
     await page.goto('/settings/connectors');
   });
 
-  test('Given a token the code host refuses, when the member connects it, then the detail says it was refused and why, the black card that it blocks runs, and its row is refused', async ({
+  test('Given a token the code host refuses, when the member connects it, then the detail says it was refused and not saved, and the connector stays not connected (D223)', async ({
     page,
   }) => {
     await expect(
@@ -62,10 +62,58 @@ test.describe('Settings › Connectors: a credential stored and tested in the de
     await detail.getByRole('button', { name: 'Connect' }).click();
 
     await expect(
+      detail.getByText(
+        /^Bitbucket refused this token, so it was not saved and nothing changed: Bitbucket refused the credential \(401\)/,
+      ),
+    ).toBeVisible();
+    await expect(detail.getByRole('region', { name: 'Blocks your runs' })).toHaveCount(0);
+    await expect(connectorRowOf(page, 'Bitbucket')).toContainText('Not connected');
+    expect((await new StackApi(page).connector('bitbucket')).credential).toBeNull();
+  });
+
+  test('Given a token stored, then revoked on the code host, when the member tests it, then the detail says it was refused and why, the black card that it blocks runs, and its row is refused', async ({
+    page,
+  }) => {
+    const revokedLater = 'a-token-revoked-later';
+    const api = new StackApi(page);
+    const bitbucket = await api.connector('bitbucket');
+    await api.write('PUT', `/connectors/${bitbucket.id}/credential`, {
+      label: 'Bitbucket token',
+      username: 'developer@acme.test',
+      token: revokedLater,
+    });
+    await fakeVendors.revoke(revokedLater);
+    await page.reload();
+
+    const detail = await chooseConnector(page, 'Bitbucket');
+    await detail.getByRole('button', { name: 'Test', exact: true }).click();
+
+    await expect(
       detail.getByText(/Bitbucket refused the credential \(401\)/).first(),
     ).toBeVisible();
     await expect(detail.getByRole('region', { name: 'Blocks your runs' })).toBeVisible();
     await expect(connectorRowOf(page, 'Bitbucket')).toContainText('Refused on');
+  });
+
+  test('Given Bitbucket connected, when the member replaces its token with one the code host refuses, then nothing changes: the working token stays stored and still passes its test (D223)', async ({
+    page,
+  }) => {
+    const api = new StackApi(page);
+    await api.connectBitbucket();
+    await page.reload();
+
+    const detail = await chooseConnector(page, 'Bitbucket');
+    await detail.getByLabel('API token').fill(REFUSED_TOKEN);
+    await detail.getByRole('button', { name: 'Replace the credential' }).click();
+
+    await expect(
+      detail.getByText(/^Bitbucket refused this token, so it was not saved and nothing changed/),
+    ).toBeVisible();
+    await expect(page.getByText('Bitbucket saved')).toHaveCount(0);
+    await detail.getByRole('button', { name: 'Discard' }).click();
+    await detail.getByRole('button', { name: 'Test', exact: true }).click();
+    await expect(connectorRowOf(page, 'Bitbucket')).toContainText('Connected');
+    await expect(detail.getByRole('region', { name: 'Blocks your runs' })).toHaveCount(0);
   });
 
   test('Given a token the code host accepts, when the member connects it, then the toast says it at the top, its row is connected, the detail shows it by its last characters only, and a secret typed over it replaces it', async ({
@@ -345,10 +393,13 @@ test.describe('Settings › Connectors: what the detail and the banner say of a 
     const api = new StackApi(page);
     const github = await api.connector('github');
     await api.write('PATCH', `/connectors/${github.id}`, { url: `${VENDORS_URL}${GITHUB_PATH}` });
+    // Stored while GitHub accepted it, then revoked there: a refused token is never stored (D223).
+    const revokedLater = 'a-github-token-revoked-later';
     await api.write('PUT', `/connectors/${github.id}/credential`, {
       label: 'GitHub token',
-      token: REFUSED_TOKEN,
+      token: revokedLater,
     });
+    await fakeVendors.revoke(revokedLater);
     await page.goto('/settings/connectors');
 
     const detail = await chooseConnector(page, 'GitHub');

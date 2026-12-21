@@ -308,6 +308,8 @@
         "apps/api/test/integration/run-credentials.spec.ts",
         "apps/api/test/connectors/connector-rules.spec.ts",
         "apps/api/test/connectors/connector-url.spec.ts",
+        "apps/api/test/connectors/credential-candidate.spec.ts",
+        "apps/api/test/connectors/tried-credentials.spec.ts",
         "apps/api/src/connectors/integrations/",
         "apps/api/test/connectors/integrations.spec.ts",
         "apps/api/src/connectors/connector-plugin.interface.ts",

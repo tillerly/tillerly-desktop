@@ -1,3 +1,4 @@
+import { TriedCredentials } from '../../src/connectors/vendors/tried-credentials.service';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { ErrorUtils } from '../../src/common/utils/error.utils';
 import type { ConnectorRepository } from '../../src/connectors/connector.repository';
@@ -75,6 +76,7 @@ const clientOver = (connectors: ConnectorForUse[]) => {
     new CredentialExpiryUtils(new DateFormatUtils()),
     new AuthHeadersUtils(),
     new TrackerSitesUtils(urls),
+    new TriedCredentials(),
   );
   return new JiraClient(
     connections,

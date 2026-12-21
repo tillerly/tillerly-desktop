@@ -84,10 +84,11 @@ export interface OwnedCredential {
   harnessName: string | null;
 }
 
+// A connector's credential, sealed (`CredentialsService.sealFor`) — the secret encrypted — and tried
+// before it is stored (D223): what is stored is the ciphertext the test read.
 export interface ConnectorCredentialSave {
   connectorId: string;
-  scheme: AuthScheme;
-  input: CredentialInputBody;
+  data: CredentialData;
   // The connector's owner: its credential is theirs (D30).
   owner: OwnerRef;
 }

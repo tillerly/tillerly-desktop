@@ -39,6 +39,7 @@ import { VendorAbsenceUtils } from './vendors/utils/vendor-absence.utils';
 import { VendorFailureUtils } from './utils/vendor-failure.utils';
 import { VendorConnections } from './vendors/vendor-connections.port';
 import { StoredVendorConnections } from './vendors/stored-vendor-connections.adapter';
+import { TriedCredentials } from './vendors/tried-credentials.service';
 import { ConnectorNamesUtils } from './utils/connector-names.utils';
 import { ConnectorRulesUtils } from './utils/connector-rules.utils';
 import { IntegrationsUtils } from './integrations/utils/integrations.utils';
@@ -76,6 +77,7 @@ const CORE_PROVIDERS: Provider[] = [
   IntegrationsUtils,
   TrackerSitesUtils,
   TrackerSprintsUtils,
+  TriedCredentials,
   { provide: ConnectorRepository, useClass: PrismaConnectorRepository },
   { provide: VendorConnections, useClass: StoredVendorConnections },
 ];

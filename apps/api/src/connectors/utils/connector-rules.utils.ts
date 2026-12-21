@@ -6,8 +6,13 @@ import {
   BuiltInAuthenticationFixed,
   BuiltInNotDeletable,
   ConnectorInUse,
+  CredentialRefusedNotSaved,
 } from '../connectors.errors';
-import type { ConnectorDeleteFacts, ConnectorUpdateFacts } from '../connectors.interface';
+import type {
+  CandidateFacts,
+  ConnectorDeleteFacts,
+  ConnectorUpdateFacts,
+} from '../connectors.interface';
 import type { UpdateConnectorBody } from '../connectors.types';
 import type { CredentialUpdateBody } from '../../credentials/credentials.types';
 
@@ -38,8 +43,8 @@ const DELETE_RULES: readonly Rule<ConnectorDeleteFacts, DomainError>[] = [
 
 // `ConnectorRulesUtils`: the refusals of a connector's update (an API connector the harness
 // cannot authorize, a built-in's scheme fixed) and of its delete (a built-in one, one a project
-// uses), each the first rule of its table that does not hold; whether a change is tested again; and
-// whether it takes the connector's credential away.
+// uses), each the first rule of its table that does not hold; whether a change is tested again;
+// whether it takes the connector's credential away; and whether a credential tried may be stored.
 @Injectable()
 export class ConnectorRulesUtils {
   // Whether a change of the connector is tested again at once: a new address, a new way to send its
@@ -62,6 +67,15 @@ export class ConnectorRulesUtils {
   // it, the same server answering; an address given or taken away is another origin.
   dropsCredential({ connector, change }: ConnectorUpdateFacts): boolean {
     return change.url !== undefined && this.originOf(change.url) !== this.originOf(connector.url);
+  }
+
+  // The refusal of a credential tried before it is stored (D223): one its test says the vendor refused
+  // — a 401 or a 403 of its port, an MCP server's, too few tools. A test that failed otherwise — not
+  // reachable, a 5xx — says nothing of the credential, which is stored.
+  candidateRefusal({ connector, verdict }: CandidateFacts): DomainError | null {
+    return verdict.validations.includes('error')
+      ? new CredentialRefusedNotSaved(connector.name, verdict.outcome.message)
+      : null;
   }
 
   updateRefusal(facts: ConnectorUpdateFacts): DomainError | null {

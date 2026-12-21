@@ -15,6 +15,7 @@ import type { TrackerKind } from './trackers/trackers.types';
 import type { CredentialRecord, StoredCredential } from '../credentials/credentials.interface';
 import type { CredentialSecret, CredentialSummary } from '../credentials/credentials.types';
 import type { OwnerRef } from '../tenancy/tenancy.interface';
+import type { ProbeVerdict } from './probes/probes.interface';
 
 // A connector of the catalogue, as a plug-in brings it: the row ensured for every member at
 // bootstrap (D30), what the dashboard says of it, and, for an API the agents reach through its
@@ -207,6 +208,19 @@ export interface CredentialPartFacts {
 export interface CredentialPartRule {
   applies: (facts: CredentialPartFacts) => boolean;
   part: (facts: CredentialPartFacts) => RunConnectorPart;
+}
+
+// A credential tried before it is stored, for the connector it is tried on (TriedCredentials, D223).
+export interface TriedCredential {
+  connectorId: string;
+  credential: StoredCredential | null;
+}
+
+// What decides whether a credential tried before it is stored may be stored (D223): the connector, and
+// what its test said with the credential.
+export interface CandidateFacts {
+  connector: ConnectorForUse;
+  verdict: ProbeVerdict;
 }
 
 // What the update rules read: the connector as it is, and the change asked.

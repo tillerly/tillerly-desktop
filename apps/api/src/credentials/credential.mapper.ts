@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client';
 import type {
   CredentialChange,
+  CredentialData,
   CredentialRecord,
   OwnedCredential,
   StoredCredential,
@@ -83,6 +84,23 @@ export class CredentialMapper {
       connectorId: row.connector?.id ?? null,
       connectorName: row.connector?.name ?? null,
       harnessName: row.harness?.name ?? null,
+    };
+  }
+
+  // A credential sealed and not stored, as a test reads it (D223): no id — nothing records on it —, never
+  // tested, its secret the ciphertext that will be stored if the test lets it.
+  toCandidate(data: CredentialData, now: Date): StoredCredential {
+    return {
+      id: '',
+      label: data.label,
+      username: data.username,
+      hint: data.hint,
+      expiresAt: data.expiresAt,
+      status: 'unknown',
+      statusMessage: null,
+      validatedAt: null,
+      updatedAt: now,
+      encryptedSecret: data.secret,
     };
   }
 
