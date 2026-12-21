@@ -238,8 +238,16 @@ The English itself:
   the contract's schema; one message per field, next to the field.
 - A secret field starts empty and says what leaving it empty means ("Leave
   empty to keep the stored token").
-- The submit button shows its pending state and is disabled only while the
-  request is in flight.
+- The submit button shows its pending state while the request is in flight,
+  and keeps the focus: a control whose write runs is busy (`aria-busy`,
+  `aria-disabled`, `BusyButton`, `pressUnlessBusy`), never `disabled` (D230).
+  `disabled` is left for what cannot be done at all, as a Stepper at its bound.
+- **A control taken off `disabled` keeps every effect `disabled` had**, each
+  listed and covered by a test: the focus, a form's implicit submit from a
+  field (an Enter in a read-only field still submits), the `disabled:` classes
+  that no longer apply (`BUSY_LOOK` in their place), the room of the spinner in
+  an icon-only button (`showsContent`). Left unlisted, each was found by a
+  review, one at a time, once the change looked done.
 - After a failed submit, focus moves to the first invalid field, and the error
   is announced.
 
