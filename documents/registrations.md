@@ -117,7 +117,8 @@ reset's are rows of one table, `one_time_codes`, keyed by what the code is for (
   use, and the code stays good. Wrong, it answers the flow's own refusal, chosen by the purpose
   (`REGISTRATION_CODE_REFUSED`, `PASSWORD_RESET_CODE_REFUSED`), so the two pages keep their words.
 
-A code is six digits, made by `OneTimeCodeUtils.newCode` (`crypto.randomInt`), kept as its HMAC with
+A code is six digits — a code typed of another form refused `400 REQUEST_REJECTED` "the code's 6
+digits", never the text typed —, made by `OneTimeCodeUtils.newCode` (`crypto.randomInt`), kept as its HMAC with
 `TILLERLY_TOKEN_KEY` (`SecretTokenUtils`, D95) — never the code —, valid 15 minutes
 (`ONE_TIME_CODE_TTL_MS`), and typed at most five times (`ONE_TIME_CODE_TRIES`): **every code typed
 counts a try before it is checked**, in one `UPDATE … SET tries = tries + 1 WHERE … AND tries < 5`

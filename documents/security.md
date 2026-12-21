@@ -75,7 +75,8 @@ The port's one adapter, `PasswordIdentity` (D115), signs a request in by the **s
 its process, never from its environment, which `ps eww` shows to every process of its user
 ([configuration-and-bootstrap](configuration-and-bootstrap.md#a-persons-machine-d184)); its
 local access policy admits **no origin** — Tillerly Desktop's main process alone calls it, saying
-`Tillerly-Client` and no Origin —, so a page, Vite in development or a sandboxed frame's `null`
+`Tillerly-Client` and no Origin, a client of another shape refused in words, never by its pattern
+(D231) —, so a page, Vite in development or a sandboxed frame's `null`
 included, writes nothing there (`ORIGIN_NOT_ALLOWED`). The local secret signs the person in with no
 password (`POST /api/sign-ins/local`, compared in constant time, its failures counted, a hosted API
 answering `404`), and the routes of the phase 2 are refused by the entitlements' guard

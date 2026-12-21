@@ -152,7 +152,7 @@ classDiagram
 | `PUT /api/prompts/active/:actorType` `{ versionId }` | `204`; `404 VERSION_NOT_FOUND` for a version not the member's, of another actor, or of an archived prompt |
 | `DELETE /api/prompts/active/:actorType` | `204`: back to the default, whether a version was active or not |
 | `DELETE /api/prompts/:id` | `204`: archived; `409 PROMPT_IS_ACTIVE`; `404 PROMPT_NOT_FOUND`, an archived one included |
-| `GET /api/prompt-revisions/:hash` | `PromptRevisionView` (`actorType`, `part`, `text`, `firstSeenAt`): the text a prompt made from the default started from; `404 PROMPT_REVISION_NOT_FOUND`; the hash 64 lowercase hex, else `400` (`PromptRevisionsController`) |
+| `GET /api/prompt-revisions/:hash` | `PromptRevisionView` (`actorType`, `part`, `text`, `firstSeenAt`): the text a prompt made from the default started from; `400 REQUEST_REJECTED` for a hash not "a revision: 64 hexadecimal digits"; `404 PROMPT_REVISION_NOT_FOUND`; the hash 64 lowercase hex, else `400` (`PromptRevisionsController`) |
 
 Every statement names the member (`CustomPromptRepository`), so a member never reads nor changes another's: another's id answers as one that does not exist ([`custom-prompts.isolation.spec.ts`](../apps/api/test/isolation/custom-prompts.isolation.spec.ts)).
 
@@ -229,7 +229,7 @@ classDiagram
 | Endpoint (a super admin's, `PlatformPromptBlocksController`, [tenancy](tenancy.md#the-platform)) | Answer |
 | --- | --- |
 | `GET /api/platform/prompt-blocks` | `BuiltinPromptBlockView[]` — `id`, `name`, `description`, `actors`, `text`, `position`, `updatedAt` —, in their order |
-| `POST /api/platform/prompt-blocks` `{ id, name, description, actors, text, position? }` | `201` the block, last when no position is given; `400 UNKNOWN_PLACEHOLDERS`, `400 BLOCK_RESTATES_THE_CORE`; `409 BUILTIN_BLOCK_ID_TAKEN`, `409 BUILTIN_BLOCK_NAME_TAKEN` |
+| `POST /api/platform/prompt-blocks` `{ id, name, description, actors, text, position? }` | `201` the block, last when no position is given; `400 REQUEST_REJECTED` for an id not "lowercase letters and digits, words joined by dashes"; `400 UNKNOWN_PLACEHOLDERS`, `400 BLOCK_RESTATES_THE_CORE`; `409 BUILTIN_BLOCK_ID_TAKEN`, `409 BUILTIN_BLOCK_NAME_TAKEN` |
 | `PATCH /api/platform/prompt-blocks/:id` `{ name?, description?, actors?, text?, position? }` | the block — never its id; the refusals of `POST`; `404 BUILTIN_BLOCK_NOT_FOUND` |
 | `DELETE /api/platform/prompt-blocks/:id` | `204`: the copies already inserted and the members' duplicates stay; `404 BUILTIN_BLOCK_NOT_FOUND` |
 

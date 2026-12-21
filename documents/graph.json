@@ -607,8 +607,10 @@
         "apps/api/src/desktop-versions/desktop-versions.validators.ts",
         "apps/api/src/desktop-versions/desktop-versions.types.ts",
         "apps/api/src/common/null-character.middleware.ts",
+        "apps/api/src/common/outside-routes.middleware.ts",
         "apps/api/src/common/utils/null-character.utils.ts",
         "apps/api/test/common/null-character.spec.ts",
+        "apps/api/test/common/zod-validation.pipe.spec.ts",
         "apps/api/test/integration/null-character.spec.ts",
         "apps/api/src/common/null-character.interceptor.ts"
       ]

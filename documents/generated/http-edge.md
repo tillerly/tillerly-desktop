@@ -10,7 +10,7 @@ The prose is in [the node](../http-edge.md).
 
 ## Where it lives
 
-34 files, each told by its own comment, kind or name.
+35 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -19,6 +19,7 @@ The prose is in [the node](../http-edge.md).
 | [`apps/api/src/common/filters/domain-exception.filter.ts`](../../apps/api/src/common/filters/domain-exception.filter.ts) | Every refusal answers { code, message }. A domain error says what kind of refusal it is, and DOMAIN_ERROR_STATUS says what that is in HTTP; a busy one, or one refused until a moment, says too when to ask again (Retry-After). Anything else that reaches here is a bug: logged with its cause, answered 500 without it. |
 | [`apps/api/src/common/null-character.interceptor.ts`](../../apps/api/src/common/null-character.interceptor.ts) | A body holding a null character (U+0000) in a text or a key, refused for every route — /mcp and /api/runner among them — once the guards let the request in: after the rate limits (ThrottlerGuard) and whoever's guard admits the caller, so that only an admitted caller pays the reading of its body, and before the route's pipe and its handler. Answered `400 REQUEST_REJECTED`, its issue naming the first place found that holds one. The target was read at the door (nullCharacterMiddleware). |
 | [`apps/api/src/common/null-character.middleware.ts`](../../apps/api/src/common/null-character.middleware.ts) | A target holding a null character (U+0000) — `%00` in an id of the path or a value of the query —, refused at the door, before any guard: PostgreSQL stores no text that holds one, and the member guard reads the tenant of the path itself, where a statement the database refused answered 500. Handed to the exception filter as `400 REQUEST_REJECTED`. The body is read later, once the guards and the rate limits let the request in (NullCharacterInterceptor). |
+| [`apps/api/src/common/outside-routes.middleware.ts`](../../apps/api/src/common/outside-routes.middleware.ts) | A path where the API has no route answered at the door, in JSON as every refusal: Nest answers 404 ROUTE_NOT_FOUND only under the prefix it was given, and anywhere else Express would answer a page of its own ("Cannot GET /", in HTML). After the local access policy, which refuses a caller first. |
 | [`apps/api/src/common/pipes/zod-validation.pipe.ts`](../../apps/api/src/common/pipes/zod-validation.pipe.ts) | The edge of every route: a body, a query or a param leaves it parsed, or not at all. |
 | [`apps/api/src/common/utils/null-character.utils.ts`](../../apps/api/src/common/utils/null-character.utils.ts) | Where a request holds a null character (U+0000), which PostgreSQL stores in no text: its target — an id of the path, a value of the query —, read at the door (nullCharacterMiddleware), and the texts and the keys of its JSON body, read once the guards and the rate limits let it in (NullCharacterInterceptor). One issue naming the first place found, by its path as the pipe names a field (`items.0.title`); none for a request the database can store. |
 | [`apps/api/src/common/utils/pagination.utils.ts`](../../apps/api/src/common/utils/pagination.utils.ts) | The cursor pages of the Pages policy: a page names its last item, and the next one starts after it — in SQL, by the Prisma arguments of a page and the page cut from its rows, or over a list already in memory. |
@@ -51,10 +52,10 @@ The prose is in [the node](../http-edge.md).
 
 ## Tests
 
-10 specs, 71 tests.
+11 specs, 76 tests.
 
-- [`apps/api/test/common/domain-exception.filter.spec.ts`](../../apps/api/test/common/domain-exception.filter.spec.ts) — 10 tests. What a failed request answers, on the filter and a stand-in response: a domain error with its kind's status, its code and message, and no header; a transaction that conflicted every time 503 BUSY_TRY_AGAIN with Retry-After (D122), too many codes sent 429 with its wait; a refusal of the pipe with its issues; a route Nest does not know 404 ROUTE_NOT_FOUND; body-parser's 413 kept; any other failure 500 INTERNAL without its cause, which is logged; a pairing refused for another machine saying that machine (D175).
-  - DomainExceptionFilter — 8
+- [`apps/api/test/common/domain-exception.filter.spec.ts`](../../apps/api/test/common/domain-exception.filter.spec.ts) — 11 tests. What a failed request answers, on the filter and a stand-in response: a domain error with its kind's status, its code and message, and no header; a transaction that conflicted every time 503 BUSY_TRY_AGAIN with Retry-After (D122), too many codes sent 429 with its wait; a refusal of the pipe with its issues; a route Nest does not know 404 ROUTE_NOT_FOUND; body-parser's 413 kept; any other failure 500 INTERNAL without its cause, which is logged; a pairing refused for another machine saying that machine (D175).
+  - DomainExceptionFilter — 9
   - DomainExceptionFilter: a refusal that says more (D175) — 2
 - [`apps/api/test/common/null-character.spec.ts`](../../apps/api/test/common/null-character.spec.ts) — 10 tests. Proves where `NullCharacterUtils` finds a null character (U+0000) in a request: in its target as a URL carries it, `%00` in either case, and in the texts and keys of its JSON body, the shallowest place by its path, in a time in proportion to the body's size; and nowhere in a request without one, a `\u0000` written out as text included.
   - NullCharacterUtils.targetIssuesOf — 2
@@ -63,6 +64,8 @@ The prose is in [the node](../http-edge.md).
   - PaginationUtils.args — 2
   - PaginationUtils.pageOf — 2
   - PaginationUtils.slice — 2
+- [`apps/api/test/common/zod-validation.pipe.spec.ts`](../../apps/api/test/common/zod-validation.pipe.spec.ts) — 4 tests. What the pipe answers a value its schema refuses: 400 REQUEST_REJECTED saying the field and its rule in words, never the regular expression the rule is written as, nor the value received.
+  - ZodValidationPipe — 4
 - [`apps/api/test/desktop-versions/desktop-version.middleware.spec.ts`](../../apps/api/test/desktop-versions/desktop-version.middleware.spec.ts) — 2 tests. A Tillerly Desktop under the minimum, over real HTTP: a bare server whose only handler answers 200 behind the middleware, its releases and its clock the test's.
   - Tillerly Desktop under the minimum, at the edge — 2
 - [`apps/api/test/desktop-versions/desktop-versions.spec.ts`](../../apps/api/test/desktop-versions/desktop-versions.spec.ts) — 6 tests. The versions of Tillerly Desktop the API supports: a version stays supported ninety days after a newer one is released; the minimum is the oldest still supported.

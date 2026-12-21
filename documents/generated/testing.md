@@ -104,7 +104,7 @@ The prose is in [the node](../testing.md).
 
 ## Tests
 
-125 specs, 907 tests.
+125 specs, 912 tests.
 
 - [`apps/api/test/budget/statement-budget.spec.ts`](../../apps/api/test/budget/statement-budget.spec.ts) — 8 tests. The statement budget (D122): what the hottest requests send PostgreSQL, counted on the service as main.ts starts it, so that a statement per row of a list — an N+1 — fails here before a load test measures it. A request is called once to warm what it reads once per process, then counted.
   - The statement budget of the hottest requests (D122), on the service started whole — 8
@@ -149,13 +149,14 @@ The prose is in [the node](../testing.md).
   - Deactivating a member (D74), on a migrated PostgreSQL database — 5
 - [`apps/api/test/integration/delivery-events.spec.ts`](../../apps/api/test/integration/delivery-events.spec.ts) — 7 tests. The events of Delivery on a migrated PostgreSQL database: a new ticket announces its status; a second create of its key is refused and announces nothing; a change with no status announces nothing; a sync's write after a ticket was merged and claimed again changes nothing and announces nothing; the same head commit is announced once; the builds announce only the moves of the folded state, and a green rebuild of a pipeline after its red build is announced `passed`.
   - The events of Delivery, on a migrated PostgreSQL database — 7
-- [`apps/api/test/integration/edge.spec.ts`](../../apps/api/test/integration/edge.spec.ts) — 20 tests. The API's edge as main.ts sets it up, over HTTP behind a proxy on this machine (D93): the Host the local access policy admits, the rate limits of every route, of the pairing and of an address's rejected tokens (D97), the platform API with its token (D114), the workflow MCP server reached only through the Runner of the run (D94), and the proxy the edge trusts.
+- [`apps/api/test/integration/edge.spec.ts`](../../apps/api/test/integration/edge.spec.ts) — 23 tests. The API's edge as main.ts sets it up, over HTTP behind a proxy on this machine (D93): the Host the local access policy admits, the rate limits of every route, of the pairing and of an address's rejected tokens (D97), the platform API with its token (D114), the workflow MCP server reached only through the Runner of the run (D94), and the proxy the edge trusts.
   - The edge behind a proxy (D93) — 2
   - The rate limit of every route (D97) — 1
   - The rate limit of the pairing, reached without a token (D97) — 2
   - The rejected tokens of an address (D97) — 4
   - The platform API, reached with the platform token (D114) — 6
   - The workflow MCP server, reached through the Runner of the run (D94) — 3
+  - What the edge says of itself — 3
   - The proxy the edge trusts (D93) — 2
 - [`apps/api/test/integration/error-signature-claims.spec.ts`](../../apps/api/test/integration/error-signature-claims.spec.ts) — 12 tests. A triage claims an error before it files its bug (D18, D107): one claim per organization and repository, whichever member's project the triage ran on, held by PostgreSQL.
   - A triage's claim of an error's signature, on a migrated PostgreSQL database — 11
@@ -356,8 +357,8 @@ The prose is in [the node](../testing.md).
 - [`e2e/tests/buildkite.spec.ts`](../../e2e/tests/buildkite.spec.ts) — 2 tests. Buildkite as a CI provider (D163): a red build of a pipeline that names its repository by its host's SSH endpoint is the ticket's — its CI failed, Fix the build offered, the session it queues prepared with no Buildkite MCP server —; and one connector reads the builds and the logs, its help asking for both scopes.
   - Buildkite: a red build of a pipeline that names its repository by its host’s SSH endpoint — 1
   - Buildkite: one connector for its builds and its logs (D163) — 1
-- [`e2e/tests/connectors.spec.ts`](../../e2e/tests/connectors.spec.ts) — 19 tests. Proves Settings › Connectors in the browser: a token tried before it is stored — one the code host refuses never saved, nor over a working one (D223) —, then accepted and shown by its last characters only, a secret typed over it replacing it, and a change asked before it is left; an address http only on this machine (D221), and a credential never following its connector to another server (D222); a connector authorized in Claude Code read against what its sessions load (D182) — a server of `claude mcp add` refused, the claude.ai connector connected; and what the detail and the banner say of a credential — a refusal once, a code host's API URL, a new token keeping its account, a renewal asking its expiry again, its days left, its Fix it only where it leads, and what goes with a connector deleted.
-  - Settings › Connectors: a credential stored and tested in the detail pane, its changes asked before they are left (D31, D99) — 9
+- [`e2e/tests/connectors.spec.ts`](../../e2e/tests/connectors.spec.ts) — 20 tests. Proves Settings › Connectors in the browser: an account that is no email and a token far too long refused beside their fields, nothing sent; a token tried before it is stored — one the code host refuses never saved, nor over a working one (D223) —, then accepted and shown by its last characters only, a secret typed over it replacing it, and a change asked before it is left; an address http only on this machine (D221), and a credential never following its connector to another server (D222); a connector authorized in Claude Code read against what its sessions load (D182) — a server of `claude mcp add` refused, the claude.ai connector connected; and what the detail and the banner say of a credential — a refusal once, a code host's API URL, a new token keeping its account, a renewal asking its expiry again, its days left, its Fix it only where it leads, and what goes with a connector deleted.
+  - Settings › Connectors: a credential stored and tested in the detail pane, its changes asked before they are left (D31, D99) — 10
   - Settings › Connectors: a connector authorized in Claude Code is read against what its sessions load (D182) — 1
   - Settings › Connectors: a credential removed is said by the banner at once, the write's effect reading the alerts again (D197) — 1
   - Settings › Connectors: what the detail and the banner say of a credential — 7
@@ -375,7 +376,7 @@ The prose is in [the node](../testing.md).
   - Work: the pull requests followed (D108) and their review comments, on Bitbucket, GitHub and GitLab — 2
 - [`e2e/tests/github-actions.spec.ts`](../../e2e/tests/github-actions.spec.ts) — 1 test. GitHub Actions as a CI provider (D129): a failed workflow run on a pull request's head commit, read with the GitHub card's token, is the ticket's red build; the member is offered Fix the build, and the session it queues is prepared with GitHub's MCP server until it waits for a Runner.
   - GitHub Actions: a red workflow run on a pull request, and its Fix the build — 1
-- [`e2e/tests/github-issues.spec.ts`](../../e2e/tests/github-issues.spec.ts) — 4 tests. GitHub Issues as a project's Tickets: Configure names the field Issues repository; Start Workflow lists the fake's issue, not the epic with sub-issues, its key linked to its page on GitHub, and Start puts it in the Builder, the toast's Open going to its page; a Jira key refused as the Issues repository, an empty one read as the project's own repository, and a repository GitHub does not show named not read, failing no other (D134); one ticket read by two projects listed once, and a filter that reads none named with GitHub's word; a GitHub project and a Bitbucket one on Jira both listed, the Code host chosen in the sidebar listing only its tickets, in the URL.
+- [`e2e/tests/github-issues.spec.ts`](../../e2e/tests/github-issues.spec.ts) — 4 tests. GitHub Issues as a project's Tickets: Configure names the field Issues repository, refuses two words in GitHub's words without repeating them; Start Workflow lists the fake's issue, not the epic with sub-issues, its key linked to its page on GitHub, and Start puts it in the Builder, the toast's Open going to its page; a Jira key refused as the Issues repository, an empty one read as the project's own repository, and a repository GitHub does not show named not read, failing no other (D134); one ticket read by two projects listed once, and a filter that reads none named with GitHub's word; a GitHub project and a Bitbucket one on Jira both listed, the Code host chosen in the sidebar listing only its tickets, in the URL.
   - GitHub Issues: a project’s tickets on GitHub, listed and started in the Builder — 4
 - [`e2e/tests/github.spec.ts`](../../e2e/tests/github.spec.ts) — 2 tests. GitHub's code host (D129) over the fake GitHub's GraphQL API: its card, and an import from it beside Bitbucket's.
   - GitHub as a code host: its token tested, its repositories imported — 2
@@ -448,8 +449,8 @@ The prose is in [the node](../testing.md).
   - A session’s page in the sidebar (D218) — 1
   - The checklist and the banners scroll with the page (D218) — 2
   - The machine’s line in a browser (CONTEXT.md, Machine) — 1
-- [`e2e/tests/sign-in.spec.ts`](../../e2e/tests/sign-in.spec.ts) — 5 tests. Signing in and the pages of the frame (D115): an empty email refused beside its field, which reads the refusal as its description (D191); a wrong password refused in the API's words; each page of the frame showing its heading, in light and dark, with no error of the page or the API; Connectors opened from ⌘K (D138); and the dashboard's icons, the helm mark (D140).
-  - Signing in, and the pages of the frame (D115) — 5
+- [`e2e/tests/sign-in.spec.ts`](../../e2e/tests/sign-in.spec.ts) — 6 tests. Signing in and the pages of the frame (D115): an empty email refused beside its field, which reads the refusal as its description (D191); a wrong password refused in the API's words; each page of the frame showing its heading, in light and dark, with no error of the page or the API; Connectors opened from ⌘K (D138); and the dashboard's icons, the helm mark (D140).
+  - Signing in, and the pages of the frame (D115) — 6
 - [`e2e/tests/teams.spec.ts`](../../e2e/tests/teams.spec.ts) — 2 tests. Settings › Teams (D151): a team made and filtered by, the admin put in it, taken out and put back, each step shown at once and both stays kept, their detail saying what they are doing; and an invitation into Development, its link copied and offering to join on the two halves of Sign in, revoked after asking.
   - Settings › Teams: the members by team, the member chosen, the invitations — 2
 - [`e2e/tests/tenants.spec.ts`](../../e2e/tests/tenants.spec.ts) — 5 tests. The tenants of a person in the URL (D174): their own tenant and their organization listed, every route of the work under its tenant and none without, each tenant's settings its own, every page in the tenant its URL names — a link of before, a tenant not theirs —, and the organization's settings named Personal settings in their own tenant.

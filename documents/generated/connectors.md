@@ -54,7 +54,7 @@ The prose is in [the node](../connectors.md).
 | [`apps/api/src/connectors/utils/vendor-failure.utils.ts`](../../apps/api/src/connectors/utils/vendor-failure.utils.ts) | The loops that read a vendor for many repositories, tickets or pull requests — the pull request watch (a code host), the answer listener (a tracker) — fail in two ways. The vendor as a whole: no credential, an expired one, its API not reachable (a VendorError with no status), the credential refused (401); every item read with that credential would meet it too, so that credential's share of the tick ends in silence (endingAlone) and the Connectors page says why. One item: a 403 or a 404 on it, an answer that does not parse, a write that fails; it is logged and the others go on. |
 | [`apps/api/src/credentials/credential.mapper.ts`](../../apps/api/src/credentials/credential.mapper.ts) | The credentials' mapper: what a view reads of a credential, never its secret, and apart from it what the code that uses one reads, the secret still encrypted; a row reshaped into each. |
 | [`apps/api/src/credentials/credential.repository.ts`](../../apps/api/src/credentials/credential.repository.ts) | The credentials of the connectors and of the harnesses, one per owner. |
-| [`apps/api/src/credentials/credentials.constants.ts`](../../apps/api/src/credentials/credentials.constants.ts) | Constants: `EXPIRING_WITHIN_DAYS`, `UNTESTED`. |
+| [`apps/api/src/credentials/credentials.constants.ts`](../../apps/api/src/credentials/credentials.constants.ts) | Constants: `CREDENTIAL_SECRET_MAX_CHARS`, `CREDENTIAL_USERNAME_MAX_CHARS`, `EXPIRING_WITHIN_DAYS`, `UNTESTED`. |
 | [`apps/api/src/credentials/credentials.errors.ts`](../../apps/api/src/credentials/credentials.errors.ts) | Refusals: `CredentialUnreadable`, `CredentialNotFound`, `KeyPairNeedsBothKeys`, `TokenRequired`, `BasicNeedsUsername`, `ExpiryInThePast`. |
 | [`apps/api/src/credentials/credentials.interface.ts`](../../apps/api/src/credentials/credentials.interface.ts) | Interfaces: `CredentialRecord`, `StoredCredential`, `CredentialData`, `CredentialChange`, `CredentialValidation`, `CredentialSecretFacts`, `SecretShape`, `SealedSecret`, `CredentialProblemInput`, `CredentialProblemFacts`, `OwnedCredential`, `CredentialOwnerColumns`, `ConnectorCredentialSave`, `HarnessCredentialSave`, `ExpiryInput`. |
 | [`apps/api/src/credentials/credentials.module.ts`](../../apps/api/src/credentials/credentials.module.ts) | The credentials of the connectors and of the harnesses, each a member's (D30): the one place a secret is sealed, opened and summarized. |
@@ -100,7 +100,7 @@ The prose is in [the node](../connectors.md).
 | [`apps/web/src/features/credentials/components/ExpiryBadge.tsx`](../../apps/web/src/features/credentials/components/ExpiryBadge.tsx) | When a stored credential expires: the days left are a plural, and only an expiring or valid credential has them. |
 | [`apps/web/src/features/credentials/components/ExpiryEditor.tsx`](../../apps/web/src/features/credentials/components/ExpiryEditor.tsx) | The expiry of a stored credential, changed alone: an empty day removes it, a day the contract refuses is said under the row. |
 | [`apps/web/src/features/credentials/components/HealthBadge.tsx`](../../apps/web/src/features/credentials/components/HealthBadge.tsx) | The outcome of the last check of a connector, a credential or a harness. |
-| [`apps/web/src/features/credentials/components/SchemeInputField.tsx`](../../apps/web/src/features/credentials/components/SchemeInputField.tsx) | An input a credential's scheme asks for (SCHEME_INPUTS), with its label and its description: the account's email said beside it while the schema refuses it; a secret, which the schema refuses none of, never. |
+| [`apps/web/src/features/credentials/components/SchemeInputField.tsx`](../../apps/web/src/features/credentials/components/SchemeInputField.tsx) | An input a credential's scheme asks for (SCHEME_INPUTS), with its label and its description, named after the field of the body it fills: what the schema refuses of it — the account's email, a secret too long — is said beside it. |
 | [`apps/web/src/features/credentials/credential-summary.ts`](../../apps/web/src/features/credentials/credential-summary.ts) | The rules of a stored credential's summary, on the Connectors and Harness pages: Renew or Replace (`replaceActionOf`), whether a test has judged it (`isTested`), and its details line (`credentialDetails`). |
 | [`apps/web/src/features/credentials/form.ts`](../../apps/web/src/features/credentials/form.ts) | What a credential's forms send, for a connector or for the harness, built from what the member typed and accepted by the contract's own request schema before it is sent: the form refuses what the API would refuse with 400 REQUEST_REJECTED, and says so beside the field. |
 | [`apps/web/src/features/credentials/index.ts`](../../apps/web/src/features/credentials/index.ts) | Re-exports: `CredentialForm`, `CredentialSummaryView`, `SchemeInputField`, `CREDENTIAL_ISSUES`, `credentialBody`, `dayInputOf`, `earliestExpiryDay`, `SCHEME_INPUT_TYPE`, `SCHEME_INPUTS`, `CredentialIssueField`, `SchemeInput`, `AUTH_SCHEME`, `AUTH_SCHEME_OPTIONS`, `HEALTH`. |
@@ -111,7 +111,7 @@ The prose is in [the node](../connectors.md).
 
 ## Tests
 
-33 specs, 218 tests.
+34 specs, 224 tests.
 
 - [`apps/api/test/connectors/agent-mcp-check.spec.ts`](../../apps/api/test/connectors/agent-mcp-check.spec.ts) — 3 tests. Proves what the check of an API's agents' MCP server says in a connection test (D166): its tools counted when it answers, a refusal with its status in the server's words, and a failure with no status when it does not answer.
   - AgentMcpCheckUtils.messageOf: the agents’ MCP server in a connection test (D166) — 3
@@ -158,6 +158,9 @@ The prose is in [the node](../connectors.md).
   - CredentialExpiryUtils.of — 5
   - CredentialExpiryUtils.daysLeftWords — 1
   - CredentialExpiryUtils.pastRefusalOf (D214) — 2
+- [`apps/api/test/credentials/credentials.validators.spec.ts`](../../apps/api/test/credentials/credentials.validators.spec.ts) — 3 tests. What a credential's bodies accept of what a person or a script types: a username that is the account's email, and a secret no longer than CREDENTIAL_SECRET_MAX_CHARS — which, sent as a header, a vendor would refuse (431) after it was stored.
+  - credentialInputBodySchema — 2
+  - credentialUpdateBodySchema — 1
 - [`apps/api/test/integration/connector-origin.spec.ts`](../../apps/api/test/integration/connector-origin.spec.ts) — 3 tests. Proves, on a migrated PostgreSQL database, that a connector's new address and the removal of its credential are one unit of work (D222): both repositories write in the transaction open in the call, so that a failure after the address leaves the credential and the address as they were, and a success writes both.
   - A connector moved to another origin, on a migrated PostgreSQL database — 2
   - ConnectorsService.update moving a connector, on a migrated PostgreSQL database (D222) — 1
@@ -201,13 +204,13 @@ The prose is in [the node](../connectors.md).
 - [`apps/web/src/features/credentials/credential-summary.test.ts`](../../apps/web/src/features/credentials/credential-summary.test.ts) — 6 tests. Proves the summary of a stored credential: a filled Renew when it expires, a filled Replace when refused, an outline one when it works, and its details line, tested or not.
   - replaceActionOf — 3
   - credentialDetails — 3
-- [`apps/web/src/features/credentials/form.test.ts`](../../apps/web/src/features/credentials/form.test.ts) — 9 tests. The bodies a credential's forms send, accepted by the contract first: a credential by its scheme, and its expiry changed alone — a value the contract refuses is never sent, nor a throw.
+- [`apps/web/src/features/credentials/form.test.ts`](../../apps/web/src/features/credentials/form.test.ts) — 11 tests. The bodies a credential's forms send, accepted by the contract first: a credential by its scheme, and its expiry changed alone — a value the contract refuses is never sent, nor a throw.
   - credentialBody — 4
-  - parseCredentialForm — 3
+  - parseCredentialForm — 5
   - parseExpiryChange — 1
   - earliestExpiryDay: the first day a date input offers for an expiry — 1
-- [`e2e/tests/connectors.spec.ts`](../../e2e/tests/connectors.spec.ts) — 19 tests. Proves Settings › Connectors in the browser: a token tried before it is stored — one the code host refuses never saved, nor over a working one (D223) —, then accepted and shown by its last characters only, a secret typed over it replacing it, and a change asked before it is left; an address http only on this machine (D221), and a credential never following its connector to another server (D222); a connector authorized in Claude Code read against what its sessions load (D182) — a server of `claude mcp add` refused, the claude.ai connector connected; and what the detail and the banner say of a credential — a refusal once, a code host's API URL, a new token keeping its account, a renewal asking its expiry again, its days left, its Fix it only where it leads, and what goes with a connector deleted.
-  - Settings › Connectors: a credential stored and tested in the detail pane, its changes asked before they are left (D31, D99) — 9
+- [`e2e/tests/connectors.spec.ts`](../../e2e/tests/connectors.spec.ts) — 20 tests. Proves Settings › Connectors in the browser: an account that is no email and a token far too long refused beside their fields, nothing sent; a token tried before it is stored — one the code host refuses never saved, nor over a working one (D223) —, then accepted and shown by its last characters only, a secret typed over it replacing it, and a change asked before it is left; an address http only on this machine (D221), and a credential never following its connector to another server (D222); a connector authorized in Claude Code read against what its sessions load (D182) — a server of `claude mcp add` refused, the claude.ai connector connected; and what the detail and the banner say of a credential — a refusal once, a code host's API URL, a new token keeping its account, a renewal asking its expiry again, its days left, its Fix it only where it leads, and what goes with a connector deleted.
+  - Settings › Connectors: a credential stored and tested in the detail pane, its changes asked before they are left (D31, D99) — 10
   - Settings › Connectors: a connector authorized in Claude Code is read against what its sessions load (D182) — 1
   - Settings › Connectors: a credential removed is said by the banner at once, the write's effect reading the alerts again (D197) — 1
   - Settings › Connectors: what the detail and the banner say of a credential — 7
