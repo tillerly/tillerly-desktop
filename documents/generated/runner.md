@@ -67,7 +67,7 @@ The prose is in [the node](../runner.md).
 | [`apps/runner/scripts/wait-for-api.mjs`](../../apps/runner/scripts/wait-for-api.mjs) | Waits until the API listens on 127.0.0.1:<TILLERLY_PORT>, then exits: the Runner's dev, the repository's Runner started by hand beside npm run dev (which builds and watches it, and starts no Runner), runs node dist/runner/main.js after it, so that its first request finds the API. The Runner is not watched: once loaded, a restart of the API does not touch it. |
 | [`apps/runner/src/common/assert.ts`](../../apps/runner/src/common/assert.ts) | The guards that refuse: the language's throw, made into expressions. With the early return of a method that has nothing to do (D208), they are the whole branching budget of a service. Plain functions rather than an injected util, because each one is a keyword, not a collaborator. A refusal is given as a function, built only when it is thrown (D122): an error and its stack built on every call that passes cost the API 2 to 3 % of its CPU. |
 | [`apps/runner/src/common/common.errors.ts`](../../apps/runner/src/common/common.errors.ts) | Refusals: `FolderNotUnderRoot`, `FolderNotPrivate`. |
-| [`apps/runner/src/common/common.types.ts`](../../apps/runner/src/common/common.types.ts) | Types: `DomainErrorKind`, `PresentFields`. |
+| [`apps/runner/src/common/common.types.ts`](../../apps/runner/src/common/common.types.ts) | Types: `DomainErrorKind`. |
 | [`apps/runner/src/common/common.validators.ts`](../../apps/runner/src/common/common.validators.ts) | Schemas: `fileFailureSchema`. |
 | [`apps/runner/src/common/domain-error.ts`](../../apps/runner/src/common/domain-error.ts) | What the domain refuses, in its own words: a stable code the dashboard translates, an English message for the logs and the agents, and the kind of refusal. Never a status: the exception filter maps a kind to one, and the MCP server answers the same code to an agent. |
 | [`apps/runner/src/common/json-file.service.ts`](../../apps/runner/src/common/json-file.service.ts) | A small JSON file a process keeps its state in across its restarts. Read with its schema: a file missing, unreadable or of another shape is none. Written whole or not at all — a file beside it, renamed over it — readable by the user only, and the writes of one path one after the other. |
@@ -79,8 +79,8 @@ The prose is in [the node](../runner.md).
 | [`apps/runner/src/common/utils/environment.utils.ts`](../../apps/runner/src/common/utils/environment.utils.ts) | The environment of a process the Runner starts, built from another: the Runner's own, less what the process must not read — the variables named, and every one that starts with a prefix given —, or only the few it needs, by name or by prefix (an allowlist). |
 | [`apps/runner/src/common/utils/error.utils.ts`](../../apps/runner/src/common/utils/error.utils.ts) | What a caught failure says, for the Runner's log lines. |
 | [`apps/runner/src/common/utils/file-failure.utils.ts`](../../apps/runner/src/common/utils/file-failure.utils.ts) | A failure of the file system read for what it says ("A security check never fails open in silence", standards-review): a file or a folder that is not there (FILE_ABSENT_CODES) is what its absence means to the caller; any other failure — one the Runner may not read — is rejected as it came, never read as none. The handler of a reading's `.catch`, in place of `() => []` or `() => null`, which the lint refuses. |
-| [`apps/runner/src/common/utils/json.utils.ts`](../../apps/runner/src/common/utils/json.utils.ts) | The JSON the API and the Runner read: a column of a row, a file, a command's output. Never throws. |
-| [`apps/runner/src/common/utils/optional.utils.ts`](../../apps/runner/src/common/utils/optional.utils.ts) | What only some cases have, named instead of a ternary: a list's items, joined with `concat`. `presentFields` and `fieldsWhen` are merged with a spread by the code written before the no-spread rule, and go with the last of those merges: new code writes the field. |
+| [`apps/runner/src/common/utils/json.utils.ts`](../../apps/runner/src/common/utils/json.utils.ts) | The JSON the Runner reads: a file, a command's output. Never throws. |
+| [`apps/runner/src/common/utils/optional.utils.ts`](../../apps/runner/src/common/utils/optional.utils.ts) | What only some cases have, named instead of a ternary: a list's items, joined with `concat`. |
 | [`apps/runner/src/common/utils/path-containment.utils.ts`](../../apps/runner/src/common/utils/path-containment.utils.ts) | A folder of the Runner's named by a job — a run's, a plan's — held to one folder under its root (D176), whatever the id the protocol let through: the path relative to the root is one segment, neither the root itself, nor absolute, nor `..` — a name that is a path of its own (`/etc`) resolves outside the root and is refused. The Runner removes a run's folder whole when the run ends, so a name that left its root would remove what it named. |
 | [`apps/runner/src/common/utils/pause.utils.ts`](../../apps/runner/src/common/utils/pause.utils.ts) | Waiting, as the Runner waits between two connections or two attempts of a report, or for a stopped process group to go. |
 | [`apps/runner/src/common/utils/private-folder.utils.ts`](../../apps/runner/src/common/utils/private-folder.utils.ts) | Whether a folder is the user's alone (D176): a folder, not a link, owned by the user, which no one else reads, writes nor enters. A run's TMPDIR is made in the machine's temporary folder — `/tmp` on Linux, shared by every user —, so the Runner makes and removes only the folders that are. |
@@ -263,7 +263,7 @@ The prose is in [the node](../runner.md).
 
 ## Tests
 
-80 specs, 524 tests.
+80 specs, 522 tests.
 
 - [`apps/api/test/common/kept-alive-stream.spec.ts`](../../apps/api/test/common/kept-alive-stream.spec.ts) — 3 tests. `KeptAliveStreamUtils` (D194), the skeleton of the Runner's stream and of its app's: its first events, then what is pushed, the comment between them every keepaliveMs; closed once, by this side's end or by its subscriber leaving.
   - KeptAliveStreamUtils: a stream kept alive until either side closes it — 3
@@ -330,8 +330,8 @@ The prose is in [the node](../runner.md).
   - FileFailureUtils.absentOr: a failure read for what it says — 3
 - [`apps/runner/test/common/json.spec.ts`](../../apps/runner/test/common/json.spec.ts) — 4 tests. JsonUtils.parseText: JSON of the schema's shape parsed; a text that is not JSON, JSON of another shape, or no text answered null, never throwing what it read.
   - JsonUtils.parseText — 4
-- [`apps/runner/test/common/optional.spec.ts`](../../apps/runner/test/common/optional.spec.ts) — 4 tests. OptionalUtils, the Runner's own copy (D96): a value made a list of one item or none, items and fields that come only when a condition holds, and the present fields of a record — a false, a zero or an empty text kept.
-  - OptionalUtils: what only some cases have, named — 4
+- [`apps/runner/test/common/optional.spec.ts`](../../apps/runner/test/common/optional.spec.ts) — 2 tests. OptionalUtils, the Runner's own copy (D96): a value made a list of one item or none, and items that come only when a condition holds.
+  - OptionalUtils: what only some cases have, named — 2
 - [`apps/runner/test/common/path-containment.spec.ts`](../../apps/runner/test/common/path-containment.spec.ts) — 2 tests. PathContainmentUtils (D176): a folder a job names is the folder one segment under its root; the root itself, a climb, an absolute path or two segments refused, naming the name and the root.
   - PathContainmentUtils: a folder one segment under its root — 2
 - [`apps/runner/test/common/pause.spec.ts`](../../apps/runner/test/common/pause.spec.ts) — 2 tests. The pause of the Runner: a wait of some time, and a wait until a check holds.

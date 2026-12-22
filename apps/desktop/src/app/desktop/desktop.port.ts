@@ -94,8 +94,5 @@ export abstract class Desktop {
   // through its desktop entry.
   abstract handleLinks(): void;
 
-  // Gives up being the one instance of the app (main.ts), for the one started next: an update.
-  abstract handOver(): void;
-
   abstract quit(): void;
 }

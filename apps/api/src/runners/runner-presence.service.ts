@@ -23,11 +23,6 @@ export class RunnerPresenceService {
     return this.streams.isConnected(userId);
   }
 
-  // Whether the Runner of the member's person is connected.
-  async isOwnerConnected(owner: OwnerRef): Promise<boolean> {
-    return this.isConnected(await this.owners.userOf(owner));
-  }
-
   // Of these members of the tenant, those whose person's Runner is connected: one statement at most.
   async connectedMembersOf(tenant: TenantRef, memberIds: readonly string[]): Promise<Set<string>> {
     const users = await this.owners.usersOf(tenant, memberIds);

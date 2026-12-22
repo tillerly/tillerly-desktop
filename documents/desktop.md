@@ -1351,6 +1351,10 @@ package keeps its own, which its hello tells.
 - **A later start's `--url` reaches the running application a moment after**: the second Electron tells
   it through the single-instance lock and quits. The spec starts it again (`startAgain`) and waits for
   that Electron to have quit (`appsGiven`) before it pairs.
+- **Nothing hands over the lock of one instance during Restart to update.** The application never
+  releases it before it quits to install (`Desktop` has no `handOver` since it was found called by
+  nothing), and Restart to update has not been tried on a signed build yet: if the new instance is
+  refused there as a second one, the fix is written then, with its test.
 - **The end-to-end tests shorten the repair's minute** with `--repair-after <ms>`, taken only by an
   application not installed, as `--update-feed` is: it must stay longer than a pairing takes, which is
   counted.

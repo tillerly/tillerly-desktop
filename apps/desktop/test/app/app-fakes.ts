@@ -167,7 +167,6 @@ export class DesktopInMemory extends Desktop {
   readonly opened: string[] = [];
   answer = true;
   quitted = false;
-  handedOver = false;
   openedAtLogin: boolean | null = null;
   linksHandled = false;
   readonly updatesSent: DesktopUpdate[] = [];
@@ -284,10 +283,6 @@ export class DesktopInMemory extends Desktop {
 
   showItem(path: string): void {
     this.itemsShown.push(path);
-  }
-
-  handOver(): void {
-    this.handedOver = true;
   }
 
   quit(): void {
