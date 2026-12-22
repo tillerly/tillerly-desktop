@@ -1,6 +1,6 @@
 {
   "name": "@tillerly/runner",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "The Runner: on a member's machine, it pairs with the control plane, takes its owner's jobs and runs their sessions in their repositories. It owns the protocol the control plane speaks to it (D96); Tillerly Desktop carries it (D200).",
   "bin": {
