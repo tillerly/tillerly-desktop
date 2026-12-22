@@ -30,10 +30,6 @@ export class WorktreesStateUtils {
     return this.stateWith(state, state, removals);
   }
 
-  // A report of the Runner, at now: another Runner than the one that listed them last (the member
-  // paired another one) starts over. Its listing replaces the last one — none kept when it could not
-  // list them, and its time is the last one's —; the deletion it answers is forgotten when it
-  // succeeded, and kept with why when it failed; a deletion of a worktree no longer listed is over.
   // What a tenant of the person hears of a listing: the tenant whose page asked it — or every
   // tenant, for a listing nobody asked — its whole report; every other tenant its worktrees alone, the
   // listing being the machine's, never the ask or the deletion it answers.
@@ -55,6 +51,10 @@ export class WorktreesStateUtils {
     }),
   };
 
+  // A report of the Runner, at now: another Runner than the one that listed them last (the member
+  // paired another one) starts over. Its listing replaces the last one — none kept when it could not
+  // list them, and its time is the last one's —; the deletion it answers is forgotten when it
+  // succeeded, and kept with why when it failed; a deletion of a worktree no longer listed is over.
   reported(
     state: WorktreesState,
     runnerId: string,
