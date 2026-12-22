@@ -770,8 +770,12 @@ of the workflow's matrix comes back once it is tried there. Its variable `TILLER
 the application starts on this machine, D183) and its secrets — `CSC_LINK`, `CSC_KEY_PASSWORD`,
 `APPLE_API_KEY`, `APPLE_API_KEY_ID`, `APPLE_API_ISSUER` — are the maintainers' to set there, the App
 Store Connect key's secret holding the `.p8`'s text, which the workflow writes to a file of the runner,
-readable by its user alone, and names by `APPLE_API_KEY` (`notarytool --key` reads a path); without
-them the build is unsigned, and says so. Before `npm run package` it runs
+readable by its user alone, and names by `APPLE_API_KEY` (`notarytool --key` reads a path). They are
+**repository secrets**: a repository *variable* of the same name is not read (`secrets.*`, not
+`vars.*`), and 0.1.1 was built unsigned so. The workflow runs `npm run package -- --release`, which
+stops before staging anything when the certificate or a part of the key is missing, naming them
+(`releaseMissingOf`, D233): an unsigned Apple silicon DMG is refused as damaged on every Mac it is
+downloaded to. Before `npm run package` it runs
 `apps/desktop/scripts/fetch-bindings.mjs` with the same architectures: npm installed the keychain
 module of the runner's architecture alone, and the other's is fetched at `package-lock.json`'s version
 and integrity; electron-builder's `afterPack` refuses an application without its own before it is

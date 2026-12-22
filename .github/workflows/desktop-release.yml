@@ -3,8 +3,9 @@
 # architectures in one build: one latest-mac.yml names them both), then everything it wrote uploaded
 # to the tag's GitHub Release, which is the feed electron-updater reads. Linux's AppImage is built by
 # the same recipe on a Linux machine, and is not released yet: its row comes back to the matrix once
-# it is tried there. Its secrets are the repository's owner's to set: without them the build is
-# unsigned, and says so.
+# it is tried there. Its secrets are the repository's owner's to set, as repository secrets — a
+# variable of the same name is not read: without them the release stops, naming the ones it lacks
+# (--release, D233), rather than publish an installer every other Mac refuses as damaged.
 name: Tillerly Desktop release
 
 on:
@@ -62,7 +63,7 @@ jobs:
       - name: The keychain module of each architecture
         run: node apps/desktop/scripts/fetch-bindings.mjs --arch ${{ matrix.archs }}
       - name: npm run package
-        run: npm run package -- --arch ${{ matrix.archs }}
+        run: npm run package -- --arch ${{ matrix.archs }} --release
         env:
           # The control plane the release signs in to, a variable of the repository.
           TILLERLY_RELEASE_URL: ${{ vars.TILLERLY_RELEASE_URL }}

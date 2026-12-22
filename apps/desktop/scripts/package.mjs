@@ -3,7 +3,8 @@
 // staged outside the archive (D184: stage/<os>-<arch>), then Tillerly Desktop's installer
 // for this system and its architecture — or those `--arch` names, comma separated (the GitHub Actions
 // workflow's arm64,x64 on macOS) — into release/. Never published: electron-builder is told so; the
-// workflow uploads what it wrote.
+// workflow uploads what it wrote. With --release, the workflow's, a build that could not be signed and
+// notarized stops before anything is staged, naming the variables it lacks (D233).
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -12,7 +13,13 @@ import { fileURLToPath } from 'node:url';
 import { Arch, build, Platform } from 'electron-builder';
 import { BUILDER_OS, sizeOf, stagePostgres, stageSchemaEngine } from './api-staging.mjs';
 import { assertBindingsOf } from './native-bindings.mjs';
-import { electronDistOf, packageConfigOf, PRODUCT_NAME, STAGE_DIR } from './package-config.mjs';
+import {
+  electronDistOf,
+  packageConfigOf,
+  PRODUCT_NAME,
+  releaseMissingOf,
+  STAGE_DIR,
+} from './package-config.mjs';
 
 const PACKAGE_DIR = fileURLToPath(new URL('..', import.meta.url));
 const REPOSITORY = join(PACKAGE_DIR, '..', '..');
@@ -20,7 +27,20 @@ const REPOSITORY = join(PACKAGE_DIR, '..', '..');
 // The platform's builder target, by Node's name for it.
 const PLATFORMS = { darwin: Platform.MAC, linux: Platform.LINUX };
 
-const { values } = parseArgs({ options: { arch: { type: 'string', default: process.arch } } });
+const { values } = parseArgs({
+  options: {
+    arch: { type: 'string', default: process.arch },
+    release: { type: 'boolean', default: false },
+  },
+});
+
+// A release is signed and notarized, or it is not built: unsigned, every person's Mac but the
+// builder's refuses it as damaged. A build on a developer's machine may stay unsigned.
+const missing = values.release ? releaseMissingOf(process.platform, process.env) : [];
+if (missing.length > 0) {
+  console.error(`A release must be signed and notarized: set ${missing.join(', ')}.`);
+  process.exit(1);
+}
 
 // Electron's own binary, the one npm installed beside the Runner, when the architecture is this
 // machine's and it was downloaded (electronDistOf); else electron-builder downloads it.

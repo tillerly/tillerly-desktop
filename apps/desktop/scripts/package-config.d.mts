@@ -13,6 +13,7 @@ export declare const FILES: string[];
 export declare const UPDATE_FEED: { provider: string; owner: string; repo: string };
 export declare const SIGNING_VARIABLES: readonly string[];
 export declare const NOTARIZING_VARIABLES: readonly string[];
+export declare const DMG_NAME: string;
 export declare const SAID: { signed: string; unsigned: string; notarized: string };
 
 export interface BuilderTarget {
@@ -39,6 +40,7 @@ export interface PackageConfig {
   publish: { provider: string; owner: string; repo: string }[];
   mac: { target: BuilderTarget[]; identity: null | undefined; notarize: boolean };
   linux: { target: BuilderTarget[]; executableName: string };
+  dmg: { title: string; artifactName: string };
 }
 
 export declare function packageConfigOf(
@@ -48,6 +50,11 @@ export declare function packageConfigOf(
   electronDist: string | undefined,
   afterPack?: (context: AfterPackContext) => void,
 ): { config: PackageConfig; said: string[] };
+
+export declare function releaseMissingOf(
+  platform: string,
+  env: Readonly<Record<string, string | undefined>>,
+): string[];
 
 export declare function electronDistOf(
   archs: readonly string[],

@@ -1,10 +1,12 @@
 import { describe, expect, test } from 'vitest';
 import {
   APP_ID,
+  DMG_NAME,
   electronDistOf,
   EXECUTABLE_NAME,
   LINK_SCHEME,
   packageConfigOf,
+  releaseMissingOf,
   SAID,
   UPDATE_FEED,
 } from '../../scripts/package-config.mjs';
@@ -54,6 +56,13 @@ describe('Tillerly Desktop’s build', () => {
       { target: 'dmg', arch: ['arm64', 'x64'] },
       { target: 'zip', arch: ['arm64', 'x64'] },
     ]);
+  });
+
+  test('Given either architecture, when the build is configured, then each DMG names its architecture — x64’s too, which electron-builder would leave out (D233)', () => {
+    const { config } = packageConfigOf('darwin', ['arm64', 'x64'], ENVIRONMENTS.none, undefined);
+
+    expect(config.dmg).toEqual({ title: 'Tillerly', artifactName: DMG_NAME });
+    expect(DMG_NAME).toBe('${productName}-${version}-${arch}.${ext}');
   });
 
   test('Given the check of each application packed, when the build is configured, then electron-builder runs it after packing, before signing', () => {
@@ -137,6 +146,34 @@ describe('Tillerly Desktop’s build', () => {
         'node_modules/@napi-rs/**/*.node',
       ]),
     );
+  });
+
+  test('Given a release on macOS, when what it lacks is read, then it is nothing once signed and notarized, else the certificate and each part of the key missing, by name (D233)', () => {
+    expect(releaseMissingOf('darwin', ENVIRONMENTS.signedAndNotarized)).toEqual([]);
+    expect(releaseMissingOf('darwin', ENVIRONMENTS.none)).toEqual([
+      'CSC_LINK or CSC_NAME',
+      'APPLE_API_KEY',
+      'APPLE_API_KEY_ID',
+      'APPLE_API_ISSUER',
+    ]);
+    expect(releaseMissingOf('darwin', ENVIRONMENTS.signed)).toEqual([
+      'APPLE_API_KEY',
+      'APPLE_API_KEY_ID',
+      'APPLE_API_ISSUER',
+    ]);
+    expect(releaseMissingOf('darwin', ENVIRONMENTS.notarizedOnly)).toEqual([
+      'CSC_LINK or CSC_NAME',
+    ]);
+    expect(releaseMissingOf('darwin', { CSC_LINK: '', APPLE_API_KEY_ID: 'ACME123' })).toEqual([
+      'CSC_LINK or CSC_NAME',
+      'APPLE_API_KEY',
+      'APPLE_API_ISSUER',
+    ]);
+  });
+
+  test('Given a release on Linux, when what it lacks is read, then it is nothing: the AppImage is not signed; Windows is refused', () => {
+    expect(releaseMissingOf('linux', ENVIRONMENTS.none)).toEqual([]);
+    expect(() => releaseMissingOf('win32', ENVIRONMENTS.none)).toThrow('not on win32');
   });
 
   test('Given the build of this machine’s architecture alone, when Electron’s distribution is chosen, then the one npm installed is given only once it was downloaded — Electron downloads it at its first use, after a bare npm ci it is not there —, else electron-builder downloads it; another architecture never gets it', () => {

@@ -54,6 +54,11 @@ export const SIGNING_VARIABLES = ['CSC_LINK', 'CSC_NAME'];
 // The variables that notarize one: an App Store Connect API key, all three.
 export const NOTARIZING_VARIABLES = ['APPLE_API_KEY', 'APPLE_API_KEY_ID', 'APPLE_API_ISSUER'];
 
+// The DMG's name, its architecture's in it whatever it is: electron-builder's own leaves x64's
+// out, and the Intel build, named Tillerly-<version>.dmg, looked like the one to take (D233).
+// electron-builder fills the macros, not JavaScript.
+export const DMG_NAME = '${productName}-${version}-${arch}.${ext}';
+
 // What the build says of its signature.
 export const SAID = {
   signed: 'Signed with the identity the release variables name.',
@@ -96,6 +101,28 @@ export function electronDistOf(archs, machineArch, installed, isThere) {
   return archs.length === 1 && archs[0] === machineArch && isThere ? installed : undefined;
 }
 
+// What a release of each platform needs and the build was not given (`npm run package -- --release`,
+// D233): on macOS, signed — a certificate, by its file or its name — and notarized — the three
+// parts of the App Store Connect key —, else every person's Mac refuses it as damaged; on Linux,
+// nothing yet. Each missing variable named, never its value.
+const missingCertificateOf = (env) =>
+  anySet(SIGNING_VARIABLES, env) ? [] : [SIGNING_VARIABLES.join(' or ')];
+
+const missingKeyOf = (env) => NOTARIZING_VARIABLES.filter((name) => (env[name] ?? '') === '');
+
+const RELEASE_NEEDS = {
+  darwin: (env) => missingCertificateOf(env).concat(missingKeyOf(env)),
+  linux: () => [],
+};
+
+export function releaseMissingOf(platform, env) {
+  const needs = RELEASE_NEEDS[platform];
+  if (needs === undefined) {
+    throw new Error(`Tillerly Desktop is built on macOS and Linux, not on ${platform}`);
+  }
+  return needs(env);
+}
+
 // The configuration for one platform and its architectures, and what the build says of its signature.
 // `afterPack` checks each application packed, before it is signed (native-bindings.mjs).
 export function packageConfigOf(platform, archs, env, electronDist, afterPack) {
@@ -129,7 +156,7 @@ export function packageConfigOf(platform, archs, env, electronDist, afterPack) {
         identity: signature.identity,
         notarize: notarized,
       },
-      dmg: { title: PRODUCT_NAME },
+      dmg: { title: PRODUCT_NAME, artifactName: DMG_NAME },
       linux: {
         target: targets.linux,
         category: 'Development',

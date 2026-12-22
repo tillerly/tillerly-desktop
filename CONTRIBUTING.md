@@ -91,8 +91,10 @@ npm run package
 ```
 
 It writes Tillerly Desktop's installer for the machine it runs on into `apps/desktop/release/`: an
-AppImage on Linux, a DMG on macOS. Unless `CSC_LINK` or `CSC_NAME` is set it is unsigned: it runs only
-on the machine that built it, and does not update itself.
+AppImage on Linux, a DMG on macOS, named with its architecture (`Tillerly-<version>-arm64.dmg`,
+`Tillerly-<version>-x64.dmg`). Unless `CSC_LINK` or `CSC_NAME` is set it is unsigned: it runs only
+on the machine that built it, and does not update itself. `npm run package -- --release`, the release
+workflow's, refuses to build one that would not be signed and notarized.
 
 ### Find your way
 
