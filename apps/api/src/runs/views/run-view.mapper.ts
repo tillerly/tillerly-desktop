@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { OwnerView, Unnamed } from '../../tenancy/tenancy.types';
 import type { Prisma } from '../../generated/prisma/client';
 import type { ActorType } from '../../actors/actors.types';
+import { ACTOR_SANDBOXED } from '../../actors/actor-definitions.constants';
 import type {
   ActorCost,
   CostSums,
@@ -358,6 +359,7 @@ export class RunViewMapper {
       summary: row.summary,
       permissionDenials: row.permissionDenials.map(({ tool }) => tool),
       sandbox: row.sandboxMode === null ? null : this.sandboxOf(row.sandboxMode, row, hosts),
+      sandboxed: ACTOR_SANDBOXED[view.actorType],
       refusedFolders: row.refusedFolders.map(({ kind, path }) => ({ kind, path })),
       planTicketId: row.planTicketId,
       stop,
@@ -397,6 +399,7 @@ export class RunViewMapper {
       summary: run.summary,
       permissionDenials: run.permissionDenials,
       sandbox: run.sandbox,
+      sandboxed: run.sandboxed,
       refusedFolders: run.refusedFolders,
       planTicketId: run.planTicketId,
       stop: run.stop,

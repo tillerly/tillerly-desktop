@@ -43,7 +43,7 @@ export const machine = {
   },
   variables: {
     title: 'Variables',
-    hint: 'What your sessions get beyond PATH. Values are never shown, and each change starts what runs them again.',
+    hint: 'What your sessions get beyond PATH. Values are never shown, and each change restarts what runs your sessions.',
     none: 'No variable: your sessions get PATH and the language only.',
     notReady: 'You can add a variable once this machine is ready.',
     add: 'Add variable',
@@ -69,7 +69,7 @@ export const machine = {
       add: {
         title: 'Add a variable',
         description:
-          'Every session on this machine gets it — even a name a Policy may not give, such as HTTPS_PROXY: a Policy reaches each machine it is sent to, a variable here only this one, set by you. Tillerly asks you to confirm it.',
+          'Every session on this machine gets it, even a name a Policy may not set, such as HTTPS_PROXY: a variable here stays on this machine, while a Policy reaches every machine it is sent to. Tillerly asks you to confirm it.',
         confirm: 'Add',
       },
       change: {
@@ -101,6 +101,15 @@ export const machine = {
       session_failed: 'Session failed',
       permission_request: 'Permission requests',
     },
+    // What each kind tells, beside it (notification.mapper.ts of the API): a resolver's session that
+    // stopped or failed is a human action; Session failed is another agent's, off until turned on (D161).
+    covers: {
+      human_action: 'A session stopped and waits for you.',
+      build_failed: 'A build failed on the pull request of one of your tickets.',
+      pull_request_opened: 'A resolver opened the pull request of one of your tickets.',
+      session_failed:
+        'A session of the planner, the triage or the publisher ended in error. Off until you turn it on.',
+    },
     locked: 'A session waits for your answer',
     problems: {
       not_paired: 'You can choose them once this machine is ready.',
@@ -113,12 +122,13 @@ export const machine = {
     hint: 'Where your sessions may go on this machine, beyond their own folder.',
     // The closed section's line.
     counts: {
-      caches_one: '{{count}} writable folder',
-      caches_other: '{{count}} writable folders',
-      noRead_one: '{{count}} kept from them',
-      noRead_other: '{{count}} kept from them',
-      linkAllow_one: '{{count}} allowed link',
-      linkAllow_other: '{{count}} allowed links',
+      // Each list counted in its heading's words (titles).
+      caches_one: '{{count}} folder they may write',
+      caches_other: '{{count}} folders they may write',
+      noRead_one: '{{count}} folder they never read',
+      noRead_other: '{{count}} folders they never read',
+      linkAllow_one: '{{count}} folder their links may lead to',
+      linkAllow_other: '{{count}} folders their links may lead to',
     },
     titles: {
       caches: 'Folders they may write',
@@ -127,7 +137,7 @@ export const machine = {
     },
     hints: {
       caches: 'A tool’s cache, say, so that it is not filled again at each session.',
-      noRead: 'Beside the ones Tillerly already keeps from them, as .ssh and .aws.',
+      noRead: 'Besides the ones Tillerly never lets them read, such as ~/.ssh and ~/.aws.',
       linkAllow: 'A build output moved elsewhere, say.',
     },
     none: 'None added.',
@@ -142,7 +152,7 @@ export const machine = {
   },
   logs: {
     title: 'Logs',
-    hint: 'What runs your sessions writes there what it does.',
+    hint: 'What Tillerly writes there as it runs your sessions.',
     // Where the logs are no file (systemd's journal): the command that reads them, in place of the button.
     command: 'Read them in a terminal:',
     // Show the logs, which the system did not open: what it said.

@@ -7,6 +7,7 @@ import {
   ACTOR_ORDER,
   ACTOR_PROFILES,
   ACTOR_PROMPTS,
+  ACTOR_SANDBOXED,
   ACTOR_SLOTS,
   BUILDER_STEP_OF,
   CODE_HOST_ACTORS,
@@ -65,6 +66,15 @@ describe('The tables of the actors', () => {
       resolver: ['tickets'],
       planner: [],
       publisher: [],
+    });
+  });
+
+  test('Given each actor, when its sessions’ sandbox is asked, then the resolver and the planner run in one, the triage and the publisher, which run no command, in none', () => {
+    expect(ACTOR_SANDBOXED).toStrictEqual({
+      planner: true,
+      publisher: false,
+      triage: false,
+      resolver: true,
     });
   });
 

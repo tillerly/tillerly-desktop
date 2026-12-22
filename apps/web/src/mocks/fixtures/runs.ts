@@ -78,6 +78,7 @@ export const runDetail = (
   removedAt: null,
   logRemovedAt: null,
   sandbox: null,
+  sandboxed: true,
   refusedFolders: [],
   planTicketId: null,
   stop: null,

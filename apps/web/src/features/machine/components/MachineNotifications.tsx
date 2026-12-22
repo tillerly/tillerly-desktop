@@ -14,20 +14,24 @@ interface KindRowProps {
   mutes: DesktopMutes;
 }
 
-// One kind, shown or muted at once on every machine of the person: the control plane keeps it, and the
-// machine told again checks the box.
+// One kind, shown or muted at once on every machine of the person, and what it tells: the control plane
+// keeps it, and the machine told again checks the box.
 const KindRow = ({ kind, mutes }: KindRowProps) => {
   const { t } = useTranslation('machine');
   const id = useId();
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <Checkbox
         id={id}
         checked={isShown(mutes, kind)}
         disabled={!canChange(mutes)}
+        aria-describedby={`${id}-covers`}
         onCheckedChange={(checked) => muteNotification({ kind, muted: checked !== true })}
       />
       <Label htmlFor={id}>{t(`notifications.kinds.${kind}`)}</Label>
+      <span id={`${id}-covers`} className="text-sm text-text-3">
+        {t(`notifications.covers.${kind}`)}
+      </span>
     </div>
   );
 };

@@ -34,9 +34,12 @@ const RunFacts = ({ run }: { run: RunDetailView }) => {
 };
 
 // The hosts its commands asked to reach (D133), never what they sent; until its Runner sent its
-// sandbox's summary, or if it never did, why there are none.
+// sandbox's summary, or if it never did, why there are none. Nothing for an actor that runs no command.
 const Destinations = ({ run }: { run: RunDetailView }) => {
   const { t } = useTranslation('runs');
+  if (!run.sandboxed) {
+    return null;
+  }
   return (
     <section aria-labelledby="run-destinations" className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-4">

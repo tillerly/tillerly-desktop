@@ -50,7 +50,7 @@ export class DestinationNeverReached extends RejectedError {
   readonly code = 'DESTINATION_NEVER_REACHED';
 
   constructor(port: number) {
-    super(`The API's port (${port}) is never reached by a session, on any host.`);
+    super(`Tillerly's port (${port}) is never reached by a session, on any host.`);
   }
 }
 

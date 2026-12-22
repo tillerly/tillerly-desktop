@@ -66,21 +66,38 @@ export const triggerOf = (run: Pick<RunView, 'trigger' | 'owner'>, mine: boolean
 
 // The facts of a session, in the detail pane (06-run): how it was queued (triggerOf), its harness and
 // model, the prompt it ran (promptFactOf, given as the page renders it: a link to a version) —, its
-// sandbox, when it started and for how long, what it cost — so far, while it runs —, the tickets it
-// claimed. Its owner, when a colleague's, is the page's to add.
+// sandbox (sandboxFactsOf), when it started and for how long, what it cost — so far, while it runs —,
+// the tickets it claimed. Its owner, when a colleague's, is the page's to add.
 export const runFactsOf = (
   run: RunDetailView,
   mine: boolean,
   prompt: ReactNode = promptFactOf(run).text,
-): FactRow[] => [
-  { label: i18n.t('runs:fields.trigger'), value: triggerOf(run, mine) },
-  { label: i18n.t('runs:fields.harness'), value: harnessOf(run), mono: true },
-  { label: i18n.t('runs:fields.model'), value: run.model ?? none(), mono: true },
-  { label: i18n.t('runs:fields.prompt'), value: prompt },
-  {
-    label: i18n.t('runs:fields.sandbox'),
-    value: run.sandbox === null ? none() : i18n.t(`runs:${SANDBOX_MODE[run.sandbox.mode]}`),
-  },
+): FactRow[] => {
+  const first: FactRow[] = [
+    { label: i18n.t('runs:fields.trigger'), value: triggerOf(run, mine) },
+    { label: i18n.t('runs:fields.harness'), value: harnessOf(run), mono: true },
+    { label: i18n.t('runs:fields.model'), value: run.model ?? none(), mono: true },
+    { label: i18n.t('runs:fields.prompt'), value: prompt },
+  ];
+  return first.concat(sandboxFactsOf(run), laterFactsOf(run));
+};
+
+// Its sandbox's mode, a dash before its Runner's summary; none for an actor that runs no command (the
+// triage, the publisher), which has no sandbox to speak of.
+const sandboxFactsOf = (run: RunDetailView): FactRow[] => {
+  if (!run.sandboxed) {
+    return [];
+  }
+  return [
+    {
+      label: i18n.t('runs:fields.sandbox'),
+      value: run.sandbox === null ? none() : i18n.t(`runs:${SANDBOX_MODE[run.sandbox.mode]}`),
+    },
+  ];
+};
+
+// When it started and for how long, what it cost, the tickets it claimed.
+const laterFactsOf = (run: RunDetailView): FactRow[] => [
   {
     label: i18n.t('runs:fields.started'),
     value: run.startedAt === null ? none() : dateTime(run.startedAt),

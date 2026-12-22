@@ -29,7 +29,8 @@ export const chatWords = {
       running: 'Planner is thinking',
       queued: 'Planner is about to start',
       since: '· {{when}}',
-      liveLog: 'live log',
+      // The link to the turn's session: a session, as every page names it.
+      liveLog: 'Open the session',
     },
     placeholder: {
       idle: 'Answer the planner, or ask for changes',

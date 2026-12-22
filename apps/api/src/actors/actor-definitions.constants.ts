@@ -86,3 +86,13 @@ export const ACTOR_PROMPTS = Object.fromEntries(
 export const ACTOR_PROFILES = Object.fromEntries(
   ACTOR_DEFINITIONS.map(({ type, profile }) => [type, profile]),
 ) as Record<ActorType, ActorProfile>;
+
+// Whether each actor's sessions run in a sandbox: one that runs a command — its shell's, or git's to
+// read the history — does; one that runs none (the triage, the publisher) has none, and its page says
+// nothing of one (D133).
+export const ACTOR_SANDBOXED = Object.fromEntries(
+  ACTOR_DEFINITIONS.map(({ type, profile: { policy } }) => [
+    type,
+    policy.shell !== 'none' || policy.git.access !== 'none',
+  ]),
+) as Record<ActorType, boolean>;

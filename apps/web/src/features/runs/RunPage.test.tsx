@@ -70,6 +70,7 @@ const session = ({
   permissionDenials = [],
   logRemovedAt = null,
   sandbox = null,
+  sandboxed = true,
   refusedFolders = [],
   planTicketId = null,
   stop = null,
@@ -106,6 +107,7 @@ const session = ({
   removedAt: null,
   logRemovedAt,
   sandbox,
+  sandboxed,
   refusedFolders,
   planTicketId,
   stop,
@@ -719,6 +721,25 @@ describe('RunPage, the destinations (D133)', () => {
     openRun();
 
     (await openDetails(user)).getByText(sentence);
+  });
+
+  test('Given a triage’s session, which runs no command, ended before its machine sent a summary, when its details open, then no Sandbox fact nor Destinations is shown', async () => {
+    const user = userEvent.setup();
+    serveRun(
+      session({ actorType: 'triage', status: 'succeeded', sandbox: null, sandboxed: false }),
+    );
+    openRun();
+
+    const details = await openDetails(user);
+
+    expect(details.queryByText('Sandbox')).toBeNull();
+    expect(details.queryByText('Destinations')).toBeNull();
+    expect(
+      details.queryByText(
+        'No summary of the sandbox: the session ended before its machine sent one.',
+      ),
+    ).toBeNull();
+    details.getByText('Started');
   });
 });
 

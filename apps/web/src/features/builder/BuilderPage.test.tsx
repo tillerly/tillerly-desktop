@@ -359,7 +359,7 @@ describe('BuilderTicketPage, the page of a Builder ticket', () => {
       '11:41:00Bash: npm test -- installments',
       '11:41:00npm test: 1 failed',
     ]);
-    expect(screen.getByRole('link', { name: 'Open the run' }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: 'Open the session' }).getAttribute('href')).toBe(
       pageInTenant('/runs/run-1'),
     );
   });

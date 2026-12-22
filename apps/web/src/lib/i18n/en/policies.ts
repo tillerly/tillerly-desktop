@@ -5,7 +5,7 @@ export const policies = {
   page: {
     title: 'Policies',
     description:
-      "What your agents may do, in every project of yours. Grey: the code's, always on. Yours: removable.",
+      'What your agents may do, in every project of yours. The lines in grey are the code’s and always apply; yours can be removed.',
   },
   // A tab's count, said: the lines of the member's for its agent.
   tabs: {

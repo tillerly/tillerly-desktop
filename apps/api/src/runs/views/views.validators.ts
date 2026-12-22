@@ -138,6 +138,9 @@ export const runDetailViewSchema = runViewSchema.extend({
   // it has not ended, it ended before its harness ran, or its Runner is older than the sandbox's
   // report.
   sandbox: runSandboxViewSchema.nullable(),
+  // Whether its actor runs in a sandbox at all: the triage and the publisher run no command, and have
+  // none (ACTOR_SANDBOXED).
+  sandboxed: z.boolean(),
   // The folders it was refused that its owner may allow on their machine (D206): a link by its own path,
   // a tool's folder of code by its own; none for a session refused nothing, or of an older Runner.
   refusedFolders: z.array(refusedFolderSchema),

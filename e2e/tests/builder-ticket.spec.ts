@@ -138,7 +138,7 @@ test.describe('The page of a Builder ticket', () => {
       /npm test: 1 failed$/,
       /Pushed the branch$/,
     ]);
-    await expect(main.getByRole('link', { name: 'Open the run' })).toHaveAttribute(
+    await expect(main.getByRole('link', { name: 'Open the session' })).toHaveAttribute(
       'href',
       inATenant(`/runs/${SESSION_ID}`),
     );
@@ -169,7 +169,7 @@ test.describe('The page of a Builder ticket', () => {
 
     // The session's own page shows the line the stream leaves out: the dispatch's first, with what
     // the session was for.
-    await details.getByRole('link', { name: 'Open the run' }).click();
+    await details.getByRole('link', { name: 'Open the session' }).click();
     await expect(page.getByText(STARTING_LINE)).toBeVisible();
   });
 

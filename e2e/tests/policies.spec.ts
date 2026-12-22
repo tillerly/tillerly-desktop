@@ -29,7 +29,7 @@ test.describe('Policies: what each agent may do (D153, D155, D156)', () => {
       [
         '192.168.0.9',
         PORTS.api,
-        `The API's port (${PORTS.api}) is never reached by a session, on any host.`,
+        `Tillerly's port (${PORTS.api}) is never reached by a session, on any host.`,
       ],
     ] as const;
 

@@ -403,7 +403,7 @@ test.describe('Tillerly on this machine (D184, D185)', () => {
           .getByText('What this machine tells you.'),
       ).toBeVisible();
       const sandbox = machine.getByRole('region', { name: 'Sandbox' });
-      await sandbox.getByRole('button', { name: /^0 writable folders/ }).click();
+      await sandbox.getByRole('button', { name: /^0 folders they may write/ }).click();
       const written = sandbox.getByRole('region', { name: 'Folders they may write' });
       const path = written.getByRole('textbox');
       const addFolder = written.getByRole('button', { name: 'Add', exact: true });

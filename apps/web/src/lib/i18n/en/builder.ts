@@ -274,7 +274,7 @@ export const builder = {
       personal: 'Its log was deleted by your log retention.',
     },
     none: 'Nothing has happened in the Builder yet.',
-    run: 'Open the run',
+    run: 'Open the session',
   },
   // A Step no session worked on: its facts, and what happened to the ticket.
   facts: {

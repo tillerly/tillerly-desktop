@@ -42,7 +42,7 @@ const AnsweringStatus = ({ run }: { run: PlanActiveRun }) => {
   );
 };
 
-// The last bubble while a planner turn is active, with the way to its live log. Nothing otherwise.
+// The last bubble while a planner turn is active, with the way to its session's page. Nothing otherwise.
 export const AnsweringBubble = ({ run }: { run: PlanActiveRun | null }) => {
   const { t } = useTranslation('plans');
   if (run === null) {

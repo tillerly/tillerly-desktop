@@ -452,13 +452,18 @@ describe('Settings › This machine in Tillerly Desktop (D206)', () => {
     expect(within(notifications).getByRole('checkbox', { name: 'Build failed' }).ariaChecked).toBe(
       'true',
     );
+    const sessionFailed = within(notifications).getByRole('checkbox', { name: 'Session failed' });
+    expect(sessionFailed.ariaChecked).toBe('false');
+    // What it tells, read beside it: another agent's session in error, off until turned on (D161).
     expect(
-      within(notifications).getByRole('checkbox', { name: 'Session failed' }).ariaChecked,
-    ).toBe('false');
+      document.getElementById(sessionFailed.getAttribute('aria-describedby') ?? '')?.textContent,
+    ).toBe(
+      'A session of the planner, the triage or the publisher ended in error. Off until you turn it on.',
+    );
     const sandbox = await row('Sandbox');
     expect(
       within(sandbox).getByRole('button', {
-        name: '1 writable folder · 0 kept from them · 0 allowed links',
+        name: '1 folder they may write · 0 folders they never read · 0 folders their links may lead to',
       }),
     ).toBeTruthy();
     expect(within(sandbox).queryByText('/Users/dora/.cargo')).toBeNull();
@@ -642,7 +647,7 @@ describe('Settings › This machine in Tillerly Desktop (D206)', () => {
     const bridge = stubDesktopBridge(desktopMachine());
     openPage(RUNNER_PATH, localMeView);
     const sandbox = await row('Sandbox');
-    await user.click(within(sandbox).getByRole('button', { name: /^1 writable folder/ }));
+    await user.click(within(sandbox).getByRole('button', { name: /^1 folder they may write/ }));
     const kept = within(sandbox).getByRole('region', { name: 'Folders they never read' });
     const written = within(sandbox).getByRole('region', { name: 'Folders they may write' });
 
