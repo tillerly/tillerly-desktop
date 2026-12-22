@@ -310,7 +310,10 @@ inversion that does not compile runs no test: its silence says nothing, so read
 that the spec ran and failed on the rule's own assertion. **An inversion is checked
 applied before its spec runs** (`git diff` of the file): a `sed` that matched no line — Prettier had
 joined the two the pattern named — left the code as it was, and the end-to-end test, green on it, made
-the rule look untested by its spec. **A test that asserts
+the rule look untested by its spec. **Inversions run from one script that backs each file up**,
+applies each with a check that its text occurs once, and restores it: a shell loop over an unquoted
+variable, which zsh passes as one word, copied nothing and inverted nothing, and the specs ran green on
+the code as it was. **A test that asserts
 something is gone first makes it exist**: the session's preparation spec
 asserted a run's files removed after a refusal, and stayed green with the
 removal inverted, because no start had written a file. The start now writes
@@ -330,6 +333,9 @@ for nothing. **An end-to-end assertion on a sentence that groups rows reads it w
 the stack's database is shared by every spec of a run, so a notice naming "storefront" alone in its
 spec names "bazaar and storefront" in the whole suite, singular turned plural — the test asserts the
 notice that names its row and the words it must hold, never the whole sentence of one spec's data.
+**An end-to-end assertion on a row's state sets that state in its own steps** — through the API or
+`onE2eDatabase` —, never from the order of the specs: a Logs connector "not checked yet" read green
+alone and red in the suite, where an earlier spec had tested it.
 **A parameterised test's title is read in the run's verbose output** (`--reporter=verbose`): a `%s`
 that prints the wrong column says the opposite of what the case proves, and nothing fails.
 **An end-to-end action asserts its target before it acts**

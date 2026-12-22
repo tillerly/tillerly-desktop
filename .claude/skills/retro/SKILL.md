@@ -89,7 +89,10 @@ the review has to undo. So the report hands the change over for review:
 - **each commit's state fixed without committing it**: when its part is done and staged, the tree is
   written (`git write-tree`) and noted with its message in the session's scratchpad; the commits are
   made from those trees, in order, once the review is done. Parts that touch the same file stay
-  separable that way, and no commit exists before the review;
+  separable that way, and no commit exists before the review. **Before the trees are written, HEAD is
+  compared with the commit the change started from**: a commit made meanwhile from the shared working
+  tree may hold lines of the change, or drop them; the trees are built on the new HEAD, and each file
+  both touched is read in its diff;
 - **what was not checked said beside it** — the browser in light and dark, the sidebar collapsed,
   the API refusing —, so that the review knows what no tool looked at.
 
