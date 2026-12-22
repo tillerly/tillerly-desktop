@@ -41,7 +41,7 @@ export class AppPairingService implements OnApplicationShutdown {
     paired: () => this.install(),
     cancelled: () => Promise.resolve(),
     ended: (url, result) => {
-      this.commands.said(result, this.commandsToTry[`${this.settings.thisMachine()}`](url));
+      this.commands.keepOutcome(result, this.commandsToTry[`${this.settings.thisMachine()}`](url));
       return Promise.resolve();
     },
   };
@@ -135,7 +135,7 @@ export class AppPairingService implements OnApplicationShutdown {
   // kept — what it said, with no command to try.
   private async ran(request: RunnerServiceRequest): Promise<boolean> {
     const result = await this.services.runner(request);
-    return this.commands.said(result, null);
+    return this.commands.keepOutcome(result, null);
   }
 
   private async paired(url: string): Promise<PairingOutcome> {

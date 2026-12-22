@@ -67,9 +67,9 @@ export class TicketRepositoryUtils {
     return tip.code === 0 ? tip.stdout.trim() : null;
   }
 
-  // The commit at the head of the ticket's branch in its repository, read once its configuration is
-  // the Runner's again; null when it has no repository, or its branch no commit.
-  async head(place: TicketPlace, signal: AbortSignal): Promise<string | null> {
+  // Writes the repository's configuration and hooks again when it is there, then reads the commit at
+  // the head of the ticket's branch; null when it has no repository, or its branch no commit.
+  async reconfiguredHead(place: TicketPlace, signal: AbortSignal): Promise<string | null> {
     return (await this.exists(place)) ? this.headOf(place, signal) : null;
   }
 
@@ -99,9 +99,9 @@ export class TicketRepositoryUtils {
     );
   }
 
-  // Whether the repository is there whole, then its configuration and hooks the Runner's again: what
-  // the listing of the Runner's worktrees runs git in it after, never before.
-  async readable(place: TicketRepositoryAt, signal: AbortSignal): Promise<boolean> {
+  // Writes the repository's configuration and hooks again when it is there whole, and says whether it
+  // is: the listing of the Runner's worktrees runs git in it after, never before.
+  async reconfiguredIfPresent(place: TicketRepositoryAt, signal: AbortSignal): Promise<boolean> {
     const exists = await this.exists(place);
     await (exists ? this.configure(place, place.gitData, signal) : Promise.resolve());
     return exists;

@@ -1,6 +1,14 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/answers';
-import { seedBuilderTicket, TICKET_PAGE } from './support/builder';
+import {
+  planExists,
+  seedBuilderTicket,
+  seedLeftBuilderPlan,
+  START_WORKFLOW,
+  startDetailOf,
+  startRowOf,
+  TICKET_PAGE,
+} from './support/builder';
 import {
   DISPATCH_PASS_MS,
   disabledProjectWaitOf,
@@ -21,7 +29,8 @@ import { inATenant } from './support/tenant-pages';
 // comments on a ticket waiting on its reviewers, its resolve Step queued while that session waits
 // for its machine (D219) and its key linked to its tracker; Reassign and Cancel in its menu, a cancel refused on a
 // ticket merged while it waited for an answer (D63); the groups of the
-// sidebar's list; and its detail pane's width kept (D143), a sheet on a narrow window.
+// sidebar's list; its detail pane's width kept (D143), a sheet on a narrow window; and a key whose
+// Builder plan a failed cancel left, started again from Start Workflow.
 
 // A repository no other spec imports: the Builder tickets of these tests are put on its project.
 const REPOSITORY = 'acme/service-46';
@@ -431,5 +440,40 @@ test.describe('The page of a Builder ticket', () => {
     const sheet = page.getByRole('dialog', { name: 'Details of ACME-221' });
     await expect(sheet.getByRole('tab', { name: 'Checks' })).toBeVisible();
     await expect(sheet.getByRole('listitem')).toHaveCount(2);
+  });
+});
+
+// A repository no other spec imports, whose tracker project LEFT holds the fake's LEFT-3.
+const LEFT_REPOSITORY = 'acme/service-45';
+const LEFT_KEY = 'LEFT-3';
+
+test.describe('Builder: a key whose Builder plan a failed cancel left starts again', () => {
+  test('Given the member’s Builder plan of a key no Builder ticket holds, when they start the key from Start Workflow, then that plan is discarded and the ticket enters the Builder', async ({
+    page,
+  }) => {
+    await signIn(page);
+    const api = new StackApi(page);
+    await api.connectBitbucket();
+    await api.connectJira();
+    const [project] = await api.importRepositories([LEFT_REPOSITORY]);
+    await api.write('PATCH', `/projects/${project.id}`, { enabled: true });
+    await api.ticketsOnJira(project.id, 'LEFT', 'team-left');
+    const left = await seedLeftBuilderPlan(LEFT_KEY, project.id);
+
+    await page.goto(START_WORKFLOW);
+    await startRowOf(page, LEFT_KEY).click();
+    await startDetailOf(page).getByRole('button', { name: 'Start Workflow' }).click();
+
+    // Not refused as a plan's ticket: the plan left is gone (discardLeftPlans), and the key is in the
+    // Builder again.
+    await expect(
+      page.getByText(`${LEFT_KEY} is in the Builder: the planner reads it next`),
+    ).toBeVisible();
+    expect(await planExists(left)).toBe(false);
+    await page.getByRole('button', { name: 'Open', exact: true }).click();
+    await page.waitForURL(TICKET_PAGE);
+    await expect(
+      page.getByRole('main').getByRole('group', { name: `The Steps of ${LEFT_KEY}` }),
+    ).toBeVisible();
   });
 });

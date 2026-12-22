@@ -141,7 +141,7 @@ export class ProjectTicketsService {
     const found = await this.projects.findRecord(owner, input.projectId);
     const project = assertFound(found?.present ? found : null, () => new UnknownRepository());
     assertNoRefusal(project.enabled ? null : new ResolversNeedEnabledProject(project.name));
-    const [planned] = await this.plannedOf(owner, input.key);
+    const [planned] = await this.discardLeftPlans(owner, input.key);
     assertNoRefusal(
       planned ? new TicketOfAPlan(input.key, planned.position, planned.planTitle) : null,
     );
@@ -202,11 +202,10 @@ export class ProjectTicketsService {
     };
   }
 
-  // The plan a key is a ticket of. The Builder's own plan of a key no Builder ticket holds — Start
-  // admits only such a key — was left by a cancel that failed after its Builder ticket was deleted:
-  // the starter's is discarded, with its sessions, so that the key starts again. Another member's is
-  // theirs (D68): it stays, and refuses the start as any plan's ticket does.
-  private async plannedOf(owner: OwnerRef, key: string): Promise<PlannedTicketRef[]> {
+  // Discards the starter's own Builder plan of a key no Builder ticket holds — left by a cancel that
+  // failed after its Builder ticket was deleted —, with its sessions, so that the key starts again;
+  // returns the plans that stay: another member's is theirs (D68) and refuses the start.
+  private async discardLeftPlans(owner: OwnerRef, key: string): Promise<PlannedTicketRef[]> {
     const planned = await this.planQueries.plannedTickets(owner, [key]);
     const left = planned.filter(
       (ref) => ref.origin === BUILDER_PLAN_ORIGIN && ref.planOwnerId === owner.memberId,

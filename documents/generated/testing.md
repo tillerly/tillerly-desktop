@@ -105,7 +105,7 @@ The prose is in [the node](../testing.md).
 
 ## Tests
 
-125 specs, 914 tests.
+125 specs, 915 tests.
 
 - [`apps/api/test/budget/statement-budget.spec.ts`](../../apps/api/test/budget/statement-budget.spec.ts) — 8 tests. The statement budget (D122): what the hottest requests send PostgreSQL, counted on the service as main.ts starts it, so that a statement per row of a list — an N+1 — fails here before a load test measures it. A request is called once to warm what it reads once per process, then counted.
   - The statement budget of the hottest requests (D122), on the service started whole — 8
@@ -350,8 +350,9 @@ The prose is in [the node](../testing.md).
   - The end-to-end stack's ports — 4
 - [`e2e/tests/answers-versions.spec.ts`](../../e2e/tests/answers-versions.spec.ts) — 1 test. The path every end-to-end test reads a published version's answers by (support/answers.ts), run with HEAD in a tag's place, as Playwright loads it: no tag desktop-v* exists, and none is made. No page: it proves the reader, whose answers every other spec reads.
   - A published version of the dashboard, HEAD in a tag’s place — 1
-- [`e2e/tests/builder-ticket.spec.ts`](../../e2e/tests/builder-ticket.spec.ts) — 6 tests. The page of a Builder ticket in the states a Runner and a code host would bring it to, put in the database: its rail, its stream, its ask card, its Checks and Run tabs and QA done; Read the comments on a ticket waiting on its reviewers, its resolve Step queued while that session waits for its machine (D219) and its key linked to its tracker; Reassign and Cancel in its menu, a cancel refused on a ticket merged while it waited for an answer (D63); the groups of the sidebar's list; and its detail pane's width kept (D143), a sheet on a narrow window.
+- [`e2e/tests/builder-ticket.spec.ts`](../../e2e/tests/builder-ticket.spec.ts) — 7 tests. The page of a Builder ticket in the states a Runner and a code host would bring it to, put in the database: its rail, its stream, its ask card, its Checks and Run tabs and QA done; Read the comments on a ticket waiting on its reviewers, its resolve Step queued while that session waits for its machine (D219) and its key linked to its tracker; Reassign and Cancel in its menu, a cancel refused on a ticket merged while it waited for an answer (D63); the groups of the sidebar's list; its detail pane's width kept (D143), a sheet on a narrow window; and a key whose Builder plan a failed cancel left, started again from Start Workflow.
   - The page of a Builder ticket — 6
+  - Builder: a key whose Builder plan a failed cancel left starts again — 1
 - [`e2e/tests/builder.spec.ts`](../../e2e/tests/builder.spec.ts) — 2 tests. Start Workflow on the fake Jira (D132, D136): a ticket filtered by repository and started in any project of its tracker project, a filter that reads nothing named, and the ticket's page with its key linked to its tracker, its rail — the plan Step queued while its planner's session waits (D219) —, its checks and its row in the sidebar; a ticket started without a plan on an existing branch, its open pull request then the ticket's, a branch another pull request goes to refused, its plan holding it only — no brief, no planner, a message refused (D228) — and its resolver session started by the member.
   - Builder: Start in any project of the ticket’s tracker project, and a filter that reads nothing named (D132) — 1
   - Builder: Start on an existing branch, its open pull request then the ticket’s (D136) — 1
@@ -394,7 +395,7 @@ The prose is in [the node](../testing.md).
   - The start waiting for the system’s keychain — 1
   - The failed start’s screen — 1
   - The Runner the application carries (D200) — 1
-- [`e2e/tests/notifications.spec.ts`](../../e2e/tests/notifications.spec.ts) — 2 tests. The Runner app's notifications (D158) as the API sends them, with no app: the member pairs a `FakeRunner` on Settings › This machine, which opens the stream with its token; a human action written with its `HumanActionOpened` is told at the outbox's next pass — exactly `human_action`, the ticket, its first line, its link on Work, no count —, and the link opens the item on Work. And the summary (D161): a human action open before the stream opens, which begins with `waiting`, Work as its link; `human_action` muted on the API, a stream opened again says nothing.
+- [`e2e/tests/notifications.spec.ts`](../../e2e/tests/notifications.spec.ts) — 2 tests. The Runner app's notifications (D158) as the API sends them, with no app: the member pairs a `FakeRunner` on Settings › This machine, which opens the stream with its token; a human action written with its `HumanActionOpened` is told at the outbox's next pass — exactly `human_action`, the ticket, its first line, its link on Work, no count —, the link opens the item on Work, and a stream opened again does not hear it a second time (`ToldEventsUtils.tellOnce`). And the summary (D161): a human action open before the stream opens, which begins with `waiting`, Work as its link; `human_action` muted on the API, a stream opened again says nothing.
   - The Runner app’s notifications: what waits for the member, told to their machine (D158) — 2
 - [`e2e/tests/organization-settings.spec.ts`](../../e2e/tests/organization-settings.spec.ts) — 1 test. Settings › Organization (D119): what holds for everyone in the organization, in setting rows saved as they change. The limit of tickets at once is driven with the member's own, in harness.spec.ts; here, the log retention.
   - Settings › Organization: its setting rows (D119) — 1

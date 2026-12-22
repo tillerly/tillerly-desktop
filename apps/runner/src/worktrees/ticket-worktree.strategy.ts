@@ -68,7 +68,7 @@ export class TicketWorktreeStrategy implements WorktreeLayoutStrategy {
   // A ticket's repository, read once its configuration and hooks are the Runner's again; one not
   // there whole says nothing.
   async stateOf(place: WorktreePlace, signal: AbortSignal): Promise<WorktreeGitState> {
-    return (await this.repositories.readable(place, signal))
+    return (await this.repositories.reconfiguredIfPresent(place, signal))
       ? this.git.stateOf([`--git-dir=${place.gitData}`, `--work-tree=${place.worktree}`], signal)
       : UNREAD_STATE.git;
   }
