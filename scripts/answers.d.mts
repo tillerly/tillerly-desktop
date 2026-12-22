@@ -54,4 +54,6 @@ export declare const answersReader: (setup: {
   // The tags whose tables are read: every desktop-v* by default; a test gives ['HEAD'] to try the
   // path with no tag.
   tags?: () => string[];
+  // Whether a setup took the versions out already (publishedDesktopsTakenOut): read, never taken out.
+  takenOut?: boolean;
 }) => AnswersReader;

@@ -13,7 +13,7 @@
  */
 import { pathToFileURL } from 'node:url';
 import { z } from 'zod';
-import { answersFileOf, publishedDesktops } from './published-contracts.mjs';
+import { answersFileOf, answersPathOf, publishedDesktops } from './published-contracts.mjs';
 
 // A route's parameter, as Nest declares it (`:id`), and what it matches in a path.
 const PARAMETER = /:[A-Za-z]+/g;
@@ -64,8 +64,8 @@ export const doorOf = (patterns, method, pathname) =>
   patterns.find((pattern) => pattern.method === method && pattern.path.test(pathname))?.door ??
   null;
 
-const versionAnswersOf = async (tag, folder) => {
-  const file = answersFileOf(tag, folder);
+const versionAnswersOf = async (tag, folder, takenOut) => {
+  const file = (takenOut ? answersPathOf : answersFileOf)(tag, folder);
   if (file === null) return [];
   const loaded = await import(pathToFileURL(file).href);
   return [{ version: tag, answers: answersModuleSchema.parse(loaded).ANSWERS }];
@@ -88,15 +88,23 @@ const issuesOf = (schema, { status, json, body }) => {
   return parsed.success ? null : z.prettifyError(parsed.error);
 };
 
-// A reader of the answers of one table: { answers, refusal, folder, tags } — the table, the schema of a
-// refusal, where the published versions are taken out of git, and which tags: every desktop-v* by
-// default; a test gives HEAD in a tag's place, so that the path runs with no tag made.
-export const answersReader = ({ answers, refusal, folder, tags = publishedDesktops }) => {
+// A reader of the answers of one table: { answers, refusal, folder, tags, takenOut } — the table, the
+// schema of a refusal, where the published versions are taken out of git, which tags (every
+// desktop-v* by default; a test gives HEAD in a tag's place, so that the path runs with no tag made),
+// and whether a setup took them out already (the API's tests, whose workers run at once: each reads,
+// none takes out).
+export const answersReader = ({
+  answers,
+  refusal,
+  folder,
+  tags = publishedDesktops,
+  takenOut = false,
+}) => {
   const patterns = doorPatternsOf(answers);
   let versions;
   const supported = () => {
-    versions ??= Promise.all(tags().map((tag) => versionAnswersOf(tag, folder))).then((lists) =>
-      [{ version: TODAY, answers }].concat(lists.flat()),
+    versions ??= Promise.all(tags().map((tag) => versionAnswersOf(tag, folder, takenOut))).then(
+      (lists) => [{ version: TODAY, answers }].concat(lists.flat()),
     );
     return versions;
   };

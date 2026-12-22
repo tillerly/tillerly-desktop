@@ -5,6 +5,8 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import type { TestProject } from 'vitest/node';
 import { PrismaClient } from '../src/generated/prisma/client';
 import { apiEnvValueOf } from '../../../scripts/api-env.mjs';
+import { answersFileOf, publishedDesktops } from '../../../scripts/published-contracts.mjs';
+import { PUBLISHED_FOLDER } from './compatibility/published-folder';
 import {
   TEST_DATABASE_PREFIX,
   databaseUrlOf,
@@ -105,6 +107,8 @@ export default async function setup(project: TestProject): Promise<() => Promise
     env: { ...process.env, DATABASE_URL: databaseUrlOf(url, template) },
     stdio: 'pipe',
   });
+  // Each published Tillerly Desktop's contracts, taken out once for the workers that read them at once.
+  publishedDesktops().forEach((tag) => answersFileOf(tag, PUBLISHED_FOLDER));
   project.provide('databaseServerUrl', url);
   project.provide('testDatabasePrefix', runPrefix);
   return async () => {

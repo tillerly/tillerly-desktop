@@ -1,4 +1,4 @@
-import { join } from 'node:path';
+import { PUBLISHED_FOLDER } from './published-folder';
 import { ANSWERS } from '../../src/answers.constants';
 import { errorAnswerSchema } from '../../src/common/common.validators';
 import {
@@ -7,17 +7,14 @@ import {
   type VersionAnswers,
 } from '../../../../scripts/answers.mjs';
 
-// Where the contracts of each published Tillerly Desktop are taken out of git: in the API's folder,
-// so that they import the repository's zod, and outside `test/`, which the typecheck reads. Ignored by
-// git and by Prettier.
-const PUBLISHED_FOLDER = join(__dirname, '..', '..', '.published-desktops');
-
 // The answers the dashboard reads, read as today's dashboard and each published one does (D177):
-// the reader both kinds of test share (scripts/answers.mjs).
+// the reader both kinds of test share (scripts/answers.mjs), the versions taken out once by the run's
+// setup (global-setup.ts) before its workers read them at once.
 const READER = answersReader({
   answers: ANSWERS,
   refusal: errorAnswerSchema,
   folder: PUBLISHED_FOLDER,
+  takenOut: true,
 });
 
 // The answers the dashboard reads, for the API's integration tests: every published Tillerly

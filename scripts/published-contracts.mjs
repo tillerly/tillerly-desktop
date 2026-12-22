@@ -62,6 +62,14 @@ export const answersFileOf = (tag, folder) => {
     const relinked = relinkedProtocolImports(text, dirname(file), protocol);
     if (relinked !== text) writeFileSync(file, relinked);
   });
-  const answers = join(root, ANSWERS_FILE);
+  return answersPathOf(tag, folder);
+};
+
+// The table of answers of a version already taken out into <folder>/<tag>, by a run's setup before
+// its workers start: read by each worker, taken out by none — workers taking one tag out into one
+// folder at once remove and write each other's files ("File exists"). Null for a version older than
+// the table.
+export const answersPathOf = (tag, folder) => {
+  const answers = join(folder, tag, ANSWERS_FILE);
   return existsSync(answers) ? answers : null;
 };
