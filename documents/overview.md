@@ -43,7 +43,7 @@ The usage alerts come from `UsageAlertsUtils.alertsOf` ([`usage-alerts.utils.ts`
 
 ### Credentials
 
-For every credential of the member who asks (of their connectors or their key of the harness, used or not, D30), from `CredentialsService.withOwners(member)`, by `AlertRulesUtils.credentialAlerts`. `<owner>` is the connector's or the harness's name, else "A"; the link is the connector's own panel (`/settings/connectors/<id>`, `OwnedCredential.connectorId`), and `/settings/harness` for a credential owned by no connector — a harness's, since a credential has exactly one owner (`credentials_of_one_owner`, a `CHECK` of PostgreSQL). The expiry is `CredentialExpiryUtils.of` ([connectors](connectors.md)).
+For every credential of the member who asks (of their connectors, used or not, D30, and their key of the harness while the harness chosen signs in with it — `harnessKeyInUse`, `KEY_IN_USE` by its sign-in: kept with the account's login, the key stops nothing and is said nowhere), from `CredentialsService.withOwners(member)`, by `AlertRulesUtils.credentialAlerts`. `<owner>` is the connector's or the harness's name, else "A"; the link is the connector's own panel (`/settings/connectors/<id>`, `OwnedCredential.connectorId`), and `/settings/harness` for a credential owned by no connector — a harness's, since a credential has exactly one owner (`credentials_of_one_owner`, a `CHECK` of PostgreSQL). The expiry is `CredentialExpiryUtils.of` ([connectors](connectors.md)).
 
 | Condition | Level | Title | Message |
 | --- | --- | --- | --- |

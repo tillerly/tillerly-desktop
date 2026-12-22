@@ -15,7 +15,7 @@ The prose is in [the node](../overview.md).
 | File | What it is |
 | --- | --- |
 | [`apps/api/src/overview/alerts.service.ts`](../../apps/api/src/overview/alerts.service.ts) | Everything the human must do for the agents to keep running, most urgent first: renew the expired or expiring credentials, log in the harness, unblock the waiting runs. |
-| [`apps/api/src/overview/overview.constants.ts`](../../apps/api/src/overview/overview.constants.ts) | Constants: `LEVEL_ORDER`, `USAGE_WARNING_PERCENT`, `ALERT_LINKS`, `WAIT_LINKS`. |
+| [`apps/api/src/overview/overview.constants.ts`](../../apps/api/src/overview/overview.constants.ts) | Constants: `KEY_IN_USE`, `LEVEL_ORDER`, `USAGE_WARNING_PERCENT`, `ALERT_LINKS`, `WAIT_LINKS`. |
 | [`apps/api/src/overview/overview.controller.ts`](../../apps/api/src/overview/overview.controller.ts) | `GET /api/alerts`: the alerts of the member who asks, from AlertsService, no logic of its own. |
 | [`apps/api/src/overview/overview.interface.ts`](../../apps/api/src/overview/overview.interface.ts) | Interfaces: `UsageAlert`, `UsageAlertsInput`, `CredentialAlertFacts`, `WorkAlertFacts`, `WaitingAlertReason`. |
 | [`apps/api/src/overview/overview.module.ts`](../../apps/api/src/overview/overview.module.ts) | The alerts' module: the modules whose services it asks the facts of, its controller, AlertsService and the utils that turn the facts into alerts. |
@@ -33,13 +33,13 @@ The prose is in [the node](../overview.md).
 
 ## Tests
 
-5 specs, 20 tests.
+5 specs, 22 tests.
 
-- [`apps/api/test/overview/credential-alerts.spec.ts`](../../apps/api/test/overview/credential-alerts.spec.ts) — 5 tests. `AlertRulesUtils`' alerts of a credential and of a connector: a near expiry said in whole days — "today" on its last day —, and each one's Fix it the connector's own panel, which the dashboard hides there, for a credential, for a connector not connected and for one with a problem; a credential owned by no connector, a harness's, the Harness page.
-  - AlertRulesUtils.credentialAlerts — 3
+- [`apps/api/test/overview/credential-alerts.spec.ts`](../../apps/api/test/overview/credential-alerts.spec.ts) — 6 tests. `AlertRulesUtils`' alerts of a credential and of a connector: a near expiry said in whole days — "today" on its last day —, and each one's Fix it the connector's own panel, which the dashboard hides there, for a credential, for a connector not connected and for one with a problem; a credential owned by no connector, a harness's, the Harness page, and said only while its sessions use it (`harnessKeyInUse`): the harness chosen, signing in with its API key.
+  - AlertRulesUtils.credentialAlerts — 4
   - AlertRulesUtils.connectorAlerts — 2
-- [`apps/api/test/overview/harness-alerts.spec.ts`](../../apps/api/test/overview/harness-alerts.spec.ts) — 3 tests. AlertsService's alerts of the harness, as the Harness page shows it: one the readiness refuses for what the API judges though its Runner reported it ready, a usage limit near its end — none with an API key —, and no harness chosen.
-  - AlertsService: the harness, as the Harness page shows it — 3
+- [`apps/api/test/overview/harness-alerts.spec.ts`](../../apps/api/test/overview/harness-alerts.spec.ts) — 4 tests. AlertsService's alerts of the harness, as the Harness page shows it: one the readiness refuses for what the API judges though its Runner reported it ready, a usage limit near its end — none with an API key —, no harness chosen, and its API key refused said only while it signs in with it.
+  - AlertsService: the harness, as the Harness page shows it — 4
 - [`apps/api/test/overview/waiting-reasons.spec.ts`](../../apps/api/test/overview/waiting-reasons.spec.ts) — 6 tests. The waiting sessions' alert at read time: a wait for the person's Runner is said by the Runner's state now, never by the sentence stored when the session was prepared; any other wait, and one stored before its code was, by its sentence; each with the page its Fix it opens — the machine's for a wait its state says, Settings for any other.
   - The waiting sessions' reasons, read at read time — 4
   - The sessions the person's pause holds (D204) — 2

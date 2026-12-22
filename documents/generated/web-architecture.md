@@ -17,7 +17,7 @@ The prose is in [the node](../web-architecture.md).
 | [`apps/web/components.json`](../../apps/web/components.json) | JSON: it holds no comment. |
 | [`apps/web/src/features/actors/index.ts`](../../apps/web/src/features/actors/index.ts) | Re-exports: `useActors`, `TicketsAtOnceRow`, `ResolverLimitRow`. |
 | [`apps/web/src/features/builder/index.ts`](../../apps/web/src/features/builder/index.ts) | Re-exports: `useBuilderTickets`, `inGroupOrder`, `StartWorkflow`, `TicketProgress`, `BuilderSidebar`, `BuilderListMenu`, `BUILDER_PAGE`, `BUILDER_START_PAGE`, `BUILDER_START_TICKET_PAGE`, `BUILDER_TICKET_PAGE`. |
-| [`apps/web/src/features/connectors/index.ts`](../../apps/web/src/features/connectors/index.ts) | Re-exports: `* from ./labels`, `* from ./queries`, `CONNECTOR_PAGE`, `CONNECTORS_PAGE`. |
+| [`apps/web/src/features/connectors/index.ts`](../../apps/web/src/features/connectors/index.ts) | Re-exports: `* from ./labels`, `* from ./queries`, `connectorStateOf`, `CONNECTOR_PAGE`, `CONNECTORS_PAGE`. |
 | [`apps/web/src/features/credentials/index.ts`](../../apps/web/src/features/credentials/index.ts) | Re-exports: `CredentialForm`, `CredentialSummaryView`, `SchemeInputField`, `CREDENTIAL_ISSUES`, `credentialBody`, `dayInputOf`, `earliestExpiryDay`, `SCHEME_INPUT_TYPE`, `SCHEME_INPUTS`, `CredentialIssueField`, `SchemeInput`, `AUTH_SCHEME`, `AUTH_SCHEME_OPTIONS`, `HEALTH`. |
 | [`apps/web/src/features/delivery/index.ts`](../../apps/web/src/features/delivery/index.ts) | Re-exports: `* from ./queries`, `AgentList`, `AgentListMenu`, `WORK_ACTION_PAGE`, `WORK_PAGE`. |
 | [`apps/web/src/features/desktop-start/index.ts`](../../apps/web/src/features/desktop-start/index.ts) | Re-exports: `StartGate`. |

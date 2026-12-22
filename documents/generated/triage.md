@@ -10,7 +10,7 @@ The prose is in [the node](../triage.md).
 
 ## Where it lives
 
-48 files, each told by its own comment, kind or name.
+49 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -43,12 +43,13 @@ The prose is in [the node](../triage.md).
 | [`apps/web/src/features/triage/api.ts`](../../apps/web/src/features/triage/api.ts) | The triages, through the API: listed by pages, one queued by hand on a project, one removed. |
 | [`apps/web/src/features/triage/components/DeleteTriage.tsx`](../../apps/web/src/features/triage/components/DeleteTriage.tsx) | Delete this triage, quiet, and asking first: only its owner's, and once it ended — while it runs, why it waits. |
 | [`apps/web/src/features/triage/components/NewTriageDialog.tsx`](../../apps/web/src/features/triage/components/NewTriageDialog.tsx) | New triage: a triage of one project, queued now whatever its schedule. |
+| [`apps/web/src/features/triage/components/ProjectsSettingsLink.tsx`](../../apps/web/src/features/triage/components/ProjectsSettingsLink.tsx) | A sentence of the Triage page that sends the member to Settings › Projects, where a project is enabled and its Logs connector chosen, ending on the page's name as its link. |
 | [`apps/web/src/features/triage/components/ScheduleToggle.tsx`](../../apps/web/src/features/triage/components/ScheduleToggle.tsx) | The member's schedule of a project: Off or every N hours, saved as it is chosen — the choice shown while it saves, a refusal toasted and the row back to what the API holds. Disabled on a project without logs, whose triage the API refuses to turn on. |
 | [`apps/web/src/features/triage/components/TriageBugs.tsx`](../../apps/web/src/features/triage/components/TriageBugs.tsx) | The bugs a triage filed: each its key, linked on the tracker of its project, and Start Workflow, as Work offers it on the bug's human action. |
 | [`apps/web/src/features/triage/components/TriageDetail.tsx`](../../apps/web/src/features/triage/components/TriageDetail.tsx) | The triage chosen: when and how it started, its project; the bugs it filed, each with Start Workflow; its facts; its session, and Delete. |
 | [`apps/web/src/features/triage/components/TriageList.tsx`](../../apps/web/src/features/triage/components/TriageList.tsx) | A triage's glyph, its project, when and what it found: a row of the list, and of its menu (D218). |
 | [`apps/web/src/features/triage/components/TriageListMenu.tsx`](../../apps/web/src/features/triage/components/TriageListMenu.tsx) | Triage's list in a menu, the sidebar collapsed to its icons (D218): the triages run, newest first, each a link that shows it; Load more; New triage, whose dialog stays outside the menu, which closes as it opens. The list's own query: the same reads, at the same pace. |
-| [`apps/web/src/features/triage/components/TriageProjectRow.tsx`](../../apps/web/src/features/triage/components/TriageProjectRow.tsx) | One enabled project: its name and the connector its errors are read in, the member's schedule of it, its triage now, and How far back in its menu. Without logs, its schedule is disabled and its line says why. |
+| [`apps/web/src/features/triage/components/TriageProjectRow.tsx`](../../apps/web/src/features/triage/components/TriageProjectRow.tsx) | One enabled project: its name and the connector its errors are read in, the member's schedule of it, its triage now, and How far back in its menu. Without logs, its schedule is disabled and its line says why; a Logs connector never tested, that it is not checked yet. |
 | [`apps/web/src/features/triage/components/TriageProjects.tsx`](../../apps/web/src/features/triage/components/TriageProjects.tsx) | The enabled projects, each with the connector its errors are read in, the member's schedule of it and its triage now. |
 | [`apps/web/src/features/triage/components/WindowDialog.tsx`](../../apps/web/src/features/triage/components/WindowDialog.tsx) | How far back a project's triage reads (D60), from its row's menu: on its schedule and by hand, so set whether the schedule is on or off. Seeded each time it opens. |
 | [`apps/web/src/features/triage/components/WindowField.tsx`](../../apps/web/src/features/triage/components/WindowField.tsx) | How far back a triage reads, at most (D60): the API's windows, as it offers them. |
@@ -65,7 +66,7 @@ The prose is in [the node](../triage.md).
 
 ## Tests
 
-7 specs, 58 tests.
+8 specs, 62 tests.
 
 - [`apps/api/test/error-signatures/signature-claim.spec.ts`](../../apps/api/test/error-signatures/signature-claim.spec.ts) — 7 tests. An error's signature as the claims key it (D107), without a database: an issue keyed by its id, a frame by its type, file and function, the file a path of the repository however it is written; the parts trimmed and a line number refused by the tool's schema; what a claim answers its triage — claimed while the run holds it with no bug, else the bug that tracks it or none —; and a claim's row mapped to who holds it and its bug, nothing else.
   - SignatureClaimUtils.keyOf: an error's signature as the claims key it (D107) — 5
@@ -74,10 +75,10 @@ The prose is in [the node](../triage.md).
 - [`apps/api/test/integration/error-signature-claims.spec.ts`](../../apps/api/test/integration/error-signature-claims.spec.ts) — 12 tests. A triage claims an error before it files its bug (D18, D107): one claim per organization and repository, whichever member's project the triage ran on, held by PostgreSQL.
   - A triage's claim of an error's signature, on a migrated PostgreSQL database — 11
   - The triage's workflow tools, through an MCP client — 1
-- [`apps/web/src/features/triage/TriagePage.test.tsx`](../../apps/web/src/features/triage/TriagePage.test.tsx) — 16 tests. The Triage page over the API's answers mocked: the enabled projects with the member's schedule of each — set, refused and toasted — and how far back a triage reads (D60); the triages run in the sidebar, the one chosen and Delete (D69); New triage queued or refused; the API failing.
+- [`apps/web/src/features/triage/TriagePage.test.tsx`](../../apps/web/src/features/triage/TriagePage.test.tsx) — 17 tests. The Triage page over the API's answers mocked: the enabled projects with the member's schedule of each — set, refused and toasted — and how far back a triage reads (D60); the triages run in the sidebar, the one chosen and Delete (D69); New triage queued or refused; the API failing.
   - TriagePage, the projects — 8
   - TriagePage, the triages run — 5
-  - TriagePage, New triage — 3
+  - TriagePage, New triage — 4
 - [`apps/web/src/features/triage/components/TriageListMenu.test.tsx`](../../apps/web/src/features/triage/components/TriageListMenu.test.tsx) — 3 tests. Triage's list in a menu, the sidebar collapsed to its icons (D218): the triages run, each a link that shows it; its own empty and error sentences; New triage opening its dialog, which stays once the menu closes.
   - TriageListMenu — 3
 - [`apps/web/src/features/triage/queries.test.ts`](../../apps/web/src/features/triage/queries.test.ts) — 2 tests. What each write of the Triage page makes the dashboard read again, through `invalidatedBy`: New triage queues a session on a project — the triages, the project's "Now", the sessions, the slots and the alerts —; a triage deleted, the triages and the sessions (its session's log is gone).
@@ -86,5 +87,8 @@ The prose is in [the node](../triage.md).
   - the projects of the page — 2
   - the schedule of a row — 6
   - the triages run — 9
+- [`apps/web/src/features/triage/triage-projects.test.ts`](../../apps/web/src/features/triage/triage-projects.test.ts) — 3 tests. What a triage project's line says of its Logs connector: its name; one never tested, that it is not checked yet, as Settings › Connectors says it; none, that it has no Logs connector.
+  - notCheckedOf — 2
+  - logsLineOf — 1
 - [`e2e/tests/triage.spec.ts`](../../e2e/tests/triage.spec.ts) — 1 test. Triage: a project's schedule saved as it is chosen, a triage's bugs with Start, the window from the row's menu, New triage queuing one that cannot be deleted while it waits — its session waiting for a Runner once its target is built, or for its project once disabled (D193) —, and an ended triage deleted after asking.
   - Triage: the schedule of a project, a triage’s bugs, Delete and New triage — 1

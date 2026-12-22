@@ -823,7 +823,9 @@ keeps the mutes as they were, with `not_saved`. **Notifications on Settings › 
 ([`MachineNotifications`](../apps/web/src/features/machine/components/MachineNotifications.tsx),
 `NOTIFICATION_KINDS` and `isShown` of [`notifications.ts`](../apps/web/src/features/machine/notifications.ts)):
 Permission requests first, checked and locked, "A session waits for your answer"; the four kinds a
-member mutes, off until the mutes are read; the problem's line above them. `app.json` keeps the control
+member mutes, each with what it tells beside it (`notifications.covers`: Session failed is "A session of
+the planner, the triage or the publisher ended in error. Off until you turn it on.", a resolver's being a
+human action), off until the mutes are read; the problem's line above them. `app.json` keeps the control
 plane only: the mutes an app of 0.5.0 kept there are not read, and dropped at its next write — a
 member who had muted a kind on a machine finds the API's default until they mute it again.
 

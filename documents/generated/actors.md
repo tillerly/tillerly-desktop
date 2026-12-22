@@ -14,7 +14,7 @@ The prose is in [the node](../actors.md).
 
 | File | What it is |
 | --- | --- |
-| [`apps/api/src/actors/actor-definitions.constants.ts`](../../apps/api/src/actors/actor-definitions.constants.ts) | Constants: `ACTOR_ORDER`, `PROJECT_ACTOR_TYPES`, `ACTOR_NAMES`, `ACTOR_SLOTS`, `ROLE_ACCESS`, `REQUIRED_ROLES`, `CODE_HOST_ACTORS`, `WORKFLOW_TOOLS`, `RUNNER_ACCESS`, `SESSION_TARGET_OF`, `BUILDER_STEP_OF`, `ACTOR_PROMPTS`, `ACTOR_PROFILES`. |
+| [`apps/api/src/actors/actor-definitions.constants.ts`](../../apps/api/src/actors/actor-definitions.constants.ts) | Constants: `ACTOR_ORDER`, `PROJECT_ACTOR_TYPES`, `ACTOR_NAMES`, `ACTOR_SLOTS`, `ROLE_ACCESS`, `REQUIRED_ROLES`, `CODE_HOST_ACTORS`, `WORKFLOW_TOOLS`, `RUNNER_ACCESS`, `SESSION_TARGET_OF`, `BUILDER_STEP_OF`, `ACTOR_PROMPTS`, `ACTOR_PROFILES`, `ACTOR_SANDBOXED`. |
 | [`apps/api/src/actors/actor-definitions.ts`](../../apps/api/src/actors/actor-definitions.ts) | The actors the code knows, an explicit list, never discovered: a new actor is its definition (definitions/<actor>.actor.ts), one line here, and its prompt. Every table of the actors is derived from it (actor-definitions.constants.ts). The order is the dashboard's (ACTOR_ORDER). |
 | [`apps/api/src/actors/actor.mapper.ts`](../../apps/api/src/actors/actor.mapper.ts) | An actor with the configuration of one organization (D45). |
 | [`apps/api/src/actors/actor.repository.ts`](../../apps/api/src/actors/actor.repository.ts) | The actors, one of each type, the code's; and each organization's configuration of them (D45). |
@@ -49,14 +49,14 @@ The prose is in [the node](../actors.md).
 
 ## Tests
 
-7 specs, 37 tests.
+7 specs, 38 tests.
 
 - [`apps/api/test/actors/actor-rules.spec.ts`](../../apps/api/test/actors/actor-rules.spec.ts) — 6 tests. `ActorRulesUtils`, built with `new`: the resolvers change their number, another actor asked to run as several is refused; what runs for a member — their own number under the limit, the limit when they set none —; a change that lowers and one that does not; above the limit, or several planners, refused; and `ResolversBusy` naming one resolver, several, or none when their sessions ended meanwhile.
   - ActorRulesUtils.instancesRefusal — 2
   - A member's resolvers (D58, D72) — 3
   - ResolversBusy: the resolvers read after the refusal — 1
-- [`apps/api/test/actors/actor-tables.spec.ts`](../../apps/api/test/actors/actor-tables.spec.ts) — 15 tests. The tables every reader of an actor reads, pinned as they were before each actor had a definition of its own (actors/definitions): what they are derived from may change, never what they say.
-  - The tables of the actors — 11
+- [`apps/api/test/actors/actor-tables.spec.ts`](../../apps/api/test/actors/actor-tables.spec.ts) — 16 tests. The tables every reader of an actor reads, pinned as they were before each actor had a definition of its own (actors/definitions): what they are derived from may change, never what they say.
+  - The tables of the actors — 12
   - The definitions of the actors — 4
 - [`apps/api/test/actors/slot.spec.ts`](../../apps/api/test/actors/slot.spec.ts) — 2 tests. A slot of an actor, one rule wherever it is read (the Runner's protocol's): past `MAX_RESOLVERS` refused, up to it taken; a slot in a query string (`slotQuerySchema`) read as a number within the same bounds.
   - A slot, one rule wherever it is read — 2

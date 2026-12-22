@@ -140,7 +140,7 @@ A Runner pairs itself, and its person approves it (D75, the device flow of `gh a
 │ Variables           NPM_TOKEN   ••••••••  Change  Remove  │
 │ Confirmed commands  docker compose up   12 Dec    Remove  │
 │ Notifications       ☑ Needs you  ☑ Build failed …         │
-│ Sandbox             › 1 writable folder · 0 kept from …   │
+│ Sandbox             › 1 folder they may write · 0 folder… │
 │ Logs                [Show the logs]  (or the command)     │
 ├───────────────────────────────────────────────────────────┤
 │ › Pair another machine              (with `online` only)  │

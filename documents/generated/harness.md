@@ -106,7 +106,7 @@ The prose is in [the node](../harness.md).
 | [`apps/web/src/features/harness/components/UsageDetails.tsx`](../../apps/web/src/features/harness/components/UsageDetails.tsx) | The rest of what the harness said about the usage: where it comes from, shown on demand. |
 | [`apps/web/src/features/harness/components/UsageMessage.tsx`](../../apps/web/src/features/harness/components/UsageMessage.tsx) | What the harness said with its reading, in the shape its state asks for. |
 | [`apps/web/src/features/harness/components/UsageNote.tsx`](../../apps/web/src/features/harness/components/UsageNote.tsx) | Why there is no plan usage to show, as the API words it: an API key has no plan, or the harness cannot tell. |
-| [`apps/web/src/features/harness/components/UsageReading.tsx`](../../apps/web/src/features/harness/components/UsageReading.tsx) | A reading of the plan usage: what the harness said about it, a bar per limit, when the limits were read, and what uses them. |
+| [`apps/web/src/features/harness/components/UsageReading.tsx`](../../apps/web/src/features/harness/components/UsageReading.tsx) | A reading of the plan usage: what the harness said about it, a bar per limit, when the limits were read, what uses them, and that the agents use them too. |
 | [`apps/web/src/features/harness/components/UsageWindow.tsx`](../../apps/web/src/features/harness/components/UsageWindow.tsx) | One limit of the plan: how much of it is used, in the destructive colour near its end, and when it starts again. |
 | [`apps/web/src/features/harness/components/UsageWindows.tsx`](../../apps/web/src/features/harness/components/UsageWindows.tsx) | A bar per limit of the plan, one under the other; nothing when the reading has none. |
 | [`apps/web/src/features/harness/configuration.ts`](../../apps/web/src/features/harness/configuration.ts) | The configuration's rules the Models row and the API key form follow: which model is the default, what each model's row is — the default, enabled or turned off — and whether its switch is locked, and the scheme a harness's API key is stored with. |
@@ -125,7 +125,7 @@ The prose is in [the node](../harness.md).
 
 ## Tests
 
-35 specs, 199 tests.
+35 specs, 200 tests.
 
 - [`apps/api/test/harnesses/claude-api-key.spec.ts`](../../apps/api/test/harnesses/claude-api-key.spec.ts) — 5 tests. `ClaudeHarnessDescriptor.checkApiKey` (D216), through the official SDK against a server standing for Anthropic's API: a key it lists the models for is accepted; one it answers 401 or 403 is refused; another answer is said, and a server out of reach too — the key sent as the SDK sends it, a bearer token, and no other.
   - The API key of Claude Code, asked of Anthropic (D216) — 5
@@ -214,5 +214,5 @@ The prose is in [the node](../harness.md).
 - [`apps/web/src/features/harness/runner-answer.test.ts`](../../apps/web/src/features/harness/runner-answer.test.ts) — 3 tests. The Runner's answer on the Harness page: the list awaits one while any harness does (`listAnswerOf`), and the note under Check and Refresh says why a Runner cannot be asked before whether it answered (`askNoteIn`), in the words of where the dashboard runs.
   - listAnswerOf: the harnesses' answer — 1
   - the Runner asked from the Harness page — 2
-- [`e2e/tests/harness.spec.ts`](../../e2e/tests/harness.spec.ts) — 4 tests. Settings › Harness in the browser, on a stack with no Runner: Claude Code in use and never checked, another model made the default and back with the default's switch locked, the plan usage and the cost by agent in the detail pane; and the organization's limit of tickets at once, moved to Settings › Organization, which the member's resolvers follow — lowering asks first; Replace and the limit's stepper by the keyboard, the focus kept (D230).
-  - Settings › Harness: the rows, the detail pane, and the limit moved to Organization — 4
+- [`e2e/tests/harness.spec.ts`](../../e2e/tests/harness.spec.ts) — 5 tests. Settings › Harness in the browser, on a stack with no Runner: Claude Code in use and never checked, another model made the default and back with the default's switch locked, the plan usage and the cost by agent in the detail pane; and the organization's limit of tickets at once, moved to Settings › Organization, which the member's resolvers follow — lowering asks first; Replace and the limit's stepper by the keyboard, the focus kept (D230).
+  - Settings › Harness: the rows, the detail pane, and the limit moved to Organization — 5

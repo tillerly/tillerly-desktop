@@ -35,12 +35,12 @@ The prose is in [the node](../api-architecture.md).
 
 ## Tests
 
-4 specs, 13 tests.
+4 specs, 14 tests.
 
 - [`apps/api/test/common/concurrency-gate.spec.ts`](../../apps/api/test/common/concurrency-gate.spec.ts) — 2 tests. `ConcurrencyGate` (D122): at most so many tasks at once, the others started in their order as one ends; a task that fails gives its failure to its caller, and the next starts.
   - ConcurrencyGate: at most so many tasks at once, the others in turn (D122) — 2
-- [`apps/api/test/common/date-format.spec.ts`](../../apps/api/test/common/date-format.spec.ts) — 3 tests. `DateFormatUtils`: a moment as a sentence of the service says it, in UTC — its day and time to the minute, its day, and its day in words.
-  - DateFormatUtils: a moment as a sentence of the service says it, in UTC — 3
+- [`apps/api/test/common/date-format.spec.ts`](../../apps/api/test/common/date-format.spec.ts) — 4 tests. `DateFormatUtils`: a moment as a sentence of the service says it, in UTC — its day and time to the minute, its day, and its day in words —, or how long ago it was, in no time zone.
+  - DateFormatUtils: a moment as a sentence of the service says it, in UTC — 4
 - [`apps/api/test/common/optional.spec.ts`](../../apps/api/test/common/optional.spec.ts) — 4 tests. `OptionalUtils`, what only some cases have, named instead of a ternary: a value made a list of one item or none; items only when a condition holds, as a copy; the present fields, a false, a zero or an empty text kept; fields only when a condition holds.
   - OptionalUtils: what only some cases have, named — 4
 - [`apps/api/test/common/ttl-cache.spec.ts`](../../apps/api/test/common/ttl-cache.spec.ts) — 4 tests. `TtlCacheUtils`, a cache in memory whose entries are the caller's map: a value kept until it expires, then made again; a promise kept shared by the callers meanwhile; a value kept for no time made again, what was kept still readable as the last.

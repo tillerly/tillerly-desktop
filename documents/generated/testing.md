@@ -10,13 +10,14 @@ The prose is in [the node](../testing.md).
 
 ## Where it lives
 
-87 files, each told by its own comment, kind or name.
+88 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
 | [`apps/api/test/common/test-config.ts`](../../apps/api/test/common/test-config.ts) | The configuration the API's tests run with: the keys, the platform's token, the development password and the SMTP server vitest.config.mts sets in the environment, a test's configuration beside its paths, and the token services built over the test key. |
 | [`apps/api/test/compatibility/answers.ts`](../../apps/api/test/compatibility/answers.ts) | The answers the dashboard reads, for the API's integration tests: every published Tillerly Desktop's table, and an answer parsed as today's dashboard and each supported version read it (D177) — the reader the end-to-end tests share (scripts/answers.mjs). |
 | [`apps/api/test/compatibility/fixtures/names-platform-route.constants.ts`](../../apps/api/test/compatibility/fixtures/names-platform-route.constants.ts) | Constants: `ROUTES_OF_EXAMPLE`. |
+| [`apps/api/test/compatibility/published-folder.ts`](../../apps/api/test/compatibility/published-folder.ts) | Where the contracts of each published Tillerly Desktop are taken out of git: in the API's folder, so that they import the repository's zod, and outside `test/`, which the typecheck reads. Ignored by git and by Prettier. Taken out once by the run's setup (global-setup.ts), read by the workers (answers.ts). |
 | [`apps/api/test/global-setup.ts`](../../apps/api/test/global-setup.ts) | Once per run: the databases of runs that stopped half-way are dropped, never another live run's, and this run's template is made and migrated by `prisma migrate deploy`, as `npm run dev` migrates. Each spec's database is a copy of it (migratedDatabase). |
 | [`apps/api/test/integration/database.ts`](../../apps/api/test/integration/database.ts) | A database of a suite's own and what the integration specs build on it (D113): `migratedDatabase()`, a copy of the run's template with a temporary data directory for its secret key, its outbox held and its one unit of work; the development seed's person and the other members a test acts as; the real services of the tenancy, the users, the sign-ins, the password links and the Runners on it. Never the development database nor its data directory. |
 | [`apps/api/test/integration/databases.ts`](../../apps/api/test/integration/databases.ts) | The tests' own databases on the server of compose.yaml (D113): never the development database. |
@@ -104,7 +105,7 @@ The prose is in [the node](../testing.md).
 
 ## Tests
 
-125 specs, 912 tests.
+125 specs, 913 tests.
 
 - [`apps/api/test/budget/statement-budget.spec.ts`](../../apps/api/test/budget/statement-budget.spec.ts) — 8 tests. The statement budget (D122): what the hottest requests send PostgreSQL, counted on the service as main.ts starts it, so that a statement per row of a list — an N+1 — fails here before a load test measures it. A request is called once to warm what it reads once per process, then counted.
   - The statement budget of the hottest requests (D122), on the service started whole — 8
@@ -386,8 +387,8 @@ The prose is in [the node](../testing.md).
   - GitLab CI: a red pipeline on a merge request, and its Fix the build — 2
 - [`e2e/tests/gitlab.spec.ts`](../../e2e/tests/gitlab.spec.ts) — 5 tests. GitLab as a code host on the fake GitLab (D162, D166): a fine-grained token connected, its secret never shown, its help saying where it is made, whatever slashes the card's URL ends with; a legacy token its MCP server refuses said refused in GitLab's words; and an import from GitLab beside Bitbucket's and GitHub's, its branches in the order of their commits.
   - GitLab as a code host: its token tested, its projects imported — 5
-- [`e2e/tests/harness.spec.ts`](../../e2e/tests/harness.spec.ts) — 4 tests. Settings › Harness in the browser, on a stack with no Runner: Claude Code in use and never checked, another model made the default and back with the default's switch locked, the plan usage and the cost by agent in the detail pane; and the organization's limit of tickets at once, moved to Settings › Organization, which the member's resolvers follow — lowering asks first; Replace and the limit's stepper by the keyboard, the focus kept (D230).
-  - Settings › Harness: the rows, the detail pane, and the limit moved to Organization — 4
+- [`e2e/tests/harness.spec.ts`](../../e2e/tests/harness.spec.ts) — 5 tests. Settings › Harness in the browser, on a stack with no Runner: Claude Code in use and never checked, another model made the default and back with the default's switch locked, the plan usage and the cost by agent in the detail pane; and the organization's limit of tickets at once, moved to Settings › Organization, which the member's resolvers follow — lowering asks first; Replace and the limit's stepper by the keyboard, the focus kept (D230).
+  - Settings › Harness: the rows, the detail pane, and the limit moved to Organization — 5
 - [`e2e/tests/local-edition.spec.ts`](../../e2e/tests/local-edition.spec.ts) — 12 tests. Tillerly whole on this machine (D183–D185): the local stack — the API's real service on a PostgreSQL of its own, the API in production with its secrets in the end-to-end tests' keychain — and Tillerly Desktop started on it, as a person's installation runs: the API answering as its own role, the phase 2's refusals, the person signed in with no password and their machine paired by itself, the phase 2's entries hidden; the failed start's screen; and the real Runner the application carries, started where the application's folder is all it has. Never this machine's own keychain, launchd, ~/.tillerly nor the application's folder.
   - Tillerly on this machine (D184, D185) — 9
   - The start waiting for the system’s keychain — 1

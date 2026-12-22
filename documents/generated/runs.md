@@ -158,7 +158,7 @@ The prose is in [the node](../runs.md).
 
 ## Tests
 
-37 specs, 302 tests.
+37 specs, 303 tests.
 
 - [`apps/api/test/integration/follow-ups.spec.ts`](../../apps/api/test/integration/follow-ups.spec.ts) — 10 tests. One follow-up waits per ticket (D60), through the real queue and repository over a migrated PostgreSQL database, and what follows a ticket whose pull request is open on its tracker (D82). Nothing is dispatched: the queue waits for the start's reconciliation, which no test runs.
   - One follow-up waits per ticket (D60), on a migrated PostgreSQL database — 5
@@ -235,12 +235,12 @@ The prose is in [the node](../runs.md).
   - LocalRunner: its session’s Permission requests (D154) — 2
 - [`apps/runner/test/sessions/session-preparation.spec.ts`](../../apps/runner/test/sessions/session-preparation.spec.ts) — 6 tests. A session's preparation on this machine (D193): what its harness starts with, or why it does not — a harness it does not know, a run's folder out of its root or open to others, a project not in the repositories folder, each before anything starts —, and what it opened released whatever happens: its session for the tools, its working area and its files.
   - SessionPreparationService.within: what a harness starts with (D193) — 6
-- [`apps/web/src/features/runs/RunPage.test.tsx`](../../apps/web/src/features/runs/RunPage.test.tsx) — 41 tests. A session's page through the router, MSW answering with the contract's types and the real English bundle (jsdom's window is narrow, so the details are the sheet Details opens): the header and the log — live, filtered, deleted by the log retention (D119), read only after its last line, once more when the session ends —, a session waiting and why, a Runner not connected, a refusal and a failed refresh; Stop and Cancel asking first, refused, and none on a colleague's session; the detail pane's facts, denied tools, Permission requests (D154), destinations (D133) and Why it stopped (D159); and `RunList`, the sessions of its plan or its ticket beside it.
+- [`apps/web/src/features/runs/RunPage.test.tsx`](../../apps/web/src/features/runs/RunPage.test.tsx) — 42 tests. A session's page through the router, MSW answering with the contract's types and the real English bundle (jsdom's window is narrow, so the details are the sheet Details opens): the header and the log — live, filtered, deleted by the log retention (D119), read only after its last line, once more when the session ends —, a session waiting and why, a Runner not connected, a refusal and a failed refresh; Stop and Cancel asking first, refused, and none on a colleague's session; the detail pane's facts, denied tools, Permission requests (D154), destinations (D133) and Why it stopped (D159); and `RunList`, the sessions of its plan or its ticket beside it.
   - RunPage, the header and the log — 14
   - RunPage, the Permission requests (D154) — 3
   - RunPage, Stop — 4
   - RunPage, the detail pane — 4
-  - RunPage, the destinations (D133) — 3
+  - RunPage, the destinations (D133) — 4
   - RunList, the sessions beside one in the sidebar — 3
   - RunPage, Why it stopped (D159) — 3
   - RunPage, the folders it was refused (D206) — 7
