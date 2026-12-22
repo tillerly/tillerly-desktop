@@ -15,6 +15,17 @@ export const USAGE_REFRESHABLE: Record<HarnessUsageState, boolean> = {
   unread: true,
 };
 
+// Whether the agents count against the limits a reading speaks of: those of a plan (ok), or ones not
+// read yet or read before a failure. An API key has no plan, and an unsupported harness says none: the
+// page never says the agents share limits beside a reading that has none.
+export const SHARES_LIMITS: Record<HarnessUsageState, boolean> = {
+  ok: true,
+  error: true,
+  api_key: false,
+  unsupported: false,
+  unread: true,
+};
+
 // Refresh is offered once there is a reading that can change.
 export const canRefresh = (reading: Pick<HarnessUsageView, 'state'> | undefined): boolean =>
   reading !== undefined && USAGE_REFRESHABLE[reading.state];

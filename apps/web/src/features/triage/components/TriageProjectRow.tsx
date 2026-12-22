@@ -40,7 +40,16 @@ const NoLogs = () => {
   return <>{t('projects.noLogs')}</>;
 };
 
-const LOGS_VIEW: KindViews<LogsLine, object, 'line'> = { logs: Logs, none: NoLogs };
+const LogsNotChecked = ({ line }: LogsProps<'logsNotChecked'>) => {
+  const { t } = useTranslation('triage');
+  return <>{t('projects.logsNotChecked', { name: line.name })}</>;
+};
+
+const LOGS_VIEW: KindViews<LogsLine, object, 'line'> = {
+  logs: Logs,
+  logsNotChecked: LogsNotChecked,
+  none: NoLogs,
+};
 
 type NowProps<K extends TriageNow['kind']> = KindProps<TriageNow, K, object, 'now'>;
 
@@ -106,9 +115,15 @@ const RowMenu = ({ project }: { project: ProjectView }) => {
 
 // One enabled project: its name and the connector its errors are read in, the member's
 // schedule of it, its triage now, and How far back in its menu. Without logs, its schedule is
-// disabled and its line says why.
-export const TriageProjectRow = ({ project }: { project: ProjectView }) => {
-  const line = logsLineOf(project);
+// disabled and its line says why; a Logs connector never tested, that it is not checked yet.
+export const TriageProjectRow = ({
+  project,
+  notChecked,
+}: {
+  project: ProjectView;
+  notChecked: ReadonlySet<string>;
+}) => {
+  const line = logsLineOf(project, notChecked);
   const Line = viewOf(LOGS_VIEW, line);
   const now = triageNowOf(project);
   const Now = viewOf(NOW_VIEW, now);

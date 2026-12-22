@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, test } from './support/answers';
 import { signIn, StackApi } from './support/stack-api';
 import type { ProjectRow } from './support/support.interface';
-import { logsOnDatadog, pastTriagesOf, seedTriage, TRIAGE } from './support/triage';
+import { logsOnDatadog, neverChecked, pastTriagesOf, seedTriage, TRIAGE } from './support/triage';
 import {
   DISPATCH_PASS_MS,
   disabledProjectWaitOf,
@@ -34,6 +34,7 @@ test.describe('Triage: the schedule of a project, a triage’s bugs, Delete and 
       triage: { everyHours: null, maxWindowHours: 24 },
     });
     await logsOnDatadog(api, imported.id);
+    await neverChecked('datadog');
     // Where a triage files its bugs: without it, its session waits for the connector (D193).
     await api.ticketsOnJira(imported.id, 'ACME');
     const triageId = randomUUID();
@@ -48,7 +49,7 @@ test.describe('Triage: the schedule of a project, a triage’s bugs, Delete and 
     await expect(bugs.getByRole('button', { name: 'Start ACME-571' })).toBeVisible();
     await expect(bugs.getByRole('button', { name: 'Start ACME-572' })).toBeVisible();
     await expect(detail.getByText('$1.12')).toBeVisible();
-    await expect(detail.getByRole('link', { name: 'Open the run' })).toHaveAttribute(
+    await expect(detail.getByRole('link', { name: 'Open the session' })).toHaveAttribute(
       'href',
       inATenant(`/runs/${triageId}`),
     );
@@ -68,9 +69,10 @@ test.describe('Triage: the schedule of a project, a triage’s bugs, Delete and 
       ),
     ).toBeLessThanOrEqual(1);
 
-    // The project's row: its Logs connector; its schedule saved as it is chosen.
+    // The project's row: its Logs connector, never checked, said so beside its name (D232); its
+    // schedule saved as it is chosen.
     const row = page.getByRole('listitem', { name: imported.name });
-    await expect(row.getByText('Logs · Datadog')).toBeVisible();
+    await expect(row.getByText('Logs · Datadog not checked yet', { exact: true })).toBeVisible();
     await row.getByRole('radio', { name: '12 h' }).click();
     await expect(row.getByRole('radio', { name: '12 h' })).toHaveAttribute('aria-checked', 'true');
     await expect
@@ -103,7 +105,7 @@ test.describe('Triage: the schedule of a project, a triage’s bugs, Delete and 
     const queued = sidebar.getByRole('link', { name: /Now · queued/ }).first();
     await queued.click();
     await expect(detail.getByRole('button', { name: 'Delete this triage' })).toBeDisabled();
-    await expect(detail.getByText('Stop it on its session to delete it.')).toBeVisible();
+    await expect(detail.getByText('Stop or cancel it on its session to delete it.')).toBeVisible();
     // Not run yet, it has filed nothing yet — never "No bug filed", which only an ended one says.
     await expect(detail.getByRole('region', { name: 'No bug filed yet' })).toBeVisible();
     const queuedId = (await queued.getAttribute('href'))?.split('/').at(-1) ?? '';

@@ -21,6 +21,7 @@ import { FormField } from '@tillerly/ui/molecules/FormField';
 import { Async } from '@tillerly/ui/organisms/Async';
 import { useRunTriage } from '../queries';
 import { readableProjectsOf } from '../triage-projects';
+import { ProjectsSettingsLink } from './ProjectsSettingsLink';
 import type { ProjectView } from '@tillerly/contracts/projects/projects.types';
 
 interface NewTriageFormProps {
@@ -96,7 +97,11 @@ export const NewTriageDialog = ({ open, onOpenChange }: NewTriageDialogProps) =>
           <Async
             query={projects}
             isEmpty={(all) => readableProjectsOf(all).length === 0}
-            empty={<EmptyState>{t('new.none')}</EmptyState>}
+            empty={
+              <EmptyState>
+                <ProjectsSettingsLink before={t('new.none')} />
+              </EmptyState>
+            }
           >
             {(all) => (
               <NewTriageForm

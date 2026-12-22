@@ -48,7 +48,11 @@ test.describe('The Runner on its stream: what a page asks of it, a session stopp
 
     // Save and list: the scan is written on the Runner's stream, with the tenant whose page asked it.
     await page.goto('/settings/projects');
-    await page.getByRole('textbox', { name: 'Repositories folder' }).fill(FOLDER);
+    const folder = page.getByRole('textbox', { name: 'Repositories folder' });
+    await folder.fill(FOLDER);
+    // The folder typed still there when Save is pressed: a section drawn again once it loaded lost it
+    // once, and the scan was never asked.
+    await expect(folder).toHaveValue(FOLDER);
     await page.getByRole('button', { name: 'Save and list repositories' }).click();
     await expect.poll(() => runner.heardOf('scan').length).toBe(1);
     const [scan] = runner.heardOf('scan');

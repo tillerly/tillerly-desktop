@@ -863,7 +863,7 @@ describe("ProjectsPage: where the member's projects come from", () => {
     expect(await screen.findByRole('button', { name: 'Save and list repositories' })).toBeTruthy();
     expect(
       screen.getByText(
-        'One or the other, never a mix. Switching keeps your configuration: your projects show again once the folder lists them.',
+        'One or the other, never a mix. Switching keeps your configuration: the projects you imported from the code host show again as you left them.',
       ),
     ).toBeTruthy();
 

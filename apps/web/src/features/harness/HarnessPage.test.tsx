@@ -642,7 +642,7 @@ describe('HarnessPage: the rows', () => {
       .toEqual({ authMode: 'api_key' } satisfies UpdateHarnessConfigurationBody);
   });
 
-  test('Given Tillerly Desktop, when a path is typed and saved, then the application is asked to set it, and the harness is checked again once it did; emptied, to look it up (D206)', async () => {
+  test('Given Tillerly Desktop, when a path is typed and saved, then the application is asked to set it, and the harness is checked again once it did; emptied, to look it up; a relative one says why it is not taken (D206)', async () => {
     const user = userEvent.setup();
     const machine = (path: string | null) =>
       desktopMachine({
@@ -674,6 +674,12 @@ describe('HarnessPage: the rows', () => {
     expect(checked).toBe(0);
     await user.type(path, 'claude');
     expect(within(harness).getByRole('button', { name: 'Save' })).toHaveProperty('disabled', true);
+    expect(
+      within(harness).getByText(
+        'Write the whole path of the CLI: from /, or from your home as ~/.',
+      ),
+    ).toBeTruthy();
+    expect(path.getAttribute('aria-invalid')).toBe('true');
     await user.clear(path);
     await user.type(path, '~/bin/claude');
     bridge.done = true;
@@ -875,7 +881,7 @@ describe('HarnessPage: the plan usage and the cost, in the detail pane', () => {
     expect(within(usage).getByRole('button', { name: 'Refresh' })).toBeTruthy();
   });
 
-  test('Given an API key, when the plan usage shows, then it says why there is no plan, without Refresh', async () => {
+  test('Given an API key, when the plan usage shows, then it says why there is no plan, without Refresh, and never that the agents share its limits', async () => {
     const user = userEvent.setup();
     openPage(
       [WITH_API_KEY, CODEX],
@@ -895,6 +901,11 @@ describe('HarnessPage: the plan usage and the cost, in the detail pane', () => {
     ).toBeTruthy();
     expect(within(usage).queryByText('Could not read the usage')).toBeNull();
     expect(within(usage).queryByRole('button', { name: 'Refresh' })).toBeNull();
+    expect(
+      within(usage).queryByText(
+        'The agents use the same limits as everything you do with this account.',
+      ),
+    ).toBeNull();
   });
 
   test('Given a usage the Runner has not read yet, when the detail shows it, then it says when it will be, and offers Refresh', async () => {

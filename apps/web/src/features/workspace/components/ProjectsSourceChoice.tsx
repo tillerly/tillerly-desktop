@@ -48,7 +48,7 @@ export const ProjectsSourceChoice = ({ settings, listing }: ProjectsSourceChoice
           busy={choose.isPending}
         />
       </div>
-      <FieldDescription>{t('source.hint')}</FieldDescription>
+      <FieldDescription>{t(`source.hint.${settings.projectsSource}`)}</FieldDescription>
       <ErrorNotice error={choose.error} />
     </div>
   );

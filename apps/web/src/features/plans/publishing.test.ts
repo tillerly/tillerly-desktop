@@ -65,21 +65,47 @@ describe('canPublish', () => {
     expect(canPublish(planDetail({ ticketDrafts: [draft] }))).toBe(true);
   });
 
-  test('Given no ticket, or nothing left to publish, or a turn active, or the plan publishing, when Publish is offered, then it is disabled', () => {
-    const turn = {
-      id: 'run-turn-2',
-      actorType: 'planner',
-      status: 'queued',
-      blockedReason: null,
-      startedAt: null,
-    } as const;
-    expect([
-      canPublish(planDetail({ ticketDrafts: [], adrDrafts: [planAdr()] })),
-      canPublish(planDetail({ ticketDrafts: [published] })),
-      canPublish(planDetail({ ticketDrafts: [draft], activeRun: turn })),
-      canPublish(planDetail({ ticketDrafts: [draft], status: 'publishing' })),
-    ]).toEqual([false, false, false, false]);
-  });
+  // A planner turn queued, waiting for the machine.
+  const turn = {
+    id: 'run-turn-2',
+    actorType: 'planner',
+    status: 'queued',
+    blockedReason: null,
+    startedAt: null,
+  } as const;
+
+  test.each([
+    {
+      plan: 'no ticket',
+      facts: planDetail({ ticketDrafts: [], adrDrafts: [planAdr()] }),
+      note: 'plan.publish.note.noTicket',
+    },
+    {
+      plan: 'a question open',
+      facts: planDetail({ ticketDrafts: [draft], questions: [planQuestion()] }),
+      note: 'plan.publish.note.questions',
+    },
+    {
+      plan: 'nothing left to publish',
+      facts: planDetail({ ticketDrafts: [published] }),
+      note: 'plan.publish.note.nothingNew',
+    },
+    {
+      plan: 'a turn queued',
+      facts: planDetail({ ticketDrafts: [draft], activeRun: turn }),
+      note: 'plan.publish.note.sessionActive',
+    },
+    {
+      plan: 'the plan publishing',
+      facts: planDetail({ ticketDrafts: [draft], status: 'publishing' }),
+      note: 'plan.publish.note.publishing',
+    },
+  ])(
+    'Given $plan, when Publish is offered, then it is disabled and the line under it says why: $note',
+    ({ facts, note }) => {
+      expect([canPublish(facts), publishNoteOf(facts)]).toEqual([false, note]);
+    },
+  );
 });
 
 describe('what Publish leaves out, the documentation having no page for it', () => {

@@ -23,20 +23,21 @@ test.describe('Settings › Projects: a repository imported from the code host, 
     await page.getByRole('radio', { name: 'Your code host' }).click();
   });
 
-  test('Given more repositories than a page, when the member loads more and imports one of the second page, then its project is listed, off — the dialog says to turn it on once its row says it is ready', async ({
+  test('Given more repositories than a page, when the member loads more and imports one of the second page, then its project is listed, off — the dialog says to turn it on once its row says where its tickets are', async ({
     page,
   }) => {
-    // The source switched keeps the projects' configuration, and says when they show again (D66).
+    // On the code host, the source switched back keeps the projects' configuration, and says when the
+    // folder's show again (D66).
     await expect(
       page.getByText(
-        'One or the other, never a mix. Switching keeps your configuration: your projects show again once the folder lists them.',
+        'One or the other, never a mix. Switching keeps your configuration: back to your folder, each project shows again once the folder lists its clone.',
       ),
     ).toBeVisible();
     await page.getByRole('button', { name: 'Import from the code host' }).click();
     const dialog = page.getByRole('dialog', { name: 'Import from the code host' });
     await expect(
       dialog.getByText(
-        'The repositories your code host credential reads. An imported one starts off: turn it on once its row says it is ready.',
+        'The repositories your code host credential reads. An imported one starts off: turn it on once its row says where its tickets are.',
       ),
     ).toBeVisible();
     await expect(dialog.getByRole('checkbox', { name: 'acme/service-50' })).toBeVisible();

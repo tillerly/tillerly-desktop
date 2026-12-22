@@ -6,6 +6,9 @@ export const triage = {
   // The page's promise: a triage claims an error before it files its bug, so two triages of one
   // repository never file it twice (D107).
   description: 'One bug per new error. Never two.',
+  // The page a sentence of Triage sends the member to, its link (ProjectsSettingsLink): where a project
+  // is enabled and its Logs connector chosen.
+  projectsLink: 'Settings › Projects',
   new: {
     // At the foot of the sidebar, and in ⌘K.
     open: 'New triage',
@@ -20,11 +23,11 @@ export const triage = {
     run: 'Run',
     queued: 'Triage of {{name}} queued',
     // No project a triage can read, in the dialog.
-    none: 'No enabled project has a Logs connector: choose one on Settings › Projects.',
+    none: 'No enabled project has a Logs connector: choose one on',
   },
   projects: {
     title: 'Projects',
-    empty: 'No project is enabled: enable one on Settings › Projects.',
+    empty: 'No project is enabled: enable one on',
     columns: {
       project: 'Project',
       schedule: 'Your schedule',
@@ -32,6 +35,8 @@ export const triage = {
     },
     // Under the project's name: the connector its errors are read in.
     logs: 'Logs · {{name}}',
+    // A Logs connector never tested: a schedule is taken on it, its first triage is where it fails.
+    logsNotChecked: 'Logs · {{name}} not checked yet',
     noLogs: 'No Logs connector',
     now: {
       // A triage running now, or queued — waiting for its Runner —: a link to its session.
@@ -42,7 +47,6 @@ export const triage = {
     },
     // Under the rows: why a project's schedule is disabled, and where to change it.
     footnote: 'Only enabled projects with a Logs connector can be triaged. Add one in',
-    footnoteLink: 'Settings › Projects',
     menu: 'Actions for {{name}}',
     window: 'Reads back at most…',
   },
@@ -110,10 +114,11 @@ export const triage = {
     status: 'Status',
     time: 'Time',
     cost: 'Cost',
-    openRun: 'Open the run',
+    openRun: 'Open the session',
     delete: 'Delete this triage',
     // Delete waits for the triage to end: it is stopped on its session.
-    deleteWhileActive: 'Stop it on its session to delete it.',
+    // Its session offers Stop while it runs, Cancel while it is queued.
+    deleteWhileActive: 'Stop or cancel it on its session to delete it.',
     empty: 'No triage yet: start one with New triage.',
   },
   delete: {

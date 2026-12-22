@@ -303,14 +303,20 @@ describe('TriagePage, the projects', () => {
     ]);
   });
 
-  test('Given no project enabled and no triage, when the page opens, then the projects and the list each say how to fill them', async () => {
+  test('Given no project enabled and no triage, when the page opens, then the projects and the list each say how to fill them, Settings › Projects a link', async () => {
     answer([ARCHIVE], []);
 
     openPage();
 
+    expect(await screen.findByText(/^No project is enabled: enable one on/)).toBeTruthy();
     expect(
-      await screen.findByText('No project is enabled: enable one on Settings › Projects.'),
-    ).toBeTruthy();
+      screen
+        .getAllByRole('link', { name: 'Settings › Projects' })
+        .map((link) => link.getAttribute('href')),
+    ).toEqual([
+      expect.stringMatching(/\/settings\/projects$/),
+      expect.stringMatching(/\/settings\/projects$/),
+    ]);
     expect(
       await within(await pastTriages()).findByText('No triage yet: start one with New triage.'),
     ).toBeTruthy();
@@ -326,9 +332,7 @@ describe('TriagePage, the projects', () => {
 
     await waitFor(() => expect(screen.getAllByText('Internal error')).toHaveLength(2));
     expect(screen.queryByText('No triage yet: start one with New triage.')).toBeNull();
-    expect(
-      screen.queryByText('No project is enabled: enable one on Settings › Projects.'),
-    ).toBeNull();
+    expect(screen.queryByText(/^No project is enabled/)).toBeNull();
   });
 });
 
@@ -368,7 +372,7 @@ describe('TriagePage, the triages run', () => {
     expect(within(pane).getByText('Succeeded')).toBeTruthy();
     expect(within(pane).getByText('$0.41')).toBeTruthy();
     expect(within(pane).queryByText('Owner')).toBeNull();
-    expect(within(pane).getByRole('link', { name: 'Open the run' }).getAttribute('href')).toBe(
+    expect(within(pane).getByRole('link', { name: 'Open the session' }).getAttribute('href')).toBe(
       pageInTenant('/runs/run-1'),
     );
     // The sheet, modal, hides the sidebar from a screen reader: read it as the eye does.
@@ -407,7 +411,7 @@ describe('TriagePage, the triages run', () => {
     expect(
       within(pane).getByRole('button', { name: 'Delete this triage' }).hasAttribute('disabled'),
     ).toBe(true);
-    expect(within(pane).getByText('Stop it on its session to delete it.')).toBeTruthy();
+    expect(within(pane).getByText('Stop or cancel it on its session to delete it.')).toBeTruthy();
     // Running, it has filed none yet — never "No bug filed", which only an ended one says.
     expect(within(pane).getByText('No bug filed yet')).toBeTruthy();
   });
@@ -420,7 +424,7 @@ describe('TriagePage, the triages run', () => {
     const pane = await detail();
     expect(within(pane).getByText('Owner')).toBeTruthy();
     expect(within(pane).getByText(BEA.name)).toBeTruthy();
-    expect(within(pane).getByRole('link', { name: 'Open the run' })).toBeTruthy();
+    expect(within(pane).getByRole('link', { name: 'Open the session' })).toBeTruthy();
     expect(within(pane).queryByRole('button', { name: 'Delete this triage' })).toBeNull();
   });
 });
@@ -462,7 +466,7 @@ describe('TriagePage, New triage', () => {
         refusal(409, {
           code: 'TRIAGE_ALREADY_ACTIVE',
           message:
-            'A triage of acme-loan-checkout-web is already queued or running, started by hand at 2026-10-06 10:42 UTC',
+            'A triage of acme-loan-checkout-web is already queued or running, started by hand 5 minutes ago',
         }),
       ),
     );
@@ -472,7 +476,23 @@ describe('TriagePage, New triage', () => {
     const dialog = await screen.findByRole('dialog', { name: 'New triage' });
     await user.click(await within(dialog).findByRole('button', { name: 'Run' }));
 
-    expect(await within(dialog).findByText(/started by hand at 2026-10-06 10:42 UTC/)).toBeTruthy();
+    expect(await within(dialog).findByText(/started by hand 5 minutes ago/)).toBeTruthy();
+  });
+
+  test('Given no enabled project with a Logs connector, when New triage opens, then it says so, Settings › Projects its link', async () => {
+    const user = userEvent.setup();
+    answer([WORKER, ARCHIVE]);
+    openPage();
+
+    await user.click(within(await pastTriages()).getByRole('button', { name: 'New triage' }));
+    const dialog = await screen.findByRole('dialog', { name: 'New triage' });
+
+    expect(
+      await within(dialog).findByText(/^No enabled project has a Logs connector: choose one on/),
+    ).toBeTruthy();
+    expect(
+      within(dialog).getByRole('link', { name: 'Settings › Projects' }).getAttribute('href'),
+    ).toMatch(/\/settings\/projects$/);
   });
 
   test("Given New triage, when a project is chosen, then it says how far back the member's schedule of that project reads: the default with none, theirs otherwise (D60)", async () => {

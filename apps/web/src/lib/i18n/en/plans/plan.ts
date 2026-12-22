@@ -51,7 +51,12 @@ export const planWords = {
       },
       // Under Publish: why it waits, or that nothing leaves the dashboard before it.
       note: {
+        noTicket: 'A plan publishes once it has a ticket: ask the planner for one.',
         questions: 'Answer the planner’s questions to publish.',
+        nothingNew: 'Everything is published: change a ticket to publish it again.',
+        // A planner turn or a publisher session queued — waiting for the machine — or running.
+        sessionActive: 'A session of this plan is queued or running: Publish waits for it to end.',
+        publishing: 'Publishing: the publisher writes your tracker and your docs.',
         nothingLeaves: 'Nothing reaches your tracker or your docs before you publish.',
       },
       // A partly published plan: the drafts the publisher could not write, each saying why.

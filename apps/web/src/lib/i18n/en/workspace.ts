@@ -1,3 +1,4 @@
+import type { ProjectsSource } from '@tillerly/runner/protocol/settings/settings.types';
 import type { TicketsKey } from '@/lib/tickets-key';
 
 // The words of the workspace feature, in the first language. They are the terms of CONTEXT.md:
@@ -24,9 +25,15 @@ export const workspace = {
     label: 'Your projects come from',
     folder: 'Your folder',
     code_host: 'Your code host',
-    // Under the choice: never a mix, and the projects keep their configuration (D66) — back to the
-    // folder, a project is not present until the folder lists its clone.
-    hint: 'One or the other, never a mix. Switching keeps your configuration: your projects show again once the folder lists them.',
+    // Under the choice, what switching from the source chosen does: never a mix, and the projects keep
+    // their configuration (D66) — back to the folder, a project is not present until the folder lists
+    // its clone; to the code host, the ones imported show again.
+    hint: {
+      folder:
+        'One or the other, never a mix. Switching keeps your configuration: the projects you imported from the code host show again as you left them.',
+      code_host:
+        'One or the other, never a mix. Switching keeps your configuration: back to your folder, each project shows again once the folder lists its clone.',
+    } satisfies Record<ProjectsSource, string>,
   },
   // Taking repositories of the code host as projects.
   import: {
@@ -36,9 +43,10 @@ export const workspace = {
       'Your machine clones them in a folder of its own, and fetches them before each session.',
     open: 'Import from the code host',
     title: 'Import from the code host',
-    // Its switch is free: nothing holds the order, so the sentence says when it is worth turning on.
+    // Its switch is free: nothing holds the order, so the sentence says when it is worth turning on, in
+    // the row's own words (rows.tickets.missing says where its tickets are not chosen yet).
     description:
-      'The repositories your code host credential reads. An imported one starts off: turn it on once its row says it is ready.',
+      'The repositories your code host credential reads. An imported one starts off: turn it on once its row says where its tickets are.',
     // Shown only with a credential on more than one code host.
     codeHost: 'Code host',
     // Each code host of the choice, with how its last connection test went (CHOICE_STATE).

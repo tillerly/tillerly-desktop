@@ -104,6 +104,13 @@ test.describe('Plans: the conversation, the questions, the drafts and Publish', 
       main.getByText('Full and partial refunds', { exact: false }).first(),
     ).toBeVisible();
 
+    // The answers queue a planner turn, waiting for a machine the stack has none of: Publish says it
+    // waits for it, never greyed out in silence (D232).
+    await expect(detail.getByRole('button', { name: 'Publish 1 ticket' })).toBeDisabled();
+    await expect(
+      detail.getByText('A session of this plan is queued or running: Publish waits for it to end.'),
+    ).toBeVisible();
+
     // The turn the message queued cancelled, Publish names what it writes, and asks first.
     const api = new StackApi(page);
     const sent = await api.get<PlanRow>(`/plans/${plan.id}`);

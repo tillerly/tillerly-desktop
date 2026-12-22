@@ -1,14 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { useConnectors } from '@/features/connectors';
 import { useProjects } from '@/features/workspace';
-import { PROJECTS_PATH } from '@/lib/pages/paths/workspace';
 import { EmptyState } from '@tillerly/ui/molecules/EmptyState';
-import { linkClassName } from '@tillerly/ui/molecules/Link';
 import { Async } from '@tillerly/ui/organisms/Async';
-import { triageProjectsOf } from '../triage-projects';
+import { notCheckedOf, triageProjectsOf } from '../triage-projects';
 import { PROJECT_HEADS_GRID } from '../triage-rows';
 import { TriageProjectRow } from './TriageProjectRow';
-import { inShownTenant } from '@/lib/pages/tenant-paths';
+import { ProjectsSettingsLink } from './ProjectsSettingsLink';
 
 // The heads of the columns, for the eye: each row's cells say what they are to a screen reader.
 const Heads = () => {
@@ -27,10 +25,7 @@ const Footnote = () => {
   const { t } = useTranslation('triage');
   return (
     <p className="px-2 text-xs text-text-3">
-      {t('projects.footnote')}{' '}
-      <Link to={inShownTenant(PROJECTS_PATH)} className={linkClassName}>
-        {t('projects.footnoteLink')}
-      </Link>
+      <ProjectsSettingsLink before={t('projects.footnote')} />
     </p>
   );
 };
@@ -40,19 +35,24 @@ const Footnote = () => {
 export const TriageProjects = () => {
   const { t } = useTranslation('triage');
   const projects = useProjects();
+  const notChecked = notCheckedOf(useConnectors().data);
   return (
     <section aria-label={t('projects.title')} className="@container flex flex-col gap-4">
       <Async
         query={projects}
         isEmpty={(all) => triageProjectsOf(all).length === 0}
-        empty={<EmptyState>{t('projects.empty')}</EmptyState>}
+        empty={
+          <EmptyState>
+            <ProjectsSettingsLink before={t('projects.empty')} />
+          </EmptyState>
+        }
       >
         {(all) => (
           <div>
             <Heads />
             <ul className="flex flex-col border-t border-row-border">
               {triageProjectsOf(all).map((project) => (
-                <TriageProjectRow key={project.id} project={project} />
+                <TriageProjectRow key={project.id} project={project} notChecked={notChecked} />
               ))}
             </ul>
           </div>

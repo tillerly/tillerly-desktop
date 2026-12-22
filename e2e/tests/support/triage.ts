@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
 import { onE2eDatabase } from '../../stack/database';
+import { DEVELOPER } from '../../stack/stack.constants';
 import type { SeededTriage } from './support.interface';
 import type { StackApi } from './stack-api';
 
@@ -44,6 +45,19 @@ export const logsOnDatadog = async (api: StackApi, projectId: string): Promise<v
     connectors: { logs: { connectorId: datadog.id } },
   });
 };
+
+// A connector of the stack's person (DEVELOPER) left as never checked — no last check, nothing said
+// of it —, whatever an earlier spec tested: what Triage's row says "not checked yet" of.
+export const neverChecked = (key: string): Promise<void> =>
+  onE2eDatabase(async (client) => {
+    await client.query(
+      `UPDATE connectors SET status = 'unknown', status_message = NULL, checked_at = NULL
+       WHERE key = $1 AND member_id IN (
+         SELECT m.id FROM members m JOIN users u ON u.id = m.user_id WHERE u.email = $2
+       )`,
+      [key, DEVELOPER.email],
+    );
+  });
 
 // The triages run, in the sidebar while Triage is open.
 export const pastTriagesOf = (page: Page) => page.getByRole('navigation', { name: 'Past triages' });

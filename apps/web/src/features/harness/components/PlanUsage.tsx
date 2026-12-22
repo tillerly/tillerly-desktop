@@ -42,7 +42,6 @@ export const PlanUsage = ({ harness }: { harness: HarnessView }) => {
       </div>
       <RunnerAskNote note={note} />
       <ErrorNotice error={refresh.error} />
-      <p className="text-xs text-text-3">{t('usage.shared')}</p>
     </section>
   );
 };

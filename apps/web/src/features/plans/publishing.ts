@@ -59,15 +59,24 @@ export const unpublishedCountOf = (plan: PlanDrafts): number => {
 export const changedCountOf = ({ ticketDrafts }: Pick<PlanDetailView, 'ticketDrafts'>): number =>
   ticketDrafts.filter(isChangedTicket).length;
 
-// Publish is offered for a plan with a ticket and something to publish, when no planner turn or
-// publisher session is active, no question of the planner is open (D146), and it is not being
-// published.
-export const canPublish = (plan: PublishFacts): boolean =>
-  plan.ticketDrafts.length > 0 &&
-  openQuestionsOf(plan.questions).length === 0 &&
-  unpublishedCountOf(plan) + changedCountOf(plan) > 0 &&
-  plan.activeRun === null &&
-  !isPublishing(plan);
+// Why Publish waits, the first rule that does not hold: a plan publishes once it has a ticket, no
+// question of the planner is open (D146), something is left to publish, no planner turn or publisher
+// session is queued or running — one waiting for its machine included —, and it is not being
+// published. The line under Publish says it, so that the button never greys out in silence.
+export type PublishWait = 'noTicket' | 'questions' | 'nothingNew' | 'sessionActive' | 'publishing';
+
+const PUBLISH_RULES: readonly { holds: (plan: PublishFacts) => boolean; wait: PublishWait }[] = [
+  { holds: (plan) => plan.ticketDrafts.length > 0, wait: 'noTicket' },
+  { holds: (plan) => openQuestionsOf(plan.questions).length === 0, wait: 'questions' },
+  { holds: (plan) => unpublishedCountOf(plan) + changedCountOf(plan) > 0, wait: 'nothingNew' },
+  { holds: (plan) => plan.activeRun === null, wait: 'sessionActive' },
+  { holds: (plan) => !isPublishing(plan), wait: 'publishing' },
+];
+
+export const publishWaitOf = (plan: PublishFacts): PublishWait | null =>
+  PUBLISH_RULES.find((rule) => !rule.holds(plan))?.wait ?? null;
+
+export const canPublish = (plan: PublishFacts): boolean => publishWaitOf(plan) === null;
 
 type PublishAction = 'publish' | 'again' | 'changes';
 
@@ -133,12 +142,18 @@ export const footActionOf = (plan: PublishFacts): PlanFootAction =>
     : 'publish';
 
 // The line under Publish: why it waits, or the promise that nothing leaves before it.
-export const publishNoteOf = (
-  plan: Pick<PlanDetailView, 'questions'>,
-): GroupKey<'plans', 'plan.publish.note'> =>
-  openQuestionsOf(plan.questions).length > 0
-    ? 'plan.publish.note.questions'
-    : 'plan.publish.note.nothingLeaves';
+const PUBLISH_NOTE: Record<PublishWait, GroupKey<'plans', 'plan.publish.note'>> = {
+  noTicket: 'plan.publish.note.noTicket',
+  questions: 'plan.publish.note.questions',
+  nothingNew: 'plan.publish.note.nothingNew',
+  sessionActive: 'plan.publish.note.sessionActive',
+  publishing: 'plan.publish.note.publishing',
+};
+
+export const publishNoteOf = (plan: PublishFacts): GroupKey<'plans', 'plan.publish.note'> => {
+  const wait = publishWaitOf(plan);
+  return wait === null ? 'plan.publish.note.nothingLeaves' : PUBLISH_NOTE[wait];
+};
 
 type PublishTitle = 'nothing' | 'drafts' | 'changed' | 'both';
 

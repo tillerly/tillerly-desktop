@@ -1,15 +1,15 @@
 import type { HarnessView } from '@tillerly/contracts/harnesses/harnesses.types';
 import type { DesktopMachine } from '@tillerly/desktop/bridge/bridge.types';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isMachinePath, useChangeMachine, useMachine } from '@/features/machine';
+import { useChangeMachine, useMachine } from '@/features/machine';
 import { Field, FieldError } from '@tillerly/ui/atoms/field';
 import { Input } from '@tillerly/ui/atoms/input';
 import { BusyButton } from '@tillerly/ui/molecules/BusyButton';
 import { FormField } from '@tillerly/ui/molecules/FormField';
 import { Section } from '@tillerly/ui/organisms/Section';
 import { inputValueOf } from '@/lib/form/form';
-import { cliChangeOf, cliPathOf } from '../cli-path';
+import { cliChangeOf, cliPathOf, cliPathRefused } from '../cli-path';
 import { wordsOf } from '../guidance';
 import { CLI_LOOKUP } from '../labels';
 import { useCheckHarness } from '../queries';
@@ -21,12 +21,14 @@ interface CliPathProps {
 
 // The path the machine's settings name for this harness's CLI (D206): written by the application, which
 // confirms it in its own dialog — it names the program that runs —, then the harness is checked again.
-// Empty, the CLI is looked up again.
+// Empty, the CLI is looked up again; a path the application does not take says why under the field.
 const CliPathForm = ({ harness, machine }: CliPathProps) => {
   const { t } = useTranslation('harness');
+  const refusalId = `${useId()}-refusal`;
   const change = useChangeMachine();
   const check = useCheckHarness();
   const [path, setPath] = useState(inputValueOf(cliPathOf(machine, harness.key)));
+  const refused = cliPathRefused(path);
   const save = () =>
     change.mutate(cliChangeOf(harness.key, path), {
       onSuccess: (done) => done && check.mutate(harness.id),
@@ -42,7 +44,8 @@ const CliPathForm = ({ harness, machine }: CliPathProps) => {
           {(id, describedBy) => (
             <Input
               id={id}
-              aria-describedby={describedBy}
+              aria-describedby={[describedBy, refusalId].join(' ').trim()}
+              aria-invalid={refused}
               className="font-mono"
               value={path}
               placeholder={inputValueOf(harness.configuration.resolvedBinaryPath)}
@@ -53,12 +56,13 @@ const CliPathForm = ({ harness, machine }: CliPathProps) => {
         <BusyButton
           variant="outline"
           busy={change.isPending || machine.busy}
-          disabled={path !== '' && !isMachinePath(path)}
+          disabled={refused}
           onClick={save}
         >
           {t('configuration.save')}
         </BusyButton>
       </Field>
+      <FieldError id={refusalId}>{refused && t('configuration.cliPathRefused')}</FieldError>
       <FieldError>{change.data === false && t('configuration.cliNotSaved')}</FieldError>
     </>
   );

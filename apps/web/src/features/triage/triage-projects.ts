@@ -1,4 +1,6 @@
+import type { ConnectorView } from '@tillerly/contracts/connectors/connectors.types';
 import type { ActiveTriageStatus, ProjectView } from '@tillerly/contracts/projects/projects.types';
+import { connectorStateOf } from '@/features/connectors';
 import type { GlyphState } from '@tillerly/ui/molecules/StatusGlyph';
 
 // What the projects of the Triage page show of each: every enabled project, those a triage can
@@ -13,11 +15,34 @@ export const readsLogs = (project: ProjectView): boolean => project.connectors.l
 export const readableProjectsOf = (projects: readonly ProjectView[]): ProjectView[] =>
   triageProjectsOf(projects).filter(readsLogs);
 
-// The connector a project's errors are read in, by its name, under the project's.
-export type LogsLine = { kind: 'logs'; name: string } | { kind: 'none' };
+// The connector a project's errors are read in, by its name, under the project's: one never tested
+// says so — a schedule is accepted on it, and its first triage is where it fails if it does.
+export type LogsLine =
+  { kind: 'logs'; name: string } | { kind: 'logsNotChecked'; name: string } | { kind: 'none' };
 
-export const logsLineOf = ({ connectors }: ProjectView): LogsLine =>
-  connectors.logs === null ? { kind: 'none' } : { kind: 'logs', name: connectors.logs.name };
+export const logsLineOf = (
+  { connectors }: ProjectView,
+  notChecked: ReadonlySet<string>,
+): LogsLine => {
+  if (connectors.logs === null) {
+    return { kind: 'none' };
+  }
+  const { connectorId, name } = connectors.logs;
+  return notChecked.has(connectorId) ? { kind: 'logsNotChecked', name } : { kind: 'logs', name };
+};
+
+// The connectors not checked yet, by id, as Settings › Connectors says them (connectorStateOf). Until
+// the list is read — or when it cannot be — none is said: the line is a hint, never the page's state.
+export const notCheckedOf = (
+  connectors: readonly ConnectorView[] | undefined,
+): ReadonlySet<string> =>
+  new Set(
+    (connectors ?? NO_CONNECTORS)
+      .filter((connector) => connectorStateOf(connector).kind === 'notChecked')
+      .map((connector) => connector.id),
+  );
+
+const NO_CONNECTORS: readonly ConnectorView[] = [];
 
 // The triage of a project now: none without logs, the one queued — waiting for its Runner — or
 // running (one at a time), or none.

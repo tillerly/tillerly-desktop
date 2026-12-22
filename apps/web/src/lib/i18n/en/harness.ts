@@ -36,6 +36,8 @@ export const harness = {
     checkNow: 'Check now',
     cliLocation: 'CLI location',
     cliPath: 'Path to the CLI',
+    // A path typed neither absolute nor under the home: the application never takes it.
+    cliPathRefused: 'Write the whole path of the CLI: from /, or from your home as ~/.',
     // Not confirmed in the application's dialog, or refused.
     cliNotSaved: 'The path was not changed.',
     // In a browser: the path is the machine's own setting (D206).
