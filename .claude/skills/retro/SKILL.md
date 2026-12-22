@@ -92,7 +92,9 @@ the review has to undo. So the report hands the change over for review:
   separable that way, and no commit exists before the review. **Before the trees are written, HEAD is
   compared with the commit the change started from**: a commit made meanwhile from the shared working
   tree may hold lines of the change, or drop them; the trees are built on the new HEAD, and each file
-  both touched is read in its diff;
+  both touched is read in its diff. **Each message ends with the `Signed-off-by:` of its author**,
+  their `user.name` and `user.email`: `git commit-tree` adds none of its own, as `git commit -s`
+  would, and a pull request's DCO check refuses a commit without it (`CLAUDE.md`, §5);
 - **what was not checked said beside it** — the browser in light and dark, the sidebar collapsed,
   the API refusing —, so that the review knows what no tool looked at.
 
