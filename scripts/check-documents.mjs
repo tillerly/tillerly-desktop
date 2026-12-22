@@ -19,7 +19,9 @@
  *                                               least one owning node, or its generated file,
  *                                               changed with it; of a package.json whose
  *                                               dependencies' versions alone moved, only a node
- *                                               that names a version it left (version-bumps.mjs)
+ *                                               that names a version it left (version-bumps.mjs);
+ *                                               of a source whose comments alone moved, none
+ *                                               (comment-changes.mjs)
  *
  * It runs from any directory: paths are resolved from the repository root.
  */
@@ -27,6 +29,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join, normalize, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { changedPathsFrom, contentBeforeFrom } from './changed-paths.mjs';
+import { movesCommentsAlone } from './comment-changes.mjs';
 import { GENERATED, GRAPH_FILE, generatedDocuments, generatedOf } from './documents/generated.mjs';
 import { matchersOf, ownersIn } from './documents/globs.mjs';
 import { generatorInput, isIgnored, isNotPublic } from './documents/repository.mjs';
@@ -267,6 +270,10 @@ const askedOf = (path, owners) => {
   return owners.filter((id) => namesOneOf(readFileSync(nodesById.get(id).path, 'utf8'), left));
 };
 
+// Whether a changed source moved its comments alone (comment-changes.mjs): it asks no node to move.
+const commentsAloneMoved = (path) =>
+  movesCommentsAlone(path, contentBeforeFrom(root, path, process.env), readFileSync(path, 'utf8'));
+
 const checkAlignment = () => {
   const changed = changedPaths();
   // A node moved with its code when its prose did, or what is generated of it (D190).
@@ -285,6 +292,7 @@ const checkAlignment = () => {
     if (path.startsWith(`${DOCS}/`) || isIgnored(path)) continue;
     const owners = ownersOf(path);
     if (owners.length === 0 || owners.some((id) => touchedDocs.has(id))) continue;
+    if (commentsAloneMoved(path)) continue;
     for (const id of askedOf(path, owners)) {
       stale.set(id, (stale.get(id) ?? []).concat(path));
     }
