@@ -28,6 +28,7 @@ import { ConnectorCatalogueUtils } from './utils/connector-catalogue.utils';
 import { RunConnectorPartsUtils } from './utils/run-connector-parts.utils';
 import { CredentialsModule } from '../credentials/credentials.module';
 import { McpProbeClient } from './probes/mcp-probe.client';
+import { McpCauseUtils } from './probes/utils/mcp-cause.utils';
 import type { TicketTracker } from './trackers/ticket-tracker.port';
 import { TicketTrackersService } from './trackers/ticket-trackers.service';
 import { PrismaConnectorRepository } from './prisma/prisma-connector.repository';
@@ -59,6 +60,7 @@ const CORE_PROVIDERS: Provider[] = [
   CiProvidersService,
   CiLogReadersService,
   McpProbeClient,
+  McpCauseUtils,
   ConnectorMapper,
   ApiVerdictsUtils,
   McpVerdictsUtils,

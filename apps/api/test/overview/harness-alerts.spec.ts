@@ -18,23 +18,26 @@ import { OWNER } from '../tenancy/owner-fixtures';
 import { DateFormatUtils } from '../../src/common/utils/date-format.utils';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 import type { HarnessUsageView, HarnessView } from '../../src/harnesses/harnesses.types';
+import type { OwnedCredential } from '../../src/credentials/credentials.interface';
+import type { HarnessAuthMode } from '@tillerly/runner/protocol/harnesses/harnesses.types';
 
 // AlertsService's alerts of the harness, as the Harness page shows it: one the readiness refuses
 // for what the API judges though its Runner reported it ready, a usage limit near its end — none
-// with an API key —, and no harness chosen.
+// with an API key —, no harness chosen, and its API key refused said only while it signs in with it.
 
 // The alerts of a member with nothing else to do, whose harness the Harness page shows as given, and
 // whose usage view is the one given.
 const harnessAlertsOf = async (
   harness: HarnessView | null,
   usage: Partial<HarnessUsageView> = {},
+  credentials: OwnedCredential[] = [],
 ) => {
   const alerts = new AlertsService(
     { selectedView: () => Promise.resolve(harness) } as unknown as HarnessesService,
     {
       get: () => Promise.resolve({ windows: [], ...usage }),
     } as unknown as HarnessUsageService,
-    { withOwners: () => Promise.resolve([]) } as unknown as CredentialsService,
+    { withOwners: () => Promise.resolve(credentials) } as unknown as CredentialsService,
     { list: () => Promise.resolve([]) } as unknown as ConnectorsService,
     { waitingReasons: () => Promise.resolve([]) } as unknown as RunQueriesService,
     { countEnabled: () => Promise.resolve(1) } as unknown as ProjectQueriesService,
@@ -57,7 +60,46 @@ const claude = (status: HarnessView['configuration']['status'], statusMessage: s
     configuration: { status, statusMessage },
   }) as HarnessView;
 
+// Claude Code ready, signing in the way given.
+const signingInWith = (authMode: HarnessAuthMode) =>
+  ({
+    id: 'harness-1',
+    name: 'Claude Code',
+    configuration: { status: 'ok', statusMessage: 'Ready', authMode },
+  }) as HarnessView;
+
+// Claude Code's API key, refused at its last test.
+const REFUSED_KEY: OwnedCredential = {
+  credential: {
+    id: 'cred-key',
+    label: 'Anthropic API key',
+    username: null,
+    hint: '••••abcd',
+    expiresAt: null,
+    status: 'error',
+    statusMessage: 'Anthropic refused the key (401)',
+    validatedAt: null,
+    updatedAt: new Date('2026-12-01T00:00:00Z'),
+  },
+  connectorId: null,
+  connectorName: null,
+  harnessId: 'harness-1',
+  harnessName: 'Claude Code',
+};
+
 describe('AlertsService: the harness, as the Harness page shows it', () => {
+  test.each([
+    { authMode: 'api_key' as const, said: ['Claude Code credential refused'] },
+    { authMode: 'account' as const, said: [] },
+  ])(
+    'Given Claude Code’s API key refused and its sign-in by $authMode, when the alerts are read, then they say $said',
+    async ({ authMode, said }) => {
+      const alerts = await harnessAlertsOf(signingInWith(authMode), {}, [REFUSED_KEY]);
+
+      expect(alerts.map((alert) => alert.title)).toEqual(said);
+    },
+  );
+
   test('Given a harness the readiness refuses for what the API judges — no API key — though its Runner reported it ready, when the alerts are read, then it is not ready, saying why', async () => {
     expect(
       await harnessAlertsOf(claude('error', 'No API key: add one, or switch to the account login')),

@@ -1,5 +1,10 @@
 import { RUNNER_SETTINGS_PATH } from '../runners/runners.constants';
+import type { HarnessAuthMode } from '@tillerly/runner/protocol/harnesses/harnesses.types';
 import type { AlertLevel } from './overview.types';
+
+// Whether a harness's sessions use its stored API key, by the way it signs in: with the account's
+// login, the key stays stored, used by nothing.
+export const KEY_IN_USE: Record<HarnessAuthMode, boolean> = { account: false, api_key: true };
 
 // Most urgent first.
 export const LEVEL_ORDER: Record<AlertLevel, number> = { error: 0, warning: 1, info: 2 };

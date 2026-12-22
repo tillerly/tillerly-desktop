@@ -5,6 +5,7 @@ import type {
   CredentialChange,
   CredentialData,
   CredentialOwnerColumns,
+  CredentialOwnerName,
   CredentialRecord,
   OwnedCredential,
   StoredCredential,
@@ -15,7 +16,7 @@ import type {
   OwnedCredentialRow,
   StoredCredentialRow,
 } from './prisma/prisma-credential.types';
-import { UNTESTED } from './credentials.constants';
+import { NO_OWNER, UNTESTED } from './credentials.constants';
 import { CredentialExpiryUtils } from './utils/credential-expiry.utils';
 
 // The credentials' mapper: what a view reads of a credential, never its secret, and apart from it
@@ -60,7 +61,7 @@ export const ownedCredentialSelect = {
   validatedAt: true,
   updatedAt: true,
   connector: { select: { id: true, name: true } },
-  harness: { select: { name: true } },
+  harness: { select: { id: true, name: true } },
 } satisfies Prisma.CredentialSelect;
 
 @Injectable()
@@ -82,11 +83,14 @@ export class CredentialMapper {
   }
 
   toOwned(row: OwnedCredentialRow): OwnedCredential {
+    const connector: CredentialOwnerName = row.connector ?? NO_OWNER;
+    const harness: CredentialOwnerName = row.harness ?? NO_OWNER;
     return {
       credential: this.toRecord(row),
-      connectorId: row.connector?.id ?? null,
-      connectorName: row.connector?.name ?? null,
-      harnessName: row.harness?.name ?? null,
+      connectorId: connector.id,
+      connectorName: connector.name,
+      harnessId: harness.id,
+      harnessName: harness.name,
     };
   }
 

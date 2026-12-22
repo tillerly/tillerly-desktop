@@ -324,7 +324,12 @@ describe('ConnectorsPage', () => {
     expect(within(detail).queryByLabelText('API URL')).toBeNull();
     expect(within(detail).queryByRole('radio')).toBeNull();
     expect(within(detail).getByText('Account').nextSibling?.textContent).toBe('you@acme.com');
-    expect(within(detail).getByText(REFUSED_MESSAGE)).toBeTruthy();
+    // The last check's words after when it ran: one made before a change reads as the old one.
+    expect(
+      within(detail).getByText(
+        (text) => text.startsWith('Tested ') && text.endsWith(`ago: ${REFUSED_MESSAGE}`),
+      ),
+    ).toBeTruthy();
     expect(within(detail).getByRole('button', { name: 'Save' }).hasAttribute('disabled')).toBe(
       true,
     );
@@ -448,7 +453,7 @@ describe('ConnectorsPage', () => {
     );
   });
 
-  test('Given a stored credential, when it is removed, then the dialog names it first, and a refusal is said in the detail', async () => {
+  test('Given a stored credential, when it is removed, then the dialog names it first and the projects that use it, and a refusal is said in the detail', async () => {
     const user = userEvent.setup();
     openPage();
     const detail = await detailOf(user, 'Bitbucket');
@@ -465,7 +470,9 @@ describe('ConnectorsPage', () => {
     const dialog = await screen.findByRole('alertdialog');
     expect(within(dialog).getByText('Remove Bitbucket token?')).toBeTruthy();
     expect(
-      within(dialog).getByText('The agents that need it stop until you add a new one.'),
+      within(dialog).getByText(
+        'The agents that need it stop until you add a new one: acme-loan-checkout-web uses it.',
+      ),
     ).toBeTruthy();
     await user.click(within(dialog).getByRole('button', { name: 'Remove' }));
 

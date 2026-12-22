@@ -21,6 +21,7 @@ import { ConnectorCatalogueUtils } from '../../src/connectors/utils/connector-ca
 import { ConnectorNamesUtils } from '../../src/connectors/utils/connector-names.utils';
 import { RunConnectorPartsUtils } from '../../src/connectors/utils/run-connector-parts.utils';
 import { VendorHttpUtils } from '../../src/connectors/vendors/vendor-http.utils';
+import { McpCauseUtils } from '../../src/connectors/probes/utils/mcp-cause.utils';
 import { CredentialMapper } from '../../src/credentials/credential.mapper';
 import { CredentialsService } from '../../src/credentials/credentials.service';
 import { PrismaCredentialRepository } from '../../src/credentials/prisma/prisma-credential.repository';
@@ -297,7 +298,11 @@ class RefusingServer extends McpProbeClient {
   readonly probes: McpProbeInput[] = [];
 
   constructor() {
-    super(new ErrorUtils(), new VendorHttpUtils(new ErrorUtils(), new OptionalUtils()));
+    super(
+      new ErrorUtils(),
+      new VendorHttpUtils(new ErrorUtils(), new OptionalUtils()),
+      new McpCauseUtils(new JsonUtils()),
+    );
   }
 
   override probe(input: McpProbeInput): Promise<McpProbeResult> {

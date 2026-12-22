@@ -10,7 +10,8 @@ import { AlertRulesUtils } from '../../src/overview/utils/alert-rules.utils';
 // `AlertRulesUtils`' alerts of a credential and of a connector: a near expiry said in whole days —
 // "today" on its last day —, and each one's Fix it the connector's own panel, which the dashboard
 // hides there, for a credential, for a connector not connected and for one with a problem; a
-// credential owned by no connector, a harness's, the Harness page.
+// credential owned by no connector, a harness's, the Harness page, and said only while its sessions use
+// it (`harnessKeyInUse`): the harness chosen, signing in with its API key.
 const expiry = new CredentialExpiryUtils(new DateFormatUtils());
 const rules = new AlertRulesUtils(expiry, new OptionalUtils());
 
@@ -33,9 +34,11 @@ const jiraCredential = (day: string, now: string) =>
       credential: credentialTo(day),
       connectorId: 'conn-jira',
       connectorName: 'Jira',
+      harnessId: null,
       harnessName: null,
     },
     now: new Date(now),
+    keyInUse: null,
   });
 
 describe('AlertRulesUtils.credentialAlerts', () => {
@@ -57,18 +60,28 @@ describe('AlertRulesUtils.credentialAlerts', () => {
     ).toEqual(['Jira credential expires today']);
   });
 
-  test('Given a harness’s credential expired, when its alerts are read, then its Fix it is the Harness page', () => {
-    const [alert] = rules.credentialAlerts({
+  // A harness's API key expired, read with the key its sessions use.
+  const harnessKeyAlerts = (keyInUse: string | null) =>
+    rules.credentialAlerts({
       owned: {
         credential: credentialTo('2026-12-01'),
         connectorId: null,
         connectorName: null,
+        harnessId: 'harness-claude',
         harnessName: 'Claude Code',
       },
       now: new Date('2026-12-18T10:00:00Z'),
+      keyInUse,
     });
 
-    expect(alert.link).toBe(ALERT_LINKS.harness);
+  test('Given a harness’s credential expired, its sessions using it, when its alerts are read, then its Fix it is the Harness page', () => {
+    expect(harnessKeyAlerts('harness-claude').map((alert) => alert.link)).toEqual([
+      ALERT_LINKS.harness,
+    ]);
+  });
+
+  test('Given a harness’s credential expired, its harness signing in with the account, when its alerts are read, then none: the key kept stops nothing', () => {
+    expect(harnessKeyAlerts(null)).toEqual([]);
   });
 });
 

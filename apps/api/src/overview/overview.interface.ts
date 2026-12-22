@@ -16,6 +16,8 @@ export interface UsageAlertsInput {
 export interface CredentialAlertFacts {
   owned: OwnedCredential;
   now: Date;
+  // The harness whose API key its sessions use: the one chosen, while its sign-in is the API key.
+  keyInUse: string | null;
 }
 
 export interface WorkAlertFacts {

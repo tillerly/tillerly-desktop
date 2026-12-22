@@ -81,7 +81,14 @@ export interface OwnedCredential {
   credential: CredentialRecord;
   connectorId: string | null;
   connectorName: string | null;
+  harnessId: string | null;
   harnessName: string | null;
+}
+
+// A connector or a harness a credential is of, by its id and its name; none of either, both null.
+export interface CredentialOwnerName {
+  id: string | null;
+  name: string | null;
 }
 
 // What a credential is of: a connector's or a harness's, exactly one (credentials_of_one_owner).

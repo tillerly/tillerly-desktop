@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/answers';
+import type { HarnessView } from '@tillerly/contracts/harnesses/harnesses.types';
 import { signIn, StackApi } from './support/stack-api';
 import { ANTHROPIC_ACCEPTED_KEY } from '../vendors/vendors.constants';
 
@@ -59,6 +60,31 @@ test.describe('Settings › Harness: the rows, the detail pane, and the limit mo
     await expect(
       account.getByText(/The agents use the account you are logged in with/),
     ).toBeVisible();
+  });
+
+  test('Given a refused API key kept while the account login is chosen again, when any page is read, then no alert speaks of the key: it stops nothing (D232)', async ({
+    page,
+  }) => {
+    // No key stored, whatever an earlier test saved: the form asks one.
+    const api = new StackApi(page);
+    const claude = (await api.get<HarnessView[]>('/harnesses')).find(({ key }) => key === 'claude');
+    await api.write('DELETE', `/harnesses/${claude?.id ?? ''}/credential`);
+    await page.reload();
+    const account = rowOf(page, 'Account');
+    await account.getByRole('radio', { name: 'Anthropic API key' }).click();
+    await account.getByLabel('API key').fill('sk-ant-e2e-wrong-key');
+    await account.getByRole('button', { name: 'Save and test' }).click();
+    await expect(account.getByText(/Anthropic refused the API key \(401\)/)).toBeVisible();
+    const keyAlert = page.getByText('Claude Code credential refused');
+    await page.reload();
+    await expect(keyAlert).toBeVisible();
+
+    await account.getByRole('radio', { name: 'Claude account login' }).click();
+    await expect(account.getByRole('radio', { name: 'Claude account login' })).toBeChecked();
+    await page.reload();
+
+    await expect(account.getByRole('radio', { name: 'Claude account login' })).toBeChecked();
+    await expect(keyAlert).toHaveCount(0);
   });
 
   test('Given Claude Code in use and never checked, when the member makes another model the default and back, then the default’s switch is locked at once, each in turn; the detail pane holds the plan usage and the cost by agent', async ({

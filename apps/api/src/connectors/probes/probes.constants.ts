@@ -11,3 +11,7 @@ export const AGENT_MCP_REFUSED_STATUSES: readonly number[] = [401, 403];
 // The most of a failure's words a connection test says of the agents' MCP server: the server's
 // sentence, not a page of it.
 export const AGENT_MCP_CAUSE_MAX_CHARS = 300;
+
+// What the MCP SDK puts before what a server answered to a failed request ("Streamable HTTP error:
+// Error POSTing to endpoint: {…}"): the transport's words, which no person reads.
+export const MCP_TRANSPORT_PREFIX = /^Streamable HTTP error: (?:Error POSTing to endpoint: )?/;

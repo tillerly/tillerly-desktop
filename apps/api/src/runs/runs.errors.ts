@@ -71,10 +71,10 @@ export class TriageWithoutLogs extends RejectedError {
 export class TriageAlreadyActive extends ConflictError {
   readonly code = 'TRIAGE_ALREADY_ACTIVE';
 
-  // since: the minute it started, in UTC (DateFormatUtils.minuteOf).
-  constructor(name: string, trigger: RunTrigger, since: string) {
+  // ago: how long ago it started ("5 minutes ago", DateFormatUtils.agoOf), in no time zone.
+  constructor(name: string, trigger: RunTrigger, ago: string) {
     super(
-      `A triage of ${name} is already queued or running, started ${TRIGGER_WORDS[trigger]} at ${since} UTC`,
+      `A triage of ${name} is already queued or running, started ${TRIGGER_WORDS[trigger]} ${ago}`,
     );
   }
 }

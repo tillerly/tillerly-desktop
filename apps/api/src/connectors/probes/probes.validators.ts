@@ -15,3 +15,11 @@ export const connectorToolsMissSchema = z.enum([
 // Where a connector's tools come from: its server, listed now, or the integration's list of the code,
 // when the server could not be listed.
 export const connectorToolsSourceSchema = z.enum(['server', 'integration']);
+
+// What an MCP server answered with a refusal, as the vendors write it: a message (GitLab's 401), or
+// OAuth's error and its description (GitLab's 403 to a legacy token).
+export const mcpRefusalBodySchema = z.object({
+  message: z.string().optional(),
+  error: z.string().optional(),
+  error_description: z.string().optional(),
+});

@@ -1,3 +1,8 @@
+import type { CredentialOwnerName } from './credentials.interface';
+
+// The owner a credential is not of: its connector's, or its harness's, columns read empty.
+export const NO_OWNER: CredentialOwnerName = { id: null, name: null };
+
 // The longest secret a credential holds — a token, an API key, an application key —: far above any
 // vendor's, far below the 16 KB of headers Node reads, which a longer one, sent as a header, passes
 // (a vendor answered 431 to 200,000 characters).

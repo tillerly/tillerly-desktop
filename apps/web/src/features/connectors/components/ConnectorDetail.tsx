@@ -13,7 +13,7 @@ import { ErrorNotice } from '@tillerly/ui/molecules/ErrorNotice';
 import { FactRows } from '@tillerly/ui/molecules/FactRows';
 import { Notice } from '@tillerly/ui/molecules/Notice';
 import { needsSite } from '../connector-card';
-import { connectorFactsOf } from '../connector-facts';
+import { connectorFactsOf, removeDescriptionOf, statusMessageOf } from '../connector-facts';
 import {
   connectorFormChanged,
   connectorSavesOf,
@@ -88,7 +88,7 @@ const RemoveCredential = ({
         className="px-0 text-text-2"
         busy={remove.isPending}
         title={t('credentials:summary.removeTitle', { label: connector.credential.label })}
-        description={t('credentials:summary.removeDescription')}
+        description={removeDescriptionOf(connector)}
         confirmLabel={t('credentials:summary.removeConfirm')}
         destructive
         onConfirm={() => void remove.mutateAsync(connector.id).then(onDone, saidBeside)}
@@ -179,7 +179,7 @@ export const ConnectorDetail = ({ connector, editing }: ConnectorDetailProps) =>
           <Fields connector={connector} values={values} form={form} onChange={edit} />
         </FieldGroup>
         <FactRows facts={connectorFactsOf(connector)} />
-        <ConnectorStatusMessage status={connector.status} message={connector.statusMessage} />
+        <ConnectorStatusMessage status={connector.status} message={statusMessageOf(connector)} />
         <ErrorNotice error={check.error} />
         <ErrorNotice error={save.error} />
       </div>

@@ -122,9 +122,7 @@ describe('Run triage, one at a time per project, on a migrated PostgreSQL databa
 
     await expect(queue.enqueueTriage(projectId, developer)).rejects.toMatchObject({
       code: 'TRIAGE_ALREADY_ACTIVE',
-      message: expect.stringMatching(
-        /run-triage .*started by hand at \d{4}-\d\d-\d\d \d\d:\d\d UTC/,
-      ),
+      message: expect.stringMatching(/run-triage .*started by hand just now$/),
     });
     expect(await triagesOf()).toHaveLength(1);
   });

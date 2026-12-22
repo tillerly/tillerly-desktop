@@ -44,3 +44,28 @@ export const connectorFactsOf = (
           ],
     );
 };
+
+// What the last check said, in the API's words, after when it ran — "Tested 2 hours ago: …" —, so that a
+// check made before a change (a project enabled since) reads as the old one it is; none when nothing
+// was said.
+export const statusMessageOf = (
+  { statusMessage, checkedAt }: Pick<ConnectorView, 'statusMessage' | 'checkedAt'>,
+  now = Date.now(),
+): string | null => {
+  if (statusMessage === null || statusMessage === '') {
+    return null;
+  }
+  return checkedAt === null
+    ? statusMessage
+    : i18n.t('connectors:detail.testedMessage', {
+        when: relative(checkedAt, now),
+        message: statusMessage,
+      });
+};
+
+// What Remove says is lost: the agents that need the credential stop, and the projects that use its
+// connector, named.
+export const removeDescriptionOf = ({ usedBy }: Pick<ConnectorView, 'usedBy'>): string =>
+  usedBy.length === 0
+    ? i18n.t('credentials:summary.removeDescription')
+    : i18n.t('connectors:detail.removeUsedBy', { count: usedBy.length, projects: list(usedBy) });

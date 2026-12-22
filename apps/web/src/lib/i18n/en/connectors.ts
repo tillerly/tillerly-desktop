@@ -60,6 +60,12 @@ export const connectors = {
     // with the move, never sent to the new address.
     tokenAgain:
       'The address moves to another server: the stored token is never sent there. Type it again to save.',
+    // The last check's words, after when it ran: a check made before a change reads as the old one.
+    testedMessage: 'Tested {{when}}: {{message}}',
+    // Remove's question, the connector used: the projects whose agents stop.
+    removeUsedBy_one: 'The agents that need it stop until you add a new one: {{projects}} uses it.',
+    removeUsedBy_other:
+      'The agents that need it stop until you add a new one: {{projects}} use it.',
     facts: {
       usedBy: 'Used by',
       usedByNone: 'No project',

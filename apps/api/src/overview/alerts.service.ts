@@ -14,6 +14,7 @@ import { UsageAlertsUtils } from './utils/usage-alerts.utils';
 import { WaitingReasonsUtils } from './utils/waiting-reasons.utils';
 import type { OwnerRef } from '../tenancy/tenancy.interface';
 import type { Alert } from './overview.types';
+import type { HarnessView } from '../harnesses/harnesses.types';
 
 // Everything the human must do for the agents to keep running, most urgent first: renew the
 // expired or expiring credentials, log in the harness, unblock the waiting runs.
@@ -36,9 +37,10 @@ export class AlertsService {
 
   // What the viewer must know: their harness key, their credentials and their connectors (D30).
   async list(viewer: OwnerRef): Promise<Alert[]> {
+    const harness = await this.harnesses.selectedView(viewer);
     const alerts = [
-      await this.harnessAlerts(viewer),
-      await this.credentialAlerts(viewer),
+      await this.harnessAlerts(viewer, harness),
+      await this.credentialAlerts(viewer, harness),
       await this.connectorAlerts(viewer),
       await this.waitingAlerts(viewer),
       await this.workAlerts(viewer),
@@ -62,8 +64,7 @@ export class AlertsService {
   // No harness, a harness that is not ready — as the Harness page says it, from the Runner's report,
   // the API key and the default model — or a plan limit near its end. The usage is the last reading
   // the Runner sent, every 5 minutes; none with an API key: an alert never starts the CLI.
-  private async harnessAlerts(viewer: OwnerRef): Promise<Alert[]> {
-    const harness = await this.harnesses.selectedView(viewer);
+  private async harnessAlerts(viewer: OwnerRef, harness: HarnessView | null): Promise<Alert[]> {
     if (!harness) {
       return [
         {
@@ -96,10 +97,12 @@ export class AlertsService {
     }));
   }
 
-  private async credentialAlerts(viewer: OwnerRef): Promise<Alert[]> {
+  // A harness's key only while its sessions use it (harnessKeyInUse).
+  private async credentialAlerts(viewer: OwnerRef, harness: HarnessView | null): Promise<Alert[]> {
     const now = new Date();
+    const keyInUse = this.rules.harnessKeyInUse(harness);
     return (await this.credentials.withOwners(viewer)).flatMap((owned) =>
-      this.rules.credentialAlerts({ owned, now }),
+      this.rules.credentialAlerts({ owned, now, keyInUse }),
     );
   }
 

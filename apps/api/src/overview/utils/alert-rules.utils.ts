@@ -1,13 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { CredentialExpiryUtils } from '../../credentials/utils/credential-expiry.utils';
 import { OptionalUtils } from '../../common/utils/optional.utils';
-import { ALERT_LINKS } from '../overview.constants';
+import { ALERT_LINKS, KEY_IN_USE } from '../overview.constants';
 import type {
   CredentialAlertFacts,
   WaitingAlertReason,
   WorkAlertFacts,
 } from '../overview.interface';
 import type { ConnectorView } from '../../connectors/connectors.types';
+import type { HarnessView } from '../../harnesses/harnesses.types';
 import type { Alert } from '../overview.types';
 
 // What the human must do for the agents to keep running, from the facts each alert reads.
@@ -18,10 +19,25 @@ export class AlertRulesUtils {
     private readonly optional: OptionalUtils,
   ) {}
 
+  // The harness whose API key its sessions use: the one chosen, while it signs in with its key.
+  harnessKeyInUse(harness: HarnessView | null): string | null {
+    return harness && KEY_IN_USE[harness.configuration.authMode] ? harness.id : null;
+  }
+
   // An expired credential says only that; otherwise a refusal and a near expiry both show. Its Fix
   // it is its connector's own panel; one owned by no connector is a harness's (a credential has exactly
-  // one owner, credentials_of_one_owner), fixed on the Harness page.
-  credentialAlerts({ owned, now }: CredentialAlertFacts): Alert[] {
+  // one owner, credentials_of_one_owner), fixed on the Harness page — and said only while its
+  // sessions use it: kept with the account's login, it stops nothing.
+  credentialAlerts(facts: CredentialAlertFacts): Alert[] {
+    return this.inUse(facts) ? this.alertsOfCredential(facts) : [];
+  }
+
+  // A connector's credential, or the harness's key its sessions use.
+  private inUse({ owned, keyInUse }: CredentialAlertFacts): boolean {
+    return owned.harnessId === null || owned.harnessId === keyInUse;
+  }
+
+  private alertsOfCredential({ owned, now }: CredentialAlertFacts): Alert[] {
     const { credential, connectorId, connectorName, harnessName } = owned;
     const owner = connectorName ?? harnessName ?? 'A';
     const link = connectorId === null ? ALERT_LINKS.harness : this.connectorLinkOf(connectorId);

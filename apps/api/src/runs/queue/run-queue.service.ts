@@ -239,10 +239,11 @@ export class RunQueueService {
   // ended since, and is then named as just started.
   private async refuseActiveTriage(name: string, slot: ActiveSlotQuery): Promise<never> {
     const active = await this.queue.findActiveOnSlot(slot);
+    const now = new Date();
     throw new TriageAlreadyActive(
       name,
       active?.trigger ?? 'manual',
-      this.dates.minuteOf(active?.since ?? new Date()),
+      this.dates.agoOf(active?.since ?? now, now),
     );
   }
 

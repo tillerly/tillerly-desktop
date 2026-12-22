@@ -5,13 +5,16 @@ import { ErrorUtils } from '../../common/utils/error.utils';
 import { MCP_PROBE_TIMEOUT_MS } from './probes.constants';
 import type { McpProbeInput, McpProbeResult } from './probes.interface';
 import { VendorHttpUtils } from '../vendors/vendor-http.utils';
+import { McpCauseUtils } from './utils/mcp-cause.utils';
 
-// Connects to a remote MCP server with the stored headers and lists its tools.
+// Connects to a remote MCP server with the stored headers and lists its tools; a failure's cause in
+// the vendor's words (McpCauseUtils).
 @Injectable()
 export class McpProbeClient {
   constructor(
     private readonly errors: ErrorUtils,
     private readonly http: VendorHttpUtils,
+    private readonly causes: McpCauseUtils,
   ) {}
 
   async probe({ url, headers }: McpProbeInput): Promise<McpProbeResult> {
@@ -39,7 +42,7 @@ export class McpProbeClient {
     } catch (error) {
       const status = this.httpStatusOf(error);
       const rejected = this.http.isRefused(status);
-      const cause = this.errors.messageOf(error);
+      const cause = this.causes.vendorWordsOf(this.errors.messageOf(error));
       const message = rejected
         ? `The server refused the credential (${status}): check it, or create a new one`
         : `Not reachable: ${cause}`;
