@@ -69,15 +69,19 @@ const FILMED_THEME = 'light';
 // The app started on a home and a data folder of the test's, so that its login agent and launchers
 // are written there, never in the member's; its control plane the stack's API; its feed of updates
 // the fake vendors' one; the Node that runs its Runner the one given — the test's own, or the one of
-// nodeWithFakeNpm. Filmed into the test's folder, at the size and in the theme of its look.
+// nodeWithFakeNpm. Filmed into the test's folder, at the size and in the theme of its look; started
+// with the options given besides.
 const launchOf = (
   home: string,
   controlPlane: string,
   node: string,
   look: AppLook,
+  options: readonly string[] = [],
 ): Promise<ElectronApplication> =>
   _electron.launch({
-    args: [APP_MAIN, '--url', controlPlane, '--update-feed', UPDATE_FEED, MOCK_KEYCHAIN],
+    args: [APP_MAIN, '--url', controlPlane, '--update-feed', UPDATE_FEED, MOCK_KEYCHAIN].concat(
+      options,
+    ),
     env: {
       PATH: process.env.PATH ?? '',
       HOME: home,
@@ -98,6 +102,20 @@ export const launchRunnerApp = (
   video: { width: number; height: number } = DASHBOARD_VIDEO_SIZE,
 ): Promise<ElectronApplication> =>
   launchOf(home, controlPlane, node, { video, colorScheme: FILMED_THEME });
+
+// The app as its Intel build starts on Apple silicon, under Rosetta (D233): --translated, which only an
+// application not installed takes.
+export const launchTranslated = (
+  home: string,
+  controlPlane: string,
+): Promise<ElectronApplication> =>
+  launchOf(
+    home,
+    controlPlane,
+    process.execPath,
+    { video: DASHBOARD_VIDEO_SIZE, colorScheme: FILMED_THEME },
+    ['--translated'],
+  );
 
 // The app with no theme of Playwright's: its windows follow the system's, which setSystemTheme sets.
 export const launchFollowingSystem = (

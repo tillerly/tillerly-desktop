@@ -86,6 +86,11 @@ const uninstalledOptionOf = (given: string | boolean | undefined): string | null
 
 const numberOf = (given: string | null): number | null => (given === null ? null : Number(given));
 
+// Its Intel build under Rosetta on Apple silicon (D233), as Electron says it; or, not installed,
+// --translated, so that the tests see what such a start asks.
+const translatedOf = (given: boolean): boolean =>
+  app.runningUnderARM64Translation || (given && !app.isPackaged);
+
 // Started at login: by --login (the launchd agent and the autostart entry), or, installed on macOS,
 // by Electron's own login item, which passes no argument.
 const openedAtLogin = (given: boolean): boolean =>
@@ -101,6 +106,7 @@ const optionsOf = (): AppOptions => {
       login: { type: 'boolean' },
       'update-feed': { type: 'string' },
       'repair-after': { type: 'string' },
+      translated: { type: 'boolean' },
     },
   });
   const facts = startFacts();
@@ -114,6 +120,7 @@ const optionsOf = (): AppOptions => {
     // A feed of its own, and how long a silent Runner waits for its repair.
     updateFeed: uninstalledOptionOf(values['update-feed']),
     repairAfterMs: numberOf(uninstalledOptionOf(values['repair-after'])),
+    translated: translatedOf(values.translated === true),
     dashboardServer: process.env[APP_VARIABLES.dashboardServer] ?? null,
     // Linux's desktop entry gives it as an argument (%u).
     link: positionals.find((given) => given.startsWith(OUTSIDE_LINK_PREFIX)) ?? null,
@@ -131,6 +138,7 @@ const withEarlyLink = (options: AppOptions): AppOptions =>
     testRunner: options.testRunner,
     updateFeed: options.updateFeed,
     repairAfterMs: options.repairAfterMs,
+    translated: options.translated,
     dashboardServer: options.dashboardServer,
     link: linksBeforeReady.at(-1) ?? options.link,
   });

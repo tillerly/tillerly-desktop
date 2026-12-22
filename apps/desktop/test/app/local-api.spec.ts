@@ -64,6 +64,7 @@ const optionsOf = (url: string | null, packaged: boolean): AppOptions => ({
   testRunner: null,
   updateFeed: null,
   repairAfterMs: null,
+  translated: false,
   dashboardServer: null,
   link: null,
 });

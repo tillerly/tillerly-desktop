@@ -16,6 +16,7 @@ import {
   dataDirOf,
   electronMajorOf,
   launchRunnerApp,
+  launchTranslated,
   openedBy,
   openOutsideLink,
   activateDock,
@@ -52,6 +53,8 @@ const ELECTRON_MAJOR = '44';
 const PAIRED_MS = 30_000;
 // The other machine of the member's, paired before this one.
 const OTHER_MACHINE = 'acme-imac';
+// Where the Intel build under Rosetta sends the person for the Apple silicon one (D233).
+const APPLE_SILICON_RELEASES = 'https://github.com/tillerly/tillerly-desktop/releases/latest';
 
 const signInFile = (home: string): string => join(dataDirOf(home), 'runner', 'sign-in.json');
 
@@ -284,6 +287,33 @@ test.describe('Tillerly Desktop: the dashboard in the application (D180)', () =>
         dashboard.getByText('Your sessions keep running on this machine until you update.'),
       ).toBeVisible();
       await expect(dashboard.getByRole('textbox', { name: 'Email' })).toHaveCount(0);
+    } finally {
+      await app.close();
+      stopFakeService(home);
+      removeHome(home);
+    }
+  });
+
+  test('Given the Intel build started on Apple silicon, under Rosetta, then a system’s dialog says so at the start and offers the Apple silicon version; Download opens the latest release in the browser, and the window is the dashboard all the same (D233)', async () => {
+    const home = mkdtempSync('/tmp/tl-e2e-desktop-');
+    const app = await launchTranslated(home, API_URL);
+    await stubDesktop(app);
+    try {
+      await expect
+        .poll(() => askedBy(app), { timeout: PAIRED_MS })
+        .toEqual([
+          {
+            title: 'This Tillerly is made for Intel Macs',
+            detail:
+              'Your Mac has Apple silicon, so Tillerly runs translated and its window is slow. Download the Apple silicon version (the file ending in arm64.dmg) and install it in place of this one.',
+          },
+        ]);
+      await expect.poll(() => openedBy(app)).toEqual([APPLE_SILICON_RELEASES]);
+
+      const dashboard = await dashboardOf(app);
+      await dashboard.waitForURL(`${DASHBOARD_ORIGIN}/sign-in`);
+      await expect(dashboard.getByRole('button', { name: 'Sign in' })).toBeVisible();
+      expect(await askedBy(app)).toHaveLength(1);
     } finally {
       await app.close();
       stopFakeService(home);

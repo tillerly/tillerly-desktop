@@ -46,6 +46,7 @@ const optionsWith = (dashboardServer: string | null): AppOptions => ({
   testRunner: null,
   updateFeed: null,
   repairAfterMs: null,
+  translated: false,
   dashboardServer,
   link: null,
 });

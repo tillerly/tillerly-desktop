@@ -57,6 +57,7 @@ const OPTIONS: AppOptions = {
   testRunner: null,
   updateFeed: null,
   repairAfterMs: null,
+  translated: false,
   dashboardServer: null,
   link: null,
 };
@@ -82,6 +83,7 @@ const followed = async (
     testRunner: OPTIONS.testRunner,
     updateFeed: OPTIONS.updateFeed,
     repairAfterMs: OPTIONS.repairAfterMs,
+    translated: OPTIONS.translated,
     dashboardServer: OPTIONS.dashboardServer,
     link: OPTIONS.link,
   };

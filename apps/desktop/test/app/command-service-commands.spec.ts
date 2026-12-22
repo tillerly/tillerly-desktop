@@ -53,6 +53,7 @@ const OPTIONS: AppOptions = {
   testRunner: PROGRAM,
   updateFeed: null,
   repairAfterMs: null,
+  translated: false,
   dashboardServer: null,
   link: null,
 };
@@ -125,6 +126,7 @@ describe("The test Runner's services (D200)", () => {
         testRunner: null,
         updateFeed: null,
         repairAfterMs: null,
+        translated: false,
         dashboardServer: null,
         link: null,
       },

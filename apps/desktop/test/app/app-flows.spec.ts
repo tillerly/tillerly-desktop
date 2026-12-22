@@ -136,6 +136,7 @@ beforeEach(async () => {
     testRunner: null,
     updateFeed: null,
     repairAfterMs: null,
+    translated: false,
     dashboardServer: null,
     link: null,
   };
@@ -943,6 +944,7 @@ describe('Tillerly Desktop’s windows (D180)', () => {
       testRunner: options.testRunner,
       updateFeed: options.updateFeed,
       repairAfterMs: options.repairAfterMs,
+      translated: options.translated,
       dashboardServer: null,
       link: 'tillerly://join#invitation-token',
     });

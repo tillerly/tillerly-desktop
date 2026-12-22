@@ -43,10 +43,10 @@ export const outsideLinkSchema = z.string().startsWith(OUTSIDE_LINK_PREFIX).max(
 export const testRunnerSchema = z.object({ node: z.string().min(1), script: z.string().min(1) });
 
 // Tillerly Desktop as it was started — [--url <control plane>] [--login] [--update-feed <url>]
-// [--repair-after <ms>] [tillerly://…] —, and in what (D200): its binary, which runs the Runner it pairs as Node, and the
+// [--repair-after <ms>] [--translated] [tillerly://…] —, and in what (D200): its binary, which runs the Runner it pairs as Node, and the
 // folder of its bundles; the dashboard's development server, in development; a link it was opened
-// with; and, not installed, a feed of updates of its own, development's and the tests', and how long a
-// silent Runner waits for its repair, the tests'.
+// with; whether it runs translated (D233); and, not installed, a feed of updates of its own,
+// development's and the tests', and how long a silent Runner waits for its repair, the tests'.
 export const appOptionsSchema = z.object({
   url: controlPlaneUrlSchema.nullable(),
   login: z.boolean(),
@@ -59,6 +59,9 @@ export const appOptionsSchema = z.object({
   testRunner: testRunnerSchema.nullable(),
   updateFeed: z.url({ protocol: /^https?$/ }).nullable(),
   repairAfterMs: z.number().int().positive().nullable(),
+  // Its Intel build running under Rosetta on Apple silicon (D233): Electron's
+  // app.runningUnderARM64Translation, or, not installed, --translated, the tests'.
+  translated: z.boolean(),
   dashboardServer: controlPlaneUrlSchema.nullable(),
   link: outsideLinkSchema.nullable(),
 });

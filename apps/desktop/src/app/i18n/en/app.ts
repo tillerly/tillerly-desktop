@@ -134,6 +134,15 @@ export const app = {
       button: 'Move them here',
       cancel: 'Keep them there',
     },
+    // The Intel build started on Apple silicon (D233): Rosetta translates it, and every click of the
+    // window waits. Asked at each start; Enter keeps this one.
+    translated: {
+      title: 'This Tillerly is made for Intel Macs',
+      detail:
+        'Your Mac has Apple silicon, so Tillerly runs translated and its window is slow. Download the Apple silicon version (the file ending in arm64.dmg) and install it in place of this one.',
+      button: 'Download',
+      cancel: 'Not now',
+    },
   },
   // What is asked before a change of the machine (D206), in a dialog the page cannot press: what it
   // changes, named whole, and what follows. A variable by its name, never its value.

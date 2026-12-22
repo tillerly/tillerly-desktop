@@ -212,6 +212,16 @@ export class AppWordsUtils {
     };
   }
 
+  // Whether the person downloads the Apple silicon version, the Intel one running translated (D233).
+  translatedQuestion(): Question {
+    return {
+      title: this.t('confirm.translated.title'),
+      detail: this.t('confirm.translated.detail'),
+      confirm: this.t('confirm.translated.button'),
+      cancel: this.t('confirm.translated.cancel'),
+    };
+  }
+
   private seenLine(machine: AnotherMachine): string {
     return (
       this.optional

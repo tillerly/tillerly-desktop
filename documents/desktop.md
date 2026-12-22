@@ -148,10 +148,12 @@ sequenceDiagram
   `RUNNERS_PATH`/`MY_RUNNER`), and it reads the API's own answers' schemas (`errorAnswerSchema`,
   `runnerOnAnotherMachineAnswerSchema`, the body `LocalSignInBody`) — never a copy. tsc compiles
   their closure beside the desktop's files ([build-and-tooling](build-and-tooling.md#tillerly-desktops-package-d200)).
-- **The control plane**: `--url`, else the release's `bundle/desktop/release.json`
-  (`scripts/write-release.mjs` writes it at bundle time from `TILLERLY_RELEASE_URL`, set by the
-  maintainer who publishes a release; a build with none writes none), else an `app.json` an earlier version wrote,
-  read and never written again (`AppSettingsService`). A later start's `--url` is used from then on,
+- **The control plane**: `--url`, else this machine's API for an application installed
+  ([below](#this-machines-api)), else the release's `bundle/desktop/release.json`
+  (`scripts/write-release.mjs` writes it at bundle time from `TILLERLY_RELEASE_URL`, a variable of the
+  release's repository, empty today; a build with none writes none) — which an application installed
+  therefore never reads —, else an `app.json` an earlier version wrote, read and never written again
+  (`AppSettingsService`). A later start's `--url` is used from then on,
   unsaved; naming another control plane forgets the sign-in, so that one control plane's token never
   goes to another. Pair names none: it is never typed.
 - **The bridge**: [`dashboard-preload.ts`](../apps/desktop/src/app/dashboard-preload.ts)
@@ -1109,6 +1111,18 @@ otherwise have launchd's PATH. Started with `--login`, the app opens Settings �
 machine must be paired; started by its member, the dashboard's window at once. In the Dock (D180), beside its
 icon in the menu bar.
 
+## The Intel build on Apple silicon (D233)
+
+The Intel build opens on an Apple silicon Mac, where Rosetta translates every process of it — the
+window, the API, the Runner, PostgreSQL — and the window waits seconds on a click. At each such start
+([`AppTranslationService`](../apps/desktop/src/app/app-translation.service.ts), the options' `translated`:
+Electron's `app.runningUnderARM64Translation`, or `--translated` for an application not installed, the
+end-to-end tests') the system's dialog says so — *This Tillerly is made for Intel Macs* —, **Download**
+opening the feed's latest release in the person's browser (`APPLE_SILICON_RELEASES_URL`), **Not now**,
+the default, keeping it. Asked beside the start, never before it: the application runs either way, and a
+dialog the system does not show is logged. Proven by `app-translation.spec.ts` and, through Electron, by
+`tillerly-desktop.spec.ts` (`launchTranslated`).
+
 ## The installer (D181)
 
 Tillerly Desktop is built by electron-builder from this package (`npm run package`):
@@ -1123,7 +1137,7 @@ this machine's architecture alone is given the Electron npm installed, once it w
 | the installer | a DMG per architecture, `Tillerly-<version>-<arch>.dmg`, and a zip of each, which an update installs from; both architectures in one build (`--arch arm64,x64`), one `latest-mac.yml` naming them | the AppImage alone, `latest-linux.yml`                    |
 | its identity  | `app.tillerly.desktop`, named _Tillerly_                                                                                                                                                          | its binary `tillerly`, its desktop entry                  |
 | `tillerly://` | `CFBundleURLTypes` in `Info.plist`                                                                                                                                                                | `MimeType=x-scheme-handler/tillerly` in its desktop entry |
-| signed        | with `CSC_LINK` or `CSC_NAME`, notarized with `APPLE_API_KEY`, `APPLE_API_KEY_ID` and `APPLE_API_ISSUER`; never with an identity the keychain merely holds (`identity: null` otherwise)           | —                                                         |
+| signed        | with `CSC_LINK` or `CSC_NAME`, notarized with `APPLE_API_KEY`, `APPLE_API_KEY_ID` and `APPLE_API_ISSUER`; never with an identity the keychain merely holds (`identity: null` otherwise). `--release`, the workflow's, refuses a build that would be neither (`releaseMissingOf`, D233) | —                                                         |
 
 The application is its bundles (`bundle/`, [below](#its-bundles-d200)) and this package's
 `dependencies`, in `Resources/app.asar` — `@napi-rs/keyring` among them (D186), its native
@@ -1157,6 +1171,10 @@ architecture before electron-builder runs ([`api-staging.mjs`](../apps/desktop/s
 | the schema, migrations and Prisma's configuration | `app.asar.unpacked/bundle/api/prisma`                           | unpacked: the schema engine reads them from the disk; the configuration is [`api-prisma.config.mjs`](../apps/desktop/scripts/api-prisma.config.mjs)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | PostgreSQL 18.6                                   | `Resources/postgres`                                            | `stage/<os>-<arch>/postgres`, by electron-builder's `extraResources`, from `@embedded-postgres/<platform>` (optional dependencies of this package, kept out of the archive): macOS's binaries are universal and each dylib is there three times — thinned with `lipo` to the architecture, the dylibs the programs and modules load (`otool -L`, transitively) kept once, their other names symlinks; Linux's shared libraries but ecpg's and pgtypes'; PL/pgSQL, the snowball dictionaries, the encoding conversions; `share/` without the other extensions. **321 MB → 66 MB unpacked on macOS arm64 (123 MB → 25 MB compressed); Linux x64 60 MB → 57 MB**         |
 | Prisma's schema engine                            | `Resources/prisma/schema-engine` (24 MB)                        | `stage/<os>-<arch>/prisma`: the one npm installed for this machine's architecture, else downloaded by Prisma's own fetcher (a macOS build of both architectures)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+
+Each DMG names its architecture (`DMG_NAME`, `${productName}-${version}-${arch}.${ext}`, D233):
+electron-builder's own name leaves x64's out, and `Tillerly-<version>.dmg`, the Intel build, looked like
+the one to take. The zips keep electron-builder's names, which `latest-mac.yml` gives electron-updater.
 
 Every binary there is signed with the application when the signing identity is set (electron-builder signs
 every Mach-O of the bundle). On macOS arm64, unsigned, the DMG is **179 MB, of which the local
@@ -1437,6 +1455,14 @@ confirm` writes the Runner's file from its own process; the Runner tells its soc
 - **For those 30 s the window says the keychain is locked**: `start-waiting.json` names the keychain,
   not why it cannot be read, so a machine with none reads "Waiting for your keychain… Unlock it" until
   the failed start says what to install.
+
+- **An unsigned Apple silicon build, downloaded, is "damaged"**: macOS refuses an arm64 application
+  in quarantine whose signature is the linker's alone, while the Intel build of the same release opens
+  under Rosetta — so the slow one is the one that works. A release is signed, or not built (`--release`,
+  D233); a build of one's own is opened with `xattr -dr com.apple.quarantine`.
+- **The release's secrets are repository secrets, not variables**: the workflow reads `secrets.*`; a
+  variable of the same name builds an unsigned release, which only `--release` stops (0.1.1 was
+  built so).
 
 ## Against the standards
 

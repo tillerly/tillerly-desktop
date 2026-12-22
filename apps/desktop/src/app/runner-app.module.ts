@@ -46,6 +46,7 @@ import { AppPairingService } from './app-pairing.service';
 import { AppMutesService } from './app-mutes.service';
 import { AppSettingsService } from './app-settings.service';
 import { AppUpdatesService } from './app-updates.service';
+import { AppTranslationService } from './app-translation.service';
 import { AppViewService } from './app-view.service';
 import { ConfirmationsService } from './confirmations.service';
 import { RunnerCredentialsUtils } from '../control-plane/utils/runner-credentials.utils';
@@ -220,6 +221,7 @@ const LOCAL_SECRETS: Readonly<Record<LocalSecretKind, (testKeychain: string) => 
     RunnerCommandsService,
     UpdateStateUtils,
     AppUpdatesService,
+    AppTranslationService,
     AppViewService,
     ConfirmationsService,
     AppLoginService,

@@ -131,6 +131,11 @@ export const SOCKET_RETRY_MS = 1_000;
 // The lines of a command's output kept to say why it failed.
 export const SAID_LINES = 6;
 
+// Where the Intel build, running under Rosetta on Apple silicon, sends the person for the Apple
+// silicon one (D233): the latest release of the feed it updates from (package-config.mjs, UPDATE_FEED).
+export const APPLE_SILICON_RELEASES_URL =
+  'https://github.com/tillerly/tillerly-desktop/releases/latest';
+
 // The verbs of the Runner's service (service.validators.ts), read from its own schema.
 export const SERVICE_VERBS = serviceCommandSchema.enum;
 

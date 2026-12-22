@@ -54,6 +54,7 @@ const optionsWith = (testRunner: RunnerProgram | null): AppOptions => ({
   bundleDir: '/acme/apps/desktop/bundle',
   updateFeed: null,
   repairAfterMs: null,
+  translated: false,
   dashboardServer: null,
   link: null,
   testRunner,
