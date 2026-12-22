@@ -394,7 +394,7 @@
         "apps/api/src/work/stops/",
         "apps/api/test/integration/session-stops.spec.ts",
         "apps/api/test/work/stops-tables.spec.ts",
-        "apps/api/test/work/failed-ticket.spec.ts",
+        "apps/api/test/work/session-ticket.spec.ts",
         "e2e/tests/session-stops.spec.ts",
         "e2e/tests/support/session-stops.ts",
         "apps/api/src/work/work-internal.interface.ts",

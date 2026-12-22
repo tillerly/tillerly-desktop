@@ -544,6 +544,28 @@ export interface SeededPermissionRequest {
   target: string;
 }
 
+// A ticket a seeded session worked on, as it is now: its status, and how long ago it last changed.
+export interface SessionTicketSeed {
+  key: string;
+  status: 'in_progress' | 'pushed';
+  changedMinutesAgo: number;
+}
+
+// The tickets a seeded session worked on, claimed on a project of the member's, each linked to it.
+export interface SeededSessionTickets {
+  runId: string;
+  projectId: string;
+  tickets: readonly SessionTicketSeed[];
+}
+
+// A Permission request as the Runner posts it (POST /api/runner/runs/:id/permission-requests).
+export interface AskedPermissionRow {
+  id: string;
+  kind: 'command';
+  target: string;
+  detail: string | null;
+}
+
 // A Permission request as GET /api/permission-requests answers it: what the test reads.
 export interface PermissionRequestRow {
   id: string;

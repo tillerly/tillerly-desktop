@@ -5,7 +5,10 @@ import {
   endSeededSession,
   seedAnotherPermissionRequest,
   seedPermissionRequest,
+  seedSessionTickets,
 } from './support/permission-requests';
+import { FakeRunner, forgetDeveloperRunner } from './support/runners';
+import { cancelDevelopersQueuedSessions, seedRunningSession } from './support/runs';
 import { signIn, StackApi } from './support/stack-api';
 import type { PermissionRequestRow, RefusalRow } from './support/support.interface';
 
@@ -21,6 +24,9 @@ const dialogOf = (page: Page) =>
 // Its own each run: the stack's database outlives a run.
 const commandOf = (tail: string, what: string) =>
   `gcloud auth print-${what}-token --project e2e-${tail}`;
+
+// The project the tickets of a session are claimed on.
+const REPOSITORY = 'acme/service-58';
 
 test.describe('Permission requests: a session asks its member (D154)', () => {
   // The sessions a test seeded, ended whatever it came to: none is left running for the specs after,
@@ -151,5 +157,80 @@ test.describe('Permission requests: a session asks its member (D154)', () => {
     await expect(dialog).toHaveCount(0);
     const pending = await api.get<PermissionRequestRow[]>('/permission-requests?status=pending');
     expect(pending.map((request) => request.runId)).not.toContain(runId);
+  });
+});
+
+// The ticket a request is announced with: the one its session is on (SessionTicketUtils), never the
+// first of the run's tickets, which are sorted. The member's Runner — FakeRunner, paired — holds the
+// session and posts the request as its outbox does, so that the API announces it (a request seeded
+// straight into permission_requests announces nothing); its app's stream hears it.
+test.describe('Permission requests: announced on the ticket the session is on', () => {
+  let runner: FakeRunner;
+  let seeded: string[] = [];
+
+  test.beforeEach(async () => {
+    await cancelDevelopersQueuedSessions();
+    await forgetDeveloperRunner();
+    runner = await FakeRunner.start();
+  });
+
+  test.afterEach(async () => {
+    await Promise.all(seeded.map((runId) => endSeededSession(runId)));
+    seeded = [];
+    await runner.stop();
+    await forgetDeveloperRunner();
+  });
+
+  test('Given a resolver’s session that pushed one ticket and is on the next, second alphabetically, when its Runner posts a Permission request, then the member’s app hears it on the ticket in progress, and the dialog lists both tickets', async ({
+    page,
+  }) => {
+    const tail = randomUUID().slice(0, 8).toUpperCase();
+    const pushed = `PRQ${tail}-1`;
+    const inProgress = `PRQ${tail}-2`;
+    const session = { id: `e2e-permission-${tail.toLowerCase()}`, runToken: randomUUID() };
+    const command = commandOf(tail.toLowerCase(), 'current');
+    seeded = seeded.concat(session.id);
+    await signIn(page);
+    const api = new StackApi(page);
+    await api.connectBitbucket();
+    const [project] = await api.importRepositories([REPOSITORY]);
+    const asked = await runner.askToPair('e2e-permission-ticket');
+    await api.write('PUT', '/runners/mine', { code: asked.code });
+    await runner.claim(asked);
+
+    // The session pushed the first ticket last — the last changed — and is still on the second.
+    await seedRunningSession(session);
+    await seedSessionTickets({
+      runId: session.id,
+      projectId: project.id,
+      tickets: [
+        { key: pushed, status: 'pushed', changedMinutesAgo: 1 },
+        { key: inProgress, status: 'in_progress', changedMinutesAgo: 10 },
+      ],
+    });
+    await runner.connect([{ runId: session.id, runToken: session.runToken }]);
+    await runner.listen();
+
+    await runner.askPermission(session.id, {
+      id: randomUUID(),
+      kind: 'command',
+      target: command,
+      detail: null,
+    });
+
+    // Its app hears it at once, on the ticket in progress.
+    const heardRequest = () =>
+      runner.heard.filter(
+        (notification) =>
+          notification.kind === 'permission_request' && notification.link.includes(session.id),
+      );
+    await expect.poll(() => heardRequest().length).toBe(1);
+    expect(heardRequest()[0]?.ticketKey).toBe(inProgress);
+
+    // The dialog still names every ticket of the session.
+    await page.goto('/work');
+    const dialog = dialogOf(page);
+    await expect(dialog.getByText(command, { exact: true })).toBeVisible();
+    await expect(dialog.getByText(new RegExp(`${pushed}.*${inProgress}`))).toBeVisible();
   });
 });

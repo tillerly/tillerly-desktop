@@ -58,7 +58,7 @@ export class NotificationMapper {
   ofPermissionRequest(request: PermissionRequestRecord): WorkNotification {
     return {
       kind: 'permission_request',
-      ticketKey: request.run.ticketKeys[0] ?? null,
+      ticketKey: request.run.ticketKey,
       title: this.titles.ofPermissionRequest(request.target),
       path: `${NOTIFICATION_PAGES.session}/${encodeURIComponent(request.runId)}`,
       count: null,
