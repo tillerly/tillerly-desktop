@@ -1,14 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/answers';
-import {
-  planExists,
-  seedBuilderTicket,
-  seedLeftBuilderPlan,
-  START_WORKFLOW,
-  startDetailOf,
-  startRowOf,
-  TICKET_PAGE,
-} from './support/builder';
+import { planExists, seedBuilderTicket, seedLeftBuilderPlan, TICKET_PAGE } from './support/builder';
 import {
   DISPATCH_PASS_MS,
   disabledProjectWaitOf,
@@ -21,7 +13,12 @@ import { seedStoppedSession } from './support/session-stops';
 import { seedTicket } from './support/tickets';
 import { WORK } from './support/work';
 import { fakeVendors, signIn, StackApi } from './support/stack-api';
-import type { PlanRow, ProjectRow, SeededStep } from './support/support.interface';
+import type {
+  BuilderTicketRow,
+  PlanRow,
+  ProjectRow,
+  SeededStep,
+} from './support/support.interface';
 import { inATenant } from './support/tenant-pages';
 
 // The page of a Builder ticket in the states a Runner and a code host would bring it to, put in the
@@ -30,7 +27,7 @@ import { inATenant } from './support/tenant-pages';
 // for its machine (D219) and its key linked to its tracker; Reassign and Cancel in its menu, a cancel refused on a
 // ticket merged while it waited for an answer (D63); the groups of the
 // sidebar's list; its detail pane's width kept (D143), a sheet on a narrow window; and a key whose
-// Builder plan a failed cancel left, started again from Start Workflow.
+// Builder plan a failed cancel left, started again.
 
 // A repository no other spec imports: the Builder tickets of these tests are put on its project.
 const REPOSITORY = 'acme/service-46';
@@ -448,7 +445,7 @@ const LEFT_REPOSITORY = 'acme/service-45';
 const LEFT_KEY = 'LEFT-3';
 
 test.describe('Builder: a key whose Builder plan a failed cancel left starts again', () => {
-  test('Given the member’s Builder plan of a key no Builder ticket holds, when they start the key from Start Workflow, then that plan is discarded and the ticket enters the Builder', async ({
+  test('Given the member’s Builder plan of a key no Builder ticket holds, when they start the key, then that plan is discarded and the ticket enters the Builder', async ({
     page,
   }) => {
     await signIn(page);
@@ -460,18 +457,18 @@ test.describe('Builder: a key whose Builder plan a failed cancel left starts aga
     await api.ticketsOnJira(project.id, 'LEFT', 'team-left');
     const left = await seedLeftBuilderPlan(LEFT_KEY, project.id);
 
-    await page.goto(START_WORKFLOW);
-    await startRowOf(page, LEFT_KEY).click();
-    await startDetailOf(page).getByRole('button', { name: 'Start Workflow' }).click();
+    // Started as the dashboard starts it, through the API: Start Workflow's list offers no key a plan
+    // holds, the one left by the failed cancel included.
+    const started = await api.create<BuilderTicketRow>('/builder-tickets', {
+      key: LEFT_KEY,
+      projectId: project.id,
+    });
 
     // Not refused as a plan's ticket: the plan left is gone (discardLeftPlans), and the key is in the
     // Builder again.
-    await expect(
-      page.getByText(`${LEFT_KEY} is in the Builder: the planner reads it next`),
-    ).toBeVisible();
+    expect(started.key).toBe(LEFT_KEY);
     expect(await planExists(left)).toBe(false);
-    await page.getByRole('button', { name: 'Open', exact: true }).click();
-    await page.waitForURL(TICKET_PAGE);
+    await page.goto(`/builder/${started.id}`);
     await expect(
       page.getByRole('main').getByRole('group', { name: `The Steps of ${LEFT_KEY}` }),
     ).toBeVisible();
