@@ -70,7 +70,8 @@ const FILMED_THEME = 'light';
 // are written there, never in the member's; its control plane the stack's API; its feed of updates
 // the fake vendors' one; the Node that runs its Runner the one given — the test's own, or the one of
 // nodeWithFakeNpm. Filmed into the test's folder, at the size and in the theme of its look; started
-// with the options given besides.
+// with the options given besides. Its display is the machine's: on Linux the X server xvfb-run gives
+// the tests (DISPLAY, XAUTHORITY), on macOS none, where the two are left empty and read by nobody.
 const launchOf = (
   home: string,
   controlPlane: string,
@@ -89,6 +90,8 @@ const launchOf = (
       TILLERLY_DATA_DIR: dataDirOf(home),
       TILLERLY_TEST_RUNNER_NODE: node,
       TILLERLY_TEST_RUNNER_SCRIPT: FAKE_RUNNER,
+      DISPLAY: process.env.DISPLAY ?? '',
+      XAUTHORITY: process.env.XAUTHORITY ?? '',
     },
     recordVideo: { dir: test.info().outputDir, size: look.video },
     colorScheme: look.colorScheme,
@@ -127,7 +130,8 @@ export const launchFollowingSystem = (
 // The app started on this machine's API: no --url, its data folder the local stack's application's
 // folder, where the API's service keeps endpoint.json; the local secret read from the end-to-end
 // tests' keychain, never the member's — an application not installed honours it. Filmed at the
-// dashboard's window's size. A Runner silent for a minute is repaired (D205), or for as long as given.
+// dashboard's window's size, on the machine's display as launchOf's. A Runner silent for a minute is
+// repaired (D205), or for as long as given.
 export const launchOnThisMachine = (
   home: string,
   testKeychain: string,
@@ -150,6 +154,8 @@ export const launchOnThisMachine = (
       TILLERLY_TEST_RUNNER_NODE: process.execPath,
       TILLERLY_TEST_RUNNER_SCRIPT: FAKE_RUNNER,
       TILLERLY_TEST_KEYCHAIN: testKeychain,
+      DISPLAY: process.env.DISPLAY ?? '',
+      XAUTHORITY: process.env.XAUTHORITY ?? '',
     },
     recordVideo: { dir: test.info().outputDir, size: DASHBOARD_VIDEO_SIZE },
   });
