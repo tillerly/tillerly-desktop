@@ -1250,6 +1250,15 @@ package keeps its own, which its hello tells.
   and version to `bundle/runner/package.json`; without it every start fails and launchd starts it again
   every ten seconds. The end-to-end tests drive the application with a fake Runner, so one test starts
   the real one, copied away from the repository (`runCarriedRunner`, `local-edition.spec.ts`).
+- **An application not installed is started on its folder, or it has Electron's version — "0.0" on
+  Linux.** Given the file, `electron bundle/desktop/main.js`, Electron reads no `package.json` and
+  `app.getVersion()` answers its own binary's: 44.x on macOS (`Electron.app`'s Info.plist), `"0.0"` on
+  Linux, which electron-updater refuses when it is first read (`ERR_UPDATER_INVALID_VERSION`, in
+  `ElectronAppUpdater`'s constructor): the start ends before a window, and every spec through Electron
+  failed on the Linux CI with `firstWindow` closed. Given the folder, `electron apps/desktop` — `npm run
+  app` and `app:dev` (`electron .`), and the end-to-end tests' launcher (`runner-app.ts`) —, Electron
+  reads its `package.json`, its `main` the bundle's main.js and its version the application's;
+  `tillerly-desktop.spec.ts` reads it back. Installed, the asar's `package.json` gives it.
 - **`install` forgets the person's variables.** It writes the service from the application's own
   (`ServiceInstallUtils.unitOf`, no name chosen): repairing a service that is there with it would drop
   `HTTPS_PROXY` and the others without a word. A service there is written again by `env` with nothing

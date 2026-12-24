@@ -250,11 +250,17 @@ test.describe('Tillerly Desktop: the dashboard in the application (D180)', () =>
     }
   });
 
-  test('Given a newer Tillerly Desktop on the feed, when the member has signed in in the window, then the dashboard says it is available at its top, with Download and Later; Later hides it (D181)', async () => {
+  test('Given a newer Tillerly Desktop on the feed, when the member has signed in in the window, then the dashboard says it is available at its top, with Download and Later; Later hides it — the version the updater compares with the feed’s is the application’s own, not Electron’s (D181)', async () => {
     const home = mkdtempSync('/tmp/tl-e2e-desktop-');
     const app = await started(home);
     try {
       const dashboard = await dashboardOf(app);
+      // electron-updater compares the feed with app.getVersion(): the package's, read by Electron from
+      // the folder it is started on — given the main.js file, Linux answers "0.0", which the updater
+      // refuses at the start.
+      expect(await app.evaluate(({ app: electron }) => electron.getVersion())).toBe(
+        DESKTOP_VERSION,
+      );
       await dashboard.waitForURL(`${DASHBOARD_ORIGIN}/sign-in`);
       await signInInApp(dashboard);
 

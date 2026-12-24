@@ -29,8 +29,11 @@ import type { SystemTheme } from './support.types';
 // Tillerly Desktop as its bundles hold it (D157, D200): its main process in the desktop's bundle,
 // which the stack builds (global-setup.ts) — started by its path, never imported (D131) —, driving the
 // fake Runner of e2e/vendors instead of the Runner and the services of the machine (TILLERLY_TEST_RUNNER_*,
-// honoured by an application not installed).
-const APP_MAIN = resolve(ROOT, 'apps', 'desktop', 'bundle', 'desktop', 'main.js');
+// honoured by an application not installed). Started as its package's folder, as `npm run app` starts
+// it (`electron .`, its `main` the bundle's main.js): so Electron reads its package.json and the
+// application has its version — given the main.js file, Electron answers its own, "0.0" on Linux,
+// which electron-updater refuses, ending the start before a window.
+const APP_FOLDER = resolve(ROOT, 'apps', 'desktop');
 // The fake Runner, beside the other stand-ins of e2e/vendors, started by its path.
 const FAKE_RUNNER = resolve(ROOT, 'e2e', 'vendors', 'fake-runner.mts');
 // Electron's binary, which a person's second start runs as the first did.
@@ -80,7 +83,7 @@ const launchOf = (
   options: readonly string[] = [],
 ): Promise<ElectronApplication> =>
   _electron.launch({
-    args: [APP_MAIN, '--url', controlPlane, '--update-feed', UPDATE_FEED, MOCK_KEYCHAIN].concat(
+    args: [APP_FOLDER, '--url', controlPlane, '--update-feed', UPDATE_FEED, MOCK_KEYCHAIN].concat(
       options,
     ),
     env: {
@@ -139,7 +142,7 @@ export const launchOnThisMachine = (
 ): Promise<ElectronApplication> =>
   _electron.launch({
     args: [
-      APP_MAIN,
+      APP_FOLDER,
       '--update-feed',
       UPDATE_FEED,
       '--repair-after',
@@ -264,7 +267,7 @@ export const removeHome = (home: string): void =>
 // Tillerly Desktop started again with --url <control plane> while it runs, as a person starts it a
 // second time: Electron on the same main process, which finds the app there, tells it and quits.
 export const startAgain = async (home: string, controlPlane: string): Promise<void> => {
-  await promisify(execFile)(ELECTRON, [APP_MAIN, '--url', controlPlane, MOCK_KEYCHAIN], {
+  await promisify(execFile)(ELECTRON, [APP_FOLDER, '--url', controlPlane, MOCK_KEYCHAIN], {
     env: environmentOf(home),
     timeout: COMMAND_MS,
   });
