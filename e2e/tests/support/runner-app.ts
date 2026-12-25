@@ -55,6 +55,11 @@ export const DASHBOARD_VIDEO_SIZE = { width: 1280, height: 800 } as const;
 // Electron's own keychain stands in for the system's (Chromium's switch): the safeStorage of the
 // application under test never touches the member's Keychain (D180).
 const MOCK_KEYCHAIN = '--use-mock-keychain';
+// The end-to-end tests' keychain, in the test's home and empty, named to an app with another control
+// plane: it keeps the desktop sign-in as a machine with a keyring does, whatever the machine — the
+// Linux runner of CI has none, and an app there would keep the token in memory and open This machine
+// at each start. An application not installed alone honours it (TestKeychain).
+const testKeychainOf = (home: string): string => join(home, 'test-keychain.json');
 // The dashboard's origin in the application's window (D180), and a Machine confirmation's, a file.
 export const DASHBOARD_ORIGIN = 'tillerly-app://dashboard';
 
@@ -93,6 +98,7 @@ const launchOf = (
       TILLERLY_DATA_DIR: dataDirOf(home),
       TILLERLY_TEST_RUNNER_NODE: node,
       TILLERLY_TEST_RUNNER_SCRIPT: FAKE_RUNNER,
+      TILLERLY_TEST_KEYCHAIN: testKeychainOf(home),
       DISPLAY: process.env.DISPLAY ?? '',
       XAUTHORITY: process.env.XAUTHORITY ?? '',
     },

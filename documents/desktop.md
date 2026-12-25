@@ -134,6 +134,9 @@ sequenceDiagram
   `KEEPING_OF`), in memory only, and the dashboard opens at each start on Settings › This machine, which
   says "This machine has no keyring: Tillerly keeps your sign-in until it quits, and you sign in again at
   each start." (`MachineNotices`). A ciphertext this keychain does not decrypt is no token: the person signs in.
+  With the end-to-end tests' keychain named (`TILLERLY_TEST_KEYCHAIN`, an application not installed,
+  `LocalSecretChoiceUtils`), the port is [`TestKeychain`](../apps/desktop/src/app/sign-in/test-keychain.adapter.ts):
+  a machine with a keyring whatever the machine, its ciphertext still safeStorage's.
   It is held and kept **with the control plane that issued it** (`HeldSignIn`, the file's
   `controlPlane`), and the forwarder is given it for that one only (`tokenFor`): whatever is asked of
   another between a later start's `--url` and the token forgotten goes with no bearer. A file of an
@@ -1259,6 +1262,15 @@ package keeps its own, which its hello tells.
   app` and `app:dev` (`electron .`), and the end-to-end tests' launcher (`runner-app.ts`) —, Electron
   reads its `package.json`, its `main` the bundle's main.js and its version the application's;
   `tillerly-desktop.spec.ts` reads it back. Installed, the asar's `package.json` gives it.
+- **The Linux runner of CI has no keyring, and gnome-keyring does not give it one.** There
+  `safeStorage.getSelectedStorageBackend()` answers `basic_text`: the token is kept in memory, the
+  dashboard opens on Settings › This machine after the sign-in instead of Work, and `sign-in.json` is
+  never written. A gnome-keyring unlocked on a session bus, the bus and `XDG_CURRENT_DESKTOP=GNOME`
+  given to Electron, `--password-store=gnome-libsecret`: Electron 44 still answered `basic_text`, in
+  an Ubuntu 24.04 container, even after an encryption succeeded. So every launcher of the end-to-end
+  tests names the tests' keychain (`TILLERLY_TEST_KEYCHAIN`, `runner-app.ts`), and the sign-in's key
+  is kept as with a keyring (`TestKeychain`); the no-keyring path is `sign-in-token.spec.ts`'s. Whether
+  a real GNOME or KDE desktop gets `gnome_libsecret` or `kwallet` from Electron 44 is tried by hand.
 - **An Electron started again needs the display too**: `startAgain` gives it `DISPLAY` and
   `XAUTHORITY` as `launchOf` does, or on Linux it ends with "Missing X server or $DISPLAY".
 - **`install` forgets the person's variables.** It writes the service from the application's own
