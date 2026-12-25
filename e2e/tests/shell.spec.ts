@@ -62,7 +62,9 @@ test.describe('The sidebar collapsed to its icons (D218)', () => {
     // From the keyboard, as from the pointer.
     await page.keyboard.press('Enter');
     await menu.getByRole('menuitem', { name: /^Projects/ }).click();
-    await expect(page).toHaveURL(/\/settings\/projects$/);
+    // Projects, opened on its first project once its list is read (FirstProjectRedirect): the section,
+    // with its project or before it.
+    await expect(page).toHaveURL(/\/settings\/projects(\/[^/?]+)?$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Projects' })).toBeVisible();
 
     await page.getByRole('link', { name: 'Outcomes', exact: true }).click();

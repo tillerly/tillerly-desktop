@@ -322,6 +322,11 @@ sequenceDiagram
 
 ## Gotchas
 
+- **A section that opens on its first item has its bare address for a moment only.** `/settings/projects`
+  and `/settings/connectors` go, `replace`, to an item once their list is read (`FirstProjectRedirect`,
+  `FirstConnectorRedirect`, [app-shell](app-shell.md)): a spec that asserts the bare address passes where
+  the list is slow and fails where it is quick — on GitHub's runner, not on a Mac. A spec asserts the
+  section, with its item or before it (`session-stops.spec.ts`, `shell.spec.ts`).
 - **A test that changes rows every spec shares restores them in a `finally`.** The stack's database is
   every spec's: a project's Tickets linked for one test of `builder-ticket.spec.ts` and left linked by a
   failure before its last line made `builder.spec.ts` read the ACME tickets through it, and fail far from
