@@ -1273,6 +1273,14 @@ package keeps its own, which its hello tells.
   a real GNOME or KDE desktop gets `gnome_libsecret` or `kwallet` from Electron 44 is tried by hand.
 - **An Electron started again needs the display too**: `startAgain` gives it `DISPLAY` and
   `XAUTHORITY` as `launchOf` does, or on Linux it ends with "Missing X server or $DISPLAY".
+- **On Linux a child of Electron keeps Electron's files**: a descriptor that is not close-on-exec
+  passes to every process the main process starts, and Chromium's — its leveldb, its shared memory,
+  its sockets — are not; macOS's spawn closes them all (`POSIX_SPAWN_CLOEXEC_DEFAULT`). The fake
+  Runner's service, started by the application's `service install`, outlived Electron holding
+  Playwright's connection, and every `app.close()` of a spec that paired waited for its timeout. The
+  fake starts its service as launchd and systemd do, with nothing of who installed it
+  (`DETACHED_START`, `e2e/vendors/fake-runner.mts`); the Runner's real service is started by the
+  service manager, never by the application.
 - **`install` forgets the person's variables.** It writes the service from the application's own
   (`ServiceInstallUtils.unitOf`, no name chosen): repairing a service that is there with it would drop
   `HTTPS_PROXY` and the others without a word. A service there is written again by `env` with nothing
