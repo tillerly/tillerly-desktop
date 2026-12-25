@@ -229,12 +229,15 @@ export const focusDashboard = (app: ElectronApplication): Promise<void> =>
 
 export const dataDirOf = (home: string): string => join(home, 'data');
 
-// The environment of a command typed in the test's home: its data folder, never the member's.
+// The environment of a command typed in the test's home: its data folder, never the member's; and the
+// machine's display, which an Electron started again needs on Linux (launchOf's).
 const environmentOf = (home: string): NodeJS.ProcessEnv => ({
   PATH: process.env.PATH ?? '',
   HOME: home,
   LANG: 'en_US.UTF-8',
   TILLERLY_DATA_DIR: dataDirOf(home),
+  DISPLAY: process.env.DISPLAY ?? '',
+  XAUTHORITY: process.env.XAUTHORITY ?? '',
 });
 
 // A machine paired already, its service installed and its Runner online: the fake Runner's credentials

@@ -1259,6 +1259,8 @@ package keeps its own, which its hello tells.
   app` and `app:dev` (`electron .`), and the end-to-end tests' launcher (`runner-app.ts`) —, Electron
   reads its `package.json`, its `main` the bundle's main.js and its version the application's;
   `tillerly-desktop.spec.ts` reads it back. Installed, the asar's `package.json` gives it.
+- **An Electron started again needs the display too**: `startAgain` gives it `DISPLAY` and
+  `XAUTHORITY` as `launchOf` does, or on Linux it ends with "Missing X server or $DISPLAY".
 - **`install` forgets the person's variables.** It writes the service from the application's own
   (`ServiceInstallUtils.unitOf`, no name chosen): repairing a service that is there with it would drop
   `HTTPS_PROXY` and the others without a word. A service there is written again by `env` with nothing
