@@ -1,7 +1,3 @@
-> **Not released yet.** The first version is being prepared: there is nothing to download, and it
-> is not to be relied on yet. What its security does not cover is written in
-> [the known limits](SECURITY.md#known-limits).
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="design/dashboard/brand/tillerly-lockup-white.svg">
   <img src="design/dashboard/brand/tillerly-lockup-black.svg" alt="Tillerly" width="240">
