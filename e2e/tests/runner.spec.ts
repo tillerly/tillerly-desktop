@@ -103,6 +103,9 @@ test.describe('Settings › This machine and Worktrees in a browser: a machine p
     await expect(none.locator('svg.lucide-bot')).toBeVisible();
     await expect(none.locator('[data-glyph]')).toHaveAttribute('data-glyph', 'unset');
     await page.getByRole('button', { name: 'Pair with this code' }).click();
+    // Sent, the code leaves the URL before the page reads the Runner paired: Pair another machine never
+    // opens on the code just spent.
+    await expect(page).not.toHaveURL(/[?&]code=/);
     await expect(page.getByRole('heading', { name: 'Connecting…' })).toBeVisible();
     await expect(page.getByText('e2e-laptop', { exact: true })).toBeVisible();
     // Paired and not connected yet: the turning arc on the bot.
