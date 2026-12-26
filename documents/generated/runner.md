@@ -263,7 +263,7 @@ The prose is in [the node](../runner.md).
 
 ## Tests
 
-80 specs, 525 tests.
+80 specs, 523 tests.
 
 - [`apps/api/test/common/kept-alive-stream.spec.ts`](../../apps/api/test/common/kept-alive-stream.spec.ts) — 3 tests. `KeptAliveStreamUtils` (D194), the skeleton of the Runner's stream and of its app's: its first events, then what is pushed, the comment between them every keepaliveMs; closed once, by this side's end or by its subscriber leaving.
   - KeptAliveStreamUtils: a stream kept alive until either side closes it — 3

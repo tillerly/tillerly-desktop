@@ -10,7 +10,7 @@ The prose is in [the node](../desktop.md).
 
 ## Where it lives
 
-327 files, each told by its own comment, kind or name.
+325 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -342,7 +342,7 @@ The prose is in [the node](../desktop.md).
 
 ## Tests
 
-79 specs, 543 tests.
+77 specs, 535 tests.
 
 - [`apps/api/test/integration/notifications.spec.ts`](../../apps/api/test/integration/notifications.spec.ts) — 15 tests. What waits for a member, told to their Runner app (D158), on the service started whole over a migrated PostgreSQL database: GET /api/runner/notifications opened with the Runner's token, a notification for a human action opened (a stopped session's first question its title), a build failed and a pull request opened on a ticket of theirs, another actor's session that failed — and none for a passed build, a resolver's failed session (its human action says it), another member's, a kind the member muted (D161), or a stream with no Runner's token; a stream that opens begins with the count of what waits (waiting, D161), and the member's mutes are read and written with the Runner's token. A Runner revoked has its stream closed.
   - The Runner app’s notifications (D158), on the service started whole — 15
