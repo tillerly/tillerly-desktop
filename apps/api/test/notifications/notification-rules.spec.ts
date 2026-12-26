@@ -64,16 +64,16 @@ describe('ToldEventsUtils', () => {
   test('Given a recent event, when it is delivered twice, then it is told the first time only', () => {
     const told = new ToldEventsUtils();
 
-    expect(told.firstTime(storedAt(1, 1_000), NOW)).toBe(true);
-    expect(told.firstTime(storedAt(1, 1_000), NOW)).toBe(false);
-    expect(told.firstTime(storedAt(2, 1_000), NOW)).toBe(true);
+    expect(told.tellOnce(storedAt(1, 1_000), NOW)).toBe(true);
+    expect(told.tellOnce(storedAt(1, 1_000), NOW)).toBe(false);
+    expect(told.tellOnce(storedAt(2, 1_000), NOW)).toBe(true);
   });
 
   test('Given an event older than the freshness, when it is delivered — after a restart, or again after a failure —, then it is not told', () => {
     const told = new ToldEventsUtils();
 
-    expect(told.firstTime(storedAt(3, NOTIFICATION_FRESH_MS + 1), NOW)).toBe(false);
-    expect(told.firstTime(storedAt(4, NOTIFICATION_FRESH_MS), NOW)).toBe(true);
+    expect(told.tellOnce(storedAt(3, NOTIFICATION_FRESH_MS + 1), NOW)).toBe(false);
+    expect(told.tellOnce(storedAt(4, NOTIFICATION_FRESH_MS), NOW)).toBe(true);
   });
 });
 

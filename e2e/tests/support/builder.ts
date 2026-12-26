@@ -69,6 +69,38 @@ export const seedBuilderTicket = (ticket: SeededBuilderTicket): Promise<string> 
     return id;
   });
 
+// The member's Builder plan of a key that no Builder ticket holds, as a cancel that failed after its
+// Builder ticket was deleted leaves it: a plan of theirs, on the project, its T1 the key, imported —
+// the Builder's own origin. Start discards it, and the key starts again. Its id.
+export const seedLeftBuilderPlan = (key: string, projectId: string): Promise<string> =>
+  onE2eDatabase(async (client) => {
+    await client.query(`DELETE FROM builder_tickets WHERE key = $1`, [key]);
+    const id = randomUUID();
+    await client.query(
+      `INSERT INTO plans (id, tenant_id, owner_id, title, status, created_at, updated_at)
+       SELECT $1, tenant_id, member_id, $2, 'draft', now(), now() FROM projects WHERE id = $3`,
+      [id, `Left by a failed cancel of ${key}`, projectId],
+    );
+    await client.query(`INSERT INTO plans_projects (plan_id, project_id) VALUES ($1, $2)`, [
+      id,
+      projectId,
+    ]);
+    await client.query(
+      `INSERT INTO plan_tickets (id, plan_id, project_id, position, type, title, impacted_service,
+         story_points, description, ticket_key, origin, created_at, updated_at)
+       VALUES ($1, $2, $3, 1, 'task', $4, '', 1, '', $4, 'imported', now(), now())`,
+      [randomUUID(), id, projectId, key],
+    );
+    return id;
+  });
+
+// The plan of that id, while it is there.
+export const planExists = (id: string): Promise<boolean> =>
+  onE2eDatabase(async (client) => {
+    const { rowCount } = await client.query(`SELECT 1 FROM plans WHERE id = $1`, [id]);
+    return rowCount === 1;
+  });
+
 // A seeded Builder ticket merged now: its merge Step done at this moment, as the Builder writes it
 // when the pull request is merged — what Outcomes counts (D149).
 export const markMergedNow = (builderTicketId: string): Promise<void> =>

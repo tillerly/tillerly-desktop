@@ -40,13 +40,13 @@ export class AppMachineChangesService {
   // it names leads to no folder of this machine.
   async change(change: MachineChange): Promise<boolean> {
     if (this.underWay || this.commands.busy.value !== null) {
-      return this.commands.said({ ok: false, said: this.words.t('changeUnderWay') }, null);
+      return this.commands.keepOutcome({ ok: false, said: this.words.t('changeUnderWay') }, null);
     }
     this.underWay = true;
     try {
       const named = await this.links.named(change);
       return await (named === null
-        ? this.commands.said({ ok: false, said: this.words.t('link.nowhere') }, null)
+        ? this.commands.keepOutcome({ ok: false, said: this.words.t('link.nowhere') }, null)
         : this.confirmed(this.changes.planOf(named, this.host.homeDir)));
     } finally {
       this.underWay = false;
@@ -67,7 +67,7 @@ export class AppMachineChangesService {
         Promise.resolve({ ok: true, said: '' }),
       ),
     );
-    return this.commands.said(result, null);
+    return this.commands.keepOutcome(result, null);
   }
 
   private did(step: MachineStep): Promise<CommandResult> {

@@ -124,6 +124,12 @@ export interface PlanRow {
   activeRun: { id: string } | null;
 }
 
+// A Builder ticket as POST /builder-tickets answers it: its id, and the key it was started for.
+export interface BuilderTicketRow {
+  id: string;
+  key: string;
+}
+
 // A ticket a resolver would have claimed, put in the stack's database by a test: the dashboard has no
 // form for one.
 export interface SeededTicket {

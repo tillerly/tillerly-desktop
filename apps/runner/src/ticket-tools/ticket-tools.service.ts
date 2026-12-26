@@ -71,7 +71,7 @@ export class TicketToolsService {
     const place = this.placeOf(session, ticket);
     return this.turns.inTurn(place.clone, async () => {
       const commit = assertFound(
-        await this.repositories.head(place, session.stopping),
+        await this.repositories.reconfiguredHead(place, session.stopping),
         () => new TicketBranchHasNoCommit(place.key, place.branch),
       );
       const pushed = await this.repositories.push(place, commit, session.stopping);

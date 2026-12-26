@@ -70,7 +70,10 @@ export class AppPauseService implements OnApplicationBootstrap, OnApplicationShu
   // Pause, Resume or Stop now: whether the API took it, its failure kept for the window.
   async choose(sessions: SessionsChoice): Promise<boolean> {
     const paused = await this.asked(PAUSE_ROUTE, { sessions });
-    return this.commands.said({ ok: paused !== null, said: this.words.t('pause.notTaken') }, null);
+    return this.commands.keepOutcome(
+      { ok: paused !== null, said: this.words.t('pause.notTaken') },
+      null,
+    );
   }
 
   private async read(): Promise<void> {
