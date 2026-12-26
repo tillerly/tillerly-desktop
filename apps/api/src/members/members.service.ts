@@ -55,12 +55,12 @@ export class MembersService {
     return assertFound(await this.members.meOf(userId), () => new NotSignedIn());
   }
 
-  // The organization's members, for one of its members or for the platform's registry (D114).
   // Every member of the tenant by name, its owner alone in a person's own (Outcomes).
   namesIn(tenant: TenantRef): Promise<OwnerView[]> {
     return this.members.namesIn(tenant);
   }
 
+  // The organization's members, for one of its members or for the platform's registry (D114).
   async list(tenant: TenantRef): Promise<MemberView[]> {
     const members = await this.members.list(tenant);
     const teams = await this.memberships.ofMembers(
