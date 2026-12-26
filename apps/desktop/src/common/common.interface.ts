@@ -19,19 +19,6 @@ export interface JsonColumn<T> {
   fallback: T;
 }
 
-// A value kept in memory until it expires (TtlCacheUtils): one rebuilt from the database or the remote
-// service, never a decision.
-export interface TtlEntry<V> {
-  value: V;
-  expiresAt: number;
-}
-
-// How long a value is kept, from when (now, unless said).
-export interface TtlOptions {
-  ttlMs: number;
-  now?: number;
-}
-
 export interface ExecResult {
   code: number;
   stdout: string;

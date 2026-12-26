@@ -76,11 +76,6 @@ export class ElectronDesktop extends Desktop implements OnApplicationShutdown {
       click: () => this.clicked(item.action),
     }),
     separator: () => ({ type: 'separator' }),
-    submenu: (item) => ({
-      label: item.label,
-      enabled: item.enabled,
-      submenu: item.items.map((child) => this.templateOf(child)),
-    }),
   };
 
   // The web contents of each window, while it is open.
@@ -329,10 +324,6 @@ export class ElectronDesktop extends Desktop implements OnApplicationShutdown {
 
   handleLinks(): void {
     app.setAsDefaultProtocolClient(OUTSIDE_LINK_SCHEME);
-  }
-
-  handOver(): void {
-    app.releaseSingleInstanceLock();
   }
 
   quit(): void {

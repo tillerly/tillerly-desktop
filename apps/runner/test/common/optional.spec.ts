@@ -1,9 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { OptionalUtils } from '../../src/common/utils/optional.utils';
 
-// OptionalUtils, the Runner's own copy (D96): a value made a list of one item or none, items and
-// fields that come only when a condition holds, and the present fields of a record — a false, a
-// zero or an empty text kept.
+// OptionalUtils, the Runner's own copy (D96): a value made a list of one item or none, and items
+// that come only when a condition holds.
 
 const optional = new OptionalUtils();
 
@@ -21,16 +20,5 @@ describe('OptionalUtils: what only some cases have, named', () => {
     expect(optional.itemsWhen(true, items)).toStrictEqual(['--add-dir', '/repos/cart']);
     expect(optional.itemsWhen(true, items)).not.toBe(items);
     expect(optional.itemsWhen(false, items)).toStrictEqual([]);
-  });
-
-  test('Given fields some of which are null or undefined, when the present ones are asked, then those are left out and a false, a zero or an empty text are kept', () => {
-    expect(
-      optional.presentFields({ worktree: null, cancel: undefined, ok: false, count: 0, text: '' }),
-    ).toStrictEqual({ ok: false, count: 0, text: '' });
-  });
-
-  test('Given fields and a condition, when they are asked, then they come only when it holds', () => {
-    expect(optional.fieldsWhen(true, { planTicketId: null })).toStrictEqual({ planTicketId: null });
-    expect(optional.fieldsWhen(false, { planTicketId: null })).toStrictEqual({});
   });
 });

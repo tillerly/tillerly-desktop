@@ -170,14 +170,13 @@ export interface AppView {
   signIn: SignInView;
 }
 
-// One item of the tray's menu (TrayMenuUtils), every field written: a line of text, an action, a
-// separator, or a submenu of items.
+// One item of the tray's menu (TrayMenuUtils), every field written: a line of text, an action or a
+// separator.
 export interface MenuItemSpec {
-  kind: 'text' | 'action' | 'separator' | 'submenu';
+  kind: 'text' | 'action' | 'separator';
   label: string;
   action: AppAction | null;
   enabled: boolean;
-  items: MenuItemSpec[];
 }
 
 // A question asked before an action: its title, what follows, and the button that does it.
