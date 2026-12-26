@@ -63,7 +63,7 @@ Every ticket goes through the same seven steps, and you can see where each one i
 
 ## Get started
 
-You need a Mac or a Linux computer (Windows is not supported), [Claude
+You need a Mac (Linux and Windows are not supported yet), [Claude
 Code](https://claude.com/claude-code) with your Claude account or an Anthropic API key, and git.
 
 1. Install Tillerly Desktop. The first version, for the Mac, will be on the
