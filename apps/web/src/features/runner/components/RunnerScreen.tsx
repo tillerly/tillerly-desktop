@@ -14,7 +14,7 @@ interface RunnerScreenProps {
   machine: DesktopMachine | null;
   // The code of the link the Runner printed, or none.
   linkedCode: string;
-  onPaired: () => void;
+  onSent: () => void;
 }
 
 // The machine's own settings, which only the application reaches: in a browser, where they are.
@@ -33,14 +33,14 @@ const Settings = ({ machine }: Pick<RunnerScreenProps, 'machine'>) => {
 };
 
 // No machine paired: in a browser, how one is; in the application, its state first — it pairs itself.
-const Unpaired = ({ mine, machine, linkedCode, onPaired }: RunnerScreenProps) => {
+const Unpaired = ({ mine, machine, linkedCode, onSent }: RunnerScreenProps) => {
   if (machine === null) {
-    return <NoMachine inApplication={false} linkedCode={linkedCode} onPaired={onPaired} />;
+    return <NoMachine inApplication={false} linkedCode={linkedCode} onSent={onSent} />;
   }
   return (
     <>
       <MachineState mine={mine} machine={machine} />
-      <NoMachine inApplication linkedCode={linkedCode} onPaired={onPaired} />
+      <NoMachine inApplication linkedCode={linkedCode} onSent={onSent} />
       <Settings machine={machine} />
     </>
   );
@@ -50,22 +50,22 @@ const Paired = ({
   mine,
   machine,
   linkedCode,
-  onPaired,
+  onSent,
   runner,
 }: RunnerScreenProps & { runner: RunnerView }) => (
   <>
     <MachineState mine={mine} machine={machine} />
     <RunnerNotice runner={runner} inApplication={machine !== null} />
     <Settings machine={machine} />
-    <PairAnother runner={runner} linkedCode={linkedCode} onPaired={onPaired} />
+    <PairAnother runner={runner} linkedCode={linkedCode} onSent={onSent} />
   </>
 );
 
 // Settings › This machine once it is read (D206): its state, what the page warns of, its settings, and the
 // way to pair one — or another in its place.
-export const RunnerScreen = ({ mine, machine, linkedCode, onPaired }: RunnerScreenProps) => {
+export const RunnerScreen = ({ mine, machine, linkedCode, onSent }: RunnerScreenProps) => {
   if (mine.runner === null) {
-    return <Unpaired mine={mine} machine={machine} linkedCode={linkedCode} onPaired={onPaired} />;
+    return <Unpaired mine={mine} machine={machine} linkedCode={linkedCode} onSent={onSent} />;
   }
   return (
     <Paired
@@ -73,7 +73,7 @@ export const RunnerScreen = ({ mine, machine, linkedCode, onPaired }: RunnerScre
       mine={mine}
       machine={machine}
       linkedCode={linkedCode}
-      onPaired={onPaired}
+      onSent={onSent}
     />
   );
 };

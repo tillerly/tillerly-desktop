@@ -118,6 +118,16 @@ const FILES = {
 const VERSION = '0.3.0';
 const POLL_MS = 200;
 const SERVE_WAIT_MS = 5_000;
+// The service's Runner starts with nothing of who installed it, as launchd and systemd start it: the
+// command closes every descriptor above stderr, then becomes the Runner. Installed by Tillerly Desktop,
+// it would otherwise hold Electron's files and sockets — Playwright's connection among them — once
+// Electron ended, and the app's close would wait for it: on Linux, where a child keeps whatever is not
+// close-on-exec; macOS's spawn closes them itself, and lists no /proc, so nothing is closed there.
+const DETACHED_START: readonly string[] = [
+  '-c',
+  'for fd in /proc/$$/fd/*; do n=${fd##*/}; [ "$n" -gt 2 ] && eval "exec $n>&-"; done 2>/dev/null; exec "$@"',
+  'fake-runner-service',
+];
 
 const EMPTY: FakeState = {
   installed: false,
@@ -281,11 +291,15 @@ const untilStopped = (stop: () => void): void => {
 const startServing = async (): Promise<void> => {
   const state = read();
   if (alive(state.serving)) return;
-  const child = spawn(process.execPath, [process.argv[1] ?? '', 'serve'], {
-    detached: true,
-    stdio: 'ignore',
-    env: process.env,
-  });
+  const child = spawn(
+    'bash',
+    DETACHED_START.concat([process.execPath, process.argv[1] ?? '', 'serve']),
+    {
+      detached: true,
+      stdio: 'ignore',
+      env: process.env,
+    },
+  );
   child.unref();
   write(withServing(read(), child.pid ?? null));
   const deadline = Date.now() + SERVE_WAIT_MS;

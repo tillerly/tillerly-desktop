@@ -29,8 +29,11 @@ import type { SystemTheme } from './support.types';
 // Tillerly Desktop as its bundles hold it (D157, D200): its main process in the desktop's bundle,
 // which the stack builds (global-setup.ts) — started by its path, never imported (D131) —, driving the
 // fake Runner of e2e/vendors instead of the Runner and the services of the machine (TILLERLY_TEST_RUNNER_*,
-// honoured by an application not installed).
-const APP_MAIN = resolve(ROOT, 'apps', 'desktop', 'bundle', 'desktop', 'main.js');
+// honoured by an application not installed). Started as its package's folder, as `npm run app` starts
+// it (`electron .`, its `main` the bundle's main.js): so Electron reads its package.json and the
+// application has its version — given the main.js file, Electron answers its own, "0.0" on Linux,
+// which electron-updater refuses, ending the start before a window.
+const APP_FOLDER = resolve(ROOT, 'apps', 'desktop');
 // The fake Runner, beside the other stand-ins of e2e/vendors, started by its path.
 const FAKE_RUNNER = resolve(ROOT, 'e2e', 'vendors', 'fake-runner.mts');
 // Electron's binary, which a person's second start runs as the first did.
@@ -52,6 +55,11 @@ export const DASHBOARD_VIDEO_SIZE = { width: 1280, height: 800 } as const;
 // Electron's own keychain stands in for the system's (Chromium's switch): the safeStorage of the
 // application under test never touches the member's Keychain (D180).
 const MOCK_KEYCHAIN = '--use-mock-keychain';
+// The end-to-end tests' keychain, in the test's home and empty, named to an app with another control
+// plane: it keeps the desktop sign-in as a machine with a keyring does, whatever the machine — the
+// Linux runner of CI has none, and an app there would keep the token in memory and open This machine
+// at each start. An application not installed alone honours it (TestKeychain).
+const testKeychainOf = (home: string): string => join(home, 'test-keychain.json');
 // The dashboard's origin in the application's window (D180), and a Machine confirmation's, a file.
 export const DASHBOARD_ORIGIN = 'tillerly-app://dashboard';
 
@@ -80,7 +88,7 @@ const launchOf = (
   options: readonly string[] = [],
 ): Promise<ElectronApplication> =>
   _electron.launch({
-    args: [APP_MAIN, '--url', controlPlane, '--update-feed', UPDATE_FEED, MOCK_KEYCHAIN].concat(
+    args: [APP_FOLDER, '--url', controlPlane, '--update-feed', UPDATE_FEED, MOCK_KEYCHAIN].concat(
       options,
     ),
     env: {
@@ -90,6 +98,7 @@ const launchOf = (
       TILLERLY_DATA_DIR: dataDirOf(home),
       TILLERLY_TEST_RUNNER_NODE: node,
       TILLERLY_TEST_RUNNER_SCRIPT: FAKE_RUNNER,
+      TILLERLY_TEST_KEYCHAIN: testKeychainOf(home),
       DISPLAY: process.env.DISPLAY ?? '',
       XAUTHORITY: process.env.XAUTHORITY ?? '',
     },
@@ -139,7 +148,7 @@ export const launchOnThisMachine = (
 ): Promise<ElectronApplication> =>
   _electron.launch({
     args: [
-      APP_MAIN,
+      APP_FOLDER,
       '--update-feed',
       UPDATE_FEED,
       '--repair-after',
@@ -226,12 +235,15 @@ export const focusDashboard = (app: ElectronApplication): Promise<void> =>
 
 export const dataDirOf = (home: string): string => join(home, 'data');
 
-// The environment of a command typed in the test's home: its data folder, never the member's.
+// The environment of a command typed in the test's home: its data folder, never the member's; and the
+// machine's display, which an Electron started again needs on Linux (launchOf's).
 const environmentOf = (home: string): NodeJS.ProcessEnv => ({
   PATH: process.env.PATH ?? '',
   HOME: home,
   LANG: 'en_US.UTF-8',
   TILLERLY_DATA_DIR: dataDirOf(home),
+  DISPLAY: process.env.DISPLAY ?? '',
+  XAUTHORITY: process.env.XAUTHORITY ?? '',
 });
 
 // A machine paired already, its service installed and its Runner online: the fake Runner's credentials
@@ -264,7 +276,7 @@ export const removeHome = (home: string): void =>
 // Tillerly Desktop started again with --url <control plane> while it runs, as a person starts it a
 // second time: Electron on the same main process, which finds the app there, tells it and quits.
 export const startAgain = async (home: string, controlPlane: string): Promise<void> => {
-  await promisify(execFile)(ELECTRON, [APP_MAIN, '--url', controlPlane, MOCK_KEYCHAIN], {
+  await promisify(execFile)(ELECTRON, [APP_FOLDER, '--url', controlPlane, MOCK_KEYCHAIN], {
     env: environmentOf(home),
     timeout: COMMAND_MS,
   });
