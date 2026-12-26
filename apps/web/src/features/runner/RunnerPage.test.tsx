@@ -11,6 +11,7 @@ import { server } from '@/mocks/server';
 import { stubDesktopBridge } from '@/test/desktop-bridge';
 import { renderRoutes } from '@/test/render';
 import { RUNNER_PATH } from '@/lib/pages/paths/runner';
+import { runnerKeys } from '@/lib/query/keys/runner';
 import { TENANT_ROUTE, tenantPathOf } from '@/lib/pages/tenant-paths';
 import { RunnerPage } from './RunnerPage';
 import type { MeView } from '@tillerly/contracts/members/members.types';
@@ -157,6 +158,33 @@ describe('Settings › This machine in a browser, with none paired', () => {
     // The code is spent: the way to pair another machine is closed, never open on it.
     const another = screen.getByRole('button', { name: 'Pair another machine' });
     expect(another.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  test('Given the link its Runner printed, when the page reads the Runner paired before the pairing answers, then the way to pair another machine is closed all the same, never open on the code it spent', async () => {
+    const answer = mineAnswers(myRunnerView(null));
+    let release = (): void => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    server.use(
+      http.put(apiUrl('/runners/mine'), async () => {
+        answer(connecting);
+        await held;
+        return HttpResponse.json(connecting);
+      }),
+    );
+    const { router, client } = openPage(`${RUNNER_PATH}?code=${CODE}`);
+    await screen.findByText(ASKING);
+    await userEvent.click(screen.getByRole('button', { name: 'Pair with this code' }));
+
+    // The page's own read of the Runner answers first, as its polling may.
+    await act(() => client.invalidateQueries({ queryKey: runnerKeys.mine }));
+    expect(await screen.findByRole('heading', { name: 'Connecting…' })).toBeTruthy();
+    release();
+
+    await waitFor(() => expect(router.state.location.search).toBe(''));
+    const another = screen.getByRole('button', { name: 'Pair another machine' });
+    await waitFor(() => expect(another.getAttribute('aria-expanded')).toBe('false'));
   });
 
   test('Given a code the API refuses, when the member pairs, then its message is shown under the code, which stays to be corrected', async () => {

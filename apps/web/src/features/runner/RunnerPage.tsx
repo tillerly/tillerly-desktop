@@ -23,7 +23,7 @@ const Screen = ({ machine }: { machine: MachineRead }) => {
           mine={view}
           machine={machine}
           linkedCode={params.get(CODE_PARAM) ?? ''}
-          onPaired={() => setParams({}, { replace: true })}
+          onSent={() => setParams({}, { replace: true })}
         />
       )}
     </Async>
@@ -31,7 +31,7 @@ const Screen = ({ machine }: { machine: MachineRead }) => {
 };
 
 // Settings › This machine (D206): whether the person's machine works, and what their agents may do on it.
-// The link a Runner prints opens it with its code filled in; once paired, the code leaves the URL.
+// The link a Runner prints opens it with its code filled in; the pairing sent, the code leaves the URL.
 export const RunnerPage = () => {
   const { t } = useTranslation('runner');
   const machine = useMachine();

@@ -205,6 +205,9 @@ they do not settle one question several ways:
 ## 5. Standing constraints
 
 - **Do not commit or push** unless asked.
+- **Every commit is signed off** (`git commit -s`, a tree's commit by a `Signed-off-by:` line of its
+  message): the line names the commit's author, its `user.name` and `user.email`, or the pull
+  request's DCO check refuses it (`CONTRIBUTING.md`, "The sign-off of every commit").
 - **Do not run `npm run build`** to check a change: the gate does not need it,
   and the user usually has `npm run dev` running.
 - **`npm run db:migrate` runs against the real development database**

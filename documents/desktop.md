@@ -134,6 +134,9 @@ sequenceDiagram
   `KEEPING_OF`), in memory only, and the dashboard opens at each start on Settings › This machine, which
   says "This machine has no keyring: Tillerly keeps your sign-in until it quits, and you sign in again at
   each start." (`MachineNotices`). A ciphertext this keychain does not decrypt is no token: the person signs in.
+  With the end-to-end tests' keychain named (`TILLERLY_TEST_KEYCHAIN`, an application not installed,
+  `LocalSecretChoiceUtils`), the port is [`TestKeychain`](../apps/desktop/src/app/sign-in/test-keychain.adapter.ts):
+  a machine with a keyring whatever the machine, its ciphertext still safeStorage's.
   It is held and kept **with the control plane that issued it** (`HeldSignIn`, the file's
   `controlPlane`), and the forwarder is given it for that one only (`tokenFor`): whatever is asked of
   another between a later start's `--url` and the token forgotten goes with no bearer. A file of an
@@ -1252,6 +1255,34 @@ package keeps its own, which its hello tells.
   and version to `bundle/runner/package.json`; without it every start fails and launchd starts it again
   every ten seconds. The end-to-end tests drive the application with a fake Runner, so one test starts
   the real one, copied away from the repository (`runCarriedRunner`, `local-edition.spec.ts`).
+- **An application not installed is started on its folder, or it has Electron's version — "0.0" on
+  Linux.** Given the file, `electron bundle/desktop/main.js`, Electron reads no `package.json` and
+  `app.getVersion()` answers its own binary's: 44.x on macOS (`Electron.app`'s Info.plist), `"0.0"` on
+  Linux, which electron-updater refuses when it is first read (`ERR_UPDATER_INVALID_VERSION`, in
+  `ElectronAppUpdater`'s constructor): the start ends before a window, and every spec through Electron
+  failed on the Linux CI with `firstWindow` closed. Given the folder, `electron apps/desktop` — `npm run
+  app` and `app:dev` (`electron .`), and the end-to-end tests' launcher (`runner-app.ts`) —, Electron
+  reads its `package.json`, its `main` the bundle's main.js and its version the application's;
+  `tillerly-desktop.spec.ts` reads it back. Installed, the asar's `package.json` gives it.
+- **The Linux runner of CI has no keyring, and gnome-keyring does not give it one.** There
+  `safeStorage.getSelectedStorageBackend()` answers `basic_text`: the token is kept in memory, the
+  dashboard opens on Settings › This machine after the sign-in instead of Work, and `sign-in.json` is
+  never written. A gnome-keyring unlocked on a session bus, the bus and `XDG_CURRENT_DESKTOP=GNOME`
+  given to Electron, `--password-store=gnome-libsecret`: Electron 44 still answered `basic_text`, in
+  an Ubuntu 24.04 container, even after an encryption succeeded. So every launcher of the end-to-end
+  tests names the tests' keychain (`TILLERLY_TEST_KEYCHAIN`, `runner-app.ts`), and the sign-in's key
+  is kept as with a keyring (`TestKeychain`); the no-keyring path is `sign-in-token.spec.ts`'s. Whether
+  a real GNOME or KDE desktop gets `gnome_libsecret` or `kwallet` from Electron 44 is tried by hand.
+- **An Electron started again needs the display too**: `startAgain` gives it `DISPLAY` and
+  `XAUTHORITY` as `launchOf` does, or on Linux it ends with "Missing X server or $DISPLAY".
+- **On Linux a child of Electron keeps Electron's files**: a descriptor that is not close-on-exec
+  passes to every process the main process starts, and Chromium's — its leveldb, its shared memory,
+  its sockets — are not; macOS's spawn closes them all (`POSIX_SPAWN_CLOEXEC_DEFAULT`). The fake
+  Runner's service, started by the application's `service install`, outlived Electron holding
+  Playwright's connection, and every `app.close()` of a spec that paired waited for its timeout. The
+  fake starts its service as launchd and systemd do, with nothing of who installed it
+  (`DETACHED_START`, `e2e/vendors/fake-runner.mts`); the Runner's real service is started by the
+  service manager, never by the application.
 - **`install` forgets the person's variables.** It writes the service from the application's own
   (`ServiceInstallUtils.unitOf`, no name chosen): repairing a service that is there with it would drop
   `HTTPS_PROXY` and the others without a word. A service there is written again by `env` with nothing
