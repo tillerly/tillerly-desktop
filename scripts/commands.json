@@ -13,7 +13,7 @@
   "db:up": "Starts the development database (PostgreSQL in Docker Compose, `compose.yaml`, on `127.0.0.1:5432` only) and waits until it answers, first refusing below 5 GB free on the disk (`TILLERLY_SKIP_DISK_CHECK=1` goes ahead), or says to open Docker when it does not run.",
   "db:down": "Stops the development database, its data kept in its Docker volume.",
   "docs": "Checks `documents/`: the nodes and their edges, the links, every source file owned by a node, a generated file behind what it is made from, a file of a node with no comment for its row, a script with no sentence (D190).",
-  "docs:changed": "The same, plus: every file changed in the working tree has a node of its own, or that node's generated file, changed with it; a `package.json` whose dependencies' versions alone moved asks only a node that names a version it left.",
+  "docs:changed": "The same, plus: every file changed in the working tree has a node of its own, or that node's generated file, changed with it; a `package.json` whose dependencies' versions alone moved asks only a node that names a version it left, and a source whose comments alone moved asks none.",
   "docs:write": "Writes `documents/generated/` (D190): every node's header, Where it lives and Tests, the graph's counts, diagram and table, and this table of the commands; `-- --list` lists every file with no row.",
   "lint": "ESLint on every package and `e2e/` (D165): complexity, no spread, the typed rules; what predates a rule is in `eslint-suppressions.json`, which only shrinks; run with an 8 GB heap, since the typed rules load a program per package.",
   "lint:prune": "Drops from `eslint-suppressions.json` the suppressions whose violation is fixed.",
