@@ -3,7 +3,11 @@
 # PostgreSQL and the mail server the end-to-end tests read their codes from —, with a password that
 # lives as long as the runner. `docs:changed` and `e2e:changed` read the pull request's commits since
 # its base branch (TILLERLY_CHANGES_BASE, scripts/changed-paths.mjs): the working tree of a checkout
-# holds none. When an end-to-end test fails, its videos and the report are attached to the run.
+# holds none. The specs of Tillerly Desktop start Electron, which draws on an X server even when
+# filmed: the end-to-end tests run under xvfb-run, which Playwright's Linux dependencies install, and
+# Ubuntu 24.04's AppArmor is told to let a program make the user namespaces Electron's sandbox is
+# made of (Playwright's Chromium runs without a sandbox, Electron with it). When an end-to-end test
+# fails, its videos and the report are attached to the run.
 name: Verify
 
 on:
@@ -47,7 +51,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx -w @tillerly/e2e playwright install --with-deps chromium
-      - run: npm run e2e
+      - name: Electron's sandbox allowed its user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: xvfb-run --auto-servernum npm run e2e
       - name: The videos and the report of the tests
         if: failure()
         uses: actions/upload-artifact@v4

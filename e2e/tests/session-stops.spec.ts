@@ -149,7 +149,9 @@ test.describe('A session that stopped asks its member on Work (D159)', () => {
     await expect(page.getByText(failure)).toBeVisible();
     await page.getByRole('link', { name: 'Fix it on Settings › Connectors' }).click();
 
-    await expect(page).toHaveURL(/\/settings\/connectors$/);
+    // Connectors, opened on the connector it chose once its list is read (FirstConnectorRedirect):
+    // the section, with its connector or before it.
+    await expect(page).toHaveURL(/\/settings\/connectors(\/[^/?]+)?$/);
     await expect(page.getByRole('heading', { name: 'Connectors' }).first()).toBeVisible();
   });
 });
