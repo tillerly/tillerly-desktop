@@ -723,15 +723,22 @@ Two workflows of GitHub Actions check every pull request, beside the release's (
   contributor's machine does, in two jobs on Ubuntu: the database is `compose.yaml`'s, which `db:up`
   starts on the runner's Docker with Mailpit beside it, its password a value of the workflow that
   lives as long as the runner. `TILLERLY_CHANGES_BASE=origin/<the base branch>` has `docs:changed` and
-  `e2e:changed` read the pull request's commits, which a checkout's working tree does not hold. A
-  failed end-to-end test attaches its videos and the report to the run.
+  `e2e:changed` read the pull request's commits, which a checkout's working tree does not hold. The
+  end-to-end tests run under `xvfb-run`: the specs of Tillerly Desktop start Electron, which needs an
+  X server even when filmed, and receive its `DISPLAY` and `XAUTHORITY` from the launcher of
+  [`runner-app.ts`](../e2e/tests/support/runner-app.ts), which writes the rest of the app's
+  environment itself. Ubuntu 24.04's AppArmor refuses a program the user namespaces Electron's
+  sandbox is made of, so the job lifts that refusal first; Playwright's Chromium needs none of it, as
+  it runs without a sandbox. A failed end-to-end test attaches its videos and the report to the run.
 - **[`dco.yml`](../.github/workflows/dco.yml)** runs [`check-dco.mjs`](../scripts/check-dco.mjs) on
   the commits between the base and the pull request's head, merges aside: each carries a
   `Signed-off-by:` naming its author — the same name, the same address but for its case —, or the
   check names the commits and says how to sign the branch (`git rebase --signoff`). The rule is
   [`dco.mjs`](../scripts/dco.mjs)'s, text in and text out. The workflow checks out the base's commit
   and only fetches the pull request's (`refs/pull/<number>/head`): the script that judges a pull
-  request is never one it wrote, and nothing of it runs.
+  request is never one it wrote, and nothing of it runs. The repository is private: the checkout
+  keeps no credentials, and the fetch alone is given the job's read-only token, as an HTTP header of
+  that one command.
 
 The repository's settings are its owner's, outside this tree: the private vulnerability reporting
 turned on, and the two checks required before a merge.

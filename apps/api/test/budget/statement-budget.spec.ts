@@ -406,9 +406,13 @@ const HISTORY_LAST_DAY = '2026-11-15';
 const HISTORY_LAST_WEEK = '2026-11-09';
 const HISTORY_FIRST_DAY = '2024-12-16';
 
-// What reading 700 days may take on the development machine: production runs on about a quarter of
-// its power, so a quarter of the 2 seconds the page may wait. It takes about 190 ms there.
-const OUTCOMES_BUDGET_MS = 500;
+// What reading 700 days may take. On the development machine, a quarter of the 2 seconds the page may
+// wait, since production runs on about a quarter of its power: it takes about 190 ms there. On a
+// shared runner of the CI (CI=true), whose power nobody knows, the 2 seconds themselves: it took 592 ms
+// there, and a read that grows with the days still fails it.
+const OUTCOMES_PAGE_WAIT_MS = 2_000;
+const OUTCOMES_BUDGET_MS =
+  process.env.CI === 'true' ? OUTCOMES_PAGE_WAIT_MS : OUTCOMES_PAGE_WAIT_MS / 4;
 
 const historyOf = async (person: Person): Promise<number> => {
   const prisma = world.app.db.prisma;

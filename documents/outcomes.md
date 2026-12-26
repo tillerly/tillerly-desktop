@@ -220,7 +220,7 @@ flowchart LR
 ## Tests
 
 [`outcomes.spec.ts`](../apps/api/test/integration/outcomes.spec.ts) builds its human actions' repository with `OptionalUtils` (D159); a session cancelled before it started is counted in no period, seen failing without `r.started_at IS NOT NULL` in `spendWithin`.
-[`statement-budget.spec.ts`](../apps/api/test/budget/statement-budget.spec.ts): 700 days of an organization of 5 members — 140,000 sessions with their events, 2,800 merges, 7,000 waits — read by week in as many statements as one week, within `OUTCOMES_BUDGET_MS` (500 ms on the development machine, about 190 measured).
+[`statement-budget.spec.ts`](../apps/api/test/budget/statement-budget.spec.ts): 700 days of an organization of 5 members — 140,000 sessions with their events, 2,800 merges, 7,000 waits — read by week in as many statements as one week, within `OUTCOMES_BUDGET_MS` (500 ms on the development machine, about 190 measured; on a shared runner of the CI, whose power nobody knows, the 2 seconds the page may wait).
 [`people.isolation.spec.ts`](../apps/api/test/isolation/people.isolation.spec.ts): the route as a door, the viewer's own naming nobody and another organization's team or member answered as a missing one ([tenancy](tenancy.md)).
 
 Every spec, what it proves and its describes: [generated/outcomes.md](generated/outcomes.md#tests).
