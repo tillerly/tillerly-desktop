@@ -2,7 +2,14 @@ import { randomUUID } from 'node:crypto';
 import { expect, test } from './support/answers';
 import { signIn, StackApi } from './support/stack-api';
 import type { ProjectRow } from './support/support.interface';
-import { logsOnDatadog, neverChecked, pastTriagesOf, seedTriage, TRIAGE } from './support/triage';
+import {
+  logsOnDatadog,
+  neverChecked,
+  pastTriagesOf,
+  scheduledEarlier,
+  seedTriage,
+  TRIAGE,
+} from './support/triage';
 import {
   DISPATCH_PASS_MS,
   disabledProjectWaitOf,
@@ -39,6 +46,9 @@ test.describe('Triage: the schedule of a project, a triage’s bugs, Delete and 
     await api.ticketsOnJira(imported.id, 'ACME');
     const triageId = randomUUID();
     await seedTriage({ id: triageId, projectId: imported.id, bugs: ['ACME-571', 'ACME-572'] });
+    // Its schedule on, every 4 h, from before: turned on here, it would be due at once, and the
+    // scheduler's pass would queue a triage that New triage is then refused beside.
+    await scheduledEarlier(imported.id, 4);
 
     await page.goto(`${TRIAGE}/${triageId}`);
 
@@ -73,6 +83,10 @@ test.describe('Triage: the schedule of a project, a triage’s bugs, Delete and 
     // schedule saved as it is chosen.
     const row = page.getByRole('listitem', { name: imported.name });
     await expect(row.getByText('Logs · Datadog not checked yet', { exact: true })).toBeVisible();
+    await expect(row.getByRole('radio', { name: '4 h', exact: true })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
     await row.getByRole('radio', { name: '12 h' }).click();
     await expect(row.getByRole('radio', { name: '12 h' })).toHaveAttribute('aria-checked', 'true');
     await expect

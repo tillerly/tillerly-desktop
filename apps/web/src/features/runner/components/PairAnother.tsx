@@ -14,12 +14,12 @@ import type { RunnerView } from '@tillerly/contracts/runners/runners.types';
 interface PairAnotherProps {
   runner: RunnerView;
   linkedCode: string;
-  onPaired: () => void;
+  onSent: () => void;
 }
 
 // Pairing another machine in place of the member's, which it revokes (D6): a row that opens on a click, at
 // once when the link of another Runner opened the page, its code filled in. Offered with `online` only.
-export const PairAnother = ({ runner, linkedCode, onPaired }: PairAnotherProps) => {
+export const PairAnother = ({ runner, linkedCode, onSent }: PairAnotherProps) => {
   const { t } = useTranslation('runner');
   const id = useId();
   const opens = useOpens('pairMachines');
@@ -43,7 +43,7 @@ export const PairAnother = ({ runner, linkedCode, onPaired }: PairAnotherProps) 
         </div>
         <CollapsibleContent className="flex flex-col gap-4">
           <OtherMachinePairs />
-          <PairingForm linkedCode={linkedCode} replaces={runner} onPaired={onPaired} />
+          <PairingForm linkedCode={linkedCode} replaces={runner} onSent={onSent} />
         </CollapsibleContent>
       </section>
     </Collapsible>
