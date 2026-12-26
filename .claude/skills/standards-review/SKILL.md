@@ -432,7 +432,10 @@ No nits. A preference no home states is not reported.
    @tillerly/e2e` beside it: Playwright runs a spec without typechecking it, so
    a spec that passes alone can still hold a wrong type — `page.waitForResponse`
    answers a `Response`, never the `APIResponse` of `page.request` — that only
-   `verify` reports. **A test held in `fixme` while it waits
+   `verify` reports. **So is a file of `e2e/vendors/` changed**: Node strips its
+   types and runs it, so the specs that drive it pass while it holds a wrong one —
+   `concat` on a list declared `as const` refuses the strings it is given — and
+   only `verify`'s typecheck, minutes later, says so. **A test held in `fixme` while it waits
    on another workstream is split**, so that the assertions that do not wait
    run now: a sign-in test held whole on the API behind it also hides what its
    page already says wrong — what Settings › This machine's "Pair another machine"
