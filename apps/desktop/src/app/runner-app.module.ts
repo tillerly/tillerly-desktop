@@ -28,6 +28,7 @@ import { ForwardedHeadersUtils } from './dashboard/utils/forwarded-headers.utils
 import { SignInEventsUtils } from './dashboard/utils/sign-in-events.utils';
 import { ElectronKeychain } from './sign-in/electron-keychain.adapter';
 import { Keychain } from './sign-in/keychain.port';
+import { TestKeychain } from './sign-in/test-keychain.adapter';
 import { SignInTokenService } from './sign-in/sign-in-token.service';
 import { DashboardLinksUtils } from './utils/dashboard-links.utils';
 import { RunnerCommonModule } from '../common/runner-common.module';
@@ -113,6 +114,13 @@ const LOCAL_SECRETS: Readonly<Record<LocalSecretKind, (testKeychain: string) => 
     test_file: (testKeychain) => new FileLocalSecret(testKeychain),
   };
 
+// Where the desktop sign-in's key is kept, by the same choice: the system's keychain, or the end-to-end
+// tests', a machine with a keyring whatever the machine, its ciphertext still the system's.
+const SIGN_IN_KEYCHAINS: Readonly<Record<LocalSecretKind, (system: Keychain) => Keychain>> = {
+  system: (system) => system,
+  test_file: (system) => new TestKeychain(system),
+};
+
 // Tillerly Desktop (D157, D180): its main process, in Electron. It holds no pairing and runs no
 // session: it starts on this machine's API — its service installed, started and followed,
 // the person signed in with the local secret —, serves the dashboard on its own scheme and forwards its
@@ -146,8 +154,24 @@ const LOCAL_SECRETS: Readonly<Record<LocalSecretKind, (testKeychain: string) => 
     { provide: AppUpdater, useClass: ElectronAppUpdater },
     { provide: NotificationsStream, useClass: HttpNotificationsStream },
     { provide: NotificationMutesStore, useClass: HttpNotificationMutes },
-    { provide: Keychain, useClass: ElectronKeychain },
+    ElectronKeychain,
     LocalSecretChoiceUtils,
+    {
+      provide: Keychain,
+      inject: [APP_OPTIONS, APP_ENVIRONMENT, LocalSecretChoiceUtils, ElectronKeychain],
+      useFactory: (
+        options: AppOptions,
+        environment: AppEnvironment,
+        choice: LocalSecretChoiceUtils,
+        system: ElectronKeychain,
+      ): Keychain =>
+        SIGN_IN_KEYCHAINS[
+          choice.kindOf({
+            packaged: options.packaged,
+            testKeychain: environment[TEST_KEYCHAIN_VARIABLE] ?? null,
+          })
+        ](system),
+    },
     {
       provide: LocalSecretStore,
       inject: [APP_OPTIONS, APP_ENVIRONMENT, LocalSecretChoiceUtils],

@@ -5,13 +5,13 @@ import { PairingForm } from './PairingForm';
 interface NoRunnerProps {
   inApplication: boolean;
   linkedCode: string;
-  onPaired: () => void;
+  onSent: () => void;
 }
 
 // No machine paired: the member's queued sessions wait for one, and in a browser how one is — by itself once
 // Tillerly Desktop is signed in there (D180, D187); in the application the machine's state says where it is,
 // with Pair beside it. The code's form stays for a Runner started from a checkout, which prints one.
-export const NoRunner = ({ inApplication, linkedCode, onPaired }: NoRunnerProps) => {
+export const NoRunner = ({ inApplication, linkedCode, onSent }: NoRunnerProps) => {
   const { t } = useTranslation('runner');
   const id = useId();
   return (
@@ -23,7 +23,7 @@ export const NoRunner = ({ inApplication, linkedCode, onPaired }: NoRunnerProps)
         <p className="text-sm text-text-2">{t('none.description')}</p>
       </div>
       {!inApplication && <p className="text-sm">{t('pairing.openDesktop')}</p>}
-      <PairingForm linkedCode={linkedCode} replaces={null} onPaired={onPaired} />
+      <PairingForm linkedCode={linkedCode} replaces={null} onSent={onSent} />
     </section>
   );
 };

@@ -166,10 +166,10 @@ test.describe('Tillerly Desktop: the dashboard in the application (D180)', () =>
     }
   });
 
-  test('Given a machine never paired, when the member signs in in the window, then no cookie is set and the token is kept by the main process alone, in a 0600 file; the application pairs this machine by itself — no code typed, no browser —, Settings › This machine names it and says another machine pairs itself in Tillerly Desktop, and signing out forgets the token', async () => {
+  test('Given a machine never paired, when the member signs in in the window, then no cookie is set and the token is kept by the main process alone, in a 0600 file; the application pairs this machine by itself — no code typed, no browser —, Settings › This machine names it and says another machine pairs itself in Tillerly Desktop, and the next start holds it — the person signed in, on Work —; signing out forgets the token', async () => {
     test.setTimeout(PAIRED_MS * 4);
     const home = mkdtempSync('/tmp/tl-e2e-desktop-');
-    const app = await started(home);
+    let app = await started(home);
     try {
       const dashboard = await dashboardOf(app);
       await dashboard.waitForURL(`${DASHBOARD_ORIGIN}/sign-in`);
@@ -199,8 +199,16 @@ test.describe('Tillerly Desktop: the dashboard in the application (D180)', () =>
       ).toBeVisible();
       await expect(machine.getByText('tillerly-runner app --url', { exact: false })).toHaveCount(0);
 
+      // Kept in the keychain, the token outlives the application: started again, it opens signed in,
+      // on Work — never on This machine's notice that the machine has no keyring.
+      await app.close();
+      app = await started(home);
+      const again = await dashboardOf(app);
+      await again.waitForURL(`${DASHBOARD_ORIGIN}/**/work`);
+      await expect(again.getByText('This machine has no keyring', { exact: false })).toHaveCount(0);
+
       // Signing out ends the sign-in: its token is forgotten with its file.
-      await dashboard.evaluate(() => fetch('/api/sign-in', { method: 'DELETE' }));
+      await again.evaluate(() => fetch('/api/sign-in', { method: 'DELETE' }));
       await expect.poll(() => existsSync(signInFile(home))).toBe(false);
     } finally {
       await app.close();
@@ -250,11 +258,17 @@ test.describe('Tillerly Desktop: the dashboard in the application (D180)', () =>
     }
   });
 
-  test('Given a newer Tillerly Desktop on the feed, when the member has signed in in the window, then the dashboard says it is available at its top, with Download and Later; Later hides it (D181)', async () => {
+  test('Given a newer Tillerly Desktop on the feed, when the member has signed in in the window, then the dashboard says it is available at its top, with Download and Later; Later hides it — the version the updater compares with the feed’s is the application’s own, not Electron’s (D181)', async () => {
     const home = mkdtempSync('/tmp/tl-e2e-desktop-');
     const app = await started(home);
     try {
       const dashboard = await dashboardOf(app);
+      // electron-updater compares the feed with app.getVersion(): the package's, read by Electron from
+      // the folder it is started on — given the main.js file, Linux answers "0.0", which the updater
+      // refuses at the start.
+      expect(await app.evaluate(({ app: electron }) => electron.getVersion())).toBe(
+        DESKTOP_VERSION,
+      );
       await dashboard.waitForURL(`${DASHBOARD_ORIGIN}/sign-in`);
       await signInInApp(dashboard);
 

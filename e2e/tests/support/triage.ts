@@ -46,6 +46,20 @@ export const logsOnDatadog = async (api: StackApi, projectId: string): Promise<v
   });
 };
 
+// The member's schedule of a project turned on earlier, every `everyHours`, its next run a day
+// away: a schedule turned on is due at once, and the scheduler's next pass would queue its triage, so
+// a spec that changes the schedule starts from one already on, which a change keeps in the future.
+export const scheduledEarlier = (projectId: string, everyHours: number): Promise<void> =>
+  onE2eDatabase(async (client) => {
+    await client.query(
+      `INSERT INTO triage_schedules (id, project_id, member_id, enabled, interval_hours, next_run_at, updated_at)
+       SELECT $1, id, member_id, true, $2, now() + interval '1 day', now() FROM projects WHERE id = $3
+       ON CONFLICT (project_id, member_id)
+       DO UPDATE SET enabled = true, interval_hours = $2, next_run_at = now() + interval '1 day', updated_at = now()`,
+      [randomUUID(), everyHours, projectId],
+    );
+  });
+
 // A connector of the stack's person (DEVELOPER) left as never checked — no last check, nothing said
 // of it —, whatever an earlier spec tested: what Triage's row says "not checked yet" of.
 export const neverChecked = (key: string): Promise<void> =>
