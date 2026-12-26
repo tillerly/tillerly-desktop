@@ -10,6 +10,7 @@ import type { Prisma } from '../generated/prisma/client';
 import type { RunnerStreamEvent } from '../runners/runners.interface';
 import { SlotNameUtils } from '../runs/utils/slot-name.utils';
 import type { OwnerRef } from '../tenancy/tenancy.interface';
+import { SessionTicketUtils } from '../work/tickets/utils/session-ticket.utils';
 import { ANSWER_STATUSES } from './permission-requests.constants';
 import type { RunningRunOwnerRow, PermissionRequestView } from './permission-requests.types';
 import type {
@@ -21,7 +22,8 @@ import type {
   PermissionRequestRow,
 } from './prisma/prisma-permission-request.types';
 
-// A Permission request with the session that asked it: its agent, slot, harness, status and tickets.
+// A Permission request with the session that asked it: its agent, slot, harness, status, the tickets it
+// worked on as they are now, and the one it followed up or was started for (SessionTicketUtils reads both).
 export const permissionRequestSelect = {
   id: true,
   runId: true,
@@ -39,7 +41,9 @@ export const permissionRequestSelect = {
       harnessKey: true,
       status: true,
       actor: { select: { type: true } },
-      tickets: { select: { ticket: { select: { key: true } } } },
+      tickets: { select: { ticket: { select: { key: true, status: true, updatedAt: true } } } },
+      followUpTicket: { select: { key: true } },
+      planTicket: { select: { ticketKey: true } },
     },
   },
 } satisfies Prisma.PermissionRequestSelect;
@@ -56,6 +60,7 @@ export class PermissionRequestMapper {
   constructor(
     private readonly slots: SlotNameUtils,
     private readonly optional: OptionalUtils,
+    private readonly sessionTickets: SessionTicketUtils,
   ) {}
 
   toRecord(row: PermissionRequestRow): PermissionRequestRecord {
@@ -76,6 +81,10 @@ export class PermissionRequestMapper {
         harnessKey: row.run.harnessKey,
         status: row.run.status,
         ticketKeys: row.run.tickets.map((link) => link.ticket.key).sort(),
+        ticketKey: this.sessionTickets.keyOf({
+          worked: row.run.tickets.map((link) => link.ticket),
+          startedFor: row.run.followUpTicket?.key ?? row.run.planTicket?.ticketKey ?? null,
+        }),
       },
     };
   }
@@ -118,10 +127,11 @@ export class PermissionRequestMapper {
     };
   }
 
-  // The request announced to its member (D158, D161): their Runner app tells them.
+  // The request announced to its member (D158, D161): their Runner app tells them, on the ticket its
+  // session is on.
   toAsked(record: PermissionRequestRecord, run: OwnerRef): NewDomainEvent {
     return {
-      subjectKey: record.run.ticketKeys[0] ?? null,
+      subjectKey: record.run.ticketKey,
       tenantId: run.tenantId,
       event: {
         name: 'PermissionRequestAsked',

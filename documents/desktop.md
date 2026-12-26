@@ -768,7 +768,9 @@ the shapes of `NotificationMapper`):
 | A stream of the member's that opens, when something waits (D161): their open human actions — unless they muted `human_action` — and their Permission requests pending on a running run (`NotificationMutesUtils.waitingOf`) | `waiting`, with its `count` | that stream alone, never the member's other machines'                                                          | null                                                                                                                                              | `<dashboardUrl>/work`         |
 
 A resolver's failed session is not told as `session_failed`: it is a human action of its member
-(D159), told as one. An item done or gone, or a ticket not found, before the listener reads
+(D159), told as one. A `permission_request`'s `ticketKey` is the ticket its session is on
+(`SessionTicketUtils`, the ticket a failed session's item names too, [policies](policies.md#the-permission-requests-d154)),
+never the first of the run's sorted tickets. An item done or gone, or a ticket not found, before the listener reads
 it tells nothing. **Every one goes through `NotificationsService.tell`**, which reads the member's
 mutes (`SettingsService.mutesOf`) and sends nothing of a kind among them; a Permission request is
 never among them (the column's `CHECK`), nor the summary. A summary that cannot be read is logged and

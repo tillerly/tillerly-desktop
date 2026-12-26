@@ -344,6 +344,11 @@ The Policy reaches into the code of other nodes, which keep those files:
 - **A Permission request asked by a Runner whose stream is down is posted through its outbox** and
   arrives once the API follows the run again (its hello): a post for a run the API no longer follows
   is `404 RUNNER_RUN_UNKNOWN` and the Runner drops it; its session's wait ends as any wait does (below, the Runner's side).
+- **A run's `ticketKeys` are sorted, never "the current one".** A resolver's session works on several
+  tickets one after the other, and the first of its sorted keys is often one it finished: a request
+  announced on it once named `PAYX-1` while the session asked on `PAYX-2`. The ticket a request is
+  announced with is `PermissionRunRecord.ticketKey`, read by `SessionTicketUtils` from the tickets'
+  statuses; `ticketKeys` is only the dialog's list.
 
 ## Against the standards
 
@@ -421,7 +426,10 @@ server in every agent's tab.
   once included; a run no longer running `409 PERMISSION_REQUEST_SESSION_ENDED`.
 - **Told** — `NotificationsListener` hears `PermissionRequestAsked` and tells the member's Tillerly Desktop
   `permission_request` while the request is still pending and its run running
-  (`PermissionRequestQueriesService.pending`): the run's first ticket as `ticketKey`, the
+  (`PermissionRequestQueriesService.pending`): the ticket its session is on as `ticketKey` —
+  `SessionTicketUtils.keyOf` ([delivery](delivery.md#a-session-that-stops)), the rule a failed
+  session's help request reads, so that both name the same ticket; the same key is the subject of its
+  `PermissionRequestAsked` —, the
   target cut to `NOTIFICATION_TITLE_MAX` as its title, the session's page (`/runs/<id>`) as its link.
   Never muted (D161): the API filters the member's mutes before it sends, and the column's
   `CHECK` refuses `permission_request` among them. Fresh and once, as the others

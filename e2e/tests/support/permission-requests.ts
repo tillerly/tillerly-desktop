@@ -1,9 +1,11 @@
+import { randomUUID } from 'node:crypto';
 import { onE2eDatabase } from '../../stack/database';
 import { DEVELOPER } from '../../stack/stack.constants';
-import type { SeededPermissionRequest } from './support.interface';
+import type { SeededPermissionRequest, SeededSessionTickets } from './support.interface';
 
 // The Permission requests the specs need while the stack runs no Runner (D154): a running
-// resolver's session with a pending request, another request of it, and the session ended.
+// resolver's session with a pending request, another request of it, the tickets a session worked on,
+// and the session ended.
 //
 // A resolver's session of the member running on Claude Code, and a Permission request it asked a
 // minute ago, pending, as the Runner's post leaves it (D154): the stack runs no Runner. Ids used again
@@ -35,6 +37,27 @@ export const seedAnotherPermissionRequest = (seeded: SeededPermissionRequest): P
        FROM runs WHERE id = $3`,
       [seeded.requestId, seeded.target, seeded.runId],
     );
+  });
+
+// The tickets a seeded session worked on, as its claims and its work left them: each claimed by the
+// member's resolver on the project, in its status, changed when given, and linked to the session
+// (runs_tickets). A key used again replaces the ticket of the run before.
+export const seedSessionTickets = (seeded: SeededSessionTickets): Promise<void> =>
+  onE2eDatabase(async (client) => {
+    for (const ticket of seeded.tickets) {
+      const id = randomUUID();
+      await client.query(`DELETE FROM tickets WHERE key = $1`, [ticket.key]);
+      await client.query(
+        `INSERT INTO tickets (id, tenant_id, owner_id, project_id, key, slot, status, claimed_at, updated_at)
+         SELECT $1, tenant_id, member_id, id, $2, 1, $3::"TicketStatus", now() - interval '1 hour', now() - make_interval(mins => $4)
+         FROM projects WHERE id = $5`,
+        [id, ticket.key, ticket.status, ticket.changedMinutesAgo, seeded.projectId],
+      );
+      await client.query(`INSERT INTO runs_tickets (run_id, ticket_id) VALUES ($1, $2)`, [
+        seeded.runId,
+        id,
+      ]);
+    }
   });
 
 // The seeded session ended, as its Runner's report would end it: no running session of the

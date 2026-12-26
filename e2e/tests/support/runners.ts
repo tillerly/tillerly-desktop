@@ -3,6 +3,7 @@ import type { Client } from 'pg';
 import { onE2eDatabase } from '../../stack/database';
 import { API_URL, DEVELOPER } from '../../stack/stack.constants';
 import type {
+  AskedPermissionRow,
   ClaimedPairingRow,
   HeardEventData,
   HeardNotification,
@@ -143,6 +144,16 @@ export class FakeRunner {
       headers: { Authorization: `Bearer ${this.token}` },
     });
     expect(response.ok(), `the run's result: ${await response.text()}`).toBe(true);
+  }
+
+  // POST /api/runner/runs/:id/permission-requests: a session it holds asks its member (D154), as
+  // its outbox posts it — the API stores it and announces it (PermissionRequestAsked).
+  async askPermission(runId: string, asked: AskedPermissionRow): Promise<void> {
+    const response = await this.api.post(`/api/runner/runs/${runId}/permission-requests`, {
+      data: asked,
+      headers: { Authorization: `Bearer ${this.token}` },
+    });
+    expect(response.ok(), `ask a permission: ${await response.text()}`).toBe(true);
   }
 
   // POST /api/runner/scan: what it found in its person's folder, for the tenant named (D175) —
