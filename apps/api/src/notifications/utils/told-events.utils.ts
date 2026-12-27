@@ -10,8 +10,8 @@ import { NOTIFICATION_FRESH_MS, NOTIFIED_EVENTS_KEPT } from '../notifications.co
 export class ToldEventsUtils {
   private readonly told = new Set<number>();
 
-  // Whether to tell it, now; true counts it as told.
-  firstTime({ id, createdAt }: StoredDomainEvent, now: Date): boolean {
+  // Whether to tell it now, and if so, remembers it as told.
+  tellOnce({ id, createdAt }: StoredDomainEvent, now: Date): boolean {
     const fresh = now.getTime() - createdAt.getTime() <= NOTIFICATION_FRESH_MS;
     const tell = fresh && !this.told.has(id);
     return tell && this.remember(id);

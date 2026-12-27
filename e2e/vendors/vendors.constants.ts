@@ -46,7 +46,8 @@ export const REFUSED_TOKEN = 'refused-token';
 
 // The issues of the fake Jira, all open: one of the tracker project ACME with the label team-acme,
 // which the Builder's tests start (D132); one of the tracker project BRCH, which a test starts on an
-// existing branch (D136), in a project no other spec imports.
+// existing branch (D136), in a project no other spec imports; one of the tracker project LEFT, whose
+// Builder plan a failed cancel left, which a test starts again.
 export const FAKE_ISSUES: readonly FakeIssue[] = [
   {
     key: 'ACME-101',
@@ -62,6 +63,14 @@ export const FAKE_ISSUES: readonly FakeIssue[] = [
     summary: 'Continue the refund work already on its branch',
     projectKey: 'BRCH',
     labels: ['team-brch'],
+    updated: '2026-11-01T12:00:00.000+0000',
+    assignedToMe: false,
+  },
+  {
+    key: 'LEFT-3',
+    summary: 'Start again what a failed cancel left',
+    projectKey: 'LEFT',
+    labels: ['team-left'],
     updated: '2026-11-01T12:00:00.000+0000',
     assignedToMe: false,
   },

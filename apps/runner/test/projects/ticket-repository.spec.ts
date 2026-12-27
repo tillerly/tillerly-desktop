@@ -187,7 +187,7 @@ describe("TicketRepositoryUtils: a ticket's repository beside the clone (D86)", 
     const place = host.placeOf('PAY-1', 'fix/PAY-1');
     await repositories.ready(place, live);
     commitIn(place.worktree, 'two');
-    const head = await repositories.head(place, live);
+    const head = await repositories.reconfiguredHead(place, live);
 
     const pushed = await repositories.push(place, head ?? '', live);
 
@@ -205,7 +205,7 @@ describe("TicketRepositoryUtils: a ticket's repository beside the clone (D86)", 
 
     const pushed = await repositories.push(
       place,
-      (await repositories.head(place, live)) ?? '',
+      (await repositories.reconfiguredHead(place, live)) ?? '',
       live,
     );
 
@@ -224,7 +224,7 @@ describe("TicketRepositoryUtils: a ticket's repository beside the clone (D86)", 
 
     const pushed = await repositories.push(
       place,
-      (await repositories.head(place, live)) ?? '',
+      (await repositories.reconfiguredHead(place, live)) ?? '',
       live,
     );
 
@@ -235,7 +235,7 @@ describe("TicketRepositoryUtils: a ticket's repository beside the clone (D86)", 
   test('Given a branch with no commit in its repository, or no repository, when its head is read, then there is none', async () => {
     const place = host.placeOf('PAY-1', 'fix/PAY-1');
 
-    expect(await repositories.head(place, live)).toBeNull();
+    expect(await repositories.reconfiguredHead(place, live)).toBeNull();
   });
 
   test('Given its repository, when it is removed, then its worktree and its git data are gone', async () => {

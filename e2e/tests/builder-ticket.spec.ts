@@ -1,6 +1,15 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/answers';
-import { seedBuilderTicket, TICKET_PAGE } from './support/builder';
+import {
+  planExists,
+  removeBuilderTicket,
+  seedLeftBuilderPlan,
+  seedBuilderTicket,
+  START_WORKFLOW,
+  startDetailOf,
+  startRowOf,
+  TICKET_PAGE,
+} from './support/builder';
 import {
   DISPATCH_PASS_MS,
   disabledProjectWaitOf,
@@ -13,15 +22,22 @@ import { seedStoppedSession } from './support/session-stops';
 import { seedTicket } from './support/tickets';
 import { WORK } from './support/work';
 import { fakeVendors, signIn, StackApi } from './support/stack-api';
-import type { PlanRow, ProjectRow, SeededStep } from './support/support.interface';
+import type {
+  BuilderTicketRow,
+  PlanRow,
+  ProjectRow,
+  SeededStep,
+} from './support/support.interface';
 import { inATenant } from './support/tenant-pages';
 
 // The page of a Builder ticket in the states a Runner and a code host would bring it to, put in the
 // database: its rail, its stream, its ask card, its Checks and Run tabs and QA done; Read the
 // comments on a ticket waiting on its reviewers, its resolve Step queued while that session waits
-// for its machine (D219) and its key linked to its tracker; Reassign and Cancel in its menu, a cancel refused on a
+// for its machine (D219) and its key linked to its tracker; Reassign and Cancel in its menu — the
+// ticket cancelled offered again on Start Workflow —, a cancel refused on a
 // ticket merged while it waited for an answer (D63); the groups of the
-// sidebar's list; and its detail pane's width kept (D143), a sheet on a narrow window.
+// sidebar's list; its detail pane's width kept (D143), a sheet on a narrow window; and a key whose
+// Builder plan a failed cancel left, started again.
 
 // A repository no other spec imports: the Builder tickets of these tests are put on its project.
 const REPOSITORY = 'acme/service-46';
@@ -29,6 +45,9 @@ const REPOSITORY = 'acme/service-46';
 // The session the resolve Step of a ticket worked in, and the commit its build and QA are about.
 const SESSION_ID = 'e2e-builder-session';
 const COMMIT = 'a1b2c3d4e5f6a7b8';
+
+// The ticket the member cancels: the fake Jira's, which builder.spec starts afterwards.
+const CANCELLED_KEY = 'ACME-101';
 
 const DONE: SeededStep = { state: 'done', detail: {} };
 const SKIPPED: SeededStep = { state: 'skipped', detail: {} };
@@ -260,50 +279,71 @@ test.describe('The page of a Builder ticket', () => {
     }
   });
 
-  test('Given a ticket of the member a resolver works on, when they open its menu, then Reassign… opens the dialog of its plan, focus back on the menu once dismissed; and Cancel the ticket… asks first, then takes it out of the Builder', async ({
+  test('Given a ticket of the member a resolver works on, when they open its menu, then Reassign… opens the dialog of its plan, focus back on the menu once dismissed; and Cancel the ticket… asks first, then takes it out of the Builder, released: Start Workflow offers it again', async ({
     page,
   }) => {
     const project = await projectOf(page);
     const api = new StackApi(page);
     await api.write('PATCH', `/projects/${project.id}`, { enabled: true });
-    const plan = await api.create<PlanRow>('/plans', {
-      title: 'Round the VAT per line',
-      projectIds: [project.id],
-      brief: 'Round the VAT of each line, not of the invoice.',
-    });
-    await api.write('POST', `/runs/${plan.activeRun?.id}/cancel`, {});
-    const id = await seedBuilderTicket({
-      key: 'ACME-202',
-      summary: 'Round the VAT per line, not per invoice',
-      projectId: project.id,
-      status: 'active',
-      planId: plan.id,
-      steps: { plan: DONE, publish: SKIPPED, resolve: RUNNING },
-    });
+    // The fake Jira's ticket, so that Start Workflow can list it once it is out of the Builder: its
+    // project's Tickets on the fake Jira, with the credential that reads them.
+    await api.connectJira();
+    await api.ticketsOnJira(project.id, 'ACME', 'team-acme');
+    // Undone however the test ends, as above; and the Builder ticket taken out, so that builder.spec
+    // starts the key again.
+    try {
+      const plan = await api.create<PlanRow>('/plans', {
+        title: 'Round the VAT per line',
+        projectIds: [project.id],
+        brief: 'Round the VAT of each line, not of the invoice.',
+      });
+      await api.write('POST', `/runs/${plan.activeRun?.id}/cancel`, {});
+      const id = await seedBuilderTicket({
+        key: CANCELLED_KEY,
+        summary: 'Round the VAT per line, not per invoice',
+        projectId: project.id,
+        status: 'active',
+        planId: plan.id,
+        steps: { plan: DONE, publish: SKIPPED, resolve: RUNNING },
+      });
 
-    await page.goto(`/builder/${id}`);
-    const menu = page.getByRole('button', { name: 'More actions on ACME-202' });
+      await page.goto(`/builder/${id}`);
+      const menu = page.getByRole('button', { name: `More actions on ${CANCELLED_KEY}` });
 
-    await menu.click();
-    await page.getByRole('menuitem', { name: 'Reassign…' }).click();
-    const reassign = page.getByRole('dialog', { name: 'Reassign the plan' });
-    await expect(reassign).toContainText('Round the VAT per line');
-    await reassign.getByRole('button', { name: 'Cancel' }).click();
-    await expect(menu).toBeFocused();
+      await menu.click();
+      await page.getByRole('menuitem', { name: 'Reassign…' }).click();
+      const reassign = page.getByRole('dialog', { name: 'Reassign the plan' });
+      await expect(reassign).toContainText('Round the VAT per line');
+      await reassign.getByRole('button', { name: 'Cancel' }).click();
+      await expect(menu).toBeFocused();
 
-    await menu.click();
-    await page.getByRole('menuitem', { name: 'Cancel the ticket…' }).click();
-    const confirm = page.getByRole('alertdialog', { name: 'Cancel ACME-202?' });
-    await expect(confirm).toContainText('Its sessions stop, its plan is deleted');
-    await confirm.getByRole('button', { name: 'Cancel ticket' }).click();
+      await menu.click();
+      await page.getByRole('menuitem', { name: 'Cancel the ticket…' }).click();
+      const confirm = page.getByRole('alertdialog', { name: `Cancel ${CANCELLED_KEY}?` });
+      await expect(confirm).toContainText('Its sessions stop, its plan is deleted');
+      await confirm.getByRole('button', { name: 'Cancel ticket' }).click();
 
-    await expect(page.getByText('ACME-202 was cancelled')).toBeVisible();
-    await expect(page).not.toHaveURL(new RegExp(`/builder/${id}$`));
-    await expect(
-      page
-        .getByRole('navigation', { name: 'Builder tickets' })
-        .getByRole('link', { name: /ACME-202/ }),
-    ).toHaveCount(0);
+      await expect(page.getByText(`${CANCELLED_KEY} was cancelled`)).toBeVisible();
+      await expect(page).not.toHaveURL(new RegExp(`/builder/${id}$`));
+      await expect(
+        page
+          .getByRole('navigation', { name: 'Builder tickets' })
+          .getByRole('link', { name: new RegExp(CANCELLED_KEY) }),
+      ).toHaveCount(0);
+
+      // Released: only a new start from the Builder claims it again, and Start Workflow offers it.
+      await page.goto(START_WORKFLOW);
+      await startRowOf(page, CANCELLED_KEY).click();
+      await expect(
+        startDetailOf(page).getByRole('button', { name: 'Start Workflow' }),
+      ).toBeEnabled();
+    } finally {
+      await removeBuilderTicket(CANCELLED_KEY);
+      await api.write('PATCH', `/projects/${project.id}`, {
+        enabled: true,
+        connectors: { tickets: null },
+      });
+    }
   });
 
   test('Given a ticket whose resolver stopped on a question and whose pull request was merged meanwhile, when the member cancels it, then the merge is read first: the cancel is refused saying so, the ticket is Done in the Builder, and its question no longer waits on Work', async ({
@@ -431,5 +471,40 @@ test.describe('The page of a Builder ticket', () => {
     const sheet = page.getByRole('dialog', { name: 'Details of ACME-221' });
     await expect(sheet.getByRole('tab', { name: 'Checks' })).toBeVisible();
     await expect(sheet.getByRole('listitem')).toHaveCount(2);
+  });
+});
+
+// A repository no other spec imports, whose tracker project LEFT holds the fake's LEFT-3.
+const LEFT_REPOSITORY = 'acme/service-45';
+const LEFT_KEY = 'LEFT-3';
+
+test.describe('Builder: a key whose Builder plan a failed cancel left starts again', () => {
+  test('Given the member’s Builder plan of a key no Builder ticket holds, when they start the key, then that plan is discarded and the ticket enters the Builder', async ({
+    page,
+  }) => {
+    await signIn(page);
+    const api = new StackApi(page);
+    await api.connectBitbucket();
+    await api.connectJira();
+    const [project] = await api.importRepositories([LEFT_REPOSITORY]);
+    await api.write('PATCH', `/projects/${project.id}`, { enabled: true });
+    await api.ticketsOnJira(project.id, 'LEFT', 'team-left');
+    const left = await seedLeftBuilderPlan(LEFT_KEY, project.id);
+
+    // Started as the dashboard starts it, through the API: Start Workflow's list offers no key a plan
+    // holds, the one left by the failed cancel included.
+    const started = await api.create<BuilderTicketRow>('/builder-tickets', {
+      key: LEFT_KEY,
+      projectId: project.id,
+    });
+
+    // Not refused as a plan's ticket: the plan left is gone (discardLeftPlans), and the key is in the
+    // Builder again.
+    expect(started.key).toBe(LEFT_KEY);
+    expect(await planExists(left)).toBe(false);
+    await page.goto(`/builder/${started.id}`);
+    await expect(
+      page.getByRole('main').getByRole('group', { name: `The Steps of ${LEFT_KEY}` }),
+    ).toBeVisible();
   });
 });

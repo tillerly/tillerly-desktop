@@ -10,7 +10,7 @@ The prose is in [the node](../build-and-tooling.md).
 
 ## Where it lives
 
-62 files, each told by its own comment, kind or name.
+64 files, each told by its own comment, kind or name.
 
 | File | What it is |
 | --- | --- |
@@ -57,6 +57,8 @@ The prose is in [the node](../build-and-tooling.md).
 | [`scripts/check-public-text.mjs`](../../scripts/check-public-text.mjs) | The public text's check (D187): what the public repository's documents, skills, comments and test titles may not say — an ID of the private plans, the author by role, a file of the plans, a date not written as a value, a private word, an address someone receives mail at (public-text.mjs). |
 | [`scripts/check-retro.mjs`](../../scripts/check-retro.mjs) | The retro of a change, asked for when a session ends (the Stop hook of .claude/settings.json): once the code is written and reviewed — `standards-review` or `code-review` invoked —, the session may not end before the `retro` skill is invoked after that review. Read from the session's transcript (the hook's `transcript_path`): the last review and the last retro invoked through the Skill tool, the main conversation only (a subagent's lines are `isSidechain`). |
 | [`scripts/commands.json`](../../scripts/commands.json) | JSON: it holds no comment. |
+| [`scripts/comment-changes.d.mts`](../../scripts/comment-changes.d.mts) | Declarations: `movesCommentsAlone`. |
+| [`scripts/comment-changes.mjs`](../../scripts/comment-changes.mjs) | Whether a change of the source at `path` moved its comments alone: false when the file is new (`before` null), is no source the compiler reads, or changed anything else. |
 | [`scripts/contracts.mjs`](../../scripts/contracts.mjs) | The API's contracts (D177), followed file by file from what the dashboard, the end-to-end tests and the control panel import of the API: the published closure and the checked one, which `npm run boundaries` holds to contracts only. `ROOT` is the repository's, wherever it runs from. |
 | [`scripts/dco.d.mts`](../../scripts/dco.d.mts) | Declarations: `Commit`, `SignOff`, `FIELD`, `RECORD`, `LOG_FORMAT`, `commitsOf`, `signOffsOf`, `refusalOf`, `dcoReportOf`. |
 | [`scripts/dco.mjs`](../../scripts/dco.mjs) | The Developer Certificate of Origin's check (CONTRIBUTING.md, .github/workflows/dco.yml), its pure parts: text in, text out. Every commit of a pull request carries a `Signed-off-by:` trailer naming its author — the same name, the same address, the address's case aside —, which `git commit -s` writes. A commit that does not is named, with why, and the report ends on how to sign them all. Merge commits are not read: git log is asked for none (check-dco.mjs). |
@@ -79,10 +81,12 @@ The prose is in [the node](../build-and-tooling.md).
 
 ## Tests
 
-6 specs, 92 tests.
+7 specs, 96 tests.
 
 - [`apps/api/test/tooling/changed-paths.spec.ts`](../../apps/api/test/tooling/changed-paths.spec.ts) — 6 tests. The paths docs:changed and e2e:changed follow (scripts/changed-paths.mjs): on a machine the working tree against HEAD and the untracked files; in a pull request's CI, the commits since the base branch too. What a file held before the change is read where the change starts, the same way.
   - The paths a change moved — 6
+- [`apps/api/test/tooling/comment-changes.spec.ts`](../../apps/api/test/tooling/comment-changes.spec.ts) — 4 tests. A source whose comments alone moved (scripts/comment-changes.mjs): the documents' check asks nothing of its nodes then. Any change of the code, its layout included, asks, as before.
+  - A change of comments alone — 4
 - [`apps/api/test/tooling/dco.spec.ts`](../../apps/api/test/tooling/dco.spec.ts) — 13 tests. The check of the Developer Certificate of Origin (scripts/dco.mjs, scripts/check-dco.mjs, .github/workflows/dco.yml): every commit of a pull request signed off by its author.
   - A commit signed off by its author — 6
   - The report of a pull request — 3

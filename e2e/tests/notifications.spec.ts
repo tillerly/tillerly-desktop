@@ -10,7 +10,8 @@ import { signIn, StackApi } from './support/stack-api';
 // The Runner app's notifications (D158) as the API sends them, with no app: the member pairs a
 // `FakeRunner` on Settings › This machine, which opens the stream with its token; a human action written
 // with its `HumanActionOpened` is told at the outbox's next pass — exactly `human_action`, the
-// ticket, its first line, its link on Work, no count —, and the link opens the item on Work. And
+// ticket, its first line, its link on Work, no count —, the link opens the item on Work, and a stream
+// opened again does not hear it a second time (`ToldEventsUtils.tellOnce`). And
 // the summary (D161): a human action open before the stream opens, which begins with `waiting`,
 // Work as its link; `human_action` muted on the API, a stream opened again says nothing.
 
@@ -71,7 +72,7 @@ test.describe('The Runner app’s notifications: what waits for the member, told
     return project.id;
   };
 
-  test('Given a Runner the member paired, when a human action is opened for them, then its app hears it on its stream — human_action, the ticket, the first line as the title — and its link opens the item on Work', async ({
+  test('Given a Runner the member paired, when a human action is opened for them, then its app hears it on its stream — human_action, the ticket, the first line as the title —, its link opens the item on Work, and a stream opened again does not hear it a second time', async ({
     page,
   }) => {
     test.setTimeout(ONE_PASS_MS + 60_000);
@@ -104,6 +105,14 @@ test.describe('The Runner app’s notifications: what waits for the member, told
     await expect(
       page.getByRole('heading', { name: 'Open the pull request of ACME-458' }),
     ).toBeVisible();
+
+    // Told once (ToldEventsUtils.tellOnce): a stream opened again begins with its summary, and the
+    // human action already told is not heard a second time, on either stream.
+    const summaries = heardOf(runner, 'waiting').length;
+    await runner.listen();
+    await expect.poll(() => heardOf(runner, 'waiting').length).toBeGreaterThan(summaries);
+    await page.waitForTimeout(QUIET_MS);
+    expect(heardOf(runner, 'human_action')).toHaveLength(1);
   });
 
   test('Given a human action open for the member while their app was off, when its stream opens, then it begins with waiting — how many things wait, Work as the link, which the browser opens —; with human actions muted on the API, a stream opened again says nothing', async ({

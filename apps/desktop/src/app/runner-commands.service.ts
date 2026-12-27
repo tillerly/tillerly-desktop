@@ -48,7 +48,7 @@ export class RunnerCommandsService {
         Promise.resolve({ ok: true, said: '' }),
       ),
     );
-    return this.said(result, null);
+    return this.keepOutcome(result, null);
   }
 
   // A task under its phase, refused while another runs: the failure of the one before cleared at its
@@ -70,8 +70,8 @@ export class RunnerCommandsService {
     this.busy.next(busy);
   }
 
-  // Keeps a result's failure, if it is one: true when it did what it was asked.
-  said(result: CommandResult, command: string | null): boolean {
+  // Keeps a result's failure, if it is one, as the last one: true when it did what it was asked.
+  keepOutcome(result: CommandResult, command: string | null): boolean {
     this.failure.next(this.failures[`${result.ok}`](result, command));
     return result.ok;
   }

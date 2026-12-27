@@ -199,10 +199,6 @@ export class TicketsService {
     );
   }
 
-  // A ticket cancelled in the Builder, its sessions stopped: it is released — cancelled, unless it was
-  // merged — so that only a new start from the Builder claims it again, and what its resolver asked
-  // of the human is done. Its branch and
-  // its pull request stay on the code host. Nothing to cancel when no resolver claimed it.
   // Whether the member may start the ticket of this key from the Builder: not while another member
   // holds it open (D61, D68).
   async startRefusal(starter: OwnerRef, ref: TicketRef): Promise<DomainError | null> {
@@ -218,8 +214,11 @@ export class TicketsService {
     return this.ownership.implementationRefusalOf({ key: ref.key, ticket, asker });
   }
 
-  // The owner's only: another member's ticket of the key, and what their resolver asked, are theirs
-  // (D68).
+  // A ticket cancelled in the Builder, its sessions stopped: it is released — cancelled, unless it was
+  // merged — so that only a new start from the Builder claims it again, and what its resolver asked
+  // of the human is done. Its branch and its pull request stay on the code host. Nothing to cancel
+  // when no resolver claimed it. The owner's only: another member's ticket of the key, and what their
+  // resolver asked, are theirs (D68).
   async cancel(owner: OwnerRef, ref: TicketRef): Promise<void> {
     await this.tickets.cancelOpen(owner, ref);
     await this.humanActions.closeOwnOpenOfActor(owner, ref, RESOLVER_ACTOR, new Date());
