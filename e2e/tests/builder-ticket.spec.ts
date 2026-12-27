@@ -1,8 +1,9 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './support/answers';
-import { planExists, seedBuilderTicket, seedLeftBuilderPlan, TICKET_PAGE } from './support/builder';
 import {
+  planExists,
   removeBuilderTicket,
+  seedLeftBuilderPlan,
   seedBuilderTicket,
   START_WORKFLOW,
   startDetailOf,
