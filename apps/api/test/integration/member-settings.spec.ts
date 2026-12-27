@@ -206,7 +206,7 @@ describe("A member's harness, models and folder are their own (D44, D45), on a m
       });
       expect((await harnessView(member, 'other')).selected).toBe(false);
       expect((await harnesses.selected(member))?.configuration.defaultModelKey).toBe(
-        'claude-opus-5-5',
+        'claude-opus-5-6',
       );
     }
   });
@@ -427,7 +427,7 @@ describe("A member's harness, models and folder are their own (D44, D45), on a m
   test("Given a member who turns a model off and picks another default, when the other member reads the models, then theirs are all on with the catalogue's default", async () => {
     const claude = await harnessView(developer, 'claude');
     const modelOf = (key: string) => claude.models.find((model) => model.key === key);
-    const [first, second] = [modelOf('claude-opus-5-5'), modelOf('claude-sonnet-5-5')];
+    const [first, second] = [modelOf('claude-opus-5-6'), modelOf('claude-sonnet-5-6')];
 
     await harnesses.updateModel(first?.id ?? '', { enabled: false }, developer);
     await harnesses.updateConfiguration(

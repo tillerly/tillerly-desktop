@@ -5,7 +5,8 @@ import { signIn, StackApi } from './support/stack-api';
 import { ANTHROPIC_ACCEPTED_KEY } from '../vendors/vendors.constants';
 
 // Settings › Harness in the browser, on a stack with no Runner: Claude Code in use and never
-// checked, another model made the default and back with the default's switch locked, the plan usage
+// checked, Claude Opus 5.6 the catalogue's default beside Sonnet 5.6 and the 5.5 models, another
+// model made the default and back with the default's switch locked, the plan usage
 // and the cost by agent in the detail pane; and the organization's limit of tickets at once, moved
 // to Settings › Organization, which the member's resolvers follow — lowering asks first; Replace and
 // the limit's stepper by the keyboard, the focus kept (D230).
@@ -135,6 +136,22 @@ test.describe('Settings › Harness: the rows, the detail pane, and the limit mo
     const cost = detail.getByRole('region', { name: 'Cost' });
     await expect(cost).toContainText('Last 7 days, by agent.');
     await expect(cost.getByRole('progressbar', { name: /^Planner: \$/ })).toBeVisible();
+  });
+
+  test('Given Claude Code in use by a member on the catalogue’s default model, when they open Settings › Harness, then Claude Opus 5.6 is the default with its switch locked, Claude Sonnet 5.6 is enabled and may be made the default, and Claude Opus 5.5 and Claude Sonnet 5.5 are still listed', async ({
+    page,
+  }) => {
+    const models = rowOf(page, 'Models');
+    const modelRow = (name: string) => models.getByRole('listitem').filter({ hasText: name });
+
+    await expect(modelRow('Claude Opus 5.6').getByText('Default', { exact: true })).toBeVisible();
+    await expect(models.getByRole('switch', { name: 'Enable Claude Opus 5.6' })).toBeDisabled();
+    await expect(models.getByRole('switch', { name: 'Enable Claude Sonnet 5.6' })).toBeChecked();
+    await expect(
+      models.getByRole('button', { name: 'Make Claude Sonnet 5.6 the default' }),
+    ).toBeVisible();
+    await expect(modelRow('Claude Opus 5.5')).toBeVisible();
+    await expect(modelRow('Claude Sonnet 5.5')).toBeVisible();
   });
 
   test('Given the organization’s limit, when the member raises it by the keyboard twice, then each Enter steps once its write is done, the focus staying on Raise; lowered back, it asks first (D230)', async ({

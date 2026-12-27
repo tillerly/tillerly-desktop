@@ -13,7 +13,7 @@ describe('HarnessCatalogueUtils: the catalogue read from the harnesses plug-ins 
   });
 
   test("Given a harness, when its default model is asked, then it is its plug-in's, and none for one with no models or no plug-in", () => {
-    expect(catalogue.defaultModelKeyOf('claude')).toBe('claude-opus-5-5');
+    expect(catalogue.defaultModelKeyOf('claude')).toBe('claude-opus-5-6');
     expect(catalogue.defaultModelKeyOf('codex')).toBeNull();
     expect(catalogue.defaultModelKeyOf('gone')).toBeNull();
   });

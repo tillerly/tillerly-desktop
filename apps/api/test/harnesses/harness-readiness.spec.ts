@@ -36,7 +36,7 @@ const harnessOf = (
       binaryPath: fieldOf(configuration, 'binaryPath', null),
       resolvedBinaryPath: fieldOf(configuration, 'resolvedBinaryPath', '/opt/claude'),
       authMode: fieldOf(configuration, 'authMode', 'account'),
-      defaultModelKey: fieldOf(configuration, 'defaultModelKey', 'claude-opus-5-5'),
+      defaultModelKey: fieldOf(configuration, 'defaultModelKey', 'claude-opus-5-6'),
       status: fieldOf(configuration, 'status', 'ok'),
       statusMessage: fieldOf(configuration, 'statusMessage', 'Ready: logged in as dev@example.com'),
       version: fieldOf(configuration, 'version', '2.1.280'),
