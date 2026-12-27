@@ -32,12 +32,10 @@ describe('TtlCacheUtils: a cache in memory, the entries the caller’s', () => {
     expect(second).toBe(first);
   });
 
-  test('Given a value kept for no time, when it is asked again, then it is made again; what was kept stays readable', () => {
+  test('Given a value kept for no time, when it is asked again, then it is made again', () => {
     const entries = new Map<string, TtlEntry<string>>();
     caches.keep(entries, 'site', 'last', { ttlMs: 0, now: 5 });
 
-    expect(caches.lastOf(entries, 'site')).toBe('last');
     expect(caches.kept(entries, 'site', () => 'new', { ttlMs: 1_000, now: 5 })).toBe('new');
-    expect(caches.lastOf(entries, 'nothing')).toBeUndefined();
   });
 });

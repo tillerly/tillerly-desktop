@@ -89,6 +89,3 @@ export const secondInstanceSchema = z
     link: outsideLinkSchema.nullable().catch(null),
   })
   .catch({ url: null, link: null });
-
-// What Electron's package answers when Node requires it: its binary's path.
-export const electronPathSchema = z.string().min(1);

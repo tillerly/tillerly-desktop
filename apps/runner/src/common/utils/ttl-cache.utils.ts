@@ -29,9 +29,4 @@ export class TtlCacheUtils {
     entries.set(key, { value, expiresAt: now + ttlMs });
     return value;
   }
-
-  // What was kept for the key, expired or not: what a reading that failed falls back on.
-  lastOf<V>(entries: ReadonlyMap<string, TtlEntry<V>>, key: string): V | undefined {
-    return entries.get(key)?.value;
-  }
 }
