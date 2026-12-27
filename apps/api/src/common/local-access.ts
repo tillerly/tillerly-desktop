@@ -1,4 +1,4 @@
-// The service has no login, holds the members' credentials and starts agents on this machine.
+// The service holds the members' credentials and starts agents on this machine.
 // Listening on 127.0.0.1 keeps the network out, not the browser: any page the person opens can
 // send requests to 127.0.0.1, and with DNS rebinding (a host name of the attacker's resolving to
 // 127.0.0.1) read the answers too. This policy is what tells the callers — the dashboard, in a browser
@@ -117,7 +117,7 @@ const RULES: readonly LocalAccessRule[] = [
   },
   {
     // Any request another site makes the browser send, a GET from an <img> included: a GET can have
-    // effects (the harness usage runs the CLI, the Builder's list calls Jira with the stored token).
+    // effects (the Builder's list calls Jira with the stored token).
     applies: (request) => isApi(request.path) || isMcp(request.path),
     holds: (request) =>
       request.fetchSite === undefined || BROWSER_SAME_ORIGIN.has(request.fetchSite),

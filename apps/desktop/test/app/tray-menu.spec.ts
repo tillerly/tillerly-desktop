@@ -48,7 +48,6 @@ describe('the tray’s menu', () => {
       label: 'Confirm on this machine (2)',
       action: 'open_confirmation',
       enabled: true,
-      items: [],
     });
     expect(labels(menuOf({}))).not.toContain('Confirm on this machine (0)');
     expect(menuOf({}).map((item) => item.action)).not.toContain('open_confirmation');

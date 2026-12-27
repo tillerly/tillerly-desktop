@@ -350,7 +350,7 @@ test.describe("Settings › Connectors: a credential removed is said by the bann
     await new StackApi(page).connectJira();
   });
 
-  test('Given a project whose Tickets are on Jira, when the member removes the Jira credential on Settings › Connectors, then the banner says Jira is not connected within seconds, before the alerts are polled again', async ({
+  test('Given a project whose Tickets are on Jira, when the member removes the Jira credential on Settings › Connectors, then the banner says Jira is not connected within seconds, before the alerts are polled again, and Jira stays not connected once the page is reloaded', async ({
     page,
   }) => {
     await signIn(page);
@@ -372,6 +372,11 @@ test.describe("Settings › Connectors: a credential removed is said by the bann
     await expect(connectorRowOf(page, 'Jira')).toContainText('Not connected');
     await expect(notConnected).toBeVisible({ timeout: READ_AGAIN_MS });
     await expect(notConnected).toContainText('The agents need it: add its credential');
+
+    // The removal was stored, not only shown: read again from the API, Jira's row has no credential.
+    await page.reload();
+    await expect(connectorRowOf(page, 'Jira')).toContainText('Not connected');
+    await expect(notConnected).toBeVisible();
   });
 });
 

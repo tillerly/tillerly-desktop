@@ -62,7 +62,7 @@ export class NotificationsListener implements OnModuleInit {
     stored: StoredDomainEvent<DomainEventOf<'HumanActionOpened'>>,
   ): Promise<void> {
     const { humanActionId, memberId } = stored.event.payload;
-    const opened = this.optional.itemsWhen(this.told.firstTime(stored, new Date()), [stored]);
+    const opened = this.optional.itemsWhen(this.told.tellOnce(stored, new Date()), [stored]);
     for (const { tenantId } of opened) {
       const action = await this.humanActions.viewOf({ tenantId }, humanActionId);
       await this.tellAll(
@@ -80,7 +80,7 @@ export class NotificationsListener implements OnModuleInit {
     stored: StoredDomainEvent<DomainEventOf<'PermissionRequestAsked'>>,
   ): Promise<void> {
     const { permissionRequestId, memberId } = stored.event.payload;
-    const asked = this.optional.itemsWhen(this.told.firstTime(stored, new Date()), [stored]);
+    const asked = this.optional.itemsWhen(this.told.tellOnce(stored, new Date()), [stored]);
     for (const { tenantId } of asked) {
       const request = await this.permissionRequests.pending({ tenantId }, permissionRequestId);
       await this.tellAll(
@@ -94,11 +94,11 @@ export class NotificationsListener implements OnModuleInit {
   // the event's project.
   private async ticketTold(
     stored: StoredDomainEvent<DomainEventOf<'BuildChanged' | 'TicketStatusChanged'>>,
-    told: boolean,
+    tells: boolean,
     notificationOf: (ticket: TicketRecord) => WorkNotification,
   ): Promise<void> {
     const keys = this.optional.listOf(stored.subjectKey);
-    const tellable = this.optional.itemsWhen(told && this.told.firstTime(stored, new Date()), keys);
+    const tellable = this.optional.itemsWhen(tells && this.told.tellOnce(stored, new Date()), keys);
     for (const key of tellable) {
       const ticket = await this.tickets.findByKey(
         { tenantId: stored.tenantId },

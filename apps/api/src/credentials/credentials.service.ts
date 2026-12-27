@@ -79,10 +79,6 @@ export class CredentialsService {
     );
   }
 
-  async delete(owner: OwnerRef, id: string): Promise<void> {
-    assertAffected(await this.credentials.delete(owner, id), () => new CredentialNotFound(id));
-  }
-
   async deleteForConnector(connectorId: string): Promise<void> {
     await this.credentials.deleteForConnector(connectorId);
   }

@@ -75,14 +75,14 @@ export class TrayMenuUtils {
   }
 
   private text(label: string): MenuItemSpec {
-    return { kind: 'text', label, action: null, enabled: false, items: [] };
+    return { kind: 'text', label, action: null, enabled: false };
   }
 
   private action(label: string, action: AppAction, enabled: boolean): MenuItemSpec {
-    return { kind: 'action', label, action, enabled, items: [] };
+    return { kind: 'action', label, action, enabled };
   }
 
   private separator(): MenuItemSpec {
-    return { kind: 'separator', label: '', action: null, enabled: false, items: [] };
+    return { kind: 'separator', label: '', action: null, enabled: false };
   }
 }
