@@ -22,6 +22,7 @@ import { TicketsService } from './tickets/tickets.service';
 import { ClosureRulesUtils } from './tickets/utils/closure-rules.utils';
 import { PlannedTicketUtils } from './tickets/utils/planned-ticket.utils';
 import { ResolverTicketsUtils } from './tickets/utils/resolver-tickets.utils';
+import { SessionTicketUtils } from './tickets/utils/session-ticket.utils';
 import { TicketBranchUtils } from './tickets/utils/ticket-branch.utils';
 import { TicketEventsUtils } from './tickets/utils/ticket-events.utils';
 import { TicketOwnershipUtils } from './tickets/utils/ticket-ownership.utils';
@@ -30,7 +31,6 @@ import { TicketWaitingUtils } from './tickets/utils/ticket-waiting.utils';
 import { WorkController } from './work.controller';
 import { SessionStopsService } from './stops/session-stops.service';
 import { AnswerRulesUtils } from './stops/utils/answer-rules.utils';
-import { FailedTicketUtils } from './stops/utils/failed-ticket.utils';
 
 // The resolvers' tickets: what they hold, decide and are followed by (the pull request sync, the
 // review and answer listeners read the followed ones).
@@ -46,6 +46,7 @@ const TICKETS: Provider[] = [
   PlannedTicketUtils,
   ResolverTicketsUtils,
   TicketBranchUtils,
+  SessionTicketUtils,
   { provide: TicketRepository, useClass: PrismaTicketRepository },
   { provide: FollowedTicketRepository, useClass: PrismaFollowedTicketRepository },
 ];
@@ -58,7 +59,7 @@ const HUMAN_ACTIONS: Provider[] = [
 ];
 
 // A resolver's session that stops asks its member, not the ticket (D159).
-const STOPS: Provider[] = [SessionStopsService, AnswerRulesUtils, FailedTicketUtils];
+const STOPS: Provider[] = [SessionStopsService, AnswerRulesUtils];
 
 // The CI builds of the open pull requests' head commits.
 const BUILDS: Provider[] = [
@@ -91,6 +92,7 @@ const PULL_REQUEST_SYNC: Provider[] = [
     SessionStopsService,
     TicketSessionsUtils,
     TicketBranchUtils,
+    SessionTicketUtils,
     BuildStateUtils,
   ],
 })

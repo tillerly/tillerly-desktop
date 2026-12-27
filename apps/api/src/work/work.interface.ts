@@ -31,6 +31,13 @@ export interface TicketRecord {
   updatedAt: Date;
 }
 
+// What says which ticket a resolver's session is on (SessionTicketUtils): those it worked on as they
+// are now, and the one it followed up or was started for.
+export interface SessionTicketFacts {
+  worked: readonly Pick<TicketRecord, 'key' | 'status' | 'updatedAt'>[];
+  startedFor: string | null;
+}
+
 // Since when a ticket waits for an answer, as a write of its status records it.
 export interface TicketWaiting {
   waitingSince: Date | null;
