@@ -16,6 +16,8 @@ import type { PermissionRequestRow } from '../../src/permission-requests/prisma/
 import { AlwaysRuleUtils } from '../../src/permission-requests/utils/always-rule.utils';
 import { PermissionAnswerRulesUtils } from '../../src/permission-requests/utils/permission-answer-rules.utils';
 import { SlotNameUtils } from '../../src/runs/utils/slot-name.utils';
+import type { TicketStatus } from '../../src/work/work.types';
+import { SessionTicketUtils } from '../../src/work/tickets/utils/session-ticket.utils';
 import { connectorViewOf } from '../policies/policy-fixtures';
 
 // The Permission requests' utils and mapper (D154): the rule Always writes, by the request's
@@ -28,7 +30,11 @@ const always = new AlwaysRuleUtils(
   new OptionalUtils(),
 );
 const answers = new PermissionAnswerRulesUtils();
-const mapper = new PermissionRequestMapper(new SlotNameUtils(), new OptionalUtils());
+const mapper = new PermissionRequestMapper(
+  new SlotNameUtils(),
+  new OptionalUtils(),
+  new SessionTicketUtils(),
+);
 
 // A custom MCP server stored with a credential: its server is its key; one whose name begins with
 // its: acme's tools are mcp__acme__*, acme-docs' mcp__acme-docs__*.
@@ -63,6 +69,7 @@ const requestOf = (fixture: RequestFixture): PermissionRequestRecord => ({
     harnessKey: fixture.harnessKey === undefined ? 'claude' : fixture.harnessKey,
     status: fixture.runStatus ?? 'running',
     ticketKeys: ['ACME-412'],
+    ticketKey: 'ACME-412',
   },
 });
 
@@ -190,26 +197,47 @@ describe('PermissionAnswerRulesUtils: what an answer is refused on', () => {
   });
 });
 
+// What a case sets of the session a row was asked in: the tickets it worked on, and the one it
+// followed up or the planned one it was started for.
+interface SessionFixture {
+  tickets: PermissionRequestRow['run']['tickets'];
+  followUpKey: string | null;
+  planTicketKey: string | null;
+}
+
+const rowOf = (session: SessionFixture): PermissionRequestRow => ({
+  id: 'request-1',
+  runId: 'run-1',
+  memberId: 'member-dev',
+  kind: 'command',
+  target: 'gcloud auth print-access-token',
+  detail: null,
+  status: 'allowed',
+  answer: 'always',
+  askedAt: new Date('2026-11-21T10:00:00.000Z'),
+  answeredAt: new Date('2026-11-21T10:03:00.000Z'),
+  run: {
+    slot: 2,
+    harnessKey: 'claude',
+    status: 'running',
+    actor: { type: 'resolver' },
+    tickets: session.tickets,
+    followUpTicket: session.followUpKey === null ? null : { key: session.followUpKey },
+    planTicket: session.planTicketKey === null ? null : { ticketKey: session.planTicketKey },
+  },
+});
+
+const linkOf = (key: string, status: TicketStatus, minute: number) => ({
+  ticket: { key, status, updatedAt: new Date(Date.UTC(2026, 10, 21, 9, minute)) },
+});
+
 describe('PermissionRequestMapper (D154)', () => {
-  const row: PermissionRequestRow = {
-    id: 'request-1',
-    runId: 'run-1',
-    memberId: 'member-dev',
-    kind: 'command',
-    target: 'gcloud auth print-access-token',
-    detail: null,
-    status: 'allowed',
-    answer: 'always',
-    askedAt: new Date('2026-11-21T10:00:00.000Z'),
-    answeredAt: new Date('2026-11-21T10:03:00.000Z'),
-    run: {
-      slot: 2,
-      harnessKey: 'claude',
-      status: 'running',
-      actor: { type: 'resolver' },
-      tickets: [{ ticket: { key: 'ACME-9' } }, { ticket: { key: 'ACME-412' } }],
-    },
-  };
+  // A session that pushed ACME-412 and is now on ACME-9, second of the two alphabetically.
+  const row = rowOf({
+    tickets: [linkOf('ACME-9', 'in_progress', 40), linkOf('ACME-412', 'pr_open', 50)],
+    followUpKey: null,
+    planTicketKey: null,
+  });
 
   test('Given a row, when it is read as the dashboard’s view, then every field is there: its session’s slot by name, its tickets in order, the dates as ISO strings', () => {
     expect(mapper.toView(mapper.toRecord(row), true)).toStrictEqual({
@@ -230,11 +258,28 @@ describe('PermissionRequestMapper (D154)', () => {
     });
   });
 
-  test('Given a request asked, when it is announced, then the event names it and its member, its subject its first ticket', () => {
+  test('Given a session that pushed one ticket and is on another, second alphabetically, when its row is read, then its ticket is the one in progress and its tickets stay sorted', () => {
+    const record = mapper.toRecord(row);
+
+    expect(record.run.ticketKey).toBe('ACME-9');
+    expect(record.run.ticketKeys).toStrictEqual(['ACME-412', 'ACME-9']);
+  });
+
+  test('Given a session that claimed no ticket, when its row is read, then its ticket is the one it followed up, else the planned one it was started for, else none', () => {
+    const ticketKeyOf = (session: SessionFixture) => mapper.toRecord(rowOf(session)).run.ticketKey;
+
+    expect(ticketKeyOf({ tickets: [], followUpKey: 'ACME-7', planTicketKey: 'ACME-8' })).toBe(
+      'ACME-7',
+    );
+    expect(ticketKeyOf({ tickets: [], followUpKey: null, planTicketKey: 'X-9' })).toBe('X-9');
+    expect(ticketKeyOf({ tickets: [], followUpKey: null, planTicketKey: null })).toBeNull();
+  });
+
+  test('Given a request asked, when it is announced, then the event names it and its member, its subject the ticket its session is on', () => {
     expect(
       mapper.toAsked(mapper.toRecord(row), { tenantId: 'org-acme', memberId: 'member-dev' }),
     ).toStrictEqual({
-      subjectKey: 'ACME-412',
+      subjectKey: 'ACME-9',
       tenantId: 'org-acme',
       event: {
         name: 'PermissionRequestAsked',

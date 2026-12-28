@@ -18,6 +18,8 @@ export interface PermissionRunRecord {
   harnessKey: string | null;
   status: RunStatus;
   ticketKeys: string[];
+  // The ticket the session is on (SessionTicketUtils), the one its request is announced with.
+  ticketKey: string | null;
 }
 
 // A Permission request as its repository reads it, with its run.
