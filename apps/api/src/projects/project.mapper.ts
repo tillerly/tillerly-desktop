@@ -211,12 +211,14 @@ export class ProjectMapper {
   }
 
   // A project as a job names it: what a Runner on another machine needs to find or clone it — its
-  // clone made from the URL its code host gives, its working tree on its base branch (D83).
+  // clone made from the URL its code host gives, its working tree on its base branch (D83). Its git
+  // runs with the machine's login: the SSH key of the project's code host account is sent once a
+  // project is bound to an account (T2 of "Several code host accounts per member").
   toCheckoutProject(
     { id, name, remoteUrl, baseBranch }: ProjectRecord,
     cloneUrl: string | null,
   ): CheckoutProject {
-    return { id, name, remoteUrl, cloneUrl, baseBranch };
+    return { id, name, remoteUrl, cloneUrl, baseBranch, sshKeyPath: null };
   }
 
   // The connectors a project chose, whatever their role.

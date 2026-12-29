@@ -40,6 +40,7 @@ const projectOf = (name: string, remoteUrl: string | null = `git@bitbucket.org:a
     remoteUrl,
     cloneUrl: null,
     baseBranch: null,
+    sshKeyPath: null,
   }) satisfies CheckoutProject;
 
 // The checkout of the Runner over the repositories folder: no database, the disk only.

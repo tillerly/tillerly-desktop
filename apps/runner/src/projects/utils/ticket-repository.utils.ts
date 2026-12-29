@@ -74,9 +74,10 @@ export class TicketRepositoryUtils {
   }
 
   // Pushes the commit to the code host as the ticket's branch: from the clone, with its remote and the
-  // machine's git login (D22), the ticket's objects borrowed (GIT_ALTERNATE_OBJECT_DIRECTORIES: its
-  // environment is the Runner's, which that login needs, and this one more), no hook, never forced — a
-  // branch the code host moved meanwhile is refused by it. No ref of the clone is written but its
+  // git login of the project's account — its SSH key, else the machine's (D22, GitUtils.loginOf) —,
+  // the ticket's objects borrowed (GIT_ALTERNATE_OBJECT_DIRECTORIES: its environment is the Runner's,
+  // which that login needs, and this one more), no hook, never forced — a branch the code host moved
+  // meanwhile is refused by it. No ref of the clone is written but its
   // remote-tracking branch.
   push(place: TicketPlace, commit: string, signal: AbortSignal): Promise<ExecResult> {
     return this.git(
@@ -92,7 +93,7 @@ export class TicketRepositoryUtils {
       {
         signal,
         timeoutMs: PUSH_TIMEOUT_MS,
-        env: this.gitUtils.withLogin({
+        env: this.gitUtils.loginOf(place.sshKeyPath, {
           GIT_ALTERNATE_OBJECT_DIRECTORIES: join(place.gitData, 'objects'),
         }),
       },
@@ -164,7 +165,7 @@ export class TicketRepositoryUtils {
     await mkdir(join(gitData, 'objects', 'info'), { recursive: true });
     await writeFile(join(gitData, 'objects', 'info', 'alternates'), `${objects}\n`);
     await this.run(
-      [`--git-dir=${gitData}`, ...TICKET_FROM_CLONE, 'fetch', '--quiet', 'origin'],
+      [`--git-dir=${gitData}`].concat(TICKET_FROM_CLONE, ['fetch', '--quiet', 'origin']),
       signal,
     );
     const start = this.gitUtils.remoteRef(
@@ -201,14 +202,18 @@ export class TicketRepositoryUtils {
     await mkdir(place.partial, { recursive: true });
     await rm(draft, { force: true });
     const settings = [
-      ['core.repositoryformatversion', '0'],
-      ['core.bare', 'false'],
-      ['core.logallrefupdates', 'true'],
-      ...(await this.filesystemSettingsOf(place.clone, signal)),
-      ['remote.origin.url', place.clone],
-      ['remote.origin.fetch', TICKET_FETCH_REFSPEC],
-      ['remote.origin.pushurl', TICKET_NO_PUSH_URL],
-    ];
+      [
+        ['core.repositoryformatversion', '0'],
+        ['core.bare', 'false'],
+        ['core.logallrefupdates', 'true'],
+      ],
+      await this.filesystemSettingsOf(place.clone, signal),
+      [
+        ['remote.origin.url', place.clone],
+        ['remote.origin.fetch', TICKET_FETCH_REFSPEC],
+        ['remote.origin.pushurl', TICKET_NO_PUSH_URL],
+      ],
+    ].flat();
     for (const [key, value] of settings) {
       await this.run(['config', '--file', draft, key, value], signal);
     }

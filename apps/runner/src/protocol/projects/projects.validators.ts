@@ -13,6 +13,9 @@ import {
   REMOTE_PASSWORD,
   REMOTE_URL_MAX_CHARS,
   SCAN_FAILURE_MAX_CHARS,
+  SSH_KEY_PATH,
+  SSH_KEY_PATH_MAX,
+  SSH_KEY_PATH_RULE,
 } from './projects.constants';
 import { ticketKeySchema } from '../connectors/connectors.validators';
 import { projectsSourceSchema } from '../settings/settings.validators';
@@ -56,16 +59,23 @@ export const folderScanSchema = z.discriminatedUnion('outcome', [
   }),
 ]);
 
-// A project as a job names it: never its folder. Its clone URL and its base branch reach git only
-// when they are of CLONE_URL and BASE_BRANCH_NAME; any other is none, so that a job is never refused
-// for a field its checkout may not read — a member of the folder's, for one — and a Runner of the
-// code host says why it cannot clone.
+// A project as a job names it: never its folder. Its clone URL, its base branch and the path of its
+// account's SSH key reach git only when they are of CLONE_URL, BASE_BRANCH_NAME and SSH_KEY_PATH; any
+// other is none — an API before the key's sends none —, so that a job is never refused for a field its
+// checkout may not read — a member of the folder's, for one —, a Runner of the code host says why it
+// cannot clone, and an SSH command is never built from a string nobody checked.
 const checkoutProjectSchema = z.object({
   id: idSchema,
   name: z.string(),
   remoteUrl: z.string().nullable(),
   cloneUrl: z.string().regex(CLONE_URL, CLONE_URL_RULE).nullable().catch(null),
   baseBranch: z.string().regex(BASE_BRANCH_NAME, BASE_BRANCH_RULE).nullable().catch(null),
+  sshKeyPath: z
+    .string()
+    .max(SSH_KEY_PATH_MAX)
+    .regex(SSH_KEY_PATH, SSH_KEY_PATH_RULE)
+    .nullable()
+    .catch(null),
 });
 
 // A ticket of a resolver's session as its job carries it (D86): its key names the folder of its

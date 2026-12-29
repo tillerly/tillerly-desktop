@@ -1632,9 +1632,6 @@
     }
   },
   "apps/runner/src/projects/clone-checkout/clone-checkout.adapter.ts": {
-    "no-restricted-syntax": {
-      "count": 3
-    },
     "sonarjs/no-selector-parameter": {
       "count": 1
     }
@@ -1649,11 +1646,6 @@
       "count": 2
     }
   },
-  "apps/runner/src/projects/utils/checkout-layout.utils.ts": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "apps/runner/src/projects/utils/checkout-placeholders.utils.ts": {
     "no-restricted-syntax": {
       "count": 4
@@ -1662,11 +1654,6 @@
   "apps/runner/src/projects/utils/clone-finder.utils.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
-    }
-  },
-  "apps/runner/src/projects/utils/git.utils.ts": {
-    "no-restricted-syntax": {
-      "count": 2
     }
   },
   "apps/runner/src/projects/utils/local-secrets.utils.ts": {
@@ -1687,11 +1674,6 @@
   "apps/runner/src/projects/utils/served-clones.utils.ts": {
     "no-restricted-syntax": {
       "count": 3
-    }
-  },
-  "apps/runner/src/projects/utils/ticket-repository.utils.ts": {
-    "no-restricted-syntax": {
-      "count": 2
     }
   },
   "apps/runner/src/protocol/machine-settings/machine-settings.validators.ts": {
@@ -1833,29 +1815,9 @@
       "count": 3
     }
   },
-  "apps/runner/test/projects/clone-checkout.spec.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "apps/runner/test/projects/code-host-on-disk.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "apps/runner/test/projects/folder-checkout.spec.ts": {
     "no-restricted-syntax": {
       "count": 2
-    }
-  },
-  "apps/runner/test/projects/git.spec.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "apps/runner/test/projects/managed-clone.spec.ts": {
-    "no-restricted-syntax": {
-      "count": 5
     }
   },
   "apps/runner/test/projects/real-path.spec.ts": {

@@ -37,7 +37,7 @@ export class TicketToolsService {
   open(session: RunningSession, ticket: string): Promise<OpenedWorktree> {
     const place = this.placeOf(session, ticket);
     return this.turns.inTurn(place.clone, async () => {
-      const fetched = await this.clones.fetch(place.clone, session.stopping);
+      const fetched = await this.clones.fetch(place.clone, place.sshKeyPath, session.stopping);
       const madeFrom = await this.repositories.ready(place, session.stopping);
       return {
         worktree: place.worktree,
@@ -53,7 +53,7 @@ export class TicketToolsService {
   sync(session: RunningSession, ticket: string): Promise<SyncedWorktree> {
     const place = this.placeOf(session, ticket);
     return this.turns.inTurn(place.clone, async () => {
-      const fetched = await this.clones.fetch(place.clone, session.stopping);
+      const fetched = await this.clones.fetch(place.clone, place.sshKeyPath, session.stopping);
       const [base, branch] = await Promise.all([
         this.repositories.remoteTip(place.clone, place.baseBranch, session.stopping),
         this.repositories.remoteTip(place.clone, place.branch, session.stopping),

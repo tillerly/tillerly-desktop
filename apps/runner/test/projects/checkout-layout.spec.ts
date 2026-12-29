@@ -30,6 +30,7 @@ const request: CheckoutRequestOf<'worktrees'> = {
     remoteUrl: null,
     cloneUrl: null,
     baseBranch: 'main',
+    sshKeyPath: null,
   },
   slot: 2,
   tickets: [{ key: 'PAY-1', branch: 'fix/PAY-1' }],

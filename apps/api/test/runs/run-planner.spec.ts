@@ -742,6 +742,7 @@ const CHECKOUT_TO_CLONE = {
   remoteUrl: 'git@bitbucket.org:acme/checkout.git',
   cloneUrl: 'git@bitbucket.org:acme/checkout.git',
   baseBranch: 'develop',
+  sshKeyPath: null,
 };
 
 // The workspace of a session on checkout's clone of the folder: the clone itself, or worktrees of it
@@ -985,6 +986,7 @@ describe('RunPlannerService.prepare: the job of a ready run', () => {
           remoteUrl: 'git@bitbucket.org:acme/checkout.git',
           cloneUrl: 'git@bitbucket.org:acme/checkout.git',
           baseBranch: 'develop',
+          sshKeyPath: null,
         },
         {
           id: 'project-payments',
@@ -992,6 +994,7 @@ describe('RunPlannerService.prepare: the job of a ready run', () => {
           remoteUrl: 'git@bitbucket.org:acme/payments.git',
           cloneUrl: 'git@bitbucket.org:acme/payments.git',
           baseBranch: 'develop',
+          sshKeyPath: null,
         },
       ],
     });

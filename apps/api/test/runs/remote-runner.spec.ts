@@ -74,7 +74,14 @@ const JOB: RunJob = {
   workspace: {
     kind: 'repository',
     source: 'folder',
-    project: { id: 'p1', name: 'checkout', remoteUrl: null, cloneUrl: null, baseBranch: null },
+    project: {
+      id: 'p1',
+      name: 'checkout',
+      remoteUrl: null,
+      cloneUrl: null,
+      baseBranch: null,
+      sshKeyPath: null,
+    },
   },
   unreachableHosts: ['bitbucket.org', '*.bitbucket.org'],
   memberPolicy: { commands: [], destinations: [], secrets: [] },

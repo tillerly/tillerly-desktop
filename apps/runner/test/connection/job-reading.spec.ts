@@ -28,7 +28,14 @@ const JOB: RunJob = {
   workspace: {
     kind: 'repository',
     source: 'folder',
-    project: { id: 'p1', name: 'checkout', remoteUrl: null, cloneUrl: null, baseBranch: null },
+    project: {
+      id: 'p1',
+      name: 'checkout',
+      remoteUrl: null,
+      cloneUrl: null,
+      baseBranch: null,
+      sshKeyPath: null,
+    },
   },
   unreachableHosts: [],
   memberPolicy: { commands: [], destinations: [], secrets: [] },

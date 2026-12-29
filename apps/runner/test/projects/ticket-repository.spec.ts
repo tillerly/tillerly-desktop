@@ -8,7 +8,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import type { ExecOptions, ExecResult } from '../../src/common/common.interface';
@@ -25,8 +25,8 @@ import { PauseUtils } from '../../src/common/utils/pause.utils';
 // repository made on its branch, from the code host's when it has it, else from the base branch,
 // its `.git` a file pointing at its git data and the clone's objects borrowed; its configuration
 // and hooks the Runner's, and a `commondir` a session wrote never read; a commit pushed reaching
-// the code host as the branch, never forced, no hook run; no head without a repository; removed,
-// both folders gone.
+// the code host as the branch, never forced, no hook run, with the SSH key of the project's account;
+// no head without a repository; removed, both folders gone.
 let base: string;
 let host: CodeHostOnDisk;
 const repositories = new TicketRepositoriesOnDisk();
@@ -50,6 +50,31 @@ class SessionWritingMeanwhile extends ProcessUtils {
   execFile(options: ExecOptions): Promise<ExecResult> {
     if (options.args.includes('fetch')) {
       this.write();
+    }
+    return super.execFile(options);
+  }
+}
+
+// What a push's environment says of its login and of the objects it borrows.
+interface PushEnvironment {
+  GIT_SSH_COMMAND: string | undefined;
+  GIT_ALTERNATE_OBJECT_DIRECTORIES: string | undefined;
+}
+
+// The machine's git, each push's SSH command and borrowed objects recorded.
+class PushesRecorded extends ProcessUtils {
+  readonly pushes: PushEnvironment[] = [];
+
+  constructor() {
+    super(new PauseUtils());
+  }
+
+  execFile(options: ExecOptions): Promise<ExecResult> {
+    if (options.args.includes('push')) {
+      this.pushes.push({
+        GIT_SSH_COMMAND: options.env?.GIT_SSH_COMMAND,
+        GIT_ALTERNATE_OBJECT_DIRECTORIES: options.env?.GIT_ALTERNATE_OBJECT_DIRECTORIES,
+      });
     }
     return super.execFile(options);
   }
@@ -194,6 +219,25 @@ describe("TicketRepositoryUtils: a ticket's repository beside the clone (D86)", 
     expect(pushed.code).toBe(0);
     expect(host.tipOf('fix/PAY-1')).toBe(head);
     expect(git(['-C', host.clone, 'branch', '--list']).trim()).toBe('* develop');
+  });
+
+  test("Given a project whose account names its SSH key, when the ticket is pushed, then git pushes with that key only, the ticket's objects borrowed beside it", async () => {
+    const place = host.placeOf('PAY-1', 'fix/PAY-1', '~/.ssh/id_work');
+    await repositories.ready(place, live);
+    commitIn(place.worktree, 'two');
+    const head = await repositories.reconfiguredHead(place, live);
+    const processes = new PushesRecorded();
+
+    const pushed = await new TicketRepositoriesOnDisk(processes).push(place, head ?? '', live);
+
+    expect(pushed.code).toBe(0);
+    expect(host.tipOf('fix/PAY-1')).toBe(head);
+    expect(processes.pushes).toEqual([
+      {
+        GIT_SSH_COMMAND: `ssh -i '${homedir()}/.ssh/id_work' -o IdentitiesOnly=yes`,
+        GIT_ALTERNATE_OBJECT_DIRECTORIES: join(place.gitData, 'objects'),
+      },
+    ]);
   });
 
   test('Given a branch the code host moved meanwhile, when the ticket is pushed, then it is refused, never forced', async () => {

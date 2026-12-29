@@ -71,6 +71,7 @@ const jobWith = (memberPolicy: MemberGrants, policy: AgentPolicy): RunJob => ({
       remoteUrl: 'git@bitbucket.org:acme/checkout.git',
       cloneUrl: 'git@bitbucket.org:acme/checkout.git',
       baseBranch: 'main',
+      sshKeyPath: null,
     },
   },
   unreachableHosts: [],

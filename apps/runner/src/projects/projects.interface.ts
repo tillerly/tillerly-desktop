@@ -43,6 +43,9 @@ export interface TicketRepositoryAt {
 export interface TicketPlace extends SessionTicket, TicketRepositoryAt {
   // The branch a new ticket's branch starts from: the project's, else the remote's default one.
   baseBranch: string | null;
+  // The SSH key of the project's code host account its fetch and its push run with; null: the
+  // machine's git login (GitUtils.loginOf).
+  sshKeyPath: string | null;
 }
 
 // A ticket of a resolver's session, and where its project's clone and its slot's folder are.
@@ -74,6 +77,15 @@ export interface GitRun {
   signal?: AbortSignal;
   settings?: readonly string[];
   env?: NodeJS.ProcessEnv;
+}
+
+// How the Runner runs a git command of its own clones (ManagedCloneUtils): how long it may take, what
+// stops it, and the SSH key of the project's account it reaches the code host with — null: the
+// machine's git login.
+export interface CloneGitRun {
+  timeoutMs: number;
+  signal: AbortSignal;
+  sshKeyPath: string | null;
 }
 
 // What stops a git command of a ticket's repository, how long it may take — TICKET_GIT_TIMEOUT_MS

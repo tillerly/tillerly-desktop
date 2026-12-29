@@ -34,6 +34,7 @@ const place: SandboxPlace = {
       branch: 'fix/PAY-1',
       clone: '/repos/checkout',
       baseBranch: 'develop',
+      sshKeyPath: null,
       worktree: '/repos/checkout.tickets/slot-1/PAY-1',
       gitData: '/repos/checkout.tickets/slot-1/.git-data/PAY-1',
       partial: '/repos/checkout.tickets/slot-1/.partial/PAY-1',

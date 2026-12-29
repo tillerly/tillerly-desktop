@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { homedir } from 'node:os';
 import { TextUtils } from '../../common/utils/text.utils';
 import type { ExecResult } from '../../common/common.interface';
 import { EnvironmentUtils } from '../../common/utils/environment.utils';
@@ -8,6 +9,9 @@ import {
   GIT_FAILED,
   GIT_REPOSITORY_VARIABLES,
   MANAGED_GIT_CONFIG,
+  SSH_COMMAND,
+  SSH_HOME_PREFIX,
+  SSH_IDENTITY_OPTIONS,
 } from '../projects.constants';
 import type { GitRun } from '../projects.interface';
 
@@ -33,7 +37,7 @@ export class GitUtils {
   ): Promise<ExecResult> {
     return this.processes.execFile({
       file: 'git',
-      args: [...settings.flatMap((setting) => ['-c', setting]), ...args],
+      args: settings.flatMap((setting) => ['-c', setting]).concat(args),
       timeoutMs,
       signal,
       env,
@@ -54,6 +58,18 @@ export class GitUtils {
     return Object.fromEntries(Object.entries(own).concat(Object.entries(added)));
   }
 
+  // The git login of a project's account: its SSH key when it names one, the machine's otherwise (D83),
+  // with what the command adds. The key's path was read by the job's schema (SSH_KEY_PATH): no space,
+  // no quote, nothing a shell reads.
+  loginOf(sshKeyPath: string | null, added: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
+    if (sshKeyPath === null) return this.withLogin(added);
+    return this.withLogin(
+      Object.fromEntries(
+        Object.entries(added).concat([['GIT_SSH_COMMAND', this.sshCommandOf(sshKeyPath)]]),
+      ),
+    );
+  }
+
   // A branch of the code host as a clone last fetched it, by its full ref — never an argument git
   // could read as an option —; with no branch named, the remote's default one.
   remoteRef(branch: string | null): string {
@@ -64,5 +80,11 @@ export class GitUtils {
   // progress before it.
   reasonOf({ stderr }: ExecResult): string {
     return this.text.firstLine(stderr) || GIT_FAILED;
+  }
+
+  // `ssh -i '<the key>' -o IdentitiesOnly=yes`, its `~/` read from the home folder, its path quoted.
+  private sshCommandOf(sshKeyPath: string): string {
+    const key = sshKeyPath.replace(SSH_HOME_PREFIX, `${homedir()}/`);
+    return [SSH_COMMAND, '-i', `'${key}'`].concat(SSH_IDENTITY_OPTIONS).join(' ');
   }
 }

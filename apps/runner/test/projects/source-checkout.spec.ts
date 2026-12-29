@@ -50,6 +50,7 @@ const triage = (source: CheckoutRequest['source']): CheckoutRequest => ({
     remoteUrl: 'git@bitbucket.org:acme/checkout.git',
     cloneUrl: 'git@bitbucket.org:acme/checkout.git',
     baseBranch: 'develop',
+    sshKeyPath: null,
   },
 });
 

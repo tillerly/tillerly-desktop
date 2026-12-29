@@ -690,11 +690,27 @@ export interface HeardRunnerEvent {
 }
 
 // The data of an event a fake Runner heard: an ask's — when it was asked, by the API's clock, and the
-// tenant whose page asked it — or a cancel's run.
+// tenant whose page asked it —, a cancel's run, or a job's run and the working area it names.
 export interface HeardEventData {
   askedAt?: string;
   tenantId?: string;
   runId?: string;
+  workspace?: HeardWorkspace;
+}
+
+// The working area a job a fake Runner heard names: a plan's repositories, or one project.
+export interface HeardWorkspace {
+  kind: string;
+  project?: HeardCheckoutProject;
+  repositories?: HeardCheckoutProject[];
+}
+
+// A project as a job names it to the Runner: what it clones from, and the SSH key of its code host
+// account its git runs with — null, the machine's git login.
+export interface HeardCheckoutProject {
+  name: string;
+  cloneUrl: string | null;
+  sshKeyPath: string | null;
 }
 
 // A run a Runner holds, as its hello reports it: its id and its run token.

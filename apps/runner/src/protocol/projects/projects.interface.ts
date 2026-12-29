@@ -14,6 +14,9 @@ export interface CheckoutProject {
   remoteUrl: string | null;
   cloneUrl: string | null;
   baseBranch: string | null;
+  // The path, on this machine, of the SSH key of the project's code host account; null: the machine's
+  // git login.
+  sshKeyPath: string | null;
 }
 
 // A session that works in the repository of one project.
