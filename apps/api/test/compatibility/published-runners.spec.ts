@@ -19,6 +19,7 @@ const PROJECT = {
   remoteUrl: 'git@bitbucket.org:acme/checkout.git',
   cloneUrl: 'git@bitbucket.org:acme/checkout.git',
   baseBranch: 'main',
+  sshKeyPath: null,
 };
 
 // Every working area a job carries, as the API's planning writes it.

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { homedir } from 'node:os';
 import { TextUtils } from '../../common/utils/text.utils';
 import type { ExecResult } from '../../common/common.interface';
 import { EnvironmentUtils } from '../../common/utils/environment.utils';
@@ -8,6 +9,9 @@ import {
   GIT_FAILED,
   GIT_REPOSITORY_VARIABLES,
   MANAGED_GIT_CONFIG,
+  SSH_COMMAND,
+  SSH_HOME_PREFIX,
+  SSH_IDENTITY_OPTIONS,
 } from '../projects.constants';
 import type { GitRun } from '../projects.interface';
 
@@ -33,7 +37,7 @@ export class GitUtils {
   ): Promise<ExecResult> {
     return this.processes.execFile({
       file: 'git',
-      args: [...settings.flatMap((setting) => ['-c', setting]), ...args],
+      args: settings.flatMap((setting) => ['-c', setting]).concat(args),
       timeoutMs,
       signal,
       env,
@@ -50,8 +54,21 @@ export class GitUtils {
   // own — an SSH command or an askpass it names —, without what would point git at another repository
   // (GIT_REPOSITORY_VARIABLES), and what the command adds.
   withLogin(added: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
-    const own = this.environment.without(process.env, { names: GIT_REPOSITORY_VARIABLES });
-    return Object.fromEntries(Object.entries(own).concat(Object.entries(added)));
+    const env = this.environment.without(process.env, { names: GIT_REPOSITORY_VARIABLES });
+    for (const [variable, value] of Object.entries(added)) {
+      env[variable] = value;
+    }
+    return env;
+  }
+
+  // The git login of a project's account: its SSH key when it names one, the machine's otherwise (D83),
+  // with what the command adds. The key's path was read by the job's schema (SSH_KEY_PATH): no space,
+  // no quote, nothing a shell reads.
+  loginOf(sshKeyPath: string | null, added: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
+    const env = this.withLogin(added);
+    if (sshKeyPath === null) return env;
+    env.GIT_SSH_COMMAND = this.sshCommandOf(sshKeyPath);
+    return env;
   }
 
   // A branch of the code host as a clone last fetched it, by its full ref — never an argument git
@@ -64,5 +81,11 @@ export class GitUtils {
   // progress before it.
   reasonOf({ stderr }: ExecResult): string {
     return this.text.firstLine(stderr) || GIT_FAILED;
+  }
+
+  // `ssh -i '<the key>' -o IdentitiesOnly=yes`, its `~/` read from the home folder, its path quoted.
+  private sshCommandOf(sshKeyPath: string): string {
+    const key = sshKeyPath.replace(SSH_HOME_PREFIX, `${homedir()}/`);
+    return [SSH_COMMAND, '-i', `'${key}'`].concat(SSH_IDENTITY_OPTIONS).join(' ');
   }
 }

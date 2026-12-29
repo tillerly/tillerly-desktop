@@ -1,17 +1,27 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from './support/answers';
+import { forgetHarnessReport, seedHarnessReport } from './support/connectors';
 import { FakeRunner, forgetDeveloperRunner } from './support/runners';
-import { cancelDevelopersQueuedSessions, seedRunningSession } from './support/runs';
+import {
+  cancelDevelopersQueuedSessions,
+  DISPATCH_PASS_MS,
+  seedRunningSession,
+} from './support/runs';
 import { signIn, StackApi } from './support/stack-api';
+import type { PlanRow } from './support/support.interface';
 
 // The member's Runner on its stream (D194), driven in the browser as the member would, its Runner a
 // fake on the API's routes: Save and list on Settings › Projects written on its stream with the page's
 // tenant and its answer listed; a session it holds — reported by its hello, as after the API started
 // again — stopped from the session's page, the cancel written on its stream; its stream closed, the
-// folder listed no more, the page saying the Runner is not connected.
+// folder listed no more, the page saying the Runner is not connected. A planner's job handed to it
+// names its project with no SSH key: the machine's git login (D83).
 
 // The member's folder, as their Runner names it: no disk is read, the Runner is faked.
 const FOLDER = '/e2e/linked-repos';
+
+// A repository no other spec imports: the plan whose job the Runner hears is on its project.
+const KEYLESS_REPOSITORY = 'acme/service-39';
 
 test.describe('The Runner on its stream: what a page asks of it, a session stopped on it, and its absence (D194)', () => {
   let runner: FakeRunner;
@@ -29,6 +39,7 @@ test.describe('The Runner on its stream: what a page asks of it, a session stopp
     await api.write('PATCH', '/workspace', { reposRoot: null });
     await runner.stop();
     await forgetDeveloperRunner();
+    await forgetHarnessReport();
   });
 
   test('Given the member’s Runner on its stream, holding a session, when the member lists their folder and stops the session, then the Runner hears the scan with the page’s tenant and the cancel of its session; once its stream is gone, the folder is listed no more and the page says the Runner is not connected', async ({
@@ -104,5 +115,50 @@ test.describe('The Runner on its stream: what a page asks of it, a session stopp
     expect((await saved).ok()).toBe(true);
     await expect(page.getByRole('button', { name: 'Save and list repositories' })).toBeEnabled();
     expect(runner.heardOf('scan')).toHaveLength(1);
+  });
+
+  test('Given the member’s Runner on its stream and a plan of a project of the code host, when its planner’s turn is handed to the Runner, then the job names the project with no SSH key — its git runs with the machine’s login — and the member stops it from the session’s page', async ({
+    page,
+  }) => {
+    await signIn(page);
+    const api = new StackApi(page);
+    const asked = await runner.askToPair('e2e-login');
+    await api.write('PUT', '/runners/mine', { code: asked.code });
+    await runner.claim(asked);
+    await runner.connect();
+    // Claude Code ready on its machine, as its Runner last reported it: the fake's hello reports no
+    // harness, and a session whose harness is not ready is never handed to the Runner.
+    await seedHarnessReport([]);
+    await api.connectBitbucket();
+    const [project] = await api.importRepositories([KEYLESS_REPOSITORY]);
+    await api.write('PATCH', `/projects/${project.id}`, { enabled: true });
+    const plan = await api.create<PlanRow>('/plans', {
+      title: `Refunds by the machine's login ${Date.now()}`,
+      projectIds: [project.id],
+      brief: 'When an invoice is refunded, write the refund in the ledger.',
+    });
+    const sessionId = plan.activeRun?.id ?? '';
+
+    // Its job on the Runner's stream: the plan's repository, cloned with the machine's git login
+    // until a project is bound to a code host account (T2).
+    await expect
+      .poll(() => runner.heardOf('job').map((job) => job.runId), { timeout: DISPATCH_PASS_MS })
+      .toContain(sessionId);
+    await runner.accepted(sessionId);
+    const job = runner.heardOf('job').find((heard) => heard.runId === sessionId);
+    expect(job?.workspace?.kind).toBe('plan');
+    expect(job?.workspace?.repositories).toHaveLength(1);
+    expect(job?.workspace?.repositories?.[0]?.cloneUrl).toMatch(/acme\/service-39\.git$/);
+    expect(job?.workspace?.repositories?.[0]?.sshKeyPath).toBeNull();
+
+    // Stopped from its page: the cancel written on its stream, its end reported.
+    await page.goto(`/runs/${sessionId}`);
+    await page.getByRole('button', { name: 'Stop', exact: true }).click();
+    await page
+      .getByRole('alertdialog', { name: 'Stop this session?' })
+      .getByRole('button', { name: 'Stop session' })
+      .click();
+    await expect.poll(() => runner.heardOf('cancel')).toEqual([{ runId: sessionId }]);
+    await runner.stopped(sessionId);
   });
 });

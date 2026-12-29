@@ -263,7 +263,7 @@ The prose is in [the node](../runner.md).
 
 ## Tests
 
-80 specs, 523 tests.
+80 specs, 524 tests.
 
 - [`apps/api/test/common/kept-alive-stream.spec.ts`](../../apps/api/test/common/kept-alive-stream.spec.ts) — 3 tests. `KeptAliveStreamUtils` (D194), the skeleton of the Runner's stream and of its app's: its first events, then what is pushed, the comment between them every keepaliveMs; closed once, by this side's end or by its subscriber leaving.
   - KeptAliveStreamUtils: a stream kept alive until either side closes it — 3
@@ -475,7 +475,7 @@ The prose is in [the node](../runner.md).
   - a worktree on Settings › Worktrees — 4
 - [`apps/web/src/features/worktrees/worktrees.test.ts`](../../apps/web/src/features/worktrees/worktrees.test.ts) — 6 tests. The worktrees of the member's Runner (D84): a worktree's state and why it was not read, what a deletion loses, one deletion spinning, a deletion's failure and silence, how often the page reads, a last failure not said while a listing is awaited, and the note.
   - the worktrees of the member's Runner (D84) — 6
-- [`e2e/tests/runner-link.spec.ts`](../../e2e/tests/runner-link.spec.ts) — 1 test. The member's Runner on its stream (D194), driven in the browser as the member would, its Runner a fake on the API's routes: Save and list on Settings › Projects written on its stream with the page's tenant and its answer listed; a session it holds — reported by its hello, as after the API started again — stopped from the session's page, the cancel written on its stream; its stream closed, the folder listed no more, the page saying the Runner is not connected.
-  - The Runner on its stream: what a page asks of it, a session stopped on it, and its absence (D194) — 1
+- [`e2e/tests/runner-link.spec.ts`](../../e2e/tests/runner-link.spec.ts) — 2 tests. The member's Runner on its stream (D194), driven in the browser as the member would, its Runner a fake on the API's routes: Save and list on Settings › Projects written on its stream with the page's tenant and its answer listed; a session it holds — reported by its hello, as after the API started again — stopped from the session's page, the cancel written on its stream; its stream closed, the folder listed no more, the page saying the Runner is not connected. A planner's job handed to it names its project with no SSH key: the machine's git login (D83).
+  - The Runner on its stream: what a page asks of it, a session stopped on it, and its absence (D194) — 2
 - [`e2e/tests/runner.spec.ts`](../../e2e/tests/runner.spec.ts) — 1 test. Settings › This machine in the browser, against a FakeRunner speaking the protocol (D75, D84, D206): a member pairs a Runner from the link it printed — no command of npm offered (D187) —, the alerts and the sidebar say it is connecting, Pair another machine is a row; and a worktree it listed opens on Settings › Worktrees with what is not pushed, and its ticket in the Builder.
   - Settings › This machine and Worktrees in a browser: a machine paired, its worktrees (D75, D84, D206) — 1

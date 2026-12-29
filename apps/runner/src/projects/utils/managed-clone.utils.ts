@@ -8,10 +8,11 @@ import {
   GIT_REMOTE_TIMEOUT_MS,
   MANAGED_GIT_CONFIG,
 } from '../projects.constants';
-import type { ClonePlace, GitRun } from '../projects.interface';
+import type { ClonePlace, CloneGitRun } from '../projects.interface';
 import { GitUtils } from './git.utils';
 
-// The git of the Runner's own clones (D83), run by the Runner itself, with its machine's git login:
+// The git of the Runner's own clones (D83), run by the Runner itself, with the git login of the
+// project's account — the SSH key it names, else the machine's (GitUtils.loginOf):
 // clone, fetch, and the working tree moved to the tip of a branch. Never a shell, and never an
 // argument git could read as an option: the URL and the branch were parsed by the job's schema
 // (CLONE_URL, BASE_BRANCH_NAME), the URL comes after `--`, and the branch is named by its full ref.
@@ -40,6 +41,7 @@ export class ManagedCloneUtils {
   async clone(
     cloneUrl: string,
     { path, partial }: ClonePlace,
+    sshKeyPath: string | null,
     signal: AbortSignal,
   ): Promise<ExecResult> {
     await rm(partial, { recursive: true, force: true });
@@ -47,6 +49,7 @@ export class ManagedCloneUtils {
     const cloned = await this.git(['clone', '--quiet', '--', cloneUrl, partial], {
       timeoutMs: CLONE_TIMEOUT_MS,
       signal,
+      sshKeyPath,
     });
     const placed = await (cloned.code === 0 ? this.place(partial, path) : Promise.resolve(cloned));
     await rm(partial, { recursive: true, force: true });
@@ -54,25 +57,33 @@ export class ManagedCloneUtils {
   }
 
   // Fetches the clone, and reads its remote's default branch again: one renamed is followed.
-  async fetch(path: string, signal: AbortSignal): Promise<ExecResult> {
+  async fetch(path: string, sshKeyPath: string | null, signal: AbortSignal): Promise<ExecResult> {
     const fetched = await this.git(['-C', path, 'fetch', '--quiet', '--prune', 'origin'], {
       timeoutMs: FETCH_TIMEOUT_MS,
       signal,
+      sshKeyPath,
     });
     return fetched.code === 0
       ? this.git(['-C', path, 'remote', 'set-head', 'origin', '--auto'], {
           timeoutMs: FETCH_TIMEOUT_MS,
           signal,
+          sshKeyPath,
         })
       : fetched;
   }
 
   // Its working tree at the tip of the branch on the remote, detached: what was fetched last. With no
-  // branch named, the remote's default one.
-  follow(path: string, branch: string | null, signal: AbortSignal): Promise<ExecResult> {
+  // branch named, the remote's default one. With the account's login too: a checkout may download
+  // what LFS keeps on the code host.
+  follow(
+    path: string,
+    branch: string | null,
+    sshKeyPath: string | null,
+    signal: AbortSignal,
+  ): Promise<ExecResult> {
     return this.git(
       ['-C', path, 'checkout', '--quiet', '--force', '--detach', this.gitUtils.remoteRef(branch)],
-      { timeoutMs: GIT_REMOTE_TIMEOUT_MS, signal },
+      { timeoutMs: GIT_REMOTE_TIMEOUT_MS, signal, sshKeyPath },
     );
   }
 
@@ -84,15 +95,12 @@ export class ManagedCloneUtils {
     );
   }
 
-  private git(
-    args: string[],
-    { timeoutMs, signal }: Pick<GitRun, 'timeoutMs' | 'signal'>,
-  ): Promise<ExecResult> {
+  private git(args: string[], { timeoutMs, signal, sshKeyPath }: CloneGitRun): Promise<ExecResult> {
     return this.gitUtils.run(args, {
       timeoutMs,
       signal,
       settings: this.settings,
-      env: this.gitUtils.withLogin(),
+      env: this.gitUtils.loginOf(sshKeyPath),
     });
   }
 }

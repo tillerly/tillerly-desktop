@@ -19,8 +19,9 @@ import { RealPathUtils } from '../utils/real-path.utils';
 
 // The checkout of a member whose projects come from the code host (D83): the Runner's own clone of
 // each, at <clonesDir>/<host>/<owner>/<repository>, cloned the first time and fetched before every
-// session. Its working tree follows the project's base branch whenever no session of this Runner
-// reads it — a triage, a planner —; while one does, it is only fetched. A resolver works in its
+// session, with the SSH key its code host account names, else the machine's git login. Its working
+// tree follows the project's base branch whenever no session of this Runner reads it — a triage, a
+// planner —; while one does, it is only fetched. A resolver works in its
 // worktrees, which start from what was fetched either way, so it never keeps the tree where it is.
 // The clone, the fetch and the move of one clone take turns (CloneTurnsService): they share its .git. A
 // clone that cannot be made refuses the session; a fetch that fails lets it work on the last one, and
@@ -71,7 +72,14 @@ export class CloneCheckout extends Checkout {
         const ready = await Promise.all(pending);
         const secrets = await Promise.all(clones.map((clone) => this.secrets.of(clone)));
         const resolved: WorkingArea = {
-          ...area,
+          cwd: area.cwd,
+          addDirs: area.addDirs,
+          ensureDirs: area.ensureDirs,
+          writable: area.writable,
+          repoPath: area.repoPath,
+          paths: area.paths,
+          tickets: area.tickets,
+          otherSlotsTickets: area.otherSlotsTickets,
           clones,
           localSecrets: secrets.flat(),
           notices: ready.flatMap(({ notices }) => notices),
@@ -112,10 +120,8 @@ export class CloneCheckout extends Checkout {
     );
     const place = this.placeOf(project, cloneUrl);
     return this.turns.inTurn(place.path, async () => {
-      const notices = [
-        ...(await this.fetchedOrCloned(project, cloneUrl, place, signal)),
-        ...(await this.followedUnlessRead(project, place.path, signal)),
-      ];
+      const fetched = await this.fetchedOrCloned(project, cloneUrl, place, signal);
+      const notices = fetched.concat(await this.followedUnlessRead(project, place.path, signal));
       this.readers.set(place.path, (this.readers.get(place.path) ?? 0) + (reads ? 1 : 0));
       return { path: place.path, notices };
     });
@@ -173,7 +179,7 @@ export class CloneCheckout extends Checkout {
     place: ClonePlace,
     signal: AbortSignal,
   ): Promise<string[]> {
-    const cloned = await this.git.clone(cloneUrl, place, signal);
+    const cloned = await this.git.clone(cloneUrl, place, project.sshKeyPath, signal);
     assertNoRefusal(
       cloned.code === 0 ? null : new ProjectNotCloned(project.name, this.gitUtils.reasonOf(cloned)),
     );
@@ -185,7 +191,7 @@ export class CloneCheckout extends Checkout {
     path: string,
     signal: AbortSignal,
   ): Promise<string[]> {
-    const fetched = await this.git.fetch(path, signal);
+    const fetched = await this.git.fetch(path, project.sshKeyPath, signal);
     return fetched.code === 0
       ? []
       : [
@@ -198,7 +204,7 @@ export class CloneCheckout extends Checkout {
     path: string,
     signal: AbortSignal,
   ): Promise<string[]> {
-    const moved = await this.git.follow(path, project.baseBranch, signal);
+    const moved = await this.git.follow(path, project.baseBranch, project.sshKeyPath, signal);
     return moved.code === 0
       ? []
       : [

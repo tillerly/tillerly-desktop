@@ -101,15 +101,19 @@ export class CheckoutLayoutUtils {
 
   // Where a ticket's repository is, in its slot's folder <repository>.tickets/slot-<n>: its worktree
   // <slot>/<key>, its git data and the folder it is made in beside it (WorktreeFoldersUtils), the key
-  // made one safe word.
+  // made one safe word; its fetch and its push with the SSH key of the project's account.
   private placeOf({ ticket, project, clone, slotDir }: TicketPlaceInput): TicketPlace {
     const worktree = join(slotDir, ticket.key.replace(TICKET_FOLDER_UNSAFE, '_'));
+    const folders = this.folders.ticketRepositoryOf(worktree);
     return {
-      ...ticket,
+      key: ticket.key,
+      branch: ticket.branch,
       clone,
       baseBranch: project.baseBranch,
+      sshKeyPath: project.sshKeyPath,
       worktree,
-      ...this.folders.ticketRepositoryOf(worktree),
+      gitData: folders.gitData,
+      partial: folders.partial,
     };
   }
 

@@ -4,7 +4,8 @@ import { checkoutRequestSchema } from '../../src/protocol/projects/projects.vali
 // What a job may carry to git, as `checkoutRequestSchema` parses it before git sees any of it
 // (D83): a clone URL with an option, the `ext` transport, a local path, `..` in a path or as a
 // host, or a password becomes none, the job still taken; a base branch git takes is kept, any other
-// none; a job with no source refused.
+// none; the path of the account's SSH key kept when nothing a shell reads is in it, else none, and
+// none from an API that sends none; a job with no source refused.
 interface ProjectFields {
   cloneUrl?: string | null;
   baseBranch?: string | null;
@@ -30,6 +31,23 @@ const requestWith = (project: ProjectFields) => ({
 const parsedProject = (project: ProjectFields) => {
   const request = checkoutRequestSchema.parse(requestWith(project));
   return request.kind === 'repository' ? request.project : null;
+};
+
+// The SSH key a job names for its project's code host account, as the Runner takes it once parsed.
+const parsedKeyOf = (sshKeyPath: string | null) => {
+  const request = checkoutRequestSchema.parse({
+    kind: 'repository',
+    source: 'code_host',
+    project: {
+      id: 'project-1',
+      name: 'checkout',
+      remoteUrl: 'https://github.com/acme/checkout.git',
+      cloneUrl: 'git@github.com:acme/checkout.git',
+      baseBranch: 'develop',
+      sshKeyPath,
+    },
+  });
+  return request.kind === 'repository' ? request.project.sshKeyPath : undefined;
 };
 
 // A ticket of a resolver's job: its key and its branch (sessionTicketSchema).
@@ -87,6 +105,37 @@ describe('The checkout a job carries, as the Runner parses it before git sees an
       expect(parsedProject({ baseBranch })?.baseBranch).toBeNull();
     },
   );
+
+  test.each([
+    ['under the home folder', '~/.ssh/id_work'],
+    ['absolute', '/Users/someone/.ssh/id_ed25519'],
+    ['of dots, dashes and underscores', '~/.ssh/work-account_2.key'],
+  ])(
+    'Given the SSH key of the project’s account %s, when the job is parsed, then git is given it',
+    (_, sshKeyPath) => {
+      expect(parsedKeyOf(sshKeyPath)).toBe(sshKeyPath);
+    },
+  );
+
+  test.each([
+    ['none', null],
+    ['a command after the path', '/tmp/k; rm -rf ~'],
+    ['a space', '~/.ssh/my key'],
+    ['a quote', "~/.ssh/id_work' -o ProxyCommand=x '"],
+    ['a substitution', '~/.ssh/$(touch x)'],
+    ['a relative path', '.ssh/id_work'],
+    ['an option of ssh', '-oProxyCommand=x'],
+    ['a path longer than a key’s may be', `/${'k'.repeat(255)}`],
+  ])(
+    'Given %s as the SSH key of the project’s account, when the job is parsed, then git runs with the machine’s login, and the job is still taken',
+    (_, sshKeyPath) => {
+      expect(parsedKeyOf(sshKeyPath)).toBeNull();
+    },
+  );
+
+  test('Given a job from an API that names no SSH key, when it is parsed, then git runs with the machine’s login', () => {
+    expect(parsedProject({})?.sshKeyPath).toBeNull();
+  });
 
   test('Given a job with no source, when it is parsed, then it is refused: the Runner never guesses where its projects come from', () => {
     const withoutSource = { kind: 'repository', project: projectWith({}) };

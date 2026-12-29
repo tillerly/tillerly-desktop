@@ -612,6 +612,7 @@ export const resolverJobOf = ({
       remoteUrl,
       cloneUrl: remoteUrl,
       baseBranch: 'main',
+      sshKeyPath: null,
     },
     slot: 1,
     tickets: [{ key: 'PAY-1', branch: 'fix/PAY-1' }],

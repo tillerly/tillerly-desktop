@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import type { ExecOptions, ExecResult } from '../../src/common/common.interface';
@@ -14,7 +14,7 @@ import { PauseUtils } from '../../src/common/utils/pause.utils';
 // clone's arguments (`--`); the clone made aside and moved in place, what a failed one left removed
 // and a folder of the member's never removed; anything git cannot look into counted as a clone,
 // never cloned over; the fetch and the default branch read again; the tree moved by the full ref;
-// git's reason.
+// git's reason; each command with the SSH key of the project's account, or the machine's login.
 let base: string;
 let place: ClonePlace;
 const live = new AbortController().signal;
@@ -47,16 +47,18 @@ beforeEach(async () => {
 
 afterEach(() => rm(base, { recursive: true, force: true }));
 
-// The machine's processes, recorded: what git was asked, and what it does.
+// The machine's processes, recorded: what git was asked, with what SSH command, and what it does.
 class RecordedProcesses extends ProcessUtils {
   readonly calls: string[][] = [];
+  readonly sshCommands: (string | undefined)[] = [];
 
   constructor(private readonly answer: (options: ExecOptions) => Promise<ExecResult>) {
     super(new PauseUtils());
   }
 
   execFile(options: ExecOptions): Promise<ExecResult> {
-    this.calls.push([options.file, ...options.args]);
+    this.calls.push([options.file].concat(options.args));
+    this.sshCommands.push(options.env?.GIT_SSH_COMMAND);
     return this.answer(options);
   }
 }
@@ -77,19 +79,17 @@ describe('ManagedCloneUtils: the git of the Runner’s own clones (D83)', () => 
     const processes = cloning(0);
     const utils = new ManagedCloneUtils(gitUtils(processes));
 
-    const cloned = await utils.clone('git@bitbucket.org:acme/checkout.git', place, live);
+    const cloned = await utils.clone('git@bitbucket.org:acme/checkout.git', place, null, live);
 
     expect(cloned.code).toBe(0);
     expect(processes.calls).toEqual([
-      [
-        'git',
-        ...CONFIGURED,
+      ['git'].concat(CONFIGURED, [
         'clone',
         '--quiet',
         '--',
         'git@bitbucket.org:acme/checkout.git',
         place.partial,
-      ],
+      ]),
     ]);
     expect(await utils.exists(place.path)).toBe(true);
     expect(existsSync(place.partial)).toBe(false);
@@ -98,7 +98,7 @@ describe('ManagedCloneUtils: the git of the Runner’s own clones (D83)', () => 
   test('Given a clone that fails half-way, when it is cloned, then what it left is removed, and its place stays empty for the next session to clone again', async () => {
     const utils = new ManagedCloneUtils(gitUtils(cloning(128, 'fatal: early EOF\n')));
 
-    const cloned = await utils.clone('git@bitbucket.org:acme/checkout.git', place, live);
+    const cloned = await utils.clone('git@bitbucket.org:acme/checkout.git', place, null, live);
 
     expect(cloned.code).toBe(128);
     expect(existsSync(place.partial)).toBe(false);
@@ -110,7 +110,7 @@ describe('ManagedCloneUtils: the git of the Runner’s own clones (D83)', () => 
     await writeFile(join(place.path, 'notes.txt'), 'mine');
     const utils = new ManagedCloneUtils(gitUtils(cloning(0)));
 
-    const cloned = await utils.clone('git@bitbucket.org:acme/checkout.git', place, live);
+    const cloned = await utils.clone('git@bitbucket.org:acme/checkout.git', place, null, live);
 
     expect(cloned.code).not.toBe(0);
     expect(existsSync(join(place.path, 'notes.txt'))).toBe(true);
@@ -128,13 +128,27 @@ describe('ManagedCloneUtils: the git of the Runner’s own clones (D83)', () => 
 
   test('Given a clone, when it is fetched, then its remote is fetched and its default branch read again; a failed fetch reads nothing more', async () => {
     const fetching = answering({ code: 0, stdout: '', stderr: '' });
-    await new ManagedCloneUtils(gitUtils(fetching)).fetch('/clones/checkout', live);
+    await new ManagedCloneUtils(gitUtils(fetching)).fetch('/clones/checkout', null, live);
     const failing = answering({ code: 128, stdout: '', stderr: 'fatal: unreachable' });
-    await new ManagedCloneUtils(gitUtils(failing)).fetch('/clones/checkout', live);
+    await new ManagedCloneUtils(gitUtils(failing)).fetch('/clones/checkout', null, live);
 
     expect(fetching.calls).toEqual([
-      ['git', ...CONFIGURED, '-C', '/clones/checkout', 'fetch', '--quiet', '--prune', 'origin'],
-      ['git', ...CONFIGURED, '-C', '/clones/checkout', 'remote', 'set-head', 'origin', '--auto'],
+      ['git'].concat(CONFIGURED, [
+        '-C',
+        '/clones/checkout',
+        'fetch',
+        '--quiet',
+        '--prune',
+        'origin',
+      ]),
+      ['git'].concat(CONFIGURED, [
+        '-C',
+        '/clones/checkout',
+        'remote',
+        'set-head',
+        'origin',
+        '--auto',
+      ]),
     ]);
     expect(failing.calls).toHaveLength(1);
   });
@@ -147,12 +161,15 @@ describe('ManagedCloneUtils: the git of the Runner’s own clones (D83)', () => 
     async (_, branch, ref) => {
       const processes = answering({ code: 0, stdout: '', stderr: '' });
 
-      await new ManagedCloneUtils(gitUtils(processes)).follow('/clones/checkout', branch, live);
+      await new ManagedCloneUtils(gitUtils(processes)).follow(
+        '/clones/checkout',
+        branch,
+        null,
+        live,
+      );
 
       expect(processes.calls).toEqual([
-        [
-          'git',
-          ...CONFIGURED,
+        ['git'].concat(CONFIGURED, [
           '-C',
           '/clones/checkout',
           'checkout',
@@ -160,8 +177,31 @@ describe('ManagedCloneUtils: the git of the Runner’s own clones (D83)', () => 
           '--force',
           '--detach',
           ref,
-        ],
+        ]),
       ]);
     },
   );
+
+  test('Given a project whose account names its SSH key, when it is cloned, fetched and followed, then every git runs ssh with that key only, its `~/` read from the home folder; with none, the Runner adds no SSH command', async () => {
+    const cloned = cloning(0);
+    await new ManagedCloneUtils(gitUtils(cloned)).clone(
+      'git@github.com:acme/checkout.git',
+      place,
+      '~/.ssh/id_work',
+      live,
+    );
+    const keyed = answering({ code: 0, stdout: '', stderr: '' });
+    const utils = new ManagedCloneUtils(gitUtils(keyed));
+    await utils.fetch(place.path, '~/.ssh/id_work', live);
+    await utils.follow(place.path, 'develop', '~/.ssh/id_work', live);
+    const unkeyed = answering({ code: 0, stdout: '', stderr: '' });
+    await new ManagedCloneUtils(gitUtils(unkeyed)).fetch(place.path, null, live);
+
+    const command = `ssh -i '${homedir()}/.ssh/id_work' -o IdentitiesOnly=yes`;
+    expect(cloned.sshCommands).toEqual([command]);
+    expect(keyed.sshCommands).toEqual([command, command, command]);
+    // With none, the machine's own: whatever the Runner was started with, nothing added.
+    const own = process.env.GIT_SSH_COMMAND;
+    expect(unkeyed.sshCommands).toEqual([own, own]);
+  });
 });

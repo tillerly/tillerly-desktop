@@ -17,7 +17,7 @@ import { FileFailureUtils } from '../../src/common/utils/file-failure.utils';
 //
 // `git` is the tests' own git, with a name and an email to commit with.
 export const git = (args: string[], cwd?: string): string =>
-  execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', ...args], {
+  execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.com'].concat(args), {
     cwd,
     stdio: 'pipe',
   }).toString();
@@ -50,8 +50,9 @@ export interface CodeHostOnDisk {
   push: (branch: string, text: string) => void;
   // The tip of a branch on the code host; null when it has none.
   tipOf: (branch: string) => string | null;
-  // Where a ticket of the session has its repository, beside the clone.
-  placeOf: (key: string, branch: string) => TicketPlace;
+  // Where a ticket of the session has its repository, beside the clone; its project's account naming
+  // an SSH key, or none.
+  placeOf: (key: string, branch: string, sshKeyPath?: string | null) => TicketPlace;
 }
 
 export const codeHostOnDisk = (base: string): CodeHostOnDisk => {
@@ -90,11 +91,12 @@ export const codeHostOnDisk = (base: string): CodeHostOnDisk => {
         return null;
       }
     },
-    placeOf: (key, branch) => ({
+    placeOf: (key, branch, sshKeyPath = null) => ({
       key,
       branch,
       clone,
       baseBranch: 'develop',
+      sshKeyPath,
       worktree: join(slotDir, key),
       gitData: join(slotDir, '.git-data', key),
       partial: join(slotDir, '.partial', key),

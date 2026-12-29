@@ -86,6 +86,7 @@ const plan: RunPlan = {
         remoteUrl: null,
         cloneUrl: null,
         baseBranch: null,
+        sshKeyPath: null,
       },
     },
     unreachableHosts: ['bitbucket.org', '*.bitbucket.org'],

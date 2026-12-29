@@ -40,6 +40,7 @@ const projectOf = (name: string, remoteUrl: string | null = `git@bitbucket.org:a
     remoteUrl,
     cloneUrl: null,
     baseBranch: null,
+    sshKeyPath: null,
   }) satisfies CheckoutProject;
 
 // The checkout of the Runner over the repositories folder: no database, the disk only.
@@ -85,7 +86,7 @@ describe('FolderCheckout.resolve: the working area of each kind of session, as b
     const ticketsDir = join(reposRoot, 'checkout.tickets');
     const slots = [1, 2, 3, 4, 5].map((slot) => join(ticketsDir, `slot-${slot}`));
     const slotDir = join(ticketsDir, 'slot-2');
-    const ticket = { clone, baseBranch: null };
+    const ticket = { clone, baseBranch: null, sshKeyPath: null };
     expect(area).toStrictEqual({
       cwd: clone,
       addDirs: [slotDir, join(reposRoot, 'checkout')],

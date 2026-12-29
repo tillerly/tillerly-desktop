@@ -67,6 +67,7 @@ const jobOf = (): RunJob => ({
       remoteUrl: 'git@bitbucket.org:acme/checkout.git',
       cloneUrl: 'git@bitbucket.org:acme/checkout.git',
       baseBranch: 'main',
+      sshKeyPath: null,
     },
     slot: 1,
     tickets: [{ key: 'PAY-1', branch: 'fix/PAY-1' }],

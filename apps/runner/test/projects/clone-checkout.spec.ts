@@ -28,7 +28,7 @@ let plansDir: string;
 let remotes: Map<string, string>;
 
 const git = (args: string[], cwd?: string): string =>
-  execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', ...args], {
+  execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.com'].concat(args), {
     cwd,
     stdio: 'pipe',
   }).toString();
@@ -55,13 +55,21 @@ const commit = async (name: string, text: string): Promise<void> => {
 const cloneUrlOf = (name: string) => `git@bitbucket.org:acme/${name}.git`;
 const clonePathOf = (name: string) => join(clonesDir, 'bitbucket.org', 'acme', name);
 
-const projectOf = (name: string, cloneUrl: string | null = cloneUrlOf(name)): CheckoutProject => ({
+const projectOf = (
+  name: string,
+  cloneUrl: string | null = cloneUrlOf(name),
+  sshKeyPath: string | null = null,
+): CheckoutProject => ({
   id: `project-${name}`,
   name,
   remoteUrl: `https://bitbucket.org/acme/${name}.git`,
   cloneUrl,
   baseBranch: 'develop',
+  sshKeyPath,
 });
+
+// The SSH key of a project's code host account, as its job names it.
+const ACCOUNT_KEY = '~/.ssh/id_work';
 
 const live = new AbortController().signal;
 
@@ -73,8 +81,10 @@ const triageOf = (name: string): CheckoutRequest => ({
 
 // The machine's git, but the code host is on this disk: a clone URL is cloned from its bare folder,
 // which git may read as a local path here only. Everything else is the Runner's own git.
+// It records the SSH key each command was given, in order.
 class LocalCodeHost extends ManagedCloneUtils {
   readonly cloned: string[] = [];
+  readonly logins: [string, string | null][] = [];
   protected readonly settings = MANAGED_GIT_CONFIG.filter(
     (setting) => setting !== 'protocol.file.allow=never',
   );
@@ -83,9 +93,51 @@ class LocalCodeHost extends ManagedCloneUtils {
     super(gitUtils());
   }
 
-  clone(cloneUrl: string, place: ClonePlace, signal: AbortSignal): Promise<ExecResult> {
+  clone(
+    cloneUrl: string,
+    place: ClonePlace,
+    sshKeyPath: string | null,
+    signal: AbortSignal,
+  ): Promise<ExecResult> {
     this.cloned.push(cloneUrl);
-    return super.clone(remotes.get(cloneUrl) ?? join(base, 'nowhere.git'), place, signal);
+    this.logins.push(['clone', sshKeyPath]);
+    return super.clone(
+      remotes.get(cloneUrl) ?? join(base, 'nowhere.git'),
+      place,
+      sshKeyPath,
+      signal,
+    );
+  }
+
+  fetch(path: string, sshKeyPath: string | null, signal: AbortSignal): Promise<ExecResult> {
+    this.logins.push(['fetch', sshKeyPath]);
+    return super.fetch(path, sshKeyPath, signal);
+  }
+
+  follow(
+    path: string,
+    branch: string | null,
+    sshKeyPath: string | null,
+    signal: AbortSignal,
+  ): Promise<ExecResult> {
+    this.logins.push(['follow', sshKeyPath]);
+    return super.follow(path, branch, sshKeyPath, signal);
+  }
+}
+
+// A code host whose SSH refuses the account's key: git fails with ssh's own words.
+class RefusingCodeHost extends ManagedCloneUtils {
+  constructor() {
+    super(gitUtils());
+  }
+
+  clone(): Promise<ExecResult> {
+    return Promise.resolve({
+      code: 128,
+      stdout: '',
+      stderr:
+        'git@bitbucket.org: Permission denied (publickey).\nfatal: Could not read from remote repository.\n',
+    });
   }
 }
 
@@ -218,6 +270,44 @@ describe('CloneCheckout: the Runner clones a project of the code host itself (D8
     await expect(checkout.resolve(triageOf('missing'), live)).rejects.toMatchObject({
       code: 'PROJECT_NOT_CLONED',
       message: expect.stringMatching(/^missing could not be cloned: .+/),
+    });
+  });
+
+  test('Given a project whose code host account names its SSH key, when it is cloned, then fetched by a later session, then its clone, its fetch and each move of its tree run with that key', async () => {
+    const host = new LocalCodeHost();
+    const checkout = cloneCheckoutOver({ clonesDir, plansDir, git: host });
+    const keyed: CheckoutRequest = {
+      source: 'code_host',
+      kind: 'repository',
+      project: projectOf('checkout', cloneUrlOf('checkout'), ACCOUNT_KEY),
+    };
+
+    checkout.release(await checkout.resolve(keyed, live));
+    await checkout.resolve(keyed, live);
+
+    expect(host.logins).toEqual([
+      ['clone', ACCOUNT_KEY],
+      ['follow', ACCOUNT_KEY],
+      ['fetch', ACCOUNT_KEY],
+      ['follow', ACCOUNT_KEY],
+    ]);
+  });
+
+  test("Given a project whose account's key its code host refuses, when a session is checked out, then it is refused PROJECT_NOT_CLONED with ssh's reason", async () => {
+    const checkout = cloneCheckoutOver({ clonesDir, plansDir, git: new RefusingCodeHost() });
+
+    await expect(
+      checkout.resolve(
+        {
+          source: 'code_host',
+          kind: 'repository',
+          project: projectOf('checkout', cloneUrlOf('checkout'), ACCOUNT_KEY),
+        },
+        live,
+      ),
+    ).rejects.toMatchObject({
+      code: 'PROJECT_NOT_CLONED',
+      message: 'checkout could not be cloned: git@bitbucket.org: Permission denied (publickey).',
     });
   });
 

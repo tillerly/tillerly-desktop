@@ -51,3 +51,12 @@ export const CLONE_URL_RULE =
 export const BASE_BRANCH_NAME =
   /^(?!-)(?!\/)(?!.*\.\.)(?!.*@\{)(?!.*\/\/)(?!.*(?:^|\/)\.)(?!.*\.lock(?:\/|$))(?!.*[/.]$)[^\x00-\x20\x7f~^:?*[\\]+$/u;
 export const BASE_BRANCH_RULE = 'a name git takes for a branch, such as main';
+
+// The path of the SSH key a project's code host account names on its member's machine: absolute
+// (`/…`) or under the home folder (`~/…`), of letters, digits and `._/~-` only — no space, no quote,
+// nothing a shell reads —, so that the Runner may put it in git's SSH command. The API validates the
+// account's field with the same rule, and the job's schema reads it again.
+export const SSH_KEY_PATH = /^(\/|~\/)[A-Za-z0-9._\/~-]+$/;
+export const SSH_KEY_PATH_RULE =
+  'a path starting with / or ~/, of letters, digits, dots, slashes, tildes, dashes and underscores';
+export const SSH_KEY_PATH_MAX = 255;

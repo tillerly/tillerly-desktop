@@ -1101,7 +1101,9 @@ sequenceDiagram
   as, an organization listed); the network's closure (D202) left none in the Runner's proxy, whose
   admission it split into the lookup and the address's check; the pause (D204) took the spread out of
   the plan usage's alerts; the listener of the failed sessions and the Runner's filling of a prompt have
-  none left.
+  none left; the SSH key of a project's code host account (D83) took the spreads out of the Runner's
+  clone checkout, its checkout layout, its git, managed clone and ticket repository utils and four of
+  their test files, whose entries were pruned.
 - **Node range looser than the stack** (`SKILL.md`, "NestJS 12 is ESM-only … Node ≥ 22.12") — root
   `engines.node` is `>=22`, and Vitest, Prisma and Vite declare 22.12 → `engines.node` that matches
   the toolchain (`^22.12.0 || >=24`).

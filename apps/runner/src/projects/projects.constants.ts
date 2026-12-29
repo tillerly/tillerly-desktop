@@ -126,3 +126,10 @@ export const TICKET_FOLDER_UNSAFE = /[^A-Za-z0-9._-]|^\./g;
 
 // How long the Runner's checkout waits for git to list the files a clone ignores (LocalSecretsUtils).
 export const IGNORED_FILES_TIMEOUT_MS = 10_000;
+
+// The SSH command git runs for a project whose code host account names its key (GitUtils.loginOf):
+// `ssh -i '<the key>'`, then these options — only that key is offered, never the agent's others —; a
+// key's path under the home folder (`~/`) is read from it.
+export const SSH_COMMAND = 'ssh';
+export const SSH_IDENTITY_OPTIONS: readonly string[] = ['-o', 'IdentitiesOnly=yes'];
+export const SSH_HOME_PREFIX = /^~\//;

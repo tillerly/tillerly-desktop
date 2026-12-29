@@ -129,6 +129,17 @@ export class FakeRunner {
     this.linking.abort();
   }
 
+  // POST /api/runner/runs/:id/accepted: the job it heard taken, as a Runner takes it before its
+  // session starts — the API's wait for it (JOB_ACCEPT_TIMEOUT_MS) ends. Its body is the empty
+  // object the Runner's outbox sends: a POST with no JSON body is refused (JSON_REQUIRED).
+  async accepted(runId: string): Promise<void> {
+    const response = await this.api.post(`/api/runner/runs/${runId}/accepted`, {
+      data: {},
+      headers: { Authorization: `Bearer ${this.token}` },
+    });
+    expect(response.ok(), `the job taken: ${await response.text()}`).toBe(true);
+  }
+
   // POST /api/runner/runs/:id/result: the run stopped, as the member asked (D159: cancelled).
   async stopped(runId: string): Promise<void> {
     const response = await this.api.post(`/api/runner/runs/${runId}/result`, {
