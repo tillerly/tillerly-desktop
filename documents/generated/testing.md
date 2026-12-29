@@ -105,7 +105,7 @@ The prose is in [the node](../testing.md).
 
 ## Tests
 
-125 specs, 916 tests.
+125 specs, 917 tests.
 
 - [`apps/api/test/budget/statement-budget.spec.ts`](../../apps/api/test/budget/statement-budget.spec.ts) — 8 tests. The statement budget (D122): what the hottest requests send PostgreSQL, counted on the service as main.ts starts it, so that a statement per row of a list — an N+1 — fails here before a load test measures it. A request is called once to warm what it reads once per process, then counted.
   - The statement budget of the hottest requests (D122), on the service started whole — 8
@@ -165,7 +165,7 @@ The prose is in [the node](../testing.md).
 - [`apps/api/test/integration/follow-ups.spec.ts`](../../apps/api/test/integration/follow-ups.spec.ts) — 10 tests. One follow-up waits per ticket (D60), through the real queue and repository over a migrated PostgreSQL database, and what follows a ticket whose pull request is open on its tracker (D82). Nothing is dispatched: the queue waits for the start's reconciliation, which no test runs.
   - One follow-up waits per ticket (D60), on a migrated PostgreSQL database — 5
   - A ticket whose pull request is open, followed on its tracker (D82), on a migrated PostgreSQL database — 5
-- [`apps/api/test/integration/harness-catalogue.spec.ts`](../../apps/api/test/integration/harness-catalogue.spec.ts) — 2 tests. The catalogue of harnesses and models the bootstrap ensures, on a migrated PostgreSQL database: ensured twice, Claude Code and OpenAI Codex are there once with the four Claude models, and Claude Opus 5.5 is the default model of a member who chose none; a name or a description an earlier version wrote is the code's again.
+- [`apps/api/test/integration/harness-catalogue.spec.ts`](../../apps/api/test/integration/harness-catalogue.spec.ts) — 2 tests. The catalogue of harnesses and models the bootstrap ensures, on a migrated PostgreSQL database: ensured twice, Claude Code and OpenAI Codex are there once with the six Claude models, and Claude Opus 5.6 is the default model of a member who chose none; a name or a description an earlier version wrote is the code's again.
   - The catalogue of harnesses and models the bootstrap ensures, on a migrated PostgreSQL database — 2
 - [`apps/api/test/integration/health.spec.ts`](../../apps/api/test/integration/health.spec.ts) — 3 tests. GET /api/health over HTTP (D125): what a check from outside reads — the status and its body — with the database answering, refusing, and silent.
   - GET /api/health over HTTP (D125) — 3
@@ -388,8 +388,8 @@ The prose is in [the node](../testing.md).
   - GitLab CI: a red pipeline on a merge request, and its Fix the build — 2
 - [`e2e/tests/gitlab.spec.ts`](../../e2e/tests/gitlab.spec.ts) — 5 tests. GitLab as a code host on the fake GitLab (D162, D166): a fine-grained token connected, its secret never shown, its help saying where it is made, whatever slashes the card's URL ends with; a legacy token its MCP server refuses said refused in GitLab's words; and an import from GitLab beside Bitbucket's and GitHub's, its branches in the order of their commits.
   - GitLab as a code host: its token tested, its projects imported — 5
-- [`e2e/tests/harness.spec.ts`](../../e2e/tests/harness.spec.ts) — 5 tests. Settings › Harness in the browser, on a stack with no Runner: Claude Code in use and never checked, another model made the default and back with the default's switch locked, the plan usage and the cost by agent in the detail pane; and the organization's limit of tickets at once, moved to Settings › Organization, which the member's resolvers follow — lowering asks first; Replace and the limit's stepper by the keyboard, the focus kept (D230).
-  - Settings › Harness: the rows, the detail pane, and the limit moved to Organization — 5
+- [`e2e/tests/harness.spec.ts`](../../e2e/tests/harness.spec.ts) — 6 tests. Settings › Harness in the browser, on a stack with no Runner: Claude Code in use and never checked, Claude Opus 5.6 the catalogue's default beside Sonnet 5.6 and the 5.5 models, another model made the default and back with the default's switch locked, the plan usage and the cost by agent in the detail pane; and the organization's limit of tickets at once, moved to Settings › Organization, which the member's resolvers follow — lowering asks first; Replace and the limit's stepper by the keyboard, the focus kept (D230).
+  - Settings › Harness: the rows, the detail pane, and the limit moved to Organization — 6
 - [`e2e/tests/local-edition.spec.ts`](../../e2e/tests/local-edition.spec.ts) — 12 tests. Tillerly whole on this machine (D183–D185): the local stack — the API's real service on a PostgreSQL of its own, the API in production with its secrets in the end-to-end tests' keychain — and Tillerly Desktop started on it, as a person's installation runs: the API answering as its own role, the phase 2's refusals, the person signed in with no password and their machine paired by itself, the phase 2's entries hidden; the failed start's screen; and the real Runner the application carries, started where the application's folder is all it has. Never this machine's own keychain, launchd, ~/.tillerly nor the application's folder.
   - Tillerly on this machine (D184, D185) — 9
   - The start waiting for the system’s keychain — 1

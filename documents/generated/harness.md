@@ -17,7 +17,7 @@ The prose is in [the node](../harness.md).
 | [`apps/api/src/common/registry.ts`](../../apps/api/src/common/registry.ts) | What a process knows of one kind of plug-in, by key: the harnesses' descriptors and adapters (HarnessRegistry), a ticket tracker by its kind, a code host or a CI provider by the connector of its credential. A new one is one more entry in the list it is built from — a plug-in's port binding (ConnectorsModule.forPlugins in the API) or a module's factory —, never a change here. A key missing is the kind's own refusal. |
 | [`apps/api/src/harnesses/claude/claude-harness.descriptor.ts`](../../apps/api/src/harnesses/claude/claude-harness.descriptor.ts) | Claude Code as the API knows it: what it guarantees, and what a Runner's report of its servers says. |
 | [`apps/api/src/harnesses/claude/claude.constants.ts`](../../apps/api/src/harnesses/claude/claude.constants.ts) | Constants: `CLAUDE_HARNESS`, `CLAUDE_MODELS`, `CLAUDE_DEFAULT_MODEL_KEY`, `CLAUDE_GUIDANCE`, `ANTHROPIC_API_URL`, `API_KEY_CHECK_TIMEOUT_MS`, `API_KEY_VERDICTS`. |
-| [`apps/api/src/harnesses/claude/claude.plugin.ts`](../../apps/api/src/harnesses/claude/claude.plugin.ts) | Claude Code, as the API offers it: the default harness (DEFAULT_HARNESS_KEY), its four models. |
+| [`apps/api/src/harnesses/claude/claude.plugin.ts`](../../apps/api/src/harnesses/claude/claude.plugin.ts) | Claude Code, as the API offers it: the default harness (DEFAULT_HARNESS_KEY), its six models. |
 | [`apps/api/src/harnesses/claude/utils/claude-server-name.utils.ts`](../../apps/api/src/harnesses/claude/utils/claude-server-name.utils.ts) | The API's copy of Claude Code's server-name rule (`toolPrefixOf`): the name it gives a server's tools, which every comparison of two server names reads — the descriptor's and the connectors'. The Runner's own copy, for the adapter and its permissions, is held equal by `claude-harness-pair.spec.ts` (D96). |
 | [`apps/api/src/harnesses/codex/codex.constants.ts`](../../apps/api/src/harnesses/codex/codex.constants.ts) | Constants: `CODEX_HARNESS`, `CODEX_GUIDANCE`. |
 | [`apps/api/src/harnesses/codex/codex.plugin.ts`](../../apps/api/src/harnesses/codex/codex.plugin.ts) | OpenAI Codex, announced: a row of the catalogue with no models until it is built. |
@@ -125,7 +125,7 @@ The prose is in [the node](../harness.md).
 
 ## Tests
 
-35 specs, 200 tests.
+35 specs, 201 tests.
 
 - [`apps/api/test/harnesses/claude-api-key.spec.ts`](../../apps/api/test/harnesses/claude-api-key.spec.ts) — 5 tests. `ClaudeHarnessDescriptor.checkApiKey` (D216), through the official SDK against a server standing for Anthropic's API: a key it lists the models for is accepted; one it answers 401 or 403 is refused; another answer is said, and a server out of reach too — the key sent as the SDK sends it, a bearer token, and no other.
   - The API key of Claude Code, asked of Anthropic (D216) — 5
@@ -214,5 +214,5 @@ The prose is in [the node](../harness.md).
 - [`apps/web/src/features/harness/runner-answer.test.ts`](../../apps/web/src/features/harness/runner-answer.test.ts) — 3 tests. The Runner's answer on the Harness page: the list awaits one while any harness does (`listAnswerOf`), and the note under Check and Refresh says why a Runner cannot be asked before whether it answered (`askNoteIn`), in the words of where the dashboard runs.
   - listAnswerOf: the harnesses' answer — 1
   - the Runner asked from the Harness page — 2
-- [`e2e/tests/harness.spec.ts`](../../e2e/tests/harness.spec.ts) — 5 tests. Settings › Harness in the browser, on a stack with no Runner: Claude Code in use and never checked, another model made the default and back with the default's switch locked, the plan usage and the cost by agent in the detail pane; and the organization's limit of tickets at once, moved to Settings › Organization, which the member's resolvers follow — lowering asks first; Replace and the limit's stepper by the keyboard, the focus kept (D230).
-  - Settings › Harness: the rows, the detail pane, and the limit moved to Organization — 5
+- [`e2e/tests/harness.spec.ts`](../../e2e/tests/harness.spec.ts) — 6 tests. Settings › Harness in the browser, on a stack with no Runner: Claude Code in use and never checked, Claude Opus 5.6 the catalogue's default beside Sonnet 5.6 and the 5.5 models, another model made the default and back with the default's switch locked, the plan usage and the cost by agent in the detail pane; and the organization's limit of tickets at once, moved to Settings › Organization, which the member's resolvers follow — lowering asks first; Replace and the limit's stepper by the keyboard, the focus kept (D230).
+  - Settings › Harness: the rows, the detail pane, and the limit moved to Organization — 6

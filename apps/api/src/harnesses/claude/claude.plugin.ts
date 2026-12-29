@@ -6,7 +6,7 @@ import {
   CLAUDE_MODELS,
 } from './claude.constants';
 
-// Claude Code, as the API offers it: the default harness (DEFAULT_HARNESS_KEY), its four models.
+// Claude Code, as the API offers it: the default harness (DEFAULT_HARNESS_KEY), its six models.
 export const CLAUDE_PLUGIN: HarnessPlugin = {
   harness: CLAUDE_HARNESS,
   models: CLAUDE_MODELS,

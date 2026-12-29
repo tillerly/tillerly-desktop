@@ -25,8 +25,8 @@ import { DEVELOPMENT_SEED } from '../../src/tenancy/tenancy.constants';
 import { currentMember, migratedDatabase, type TestDatabase, tenancyOver } from './database';
 
 // The catalogue of harnesses and models the bootstrap ensures, on a migrated PostgreSQL database:
-// ensured twice, Claude Code and OpenAI Codex are there once with the four Claude models, and
-// Claude Opus 5.5 is the default model of a member who chose none; a name or a description an earlier
+// ensured twice, Claude Code and OpenAI Codex are there once with the six Claude models, and
+// Claude Opus 5.6 is the default model of a member who chose none; a name or a description an earlier
 // version wrote is the code's again.
 let db: TestDatabase;
 let harnesses: HarnessesService;
@@ -84,7 +84,7 @@ afterAll(() => db.close());
 // The catalogue every start ensures (D44): its rows are the person's data, so a refactor of where
 // the code keeps it must leave them byte for byte as they were.
 describe('The catalogue of harnesses and models the bootstrap ensures, on a migrated PostgreSQL database', () => {
-  test('Given a new database, when the defaults are ensured twice, then Claude Code and OpenAI Codex are there with the four Claude models, and Claude Opus 5.5 is the default model of a member who chose none', async () => {
+  test('Given a new database, when the defaults are ensured twice, then Claude Code and OpenAI Codex are there with the six Claude models, and Claude Opus 5.6 is the default model of a member who chose none', async () => {
     await harnesses.ensureDefaults();
     await harnesses.ensureDefaults();
 
@@ -109,6 +109,8 @@ describe('The catalogue of harnesses and models the bootstrap ensures, on a migr
           'Anthropic Claude Code CLI: the claude in PATH, or where its installer put it.',
         available: true,
         models: [
+          { key: 'claude-opus-5-6', name: 'Claude Opus 5.6' },
+          { key: 'claude-sonnet-5-6', name: 'Claude Sonnet 5.6' },
           { key: 'claude-opus-5-5', name: 'Claude Opus 5.5' },
           { key: 'claude-sonnet-5-5', name: 'Claude Sonnet 5.5' },
           { key: 'claude-fable-5-1', name: 'Claude Fable 5.1' },
@@ -130,7 +132,7 @@ describe('The catalogue of harnesses and models the bootstrap ensures, on a migr
     const defaultModel = claude?.models.find(
       (model) => model.id === claude.configuration.defaultModelId,
     );
-    expect(defaultModel?.key).toBe('claude-opus-5-5');
+    expect(defaultModel?.key).toBe('claude-opus-5-6');
     expect(views.find((view) => view.key === 'codex')?.configuration.defaultModelId).toBeNull();
     // The names the Harness page says Claude Code with, from its plug-in.
     expect(claude?.guidance).toMatchObject({
