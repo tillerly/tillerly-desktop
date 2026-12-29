@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from './support/answers';
+import { forgetHarnessReport, seedHarnessReport } from './support/connectors';
 import { FakeRunner, forgetDeveloperRunner } from './support/runners';
 import {
   cancelDevelopersQueuedSessions,
@@ -38,6 +39,7 @@ test.describe('The Runner on its stream: what a page asks of it, a session stopp
     await api.write('PATCH', '/workspace', { reposRoot: null });
     await runner.stop();
     await forgetDeveloperRunner();
+    await forgetHarnessReport();
   });
 
   test('Given the member’s Runner on its stream, holding a session, when the member lists their folder and stops the session, then the Runner hears the scan with the page’s tenant and the cancel of its session; once its stream is gone, the folder is listed no more and the page says the Runner is not connected', async ({
@@ -124,6 +126,9 @@ test.describe('The Runner on its stream: what a page asks of it, a session stopp
     await api.write('PUT', '/runners/mine', { code: asked.code });
     await runner.claim(asked);
     await runner.connect();
+    // Claude Code ready on its machine, as its Runner last reported it: the fake's hello reports no
+    // harness, and a session whose harness is not ready is never handed to the Runner.
+    await seedHarnessReport([]);
     await api.connectBitbucket();
     const [project] = await api.importRepositories([KEYLESS_REPOSITORY]);
     await api.write('PATCH', `/projects/${project.id}`, { enabled: true });
