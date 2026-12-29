@@ -54,20 +54,21 @@ export class GitUtils {
   // own — an SSH command or an askpass it names —, without what would point git at another repository
   // (GIT_REPOSITORY_VARIABLES), and what the command adds.
   withLogin(added: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
-    const own = this.environment.without(process.env, { names: GIT_REPOSITORY_VARIABLES });
-    return Object.fromEntries(Object.entries(own).concat(Object.entries(added)));
+    const env = this.environment.without(process.env, { names: GIT_REPOSITORY_VARIABLES });
+    for (const [variable, value] of Object.entries(added)) {
+      env[variable] = value;
+    }
+    return env;
   }
 
   // The git login of a project's account: its SSH key when it names one, the machine's otherwise (D83),
   // with what the command adds. The key's path was read by the job's schema (SSH_KEY_PATH): no space,
   // no quote, nothing a shell reads.
   loginOf(sshKeyPath: string | null, added: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
-    if (sshKeyPath === null) return this.withLogin(added);
-    return this.withLogin(
-      Object.fromEntries(
-        Object.entries(added).concat([['GIT_SSH_COMMAND', this.sshCommandOf(sshKeyPath)]]),
-      ),
-    );
+    const env = this.withLogin(added);
+    if (sshKeyPath === null) return env;
+    env.GIT_SSH_COMMAND = this.sshCommandOf(sshKeyPath);
+    return env;
   }
 
   // A branch of the code host as a clone last fetched it, by its full ref — never an argument git
